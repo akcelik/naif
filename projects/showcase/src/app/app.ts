@@ -109,6 +109,11 @@ import { TABS } from './catalog';
       font: var(--nf-type-body);
       font-weight: 600;
     }
+    @media (max-width: 1360px) {
+      .brand__tag {
+        display: none;
+      }
+    }
     .brand__tag {
       font: var(--nf-type-label);
       letter-spacing: var(--nf-type-label-tracking);
@@ -128,7 +133,7 @@ import { TABS } from './catalog';
     .tab {
       display: inline-flex;
       align-items: center;
-      padding: 0 13px;
+      padding: 0 11px;
       font: var(--nf-type-body);
       color: var(--nf-text-secondary);
       text-decoration: none;
