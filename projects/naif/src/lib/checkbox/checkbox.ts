@@ -1,0 +1,231 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  forwardRef,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+/**
+ * A checkbox (spec §8, as revised in docs/naif/naif-kararlar.md, K-8): felt,
+ * not outlined — a 16px plate one tone deeper than the plate a button stands
+ * on, and on it a mark. The box and its label are one row, one target; the
+ * row takes the plate tone under the pointer.
+ *
+ *   <naif-checkbox [(checked)]="saved">Include saved VMs</naif-checkbox>
+ *   <naif-checkbox [checked]="some" [indeterminate]="!all && some">Select all hosts</naif-checkbox>
+ *   <naif-checkbox aria-label="Select CBS-APP-01" [(ngModel)]="row.selected" />
+ *
+ * Native first: a real `<input type="checkbox">` drawn with `appearance: none`
+ * keeps Space, the label click, the form and the screen reader; the check is
+ * an SVG in this template, so no data: URI is needed under a strict CSP.
+ *
+ * Unavailable settings stay on screen (spec §9). `disabledReason` keeps the
+ * box focusable, sets `aria-disabled`, says why in a `title`, and the box does
+ * not change; plain `disabled` uses the native attribute.
+ *
+ * `data-naif-state="hover|focus"` shows a state without the pointer or the
+ * keyboard — for documentation and visual tests, never for real UI.
+ */
+@Component({
+  selector: 'naif-checkbox',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifCheckbox), multi: true },
+  ],
+  template: `<label class="naif-checkbox__row" [attr.title]="disabledReason() || null">
+    <span class="naif-checkbox__box">
+      <input
+        type="checkbox"
+        class="naif-checkbox__input"
+        [checked]="checked()"
+        [indeterminate]="indeterminate()"
+        [disabled]="nativeDisabled()"
+        [attr.aria-disabled]="disabledReason() ? 'true' : null"
+        [attr.aria-label]="ariaLabel()"
+        [attr.title]="disabledReason() || null"
+        (click)="guard($event)"
+        (change)="toggle($event)"
+        (blur)="onTouched()"
+      />
+      <svg class="naif-checkbox__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        @if (indeterminate()) {
+          <path class="naif-checkbox__bar" d="M4 8h8" />
+        } @else if (checked()) {
+          <path class="naif-checkbox__check" d="M4 8.25l2.75 2.75L12 5.5" />
+        }
+      </svg>
+    </span>
+    <span class="naif-checkbox__label"><ng-content /></span>
+  </label>`,
+  host: {
+    class: 'naif-checkbox',
+    '[class.naif-checkbox--off]': 'off()',
+    // The name belongs to the input, not to this generic wrapper.
+    '[attr.aria-label]': 'null',
+  },
+  styles: [
+    `
+      /* Felt, not outlined (decision K-8). The box is a plate one tone deeper
+         than the button's — no edge, no line — and the state is the mark on
+         it. Its label shares one row and one target with it; under the
+         pointer the whole row takes the plate tone. Nothing moves. */
+      .naif-checkbox {
+        display: inline-flex;
+        vertical-align: middle;
+      }
+      .naif-checkbox__row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        color: var(--nf-text-primary);
+        font: var(--nf-type-body);
+        letter-spacing: var(--nf-type-body-tracking);
+        cursor: pointer;
+        transition: background-color var(--nf-motion-hover);
+      }
+      .naif-checkbox:not(.naif-checkbox--off) .naif-checkbox__row:hover,
+      .naif-checkbox[data-naif-state~='hover']:not(.naif-checkbox--off) .naif-checkbox__row {
+        background: var(--nf-fill-plate);
+      }
+      .naif-checkbox__box {
+        position: relative;
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
+      .naif-checkbox__input {
+        appearance: none;
+        display: block;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: var(--nf-fill-plate-pressed);
+        cursor: inherit;
+      }
+      .naif-checkbox__input:focus-visible,
+      .naif-checkbox[data-naif-state~='focus'] .naif-checkbox__input {
+        outline: 1px solid var(--nf-accent);
+        outline-offset: 2px;
+      }
+      /* The mark: a 1.5 stroke in the primary ink, square-ended; the
+         indeterminate bar 8 × 1.5, butt-ended so it is exactly 8 long. */
+      .naif-checkbox__mark {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        color: var(--nf-text-primary);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: square;
+        stroke-linejoin: miter;
+        pointer-events: none;
+      }
+      .naif-checkbox__mark path {
+        vector-effect: non-scaling-stroke;
+      }
+      .naif-checkbox__bar {
+        stroke-linecap: butt;
+      }
+      .naif-checkbox__label:empty {
+        display: none;
+      }
+
+      /* unavailable: the quiet plate, mark and label in the disabled ink —
+         still on screen, still saying what it is (spec §9) */
+      .naif-checkbox--off .naif-checkbox__row {
+        color: var(--nf-text-disabled);
+        cursor: default;
+      }
+      .naif-checkbox--off .naif-checkbox__input {
+        background: var(--nf-fill-plate);
+      }
+      .naif-checkbox--off .naif-checkbox__mark {
+        color: var(--nf-text-disabled);
+      }
+
+      /* Forced colours paint every plate the canvas: there, and only there,
+         the box keeps an edge of its own. The mark is a stroke in the text
+         colour, so it stays. */
+      @media (forced-colors: active) {
+        .naif-checkbox__input {
+          border: 1px solid CanvasText;
+        }
+        .naif-checkbox__mark {
+          color: CanvasText;
+        }
+        .naif-checkbox--off .naif-checkbox__input {
+          border-color: GrayText;
+        }
+        .naif-checkbox--off .naif-checkbox__row,
+        .naif-checkbox--off .naif-checkbox__mark {
+          color: GrayText;
+        }
+      }
+    `,
+  ],
+})
+export class NaifCheckbox implements ControlValueAccessor {
+  /** Two-way: `[(checked)]`. Forms write it through the value accessor. */
+  readonly checked = model(false);
+  /** Some, not all: the bar instead of the check (and the native property). Cleared by a toggle. */
+  readonly indeterminate = model(false);
+  /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
+  readonly disabledReason = input('');
+  /** The name when there is no visible label (a datagrid row's checkbox). */
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+
+  private readonly formDisabled = signal(false);
+  protected readonly off = computed(
+    () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
+  );
+  protected readonly nativeDisabled = computed(
+    () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
+  );
+
+  private onChange: (value: boolean) => void = () => undefined;
+  protected onTouched: () => void = () => undefined;
+
+  /** A box that says it cannot change does not: the click is cancelled before it toggles. */
+  protected guard(event: Event): void {
+    if (this.off()) event.preventDefault();
+  }
+
+  protected toggle(event: Event): void {
+    const box = event.target as HTMLInputElement;
+    if (this.off()) {
+      box.checked = this.checked();
+      box.indeterminate = this.indeterminate();
+      return;
+    }
+    this.indeterminate.set(false);
+    this.checked.set(box.checked);
+    this.onChange(box.checked);
+  }
+
+  writeValue(value: unknown): void {
+    this.checked.set(!!value);
+  }
+  registerOnChange(fn: (value: boolean) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(disabled: boolean): void {
+    this.formDisabled.set(disabled);
+  }
+}

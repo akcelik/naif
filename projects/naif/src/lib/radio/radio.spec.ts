@@ -1,0 +1,118 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifRadio, NaifRadioGroup } from './radio';
+
+@Component({
+  imports: [NaifRadio, NaifRadioGroup, ReactiveFormsModule],
+  template: `
+    <naif-radio-group label="Migration" [(value)]="migration" [disabled]="disabled()">
+      <naif-radio value="live">Live migration</naif-radio>
+      <naif-radio value="quick">Quick migration</naif-radio>
+      <naif-radio value="cold" [disabledReason]="reason()">Cold migration</naif-radio>
+    </naif-radio-group>
+    <naif-radio-group aria-label="Placement" [formControl]="control">
+      <naif-radio value="any">Any host</naif-radio>
+      <naif-radio value="preferred">Preferred owners</naif-radio>
+    </naif-radio-group>
+  `,
+})
+class Host {
+  migration = signal<string | null>('live');
+  disabled = signal(false);
+  reason = signal('Requires Hyper-V Administrator role');
+  control = new FormControl<string | null>('preferred');
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const groups = el.querySelectorAll<HTMLElement>('naif-radio-group');
+  const radios = (g: number) =>
+    Array.from(groups[g].querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+  return { fixture, host: fixture.componentInstance, el, groups, radios };
+}
+
+describe('NaifRadioGroup and NaifRadio', () => {
+  it('the group is a named radiogroup; its radios are native and share one name', () => {
+    const { groups, radios } = setup();
+    expect(groups[0].getAttribute('role')).toBe('radiogroup');
+    expect(groups[0].getAttribute('aria-label'), 'label input').toBe('Migration');
+    expect(groups[1].getAttribute('aria-label'), 'plain aria-label').toBe('Placement');
+
+    const names = new Set(radios(0).map((r) => r.name));
+    expect(names.size, 'one name in the group').toBe(1);
+    expect(radios(0)[0].name, 'groups do not share a name').not.toBe(radios(1)[0].name);
+    expect(radios(0).map((r) => r.value)).toEqual(['live', 'quick', 'cold']);
+  });
+
+  it('checks the radio that holds the value, and draws its dot', () => {
+    const { groups, radios } = setup();
+    expect(radios(0).map((r) => r.checked)).toEqual([true, false, false]);
+    const hosts = groups[0].querySelectorAll('naif-radio');
+    expect(hosts[0].classList).toContain('naif-radio--checked');
+    expect(hosts[1].classList).not.toContain('naif-radio--checked');
+  });
+
+  it('choosing a radio sets the group value; the page setting it moves the check', () => {
+    const { fixture, host, radios } = setup();
+    radios(0)[1].click();
+    fixture.detectChanges();
+    expect(host.migration(), 'value after click').toBe('quick');
+    expect(radios(0).map((r) => r.checked)).toEqual([false, true, false]);
+
+    host.migration.set('live');
+    fixture.detectChanges();
+    expect(radios(0).map((r) => r.checked)).toEqual([true, false, false]);
+
+    host.migration.set(null);
+    fixture.detectChanges();
+    expect(
+      radios(0).some((r) => r.checked),
+      'nothing checked',
+    ).toBe(false);
+  });
+
+  it('a reason keeps the radio focusable, says why and the choice does not move', () => {
+    const { fixture, host, groups, radios } = setup();
+    const cold = radios(0)[2];
+    expect(cold.disabled, 'stays focusable').toBe(false);
+    expect(cold.getAttribute('aria-disabled')).toBe('true');
+    expect(cold.getAttribute('title')).toBe('Requires Hyper-V Administrator role');
+    expect(groups[0].querySelectorAll('naif-radio')[2].classList).toContain('naif-radio--off');
+
+    cold.click();
+    fixture.detectChanges();
+    expect(host.migration(), 'value unchanged').toBe('live');
+    expect(radios(0).map((r) => r.checked)).toEqual([true, false, false]);
+  });
+
+  it('a disabled group disables every radio natively', () => {
+    const { fixture, host, radios } = setup();
+    host.disabled.set(true);
+    host.reason.set('');
+    fixture.detectChanges();
+    expect(radios(0).every((r) => r.disabled)).toBe(true);
+  });
+
+  it('works with a FormControl: reads, writes and disables', () => {
+    const { fixture, host, radios } = setup();
+    expect(
+      radios(1).map((r) => r.checked),
+      'initial value',
+    ).toEqual([false, true]);
+
+    radios(1)[0].click();
+    fixture.detectChanges();
+    expect(host.control.value).toBe('any');
+
+    host.control.setValue('preferred');
+    fixture.detectChanges();
+    expect(radios(1).map((r) => r.checked)).toEqual([false, true]);
+
+    host.control.disable();
+    fixture.detectChanges();
+    expect(radios(1).every((r) => r.disabled)).toBe(true);
+  });
+});

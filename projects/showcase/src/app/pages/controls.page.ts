@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { COMPONENTS, PROGRESS_WORD } from '../catalog';
 import { Page } from '../ui/page';
 import { ButtonSection } from './controls/button.section';
+import { ChoiceSection } from './controls/choice.section';
 import { DisplaySection } from './controls/display.section';
 
 /**
@@ -11,7 +12,7 @@ import { DisplaySection } from './controls/display.section';
 @Component({
   selector: 'app-controls-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, ButtonSection, DisplaySection],
+  imports: [Page, ButtonSection, ChoiceSection, DisplaySection],
   template: `
     <app-page
       label="Kontroller · §7–§9 · Faz 2"
@@ -31,6 +32,7 @@ import { DisplaySection } from './controls/display.section';
         }
       </nav>
       <app-button-section />
+      <app-choice-section />
       <app-display-section />
     </app-page>
   `,
