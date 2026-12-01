@@ -74,38 +74,41 @@
   --nf-space-64: 64px;
 
   /* semantic colour — light-dark() */
-  --nf-surface-ground:          light-dark(var(--nf-gray-50), var(--nf-gray-975));
-  --nf-surface-sheet:           light-dark(var(--nf-gray-25), var(--nf-gray-925));
-  --nf-surface-band:            light-dark(var(--nf-gray-40), var(--nf-gray-900));
-  --nf-surface-hover:           light-dark(var(--nf-gray-40), var(--nf-gray-900));
-  --nf-surface-selected:        light-dark(var(--nf-blue-50), var(--nf-blue-950));
-  --nf-line-rule:               light-dark(var(--nf-gray-125), var(--nf-gray-850));
-  --nf-line-rule-strong:        light-dark(var(--nf-gray-200), var(--nf-gray-750));
-  --nf-line-frame:              light-dark(var(--nf-gray-150), var(--nf-gray-800));
-  --nf-line-frame-hover:        light-dark(var(--nf-gray-300), var(--nf-gray-600));
-  --nf-line-divider:            light-dark(var(--nf-gray-100), var(--nf-gray-850));
-  --nf-line-row:                light-dark(var(--nf-gray-75), var(--nf-gray-875));
-  --nf-line-selected:           light-dark(var(--nf-blue-100), var(--nf-blue-900));
-  --nf-line-control:            light-dark(var(--nf-gray-400), var(--nf-gray-500));
-  --nf-line-dashed:             light-dark(var(--nf-gray-250), var(--nf-gray-700));
-  --nf-text-primary:            light-dark(var(--nf-gray-950), var(--nf-gray-60));
-  --nf-text-secondary:          light-dark(var(--nf-gray-750), var(--nf-gray-200));
-  --nf-text-tertiary:           light-dark(var(--nf-gray-600), var(--nf-gray-325));
-  --nf-text-disabled:           light-dark(var(--nf-gray-350), var(--nf-gray-500));
-  --nf-text-inverse:            light-dark(var(--nf-gray-25), var(--nf-gray-925));
-  --nf-accent:                  light-dark(var(--nf-blue-700), var(--nf-blue-400));
-  --nf-accent-hover:            light-dark(var(--nf-blue-800), var(--nf-blue-300));
-  --nf-status-ok:               light-dark(var(--nf-green-700), var(--nf-green-400));
-  --nf-status-watch:            light-dark(var(--nf-amber-700), var(--nf-amber-400));
-  --nf-status-critical:         light-dark(var(--nf-red-700), var(--nf-red-400));
-  --nf-status-critical-pressed: light-dark(var(--nf-red-800), var(--nf-red-300));
-  --nf-fill-pressed:            light-dark(var(--nf-black), var(--nf-white));
-  --nf-fill-pressed-quiet:      light-dark(var(--nf-gray-75), var(--nf-gray-875));
-  --nf-fill-plate:              light-dark(var(--nf-gray-75), var(--nf-gray-875));
-  --nf-fill-plate-hover:        light-dark(var(--nf-gray-125), var(--nf-gray-800));
-  --nf-fill-plate-pressed:      light-dark(var(--nf-gray-150), var(--nf-gray-750));
-  --nf-fill-critical-quiet:     light-dark(var(--nf-red-50), var(--nf-red-950));
-  --nf-overlay-scrim:           light-dark(rgb(17 19 22 / 0.32), rgb(0 0 0 / 0.6));
+  --nf-surface-ground:            light-dark(var(--nf-gray-50), var(--nf-gray-975));
+  --nf-surface-sheet:             light-dark(var(--nf-gray-25), var(--nf-gray-925));
+  --nf-surface-band:              light-dark(var(--nf-gray-40), var(--nf-gray-900));
+  --nf-surface-hover:             light-dark(var(--nf-gray-40), var(--nf-gray-900));
+  --nf-surface-selected:          light-dark(var(--nf-blue-50), var(--nf-blue-950));
+  --nf-line-rule:                 light-dark(var(--nf-gray-125), var(--nf-gray-850));
+  --nf-line-rule-strong:          light-dark(var(--nf-gray-200), var(--nf-gray-750));
+  --nf-line-frame:                light-dark(var(--nf-gray-150), var(--nf-gray-800));
+  --nf-line-frame-hover:          light-dark(var(--nf-gray-300), var(--nf-gray-600));
+  --nf-line-divider:              light-dark(var(--nf-gray-100), var(--nf-gray-850));
+  --nf-line-row:                  light-dark(var(--nf-gray-75), var(--nf-gray-875));
+  --nf-line-selected:             light-dark(var(--nf-blue-100), var(--nf-blue-900));
+  --nf-line-control:              light-dark(var(--nf-gray-400), var(--nf-gray-500));
+  --nf-line-dashed:               light-dark(var(--nf-gray-250), var(--nf-gray-700));
+  --nf-text-primary:              light-dark(var(--nf-gray-950), var(--nf-gray-60));
+  --nf-text-secondary:            light-dark(var(--nf-gray-750), var(--nf-gray-200));
+  --nf-text-tertiary:             light-dark(var(--nf-gray-600), var(--nf-gray-325));
+  --nf-text-disabled:             light-dark(var(--nf-gray-350), var(--nf-gray-500));
+  --nf-text-inverse:              light-dark(var(--nf-gray-25), var(--nf-gray-925));
+  --nf-accent:                    light-dark(var(--nf-blue-700), var(--nf-blue-400));
+  --nf-accent-hover:              light-dark(var(--nf-blue-800), var(--nf-blue-300));
+  --nf-status-ok:                 light-dark(var(--nf-green-700), var(--nf-green-400));
+  --nf-status-watch:              light-dark(var(--nf-amber-700), var(--nf-amber-400));
+  --nf-status-critical:           light-dark(var(--nf-red-700), var(--nf-red-400));
+  --nf-status-critical-pressed:   light-dark(var(--nf-red-800), var(--nf-red-300));
+  --nf-fill-pressed:              light-dark(var(--nf-black), var(--nf-white));
+  --nf-fill-pressed-quiet:        light-dark(var(--nf-gray-75), var(--nf-gray-875));
+  --nf-fill-plate:                light-dark(var(--nf-gray-75), var(--nf-gray-875));
+  --nf-fill-plate-hover:          light-dark(var(--nf-gray-125), var(--nf-gray-800));
+  --nf-fill-plate-pressed:        light-dark(var(--nf-gray-150), var(--nf-gray-750));
+  --nf-fill-critical-quiet:       light-dark(var(--nf-red-50), var(--nf-red-950));
+  --nf-fill-accent-plate:         light-dark(var(--nf-blue-50), var(--nf-blue-950));
+  --nf-fill-accent-plate-hover:   light-dark(var(--nf-blue-100), var(--nf-blue-900));
+  --nf-fill-accent-plate-pressed: light-dark(var(--nf-blue-300), var(--nf-blue-800));
+  --nf-overlay-scrim:             light-dark(rgb(17 19 22 / 0.32), rgb(0 0 0 / 0.6));
   --nf-overlay-mat-color: var(--nf-surface-ground);
 
   /* type: font shorthand + tracking */
@@ -227,6 +230,9 @@
     --nf-fill-plate-hover: var(--nf-gray-125);
     --nf-fill-plate-pressed: var(--nf-gray-150);
     --nf-fill-critical-quiet: var(--nf-red-50);
+    --nf-fill-accent-plate: var(--nf-blue-50);
+    --nf-fill-accent-plate-hover: var(--nf-blue-100);
+    --nf-fill-accent-plate-pressed: var(--nf-blue-300);
     --nf-overlay-scrim: rgb(17 19 22 / 0.32);
   }
   :root[data-theme="dark"] {
@@ -261,6 +267,9 @@
     --nf-fill-plate-hover: var(--nf-gray-800);
     --nf-fill-plate-pressed: var(--nf-gray-750);
     --nf-fill-critical-quiet: var(--nf-red-950);
+    --nf-fill-accent-plate: var(--nf-blue-950);
+    --nf-fill-accent-plate-hover: var(--nf-blue-900);
+    --nf-fill-accent-plate-pressed: var(--nf-blue-800);
     --nf-overlay-scrim: rgb(0 0 0 / 0.6);
   }
   @media (prefers-color-scheme: dark) {
@@ -296,6 +305,9 @@
       --nf-fill-plate-hover: var(--nf-gray-800);
       --nf-fill-plate-pressed: var(--nf-gray-750);
       --nf-fill-critical-quiet: var(--nf-red-950);
+      --nf-fill-accent-plate: var(--nf-blue-950);
+      --nf-fill-accent-plate-hover: var(--nf-blue-900);
+      --nf-fill-accent-plate-pressed: var(--nf-blue-800);
       --nf-overlay-scrim: rgb(0 0 0 / 0.6);
     }
   }

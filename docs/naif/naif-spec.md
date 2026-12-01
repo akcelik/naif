@@ -177,7 +177,7 @@ Bir içeriğin hangi yüzeye ve hangi çizgiye oturacağını içeriğin sahibi 
 
 ## 7. Button
 
-Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plakadır: zeminden bir ton ayrı (`fill-plate`). Primary ekrandaki tek mürekkep plakadır (`text-primary` zemin, `text-inverse` metin). Hover'da buton kendini bir hareketle söyler: daha koyu bir ton plakaya baştan sona yayılır, mürekkebin aharlı kâğıda işlemesi gibi (`transform: scaleX`, `--nf-motion-hover`); basılıyken ton bir kademe daha koyulaşır. Butonda çizgi, kenar ve çerçeve yoktur; etiket yerinden oynamaz. Busy'de ilerleme de bir tondur: plaka yüzde kadar dolar, bilinmiyorsa ton kayar. Dört varyant, üç boyut ve altı durum vardır.
+Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plakadır: zeminden bir ton ayrı (`fill-plate`). Primary ağırlıkla değil tonla ayrılır: aynı plaka, accent'in soluk bir tonunda (`fill-accent-plate`), yazı `accent` ve 600 ağırlıkta; kalabalık bir ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Hover'da buton kendini bir hareketle söyler: daha koyu bir ton plakaya baştan sona yayılır, mürekkebin aharlı kâğıda işlemesi gibi (`transform: scaleX`, `--nf-motion-hover`); basılıyken ton bir kademe daha koyulaşır. Butonda çizgi, kenar ve çerçeve yoktur; etiket yerinden oynamaz. Busy'de ilerleme de bir tondur: plaka yüzde kadar dolar, bilinmiyorsa ton kayar. Dört varyant, üç boyut ve altı durum vardır.
 
 **Ortak ölçüler:** `box-sizing: border-box`, kenar yok (forced colors altında 1 px `ButtonText`), `border-radius: 0`, `gap: 8px`, `font: 500 13px`, `white-space: nowrap`, ikon 14 px.
 
@@ -190,7 +190,7 @@ Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plak
 
 | Varyant | Rest | Hover | Pressed | Disabled |
 | --- | --- | --- | --- | --- |
-| primary | zemin `text-primary`, metin `text-inverse` | `accent` tonu yayılır | `accent-hover` | plaka `fill-plate`, metin `text-disabled` |
+| primary | zemin `fill-accent-plate`, metin `accent` 600 | `fill-accent-plate-hover` tonu yayılır | `fill-accent-plate-pressed`, metin `accent-hover` | plaka `fill-plate`, metin `text-disabled` |
 | secondary | zemin `fill-plate`, metin `text-primary` | `fill-plate-hover` tonu yayılır | `fill-plate-pressed` | aynı |
 | quiet | plaka yok, metin `accent`, yatay iç boşluk 6 px | `fill-plate` tonu yayılır | `fill-plate-hover`, metin `accent-hover` | metin `text-disabled` |
 | danger | zemin `fill-plate`, metin `status-critical` | `fill-critical-quiet` tonu yayılır | `status-critical-pressed`, metin `text-inverse` | aynı |

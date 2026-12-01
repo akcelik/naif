@@ -14,9 +14,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <h2 id="button-h" class="component__title">Button</h2>
       <p class="component__lead">
         Butonlar çizilmez, hissedilir: kenarsız, çizgisiz bir plaka, zeminden bir ton ayrı. Primary
-        ekrandaki tek mürekkep plakadır. Üzerine gelindiğinde buton kendini söyler: daha koyu bir
-        ton, mürekkebin aharlı kâğıda işlemesi gibi plakaya yayılır. Etiket yerinden oynamaz.
-        Yetkisiz bir eylem gizlenmez: pasif görünür ve nedenini söyler.
+        ağırlıkla değil tonla ayrılır: aynı plaka, çini mavisinin soluk bir tonunda; kalabalık bir
+        ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Üzerine gelindiğinde buton kendini
+        söyler: daha koyu bir ton, mürekkebin aharlı kâğıda işlemesi gibi plakaya yayılır. Etiket
+        yerinden oynamaz. Yetkisiz bir eylem gizlenmez: pasif görünür ve nedenini söyler.
       </p>
       <app-demo
         letter="A"
@@ -57,6 +58,39 @@ import { SECTION_STYLES } from '../../ui/section.css';
 
       <app-demo
         letter="B"
+        heading="Kalabalıkta"
+        description="Bir nesne sayfasının eylem çubuğu: beş eylem yan yana. Primary yolu gösterir ama öbürlerini bastırmaz; hepsi aynı ağırlıkta plakalardır."
+        stack
+      >
+        <ng-template>
+          <div class="crowd">
+            <div class="crowd__id">
+              <div class="crowd__label">Volume group · DC2</div>
+              <div class="crowd__name">DC2.TnD.VG.01</div>
+              <div class="crowd__meta">
+                <span class="crowd__dot"></span>4 of 4 ready · as of 11:46
+              </div>
+            </div>
+            <div class="crowd__actions">
+              <button naif-button icon="refresh">Rescan</button>
+              <button naif-button icon="download">Export</button>
+              <button naif-button variant="primary" icon="plus">Add CSV</button>
+              <button naif-button variant="danger">Remove</button>
+              <button naif-button variant="quiet">Activity</button>
+              <button
+                naif-button
+                variant="ghost"
+                icon="more"
+                iconOnly
+                aria-label="More actions"
+              ></button>
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
         heading="Boyutlar"
         description="S 28 px, M 32 px (varsayılan), L 40 px. İkon her boyutta 14 px. Dokunmatik yoğunlukta L kullanılır."
       >
@@ -80,7 +114,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </app-demo>
 
       <app-demo
-        letter="C"
+        letter="D"
         heading="İkon, yön oku ve bağlantı"
         description="İkon etiketten önce; yön oku etiketten sonra. Bir yere götüren eylem bir <a>'dır."
       >
@@ -103,7 +137,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </app-demo>
 
       <app-demo
-        letter="D"
+        letter="E"
         heading="Busy"
         description="Etiket fiile döner, ilerleme plakaya bir ton olarak işler: yüzde biliniyorsa plaka o kadar dolar, bilinmiyorsa ton kayar (azaltılmış harekette tam genişlikte, %40 opaklıkta durur). Tıklama yok sayılır."
       >
@@ -117,7 +151,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </app-demo>
 
       <app-demo
-        letter="E"
+        letter="F"
         heading="Bileşik butonlar"
         description="Bitişik grupta plakalar yan yana, aralarında bir kıl payı zemin. Split: primary ve kare bir chevron; chevron'un etiketi zorunludur."
       >
@@ -193,6 +227,43 @@ import { SECTION_STYLES } from '../../ui/section.css';
       }
       .row + .row {
         margin-top: 14px;
+      }
+      .crowd {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .crowd__label {
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        color: var(--nf-text-tertiary);
+      }
+      .crowd__name {
+        margin-top: 4px;
+        font: var(--nf-type-title);
+        letter-spacing: var(--nf-type-title-tracking);
+      }
+      .crowd__meta {
+        margin-top: 6px;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
+      .crowd__dot {
+        display: inline-block;
+        width: var(--nf-dot);
+        height: var(--nf-dot);
+        margin-right: 7px;
+        border-radius: 50%;
+        background: var(--nf-status-ok);
+        vertical-align: 1px;
+      }
+      .crowd__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
       }
     `,
   ],

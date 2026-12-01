@@ -35,7 +35,7 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Üç yüzey: `surface-ground` (sayfa), `surface-sheet` (veri yüzeyi, kabuk, katman), `surface-band` (sheet içindeki başlık/alt bilgi şeridi).
 - Renk = durum. Normal durum nötrdür; `accent` yalnızca etkileşim, `status-*` yalnızca durum için.
 - Durum çerçevede taşınır: hover, seçim ve odak çerçeve/çizgi/zemin tonunu değiştirir, içerik yerinden oynamaz.
-- Butonlar hissedilir, çizilmez (K-7): kenarsız, çizgisiz `fill-plate` plakası; primary tek mürekkep plakadır. Hover'da daha koyu bir ton plakaya yayılır (mürekkebin âhere işlemesi). Butona çizgi ya da çerçeve koyma; istisna yalnız klavye odağı ve forced colors kenarı.
+- Butonlar hissedilir, çizilmez (K-7): kenarsız, çizgisiz `fill-plate` plakası; primary ağırlıkla değil tonla ayrılır (soluk accent plakası, accent yazı). Hiçbir öğe ekranın geri kalanını bastırmaz. Hover'da daha koyu bir ton plakaya yayılır (mürekkebin âhere işlemesi). Butona çizgi ya da çerçeve koyma; istisna yalnız klavye odağı ve forced colors kenarı.
 - Odak: `:focus-visible { outline: 1px solid var(--nf-accent); outline-offset: 2px; }`; satırda ve menü öğesinde içte 1 px accent çizgi.
 - Yazı yalnızca `--nf-type-*` token'larıyla. En küçük boyut 12 px; 10.5 px yalnızca LABEL. Kökte `font-feature-settings: "tnum" 1, "ss02" 1`. Inter ve IBM Plex Mono woff2 olarak gömülür; Google Fonts ya da CDN çağrısı yok.
 - İkonlar 16 ızgarada, yalnız çizgi, `currentColor`, `vector-effect: non-scaling-stroke`; kalınlık bileşenden gelir (glyph 1.1, ui 1.3, chevron 1.5). Dolu ikon yok.

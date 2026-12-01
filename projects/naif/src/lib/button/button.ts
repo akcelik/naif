@@ -16,7 +16,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
 /**
  * A button (spec §7, as revised in docs/naif/naif-kararlar.md, K-7): felt,
  * not outlined — a plate one tone off the surface, no edge, no line; the
- * primary is the one plate in ink. On hover a deeper tone soaks across the
+ * primary is the same plate in a quiet tint of the accent. On hover a deeper tone soaks across the
  * plate, as ink into prepared paper: the button's "I am a button". Native
  * first — put it on a `<button>`, or on an `<a>` when it goes somewhere:
  *
@@ -151,13 +151,18 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         width: var(--nf-control-l);
       }
 
-      /* primary: the one plate in ink; the tone that soaks in is the accent,
-         the colour of interaction */
+      /* primary: told apart by hue, not by weight — a quiet tint of the
+         accent and the accent's word, a step bolder so it reads without
+         colour too. Among many it is a hint, never a shout. */
       .naif-button--primary {
-        background: var(--nf-text-primary);
-        color: var(--nf-text-inverse);
-        --naif-button-wash: var(--nf-accent);
-        --naif-button-press: var(--nf-accent-hover);
+        background: var(--nf-fill-accent-plate);
+        color: var(--nf-accent);
+        font-weight: 600;
+        --naif-button-wash: var(--nf-fill-accent-plate-hover);
+        --naif-button-press: var(--nf-fill-accent-plate-pressed);
+      }
+      .naif-button--primary:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
+        color: var(--nf-accent-hover);
       }
 
       /* danger: the critical word on the plate; as the hand comes near, the

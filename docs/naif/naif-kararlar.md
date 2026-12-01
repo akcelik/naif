@@ -35,9 +35,9 @@ Spec'i (`naif-spec.md`) değiştiren ya da tamamlayan kararlar, tarihleriyle. Bi
 Süsleme yalnız 1 px çizgiyle kurulan girihtir (Selçuklu yıldız ve haç örgüsü) ve görsel kurallara uyar. Hat taklidi yapılmaz; söze dayanan bilgiler "atfedilen" diye verilir.
 
 **K-7 — Butonlar hissedilir, çizilmez.** Butonda kenar, çizgi ve çerçeve yoktur; keskin bir çizgi naifliğin ötesine geçer.
-- Dinlenen buton zeminden bir ton ayrı bir plakadır (`fill-plate`); primary tek mürekkep plakadır.
+- Dinlenen buton zeminden bir ton ayrı bir plakadır (`fill-plate`).
 - Hover'da buton kendini bir hareketle söyler: daha koyu bir ton, mürekkebin aharlı kâğıda işlemesi gibi plakaya baştan sona yayılır (`--nf-motion-hover`, 320 ms).
-  - Primary'de yayılan ton accent'tir (etkileşimin rengi).
+  - Primary ağırlıkla değil tonla ayrılır: accent'in soluk tonunda bir plaka (`fill-accent-plate`), yazı `accent` 600. Yayılan ton bir kademe koyusu (`fill-accent-plate-hover`).
   - Danger'da yayılan ton durumun kendi hafif tonudur (`fill-critical-quiet`).
 - Basılıyken ton bir kademe daha koyulaşır.
 - Busy'de ilerleme de bir tondur.
@@ -46,6 +46,7 @@ Süsleme yalnız 1 px çizgiyle kurulan girihtir (Selçuklu yıldız ve haç ör
 - Yalnız iki istisna var:
   - klavye odak halkası (erişilebilirlik için zorunlu, fareyle görünmez);
   - forced colors altındaki 1 px `ButtonText` kenarı.
-- Yeni token'lar: `fill-plate`, `fill-plate-hover`, `fill-plate-pressed`, `fill-critical-quiet` (yeni primitive'ler red-50, red-950) ve `motion-hover`.
+- Yeni token'lar: `fill-plate`, `fill-plate-hover`, `fill-plate-pressed`, `fill-critical-quiet` (yeni primitive'ler red-50, red-950), `fill-accent-plate`, `fill-accent-plate-hover`, `fill-accent-plate-pressed` ve `motion-hover`.
 - Plakanın aldığı her tonda yazı 4.5:1'i aşar (`scripts/contrast.mjs`).
 - İlk deneme hover'da iki ince çizgi çekiyordu; kullanıcı çizgiyi istemedi, ton geldi.
+- İlk primary siyah bir mürekkep plakasıydı; kalabalık bir ekranda öbür her şeyi bastırdığı için naif kültürüne aykırı bulundu. Primary artık ağırlıkla değil tonla ayrılır.

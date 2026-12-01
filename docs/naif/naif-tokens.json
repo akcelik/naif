@@ -718,6 +718,48 @@
         },
         "$description": "The tone that soaks into a danger button on hover: the state shows itself as the hand comes near"
       },
+      "fill-accent-plate": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.50}",
+          "dark": "{primitive.color.blue.950}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#E8EDF4",
+            "dark": "#1B2736"
+          }
+        },
+        "$description": "Primary button at rest: the plate in a quiet tint of the accent — told apart by hue, not by weight"
+      },
+      "fill-accent-plate-hover": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.100}",
+          "dark": "{primitive.color.blue.900}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#CDD6E2",
+            "dark": "#2F3F53"
+          }
+        },
+        "$description": "The tone that soaks into a primary plate on hover"
+      },
+      "fill-accent-plate-pressed": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.300}",
+          "dark": "{primitive.color.blue.800}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#B8D0EC",
+            "dark": "#1F3B5C"
+          }
+        },
+        "$description": "Primary plate while pressed"
+      },
       "overlay-scrim": {
         "$type": "color",
         "$value": {
