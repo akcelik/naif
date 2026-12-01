@@ -1,0 +1,201 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+
+/** The surface a meter sits on; it chooses the tone of the track. */
+export type NaifMeterSurface = 'sheet' | 'ground';
+
+/**
+ * How far a value stands from its threshold (spec §9). The notch is the
+ * threshold; colour comes only once it is passed.
+ *
+ *   <naif-meter label="CPU" [value]="42" [threshold]="70" />
+ *   <naif-meter label="HV-DC2-N01" [value]="34" quiet />          in a datagrid
+ *   <naif-meter label="Memory" [value]="61" surface="ground" />  on the page itself
+ *
+ * A 2px track and a 2px fill — the measure itself, not a frame (decision
+ * K-8). The fill is never thinner than 2px while the value is above zero, so
+ * 0.4% still shows. Thresholds are policy data: they come from the API, never
+ * from a constant in the page.
+ *
+ * The value is a percentage, 0–100, written with `Intl.NumberFormat` to one
+ * decimal; the `%` is its own quieter span.
+ */
+@Component({
+  selector: 'naif-meter',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  template: `@if (label() || showValue()) {
+      <div class="naif-meter__head">
+        <span class="naif-meter__label">{{ label() }}</span>
+        @if (showValue()) {
+          <span class="naif-meter__value"
+            >{{ formatted() }}<span class="naif-meter__unit">%</span></span
+          >
+        }
+      </div>
+    }
+    <div class="naif-meter__track">
+      <div
+        class="naif-meter__fill"
+        [class.naif-meter__fill--some]="percent() > 0"
+        [style.width.%]="percent()"
+      ></div>
+      @if (notch() !== null) {
+        <div class="naif-meter__notch" [style.left.%]="notch()"></div>
+      }
+    </div>`,
+  host: {
+    class: 'naif-meter',
+    role: 'meter',
+    'aria-valuemin': '0',
+    'aria-valuemax': '100',
+    '[attr.aria-valuenow]': 'percent()',
+    '[attr.aria-valuetext]': 'valueText()',
+    '[attr.aria-label]': 'label() || null',
+    '[class.naif-meter--over]': 'over()',
+    '[class.naif-meter--quiet]': 'quiet()',
+    '[class.naif-meter--ground]': "surface() === 'ground'",
+  },
+  styles: [
+    `
+      .naif-meter {
+        display: block;
+        min-width: 0;
+      }
+      /* The name on the left, the value on the right, 7px above the track. */
+      .naif-meter__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 7px;
+        font: var(--nf-type-meta);
+      }
+      .naif-meter__label {
+        min-width: 0;
+        overflow: hidden;
+        color: var(--nf-text-tertiary);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .naif-meter__value {
+        flex: none;
+        color: var(--nf-text-primary);
+        font-weight: 600;
+      }
+      .naif-meter__unit {
+        color: var(--nf-text-tertiary);
+        font-weight: 400;
+      }
+
+      /* The track: a 2px mark, the divider's tone on a sheet, the rule's on
+         the ground. */
+      .naif-meter__track {
+        position: relative;
+        height: var(--nf-meter);
+        background: var(--nf-line-divider);
+      }
+      .naif-meter--ground .naif-meter__track {
+        background: var(--nf-line-rule);
+      }
+      .naif-meter__fill {
+        max-width: 100%;
+        height: 100%;
+        background: var(--nf-text-primary);
+      }
+      .naif-meter__fill--some {
+        min-width: var(--nf-meter);
+      }
+      .naif-meter--quiet .naif-meter__fill {
+        background: var(--nf-text-secondary);
+      }
+      /* Past the threshold the fill and the value take the watch colour. */
+      .naif-meter--over .naif-meter__fill {
+        background: var(--nf-status-watch);
+      }
+      .naif-meter--over .naif-meter__value {
+        color: var(--nf-status-watch);
+      }
+      /* The threshold: a 1 × 10px notch across the track. */
+      .naif-meter__notch {
+        position: absolute;
+        top: -4px;
+        width: var(--nf-line);
+        height: 10px;
+        background: var(--nf-text-tertiary);
+      }
+
+      /* Forced colours: the track, the fill and the notch keep their shape,
+         in the system's colours. */
+      @media (forced-colors: active) {
+        .naif-meter__track,
+        .naif-meter__fill,
+        .naif-meter__notch {
+          forced-color-adjust: none;
+        }
+        .naif-meter__track {
+          background: GrayText;
+        }
+        .naif-meter__fill,
+        .naif-meter--quiet .naif-meter__fill,
+        .naif-meter--over .naif-meter__fill {
+          background: CanvasText;
+        }
+        .naif-meter__notch {
+          background: CanvasText;
+        }
+      }
+    `,
+  ],
+})
+export class NaifMeter {
+  private readonly locale = inject(LOCALE_ID);
+
+  /** The value, a percentage 0–100. */
+  readonly value = input(0);
+  /** The threshold, 0–100: where the notch stands and the colour begins. */
+  readonly threshold = input<number | null | undefined>(undefined);
+  /** The measure's name, shown on the left and read as the meter's name. */
+  readonly label = input('');
+  /** Shows the value on the right of the label row. */
+  readonly showValue = input(true, { transform: booleanAttribute });
+  /** The surface the meter sits on: `sheet` (default) or `ground`. */
+  readonly surface = input<NaifMeterSurface>('sheet');
+  /** A quieter fill (`text-secondary`), for a datagrid's many rows. */
+  readonly quiet = input(false, { transform: booleanAttribute });
+
+  private readonly number = computed(
+    () =>
+      new Intl.NumberFormat(this.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  );
+
+  protected readonly percent = computed(() => clamp(this.value()));
+  protected readonly notch = computed(() => {
+    const threshold = this.threshold();
+    return threshold === null || threshold === undefined ? null : clamp(threshold);
+  });
+  protected readonly over = computed(() => {
+    const notch = this.notch();
+    return notch !== null && this.percent() > notch;
+  });
+  protected readonly formatted = computed(() => this.number().format(this.percent()));
+  protected readonly valueText = computed(() => {
+    const text = `${this.formatted()}%`;
+    const notch = this.notch();
+    if (notch === null) return text;
+    const at = `${this.number().format(notch)}%`;
+    return this.over() ? `${text}, above the ${at} threshold` : `${text}, threshold ${at}`;
+  });
+}
+
+function clamp(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+}

@@ -8,3 +8,6 @@ export * from './lib/icon/glyphs';
 export * from './lib/icon/icon';
 export * from './lib/theme/theme';
 export * from './lib/button/button';
+export * from './lib/tag/tag';
+export * from './lib/status/status';
+export * from './lib/meter/meter';
