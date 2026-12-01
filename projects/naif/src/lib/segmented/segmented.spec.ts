@@ -1,0 +1,107 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifSegmented, NaifSegmentedOption } from './segmented';
+
+@Component({
+  imports: [NaifSegmented, ReactiveFormsModule],
+  template: `
+    <naif-segmented label="Range" [options]="ranges" [(value)]="range" [disabled]="disabled()" />
+    <naif-segmented aria-label="Filter by status" [options]="filters" [formControl]="control" />
+  `,
+})
+class Host {
+  ranges: NaifSegmentedOption[] = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' },
+  ];
+  filters: NaifSegmentedOption[] = [
+    { value: 'all', label: 'All', count: 1284 },
+    { value: 'watch', label: 'Watch', count: 3 },
+    { value: 'critical', label: 'Critical', count: 0 },
+  ];
+  range = signal<string | null>('week');
+  disabled = signal(false);
+  control = new FormControl<string | null>('all');
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const groups = el.querySelectorAll<HTMLElement>('naif-segmented');
+  const radios = (g: number) =>
+    Array.from(groups[g].querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+  const segments = (g: number) =>
+    Array.from(groups[g].querySelectorAll<HTMLLabelElement>('.naif-segmented__segment'));
+  return { fixture, host: fixture.componentInstance, groups, radios, segments };
+}
+
+describe('NaifSegmented', () => {
+  it('is a named radiogroup of native radios, one per option, sharing one name', () => {
+    const { groups, radios, segments } = setup();
+    expect(groups[0].getAttribute('role')).toBe('radiogroup');
+    expect(groups[0].getAttribute('aria-label')).toBe('Range');
+    expect(groups[1].getAttribute('aria-label')).toBe('Filter by status');
+    expect(segments(0).map((s) => s.textContent?.trim())).toEqual(['Day', 'Week', 'Month']);
+    expect(new Set(radios(0).map((r) => r.name)).size, 'one name').toBe(1);
+    expect(radios(0)[0].name).not.toBe(radios(1)[0].name);
+    expect(
+      radios(0).every((r) => r.closest('label')),
+      'each radio in its plate',
+    ).toBe(true);
+  });
+
+  it('marks the chosen segment, and a click chooses another', () => {
+    const { fixture, host, radios, segments } = setup();
+    expect(radios(0).map((r) => r.checked)).toEqual([false, true, false]);
+    expect(segments(0)[1].classList).toContain('naif-segmented__segment--checked');
+
+    radios(0)[2].click();
+    fixture.detectChanges();
+    expect(host.range(), 'value after click').toBe('month');
+    expect(segments(0)[2].classList).toContain('naif-segmented__segment--checked');
+    expect(segments(0)[1].classList).not.toContain('naif-segmented__segment--checked');
+
+    host.range.set('day');
+    fixture.detectChanges();
+    expect(radios(0).map((r) => r.checked)).toEqual([true, false, false]);
+  });
+
+  it('draws counts formatted for the locale, and names each radio with its count', () => {
+    const { groups, radios } = setup();
+    const counts = Array.from(groups[1].querySelectorAll('.naif-segmented__count')).map(
+      (c) => c.textContent,
+    );
+    expect(counts, 'a zero is a count too').toEqual(['1,284', '3', '0']);
+    expect(radios(1)[0].getAttribute('aria-label')).toBe('All 1,284');
+    expect(groups[0].querySelector('.naif-segmented__count'), 'no count, no mono').toBeNull();
+    expect(radios(0)[0].getAttribute('aria-label'), 'no count: the label names it').toBeNull();
+  });
+
+  it('disabled disables every radio natively', () => {
+    const { fixture, host, groups, radios } = setup();
+    host.disabled.set(true);
+    fixture.detectChanges();
+    expect(radios(0).every((r) => r.disabled)).toBe(true);
+    expect(groups[0].classList).toContain('naif-segmented--off');
+  });
+
+  it('works with a FormControl: reads, writes and disables', () => {
+    const { fixture, host, radios } = setup();
+    expect(radios(1).map((r) => r.checked)).toEqual([true, false, false]);
+
+    radios(1)[1].click();
+    fixture.detectChanges();
+    expect(host.control.value).toBe('watch');
+
+    host.control.setValue('critical');
+    fixture.detectChanges();
+    expect(radios(1).map((r) => r.checked)).toEqual([false, false, true]);
+
+    host.control.disable();
+    fixture.detectChanges();
+    expect(radios(1).every((r) => r.disabled)).toBe(true);
+  });
+});

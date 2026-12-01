@@ -8,3 +8,7 @@ export * from './lib/icon/glyphs';
 export * from './lib/icon/icon';
 export * from './lib/theme/theme';
 export * from './lib/button/button';
+export * from './lib/checkbox/checkbox';
+export * from './lib/radio/radio';
+export * from './lib/switch/switch';
+export * from './lib/segmented/segmented';

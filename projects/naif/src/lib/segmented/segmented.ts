@@ -1,0 +1,251 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+/** One segment: the value it stands for, its word, and an optional count. */
+export interface NaifSegmentedOption {
+  value: string;
+  label: string;
+  /** Drawn after the word in mono, formatted for the locale ("1,284"). */
+  count?: number;
+}
+
+let nextSegmented = 0;
+
+/**
+ * A segmented choice (spec §8, as revised in docs/naif/naif-kararlar.md,
+ * K-8): two to four plates side by side, a hair of surface between them, one
+ * of them chosen. The chosen plate takes the accent's quiet tint and its word
+ * the accent; no underline.
+ *
+ *   <naif-segmented label="Range" [options]="ranges" [(value)]="range" />
+ *   <naif-segmented label="Filter by status" [options]="[
+ *     { value: 'all', label: 'All', count: 1284 },
+ *     { value: 'watch', label: 'Watch', count: 3 },
+ *     { value: 'critical', label: 'Critical', count: 1 },
+ *   ]" [(value)]="filter" />
+ *
+ * Native first: a `radiogroup` of real radios, visually hidden, each inside
+ * the label that is its plate — so the arrow keys move and choose, Tab stops
+ * once, and forms read the value. `data-naif-state="hover|focus"` shows a
+ * state for documentation only: hover on the segment after the chosen one,
+ * focus on the chosen one.
+ */
+@Component({
+  selector: 'naif-segmented',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  providers: [
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifSegmented), multi: true },
+  ],
+  template: `@for (option of options(); track option.value) {
+    <label
+      class="naif-segmented__segment"
+      [class.naif-segmented__segment--checked]="option.value === value()"
+    >
+      <input
+        type="radio"
+        class="naif-segmented__input"
+        [name]="name()"
+        [value]="option.value"
+        [checked]="option.value === value()"
+        [disabled]="off()"
+        [attr.aria-label]="
+          option.count === undefined ? null : option.label + ' ' + format(option.count)
+        "
+        (change)="choose(option.value)"
+        (blur)="onTouched()"
+      />
+      <span class="naif-segmented__text" [attr.data-text]="option.label">{{ option.label }}</span>
+      @if (option.count !== undefined) {
+        <span class="naif-segmented__count">{{ format(option.count) }}</span>
+      }
+    </label>
+  }`,
+  host: {
+    class: 'naif-segmented',
+    role: 'radiogroup',
+    '[class.naif-segmented--off]': 'off()',
+    '[attr.aria-label]': 'label() || ariaLabel()',
+  },
+  styles: [
+    `
+      /* Felt, not outlined (decision K-8): plates side by side with a 1px
+         hair of the surface between them, no edge around them. The chosen
+         plate is the accent's quiet tint, its word the accent at 500. */
+      .naif-segmented {
+        display: inline-flex;
+        gap: 1px;
+        vertical-align: middle;
+      }
+      .naif-segmented__segment {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 12px;
+        background: var(--nf-fill-plate);
+        color: var(--nf-text-secondary);
+        font: var(--nf-type-meta);
+        letter-spacing: var(--nf-type-meta-tracking);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--nf-motion-hover);
+      }
+      /* The radio is there for the keyboard, the form and the screen reader;
+         the plate is what the eye reads. */
+      .naif-segmented__input {
+        appearance: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      /* The word keeps the width of its 500 weight, so choosing a segment
+         moves nothing beside it. */
+      .naif-segmented__text {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .naif-segmented__text::after {
+        content: attr(data-text);
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+        font-weight: 500;
+      }
+      .naif-segmented__count {
+        margin-left: 6px;
+        font: var(--nf-type-mono);
+        letter-spacing: var(--nf-type-mono-tracking);
+        color: var(--nf-text-tertiary);
+      }
+
+      .naif-segmented:not(.naif-segmented--off)
+        .naif-segmented__segment:not(.naif-segmented__segment--checked):hover,
+      .naif-segmented[data-naif-state~='hover']:not(.naif-segmented--off)
+        .naif-segmented__segment--checked
+        + .naif-segmented__segment {
+        background: var(--nf-fill-plate-hover);
+      }
+      /* On the hover plate the tertiary ink falls under 4.5:1; the count
+         steps up to the secondary ink there. */
+      .naif-segmented:not(.naif-segmented--off)
+        .naif-segmented__segment:not(.naif-segmented__segment--checked):hover
+        .naif-segmented__count,
+      .naif-segmented[data-naif-state~='hover']:not(.naif-segmented--off)
+        .naif-segmented__segment--checked
+        + .naif-segmented__segment
+        .naif-segmented__count {
+        color: var(--nf-text-secondary);
+      }
+
+      .naif-segmented__segment--checked {
+        background: var(--nf-fill-accent-plate);
+        color: var(--nf-accent);
+        font-weight: 500;
+        cursor: default;
+      }
+
+      /* Keyboard focus: the second thin line, inside the plate. */
+      .naif-segmented__segment:has(.naif-segmented__input:focus-visible),
+      .naif-segmented[data-naif-state~='focus'] .naif-segmented__segment--checked {
+        outline: 1px solid var(--nf-accent);
+        outline-offset: -3px;
+      }
+
+      /* unavailable: quiet plates, the disabled ink; the chosen plate one
+         tone deeper, so the value can still be read */
+      .naif-segmented--off .naif-segmented__segment {
+        background: var(--nf-fill-plate);
+        color: var(--nf-text-disabled);
+        cursor: default;
+      }
+      .naif-segmented--off .naif-segmented__segment--checked {
+        background: var(--nf-fill-plate-pressed);
+      }
+      .naif-segmented--off .naif-segmented__count {
+        color: var(--nf-text-disabled);
+      }
+
+      /* Forced colours: every plate keeps an edge; the chosen one takes the
+         highlight. */
+      @media (forced-colors: active) {
+        .naif-segmented__segment {
+          border: 1px solid CanvasText;
+        }
+        .naif-segmented__segment--checked {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+        .naif-segmented__segment--checked .naif-segmented__count {
+          color: HighlightText;
+        }
+        .naif-segmented--off .naif-segmented__segment {
+          border-color: GrayText;
+          color: GrayText;
+        }
+      }
+    `,
+  ],
+})
+export class NaifSegmented implements ControlValueAccessor {
+  private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID));
+
+  /** The segments, two to four. */
+  readonly options = input.required<NaifSegmentedOption[]>();
+  /** Two-way: `[(value)]`; the chosen option's value. */
+  readonly value = model<string | null>(null);
+  /** The group's accessible name ("Range"). `aria-label` on the element works too. */
+  readonly label = input('');
+  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  /** The radios' shared `name`; unique unless given. */
+  readonly name = input(`naif-segmented-${nextSegmented++}`);
+  /** Every segment unavailable, with the native attribute. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+
+  private readonly formDisabled = signal(false);
+  protected readonly off = computed(() => this.disabled() || this.formDisabled());
+
+  private onChange: (value: string | null) => void = () => undefined;
+  protected onTouched: () => void = () => undefined;
+
+  protected format(count: number): string {
+    return this.numbers.format(count);
+  }
+
+  protected choose(value: string): void {
+    this.value.set(value);
+    this.onChange(value);
+  }
+
+  writeValue(value: unknown): void {
+    this.value.set(value == null ? null : String(value));
+  }
+  registerOnChange(fn: (value: string | null) => void): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(disabled: boolean): void {
+    this.formDisabled.set(disabled);
+  }
+}
