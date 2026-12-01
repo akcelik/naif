@@ -106,3 +106,11 @@ Kontrol kontrol:
   - 6 px nokta + metin. Halka ve kesik halka durum işaretidir, çerçeve değildir; kalır.
   - "as of" saati `text-tertiary`.
 - **Meter:** §9 aynen. 2 px iz ve dolgu ölçümün kendisidir; çerçeve değildir, kalır.
+
+Uygulamada ortaya çıkan düzeltmeler (Faz 2):
+- **Placeholder, birim ve ikon:** `text-tertiary`, hover ve focus plakasında 4.5:1'in altına düşer (3.88–4.27). Bu yüzden placeholder, birim, ikon ve chevron dinlenirken ve hatada `text-tertiary`, hover ve focus'ta `text-secondary` olur. Segmented sayacı da hover'da `text-secondary`'ye çıkar.
+- **Çakışan hâller:** focus > hata > hover. Disabled hepsinin önündedir. Çizgi olmadığı için focus tonunu hata tonu örtemez; hata mesajı ve `aria-invalid` focus'ta da kalır.
+- **Pasif segmented:** seçili parça `fill-plate-pressed` kalır, yoksa değer yalnız yazı ağırlığıyla okunurdu.
+- **Pasif checkbox, radio ve switch:** plaka `fill-plate`'e iner; pasif işaret basılı plakada 2:1'in altına düşüyordu.
+- **Eski veri:** her durumda (yalnız ok değil) eski veri `unknown` olarak çizilir.
+- **Meter:** meter'ın `aria-valuetext`'i eşiğin hangi yanında olduğunu da söyler; bilgi yalnız renge kalmaz.

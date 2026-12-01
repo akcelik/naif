@@ -139,12 +139,34 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     ['text-inverse', 'status-critical-pressed'],
     ['accent', 'fill-plate'],
     ['accent-hover', 'fill-plate-hover'],
+    // Felt controls (K-8): field values, placeholders, units, marks and counts
+    // on every plate tone they sit on.
+    ['text-primary', 'fill-accent-plate-hover'],
+    ['text-primary', 'fill-critical-quiet'],
+    ['text-tertiary', 'fill-plate'],
+    ['text-tertiary', 'fill-critical-quiet'],
+    ['text-tertiary', 'fill-accent-plate'],
+    ['text-secondary', 'fill-plate'],
+    ['text-secondary', 'fill-plate-hover'],
+    ['text-secondary', 'fill-accent-plate-hover'],
+    ['accent', 'fill-accent-plate'],
   ]) {
     const r = ratio(s.get(ink), s.get(ground));
     readings++;
     if (r < 4.5)
       problems.push(`${mode}: ${ink} on ${ground} (button) is ${r.toFixed(2)}:1, under 4.5:1`);
     if (r < weakest.r) weakest = { r, what: `${ink} on ${ground}, ${mode}` };
+  }
+  // Marks that are not text (WCAG 1.4.11, 3:1): the check, the radio dot, the
+  // switch knob on and off.
+  for (const [mark, ground] of [
+    ['text-primary', 'fill-plate-pressed'],
+    ['text-tertiary', 'fill-plate-pressed'],
+    ['accent', 'fill-accent-plate-hover'],
+  ]) {
+    const r = ratio(s.get(mark), s.get(ground));
+    readings++;
+    if (r < 3) problems.push(`${mode}: mark ${mark} on ${ground} is ${r.toFixed(2)}:1, under 3:1`);
   }
   for (const t of ['text-primary', 'text-secondary', 'text-tertiary']) {
     const r = ratio(s.get(t), s.get('surface-hover'));

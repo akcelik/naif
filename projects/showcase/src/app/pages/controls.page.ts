@@ -18,7 +18,7 @@ import { FieldSection } from './controls/field.section';
     <app-page
       label="Kontroller · §7–§9 · Faz 2"
       heading="Temel kontroller"
-      lead="Bütün kontroller aynı kenarı kullanır (line-control) ve odakta aynı çift çizgiyi gösterir: kenar text-primary olur, dışarıda 2 px aralıkla 1 px accent çizgi belirir. Her örnek açık ve koyu temada yan yana; her durum sayfada."
+      lead="Kontroller çizilmez, hissedilir: kenar ve çerçeve yok; her kontrol zeminden bir ton ayrı bir plakadır ya da plaka üzerinde bir işarettir. Hover tonu koyulaştırır; etkileşimin yeri soluk çini mavisidir; hata soluk bir kırmızı tondur. Her örnek açık ve koyu temada yan yana; her durum sayfada."
     >
       <nav class="index" aria-label="Bu sayfadaki bileşenler">
         @for (c of controls; track c.name) {
