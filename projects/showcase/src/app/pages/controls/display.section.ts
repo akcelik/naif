@@ -1,0 +1,508 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { NaifMeter, NaifStatus, NaifStatusState, NaifTag, NaifTagAdd } from 'naif';
+import { Demo } from '../../ui/demo';
+import { ApiTable } from '../../ui/api-table';
+import { SECTION_STYLES } from '../../ui/section.css';
+
+/** The last observation of the examples: 11:46 today, in the viewer's time zone. */
+function elevenFortySix(): Date {
+  const d = new Date();
+  d.setHours(11, 46, 0, 0);
+  return d;
+}
+
+/**
+ * Tag (§8), status and meter (§9): the small marks that say what a thing is
+ * and how it stands. One section component, three components.
+ */
+@Component({
+  selector: 'app-display-section',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Demo, ApiTable, NaifTag, NaifTagAdd, NaifStatus, NaifMeter],
+  template: `
+    <section class="component" id="tag" aria-labelledby="tag-h">
+      <div class="component__label">§8 · Tag</div>
+      <h2 id="tag-h" class="component__title">Tag</h2>
+      <p class="component__lead">
+        Etiket bir kelimedir, bir plaka üzerinde: kenarsız, çizgisiz, zeminden bir ton ayrı. Değer
+        mono yazılır, çünkü çoğu zaman bir kimliktir (env:prod). Kaldırılabilir etiketin içinde 16
+        px'lik hayalet bir × butonu vardır; adı etiketin kendisidir ("Remove env:prod"). Ekle
+        butonunun plakası yoktur; plaka işaretçiyle gelir.
+      </p>
+
+      <app-demo
+        letter="A"
+        heading="Düz, kaldırılabilir, ekle"
+        description="Düz etiket yalnızca okunur. Kaldırılabilir etiketin × butonu native bir <button>'dır ve removed olayını yayar; etiketi kaldırmak sayfanın işidir. Bu örnek canlı: × ile kaldırın, Add ile geri ekleyin."
+      >
+        <ng-template>
+          <div class="row">
+            <naif-tag>owner:ops</naif-tag>
+            <naif-tag>tier:gold</naif-tag>
+          </div>
+          <div class="row">
+            @for (t of tags(); track t) {
+              <naif-tag removable (removed)="removeTag(t)">{{ t }}</naif-tag>
+            }
+            <button naif-tag-add (click)="addTag()">Add</button>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Durumlar"
+        description="Hover ve odak burada data-naif-state ile sabitlendi. × butonu hover'da plakanın bir ton koyusunu alır; Add hover'da plakayı alır. Yetkisiz ekleme gizlenmez: pasif mürekkeple durur ve nedenini söyler."
+      >
+        <ng-template>
+          <div class="states">
+            <span class="col">Rest</span>
+            <span class="cell"><naif-tag removable>env:prod</naif-tag></span>
+            <span class="cell"><button naif-tag-add tabindex="-1">Add</button></span>
+            <span class="col">Hover</span>
+            <span class="cell"
+              ><naif-tag removable data-naif-state="hover">env:prod</naif-tag></span
+            >
+            <span class="cell"
+              ><button naif-tag-add data-naif-state="hover" tabindex="-1">Add</button></span
+            >
+            <span class="col">Focus</span>
+            <span class="cell"
+              ><naif-tag removable data-naif-state="focus">env:prod</naif-tag></span
+            >
+            <span class="cell"
+              ><button naif-tag-add data-naif-state="focus" tabindex="-1">Add</button></span
+            >
+            <span class="col" lang="tr">Yetkisiz</span>
+            <span class="cell"><naif-tag>env:prod</naif-tag></span>
+            <span class="cell"
+              ><button naif-tag-add disabledReason="Requires Tag Editor role">Add</button></span
+            >
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Bir satırda çok etiket"
+        description="Bir VM'in etiketleri: satıra sığmayan alt satıra geçer, aralık 6 px. Ekle butonu satırın sonundadır."
+        stack
+      >
+        <ng-template>
+          <div class="object">
+            <div class="object__label">Virtual machine · DC2</div>
+            <div class="object__name">VM-SQL-PRD-04</div>
+            <div class="row row--tight">
+              @for (t of manyTags; track t) {
+                <naif-tag removable>{{ t }}</naif-tag>
+              }
+              <button naif-tag-add>Add</button>
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        [rows]="[
+          ['naif-tag', 'içerik: etiketin kelimeleri', '—', 'Mono, type-small, plaka fill-plate'],
+          ['removable', 'boolean', 'false', '16 px × butonu; adı “Remove <metin>”'],
+          ['label', 'string', 'içerik', '× butonunun adı için metin; boşsa içerik okunur'],
+          ['(removed)', 'void', '—', '× basıldı; etiketi sayfa kaldırır'],
+          ['button[naif-tag-add]', 'içerik: buton metni (Add)', '—', '12 px plus ikonu önde'],
+          ['disabledReason', 'string', '—', 'aria-disabled + gerekçe; tıklama yutulur'],
+        ]"
+      />
+    </section>
+
+    <section class="component" id="status" aria-labelledby="status-h">
+      <div class="component__label">§9 · Status</div>
+      <h2 id="status-h" class="component__title">Status</h2>
+      <p class="component__lead">
+        Durum her zaman bir nokta ve bir sözdür; yalnız renkle anlatılmaz. Dolu nokta nesnenin
+        kendisidir; halka kapalı olanı (off) ya da içinde sorun taşıyanı (rollup) gösterir; kesik
+        halka bilinmeyeni. Normal durumda söz nötr kalır; eşik aşılınca söz de renklenir ve 500
+        ağırlığı alır. Eski veri hiçbir zaman yeşil görünmez.
+      </p>
+
+      <app-demo
+        letter="A"
+        heading="Yedi durum"
+        description="ok ve info'da söz nötrdür, yalnız nokta renklidir. pending accent'le, watch ve critical kendi renkleriyle ve 500 ağırlıkla yazılır. off halka, unknown kesik halkadır; ikisinde de söz text-tertiary."
+      >
+        <ng-template>
+          <div class="pairs">
+            @for (s of states; track s.state) {
+              <span class="col col--row">{{ s.state }}</span>
+              <span class="cell">
+                <naif-status [state]="s.state" [asOf]="s.state === 'unknown' ? asOf : null">{{
+                  s.words
+                }}</naif-status>
+              </span>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Hyper-V ve WSFC nesne durumları"
+        description="Kaynak sistemin durumu Naif durumuna eşlenir (spec §9). Görünen söz kaynağın kendi sözüdür; Naif yalnızca işareti ve tonu verir."
+        stack
+      >
+        <ng-template>
+          <div class="sheet">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Object</th>
+                  <th scope="col">Source state</th>
+                  <th scope="col">Naif</th>
+                  <th scope="col">Shown</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (o of objects; track o.object + o.source) {
+                  <tr>
+                    <td>{{ o.object }}</td>
+                    <td class="muted">{{ o.source }}</td>
+                    <td class="mono muted">{{ o.state }}</td>
+                    <td>
+                      <naif-status [state]="o.state" [asOf]="o.state === 'unknown' ? asOf : null">{{
+                        o.shown
+                      }}</naif-status>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Rollup: içeride sorun"
+        description="Kapalı bir dalın içinde watch ya da critical varsa dalın kendi noktası halkaya döner, halka en kötü alt durumun rengindedir. Söz nesnenin adıdır ve nötr kalır: sorun burada değil, içeride."
+      >
+        <ng-template>
+          <ul class="list">
+            <li>
+              <naif-status state="critical" rollup srLabel="Contains critical"
+                >CL-DC2-01</naif-status
+              >
+            </li>
+            <li>
+              <naif-status state="watch" rollup srLabel="Contains watch">HV-DC2-N02</naif-status>
+            </li>
+            <li><naif-status state="ok">HV-DC2-N03</naif-status></li>
+            <li><naif-status state="off">HV-DC2-N04</naif-status></li>
+          </ul>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Eski veri ve gizli durum sözü"
+        description="Son gözlem üç yoklama aralığından eskiyse veri eskidir: son durum ne olursa olsun nokta kesik halkaya döner, söz griye çekilir ve “as of” saati yazılır. Saat kullanıcının saat diliminde; üzerine gelince ISO 8601 UTC karşılığı çıkar. Söz durumu söylemiyorsa (CPU 71%) srLabel durum sözünü yalnız ekran okuyucuya ekler."
+      >
+        <ng-template>
+          <div class="pairs">
+            <span class="col" lang="tr">Taze</span>
+            <span class="cell"><naif-status state="ok" [asOf]="asOf">Running</naif-status></span>
+            <span class="col" lang="tr">Eski</span>
+            <span class="cell"
+              ><naif-status state="ok" stale [asOf]="asOf">Running</naif-status></span
+            >
+            <span class="col" lang="tr">Eski, <span lang="en">critical</span></span>
+            <span class="cell"
+              ><naif-status state="critical" stale [asOf]="asOf">Degraded</naif-status></span
+            >
+            <span class="col">srLabel</span>
+            <span class="cell"
+              ><naif-status state="watch" srLabel="Watch">CPU 71%</naif-status></span
+            >
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        [rows]="[
+          [
+            'state',
+            'ok | info | pending | off | watch | critical | unknown',
+            'ok',
+            'Söz içerikten gelir',
+          ],
+          ['rollup', 'boolean', 'false', 'Halka, state’in renginde; söz nötr'],
+          ['stale', 'boolean', 'false', 'Her durum unknown çizilir; asOf ile kullanılır'],
+          ['asOf', 'Date | ISO string', '—', '“· as of HH:mm”, yerel saat; title’da ISO UTC'],
+          ['srLabel', 'string', '—', 'Görünmez durum sözü, söz durumu söylemiyorsa'],
+        ]"
+      />
+    </section>
+
+    <section class="component" id="meter" aria-labelledby="meter-h">
+      <div class="component__label">§9 · Meter</div>
+      <h2 id="meter-h" class="component__title">Meter</h2>
+      <p class="component__lead">
+        Meter bir değerin eşiğe uzaklığını gösterir. Çentik eşiktir; renk ancak eşik geçilince
+        gelir. 2 px iz ve 2 px dolgu ölçümün kendisidir, çerçeve değildir. Eşikler politika
+        verisidir: API'den gelir, sayfada sabit yazılmaz.
+      </p>
+
+      <app-demo
+        letter="A"
+        heading="Eşik, aşım ve en küçük genişlik"
+        description="CPU %42, eşik %70: dolgu text-primary. %71 eşiği geçer: dolgu ve değer status-watch olur. %0,4 gibi küçük bir değer en az 2 px genişlikte çizilir, görünmez olmaz."
+      >
+        <ng-template>
+          <div class="sheet sheet--pad meters">
+            <naif-meter label="CPU" [value]="42" [threshold]="70" />
+            <naif-meter label="Memory" [value]="71" [threshold]="70" />
+            <naif-meter label="CSV used" [value]="0.4" [threshold]="80" />
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Zemin ve sheet"
+        description="İz tonu yüzeye göre seçilir: sheet üzerinde line-divider (varsayılan), sayfa zemininde line-rule."
+      >
+        <ng-template>
+          <div class="surfaces">
+            <div>
+              <div class="col">Ground</div>
+              <div class="ground">
+                <naif-meter label="CPU" [value]="42" [threshold]="70" surface="ground" />
+              </div>
+            </div>
+            <div>
+              <div class="col">Sheet</div>
+              <div class="sheet sheet--pad">
+                <naif-meter label="CPU" [value]="42" [threshold]="70" />
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Datagrid'de sessiz dolgu"
+        description="Çok satırlı bir listede dolgu text-secondary'dir; satırlar birbirini bastırmaz. Eşik aşılınca yine status-watch."
+      >
+        <ng-template>
+          <ul class="sheet grid-list">
+            @for (h of hosts; track h.name) {
+              <li>
+                <naif-meter [label]="h.name" [value]="h.cpu" [threshold]="70" quiet />
+              </li>
+            }
+          </ul>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        [rows]="[
+          ['value', 'number (0–100)', '0', 'Bir ondalıkla, Intl.NumberFormat'],
+          ['threshold', 'number (0–100)', '—', 'Çentik konumu ve renk eşiği'],
+          ['label', 'string', '—', 'Solda ad; meter’ın aria-label’ı'],
+          ['showValue', 'boolean', 'true', 'Sağda değer, 600; birim ayrı span'],
+          ['surface', 'sheet | ground', 'sheet', 'İz tonunu seçer'],
+          ['quiet', 'boolean', 'false', 'Dolgu text-secondary; datagrid için'],
+        ]"
+      />
+    </section>
+  `,
+  styles: [
+    SECTION_STYLES,
+    `
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .row + .row {
+        margin-top: 14px;
+      }
+      .row--tight {
+        gap: 6px;
+        margin-top: 14px;
+      }
+      .col {
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        color: var(--nf-text-tertiary);
+      }
+      .col--row {
+        text-transform: none;
+        letter-spacing: 0;
+        font: var(--nf-type-mono);
+        color: var(--nf-text-secondary);
+      }
+      .cell {
+        min-width: 0;
+      }
+      .states {
+        display: grid;
+        grid-template-columns: 84px auto auto;
+        justify-content: start;
+        align-items: center;
+        gap: 14px 24px;
+      }
+      .pairs {
+        display: grid;
+        grid-template-columns: 120px auto;
+        justify-content: start;
+        align-items: center;
+        gap: 12px 24px;
+      }
+      .object__label {
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        color: var(--nf-text-tertiary);
+      }
+      .object__name {
+        margin-top: 4px;
+        font: var(--nf-type-name);
+      }
+      .sheet {
+        border: 1px solid var(--nf-line-frame);
+        background: var(--nf-surface-sheet);
+      }
+      .sheet--pad {
+        padding: 16px 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        height: 34px;
+        padding: 0 11px;
+        background: var(--nf-surface-band);
+        border-bottom: 1px solid var(--nf-line-row);
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        text-align: left;
+        color: var(--nf-text-tertiary);
+      }
+      td {
+        height: 38px;
+        padding: 0 11px;
+        border-bottom: 1px solid var(--nf-line-row);
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .mono {
+        font: var(--nf-type-mono);
+      }
+      .muted {
+        color: var(--nf-text-secondary);
+      }
+      .list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font: var(--nf-type-control);
+        font-weight: 400;
+      }
+      .meters {
+        display: grid;
+        gap: 20px;
+      }
+      .surfaces {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .surfaces .col {
+        margin-bottom: 8px;
+      }
+      .ground {
+        padding: 16px 0;
+      }
+      .grid-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .grid-list li {
+        padding: 10px 11px;
+        border-bottom: 1px solid var(--nf-line-row);
+      }
+      .grid-list li:last-child {
+        border-bottom: 0;
+      }
+    `,
+  ],
+})
+export class DisplaySection {
+  protected readonly asOf = elevenFortySix();
+
+  private readonly pool = ['env:prod', 'site:dc2', 'backup:daily', 'owner:ops', 'tier:gold'];
+  protected readonly tags = signal(['env:prod', 'site:dc2', 'backup:daily']);
+  protected removeTag(tag: string): void {
+    this.tags.update((list) => list.filter((t) => t !== tag));
+  }
+  protected addTag(): void {
+    const next = this.pool.find((t) => !this.tags().includes(t));
+    if (next) this.tags.update((list) => [...list, next]);
+  }
+
+  protected readonly manyTags = [
+    'env:prod',
+    'site:dc2',
+    'app:billing',
+    'owner:dba',
+    'backup:daily',
+    'patch:ring-2',
+    'tier:gold',
+    'cost-center:4410',
+    'os:windows-2025',
+    'sql:2022',
+    'ha:always-on',
+    'dr:dc3',
+  ];
+
+  protected readonly states: { state: NaifStatusState; words: string }[] = [
+    { state: 'ok', words: 'Running' },
+    { state: 'info', words: 'Saved' },
+    { state: 'pending', words: 'Pending apply' },
+    { state: 'off', words: 'Off' },
+    { state: 'watch', words: 'Watch' },
+    { state: 'critical', words: 'Degraded' },
+    { state: 'unknown', words: 'Unknown' },
+  ];
+
+  protected readonly objects: {
+    object: string;
+    source: string;
+    state: NaifStatusState;
+    shown: string;
+  }[] = [
+    { object: 'VM', source: 'Running', state: 'ok', shown: 'Running' },
+    { object: 'VM', source: 'Paused', state: 'watch', shown: 'Paused' },
+    { object: 'VM', source: 'Off', state: 'off', shown: 'Off' },
+    { object: 'VM', source: 'Saved', state: 'info', shown: 'Saved' },
+    { object: 'Host', source: 'Paused (drain)', state: 'info', shown: 'Paused · drained' },
+    { object: 'CSV', source: 'Online, redirected access', state: 'watch', shown: 'Redirected I/O' },
+    { object: 'Cluster', source: 'Node lost, no N+1', state: 'critical', shown: 'Degraded' },
+    { object: 'Any', source: 'Last seen > 3 × poll', state: 'unknown', shown: 'Unknown' },
+  ];
+
+  protected readonly hosts = [
+    { name: 'HV-DC2-N01', cpu: 34 },
+    { name: 'HV-DC2-N02', cpu: 61 },
+    { name: 'HV-DC2-N03', cpu: 78 },
+    { name: 'HV-DC2-N04', cpu: 0.4 },
+  ];
+}
