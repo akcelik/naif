@@ -1,0 +1,133 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NaifButton, NaifButtonGroup } from './button';
+
+@Component({
+  imports: [NaifButton, NaifButtonGroup],
+  template: `
+    <button
+      naif-button
+      [variant]="variant()"
+      [size]="size()"
+      [busy]="busy()"
+      [disabled]="disabled()"
+      [disabledReason]="reason()"
+      icon="refresh"
+      (click)="clicks = clicks + 1"
+    >
+      Rescan
+    </button>
+    <a naif-button href="#x" [disabled]="true">Open</a>
+    <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"></button>
+    <naif-button-group split>
+      <button naif-button variant="primary">Add</button>
+      <button
+        naif-button
+        variant="primary"
+        icon="chev-d"
+        iconOnly
+        aria-label="More add options"
+      ></button>
+    </naif-button-group>
+  `,
+})
+class Host {
+  variant = signal<'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost'>('secondary');
+  size = signal<'s' | 'm' | 'l'>('m');
+  busy = signal<boolean | number>(false);
+  disabled = signal(false);
+  reason = signal('');
+  clicks = 0;
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const button = el.querySelector('button') as HTMLButtonElement;
+  return { fixture, host: fixture.componentInstance, el, button };
+}
+
+describe('NaifButton', () => {
+  it('is a native button of type button, secondary and medium by default', () => {
+    const { button } = setup();
+    expect(button.classList).toContain('naif-button');
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.className).not.toMatch(/--primary|--danger|--quiet|--s\b|--l\b/);
+    expect(button.querySelector('naif-icon')).toBeTruthy();
+  });
+
+  it('marks variant and size with classes', () => {
+    const { fixture, host, button } = setup();
+    host.variant.set('danger');
+    host.size.set('l');
+    fixture.detectChanges();
+    expect(button.classList).toContain('naif-button--danger');
+    expect(button.classList).toContain('naif-button--l');
+  });
+
+  it('plain disabled is the native attribute', () => {
+    const { fixture, host, button } = setup();
+    host.disabled.set(true);
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    expect(button.classList).toContain('naif-button--off');
+  });
+
+  it('a reason keeps the button focusable, says why and swallows the click', () => {
+    const { fixture, host, button } = setup();
+    host.disabled.set(true);
+    host.reason.set('Requires Compute Operator role');
+    fixture.detectChanges();
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.getAttribute('title')).toBe('Requires Compute Operator role');
+    button.click();
+    expect(host.clicks).toBe(0);
+  });
+
+  it('busy sets aria-busy, draws the line and ignores clicks', () => {
+    const { fixture, host, button } = setup();
+    host.busy.set(true);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.querySelector('.naif-button__busy--indeterminate')).toBeTruthy();
+    button.click();
+    expect(host.clicks).toBe(0);
+
+    host.busy.set(64);
+    fixture.detectChanges();
+    const line = button.querySelector('.naif-button__busy') as HTMLElement;
+    expect(line.classList).not.toContain('naif-button__busy--indeterminate');
+    expect(line.style.width).toBe('64%');
+
+    host.busy.set(false);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-busy')).toBeNull();
+    button.click();
+    expect(host.clicks).toBe(1);
+  });
+
+  it('a disabled link has no disabled attribute to use, so it says aria-disabled', () => {
+    const { el } = setup();
+    const link = el.querySelector('a') as HTMLAnchorElement;
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    expect(link.hasAttribute('type')).toBe(false);
+  });
+
+  it('an icon-only button is square and draws no label', () => {
+    const { el } = setup();
+    const ghost = el.querySelectorAll('button')[1];
+    expect(ghost.classList).toContain('naif-button--icon');
+    expect(ghost.querySelector('.naif-button__label')).toBeNull();
+    expect(ghost.getAttribute('aria-label')).toBe('More actions');
+  });
+
+  it('a split group is a group, with the split class', () => {
+    const { el } = setup();
+    const group = el.querySelector('naif-button-group') as HTMLElement;
+    expect(group.getAttribute('role')).toBe('group');
+    expect(group.classList).toContain('naif-button-group--split');
+  });
+});

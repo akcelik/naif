@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/naif",
+  "assets": [
+    { "input": "src/styles", "glob": "**/*.css", "output": "styles" },
+    { "input": "src/styles/fonts", "glob": "*.woff2", "output": "styles/fonts" },
+    { "input": "src/styles/fonts", "glob": "LICENSE-*.txt", "output": "styles/fonts" },
+    "LICENSE"
+  ],
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  }
+}

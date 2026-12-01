@@ -1,0 +1,203 @@
+/**
+ * The line language, held in every component stylesheet (CLAUDE.md, spec §2,
+ * §16 "Lint kuralları").
+ *
+ * Reads the CSS of the library's components — the `styles` of each component
+ * in projects/naif/src/lib and any .css beside them — and the showcase's own
+ * styles, which speak the same language. For each declaration:
+ *
+ *   1. colour comes from tokens: no hex, rgb()/hsl(), or named colour
+ *      (`transparent`, `currentColor`, `inherit` and the forced-colors system
+ *      colours are fine), and no primitive colour token (--nf-gray-…,
+ *      --nf-blue-…, --nf-black …) — those are the theme's, not a component's;
+ *   2. one line weight: a border is 1px (or none/0);
+ *   3. border-radius is 0, or 50% for the dot and the radio;
+ *   4. box-shadow is none, inset, or a spread with no offset and no blur;
+ *   5. no gradient, no blur, no filter, no text-shadow;
+ *   6. nothing moves but what the language allows: a transition or animation
+ *      must read --nf-motion-twist, --nf-motion-loading or --nf-motion-hover
+ *      (the button's ruled hover, decision K-7), or be none;
+ *   7. type comes from a role: `font:` is a --nf-type-* role (or inherit) and
+ *      `font-size` is not written at all; weight and family may change;
+ *   8. `user-select: none` only on a drag handle;
+ *   9. a file that draws a mark with an inset box-shadow says what it is
+ *      under `@media (forced-colors: active)`.
+ *
+ * Usage: node scripts/style-lint.mjs
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+
+const ROOTS = [resolve('projects/naif/src/lib'), resolve('projects/showcase/src')];
+const ALLOWED_WORDS = new Set([
+  'transparent',
+  'currentcolor',
+  'inherit',
+  'initial',
+  'unset',
+  'none',
+  // forced-colors system colours
+  'canvas',
+  'canvastext',
+  'linktext',
+  'visitedtext',
+  'activetext',
+  'buttonface',
+  'buttontext',
+  'buttonborder',
+  'field',
+  'fieldtext',
+  'highlight',
+  'highlighttext',
+  'selecteditem',
+  'selecteditemtext',
+  'mark',
+  'marktext',
+  'graytext',
+  'accentcolor',
+  'accentcolortext',
+]);
+const NAMED = new Set(
+  'black white red green blue yellow orange purple pink gray grey silver maroon navy teal olive lime aqua fuchsia brown gold'.split(
+    ' ',
+  ),
+);
+const PRIMITIVE = /var\(--nf-(gray|blue|green|amber|red)-\d+\)|var\(--nf-(black|white)\)/;
+
+function files(root) {
+  const out = [];
+  for (const name of readdirSync(root)) {
+    const path = join(root, name);
+    if (statSync(path).isDirectory()) out.push(...files(path));
+    else if (/\.(ts|css)$/.test(name) && !name.endsWith('.spec.ts')) out.push(path);
+  }
+  return out;
+}
+
+/** The CSS a file carries: a .css file whole, a .ts file's `styles` literals. */
+function cssOf(path, text) {
+  if (path.endsWith('.css')) return text;
+  const out = [];
+  for (const m of text.matchAll(
+    /styles:\s*(\[[\s\S]*?\]|`[\s\S]*?`)\s*,?\s*\n\s*(?:host|\}|template|imports|providers|selector)/g,
+  )) {
+    for (const lit of m[1].matchAll(/`([\s\S]*?)`/g)) out.push(lit[1]);
+  }
+  // Shared style constants (export const SECTION_STYLES = `…`).
+  for (const m of text.matchAll(/_STYLES\s*=\s*`([\s\S]*?)`/g)) out.push(m[1]);
+  return out.join('\n');
+}
+
+/** Problems in one stylesheet, as sentences. */
+function lintCss(css) {
+  const found = [];
+  const say = (what) => found.push(what);
+  // Top-level @media (forced-colors) blocks may use system colours freely.
+  for (const m of css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+    const [, prop, rawValue] = m;
+    const value = rawValue.trim();
+    const lower = value.toLowerCase();
+    if (prop.startsWith('--')) continue; // custom properties are checked where read
+    declarations++;
+    if (/#[0-9a-f]{3,8}\b/i.test(value)) say(`${prop}: ${value} — a hex colour`);
+    if (/\b(rgb|rgba|hsl|hsla|oklch|lab|lch)\(/i.test(value))
+      say(`${prop}: ${value} — a literal colour`);
+    if (PRIMITIVE.test(value)) say(`${prop}: ${value} — a primitive token`);
+    if (/color|background|border|outline|fill|stroke|shadow/.test(prop)) {
+      for (const word of lower.replace(/var\([^)]*\)/g, ' ').split(/[\s,()/]+/))
+        if (NAMED.has(word) && !ALLOWED_WORDS.has(word)) say(`${prop}: ${value} — a named colour`);
+    }
+    if (/^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/.test(prop)) {
+      const widths = [...lower.replace(/var\([^)]*\)/g, ' ').matchAll(/(-?[\d.]+)(px|em|rem)?/g)]
+        .filter(([, n, u]) => u || n === '0')
+        .map(([w]) => w);
+      if (widths.some((w) => w !== '1px' && w !== '0' && w !== '0px'))
+        say(`${prop}: ${value} — a line is 1px`);
+    }
+    if (prop === 'border-radius' || /^border-.*-radius$/.test(prop)) {
+      if (!/^(0|0px|50%|inherit)$/.test(lower))
+        say(`${prop}: ${value} — radius is 0 (50% for a dot or radio)`);
+    }
+    if (prop === 'box-shadow') {
+      if (lower !== 'none') {
+        for (const layer of value.split(/,(?![^(]*\))/)) {
+          const l = layer.trim();
+          if (/^inset\b/.test(l)) continue;
+          const nums = l
+            .replace(/var\([^)]*\)/g, (v) => (v.includes('overlay-mat)') ? 'MAT' : 'VAR'))
+            .split(/\s+/);
+          const [x, y, blur] = nums;
+          const zero = (v) => v === '0' || v === '0px';
+          if (!(zero(x) && zero(y) && zero(blur ?? '0')))
+            say(`box-shadow: ${value} — only inset or a spread with no offset and no blur`);
+        }
+      }
+    }
+    if (/gradient\(/.test(lower)) say(`${prop}: ${value} — no gradients`);
+    if (/^(filter|backdrop-filter|text-shadow)$/.test(prop) && lower !== 'none')
+      say(`${prop}: ${value} — no filter, blur or text shadow`);
+    if (
+      /^(transition|animation)(-duration|-name)?$/.test(prop) &&
+      lower !== 'none' &&
+      lower !== '0s'
+    ) {
+      if (!/var\(--nf-motion-(twist|loading|hover)\)/.test(value) && !/^naif-/.test(lower))
+        say(`${prop}: ${value} — only the twist, the loading line and the button rule move`);
+    }
+    if (prop === 'font' && !/^var\(--nf-type-[a-z-]+\)$/.test(value) && lower !== 'inherit')
+      say(`font: ${value} — type comes from a --nf-type-* role`);
+    if (prop === 'font-size' && lower !== 'inherit')
+      say(`font-size: ${value} — size comes from a type role`);
+    if (prop === 'user-select' && lower === 'none') {
+      const before = css.slice(Math.max(0, m.index - 300), m.index);
+      const selector = before.slice(before.lastIndexOf('}') + 1);
+      if (!/handle/.test(selector)) say('user-select: none — only on a drag handle');
+    }
+  }
+  if (/box-shadow:\s*inset/.test(css) && !/@media \(forced-colors: active\)/.test(css))
+    say('draws with an inset box-shadow but has no @media (forced-colors: active) block');
+  return found;
+}
+
+const problems = [];
+let declarations = 0;
+let sheets = 0;
+
+for (const root of ROOTS) {
+  for (const path of files(root)) {
+    const text = readFileSync(path, 'utf8');
+    const css = cssOf(path, text).replace(/\/\*[\s\S]*?\*\//g, '');
+    if (!css.trim()) continue;
+    sheets++;
+    const where = relative(process.cwd(), path);
+    for (const p of lintCss(css)) problems.push(`${where}: ${p}`);
+  }
+}
+
+// The rules must be able to fail: a sheet that breaks each one is caught.
+const canary =
+  lintCss(`.x { color: #fff; border: 2px solid var(--nf-line-frame); border-radius: 4px;
+  box-shadow: 0 2px 4px var(--nf-line-frame); transition: color 0.2s; font-size: 13px;
+  background: var(--nf-gray-50); filter: blur(2px); }`);
+for (const rule of [
+  'hex',
+  'a line is 1px',
+  'radius',
+  'box-shadow',
+  'only the twist',
+  'font-size',
+  'primitive',
+  'filter',
+])
+  if (!canary.some((p) => p.includes(rule)))
+    problems.push(`self-test: a sheet breaking "${rule}" was not caught`);
+
+if (problems.length) {
+  console.error(`✗ style-lint: ${problems.length} problem(s)`);
+  for (const p of problems) console.error(`  ✗ ${p}`);
+  process.exit(1);
+}
+console.log(
+  `✓ style-lint: ${declarations} declarations in ${sheets} stylesheets — colour from tokens, 1px lines, ` +
+    `square corners, no shadow but inset or mat, nothing moves unbidden, type from roles.`,
+);

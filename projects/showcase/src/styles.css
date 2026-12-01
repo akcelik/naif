@@ -1,0 +1,5 @@
+/* The showcase scrolls as a page; the bar stays at the top (app.ts). */
+body {
+  min-height: 100vh;
+  background: var(--nf-surface-ground);
+}

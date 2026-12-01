@@ -1,0 +1,344 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { NaifIcon } from '../icon/icon';
+
+export type NaifButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost';
+export type NaifButtonSize = 's' | 'm' | 'l';
+
+/**
+ * A button (spec §7, as revised in docs/naif/naif-kararlar.md, K-7): felt,
+ * not outlined — a plate one tone off the surface, no edge, no line; the
+ * primary is the one plate in ink. On hover a deeper tone soaks across the
+ * plate, as ink into prepared paper: the button's "I am a button". Native
+ * first — put it on a `<button>`, or on an `<a>` when it goes somewhere:
+ *
+ *   <button naif-button variant="primary">Add CSV</button>
+ *   <button naif-button icon="refresh">Rescan</button>
+ *   <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"></button>
+ *   <a naif-button href="/clusters/c2" icon="arrow-r" iconPosition="end">Open cluster</a>
+ *
+ * Unavailable actions stay on screen (spec §9). `disabledReason` keeps the
+ * button focusable and hoverable, sets `aria-disabled` and says why; plain
+ * `disabled` uses the native attribute. `busy` turns the label into the
+ * caller's verb and draws the 2px progress line; clicks are ignored while it
+ * runs.
+ *
+ * `data-naif-state="hover|active|focus"` shows a state without the pointer or
+ * the keyboard — for documentation and visual tests, never for real UI.
+ */
+@Component({
+  selector: 'button[naif-button], a[naif-button]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [NaifIcon],
+  template: `@if (icon() && iconPosition() === 'start') {
+      <naif-icon [name]="icon()!" />
+    }
+    @if (!iconOnly()) {
+      <span class="naif-button__label"><ng-content /></span>
+    }
+    @if (icon() && iconPosition() === 'end') {
+      <naif-icon [name]="icon()!" />
+    }
+    @if (busy() !== false) {
+      <span
+        class="naif-button__busy"
+        [class.naif-button__busy--indeterminate]="busy() === true"
+        [style.width.%]="busyPercent()"
+        aria-hidden="true"
+      ></span>
+    }`,
+  host: {
+    class: 'naif-button',
+    '[class.naif-button--primary]': "variant() === 'primary'",
+    '[class.naif-button--quiet]': "variant() === 'quiet'",
+    '[class.naif-button--danger]': "variant() === 'danger'",
+    '[class.naif-button--ghost]': "variant() === 'ghost'",
+    '[class.naif-button--s]': "size() === 's'",
+    '[class.naif-button--l]': "size() === 'l'",
+    '[class.naif-button--icon]': 'iconOnly()',
+    '[class.naif-button--off]': 'off()',
+    '[attr.disabled]': 'nativeDisabled() ? "" : null',
+    '[attr.aria-disabled]': 'ariaDisabled() ? "true" : null',
+    '[attr.title]': 'disabledReason() || null',
+    '[attr.aria-busy]': 'busy() !== false ? "true" : null',
+    '[attr.type]': 'isButton ? type() : null',
+  },
+  styles: [
+    `
+      /* Felt, not outlined (decision K-7). At rest a button is a plate one
+         tone off the surface — no edge, no line. Hovered, it says "I am a
+         button" the way ink soaks into prepared paper: a deeper tone spreads
+         across the plate from its start, in the time of --nf-motion-hover.
+         Pressed, the tone deepens once more. The label never moves. */
+      .naif-button {
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: var(--nf-control-m);
+        padding: 0 14px;
+        border: 0;
+        border-radius: 0;
+        background: var(--nf-fill-plate);
+        color: var(--nf-text-primary);
+        font: var(--nf-type-control);
+        letter-spacing: var(--nf-type-control-tracking);
+        white-space: nowrap;
+        text-decoration: none;
+        vertical-align: middle;
+        overflow: hidden;
+        cursor: pointer;
+        --naif-icon-size: 14px;
+        --naif-button-wash: var(--nf-fill-plate-hover);
+        --naif-button-press: var(--nf-fill-plate-pressed);
+      }
+      /* The wash: under the label, over the plate. */
+      .naif-button::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--naif-button-wash);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--nf-motion-hover);
+        pointer-events: none;
+      }
+      .naif-button:not(.naif-button--off):is(:hover, [data-naif-state~='hover'])::before {
+        transform: scaleX(1);
+      }
+      .naif-button:not(.naif-button--off):is(:active, [data-naif-state~='active'])::before {
+        transform: scaleX(1);
+        background: var(--naif-button-press);
+        transition: none;
+      }
+      .naif-button:is(:focus-visible, [data-naif-state~='focus']) {
+        outline: 1px solid var(--nf-accent);
+        outline-offset: 2px;
+      }
+
+      .naif-button--s {
+        height: var(--nf-control-s);
+        padding: 0 10px;
+        font: var(--nf-type-meta);
+        font-weight: 500;
+      }
+      .naif-button--l {
+        height: var(--nf-control-l);
+        padding: 0 18px;
+        font: var(--nf-type-body);
+        font-weight: 500;
+      }
+      .naif-button--icon {
+        width: var(--nf-control-m);
+        padding: 0;
+      }
+      .naif-button--icon.naif-button--s {
+        width: var(--nf-control-s);
+      }
+      .naif-button--icon.naif-button--l {
+        width: var(--nf-control-l);
+      }
+
+      /* primary: the one plate in ink; the tone that soaks in is the accent,
+         the colour of interaction */
+      .naif-button--primary {
+        background: var(--nf-text-primary);
+        color: var(--nf-text-inverse);
+        --naif-button-wash: var(--nf-accent);
+        --naif-button-press: var(--nf-accent-hover);
+      }
+
+      /* danger: the critical word on the plate; as the hand comes near, the
+         critical tone soaks in; filled only while pressed */
+      .naif-button--danger {
+        color: var(--nf-status-critical);
+        --naif-button-wash: var(--nf-fill-critical-quiet);
+        --naif-button-press: var(--nf-status-critical-pressed);
+      }
+      .naif-button--danger:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
+        color: var(--nf-text-inverse);
+      }
+
+      /* quiet: a word in the accent with no plate; the plate soaks in */
+      .naif-button--quiet {
+        padding: 0 6px;
+        background: transparent;
+        color: var(--nf-accent);
+        --naif-button-wash: var(--nf-fill-plate);
+        --naif-button-press: var(--nf-fill-plate-hover);
+      }
+      .naif-button--quiet:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
+        color: var(--nf-accent-hover);
+      }
+
+      /* ghost: an icon alone; the plate comes with the pointer */
+      .naif-button--ghost {
+        background: transparent;
+        color: var(--nf-text-secondary);
+        --naif-button-wash: var(--nf-fill-plate);
+        --naif-button-press: var(--nf-fill-plate-hover);
+      }
+      .naif-button--ghost:not(.naif-button--off):is(:hover, [data-naif-state~='hover']) {
+        color: var(--nf-text-primary);
+      }
+
+      /* unavailable: a quiet plate and the disabled ink — still on screen,
+         still saying what it is (spec §9); nothing soaks in */
+      .naif-button--off {
+        background: var(--nf-fill-plate);
+        color: var(--nf-text-disabled);
+        cursor: default;
+      }
+      .naif-button--quiet.naif-button--off,
+      .naif-button--ghost.naif-button--off {
+        background: transparent;
+      }
+
+      /* busy: progress soaks into the plate — to its share when known, as a
+         drifting tone when not; no hover over it */
+      .naif-button[aria-busy='true'] {
+        cursor: progress;
+      }
+      .naif-button[aria-busy='true']::before {
+        display: none;
+      }
+      .naif-button__busy {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: -1;
+        background: var(--naif-button-wash);
+      }
+      .naif-button__busy--indeterminate {
+        width: 40%;
+        animation: naif-button-busy var(--nf-motion-loading) infinite;
+      }
+      @keyframes naif-button-busy {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .naif-button__busy--indeterminate {
+          animation: none;
+          width: 100%;
+          opacity: 0.4;
+        }
+      }
+
+      /* Joined group and split (spec §7): plates side by side, a hair of
+         surface between them. */
+      .naif-button-group {
+        display: inline-flex;
+        gap: 1px;
+        vertical-align: middle;
+      }
+
+      /* Forced colours paint every plate the canvas: there, and only there,
+         a button keeps an edge of its own, and the wash takes the highlight. */
+      @media (forced-colors: active) {
+        .naif-button {
+          border: 1px solid ButtonText;
+        }
+        .naif-button--quiet,
+        .naif-button--ghost {
+          border-color: transparent;
+        }
+        .naif-button::before,
+        .naif-button__busy {
+          forced-color-adjust: none;
+          background: Highlight;
+        }
+        .naif-button:hover {
+          color: HighlightText;
+        }
+      }
+    `,
+  ],
+})
+export class NaifButton {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly isButton = this.host.tagName === 'BUTTON';
+
+  /** `secondary` is the default; at most one primary on a screen. */
+  readonly variant = input<NaifButtonVariant>('secondary');
+  readonly size = input<NaifButtonSize>('m');
+  /** A Naif icon name drawn at 14px beside the label. */
+  readonly icon = input<string | undefined>(undefined);
+  readonly iconPosition = input<'start' | 'end'>('start');
+  /** Square, icon only. The button then needs its own `aria-label`. */
+  readonly iconOnly = input(false, { transform: booleanAttribute });
+  /** `true` runs the indeterminate line; a number 0–100 is the progress itself. */
+  readonly busy = input<boolean | number>(false);
+  /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
+  readonly disabledReason = input('');
+  /** The button's `type`; `button` unless it submits a form. */
+  readonly type = input<'button' | 'submit' | 'reset'>('button');
+
+  protected readonly off = computed(() => this.disabled() || !!this.disabledReason());
+  protected readonly nativeDisabled = computed(
+    () => this.isButton && this.disabled() && !this.disabledReason(),
+  );
+  protected readonly ariaDisabled = computed(
+    () => !!this.disabledReason() || (!this.isButton && this.disabled()),
+  );
+  protected readonly busyPercent = computed(() => {
+    const busy = this.busy();
+    return typeof busy === 'number' ? Math.max(0, Math.min(100, busy)) : null;
+  });
+
+  constructor() {
+    // A click on a button that says it cannot act does nothing: captured at
+    // the button itself, before any (click) the page bound, so the page never
+    // has to check.
+    this.host.addEventListener(
+      'click',
+      (event) => {
+        if (this.ariaDisabled() || this.busy() !== false) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
+  }
+}
+
+/**
+ * Buttons that share their lines (spec §7):
+ *
+ *   <naif-button-group> … </naif-button-group>        joined
+ *   <naif-button-group split> primary + chevron </…>  split
+ */
+@Component({
+  selector: 'naif-button-group',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  template: '<ng-content />',
+  host: {
+    class: 'naif-button-group',
+    role: 'group',
+    '[class.naif-button-group--split]': 'split()',
+  },
+})
+export class NaifButtonGroup {
+  readonly split = input(false, { transform: booleanAttribute });
+}

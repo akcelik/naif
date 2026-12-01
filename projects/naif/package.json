@@ -1,0 +1,29 @@
+{
+  "name": "naif",
+  "version": "0.1.0",
+  "description": "Naif — a line-language Angular component library for infrastructure consoles: one 1px line whose meaning is its tone, no shadow, no rounded corner.",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "component-library",
+    "design-system",
+    "infrastructure",
+    "tokens",
+    "signals"
+  ],
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "exports": {
+    "./styles/*": "./styles/*"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

@@ -1,0 +1,36 @@
+/* Naif base, after tokens.css. Theme-level: it may read primitives, which a
+   component stylesheet may not (scripts/style-lint.mjs). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+
+/* Focus is a second thin line, 2px out (spec §7, §15). */
+:focus-visible {
+  outline: 1px solid var(--nf-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--nf-surface-selected);
+  color: var(--nf-text-primary);
+}
+
+/* More contrast: lines one step darker on their own ramp, the control edge two,
+   tertiary text toward secondary. Only ever raises a reading — held by
+   scripts/contrast.mjs. */
+@media (prefers-contrast: more) {
+  :root {
+    --nf-line-control: light-dark(var(--nf-gray-600), var(--nf-gray-325));
+    --nf-line-frame: light-dark(var(--nf-gray-300), var(--nf-gray-600));
+    --nf-line-rule: light-dark(var(--nf-gray-200), var(--nf-gray-750));
+    --nf-line-divider: light-dark(var(--nf-gray-200), var(--nf-gray-750));
+    --nf-line-row: light-dark(var(--nf-gray-150), var(--nf-gray-800));
+    --nf-line-dashed: light-dark(var(--nf-gray-400), var(--nf-gray-500));
+    --nf-text-tertiary: light-dark(var(--nf-gray-750), var(--nf-gray-200));
+  }
+}

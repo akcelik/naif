@@ -1,0 +1,75 @@
+# Naif — tasarım dili ve kütüphane kuralları
+
+Naif bağımsız bir Angular bileşen kütüphanesidir (depo ve paket: `naif`). UIStruct (`../UIStruct`) yalnızca deneyim ve bilgi referansıdır; görsel tasarım, şema ve yerleşimler Naif'e özgüdür (karar K-1).
+
+**Yapı:** `projects/naif` kütüphane, `projects/showcase` örnek sitesi, `scripts/` bağımlılıksız kapılar. Bileşen öneki `naif` (`naif-icon`, `button[naif-button]`, `NaifIcon`), token öneki `--nf-`.
+
+## Kaynaklar
+
+Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
+
+1. `docs/naif/naif-spec.md` — bağlayıcı spesifikasyon. "Zorunlu" yazan kural esnemez.
+2. `docs/naif/naif-kararlar.md` — spec'i değiştiren kararlar (K-1 …). Spec'le çelişirse daha yeni olan karar geçerlidir.
+3. `docs/naif/naif-tokens.json` — değerlerin tek kaynağı. `naif-tokens.css` yalnızca referans çıktıdır.
+4. `docs/naif/naif-reference.html` — görsel referans (açık/koyu anahtarı var). Sınıf adları ve CSS'i kaynak kod değildir; kopyalama.
+5. `docs/naif/naif-icon-map.csv` — ikon adları ve çizim notları.
+6. `docs/naif/naif-uistruct-map.md` — UIStruct'tan öğrenilenler (referans, bağlayıcı değil).
+
+Çatışma kuralı: karar spec'ten ve karar kaydından; spec bir teknik konuda sessizse UIStruct'taki çözüm örnek alınabilir. Gerçekten belirsizse uydurma, önerini yaz ve kaydet.
+
+## Çalışma biçimi
+
+- Fazlar sırayla: 0 → 1 → 1b → 2 → 2b → 3 → 4 → 5 → 5b → 6 (spec §16). Her fazın sonunda dur; yapılanı, referansla farkları ve açık soruları listele, onay bekle.
+- Faz 0 kod değiştirmez.
+- Public API spec'teki prop tablolarından kurulur (`input()` / `output()`, signals, OnPush, standalone). Yayınlanmış bir API'yi değiştirmek gerekirse önce öner.
+- Faz sonunda commit at; onay bekleme. Push, yayın ve depo açma kullanıcıya aittir.
+- Her bileşen için showcase'te bir bölüm: açık + koyu tema yan yana, comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase Naif'in kendi biçimindedir (K-5): tek üst çubuk ve sekmeler, ray ve yan liste yok.
+
+## Görsel kurallar (lint ile denetlenir)
+
+- Bileşen stilleri yalnızca semantic ve component token okur. Hex, `rgb()`, isimli renk ve primitive token yasak.
+- Tek çizgi kalınlığı: `border-width: 1px`. 2 px işaretler (aktif sekme, segmented seçimi, meter dolgusu, yükleme çizgisi) `box-shadow: inset` ya da 2 px yükseklikli öğeyle çizilir.
+- `border-radius: 0`. Tek istisna: durum noktası ve radio (`50%`).
+- Gölge, gradyan ve blur yok. `box-shadow` yalnızca `inset` ya da bulanıklığı 0 olan yayılım. Tek dış istisna overlay paspartusudur: `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (§17).
+- Dört çizgi görevi, dört token: sayfa içeriği → `line-rule`; başka bir nesneyi dört yandan kapatan → `line-frame`; nesnenin içini bölen, çerçeveye değmeyen (18 px içeride) → `line-divider`; sheet içinde kenardan kenara satır → `line-row`.
+- Üç yüzey: `surface-ground` (sayfa), `surface-sheet` (veri yüzeyi, kabuk, katman), `surface-band` (sheet içindeki başlık/alt bilgi şeridi).
+- Renk = durum. Normal durum nötrdür; `accent` yalnızca etkileşim, `status-*` yalnızca durum için.
+- Durum çerçevede taşınır: hover, seçim ve odak çerçeve/çizgi/zemin tonunu değiştirir, içerik yerinden oynamaz.
+- Butonlar hissedilir, çizilmez (K-7): kenarsız, çizgisiz `fill-plate` plakası; primary tek mürekkep plakadır. Hover'da daha koyu bir ton plakaya yayılır (mürekkebin âhere işlemesi). Butona çizgi ya da çerçeve koyma; istisna yalnız klavye odağı ve forced colors kenarı.
+- Odak: `:focus-visible { outline: 1px solid var(--nf-accent); outline-offset: 2px; }`; satırda ve menü öğesinde içte 1 px accent çizgi.
+- Yazı yalnızca `--nf-type-*` token'larıyla. En küçük boyut 12 px; 10.5 px yalnızca LABEL. Kökte `font-feature-settings: "tnum" 1, "ss02" 1`. Inter ve IBM Plex Mono woff2 olarak gömülür; Google Fonts ya da CDN çağrısı yok.
+- İkonlar 16 ızgarada, yalnız çizgi, `currentColor`, `vector-effect: non-scaling-stroke`; kalınlık bileşenden gelir (glyph 1.1, ui 1.3, chevron 1.5). Dolu ikon yok.
+- Hareket: yalnızca ağaç çevirme oku (140 ms), belirsiz yükleme çizgisi ve butonun hover tonu (`--nf-motion-hover`); `prefers-reduced-motion` altında üçü de durur. Başka geçiş ya da animasyon ekleme.
+
+## Veri ve davranış
+
+- Sayılar `Intl.NumberFormat` ile; kapasite 1024 tabanında; saat kullanıcının saat diliminde, tooltip'te UTC karşılığı (§9).
+- Değer ve birim ayrı `span`; birim `text-tertiary`, 400 ağırlık. Sayı kolonları sağa yaslı.
+- Eski veri asla sağlıklı görünmez: `unknown` (kesik halka), gri değer ve "as of" saati.
+- Canlı güncelleme seçimi, sıralamayı, kaydırma konumunu ve açık ağaç düğümlerini bozmaz.
+- Yetkisiz eylem gizlenmez: `aria-disabled="true"` + gerekçe. `disabled` özniteliği tooltip'i öldürür, kullanma.
+- Onay penceresi: başlık soru, onay butonu eylemin adı ve sayısı, açılışta odak Cancel'da; veri silen geri dönüşsüz eylemde nesne adı yazdırılır (§17).
+- Toast yalnızca kullanıcının başlattığı işin sonucu içindir; alarm ve sistem olayı toast olmaz.
+- Boş, eşleşme yok, yükleniyor, yenileniyor, kısmi, hata, eski veri, yetkisiz, bulunamadı durumları tek durum bileşeniyle ve içeriğin yerinde gösterilir; spinner ve skeleton yok (§19).
+- Metin seçilebilir kalır; `user-select: none` yalnızca sürükleme tutamağında.
+
+## Erişilebilirlik
+
+- Önce native öğe: `button`, `a`, `input`, `table`, `dialog`. `div` + `role` ile buton yazma.
+- Kontrast değerleri spec §15'te. Yeni bir metin/zemin çifti kullanıyorsan oranı hesapla ve PR'a yaz.
+- `box-shadow` ile çizilen her işaretin `@media (forced-colors: active)` altında `border` ya da `outline` karşılığı olur.
+- Büyük harf LABEL için kapsayıcıda doğru `lang` (İngilizce arayüz metni `lang="en"`, Türkçe metin `lang="tr"`); yoksa "VİEW" gibi hatalı büyük harf çıkar.
+- Ağaç: `role="tree"` / `treeitem`, `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected`; sanallaştırılmış ağaçta `aria-activedescendant`.
+- Select combobox desenidir (`combobox` + `listbox` + `option`); satır eylemleri `menu` + `menuitem`; dialog `aria-modal` + odak tuzağı.
+
+## Her değişiklikten sonra
+
+- `npm run gates` (token, stil, kontrast, ikon), `npm run lint`, `npm test`, açık/koyu ekran görüntüsü, axe-core taraması.
+- `naif-reference.html` ilgili sekmesiyle karşılaştır; farkları "bilerek farklı" ve "düzeltilecek" diye ayır.
+
+## Yapma
+
+- Token değerini bileşende ezme. Yeni bir değer gerekiyorsa `naif-tokens.json` için öneri yaz.
+- Yeni renk, gölge, radius, yazı boyutu ya da aralık değeri uydurma.
+- Referans sayfadaki CSS'i ya da sınıf adlarını kopyalama.
+- Font, ikon ya da betik için dış ağ çağrısı ekleme.

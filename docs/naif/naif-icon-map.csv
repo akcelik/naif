@@ -1,0 +1,199 @@
+naif_adi,uistruct_adi,karar,agirlik,not
+ai,sparkles,yeniden çiz,ui,anlam adı
+ai-chip,aiChip,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+alarm,alarm,yeniden çiz,ui,
+api,api,yeniden çiz,glyph,
+app,layers,yeniden çiz,glyph,spec app: üst üste katmanlar
+archive,archive,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+arrow-d,arrowDown,yeniden çiz,ui,
+arrow-l,arrowLeft,yeniden çiz,ui,
+arrow-r,arrowRight,yeniden çiz,ui,
+arrow-u,arrowUp,yeniden çiz,ui,
+backup,backup,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+ban,ban,yeniden çiz,ui,
+bars,bars,yeniden çiz,ui,çubuklar çizgi olarak
+battery,battery,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+bell,bell,yeniden çiz,ui,
+bell-off,bellOff,yeniden çiz,ui,türetilmiş: bell + eğik çizgi
+bluetooth,bluetooth,yeniden çiz,ui,
+book,book,yeniden çiz,ui,
+braille,braille,olduğu gibi,ui,noktalar r 1.05: dolgu istisnası içinde
+brain,brain,yeniden çiz,ui,
+calendar,calendar,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+calendar-clock,calendarClock,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+certificate,certificate,yeniden çiz,glyph,
+chart,chart,yeniden çiz,ui,
+chat,chat,yeniden çiz,ui,
+check,check,yeniden çiz,ui,
+chev-d,chevronDown,yeniden çiz,chevron,
+chev-double-d,chevronDoubleDown,yeniden çiz,chevron,
+chev-double-l,chevronDoubleLeft,yeniden çiz,chevron,
+chev-double-r,chevronDoubleRight,yeniden çiz,chevron,
+chev-double-u,chevronDoubleUp,yeniden çiz,chevron,
+chev-l,chevronLeft,yeniden çiz,chevron,
+chev-r,chevronRight,yeniden çiz,chevron,
+chev-u,chevronUp,yeniden çiz,chevron,
+ckpt,vmSnapshot,yeniden çiz,glyph,spec ckpt: bayrak (zamanda işaret); klasikte VM + saat; yuvarlak köşe kaldırıldı; stroke-dasharray kaldırıldı
+cl,cluster,yeniden çiz,glyph,spec cl: 2×2 kare; klasikte üst üste üç makine; yuvarlak köşe kaldırıldı
+clipboard,clipboard,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+clock,clock,yeniden çiz,ui,
+close,close,yeniden çiz,ui,
+cloud,cloud,yeniden çiz,glyph,üç yarım daire + düz taban (önceki yaylar kenar payını aşıyordu)
+cloud-off,cloudOff,yeniden çiz,ui,türetilmiş: cloud + eğik çizgi
+code,code,yeniden çiz,ui,
+collapse,collapse,yeni,ui,
+columns,columns,yeni,ui,
+compass,compass,yeniden çiz,ui,
+compress,compress,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+console,terminal,yeniden çiz,ui,spec console; yuvarlak köşe kaldırıldı
+container,container,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+copy,copy,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+cpu,cpu,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+critical,critical,yeniden çiz,ui,sekizgen + ünlem: info dairesinden siluetle ayrılır
+csv,volume,yeni,glyph,spec csv: tek silindir
+dc,datacenter,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+dedup,dedup,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+density,density,yeni,ui,yeni ad; klasik çizimde dört çizgi (menu üç)
+deployment,deployment,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+dns,dns,yeniden çiz,glyph,kare düğümlü hiyerarşi: network ile ayrışır
+download,download,yeniden çiz,ui,
+drag-handle,dragHandle,yeniden çiz,ui,
+dual-control,dualControl,yeniden çiz,ui,
+ethernet,ethernet,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+event,bolt,yeniden çiz,ui,anlam adı
+exit-fullscreen,exitFullscreen,yeniden çiz,ui,
+external,externalLink,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+eye,eye,yeniden çiz,ui,
+eye-off,eyeOff,yeniden çiz,ui,türetilmiş: eye + eğik çizgi
+fan,fan,yeniden çiz,glyph,
+favorite,heart,yeniden çiz,ui,anlam adı
+file,file,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+filter,filter,yeniden çiz,ui,
+fingerprint,fingerprint,yeniden çiz,ui,
+firewall,firewall,yeniden çiz,glyph,
+flag,flag,yeniden çiz,ui,dikdörtgen sancak: çentikli bayrak vmSnapshot (ckpt) için
+folder,folder,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+form,form,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+fullscreen,fullscreen,yeniden çiz,ui,
+gauge,gauge,yeniden çiz,ui,
+globe,globe,yeniden çiz,ui,yuvarlak köşe kaldırıldı; ellipse → yay
+gpu,gpu,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+grid,grid,yeniden çiz,ui,dört ayrı kare artık cluster çizimi; grid tek çerçevede dört bölme; yuvarlak köşe kaldırıldı
+hba,hba,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+hearing,hearing,yeniden çiz,ui,
+help,help,yeniden çiz,ui,
+history,history,yeniden çiz,ui,
+home,home,yeniden çiz,ui,
+host,host,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+hourglass,hourglass,yeniden çiz,ui,
+info,info,yeniden çiz,ui,i noktası r 0.75 dolu daire: referanstaki 0.4 birimlik çizgi kare uçla görünmüyor
+ingress,ingress,yeniden çiz,glyph,
+key,key,yeniden çiz,ui,
+keyboard,keyboard,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+link,link,yeniden çiz,ui,
+link-off,linkOff,yeniden çiz,ui,türetilmiş: link + eğik çizgi
+list-view,listView,yeniden çiz,ui,
+load-balancer,loadBalancer,yeniden çiz,glyph,
+lock,lock,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+lock-timed,lockTimed,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+login,login,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+logout,logout,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+logs,logs,yeniden çiz,ui,
+low-vision,lowVision,yeniden çiz,ui,
+mail,mail,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+maintenance,maintenance,yeniden çiz,ui,
+megaphone,megaphone,yeniden çiz,ui,
+memory,memory,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+menu,menu,yeniden çiz,ui,"üç çizgi, 3.5 aralık; density 4 aralık"
+metrics,metrics,yeniden çiz,ui,
+migrate,migrate,yeni,ui,
+minus,minus,olduğu gibi,ui,
+model,model,yeniden çiz,glyph,
+monitor,monitor,yeniden çiz,glyph,çeneli ekran: Naif vm çizimiyle karışmasın; yuvarlak köşe kaldırıldı
+moon,moon,yeniden çiz,ui,tema anahtarı (referans Temel sekmesi)
+more,ellipsis,yeniden çiz,ui,spec more
+more-vertical,dots,yeniden çiz,ui,moreVertical
+motherboard,motherboard,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+net,network,yeniden çiz,glyph,
+neural-network,neuralNetwork,yeniden çiz,ui,
+nic,nic,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+node,node,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+optical-disc,opticalDisc,yeniden çiz,glyph,
+palette,palette,yeniden çiz,ui,
+panel,sidebar,yeniden çiz,ui,spec panel; yuvarlak köşe kaldırıldı
+pause,paused,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+pencil,pencil,yeniden çiz,ui,
+pin,pin,yeniden çiz,ui,
+plus,plus,olduğu gibi,ui,
+pod,pod,yeniden çiz,glyph,kutu içinde iki konteyner
+port,port,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+port-group,portGroup,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+power,power,yeniden çiz,ui,
+printer,printer,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+psu,psu,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+queue,queue,yeniden çiz,glyph,
+rack,rack,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+redo,redo,yeniden çiz,ui,
+refresh,refresh,yeniden çiz,ui,
+replicate,replicate,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+resource-pool,resourcePool,yeniden çiz,glyph,
+restore,restore,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+robot,robot,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+rocket,rocket,yeniden çiz,ui,
+router,router,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+scrub,scrub,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+sd-card,sdCard,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+search,search,yeniden çiz,ui,
+sensor,sensor,yeniden çiz,glyph,büyük dolu daire kaldırıldı
+service,service,yeniden çiz,glyph,share ile aynı siluetti: kare merkez + dallanma
+settings,settings,yeniden çiz,ui,
+share,share,yeniden çiz,ui,
+shield,shield,yeniden çiz,ui,
+shield-alert,shieldAlert,yeniden çiz,ui,
+shield-check,shieldCheck,yeniden çiz,ui,
+sign-language,signLanguage,olduğu gibi,ui,"parmak uçları yay: el yuvarlak bir biçim, kurallara zaten uyuyor"
+siren,siren,yeniden çiz,ui,
+skip,skip,yeniden çiz,ui,
+snapshot,snapshot,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+sort,sortNone,yeniden çiz,ui,spec sort: iki ok
+sort-asc,sortAsc,yeniden çiz,ui,
+sort-desc,sortDesc,yeniden çiz,ui,
+ssd,ssd,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+star,star,yeniden çiz,ui,anlam adı
+start,running,yeniden çiz,ui,spec start
+stop,stopped,yeniden çiz,ui,spec stop; yuvarlak köşe kaldırıldı
+success,success,yeniden çiz,ui,
+sun,sun,yeniden çiz,ui,tema anahtarı (referans Temel sekmesi)
+switch,switch,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+sync,sync,yeniden çiz,ui,
+tag,tag,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+tape,tape,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+target,target,yeni,ui,
+template,template,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+thermometer,thermometer,yeniden çiz,ui,
+timer,timer,yeniden çiz,ui,
+tpl,vmTemplate,yeniden çiz,glyph,spec tpl: kesik çerçeve stroke-dasharray yerine ayrı segmentler (her boyutta ızgarada); yuvarlak köşe kaldırıldı; stroke-dasharray kaldırıldı
+trace,trace,yeniden çiz,ui,
+trash,trash,yeniden çiz,ui,yuvarlak köşe kaldırıldı
+tune,tune,yeni,ui,
+undo,undo,yeniden çiz,ui,
+universal-access,universalAccess,yeniden çiz,ui,
+unlock,unlock,yeniden çiz,ui,halka gövdeden 2.5 birim kalkık: lock/unlock 14 px farkı %1.35 → %5.32; yuvarlak köşe kaldırıldı
+upload,upload,yeniden çiz,ui,
+ups,ups,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+usb,usb,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+user,user,yeniden çiz,ui,
+users,users,yeniden çiz,ui,
+vg,storage,yeniden çiz,glyph,spec vg: yığılı disk; elips iki yayla; yuvarlak köşe kaldırıldı; ellipse → yay
+vhdx,disk,yeniden çiz,glyph,spec vhdx: kare + plaka + merkez nokta
+vm,vm,yeniden çiz,glyph,spec vm: ayaklı ekran; klasikte kesik çerçeveli kasa; yuvarlak köşe kaldırıldı; stroke-dasharray kaldırıldı
+vm-clone,vmClone,yeniden çiz,glyph,spec dışı: üst üste iki ekran; yuvarlak köşe kaldırıldı; stroke-dasharray kaldırıldı
+vm-migration,vmMigration,yeniden çiz,glyph,spec dışı: ekran içinde sağa ok; yuvarlak köşe kaldırıldı; stroke-dasharray kaldırıldı
+vpn,vpn,yeniden çiz,glyph,
+wand,wand,yeniden çiz,ui,
+warning,warning,yeniden çiz,ui,referans üçgeni x 1.4–14.6 kenar payını aşıyordu: 1.5–14.5 içine alındı; nokta r 0.75
+wheelchair,wheelchair,yeniden çiz,ui,
+wifi,wifi,yeniden çiz,ui,
+wifi-off,wifiOff,yeniden çiz,ui,türetilmiş: wifi + eğik çizgi
+zoom-in,zoomIn,yeniden çiz,ui,
+zoom-out,zoomOut,yeniden çiz,ui,

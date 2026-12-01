@@ -1,0 +1,7 @@
+/* Naif — the whole theme in one import:
+     "styles": ["node_modules/naif/styles/naif.css"]
+   Order matters: faces, then tokens (which set the root's type and colour),
+   then the base. */
+@import './fonts.css';
+@import './tokens.css';
+@import './base.css';

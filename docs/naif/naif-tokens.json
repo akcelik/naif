@@ -1,0 +1,1077 @@
+{
+  "$description": "Naif design tokens. Single source of truth for values (spec §3). Semantic colour $value is a theme map {light, dark}; the resolved hex sits in $extensions.naif. Prefix 'nf' is a working name and is mapped to UIStruct's prefix in Phase 0.",
+  "primitive": {
+    "color": {
+      "gray": {
+        "25": {
+          "$type": "color",
+          "$value": "#F5F6F7"
+        },
+        "40": {
+          "$type": "color",
+          "$value": "#EEF0F2"
+        },
+        "50": {
+          "$type": "color",
+          "$value": "#ECEDEF"
+        },
+        "60": {
+          "$type": "color",
+          "$value": "#E7E9EC"
+        },
+        "75": {
+          "$type": "color",
+          "$value": "#E1E4E8"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#DDE0E4"
+        },
+        "125": {
+          "$type": "color",
+          "$value": "#D3D6DA"
+        },
+        "150": {
+          "$type": "color",
+          "$value": "#C8CCD2"
+        },
+        "200": {
+          "$type": "color",
+          "$value": "#B4B8BF"
+        },
+        "250": {
+          "$type": "color",
+          "$value": "#A9ADB4"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#9DA2AA"
+        },
+        "325": {
+          "$type": "color",
+          "$value": "#969CA4"
+        },
+        "350": {
+          "$type": "color",
+          "$value": "#8A8F97"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#80858D"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#6C727A"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#5C616A"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#4E545C"
+        },
+        "750": {
+          "$type": "color",
+          "$value": "#464B53"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#383D44"
+        },
+        "850": {
+          "$type": "color",
+          "$value": "#2C3137"
+        },
+        "875": {
+          "$type": "color",
+          "$value": "#262A30"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#1F2328"
+        },
+        "925": {
+          "$type": "color",
+          "$value": "#191C20"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#15171A"
+        },
+        "975": {
+          "$type": "color",
+          "$value": "#111316"
+        }
+      },
+      "blue": {
+        "50": {
+          "$type": "color",
+          "$value": "#E8EDF4"
+        },
+        "100": {
+          "$type": "color",
+          "$value": "#CDD6E2"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#B8D0EC"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#8DB0D8"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#36597F"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#1F3B5C"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#2F3F53"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#1B2736"
+        }
+      },
+      "green": {
+        "400": {
+          "$type": "color",
+          "$value": "#7DB386"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#3D6E45"
+        }
+      },
+      "amber": {
+        "400": {
+          "$type": "color",
+          "$value": "#D8A24C"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#8A5A12"
+        }
+      },
+      "red": {
+        "50": {
+          "$type": "color",
+          "$value": "#F7E6E3"
+        },
+        "300": {
+          "$type": "color",
+          "$value": "#F09A8E"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#E57A6D"
+        },
+        "700": {
+          "$type": "color",
+          "$value": "#A33A2E"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#852D23"
+        },
+        "950": {
+          "$type": "color",
+          "$value": "#2A1715"
+        }
+      },
+      "black": {
+        "$type": "color",
+        "$value": "#000000"
+      },
+      "white": {
+        "$type": "color",
+        "$value": "#FFFFFF"
+      }
+    },
+    "font": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": "\"IBM Plex Mono\", ui-monospace, \"Cascadia Mono\", Consolas, monospace"
+      },
+      "features": {
+        "$type": "string",
+        "$value": "\"tnum\" 1, \"ss02\" 1"
+      }
+    },
+    "space": {
+      "2": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "10": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "14": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "18": {
+        "$type": "dimension",
+        "$value": "18px"
+      },
+      "20": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "24": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "28": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "32": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "36": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "40": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "48": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "56": {
+        "$type": "dimension",
+        "$value": "56px"
+      },
+      "64": {
+        "$type": "dimension",
+        "$value": "64px"
+      }
+    }
+  },
+  "semantic": {
+    "color": {
+      "surface-ground": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.50}",
+          "dark": "{primitive.color.gray.975}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#ECEDEF",
+            "dark": "#111316"
+          }
+        },
+        "$description": "Page ground; content separated by rules"
+      },
+      "surface-sheet": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.25}",
+          "dark": "{primitive.color.gray.925}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#F5F6F7",
+            "dark": "#191C20"
+          }
+        },
+        "$description": "Card, datagrid, property sheet, tree panel, field, shell bars, overlays"
+      },
+      "surface-band": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.40}",
+          "dark": "{primitive.color.gray.900}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#EEF0F2",
+            "dark": "#1F2328"
+          }
+        },
+        "$description": "Header and footer strip inside a sheet; table header"
+      },
+      "surface-hover": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.40}",
+          "dark": "{primitive.color.gray.900}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#EEF0F2",
+            "dark": "#1F2328"
+          }
+        },
+        "$description": "Row and menu-item hover"
+      },
+      "surface-selected": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.50}",
+          "dark": "{primitive.color.blue.950}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#E8EDF4",
+            "dark": "#1B2736"
+          }
+        },
+        "$description": "Selected row, selection band, edited property"
+      },
+      "line-rule": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.125}",
+          "dark": "{primitive.color.gray.850}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#D3D6DA",
+            "dark": "#2C3137"
+          }
+        },
+        "$description": "Page-level separator, stat strip, tab bar"
+      },
+      "line-rule-strong": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.200}",
+          "dark": "{primitive.color.gray.750}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#B4B8BF",
+            "dark": "#464B53"
+          }
+        },
+        "$description": "Line that closes a group; page-header glyph tile"
+      },
+      "line-frame": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.150}",
+          "dark": "{primitive.color.gray.800}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#C8CCD2",
+            "dark": "#383D44"
+          }
+        },
+        "$description": "Frame of an object or sheet, band bottom, glyph tile, tag, shell region borders"
+      },
+      "line-frame-hover": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.300}",
+          "dark": "{primitive.color.gray.600}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#9DA2AA",
+            "dark": "#5C616A"
+          }
+        },
+        "$description": "Card hover frame, name underline"
+      },
+      "line-divider": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.100}",
+          "dark": "{primitive.color.gray.850}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#DDE0E4",
+            "dark": "#2C3137"
+          }
+        },
+        "$description": "Inset divider inside an object, meter track, tree guides, chart grid"
+      },
+      "line-row": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.75}",
+          "dark": "{primitive.color.gray.875}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#E1E4E8",
+            "dark": "#262A30"
+          }
+        },
+        "$description": "Datagrid row and column-group lines"
+      },
+      "line-selected": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.100}",
+          "dark": "{primitive.color.blue.900}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#CDD6E2",
+            "dark": "#2F3F53"
+          }
+        },
+        "$description": "Line of a selected row and the selection band"
+      },
+      "line-control": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.400}",
+          "dark": "{primitive.color.gray.500}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#80858D",
+            "dark": "#6C727A"
+          }
+        },
+        "$description": "Button, field, checkbox, segmented and overlay border"
+      },
+      "line-dashed": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.250}",
+          "dark": "{primitive.color.gray.700}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#A9ADB4",
+            "dark": "#4E545C"
+          }
+        },
+        "$description": "Disabled button, read-only underline, threshold line"
+      },
+      "text-primary": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.950}",
+          "dark": "{primitive.color.gray.60}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#15171A",
+            "dark": "#E7E9EC"
+          }
+        },
+        "$description": "Main text, values, primary button, tooltip ground"
+      },
+      "text-secondary": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.750}",
+          "dark": "{primitive.color.gray.200}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#464B53",
+            "dark": "#B4B8BF"
+          }
+        },
+        "$description": "LABELs, tab text, glyphs"
+      },
+      "text-tertiary": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.600}",
+          "dark": "{primitive.color.gray.325}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#5C616A",
+            "dark": "#969CA4"
+          }
+        },
+        "$description": "Meta, units, time, counters, placeholder"
+      },
+      "text-disabled": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.350}",
+          "dark": "{primitive.color.gray.500}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#8A8F97",
+            "dark": "#6C727A"
+          }
+        },
+        "$description": "Disabled control text"
+      },
+      "text-inverse": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.25}",
+          "dark": "{primitive.color.gray.925}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#F5F6F7",
+            "dark": "#191C20"
+          }
+        },
+        "$description": "Text on a filled button and on a tooltip"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.700}",
+          "dark": "{primitive.color.blue.400}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#36597F",
+            "dark": "#8DB0D8"
+          }
+        },
+        "$description": "Link, active tab, focus line, quiet button, saved, pending, loading line"
+      },
+      "accent-hover": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.blue.800}",
+          "dark": "{primitive.color.blue.300}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#1F3B5C",
+            "dark": "#B8D0EC"
+          }
+        },
+        "$description": "Pressed link and quiet button"
+      },
+      "status-ok": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.green.700}",
+          "dark": "{primitive.color.green.400}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#3D6E45",
+            "dark": "#7DB386"
+          }
+        },
+        "$description": "Running, healthy, in sync"
+      },
+      "status-watch": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.amber.700}",
+          "dark": "{primitive.color.amber.400}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#8A5A12",
+            "dark": "#D8A24C"
+          }
+        },
+        "$description": "Threshold crossed, drift"
+      },
+      "status-critical": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.red.700}",
+          "dark": "{primitive.color.red.400}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#A33A2E",
+            "dark": "#E57A6D"
+          }
+        },
+        "$description": "Degraded, failed, danger button"
+      },
+      "status-critical-pressed": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.red.800}",
+          "dark": "{primitive.color.red.300}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#852D23",
+            "dark": "#F09A8E"
+          }
+        },
+        "$description": "Pressed danger button"
+      },
+      "fill-pressed": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.black}",
+          "dark": "{primitive.color.white}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#000000",
+            "dark": "#FFFFFF"
+          }
+        },
+        "$description": "Pressed primary button"
+      },
+      "fill-pressed-quiet": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.75}",
+          "dark": "{primitive.color.gray.875}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#E1E4E8",
+            "dark": "#262A30"
+          }
+        },
+        "$description": "Pressed secondary button"
+      },
+      "fill-plate": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.75}",
+          "dark": "{primitive.color.gray.875}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#E1E4E8",
+            "dark": "#262A30"
+          }
+        },
+        "$description": "Button at rest: a plate one tone off the surface — felt, not outlined"
+      },
+      "fill-plate-hover": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.125}",
+          "dark": "{primitive.color.gray.800}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#D3D6DA",
+            "dark": "#383D44"
+          }
+        },
+        "$description": "The tone that soaks into a button plate on hover, as ink into prepared paper"
+      },
+      "fill-plate-pressed": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.gray.150}",
+          "dark": "{primitive.color.gray.750}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#C8CCD2",
+            "dark": "#464B53"
+          }
+        },
+        "$description": "Button plate while pressed"
+      },
+      "fill-critical-quiet": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.red.50}",
+          "dark": "{primitive.color.red.950}"
+        },
+        "$extensions": {
+          "naif": {
+            "light": "#F7E6E3",
+            "dark": "#2A1715"
+          }
+        },
+        "$description": "The tone that soaks into a danger button on hover: the state shows itself as the hand comes near"
+      },
+      "overlay-scrim": {
+        "$type": "color",
+        "$value": {
+          "light": "rgb(17 19 22 / 0.32)",
+          "dark": "rgb(0 0 0 / 0.6)"
+        },
+        "$description": "Modal backdrop; no blur (§17)"
+      }
+    },
+    "type": {
+      "title": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "26px",
+          "fontWeight": 600,
+          "lineHeight": 1.15,
+          "letterSpacing": "-0.015em"
+        }
+      },
+      "kpi": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "40px",
+          "fontWeight": 500,
+          "lineHeight": 1.1,
+          "letterSpacing": "-0.03em"
+        }
+      },
+      "value": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "22px",
+          "fontWeight": 600,
+          "lineHeight": 1.2,
+          "letterSpacing": "-0.01em"
+        }
+      },
+      "section": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "20px",
+          "fontWeight": 600,
+          "lineHeight": 1.25,
+          "letterSpacing": "-0.01em"
+        }
+      },
+      "value-s": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "18px",
+          "fontWeight": 600,
+          "lineHeight": 1.25,
+          "letterSpacing": "0"
+        }
+      },
+      "heading": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "16px",
+          "fontWeight": 600,
+          "lineHeight": 1.3,
+          "letterSpacing": "0"
+        }
+      },
+      "name": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "15px",
+          "fontWeight": 600,
+          "lineHeight": 1.3,
+          "letterSpacing": "0"
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "14px",
+          "fontWeight": 400,
+          "lineHeight": 1.45,
+          "letterSpacing": "0"
+        }
+      },
+      "control": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "13px",
+          "fontWeight": 500,
+          "lineHeight": 1.25,
+          "letterSpacing": "0"
+        }
+      },
+      "meta": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "12.5px",
+          "fontWeight": 400,
+          "lineHeight": 1.4,
+          "letterSpacing": "0"
+        }
+      },
+      "small": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "12px",
+          "fontWeight": 400,
+          "lineHeight": 1.4,
+          "letterSpacing": "0"
+        },
+        "$description": "12px text the spec uses outside a role: field error, tag, counter, tooltip, toast meta, unit, chart axis, menu shortcut. Family and weight may be overridden at the use site (mono 12, 12/500); size only from a role. Added 2026-12-01 (map T2)."
+      },
+      "label": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.sans}",
+          "fontSize": "10.5px",
+          "fontWeight": 600,
+          "lineHeight": 1.2,
+          "letterSpacing": "0.1em",
+          "textTransform": "uppercase"
+        }
+      },
+      "mono": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.mono}",
+          "fontSize": "12.5px",
+          "fontWeight": 400,
+          "lineHeight": 1.4,
+          "letterSpacing": "0"
+        }
+      }
+    },
+    "size": {
+      "line": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "mark": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "radius": {
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "control-s": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "control-m": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "control-l": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "glyph-tile": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "glyph-tile-l": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "icon-s": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "icon-m": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "icon": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "dot": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "meter": {
+        "$type": "dimension",
+        "$value": "2px"
+      },
+      "tree-row": {
+        "$type": "dimension",
+        "$value": "30px"
+      },
+      "tree-indent": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "object-gap": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "shell-topbar": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "shell-rail": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "shell-nav": {
+        "$type": "dimension",
+        "$value": "280px"
+      },
+      "shell-nav-min": {
+        "$type": "dimension",
+        "$value": "220px"
+      },
+      "shell-nav-max": {
+        "$type": "dimension",
+        "$value": "420px"
+      },
+      "shell-taskbar": {
+        "$type": "dimension",
+        "$value": "36px"
+      }
+    },
+    "icon": {
+      "icon-stroke-glyph": {
+        "$type": "number",
+        "$value": 1.1
+      },
+      "icon-stroke-ui": {
+        "$type": "number",
+        "$value": 1.3
+      },
+      "icon-stroke-chevron": {
+        "$type": "number",
+        "$value": 1.5
+      }
+    },
+    "overlay": {
+      "overlay-mat": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "overlay-mat-color": {
+        "$type": "color",
+        "$value": "{semantic.color.surface-ground}",
+        "$description": "Colour of the 6px mat around an open layer (§17). Was in naif-tokens.css and CLAUDE.md but missing here (map T4)."
+      },
+      "overlay-offset": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "z-popover": {
+        "$type": "number",
+        "$value": "1000"
+      },
+      "z-dialog": {
+        "$type": "number",
+        "$value": "1100"
+      },
+      "z-toast": {
+        "$type": "number",
+        "$value": "1200"
+      },
+      "z-tooltip": {
+        "$type": "number",
+        "$value": "1300"
+      }
+    },
+    "motion": {
+      "motion-twist": {
+        "$type": "string",
+        "$value": "140ms ease"
+      },
+      "motion-loading": {
+        "$type": "string",
+        "$value": "1.2s linear"
+      },
+      "motion-hover": {
+        "$type": "string",
+        "$value": "320ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "$description": "The button’s hover: a deeper tone soaks across the plate from its start, as ink into prepared paper. No line, no frame. Stops under reduced motion."
+      },
+      "delay-tooltip": {
+        "$type": "string",
+        "$value": "400ms"
+      },
+      "delay-loading": {
+        "$type": "string",
+        "$value": "400ms"
+      },
+      "toast-success": {
+        "$type": "string",
+        "$value": "6s"
+      },
+      "toast-warning": {
+        "$type": "string",
+        "$value": "10s"
+      }
+    }
+  },
+  "component": {
+    "card-pad-x": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "divider-inset": {
+      "$type": "dimension",
+      "$value": "18px"
+    },
+    "menu-item-h": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "menu-min-w": {
+      "$type": "dimension",
+      "$value": "200px"
+    },
+    "menu-max-w": {
+      "$type": "dimension",
+      "$value": "320px"
+    },
+    "listbox-max-h": {
+      "$type": "dimension",
+      "$value": "320px"
+    },
+    "dialog-w-s": {
+      "$type": "dimension",
+      "$value": "440px"
+    },
+    "dialog-w-m": {
+      "$type": "dimension",
+      "$value": "640px"
+    },
+    "dialog-w-l": {
+      "$type": "dimension",
+      "$value": "880px"
+    },
+    "toast-w": {
+      "$type": "dimension",
+      "$value": "360px"
+    },
+    "tooltip-max-w": {
+      "$type": "dimension",
+      "$value": "280px"
+    }
+  }
+}

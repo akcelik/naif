@@ -1,0 +1,40 @@
+import { Routes } from '@angular/router';
+import { TABS } from './catalog';
+
+const pending = TABS.filter((t) => t.progress === 'pending').map((t) => ({
+  path: t.id,
+  title: `${t.label} · Naif`,
+  data: { tabId: t.id },
+  loadComponent: () => import('./pages/pending.page').then((m) => m.PendingPage),
+}));
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Naif',
+    loadComponent: () => import('./pages/home.page').then((m) => m.HomePage),
+  },
+  {
+    path: 'durum',
+    title: 'Durum · Naif',
+    loadComponent: () => import('./pages/status.page').then((m) => m.StatusPage),
+  },
+  {
+    path: 'temel',
+    title: 'Temel · Naif',
+    loadComponent: () => import('./pages/temel.page').then((m) => m.TemelPage),
+  },
+  {
+    path: 'ikonlar',
+    title: 'İkonlar · Naif',
+    loadComponent: () => import('./pages/icons.page').then((m) => m.IconsPage),
+  },
+  {
+    path: 'kontroller',
+    title: 'Kontroller · Naif',
+    loadComponent: () => import('./pages/controls.page').then((m) => m.ControlsPage),
+  },
+  ...pending,
+  { path: '**', redirectTo: '' },
+];
