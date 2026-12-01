@@ -50,3 +50,59 @@ Süsleme yalnız 1 px çizgiyle kurulan girihtir (Selçuklu yıldız ve haç ör
 - Plakanın aldığı her tonda yazı 4.5:1'i aşar (`scripts/contrast.mjs`).
 - İlk deneme hover'da iki ince çizgi çekiyordu; kullanıcı çizgiyi istemedi, ton geldi.
 - İlk primary siyah bir mürekkep plakasıydı; kalabalık bir ekranda öbür her şeyi bastırdığı için naif kültürüne aykırı bulundu. Primary artık ağırlıkla değil tonla ayrılır.
+
+**K-8 — Bütün kontroller hissedilir, çizilmez.** K-7'nin ilkesi her kontrole uygulanır (kullanıcı onayı, 1 Aralık 2026): kenar, çerçeve ve keskin çizgi yok; bir kontrol bir plakadır ya da plaka üzerinde bir işarettir. Spec §8'in 1 px `line-control` kenarları bu kararla kalkar.
+
+Ortak dil:
+
+| Hâl | Nasıl söylenir |
+| --- | --- |
+| Dinlenme | `fill-plate` plaka |
+| Hover | plaka `fill-plate-hover`'a döner; `transition: background-color var(--nf-motion-hover)`. Butondaki gibi yayılan ton yalnız butona özgüdür |
+| Etkileşimin yeri: odaktaki alan, seçili parça | `fill-accent-plate`. Focus'ta alan `fill-accent-plate-hover`. Metin `text-primary` kalır; seçilide `accent` 500 |
+| Hata | plaka `fill-critical-quiet`; altında 6 px aralıkla `type-small` mesaj, `status-critical` |
+| Pasif | plaka `fill-plate`, metin ve işaret `text-disabled`; yetkisizse `aria-disabled` + gerekçe |
+| Klavye odağı | metin alanında plaka tonu (fareyle odakta da görünür, çizgi yok); checkbox, radio, switch ve segmented'da `:focus-visible` 1 px `accent` outline, 2 px dışarıda, yalnız klavyede |
+| Forced colors | plakalar kaybolur; her kontrol o kipte 1 px `ButtonText`/`CanvasText` kenar alır |
+
+Kontrol kontrol:
+
+- **Text field** (`naif-field` + `input[naif-input]`):
+  - Ölçü: 32 px, iç boşluk 0 10 px, yazı `type-body`.
+  - Plaka `fill-plate`.
+  - Etiket üstte LABEL stilinde, 6 px aralık; gerçek `<label for>`.
+  - İpucu ve hata `aria-describedby`; hata varken `aria-invalid`.
+  - Birim soneki `type-meta`, `text-tertiary`.
+  - Placeholder `text-tertiary`.
+- **Search field:** soldan 14 px büyüteç, 8 px aralık. `Esc` temizler.
+- **Read-only değer:** plaka yok.
+  - Etiket ve değer; kimlikler `type-mono`.
+  - İsteğe bağlı kopyala ghost butonu.
+  - Kesik alt çizgi yok.
+- **Select:** Faz 2'de native `select[naif-select]`; panel Faz 2b'de gelir.
+  - Text field ölçüsünde, `appearance: none`.
+  - Sağda 12 px `chev-d`.
+- **Checkbox:** etiketiyle birlikte tek tıklanabilir satır.
+  - Kutu 16 × 16, plaka `fill-plate-pressed`.
+  - Checked: 1.5 kalınlıkta onay işareti, `text-primary`.
+  - Indeterminate: 8 × 1.5 çubuk.
+  - Satır hover'da `fill-plate` tonu alır. Kutu çevresine karşı 3:1'e ulaşmaz (bilinçli); kontrolü etiketi tanıtır, durumunu ≥3:1 işaret söyler (WCAG 1.4.11 okuması).
+  - Native `input`, `appearance: none`.
+- **Radio:** checkbox gibi; 16 px daire plaka; checked'de içte 6 px `text-primary` nokta.
+- **Switch:** 30 × 16 iz, plaka `fill-plate-pressed`; 10 × 10 kare düğme `text-tertiary`, solda 3 px.
+  - On: iz `fill-accent-plate-hover`, düğme `accent`, sağda.
+  - Düğme anında yer değiştirir (yeni hareket eklenmez).
+  - Native `input type="checkbox" role="switch"`.
+- **Segmented:** 30 px yükseklik.
+  - Bölümler 1 px zemin aralığıyla yan yana plakalar.
+  - Metin `type-meta`, `text-secondary`.
+  - Seçili bölüm `fill-accent-plate` + `accent` 500. Spec'teki 2 px alt çizgi kalkar.
+  - Sayaç `type-mono` 12.
+  - Native radio'larla `radiogroup`; ok tuşları native.
+- **Tag:** `type-small` mono, iç boşluk 2 8, plaka `fill-plate`.
+  - Kaldırılabilir: 16 px × ghost.
+  - Ekle: plaka yok, `text-tertiary` "+ Add"; hover'da plaka.
+- **Status:** §9 aynen.
+  - 6 px nokta + metin. Halka ve kesik halka durum işaretidir, çerçeve değildir; kalır.
+  - "as of" saati `text-tertiary`.
+- **Meter:** §9 aynen. 2 px iz ve dolgu ölçümün kendisidir; çerçeve değildir, kalır.
