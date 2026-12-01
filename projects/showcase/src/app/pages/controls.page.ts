@@ -4,6 +4,7 @@ import { Page } from '../ui/page';
 import { ButtonSection } from './controls/button.section';
 import { ChoiceSection } from './controls/choice.section';
 import { DisplaySection } from './controls/display.section';
+import { FieldSection } from './controls/field.section';
 
 /**
  * Phase 2, the basic controls (spec §7–§9), one section each. Every example
@@ -12,7 +13,7 @@ import { DisplaySection } from './controls/display.section';
 @Component({
   selector: 'app-controls-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, ButtonSection, ChoiceSection, DisplaySection],
+  imports: [Page, ButtonSection, FieldSection, ChoiceSection, DisplaySection],
   template: `
     <app-page
       label="Kontroller · §7–§9 · Faz 2"
@@ -32,6 +33,7 @@ import { DisplaySection } from './controls/display.section';
         }
       </nav>
       <app-button-section />
+      <app-field-section />
       <app-choice-section />
       <app-display-section />
     </app-page>
