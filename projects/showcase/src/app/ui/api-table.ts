@@ -5,8 +5,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-api-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="api" aria-labelledby="api-h">
-      <h2 id="api-h">API</h2>
+    <section class="api" [attr.aria-labelledby]="id">
+      <h2 [id]="id">API{{ of() ? ' · ' + of() : '' }}</h2>
       <div class="sheet">
         <table>
           <thead>
@@ -80,5 +80,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
 })
 export class ApiTable {
+  private static next = 0;
+  /** One id per table: a page carries several. */
+  protected readonly id = `api-${ApiTable.next++}`;
   readonly rows = input.required<string[][]>();
+  /** The component the table describes, when a page has several. */
+  readonly of = input('');
 }
