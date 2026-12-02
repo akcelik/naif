@@ -6,12 +6,12 @@ describe('naifPlace', () => {
   // A trigger in the middle of the screen: 100 × 32 at (400, 300).
   const anchor = { top: 300, left: 400, width: 100, height: 32 };
 
-  it('opens below the anchor, 4 px away, at its start', () => {
-    expect(naifPlace(anchor, size, view)).toEqual({ top: 336, left: 400, side: 'below' });
+  it("opens below the anchor, 6 px away — the mat's width — at its start", () => {
+    expect(naifPlace(anchor, size, view)).toEqual({ top: 338, left: 400, side: 'below' });
   });
 
   it('takes the offset it is given', () => {
-    expect(naifPlace(anchor, size, view, { offset: 6 }).top, 'offset').toBe(338);
+    expect(naifPlace(anchor, size, view, { offset: 4 }).top, 'offset').toBe(336);
   });
 
   it('aligns to the end and the centre', () => {
@@ -26,7 +26,7 @@ describe('naifPlace', () => {
 
   it('turns above at the bottom edge of the screen', () => {
     const low = { ...anchor, top: 720 };
-    expect(naifPlace(low, size, view)).toEqual({ top: 596, left: 400, side: 'above' });
+    expect(naifPlace(low, size, view)).toEqual({ top: 594, left: 400, side: 'above' });
   });
 
   it('turns below at the top edge when it was asked to open above', () => {
@@ -37,13 +37,13 @@ describe('naifPlace', () => {
   it('opens after the anchor and turns before it at the right edge', () => {
     expect(naifPlace(anchor, size, view, { side: 'after' }), 'after').toEqual({
       top: 300,
-      left: 504,
+      left: 506,
       side: 'after',
     });
     const edge = { ...anchor, left: 860 };
     expect(naifPlace(edge, size, view, { side: 'after' }), 'turned').toEqual({
       top: 300,
-      left: 656,
+      left: 654,
       side: 'before',
     });
   });

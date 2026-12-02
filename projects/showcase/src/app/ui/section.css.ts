@@ -17,6 +17,9 @@ export const SECTION_STYLES = `
   .component {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    /* Label, title, lead; a long hâşiye's extra height goes under the lead,
+       never between the title and its paragraph. */
+    grid-template-rows: auto auto 1fr;
     column-gap: clamp(40px, 5vw, 80px);
     padding-top: 136px;
   }

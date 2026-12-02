@@ -143,3 +143,31 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Üst çubuk:** marka (elif + ad), yazılmış bölümler ve tema sözcükleri. Bulunulan yer sözcüğün önünde bir noktadır; kutu ve alt çizgi yok, çubuğun altında da çizgi yok. Henüz gelmemiş bölümler çubukta yer almaz; Yol sayfası (eski Durum) onları gösterir.
 - **Ketebe:** her sayfanın sonunda bir nokta ve kısa kayıt (faz durumu, lisans).
 - Bu kitaptaki tek çizgiler, çizgi token'larını gösteren örnek ve tablo satırlarıdır.
+
+**K-13 — Faz 2b: katmanların adları ve ayrıntıları.** Üç paralel işin birleşmesinde verilen kararlar (kullanıcının "kendin karar ver" yetkisiyle).
+- **Adlar:**
+  - menü: `naif-menu`, `button[naif-menu-item]`, `naif-menu-divider`, `[naifMenuTrigger]`, `[naifSubmenu]`;
+  - select paneli: `naif-combobox` ve `naif-option` (native `select[naif-select]` basit formlar için kalır);
+  - pencere: `naif-dialog` ve `naif-dialog-footer`; onay `NaifConfirm` servisi (`naif-confirm` bildirimsel karşılığı);
+  - toast: `NaifToasts` servisi ve `naif-toast-outlet`;
+  - tooltip: `[naifTooltip]`, `NaifTooltips` servisi ve bileşen içinden `injectNaifTooltip()`.
+- **Mesafe paspartu kadardır:** `--nf-overlay-offset` 4 px'ten 6 px'e çıktı. 4 px'te 6 px'lik paspartu tetikleyici plakanın 2 px'ini örtüyordu; şimdi paspartu tetikleyiciye değer, onu kesmez. Alt menü de bir paspartu genişliği yanda açılır, ilk öğesi kendisini açan öğeyle aynı hizadadır. Tooltip 6 px'te kalır (paspartusu yoktur).
+- **Native `title` yoktur:** yetkisiz eylemin gerekçesi ve eski verinin UTC saati Naif tooltip'indedir: buton, tag ekle, checkbox, radio, switch (satırın tamamı), status ve onay penceresinin eylem butonu. Bir öğenin kendi sözü ve gerekçesi birlikte söylenir: "Shut down · Requires Compute Operator role".
+- **Field:** `NaifFieldControl` artık odaklanan öğeyi kendisi söyleyebilir (`element`, `wiresHost`). Combobox'ta etiket, ipucu, hata ve `aria-invalid` tetikleyici butona bağlanır.
+- **Select paneli:**
+  - `listbox` iç listedir; filtre alanı listbox'ın içinde olamayacağı için yanındadır. `aria-activedescendant` odağın olduğu öğededir (kısa listede tetikleyici, filtreli listede filtre).
+  - Oklar uçlarda durur (menüde döner).
+  - Pencere odağı kaybedince panel açık kalır; yukarı açılan uzun listede filtre yine üsttedir.
+- **Menü:**
+  - İmleç öğeye gelince odak da gelir; oklar oradan sürer.
+  - Panel 4 px dikey iç boşluk taşır. Harfle atlama 500 ms sonra sıfırlanır (davranış süresi, token değil).
+  - Compact 28 px satır yapılmadı: yoğunluk düzeni Faz 3'te gelecek.
+- **Dialog:**
+  - Cancel `quiet` varyanttır.
+  - Açık bir modal varken toast'lar görünür ama tıklanamaz; platform modal dışını etkisizleştirir.
+  - Kaydırma kilidi kaydırma çubuğu genişliği kadar dolgu bırakır, sayfa yana kaymaz.
+- **Toast:**
+  - Rolü tonuna göredir (critical `alert`, öbürleri `status`). Süren iş `aria-busy`'dir: yüzdeler okunmaz, yalnız sonuç okunur.
+  - Bir toast birden çok eylem taşıyabilir (Retry, Details).
+  - "+N more" arkasındaki toast'ların süresi işlemeye devam eder (sonuç görev panelinde kalır, Faz 3). Hover ve odak yalnız o toast'u durdurur.
+  - Nokta 8 px'tir; yeni token `--nf-toast-dot`.

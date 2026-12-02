@@ -8,6 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NaifTooltip } from '../tooltip/tooltip';
 
 /** The seven states an object can be in (spec §9). */
 export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'critical' | 'unknown';
@@ -37,6 +38,7 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
  */
 @Component({
   selector: 'naif-status',
+  imports: [NaifTooltip],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `<span class="naif-status__mark" aria-hidden="true"></span>
@@ -46,7 +48,7 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
     <span class="naif-status__text"><ng-content /></span>
     @if (time(); as t) {
       <span class="naif-status__as-of">
-        · as of <time [attr.datetime]="t.iso" [attr.title]="t.iso">{{ t.local }}</time>
+        · as of <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time>
       </span>
     }`,
   host: {

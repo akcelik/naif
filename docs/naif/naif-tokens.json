@@ -1037,7 +1037,8 @@
       },
       "overlay-offset": {
         "$type": "dimension",
-        "$value": "4px"
+        "$value": "6px",
+        "$description": "Distance from a layer to its trigger: the mat's width, so the mat meets the trigger and never covers it (K-13; was 4px, which let the mat hide 2px of a plate)."
       },
       "z-popover": {
         "$type": "number",
@@ -1137,6 +1138,11 @@
       "$type": "shadow",
       "$value": "0 0 8px 2px {semantic.color.fill-accent-plate-pressed}",
       "$description": "Keyboard focus on a button: a soft halo in the accent plate's pressed tint round the plate, no line, no dark edge (K-10). The one blurred shadow in Naif; under prefers-contrast: more, base.css turns it to the accent itself."
+    },
+    "toast-dot": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "A toast's status dot (spec §17 Toast anatomy), larger than the 6px --nf-dot of a status line."
     }
   }
 }

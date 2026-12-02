@@ -33,7 +33,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Paspartu</b>6 px, <code>overlay-mat-color</code> = <code>surface-ground</code>; kenar
           yok (K-9)
         </p>
-        <p class="nf-note"><b>Uzaklık</b>4 px; ekranın kenarında karşı yöne döner</p>
+        <p class="nf-note">
+          <b>Uzaklık</b>6 px, paspartu kadar; ekranın kenarında karşı yöne döner
+        </p>
         <p class="nf-note">
           <b>Katman sırası</b>tarayıcının üst katmanı; yoksa z 1000 · 1100 · 1200 · 1300
         </p>
@@ -68,7 +70,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="B"
         heading="Konum"
-        description="Gerçek bir katman: tetikleyiciden 4 px uzakta açılır, ekranın kenarında karşı yöne döner. Dışarı basınca, sayfa kayınca ya da Esc ile kapanır ve odak tetikleyiciye döner."
+        description="Gerçek bir katman: tetikleyiciden paspartu kadar, 6 px uzakta açılır, ekranın kenarında karşı yöne döner. Dışarı basınca, sayfa kayınca ya da Esc ile kapanır ve odak tetikleyiciye döner."
       >
         <ng-template>
           <div class="triggers">
@@ -87,7 +89,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </app-demo>
       <div #probe id="layer-probe" class="naif-layer probe" lang="tr" hidden>
         <p class="probe__text">
-          4 px uzakta, <code>{{ placedSide() }}</code> tarafında. Ekranın kenarına yaklaşınca karşı
+          6 px uzakta, <code>{{ placedSide() }}</code> tarafında. Ekranın kenarına yaklaşınca karşı
           yöne döner.
         </p>
       </div>

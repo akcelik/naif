@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifRadio, NaifRadioGroup } from './radio';
 
@@ -79,7 +80,13 @@ describe('NaifRadioGroup and NaifRadio', () => {
     const cold = radios(0)[2];
     expect(cold.disabled, 'stays focusable').toBe(false);
     expect(cold.getAttribute('aria-disabled')).toBe('true');
-    expect(cold.getAttribute('title')).toBe('Requires Hyper-V Administrator role');
+    // The reason is the Naif tooltip's, for the whole row (spec §17).
+    expect(cold.hasAttribute('title'), 'no native title').toBe(false);
+    const tips = TestBed.inject(NaifTooltips);
+    expect(cold.getAttribute('aria-describedby'), 'described by the tooltip').toBe(tips.id);
+    (cold.closest('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerenter'));
+    expect(tips.element!.textContent).toBe('Requires Hyper-V Administrator role');
+    (cold.closest('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerleave'));
     expect(groups[0].querySelectorAll('naif-radio')[2].classList).toContain('naif-radio--off');
 
     cold.click();

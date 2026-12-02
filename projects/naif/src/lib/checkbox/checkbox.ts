@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -8,7 +9,9 @@ import {
   input,
   model,
   signal,
+  viewChild,
 } from '@angular/core';
+import { injectNaifTooltip } from '../tooltip/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 /**
@@ -26,7 +29,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
  * an SVG in this template, so no data: URI is needed under a strict CSP.
  *
  * Unavailable settings stay on screen (spec §9). `disabledReason` keeps the
- * box focusable, sets `aria-disabled`, says why in a `title`, and the box does
+ * box focusable, sets `aria-disabled`, says why in the Naif tooltip, and the box does
  * not change; plain `disabled` uses the native attribute.
  *
  * `data-naif-state="hover|focus"` shows a state without the pointer or the
@@ -39,7 +42,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifCheckbox), multi: true },
   ],
-  template: `<label class="naif-checkbox__row" [attr.title]="disabledReason() || null">
+  template: `<label #row class="naif-checkbox__row">
     <span class="naif-checkbox__box">
       <input
         type="checkbox"
@@ -49,7 +52,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         [disabled]="nativeDisabled()"
         [attr.aria-disabled]="disabledReason() ? 'true' : null"
         [attr.aria-label]="ariaLabel()"
-        [attr.title]="disabledReason() || null"
+        [attr.aria-describedby]="disabledReason() ? tipId : null"
         (click)="guard($event)"
         (change)="toggle($event)"
         (blur)="onTouched()"
@@ -189,6 +192,13 @@ export class NaifCheckbox implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
   readonly disabledReason = input('');
+  private readonly row = viewChild<ElementRef<HTMLElement>>('row');
+  /** The reason is said in the Naif tooltip of the whole row (spec §17). */
+  protected readonly tipId = injectNaifTooltip(
+    () => this.row()?.nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
   /** The name when there is no visible label (a datagrid row's checkbox). */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 

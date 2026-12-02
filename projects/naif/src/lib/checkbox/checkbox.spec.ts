@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NaifCheckbox } from './checkbox';
 
@@ -103,10 +104,13 @@ describe('NaifCheckbox', () => {
     fixture.detectChanges();
     expect(input.disabled, 'stays focusable').toBe(false);
     expect(input.getAttribute('aria-disabled')).toBe('true');
-    expect(input.getAttribute('title')).toBe('Requires Compute Operator role');
-    expect(hosts[0].querySelector('label')?.getAttribute('title')).toBe(
-      'Requires Compute Operator role',
-    );
+    // The reason is the Naif tooltip's, for the whole row (spec §17).
+    expect(input.hasAttribute('title'), 'no native title').toBe(false);
+    const tips = TestBed.inject(NaifTooltips);
+    expect(input.getAttribute('aria-describedby'), 'described by the tooltip').toBe(tips.id);
+    (hosts[0].querySelector('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerenter'));
+    expect(tips.element!.textContent).toBe('Requires Compute Operator role');
+    (hosts[0].querySelector('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerleave'));
 
     input.click();
     fixture.detectChanges();

@@ -598,7 +598,7 @@ Sayfanın üstünde açılan her şey (menü, select paneli, dialog, toast) tek 
 | `--nf-z-toast` | 1200 | 1200 | toast yığını |
 | `--nf-z-tooltip` | 1300 | 1300 | tooltip |
 
-**Konumlandırma:** Angular CDK Overlay (`FlexibleConnectedPositionStrategy`), tetikleyiciden 4 px uzakta; ekran kenarında karşı yöne çevrilir, sığmazsa görünür alana itilir. UIStruct'ta bir overlay servisi varsa onun API'si korunur, yalnızca görünüm Naif'e geçer. Sayfa kayarsa menü ve select kapanır (`scrollStrategy: close`); dialog sayfa kaydırmasını kilitler (`block`).
+**Konumlandırma:** kütüphanenin kendi `naifPlace` işlevi (CDK yok, K-9), tetikleyiciden paspartu kadar, 6 px uzakta (K-13; 4 px'te paspartu tetikleyicinin 2 px'ini örtüyordu); ekran kenarında karşı yöne çevrilir, sığmazsa görünür alana itilir. UIStruct'ta bir overlay servisi varsa onun API'si korunur, yalnızca görünüm Naif'e geçer. Sayfa kayarsa menü ve select kapanır (`scrollStrategy: close`); dialog sayfa kaydırmasını kilitler (`block`).
 
 **Menu**
 
@@ -619,7 +619,7 @@ Klavye: ↑ ↓ döngülü gezinir, Home/End uçlara gider, Enter/Space çalış
 
 **Select**
 
-Tetikleyici §8'deki field ölçülerini kullanır; açıkken plaka odak tonunu (`fill-accent-plate-hover`) alır, chevron yukarı döner (K-9; kenar yok). Panel tetikleyiciyle en az aynı genişlikte ve 4 px altta açılır. Seçenek 32 px; seçili seçenek 500 ağırlık ve sağda 14 px `check`; devre dışı seçenek gerekçesini sağda taşır. 8 seçeneği aşan listede panelin üstünde filtre alanı çıkar; panel en fazla 320 px yükselir, sonra kayar. Native `<select>` paneli bu dille çizilemediği için combobox deseni kullanılır: tetikleyici `role="combobox"` + `aria-expanded` + `aria-controls`, panel `role="listbox"`, seçenek `role="option"` + `aria-selected`; odak `aria-activedescendant` ile taşınır.
+Tetikleyici §8'deki field ölçülerini kullanır; açıkken plaka odak tonunu (`fill-accent-plate-hover`) alır, chevron yukarı döner (K-9; kenar yok). Panel tetikleyiciyle en az aynı genişlikte ve 6 px altta açılır (K-13). Seçenek 32 px; seçili seçenek 500 ağırlık ve sağda 14 px `check`; devre dışı seçenek gerekçesini sağda taşır. 8 seçeneği aşan listede panelin üstünde filtre alanı çıkar; panel en fazla 320 px yükselir, sonra kayar. Native `<select>` paneli bu dille çizilemediği için combobox deseni kullanılır: tetikleyici `role="combobox"` + `aria-expanded` + `aria-controls`, panel `role="listbox"`, seçenek `role="option"` + `aria-selected`; odak `aria-activedescendant` ile taşınır.
 
 **Dialog**
 
@@ -649,7 +649,7 @@ Yalnızca kullanıcının başlattığı bir işin sonucu için kullanılır. Al
 | --- | --- |
 | Konum | sağ alt; kenardan 20 px, görev çubuğunun 12 px üstünde |
 | Genişlik ve yığın | 360 px; en yeni üstte; en fazla 3 görünür, fazlası `+2 more` satırıyla görev paneline bağlanır |
-| Anatomi | 8 px durum noktası · başlık 13/500 · meta 12 `text-secondary` (nesne adı mono) · eylem (quiet small) · kapat |
+| Anatomi | 8 px durum noktası (`--nf-toast-dot`) · başlık 13/500 · meta 12 `text-secondary` (nesne adı mono) · eylem (quiet small) · kapat |
 | Süre | başarı ve bilgi 6 s, uyarı 10 s, hata kalıcı; hover ve klavye odağı sayacı durdurur |
 | Süren iş | alt kenarda 2 px `accent` ilerleme çizgisi; iş bitince aynı toast sonuca dönüşür, yenisi açılmaz |
 | ARIA | `role="status"` (polite); hata `role="alert"` |

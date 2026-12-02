@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
@@ -8,7 +9,9 @@ import {
   input,
   model,
   signal,
+  viewChild,
 } from '@angular/core';
+import { injectNaifTooltip } from '../tooltip/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 /**
@@ -33,7 +36,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifSwitch), multi: true },
   ],
-  template: `<label class="naif-switch__row" [attr.title]="disabledReason() || null">
+  template: `<label #row class="naif-switch__row">
     <span class="naif-switch__track">
       <input
         type="checkbox"
@@ -44,7 +47,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         [attr.aria-checked]="checked() ? 'true' : 'false'"
         [attr.aria-disabled]="disabledReason() ? 'true' : null"
         [attr.aria-label]="ariaLabel()"
-        [attr.title]="disabledReason() || null"
+        [attr.aria-describedby]="disabledReason() ? tipId : null"
         (click)="guard($event)"
         (change)="toggle($event)"
         (blur)="onTouched()"
@@ -176,6 +179,13 @@ export class NaifSwitch implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
   readonly disabledReason = input('');
+  private readonly row = viewChild<ElementRef<HTMLElement>>('row');
+  /** The reason is said in the Naif tooltip of the whole row (spec §17). */
+  protected readonly tipId = injectNaifTooltip(
+    () => this.row()?.nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
   /** The name when there is no visible label. */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
 

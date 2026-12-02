@@ -26,7 +26,7 @@ interface TriggerState {
       <p class="component__lead">
         Seçim kendi kâğıdında açılır. Tetikleyici bir alanın plakasıdır; açıkken plaka odağın tonunu
         alır ve chevron yukarı döner, çizgi çekilmez. Liste bir katmandır: tetikleyiciyle en az aynı
-        genişlikte, 4 px altında, paspartusuyla. Seçili seçenek ağırlığıyla ve sağındaki onay
+        genişlikte, 6 px altında, paspartusuyla. Seçili seçenek ağırlığıyla ve sağındaki onay
         işaretiyle okunur; seçilemeyen saklanmaz, nedenini sağında söyler. Sekizden fazla seçenekte
         üstte bir filtre çıkar. Platformun listesi bu dille çizilemediği için combobox deseni
         kullanılır: odak tetikleyicide kalır, liste <code>aria-activedescendant</code> ile gezilir.
@@ -57,7 +57,7 @@ interface TriggerState {
       <app-demo
         letter="A"
         heading="Açık panel"
-        description="Panel tetikleyicinin 4 px altında, onunla aynı genişlikte; kenarı yok, paspartusu var. Seçili seçenek 500 ağırlık ve sağda onay; üzerine gelinen satır surface-hover tonunda; yetkisiz seçenek gizlenmez, nedenini sağda yazar. Burada panel yerinde çizildi (inline); gerçek kullanımda tarayıcının üst katmanında açılır."
+        description="Panel tetikleyicinin 6 px altında, onunla aynı genişlikte; kenarı yok, paspartusu var. Seçili seçenek 500 ağırlık ve sağda onay; üzerine gelinen satır surface-hover tonunda; yetkisiz seçenek gizlenmez, nedenini sağda yazar. Burada panel yerinde çizildi (inline); gerçek kullanımda tarayıcının üst katmanında açılır."
       >
         <ng-template>
           <div class="open">

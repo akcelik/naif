@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifStatus, NaifStatusState } from './status';
 
 @Component({
@@ -96,8 +97,13 @@ describe('NaifStatus', () => {
     const time = asOf.querySelector('time') as HTMLTimeElement;
     expect(asOf.textContent, 'local wall-clock time, 24-hour').toBe(' · as of 11:46');
     const iso = when.toISOString().replace('.000Z', 'Z');
-    expect(time.getAttribute('title'), 'ISO 8601 in UTC').toBe(iso);
-    expect(time.getAttribute('title')).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    // The UTC instant is the Naif tooltip's (spec §9, §17), not a native title.
+    expect(time.hasAttribute('title'), 'no native title').toBe(false);
+    time.dispatchEvent(new MouseEvent('pointerenter'));
+    const tip = TestBed.inject(NaifTooltips).element!;
+    expect(tip.textContent, 'ISO 8601 in UTC').toBe(iso);
+    expect(tip.textContent).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    time.dispatchEvent(new MouseEvent('pointerleave'));
     expect(time.getAttribute('datetime')).toBe(iso);
   });
 

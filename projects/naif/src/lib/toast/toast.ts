@@ -223,8 +223,8 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
       /* The dot: 8 px, on the title's line. */
       .naif-toast__dot {
         flex: none;
-        width: 8px;
-        height: 8px;
+        width: var(--nf-toast-dot);
+        height: var(--nf-toast-dot);
         margin-top: 4px;
         border-radius: 50%;
         background: var(--naif-toast-ink);

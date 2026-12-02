@@ -13,6 +13,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { injectNaifTooltip } from '../tooltip/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 let nextGroup = 0;
@@ -105,14 +106,14 @@ export class NaifRadioGroup implements ControlValueAccessor {
  * label are one row and one target.
  *
  * `disabledReason` keeps the radio focusable, sets `aria-disabled`, says why
- * in a `title`, and the choice does not move to it. `data-naif-state="hover|focus"`
+ * in the Naif tooltip, and the choice does not move to it. `data-naif-state="hover|focus"`
  * shows a state for documentation only.
  */
 @Component({
   selector: 'naif-radio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  template: `<label class="naif-radio__row" [attr.title]="disabledReason() || null">
+  template: `<label #row class="naif-radio__row">
     <span class="naif-radio__box">
       <input
         #input
@@ -123,7 +124,7 @@ export class NaifRadioGroup implements ControlValueAccessor {
         [checked]="checked()"
         [disabled]="nativeDisabled()"
         [attr.aria-disabled]="disabledReason() ? 'true' : null"
-        [attr.title]="disabledReason() || null"
+        [attr.aria-describedby]="disabledReason() ? tipId : null"
         (click)="guard($event)"
         (change)="pick()"
         (blur)="group.onTouched()"
@@ -249,6 +250,13 @@ export class NaifRadio {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Unavailable and why: stays focusable, says so. */
   readonly disabledReason = input('');
+  private readonly row = viewChild<ElementRef<HTMLElement>>('row');
+  /** The reason is said in the Naif tooltip of the whole row (spec §17). */
+  protected readonly tipId = injectNaifTooltip(
+    () => this.row()?.nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
 
   protected readonly checked = computed(() => this.group.value() === this.value());
   protected readonly off = computed(

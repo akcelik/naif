@@ -109,7 +109,7 @@ export class NaifOption<T = unknown> {
  * A select with Naif's own panel (spec §17, decisions K-8 and K-9): a
  * select-only combobox. The trigger is a native button on a field's plate,
  * the field's size, with the chosen option's words and a 12px chevron; the
- * panel is a layer — a sheet with its mat, no edge — opened 4px below at
+ * panel is a layer — a sheet with its mat, no edge — opened 6px below at
  * least the trigger's width, turned above at the bottom of the screen. While
  * it is open the plate takes the focus tone and the chevron turns up.
  *

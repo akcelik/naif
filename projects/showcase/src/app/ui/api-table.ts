@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-api-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="kunye" [attr.aria-labelledby]="id">
+    <section class="kunye">
       <h3 class="nf-label" [id]="id">
         Künye<span class="of" lang="en"> · API{{ of() ? ' · ' + of() : '' }}</span>
       </h3>

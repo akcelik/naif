@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifSwitch } from './switch';
 
@@ -67,7 +68,13 @@ describe('NaifSwitch', () => {
     fixture.detectChanges();
     expect(input.disabled, 'stays focusable').toBe(false);
     expect(input.getAttribute('aria-disabled')).toBe('true');
-    expect(input.getAttribute('title')).toBe('Requires Compute Operator role');
+    // The reason is the Naif tooltip's, for the whole row (spec §17).
+    expect(input.hasAttribute('title'), 'no native title').toBe(false);
+    const tips = TestBed.inject(NaifTooltips);
+    expect(input.getAttribute('aria-describedby'), 'described by the tooltip').toBe(tips.id);
+    (hosts[0].querySelector('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerenter'));
+    expect(tips.element!.textContent).toBe('Requires Compute Operator role');
+    (hosts[0].querySelector('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerleave'));
     expect(hosts[0].classList).toContain('naif-switch--off');
 
     input.click();

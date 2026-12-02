@@ -169,7 +169,7 @@
   --nf-icon-stroke-ui: 1.3;
   --nf-icon-stroke-chevron: 1.5;
   --nf-overlay-mat: 6px;
-  --nf-overlay-offset: 4px;
+  --nf-overlay-offset: 6px;
   --nf-z-popover: 1000;
   --nf-z-dialog: 1100;
   --nf-z-toast: 1200;
@@ -195,6 +195,7 @@
   --nf-toast-w: 360px;
   --nf-tooltip-max-w: 280px;
   --nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed);
+  --nf-toast-dot: 8px;
 }
 
 :root[data-theme="light"] { color-scheme: light; }

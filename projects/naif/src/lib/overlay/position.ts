@@ -1,6 +1,7 @@
 /**
- * Where an open layer goes (spec §17, decision K-9): next to what opened it,
- * `offset` px away; turned to the other side at the edge of the screen, and
+ * Where an open layer goes (spec §17, decisions K-9, K-13): next to what
+ * opened it, the mat's width away (6 px), so the mat meets the anchor and never
+ * covers it; turned to the other side at the edge of the screen, and
  * pushed back into view when it fits on neither. Naif's own, with no
  * dependency — the measure UIStruct's `[strctOverlay]` taught, as a pure
  * function first so it can be held by tests without a layout engine.
@@ -17,7 +18,7 @@ export interface NaifPlacement {
   side?: NaifSide;
   /** Where along the side; `start` by default. */
   align?: NaifAlign;
-  /** Distance from the anchor in px; the `--nf-overlay-offset` 4 by default. */
+  /** Distance from the anchor in px; `--nf-overlay-offset`, the mat's 6, by default (K-13). */
   offset?: number;
   /** The layer keeps this far inside the viewport, in px; 8 by default. */
   margin?: number;
@@ -60,7 +61,7 @@ export function naifPlace(
   placement: NaifPlacement = {},
   rtl = false,
 ): NaifPlaced {
-  const offset = placement.offset ?? 4;
+  const offset = placement.offset ?? 6;
   const margin = placement.margin ?? 8;
   const align = placement.align ?? 'start';
   const width = placement.matchWidth ? Math.max(size.width, anchor.width) : size.width;

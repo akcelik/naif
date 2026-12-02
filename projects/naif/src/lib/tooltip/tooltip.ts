@@ -9,6 +9,7 @@ import {
   ElementRef,
   EnvironmentInjector,
   Injectable,
+  afterNextRender,
   OnDestroy,
   ViewEncapsulation,
   createComponent,
@@ -470,4 +471,35 @@ export class NaifTooltip {
     });
     inject(DestroyRef).onDestroy(() => tip.detach());
   }
+}
+
+/**
+ * Give a component's own element a Naif tooltip from inside the component:
+ * attached once the view is drawn, updated when the words change, let go
+ * with the component. Call it in an injection context (a field initialiser
+ * or the constructor). It returns the tooltip's id, for an
+ * `aria-describedby` on a control inside the anchor — a checkbox's input
+ * when the tooltip belongs to its whole row.
+ *
+ *   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
+ *   protected readonly tipId = injectNaifTooltip(
+ *     () => this.row()?.nativeElement, () => this.disabledReason(), 1);
+ */
+export function injectNaifTooltip(
+  anchor: () => HTMLElement | null | undefined,
+  text: () => string | null | undefined,
+  order = 0,
+): string {
+  const tips = inject(NaifTooltips);
+  let handle: NaifTooltipHandle | null = null;
+  afterNextRender(() => {
+    const el = anchor();
+    if (el) handle = tips.attach(el, text, order);
+  });
+  effect(() => {
+    text();
+    untracked(() => handle?.update());
+  });
+  inject(DestroyRef).onDestroy(() => handle?.detach());
+  return tips.id;
 }

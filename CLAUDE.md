@@ -49,7 +49,7 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Değer ve birim ayrı `span`; birim `text-tertiary`, 400 ağırlık. Sayı kolonları sağa yaslı.
 - Eski veri asla sağlıklı görünmez: `unknown` (kesik halka), gri değer ve "as of" saati.
 - Canlı güncelleme seçimi, sıralamayı, kaydırma konumunu ve açık ağaç düğümlerini bozmaz.
-- Yetkisiz eylem gizlenmez: `aria-disabled="true"` + gerekçe. `disabled` özniteliği tooltip'i öldürür, kullanma.
+- Yetkisiz eylem gizlenmez: `aria-disabled="true"` + gerekçe, gerekçe Naif tooltip'inde (`disabledReason`; native `title` yok, K-13). `disabled` özniteliği tooltip'i öldürür, kullanma.
 - Onay penceresi: başlık soru, onay butonu eylemin adı ve sayısı, açılışta odak Cancel'da; veri silen geri dönüşsüz eylemde nesne adı yazdırılır (§17).
 - Toast yalnızca kullanıcının başlattığı işin sonucu içindir; alarm ve sistem olayı toast olmaz.
 - Boş, eşleşme yok, yükleniyor, yenileniyor, kısmi, hata, eski veri, yetkisiz, bulunamadı durumları tek durum bileşeniyle ve içeriğin yerinde gösterilir; spinner ve skeleton yok (§19).
