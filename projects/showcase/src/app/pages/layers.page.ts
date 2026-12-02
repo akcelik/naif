@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { COMPONENTS } from '../catalog';
 import { Page } from '../ui/page';
 import { LayerFoundationSection } from './layers/foundation.section';
+import { MenuSection } from './layers/menu.section';
 import { DialogSection } from './layers/dialog.section';
 import { ToastSection } from './layers/toast.section';
+import { TooltipSection } from './layers/tooltip.section';
 
 /**
  * Phase 2b, the layers (spec §17): everything that opens over the page, one
@@ -13,7 +15,7 @@ import { ToastSection } from './layers/toast.section';
 @Component({
   selector: 'app-layers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, LayerFoundationSection, DialogSection, ToastSection],
+  imports: [Page, LayerFoundationSection, MenuSection, DialogSection, ToastSection, TooltipSection],
   template: `
     <app-page
       label="Faz 2b · §17"
@@ -40,9 +42,11 @@ import { ToastSection } from './layers/toast.section';
         </ol>
       </nav>
       <app-layer-foundation-section />
+      <!-- Phase 2b sections, in spec order: menu, select panel, dialog, toast, tooltip. -->
+      <app-menu-section />
       <app-dialog-section />
       <app-toast-section />
-      <!-- Phase 2b sections, in spec order: menu, select panel, dialog, toast, tooltip. -->
+      <app-tooltip-section />
     </app-page>
   `,
   styles: `

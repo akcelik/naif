@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifTag, NaifTagAdd } from './tag';
 
 @Component({
@@ -20,6 +21,12 @@ class Host {
   removed = 0;
   adds = 0;
 }
+
+/** Focus as the keyboard gives it: jsdom's :focus-visible reads the last key. */
+const tabTo = (el: HTMLElement) => {
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+  el.focus();
+};
 
 function setup() {
   const fixture = TestBed.createComponent(Host);
@@ -89,7 +96,7 @@ describe('NaifTagAdd', () => {
     expect(add.textContent?.trim(), 'the projected words').toBe('Add label');
     expect(add.disabled).toBe(false);
     expect(add.getAttribute('aria-disabled')).toBe('true');
-    expect(add.getAttribute('title')).toBe('Requires Tag Editor role');
+    expect(add.hasAttribute('title'), 'the Naif tooltip, not the native title').toBe(false);
     expect(add.classList).toContain('naif-tag-add--off');
     add.click();
     expect(host.adds, 'the click was swallowed').toBe(0);
@@ -99,5 +106,23 @@ describe('NaifTagAdd', () => {
     expect(add.getAttribute('aria-disabled')).toBeNull();
     add.click();
     expect(host.adds).toBe(1);
+  });
+
+  it('says the reason in the Naif tooltip, linked with aria-describedby', () => {
+    vi.useFakeTimers();
+    try {
+      const { q } = setup();
+      const add = q<HTMLButtonElement>('button.add-off');
+      tabTo(add);
+      vi.advanceTimersByTime(400);
+      const tip = TestBed.inject(NaifTooltips).element!;
+      expect(tip.hidden).toBe(false);
+      expect(tip.textContent).toBe('Requires Tag Editor role');
+      expect(add.getAttribute('aria-describedby')).toBe(tip.id);
+      add.blur();
+      expect(tip.hidden).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

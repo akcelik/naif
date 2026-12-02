@@ -1,5 +1,6 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifConfirm, NaifConfirmObject, NaifConfirmOptions } from './confirm';
 
 const vms = (n: number): NaifConfirmObject[] =>
@@ -142,7 +143,16 @@ describe('NaifConfirm', () => {
     expect(label?.textContent).toBe('Type SQL-PRD-01 to confirm');
     expect(action().getAttribute('aria-disabled')).toBe('true');
     expect(action().hasAttribute('disabled'), 'not the native attribute').toBe(false);
-    expect(action().getAttribute('title')).toBe('Type SQL-PRD-01 to confirm');
+    // The reason is the Naif tooltip's (spec §17), not a native title.
+    expect(action().hasAttribute('title'), 'no native title').toBe(false);
+    action().dispatchEvent(new MouseEvent('pointerenter'));
+    const tips = TestBed.inject(NaifTooltips);
+    expect(action().getAttribute('aria-describedby'), 'described by the tooltip').toBe(
+      tips.element!.id,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 450));
+    expect(tips.element!.textContent, 'the reason').toBe('Type SQL-PRD-01 to confirm');
+    action().dispatchEvent(new MouseEvent('pointerleave'));
 
     action().click();
     await settle();

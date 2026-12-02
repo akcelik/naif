@@ -1,14 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
+  untracked,
 } from '@angular/core';
 import { NaifIcon } from '../icon/icon';
+import { NaifTooltips } from '../tooltip/tooltip';
 
 export type NaifButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost';
 export type NaifButtonSize = 's' | 'm' | 'l';
@@ -26,8 +30,9 @@ export type NaifButtonSize = 's' | 'm' | 'l';
  *   <a naif-button href="/clusters/c2" icon="arrow-r" iconPosition="end">Open cluster</a>
  *
  * Unavailable actions stay on screen (spec §9). `disabledReason` keeps the
- * button focusable and hoverable, sets `aria-disabled` and says why; plain
- * `disabled` uses the native attribute. `busy` turns the label into the
+ * button focusable and hoverable, sets `aria-disabled` and says why in the
+ * Naif tooltip (spec §17), linked with `aria-describedby`; plain `disabled`
+ * uses the native attribute. `busy` turns the label into the
  * caller's verb and draws the 2px progress line; clicks are ignored while it
  * runs.
  *
@@ -68,7 +73,6 @@ export type NaifButtonSize = 's' | 'm' | 'l';
     '[class.naif-button--off]': 'off()',
     '[attr.disabled]': 'nativeDisabled() ? "" : null',
     '[attr.aria-disabled]': 'ariaDisabled() ? "true" : null',
-    '[attr.title]': 'disabledReason() || null',
     '[attr.aria-busy]': 'busy() !== false ? "true" : null',
     '[attr.type]': 'isButton ? type() : null',
   },
@@ -331,6 +335,14 @@ export class NaifButton {
       },
       true,
     );
+    // Why it cannot act is said in the tooltip, after any words of its own
+    // (`naifTooltip` on the same button).
+    const tip = inject(NaifTooltips).attach(this.host, () => this.disabledReason(), 1);
+    effect(() => {
+      this.disabledReason();
+      untracked(() => tip.update());
+    });
+    inject(DestroyRef).onDestroy(() => tip.detach());
   }
 }
 
