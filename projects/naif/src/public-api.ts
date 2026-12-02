@@ -47,3 +47,6 @@ export * from './lib/datagrid/datagrid-model';
 export * from './lib/datagrid/datagrid-text';
 export * from './lib/datagrid/datagrid-slots';
 export * from './lib/datagrid/datagrid';
+export * from './lib/state-compare/state-compare-model';
+export * from './lib/state-compare/state-compare-text';
+export * from './lib/state-compare/state-compare';
