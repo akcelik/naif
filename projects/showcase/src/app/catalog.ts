@@ -125,7 +125,7 @@ export const COMPONENTS: Entry[] = [
   { name: 'Datagrid', section: '§12', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'Ledger', section: '§12', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'State comparison', section: '§13', phase: '4', progress: 'done', path: '/datagrid' },
-  { name: 'Tree', section: '§14', phase: '5', progress: 'active', path: '/agac' },
+  { name: 'Tree', section: '§14', phase: '5', progress: 'done', path: '/agac' },
   { name: 'State', section: '§19', phase: '5b', progress: 'pending' },
   { name: 'Charts', section: '§20', phase: '5b', progress: 'pending' },
 ];

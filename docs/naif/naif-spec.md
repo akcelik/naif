@@ -465,7 +465,7 @@ if (d > 0)
 
 **Sinyal kuralları:** kendi durumu varsa dolu nokta. Yoksa ve dal kapalıysa, alt ağaçtaki en kötü durum (critical > watch) halka olarak gösterilir. Sayaç (mono 12 `text-tertiary`) yalnızca dal kapalıyken görünür. Ekran okuyucu için durum görünmez metinle eklenir (", Degraded", ", issue inside").
 
-**Satır durumları:** hover `surface-hover`; seçili `surface-selected` + 500 (datagrid seçimiyle aynı ton); klavye odağı `box-shadow: inset 0 0 0 1px var(--nf-accent)`.
+**Satır durumları:** hover `surface-hover`; seçili `surface-selected` + 500 (datagrid seçimiyle aynı ton); klavye odağı `box-shadow: var(--nf-focus-halo-inset)` (K-14; yüksek kontrastta içte 1 px accent çizgi).
 
 **Filtre:** büyük-küçük harf duyarsız alt dize. Eşleşen düğümler ve ataları görünür; filtre süresince atalar otomatik açıktır ve elle kapatılamaz. Eşleşen parça `<mark>`: zemin yok, 600, `box-shadow: inset 0 -1px 0 accent`. `Esc` temizler, `↓` field'dan ağaca geçer. Sonuç yoksa: "No objects match “x”." + quiet "Clear filter" (sorgu metni escape edilir).
 
@@ -480,7 +480,7 @@ if (d > 0)
 
 **ARIA (zorunlu):** `role="tree"` kapsayıcı, düz liste halinde `role="treeitem"` satırlar; her satırda `aria-level`, `aria-setsize`, `aria-posinset`, `aria-selected`, çocuğu varsa `aria-expanded`. Sanallaştırma kapalıyken roving tabindex: odaktaki satır `tabindex="0"`, diğerleri `-1`. Çevirme oku odaklanamaz, yalnızca fareyle tıklanır.
 
-**Performans ve odak (zorunlu):** kütüphane görünür satırları sanallaştırır (30 px sabit yükseklik; Angular CDK `cdk-virtual-scroll-viewport`). Sanallaştırmada odaktaki satır DOM'dan çıkabileceği için odak ağaç kapsayıcısında kalır ve etkin satır `aria-activedescendant` ile bildirilir. Filtre 120 ms debounce ile çalışır; adlar veri geldiğinde küçük harfe çevrilip saklanır; durum rollup'ı veri değiştiğinde hesaplanır, her render'da değil.
+**Performans ve odak (zorunlu):** kütüphane görünür satırları sanallaştırır (30 px sabit yükseklik; kendi sanallaştırmasıyla, CDK'sız: K-19). Sanallaştırmada odaktaki satır DOM'dan çıkabileceği için odak ağaç kapsayıcısında kalır ve etkin satır `aria-activedescendant` ile bildirilir. Filtre 120 ms debounce ile çalışır; adlar veri geldiğinde küçük harfe çevrilip saklanır; durum rollup'ı veri değiştiğinde hesaplanır, her render'da değil.
 
 | Input / Output | Tip | Not |
 | --- | --- | --- |

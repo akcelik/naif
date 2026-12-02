@@ -254,3 +254,21 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Bir satırın içindeki saat sekme durağı değildir; UTC karşılığı imlecin tooltip'indedir (status'un "as of"u gibi). Sayfada tek başına duran saat ("reconciled 11:40") durak olabilir. Her satıra bir durak eklemek klavye kullanıcısının yolunu uzatırdı; UTC zaten yerel saatin ek bilgisidir.
   - Grid'in `sortMark` girdisi: sıra kullanıcının seçimi değilse (defter, en yeni üstte) başlık işaretlenmez; `aria-sort` ekran okuyucuya yine doğruyu söyler.
   - Eylem hücresi, içinde plaka bir düğme (28 px secondary) varsa çerçeveden 16 px, ghost "⋯" varsa 12 px durur; grid bunu kendisi bilir.
+
+**K-19 — Faz 5: ağaç.** (kullanıcının "kendin karar ver" yetkisiyle)
+- **Adlar:** `naif-tree` (`nodes`, `[(expanded)]`, `[(selectedId)]`, `[(filter)]`, `monoKinds`, `(selectionChange)`; `reveal()`, `collapseAll()`, `expandAll()`), `naif-tree-panel`; saf işlevler `naifTreeIndex`, `naifTreeRows`, `naifTreeGuides`, `naifTreeWindow`, `naifTreePath`; sözler `provideNaifTreeText()`.
+- **Sanallaştırma CDK'sızdır:** satırlar bir ara dolgunun içinde mutlak konumlu, 8 satır payla, pencere 4 satırlık adımlarla kayar; etkin satır her zaman çizilir, `aria-activedescendant` boşa işaret etmez. Spec CDK'yı anıyordu; bağımlılık kuralı (K-1) gereği kendi kodumuz. Ölçüm (üretim derlemesi, 1.284 VM): her şeyi açan filtre 120 ms gecikmesiyle birlikte ~160 ms, tümünü kapat 2–3 ms, tuşlar iki kare, tamamen açık ağaçta kaydırma medyan 16.7 ms (sayfanın kendi kaydırmasıyla aynı); DOM'da 1.368 satırdan 25–40'ı.
+- **Odak** içe dönük hâledir (K-14); spec'teki 1 px accent çizgi yüksek kontrastta gelir. Ağaç kabının kendi odak halkası yoktur, etkin satır taşır.
+- **Grup düğümü seçilmez:** "nesne değil, etiket" (spec); tık, Enter ve Space onu açar/kapatır, `aria-selected="false"`.
+- **Filtre süresince hiçbir düğüm elle açılıp kapanmaz:** neyin açık olduğunu filtre söyler (referanstaki gibi).
+- **Ekran okuyucu için ek sözler:** kapalı VM ", Off" (renk tek başına anlam taşımaz), "Unknown" kesik halka.
+- **`meta`** sağda hep görünen kısa mono sözdür ("VLAN 210", "template"; §18 Networks notu).
+- **Host adındaki eşleşme 500'dür, 600 değil:** IBM Plex Mono'nun 600'ü gömülü değil.
+- **Hiçbir şey eşleşmezse `role="tree"` çizilmez** (boş ağaç axe'ta hata), yerinde "No objects match “x”." ve "Clear filter" durur; "Clear filter" odağı ağaca verir.
+- **`naif-tree-panel` bir bileşendir:** band, alan, alt bant, ↓ ile ağaca geçiş ve band düğmeleri gezginle aynı kalsın diye. Kabukta gezgin bu paneldir; ağaç gezginin gövdesine konunca kendi kaydırmasını alır.
+- **Kimlikler bir ağaçta tektir;** aynı nesne her görünümde aynı kimliği taşır, görünüm değişince yeni ağaçta açılıp gösterilir (§18).
+- Satır yazısı `type-control` 400 (13 px); host adı `type-mono`; sayaç mono `type-small`. Ağacın yoğunlukla değişen değeri yok (§14 satırı sabit 30 px).
+- **Açık konular:**
+  - Kesilmiş bir adın tamamı imleçle tooltip'te görünür; etkin satır odağın kendisi olmadığı için klavyedeki gören kullanıcı tooltip'i görmez (ekran okuyucu adın tamamını okur).
+  - §14'ün panel bandında "tümünü kapat" var, §18'in gezgin bandında "gezgini daralt"; gezgin olduğu gibi kaldı, "tümünü kapat" yalnız `naif-tree-panel`'de.
+
