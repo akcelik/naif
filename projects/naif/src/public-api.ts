@@ -26,3 +26,8 @@ export * from './lib/dialog/dialog';
 export * from './lib/dialog/confirm';
 export * from './lib/toast/toast';
 export * from './lib/tooltip/tooltip';
+export * from './lib/breadcrumb/breadcrumb';
+export * from './lib/page-header/page-header';
+export * from './lib/tabs/tabs';
+export * from './lib/stat-strip/stat-strip';
+export * from './lib/advisory/advisory';

@@ -1,0 +1,141 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { NaifBreadcrumb, NaifCrumb } from './breadcrumb';
+
+@Component({
+  imports: [NaifBreadcrumb],
+  template: `<naif-breadcrumb [items]="items()" [current]="current()" [max]="max()" />`,
+})
+class Host {
+  items = signal<NaifCrumb[]>([
+    { label: 'DC2', link: '/dc/dc2' },
+    { label: 'Storage', href: '/dc/dc2/storage' },
+    { label: 'Volume groups' },
+  ]);
+  current = signal('DC2.TnD.VG.01');
+  max = signal(5);
+}
+
+const LONG: NaifCrumb[] = [
+  { label: 'DC2', link: '/dc/dc2' },
+  { label: 'DC2.TnD.CL.01', link: '/cl/01' },
+  { label: 'Storage', link: '/cl/01/storage' },
+  { label: 'Volume groups' },
+  { label: 'DC2.TnD.VG.01', link: '/vg/01' },
+  { label: 'Volume1', link: '/csv/volume1' },
+];
+
+function setup() {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el = (fixture.nativeElement as HTMLElement).querySelector('naif-breadcrumb') as HTMLElement;
+  return { fixture, host: fixture.componentInstance, el };
+}
+
+const items = (el: HTMLElement) => Array.from(el.querySelectorAll('li')) as HTMLElement[];
+
+describe('NaifBreadcrumb', () => {
+  it('is a nav named Breadcrumb round an ordered list', () => {
+    const { el } = setup();
+    const nav = el.querySelector('nav')!;
+    expect(nav.getAttribute('aria-label'), 'the landmark’s name').toBe('Breadcrumb');
+    expect(nav.querySelector('ol'), 'an ordered list').toBeTruthy();
+    expect(items(el).length, 'three levels and the page').toBe(4);
+  });
+
+  it('hides the slashes from assistive technology, one between each pair', () => {
+    const { el } = setup();
+    const seps = Array.from(el.querySelectorAll('.naif-breadcrumb__sep'));
+    expect(seps.length).toBe(3);
+    for (const sep of seps) {
+      expect(sep.getAttribute('aria-hidden')).toBe('true');
+      expect(sep.textContent).toBe('/');
+    }
+    expect(items(el)[0].querySelector('.naif-breadcrumb__sep'), 'none before the first').toBeNull();
+  });
+
+  it('a router link, a plain href, and a name with no page', () => {
+    const { el } = setup();
+    const [dc, storage, groups] = items(el);
+    expect(dc.querySelector('a')!.getAttribute('href'), 'routerLink writes the href').toBe(
+      '/dc/dc2',
+    );
+    expect(storage.querySelector('a')!.getAttribute('href')).toBe('/dc/dc2/storage');
+    expect(groups.querySelector('a'), 'no link without a place').toBeNull();
+    expect(groups.querySelector('.naif-breadcrumb__text')!.textContent).toBe('Volume groups');
+  });
+
+  it('ends with the page itself: words, not a link, aria-current="page"', () => {
+    const { el } = setup();
+    const last = items(el).at(-1)!;
+    const here = last.querySelector('[aria-current]')!;
+    expect(here.getAttribute('aria-current')).toBe('page');
+    expect(here.tagName, 'not a link').toBe('SPAN');
+    expect(here.textContent).toBe('DC2.TnD.VG.01');
+    expect(el.querySelectorAll('[aria-current]').length, 'only the page is current').toBe(1);
+  });
+
+  it('without a current page the trail ends at the parent, with nothing current', () => {
+    const { fixture, host, el } = setup();
+    host.current.set('');
+    fixture.detectChanges();
+    expect(items(el).length).toBe(3);
+    expect(el.querySelector('[aria-current]')).toBeNull();
+  });
+
+  it('a long trail folds its middle into a menu: first, …, the last ones, the page', () => {
+    const { fixture, host, el } = setup();
+    host.items.set(LONG);
+    fixture.detectChanges();
+    const li = items(el);
+    expect(li.length, 'five slots, as max says').toBe(5);
+    expect(li[0].textContent).toContain('DC2');
+    const fold = li[1].querySelector('button.naif-breadcrumb__fold') as HTMLButtonElement;
+    expect(fold, 'the fold').toBeTruthy();
+    expect(fold.getAttribute('aria-label')).toBe('More levels');
+    expect(fold.getAttribute('aria-haspopup'), 'it opens a menu').toBe('menu');
+    expect(li[2].textContent).toContain('DC2.TnD.VG.01');
+    expect(li[3].textContent).toContain('Volume1');
+    const menu = li[1].querySelector('naif-menu')!;
+    const folded = Array.from(menu.querySelectorAll('[naif-menu-item]')).map((b) =>
+      b.textContent!.trim(),
+    );
+    expect(folded, 'the folded levels, in order').toEqual([
+      'DC2.TnD.CL.01',
+      'Storage',
+      'Volume groups',
+    ]);
+    const noPlace = menu.querySelectorAll('[naif-menu-item]')[2];
+    expect(noPlace.getAttribute('aria-disabled'), 'a level with no page cannot be followed').toBe(
+      'true',
+    );
+  });
+
+  it('a folded level goes where its crumb would, through the router', () => {
+    const { fixture, host, el } = setup();
+    host.items.set(LONG);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const item = el.querySelector('naif-menu [naif-menu-item]') as HTMLButtonElement;
+    item.click();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][0]).toEqual(['/cl/01']);
+  });
+
+  it('max 0 never folds; one more slot folds less', () => {
+    const { fixture, host, el } = setup();
+    host.items.set(LONG);
+    host.max.set(0);
+    fixture.detectChanges();
+    expect(el.querySelector('.naif-breadcrumb__fold'), 'max 0').toBeNull();
+    expect(items(el).length).toBe(7);
+    host.max.set(6);
+    fixture.detectChanges();
+    const menu = el.querySelector('naif-menu')!;
+    expect(menu.querySelectorAll('[naif-menu-item]').length, 'two levels folded').toBe(2);
+    expect(items(el).length).toBe(6);
+  });
+});
