@@ -18,8 +18,8 @@ class Host {
   ];
   filters: NaifSegmentedOption[] = [
     { value: 'all', label: 'All', count: 1284 },
-    { value: 'watch', label: 'Watch', count: 3 },
-    { value: 'critical', label: 'Critical', count: 0 },
+    { value: 'watch', label: 'Watch', count: 3, tone: 'watch' },
+    { value: 'critical', label: 'Critical', count: 0, tone: 'critical' },
   ];
   range = signal<string | null>('week');
   disabled = signal(false);
@@ -78,6 +78,13 @@ describe('NaifSegmented', () => {
     expect(radios(1)[0].getAttribute('aria-label')).toBe('All 1,284');
     expect(groups[0].querySelector('.naif-segmented__count'), 'no count, no mono').toBeNull();
     expect(radios(0)[0].getAttribute('aria-label'), 'no count: the label names it').toBeNull();
+  });
+
+  it('a troubled segment carries its status tone (spec §12 filter)', () => {
+    const { segments } = setup();
+    expect(segments(1)[0].className, 'no tone').not.toMatch(/--(watch|critical)/);
+    expect(segments(1)[1].classList).toContain('naif-segmented__segment--watch');
+    expect(segments(1)[2].classList).toContain('naif-segmented__segment--critical');
   });
 
   it('disabled disables every radio natively', () => {
