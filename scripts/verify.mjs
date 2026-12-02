@@ -1,0 +1,200 @@
+/**
+ * The Phase 6 checks that need a browser, again: every page of the showcase,
+ * in both themes, through axe-core, and at 320 px for reflow.
+ *
+ *   npm start                                    # the showcase, on :4200
+ *   AXE_CORE=/path/to/axe.min.js npm run verify  # every page
+ *   AXE_CORE=… npm run verify -- /kabuk /agac    # some pages
+ *
+ * - axe: WCAG 2.0 / 2.1 A and AA, and WCAG 2.2's target size (2.5.8). Any
+ *   violation fails.
+ * - Reflow (WCAG 1.4.10): at 320 CSS px no page is wider than the window;
+ *   wide tables scroll in their own named regions.
+ *
+ * Not a gate: it needs a running showcase, a Chrome and an axe-core the
+ * repository does not carry (no dependency beyond Angular, K-1). Any
+ * axe.min.js will do, e.g. from `npm pack axe-core` in a folder of its own.
+ * Chrome is driven over its DevTools protocol with Node's own WebSocket;
+ * `CHROME` names the binary when it is not `google-chrome`. `NAIF_URL` is the
+ * showcase (default http://127.0.0.1:4200; a Pages URL works too).
+ *
+ * What it cannot judge — forced colours, the keyboard's walk, a screen
+ * reader — is in docs/naif/naif-dogrulama.md, done by eye.
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const ROUTES = [
+  '/',
+  '/durum',
+  '/temel',
+  '/ikonlar',
+  '/kontroller',
+  '/katmanlar',
+  '/kabuk',
+  '/kartlar',
+  '/datagrid',
+  '/agac',
+  '/durumlar',
+  '/grafikler',
+];
+const THEMES = ['light', 'dark'];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+const base = (process.env.NAIF_URL || 'http://127.0.0.1:4200').replace(/\/$/, '');
+const routes = process.argv.slice(2).length ? process.argv.slice(2) : ROUTES;
+const axePath = process.env.AXE_CORE;
+if (!axePath || !existsSync(axePath)) {
+  console.error('✗ verify: set AXE_CORE to an axe.min.js (axe-core is not a dependency of Naif)');
+  process.exit(2);
+}
+const axe = readFileSync(axePath, 'utf8');
+
+try {
+  await fetch(base + '/');
+} catch {
+  console.error(`✗ verify: nothing answers at ${base} (npm start, or set NAIF_URL)`);
+  process.exit(2);
+}
+
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+const profile = mkdtempSync(join(tmpdir(), 'naif-verify-'));
+const chrome = spawn(
+  process.env.CHROME || 'google-chrome',
+  [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-first-run',
+    '--hide-scrollbars',
+    `--user-data-dir=${profile}`,
+    '--remote-debugging-port=0',
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
+chrome.on('error', (e) => {
+  console.error(`✗ verify: cannot start Chrome (${e.message}); set CHROME`);
+  process.exit(2);
+});
+
+/** Chrome writes the port it chose into the profile. */
+async function devtools() {
+  const file = join(profile, 'DevToolsActivePort');
+  for (let i = 0; i < 100; i++) {
+    if (existsSync(file)) {
+      const [port] = readFileSync(file, 'utf8').split('\n');
+      if (port) {
+        const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        const page = pages.find((t) => t.type === 'page');
+        if (page) return page.webSocketDebuggerUrl;
+      }
+    }
+    await sleep(100);
+  }
+  throw new Error('Chrome did not open its DevTools port');
+}
+
+const socket = new WebSocket(await devtools());
+await new Promise((done) => (socket.onopen = done));
+let serial = 0;
+const pending = new Map();
+const waiting = new Map();
+socket.onmessage = (event) => {
+  const m = JSON.parse(event.data);
+  if (m.id && pending.has(m.id)) {
+    pending.get(m.id)(m);
+    pending.delete(m.id);
+  } else if (m.method && waiting.has(m.method)) {
+    waiting.get(m.method)();
+    waiting.delete(m.method);
+  }
+};
+const send = (method, params = {}) =>
+  new Promise((done, fail) => {
+    const id = ++serial;
+    pending.set(id, (m) =>
+      m.error ? fail(new Error(`${method}: ${m.error.message}`)) : done(m.result),
+    );
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+const evaluate = async (expression) => {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? 'evaluate');
+  return r.result.value;
+};
+const loaded = () => new Promise((done) => waiting.set('Page.loadEventFired', done));
+
+/** Open a page in a theme, and wait for it: loaded, fonts in, drawn. */
+async function open(route, theme, width) {
+  await send('Emulation.setDeviceMetricsOverride', {
+    width,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  const script = await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.setItem('naif-theme', ${JSON.stringify(theme)});`,
+  });
+  const load = loaded();
+  await send('Page.navigate', { url: base + route });
+  await load;
+  await evaluate(
+    'document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))',
+  );
+  await sleep(600);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script.identifier });
+}
+
+const AXE_RUN = `axe.run(document, {
+  runOnly: { type: 'tag', values: ${JSON.stringify(TAGS)} },
+  rules: { 'target-size': { enabled: true } },
+}).then((r) => r.violations.map((v) => ({
+  id: v.id,
+  impact: v.impact,
+  nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')),
+  count: v.nodes.length,
+})))`;
+
+let failures = 0;
+try {
+  await send('Page.enable');
+  await send('Runtime.enable');
+
+  console.log(`axe — WCAG 2.0/2.1 A, AA and 2.2 target size, ${base}`);
+  for (const theme of THEMES) {
+    for (const route of routes) {
+      await open(route, theme, 1280);
+      await evaluate(`${axe}; true`);
+      const found = await evaluate(AXE_RUN);
+      failures += found.length;
+      const mark = found.length ? '✗' : '✓';
+      console.log(`  ${mark} ${theme.padEnd(5)} ${route.padEnd(12)} ${found.length} violation(s)`);
+      for (const v of found)
+        console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
+    }
+  }
+
+  console.log('reflow — 320 CSS px, no page wider than the window');
+  for (const route of routes) {
+    await open(route, 'light', 320);
+    const { client, scroll } = await evaluate(
+      '({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth })',
+    );
+    const wide = scroll > client;
+    if (wide) failures++;
+    console.log(`  ${wide ? '✗' : '✓'} ${route.padEnd(12)} ${scroll} / ${client} px`);
+  }
+} finally {
+  socket.close();
+  chrome.kill();
+  await sleep(300);
+  rmSync(profile, { recursive: true, force: true });
+}
+
+if (failures) {
+  console.error(`✗ verify: ${failures} problem(s)`);
+  process.exit(1);
+}
+console.log(`✓ verify: ${routes.length} page(s), ${THEMES.length} themes, axe and reflow clean`);

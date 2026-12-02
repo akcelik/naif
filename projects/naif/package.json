@@ -1,8 +1,15 @@
 {
   "name": "@akcelik/naif",
   "version": "0.1.0",
-  "description": "Naif — a line-language Angular component library for infrastructure consoles: one 1px line whose meaning is its tone, no shadow, no rounded corner.",
+  "description": "Naif — an Angular component library for infrastructure consoles: 1px lines for structure, borderless plates for controls, colour only for state; no shadow, no rounded corner, no dependency beyond Angular.",
   "license": "MIT",
+  "homepage": "https://akcelik.github.io/naif/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akcelik/naif.git",
+    "directory": "projects/naif"
+  },
+  "bugs": "https://github.com/akcelik/naif/issues",
   "keywords": [
     "angular",
     "component-library",

@@ -97,7 +97,7 @@ Her biri düzeltmeden önce yeniden üretildi; yüksek kontrast bulguları gerç
 | No | Karar |
 | --- | --- |
 | A11Y-15 | Yüksek kontrast kuralları kitaptaki sabit hâlleri (`data-naif-state`) de kapsar: menü öğesi, segmented, alan odağı, grid'in klavye satırı, ray, tag ×, kart odağı, navigator tutamağı. Alt menüsü açık öğe de vurgulanır; vurgulu menü öğesinin bütün sözleri HighlightText, pasif öğenin hepsi GrayText; imlecin altındaki select seçeneği de vurgulanır. |
-| A11Y-16 | Hedef WCAG 2.1 AA. WCAG 2.2'nin hedef boyutu (2.5.8) bilinen açık: grid checkbox'ı 16 px, breadcrumb bağlantıları 17.5 px. |
+| A11Y-16 | Hedef WCAG 2.1 AA. WCAG 2.2'nin hedef boyutu (2.5.8) önce bilinen açık olarak bırakılmıştı; Faz 6 sonrasında o da karşılandı (aşağıda, K-22). |
 | A11Y-17 | Select panelindeki pasif seçenek ↑ ↓ Home End ve harfle ulaşılır, seçilmez (Enter ve Space listeyi açık bırakır); gerekçesi okunur. |
 | A11Y-18 | Eylem taşıyan toast kendiliğinden kapanmaz (WCAG 2.2.1). Kabuğun içine konmuş `naif-toast-outlet` doluyken görev çubuğundan sonra F6 bölgesidir (`'toasts'`). Toast kullanan ama kabuk kullanmayan bir uygulama kabuğu taşımasın diye bağ bir iç token'la (`NAIF_SHELL_REGIONS`) kurulur. |
 | A11Y-19 | Grafiğin klavye okuması pencere kullanıcının saat diliminde iki takvim gününe yayılınca günü de söyler ("Dec 2, 16:40: Memory 75% …"); 24 saatlik pencere hep iki güne yayıldığı için pratikte hep söyler. Ekrandaki ipucu değişmedi. |
@@ -122,10 +122,19 @@ Her biri düzeltmeden önce yeniden üretildi; yüksek kontrast bulguları gerç
 - **Yeniden akış (düzeltmelerden sonra):** 320 CSS px'te 12 sayfanın hiçbiri yana kaymıyor (belge genişliği = pencere); 640 CSS px'te de. Tablolar, API tabloları, gridler ve sekme çubukları kendi adlandırılmış bölgelerinde kayıyor.
 - **Düzeltmelerden sonra yeniden:** axe 12 sayfa × 2 temada 0 ihlal; normal görünüşte 12 sayfanın tam ekran görüntüsü önce ve sonra piksel piksel karşılaştırıldı, yalnız istenen farklar var (yeniden yazılan notlar, "YETKİSİZ", künye başlıklarındaki sınıf adı); yüksek kontrastta buton hover'ı ve seçili segmented odağı iki sistem paletinde göz ile.
 
+## Faz 6 sonrası (K-22)
+
+Raporun ilk hâlinde bilinen açık olarak yazılanlardan kapatılabilenler:
+
+| Ne vardı | Ne oldu |
+| --- | --- |
+| WCAG 2.2 hedef boyutu (2.5.8): axe grid başlığındaki "tümünü seç" kutusunda takılıyordu (16 px, ardındaki sıralama butonuna bitişik). | Sıralama butonunun tıklama alanı 4 px geriden başlar; boşluk istisnası sağlanır, görünüş değişmez. 12 sayfa × 2 tema × 2 yoğunlukta, 1280, 640 ve 320 px'te 0 bulgu. |
+| Toast'un F6 bölgesi olması vitrinde gösterilmiyordu. | `/kabuk` Şekil F'nin kabuğu sayfanın toast yığınını taşır: içerik → görev çubuğu → toast ("Open task") → içerik. |
+| (Bunu gösterirken bulundu.) Kabuktaki yığından önce bir toast gösterilmişse `<body>`'deki yığın kalıyor, toast'lar iki kez görünüyordu; yerleştirilen yığın gidince ekrandaki toast'lar kayboluyordu. | Toast'ları bir anda tek yığın gösterir (son yerleştirilen); `<body>`'deki yığın yerleştirilen gelince kalkar, yerleştirilen gidince toast'lar bir öncekine ya da `<body>`'ye geçer. Birim testiyle ve tarayıcıda (`/kabuk`'tan çıkınca üç toast `<body>`'de, birer kez). |
+| Denetim betikleri depoda değildi. | `npm run verify` (`scripts/verify.mjs`): 12 sayfa iki temada axe (WCAG 2.0/2.1 A, AA ve 2.5.8) ve 320 px yeniden akış. Bağımlılık eklemez; axe-core `AXE_CORE` ile verilir. Hatayı yakaladığı da denendi: kutu düzeltmesi geri alınınca `/datagrid`'de iki temada target-size bulgusu verdi. |
+
 ## Bilinen açıklar
 
-- WCAG 2.2 hedef boyutu (A11Y-16).
-- Toast'un F6 bölgesi olması showcase'te gösterilmiyor (kitapta kabuğun içine konmuş bir toast yığını yok); davranışı birim testi kanıtlıyor.
-- Metin yakınlaştırması (yalnız yazının büyütülmesi) başsız Chrome'da öykünülemediği için denenmedi; sayfa yakınlaştırması denendi.
+- Metin yakınlaştırması (yalnız yazının büyütülmesi) başsız Chrome'da öykünülemediği için denenmedi; sayfa yakınlaştırması denendi. Yazı boyutları px token'larıdır; WCAG 1.4.4'ü sayfa yakınlaştırması karşılar.
 - Gerçek Windows Yüksek Karşıtlık ve ekran okuyucularla (NVDA, JAWS, VoiceOver) el ile deneme yapılmadı; denetim öykünme ve ARIA ağacı üzerindendir.
-- Denetim betikleri depoda değil: axe-core ve CDP betikleri bağımlılık eklememek için depo dışında çalıştı.
+- Yüksek kontrast ve klavye yürüyüşü `npm run verify`'a girmez; göz işidir.

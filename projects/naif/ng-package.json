@@ -5,7 +5,8 @@
     { "input": "src/styles", "glob": "**/*.css", "output": "styles" },
     { "input": "src/styles/fonts", "glob": "*.woff2", "output": "styles/fonts" },
     { "input": "src/styles/fonts", "glob": "LICENSE-*.txt", "output": "styles/fonts" },
-    "LICENSE"
+    "LICENSE",
+    "README.md"
   ],
   "lib": {
     "entryFile": "src/public-api.ts"

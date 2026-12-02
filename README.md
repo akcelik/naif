@@ -2,9 +2,11 @@
 
 A line-language Angular component library for infrastructure consoles.
 
-Every edge is a single 1px line, and a line means what its tone and place say,
-not its weight. Colour appears only when there is a state to tell; everything
-else is still. Buttons are felt, not outlined. The language reads its
+Structure is drawn with a single 1px line, and a line means what its tone and
+place say, not its weight. Controls are felt, not drawn: buttons, fields and
+choices are borderless plates whose tone deepens under the hand, layers stand
+on a mat, and focus is a soft halo. Colour appears only when there is a state
+to tell; everything else is still. The language reads its
 principles through the Turkish and Islamic arts of the line and the book:
 elif, nokta, cetvel, girih.
 
@@ -44,6 +46,15 @@ npm start          # the showcase, http://localhost:4200
 npm test
 npm run lint
 npm run gates      # tokens, style, contrast, icons
+```
+
+With the showcase running (`npm start`), `npm run verify` checks every page in
+both themes with axe-core (WCAG 2.0/2.1 A and AA, and 2.2's target size) and at
+320 px for reflow. It is not a gate: it drives a local Chrome over its DevTools
+protocol and needs an axe-core Naif does not depend on, given by path:
+
+```sh
+AXE_CORE=/path/to/axe.min.js npm run verify
 ```
 
 The design is specified in `docs/naif/`:
