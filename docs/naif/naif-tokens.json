@@ -163,6 +163,11 @@
           "$type": "color",
           "$value": "#F7E6E3"
         },
+        "100": {
+          "$type": "color",
+          "$value": "#EDCCC6",
+          "$description": "Danger plate pressed, light (K-7, 2 Dec 2026): one step down from red-50, as blue-100 from blue-50."
+        },
         "300": {
           "$type": "color",
           "$value": "#F09A8E"
@@ -178,6 +183,11 @@
         "800": {
           "$type": "color",
           "$value": "#852D23"
+        },
+        "900": {
+          "$type": "color",
+          "$value": "#472621",
+          "$description": "Danger plate pressed, dark (K-7, 2 Dec 2026): one step up from red-950, as blue-900 from blue-950."
         },
         "950": {
           "$type": "color",
@@ -718,6 +728,14 @@
         },
         "$description": "The tone that soaks into a danger button on hover: the state shows itself as the hand comes near"
       },
+      "fill-critical-pressed": {
+        "$type": "color",
+        "$value": {
+          "light": "{primitive.color.red.100}",
+          "dark": "{primitive.color.red.900}"
+        },
+        "$description": "The danger button pressed: the critical plate one step deeper, word in status-critical-pressed (K-7, 2 Dec 2026). Nothing floods."
+      },
       "fill-accent-plate": {
         "$type": "color",
         "$value": {
@@ -1114,6 +1132,11 @@
     "tooltip-max-w": {
       "$type": "dimension",
       "$value": "280px"
+    },
+    "focus-halo": {
+      "$type": "shadow",
+      "$value": "0 0 8px 2px {semantic.color.fill-accent-plate-pressed}",
+      "$description": "Keyboard focus on a button: a soft halo in the accent plate's pressed tint round the plate, no line, no dark edge (K-10). The one blurred shadow in Naif; under prefers-contrast: more, base.css turns it to the accent itself."
     }
   }
 }

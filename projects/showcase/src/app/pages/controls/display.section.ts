@@ -86,7 +86,6 @@ function elevenFortySix(): Date {
         letter="C"
         heading="Bir satırda çok etiket"
         description="Bir VM'in etiketleri: satıra sığmayan alt satıra geçer, aralık 6 px. Ekle butonu satırın sonundadır."
-        stack
       >
         <ng-template>
           <div class="object">
@@ -147,7 +146,6 @@ function elevenFortySix(): Date {
         letter="B"
         heading="Hyper-V ve WSFC nesne durumları"
         description="Kaynak sistemin durumu Naif durumuna eşlenir (spec §9). Görünen söz kaynağın kendi sözüdür; Naif yalnızca işareti ve tonu verir."
-        stack
       >
         <ng-template>
           <div class="sheet">

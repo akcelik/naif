@@ -49,7 +49,6 @@ const REASON = 'Requires Compute Operator role';
         letter="A"
         heading="Durumlar"
         description="Her hücre bir durum. Hover ve odak burada data-naif-state ile sabitlendi; gerçek kullanımda işaretçi ve klavye verir. Odak halkası yalnız klavyede görünür."
-        stack
       >
         <ng-template>
           <div class="states states--rows">
@@ -125,7 +124,6 @@ const REASON = 'Requires Compute Operator role';
         letter="A"
         heading="Durumlar"
         description="Her hücre tek radioluk bir grup. Hover ve odak data-naif-state ile sabitlendi."
-        stack
       >
         <ng-template>
           <div class="states states--rows">
@@ -200,7 +198,6 @@ const REASON = 'Requires Compute Operator role';
         letter="A"
         heading="Durumlar"
         description="Hover ve odak data-naif-state ile sabitlendi. Pasifken düğmenin yeri açık ile kapalıyı ayırmaya devam eder."
-        stack
       >
         <ng-template>
           <div class="states states--rows">
@@ -263,7 +260,6 @@ const REASON = 'Requires Compute Operator role';
         letter="A"
         heading="Durumlar"
         description="Hover seçilinin yanındaki bölümde, odak seçili bölümde data-naif-state ile sabitlendi. Odak çizgisi plakanın 3 px içindedir."
-        stack
       >
         <ng-template>
           <div class="states">

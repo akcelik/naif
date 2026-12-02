@@ -23,7 +23,6 @@ import { SECTION_STYLES } from '../../ui/section.css';
         letter="A"
         heading="Varyantlar ve durumlar"
         description="Her satır bir varyant, her sütun bir durum. Hover, basılı ve odak burada data-naif-state ile sabitlendi; gerçek kullanımda işaretçi ve klavye verir."
-        stack
       >
         <ng-template>
           <div class="matrix" role="presentation">
@@ -60,7 +59,6 @@ import { SECTION_STYLES } from '../../ui/section.css';
         letter="B"
         heading="Kalabalıkta"
         description="Bir nesne sayfasının eylem çubuğu: beş eylem yan yana. Primary yolu gösterir ama öbürlerini bastırmaz; hepsi aynı ağırlıkta plakalardır."
-        stack
       >
         <ng-template>
           <div class="crowd">

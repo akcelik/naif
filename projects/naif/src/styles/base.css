@@ -32,5 +32,8 @@ body {
     --nf-line-row: light-dark(var(--nf-gray-150), var(--nf-gray-800));
     --nf-line-dashed: light-dark(var(--nf-gray-400), var(--nf-gray-500));
     --nf-text-tertiary: light-dark(var(--nf-gray-750), var(--nf-gray-200));
+    /* A button's focus halo leaves the pale tint for the accent itself, so
+       its edge clears 3:1 (K-10). */
+    --nf-focus-halo: 0 0 6px 2px var(--nf-accent);
   }
 }

@@ -8,7 +8,7 @@ import { FieldSection } from './controls/field.section';
 
 /**
  * Phase 2, the basic controls (spec §7–§9), one section each. Every example
- * is drawn twice — light and dark — and every state is on the page.
+ * is drawn in the theme chosen in the bar, and every state is on the page.
  */
 @Component({
   selector: 'app-controls-page',
@@ -18,7 +18,7 @@ import { FieldSection } from './controls/field.section';
     <app-page
       label="Kontroller · §7–§9 · Faz 2"
       heading="Temel kontroller"
-      lead="Kontroller çizilmez, hissedilir: kenar ve çerçeve yok; her kontrol zeminden bir ton ayrı bir plakadır ya da plaka üzerinde bir işarettir. Hover tonu koyulaştırır; etkileşimin yeri soluk çini mavisidir; hata soluk bir kırmızı tondur. Her örnek açık ve koyu temada yan yana; her durum sayfada."
+      lead="Kontroller çizilmez, hissedilir: kenar ve çerçeve yok; her kontrol zeminden bir ton ayrı bir plakadır ya da plaka üzerinde bir işarettir. Hover tonu koyulaştırır; etkileşimin yeri soluk çini mavisidir; hata soluk bir kırmızı tondur. Örnekler üstteki seçimle açık ya da koyu temada çizilir; her durum sayfada."
     >
       <nav class="index" aria-label="Bu sayfadaki bileşenler">
         @for (c of controls; track c.name) {

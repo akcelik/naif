@@ -97,10 +97,12 @@ import { NaifIcon } from '../icon/icon';
         background: var(--nf-fill-plate-pressed);
         transition: none;
       }
+      /* A button: keyboard focus is the accent's soft shadow (K-10). */
       .naif-tag__remove:focus-visible,
       .naif-tag[data-naif-state~='focus'] .naif-tag__remove {
-        outline: 1px solid var(--nf-accent);
+        outline: 1px solid transparent;
         outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
 
       /* Forced colours paint the canvas over every plate: there a tag keeps
@@ -194,8 +196,9 @@ export class NaifTag {
         background: var(--nf-fill-plate);
       }
       .naif-tag-add:is(:focus-visible, [data-naif-state~='focus']) {
-        outline: 1px solid var(--nf-accent);
+        outline: 1px solid transparent;
         outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
       /* unavailable: the disabled ink, still on screen (spec §9) */
       .naif-tag-add--off {

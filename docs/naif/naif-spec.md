@@ -193,10 +193,10 @@ Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plak
 | primary | zemin `fill-accent-plate`, metin `accent` 600 | `fill-accent-plate-hover` tonu yayılır | `fill-accent-plate-pressed`, metin `accent-hover` | plaka `fill-plate`, metin `text-disabled` |
 | secondary | zemin `fill-plate`, metin `text-primary` | `fill-plate-hover` tonu yayılır | `fill-plate-pressed` | aynı |
 | quiet | plaka yok, metin `accent`, yatay iç boşluk 6 px | `fill-plate` tonu yayılır | `fill-plate-hover`, metin `accent-hover` | metin `text-disabled` |
-| danger | zemin `fill-plate`, metin `status-critical` | `fill-critical-quiet` tonu yayılır | `status-critical-pressed`, metin `text-inverse` | aynı |
+| danger | zemin `fill-plate`, metin `status-critical` | `fill-critical-quiet` tonu yayılır | `fill-critical-pressed`, metin `status-critical-pressed` | aynı |
 | ghost icon | plaka yok, ikon `text-secondary` | `fill-plate` tonu yayılır, ikon `text-primary` | `fill-plate-hover` | — |
 
-**Focus (tüm varyantlar):** `:focus-visible { outline: 1px solid var(--nf-accent); outline-offset: 2px; }` — ikinci bir ince çizgi. Fare tıklamasında görünmez.
+**Focus (tüm varyantlar, karar K-10):** çizgi değil gölge. `:focus-visible { box-shadow: var(--nf-focus-halo); outline: 1px solid transparent; }` — plakanın çevresinde soluk accent tonunda yumuşak bir hâle (`0 0 8px 2px fill-accent-plate-pressed`). `prefers-contrast: more` altında hâle accent'in kendisine döner (kenarı ≥3:1); forced colors altında şeffaf outline sistem rengiyle çizilir. Fare tıklamasında görünmez.
 
 **Busy:** etiket fiile döner ("Adding…", "Rescanning…"), butonun iç alt kenarında 2 px çizgi ilerler (primary/secondary için `text-primary`/`text-secondary`, danger için `status-critical`). Yüzde biliniyorsa genişlik = yüzde; bilinmiyorsa çizgi soldan sağa kayar (reduced motion'da sabit %40). `aria-busy="true"`, tıklama yok sayılır.
 
@@ -510,7 +510,7 @@ En düşük değerlerin hepsi `surface-selected` üzerinde ölçüldü. `text-di
 
 **Zorunlu kurallar**
 
-- Odak yalnızca `:focus-visible` ile görünür: kontrollerde dış çizgi 2 px aralıkla, kartlarda 3 px, satırlarda içeride 1 px; hepsi `accent`.
+- Odak yalnızca `:focus-visible` ile görünür: butonlarda yumuşak bir accent hâlesi (K-10; yüksek kontrastta accent), öbür kontrollerde dış çizgi 2 px aralıkla, kartlarda 3 px, satırlarda içeride 1 px; hepsi `accent` ailesinden.
 - Durum hiçbir yerde yalnızca renkle anlatılmaz: nokta + metin, halka + görünmez metin.
 - Her etkileşimli öğe native elemandır (`button`, `a`, `input`); `div` + `role` + `click` yasak. Yalnız ikonlu butonda `aria-label` zorunlu.
 - Dekoratif SVG `aria-hidden="true"`; anlam taşıyan SVG `role="img"` + `aria-label`.
@@ -587,7 +587,7 @@ karşılaştır ve farkları listele.
 
 ## 17. Katmanlar
 
-Sayfanın üstünde açılan her şey (menü, select paneli, dialog, toast) tek kuralla çizilir: `surface-sheet` zemin, 1 px `line-control` kenar ve dışında 6 px `surface-ground` renginde **paspartu** (`box-shadow: 0 0 0 6px var(--nf-surface-ground)`). Paspartu bulanık gölge değildir; katmanın altındaki çizgileri keser, böylece açılan panel alttaki tablonun ya da kartın parçası gibi okunmaz. Tooltip tek istisnadır: ters mürekkep zemini onu zaten ayırır. Referans: `naif-reference.html` → Katmanlar.
+Sayfanın üstünde açılan her şey (menü, select paneli, dialog, toast) tek kuralla çizilir: `surface-sheet` zemin ve dışında 6 px `surface-ground` renginde **paspartu** (`box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)`). Kenar çizgisi yoktur (karar K-9): katman sayfaya konmuş bir âharlı kâğıttır, zeminden tonuyla, alttaki çizgilerden paspartunun boşluğuyla ayrılır. Paspartu bulanık gölge değildir; katmanın altındaki çizgileri keser, böylece açılan panel alttaki tablonun ya da kartın parçası gibi okunmaz. Tooltip tek istisnadır: ters mürekkep zemini onu zaten ayırır. Katmanlar tarayıcının üst katmanında açılır (Popover API, native `<dialog>`); destek yoksa `position: fixed` ve z-index token'ları devreye girer. Referans: `naif-reference.html` → Katmanlar (referanstaki 1 px kenar K-9 ile kalktı).
 
 | Token | Açık | Koyu | Kullanım |
 | --- | --- | --- | --- |
@@ -619,7 +619,7 @@ Klavye: ↑ ↓ döngülü gezinir, Home/End uçlara gider, Enter/Space çalış
 
 **Select**
 
-Tetikleyici §8'deki field ölçülerini kullanır; açıkken kenarı `text-primary` olur, chevron yukarı döner. Panel tetikleyiciyle en az aynı genişlikte ve 4 px altta açılır. Seçenek 32 px; seçili seçenek 500 ağırlık ve sağda 14 px `check`; devre dışı seçenek gerekçesini sağda taşır. 8 seçeneği aşan listede panelin üstünde filtre alanı çıkar; panel en fazla 320 px yükselir, sonra kayar. Native `<select>` paneli bu dille çizilemediği için combobox deseni kullanılır: tetikleyici `role="combobox"` + `aria-expanded` + `aria-controls`, panel `role="listbox"`, seçenek `role="option"` + `aria-selected`; odak `aria-activedescendant` ile taşınır.
+Tetikleyici §8'deki field ölçülerini kullanır; açıkken plaka odak tonunu (`fill-accent-plate-hover`) alır, chevron yukarı döner (K-9; kenar yok). Panel tetikleyiciyle en az aynı genişlikte ve 4 px altta açılır. Seçenek 32 px; seçili seçenek 500 ağırlık ve sağda 14 px `check`; devre dışı seçenek gerekçesini sağda taşır. 8 seçeneği aşan listede panelin üstünde filtre alanı çıkar; panel en fazla 320 px yükselir, sonra kayar. Native `<select>` paneli bu dille çizilemediği için combobox deseni kullanılır: tetikleyici `role="combobox"` + `aria-expanded` + `aria-controls`, panel `role="listbox"`, seçenek `role="option"` + `aria-selected`; odak `aria-activedescendant` ile taşınır.
 
 **Dialog**
 
@@ -658,7 +658,7 @@ Yalnızca kullanıcının başlattığı bir işin sonucu için kullanılır. Al
 
 Ters mürekkep: `text-primary` zemin, `text-inverse` metin, 12/400, padding 4 8, en fazla 280 px, ok yok, 6 px uzaklık. 400 ms gecikmeyle açılır, anında kapanır; klavye odağında da açılır, Esc kapatır ve imleç tooltip'in üzerine geçebilir (WCAG 1.4.13). Yalnızca ek bilgi taşır: tam byte değeri (`157,840,048,128 bytes`), UTC karşılığı, kısaltılmış adın tamamı, devre dışı nedeni. Kopyalanması gereken bilgi tooltip'e konmaz. Devre dışı butonda tooltip çalışsın diye `disabled` yerine `aria-disabled="true"` kullanılır (§7). Bağlantı `aria-describedby` ile kurulur.
 
-**Lint istisnası:** paspartu (`0 0 0 6px`, blur 0) yalnızca overlay sınıfında kullanılabilir. Forced colors modunda paspartu çizilmez; 1 px `CanvasText` kenar yeterlidir.
+**Lint istisnası:** paspartu (`0 0 0 6px`, blur 0) yalnızca overlay sınıfında kullanılabilir. Forced colors modunda paspartu çizilmez; 1 px `CanvasText` kenar yeterlidir. Konumlandırma CDK'sız, kütüphanenin kendi `naifPlace` işleviyle yapılır (bağımlılık yok, K-9).
 
 ## 18. Uygulama kabuğu
 

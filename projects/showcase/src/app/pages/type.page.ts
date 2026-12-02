@@ -7,7 +7,7 @@ import { Demo } from '../ui/demo';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Demo],
   template: `
-    <app-demo heading="Roller" stack>
+    <app-demo heading="Roller">
       <ng-template>
         <div class="roles">
           @for (r of roles; track r.id) {

@@ -32,7 +32,6 @@ import { Page } from '../ui/page';
       <app-demo
         heading="Set"
         description="Her hücrede 24 ve 16 px. Altı çizili adlar spec'in referans setindeki 46 ikondur (14 nesne glifi, 32 arayüz ikonu)."
-        stack
       >
         <ng-template>
           <ul class="grid">

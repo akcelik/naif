@@ -23,21 +23,22 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Faz 0 kod değiştirmez.
 - Public API spec'teki prop tablolarından kurulur (`input()` / `output()`, signals, OnPush, standalone). Yayınlanmış bir API'yi değiştirmek gerekirse önce öner.
 - Faz sonunda commit at; onay bekleme. Push, yayın ve depo açma kullanıcıya aittir.
-- Her bileşen için showcase'te bir bölüm: açık + koyu tema yan yana, comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase Naif'in kendi biçimindedir (K-5): tek üst çubuk ve sekmeler, ray ve yan liste yok.
+- Her bileşen için showcase'te bir bölüm: örnekler üst çubukta seçilen temada (açık, koyu ya da sistem) çizilir (K-11), comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase Naif'in kendi biçimindedir (K-5): tek üst çubuk ve sekmeler, ray ve yan liste yok.
 
 ## Görsel kurallar (lint ile denetlenir)
 
 - Bileşen stilleri yalnızca semantic ve component token okur. Hex, `rgb()`, isimli renk ve primitive token yasak.
 - Tek çizgi kalınlığı: `border-width: 1px`. 2 px işaretler (aktif sekme, segmented seçimi, meter dolgusu, yükleme çizgisi) `box-shadow: inset` ya da 2 px yükseklikli öğeyle çizilir.
 - `border-radius: 0`. Tek istisna: durum noktası ve radio (`50%`).
-- Gölge, gradyan ve blur yok. `box-shadow` yalnızca `inset` ya da bulanıklığı 0 olan yayılım. Tek dış istisna overlay paspartusudur: `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (§17).
+- Gölge, gradyan ve blur yok. `box-shadow` yalnızca `inset` ya da bulanıklığı 0 olan yayılım. İki istisna: overlay paspartusu `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (§17) ve butonun klavye odağı `var(--nf-focus-halo)` (K-10).
+- Katmanlar (menü, select paneli, dialog, toast) kenarsızdır: `surface-sheet` + paspartu (K-9).
 - Dört çizgi görevi, dört token: sayfa içeriği → `line-rule`; başka bir nesneyi dört yandan kapatan → `line-frame`; nesnenin içini bölen, çerçeveye değmeyen (18 px içeride) → `line-divider`; sheet içinde kenardan kenara satır → `line-row`.
 - Üç yüzey: `surface-ground` (sayfa), `surface-sheet` (veri yüzeyi, kabuk, katman), `surface-band` (sheet içindeki başlık/alt bilgi şeridi).
 - Renk = durum. Normal durum nötrdür; `accent` yalnızca etkileşim, `status-*` yalnızca durum için.
 - Durum çerçevede taşınır: hover, seçim ve odak çerçeve/çizgi/zemin tonunu değiştirir, içerik yerinden oynamaz.
 - Kontroller hissedilir, çizilmez (K-8): field, select, checkbox, radio, switch, segmented ve tag kenarsız plakalardır; hover tonu koyulaştırır, etkileşimin yeri soluk accent plakadır, hata soluk critical plakadır. Ölçüler `naif-kararlar.md` K-8'de.
 - Butonlar hissedilir, çizilmez (K-7): kenarsız, çizgisiz `fill-plate` plakası; primary ağırlıkla değil tonla ayrılır (soluk accent plakası, accent yazı). Hiçbir öğe ekranın geri kalanını bastırmaz. Hover'da daha koyu bir ton plakaya yayılır (mürekkebin âhere işlemesi). Butona çizgi ya da çerçeve koyma; istisna yalnız klavye odağı ve forced colors kenarı.
-- Odak: `:focus-visible { outline: 1px solid var(--nf-accent); outline-offset: 2px; }`; satırda ve menü öğesinde içte 1 px accent çizgi.
+- Odak: butonda çizgi değil gölge — `:focus-visible { box-shadow: var(--nf-focus-halo); outline: 1px solid transparent; }`, soluk accent hâlesi, yüksek kontrastta accent (K-10). Öbür kontrollerde `:focus-visible { outline: 1px solid var(--nf-accent); outline-offset: 2px; }`; satırda ve menü öğesinde içte 1 px accent çizgi.
 - Yazı yalnızca `--nf-type-*` token'larıyla. En küçük boyut 12 px; 10.5 px yalnızca LABEL. Kökte `font-feature-settings: "tnum" 1, "ss02" 1`. Inter ve IBM Plex Mono woff2 olarak gömülür; Google Fonts ya da CDN çağrısı yok.
 - İkonlar 16 ızgarada, yalnız çizgi, `currentColor`, `vector-effect: non-scaling-stroke`; kalınlık bileşenden gelir (glyph 1.1, ui 1.3, chevron 1.5). Dolu ikon yok.
 - Hareket: yalnızca ağaç çevirme oku (140 ms), belirsiz yükleme çizgisi ve butonun hover tonu (`--nf-motion-hover`); `prefers-reduced-motion` altında üçü de durur. Başka geçiş ya da animasyon ekleme.

@@ -123,9 +123,15 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         background: var(--naif-button-press);
         transition: none;
       }
+      /* Keyboard focus is a shadow, not a line (decision K-10): a soft
+         accent halo round the plate, lifted over its neighbours in a group.
+         The transparent outline is drawn only under forced colours, where
+         shadows are not. Pointer focus shows nothing. */
       .naif-button:is(:focus-visible, [data-naif-state~='focus']) {
-        outline: 1px solid var(--nf-accent);
+        z-index: 1;
+        outline: 1px solid transparent;
         outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
 
       .naif-button--s {
@@ -166,14 +172,15 @@ export type NaifButtonSize = 's' | 'm' | 'l';
       }
 
       /* danger: the critical word on the plate; as the hand comes near, the
-         critical tone soaks in; filled only while pressed */
+         critical tone soaks in; pressed, it deepens one step — a tone, as
+         every press is, never a flood of red (K-7, 2 Dec 2026) */
       .naif-button--danger {
         color: var(--nf-status-critical);
         --naif-button-wash: var(--nf-fill-critical-quiet);
-        --naif-button-press: var(--nf-status-critical-pressed);
+        --naif-button-press: var(--nf-fill-critical-pressed);
       }
       .naif-button--danger:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
-        color: var(--nf-text-inverse);
+        color: var(--nf-status-critical-pressed);
       }
 
       /* quiet: a word in the accent with no plate; the plate soaks in */

@@ -44,10 +44,12 @@
   --nf-amber-400: #D8A24C;
   --nf-amber-700: #8A5A12;
   --nf-red-50: #F7E6E3;
+  --nf-red-100: #EDCCC6;
   --nf-red-300: #F09A8E;
   --nf-red-400: #E57A6D;
   --nf-red-700: #A33A2E;
   --nf-red-800: #852D23;
+  --nf-red-900: #472621;
   --nf-red-950: #2A1715;
   --nf-black: #000000;
   --nf-white: #FFFFFF;
@@ -105,6 +107,7 @@
   --nf-fill-plate-hover:          light-dark(var(--nf-gray-125), var(--nf-gray-800));
   --nf-fill-plate-pressed:        light-dark(var(--nf-gray-150), var(--nf-gray-750));
   --nf-fill-critical-quiet:       light-dark(var(--nf-red-50), var(--nf-red-950));
+  --nf-fill-critical-pressed:     light-dark(var(--nf-red-100), var(--nf-red-900));
   --nf-fill-accent-plate:         light-dark(var(--nf-blue-50), var(--nf-blue-950));
   --nf-fill-accent-plate-hover:   light-dark(var(--nf-blue-100), var(--nf-blue-900));
   --nf-fill-accent-plate-pressed: light-dark(var(--nf-blue-300), var(--nf-blue-800));
@@ -191,6 +194,7 @@
   --nf-dialog-w-l: 880px;
   --nf-toast-w: 360px;
   --nf-tooltip-max-w: 280px;
+  --nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -230,6 +234,7 @@
     --nf-fill-plate-hover: var(--nf-gray-125);
     --nf-fill-plate-pressed: var(--nf-gray-150);
     --nf-fill-critical-quiet: var(--nf-red-50);
+    --nf-fill-critical-pressed: var(--nf-red-100);
     --nf-fill-accent-plate: var(--nf-blue-50);
     --nf-fill-accent-plate-hover: var(--nf-blue-100);
     --nf-fill-accent-plate-pressed: var(--nf-blue-300);
@@ -267,6 +272,7 @@
     --nf-fill-plate-hover: var(--nf-gray-800);
     --nf-fill-plate-pressed: var(--nf-gray-750);
     --nf-fill-critical-quiet: var(--nf-red-950);
+    --nf-fill-critical-pressed: var(--nf-red-900);
     --nf-fill-accent-plate: var(--nf-blue-950);
     --nf-fill-accent-plate-hover: var(--nf-blue-900);
     --nf-fill-accent-plate-pressed: var(--nf-blue-800);
@@ -305,6 +311,7 @@
       --nf-fill-plate-hover: var(--nf-gray-800);
       --nf-fill-plate-pressed: var(--nf-gray-750);
       --nf-fill-critical-quiet: var(--nf-red-950);
+      --nf-fill-critical-pressed: var(--nf-red-900);
       --nf-fill-accent-plate: var(--nf-blue-950);
       --nf-fill-accent-plate-hover: var(--nf-blue-900);
       --nf-fill-accent-plate-pressed: var(--nf-blue-800);

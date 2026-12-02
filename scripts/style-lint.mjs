@@ -12,7 +12,8 @@
  *      --nf-blue-…, --nf-black …) — those are the theme's, not a component's;
  *   2. one line weight: a border is 1px (or none/0);
  *   3. border-radius is 0, or 50% for the dot and the radio;
- *   4. box-shadow is none, inset, or a spread with no offset and no blur;
+ *   4. box-shadow is none, inset, or a spread with no offset and no blur —
+ *      or exactly var(--nf-focus-halo), the button's keyboard focus (K-10);
  *   5. no gradient, no blur, no filter, no text-shadow;
  *   6. nothing moves but what the language allows: a transition or animation
  *      must read --nf-motion-twist, --nf-motion-loading or --nf-motion-hover
@@ -119,7 +120,8 @@ function lintCss(css) {
         say(`${prop}: ${value} — radius is 0 (50% for a dot or radio)`);
     }
     if (prop === 'box-shadow') {
-      if (lower !== 'none') {
+      // The one blurred shadow: a button's keyboard focus (decision K-10).
+      if (lower !== 'none' && lower !== 'var(--nf-focus-halo)') {
         for (const layer of value.split(/,(?![^(]*\))/)) {
           const l = layer.trim();
           if (/^inset\b/.test(l)) continue;

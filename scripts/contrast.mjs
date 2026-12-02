@@ -13,7 +13,8 @@
  *   3. inverse text on a filled primary and a filled danger button is the
  *      table's too;
  *   4. text also clears AA on the hover surface, and every word a button
- *      plate carries clears it on that plate;
+ *      plate carries clears it on that plate; marks — the check, the dot, the
+ *      knob, the focus halo — clear 3:1;
  *   5. the prefers-contrast block in base.css only ever raises a reading.
  *
  * `text-disabled` is deliberately under AA (WCAG exempts inactive controls).
@@ -136,7 +137,7 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     ['accent', 'fill-accent-plate'],
     ['accent', 'fill-accent-plate-hover'],
     ['accent-hover', 'fill-accent-plate-pressed'],
-    ['text-inverse', 'status-critical-pressed'],
+    ['status-critical-pressed', 'fill-critical-pressed'],
     ['accent', 'fill-plate'],
     ['accent-hover', 'fill-plate-hover'],
     // Felt controls (K-8): field values, placeholders, units, marks and counts
@@ -158,8 +159,13 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     if (r < weakest.r) weakest = { r, what: `${ink} on ${ground}, ${mode}` };
   }
   // Marks that are not text (WCAG 1.4.11, 3:1): the check, the radio dot, the
-  // switch knob on and off.
+  // switch knob on and off, and — under prefers-contrast: more — the button's
+  // focus halo (K-10) where it meets every surface a button stands on. The
+  // default halo is a pale tint by choice (naif, K-10), like text-disabled.
   for (const [mark, ground] of [
+    ['accent', 'surface-ground'],
+    ['accent', 'surface-sheet'],
+    ['accent', 'surface-band'],
     ['text-primary', 'fill-plate-pressed'],
     ['text-tertiary', 'fill-plate-pressed'],
     ['accent', 'fill-accent-plate-hover'],
@@ -174,6 +180,8 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     if (r < 4.5) problems.push(`${mode}: ${t} on surface-hover is ${r.toFixed(2)}:1, under 4.5:1`);
   }
 }
+if (!/--nf-focus-halo: 0 0 6px 2px var\(--nf-accent\);/.test(block))
+  problems.push('base.css: under prefers-contrast the focus halo must turn to the accent (K-10)');
 if (more.size < 5)
   problems.push(`base.css: the prefers-contrast block was not read (${more.size} overrides)`);
 

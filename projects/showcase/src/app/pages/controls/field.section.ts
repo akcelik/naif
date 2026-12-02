@@ -45,7 +45,6 @@ interface FieldState {
         letter="A"
         heading="Durumlar"
         description="Her alan bir durum; etiket hangisi olduğunu söylüyor. Hover ve odak burada data-naif-state ile sabitlendi; gerçek kullanımda işaretçi ve klavye verir. Birim, ikon ve placeholder aynı sessiz mürekkebi paylaşır; koyu tonlarda 4.5:1'i tutmak için bir kademe koyulaşır."
-        stack
       >
         <ng-template>
           <div class="grid">
@@ -154,7 +153,6 @@ interface FieldState {
         letter="E"
         heading="Read-only"
         description='Plaka yok, kesik çizgi yok: etiket ve değer. Kimlikler mono. Kopyala isteğe bağlı bir ghost butondur; değeri panoya yazar, ekran okuyucuya "Copied" der. Metin her zaman seçilebilir. Satır bir kontrol yüksekliğindedir; yanındaki alanlarla aynı hizaya oturur.'
-        stack
       >
         <ng-template>
           <div class="grid">

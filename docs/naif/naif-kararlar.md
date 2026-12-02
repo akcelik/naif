@@ -15,7 +15,7 @@ Spec'i (`naif-spec.md`) değiştiren ya da tamamlayan kararlar, tarihleriyle. Bi
 
 **K-4 — İkon adları anlamdır.** Spec'in 46 referans adı aynen (`dc`, `cl`, `vg`, `csv`, `chev-r`, `more` …); kalan 152 ikon kebab-case anlam adıyla. 198 ikon; ayrıntı `naif-icon-map.csv`'de.
 
-**K-5 — Showcase Naif'in kendi biçimindedir.** Referans sayfanın mimarisi: tek bir üst çubuk (işaret, spec alanları sekme olarak, açık/koyu/sistem seçimi), altında tek sütun plakalar. Ray ve yan liste yoktur. Her örnek açık ve koyu temada yan yana çizilir.
+**K-5 — Showcase Naif'in kendi biçimindedir.** Referans sayfanın mimarisi: tek bir üst çubuk (işaret, spec alanları sekme olarak, açık/koyu/sistem seçimi), altında tek sütun plakalar. Ray ve yan liste yoktur. ~~Her örnek açık ve koyu temada yan yana çizilir.~~ (K-11 ile değişti: örnekler seçilen temada çizilir.)
 
 **K-6 — Türk, İslam ve tasavvuf kavramları.** Naif'in ilkeleri, onlarla aynı şeyi söyleyen kavramlarla okunur ve showcase'in açılışında anlatılır:
 - Elif: tek çizgi.
@@ -114,3 +114,21 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Pasif checkbox, radio ve switch:** plaka `fill-plate`'e iner; pasif işaret basılı plakada 2:1'in altına düşüyordu.
 - **Eski veri:** her durumda (yalnız ok değil) eski veri `unknown` olarak çizilir.
 - **Meter:** meter'ın `aria-valuetext`'i eşiğin hangi yanında olduğunu da söyler; bilgi yalnız renge kalmaz.
+
+## 2 Aralık 2026
+
+**K-7 eki — Basılı danger bir tondur.** Danger basılıyken artık kırmızıyla dolmaz: plaka bir kademe koyulaşır (`fill-critical-pressed`, yeni primitive'ler red-100 `#EDCCC6` ve red-900 `#472621`), yazı `status-critical-pressed`. Primary'nin basılı hâliyle aynı dil: her basış aynı plakanın bir kademe koyusudur. Yazı bu tonda 5.86:1 (açık) ve 6.20:1 (koyu).
+
+**K-9 — Katmanlar çizgisiz.** K-8'in ilkesi katmanlara da uygulanır. Menü, select paneli, dialog ve toast `surface-sheet` bir kâğıttır; spec §17'deki 1 px `line-control` kenar kalkar. Katman zeminden tonuyla, alttaki tablo ve kartlardan 6 px paspartunun boşluğuyla ayrılır.
+- Açık select'in tetikleyicisi kenar değil odak tonu alır (`fill-accent-plate-hover`), chevron yukarı döner.
+- Menü ve listbox öğesinde klavye odağı içte 1 px accent çizgi olarak kalır (CLAUDE.md kuralı; satırla aynı).
+- Konumlandırma CDK'sız: kütüphanenin kendi `naifPlace` işlevi (UIStruct'taki `[strctOverlay]` deneyimi). Katmanlar tarayıcının üst katmanında açılır: menü, select ve tooltip Popover API (`popover="manual"`), dialog native `<dialog>` + `showModal()`. Destek yoksa `position: fixed` ve `--nf-z-*` token'ları. Katman DOM'da yerinde kaldığı için temayı (`color-scheme`) tetikleyicisinden miras alır.
+- Forced colors: paspartu çizilmez, 1 px `CanvasText` kenar.
+
+**K-10 — Butonun odağı gölgedir.** Kullanıcı isteği: butonda odak çizgiyle değil gölgeyle gösterilir, ve gölge naif olmalı.
+- `--nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed)`: plakanın çevresinde soluk accent tonunda yumuşak bir hâle. Naif'te bulanık tek gölge budur; stil kapısı yalnız bu token'a izin verir.
+- İlk deneme accent'in kendisiydi (`0 0 6px 2px accent`, kenarı 3.17:1); kullanıcı "çok koyu" buldu.
+- Bedeli: soluk hâle zemine karşı 3:1'in altında kalır (WCAG 1.4.11'in katı okuması). Bu yüzden `prefers-contrast: more` altında hâle accent'e döner (base.css; kontrast kapısı bunu da ölçer). Forced colors altında şeffaf outline sistem rengiyle çizilir.
+- Kapsam: `naif-button`, tag'in ekle ve kaldır butonları. Checkbox, radio, switch ve segmented 1 px accent outline'da kalır.
+
+**K-11 — Showcase seçilen temayı gösterir.** Kullanıcı isteği: örnekler artık açık ve koyu yan yana çizilmez; üst çubuktaki seçim (açık, koyu, sistem) neyse bileşenler o temada görünür. K-5'teki yan yana kuralı kalkar. Token tabloları iki değeri de yazmaya devam eder.
