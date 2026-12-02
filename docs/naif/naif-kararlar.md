@@ -268,7 +268,7 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **`naif-tree-panel` bir bileşendir:** band, alan, alt bant, ↓ ile ağaca geçiş ve band düğmeleri gezginle aynı kalsın diye. Kabukta gezgin bu paneldir; ağaç gezginin gövdesine konunca kendi kaydırmasını alır.
 - **Kimlikler bir ağaçta tektir;** aynı nesne her görünümde aynı kimliği taşır, görünüm değişince yeni ağaçta açılıp gösterilir (§18).
 - Satır yazısı `type-control` 400 (13 px); host adı `type-mono`; sayaç mono `type-small`. Ağacın yoğunlukla değişen değeri yok (§14 satırı sabit 30 px).
-- **Açık konular:**
-  - Kesilmiş bir adın tamamı imleçle tooltip'te görünür; etkin satır odağın kendisi olmadığı için klavyedeki gören kullanıcı tooltip'i görmez (ekran okuyucu adın tamamını okur).
-  - §14'ün panel bandında "tümünü kapat" var, §18'in gezgin bandında "gezgini daralt"; gezgin olduğu gibi kaldı, "tümünü kapat" yalnız `naif-tree-panel`'de.
+- **Faz 5'ten kalan iki konu (kullanıcı: "tümünü kapat"):**
+  - Kesilmiş bir adın tamamı klavyede de görünür: ağaç klavye odağındayken etkin satırın kesilmiş adı tooltip'te açılır (imleçteki gibi 400 ms sonra), odak ağaçtan çıkınca kapanır. Tooltip servisine bunun için `point(on)` eklendi: `aria-activedescendant` ile gösterilen bir öğe odağı tutmadan odaklanmış sayılır.
+  - Gezginin bandında da "tümünü kapat" var (§14'ün panel bandı gibi), "seçiliyi göster" ile "gezgini daralt" arasında. Gezginin içindeki `naif-tree`'yi gezgin kendisi kapatır; başka bir ağaç `(collapseAll)` çıktısını dinler. Sözü `NAIF_SHELL_TEXT.collapseAll`.
 

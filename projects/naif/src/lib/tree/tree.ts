@@ -55,12 +55,21 @@ const ROW = 30;
 @Directive({ selector: '[naifTreeName]' })
 class NaifTreeName {
   readonly name = input.required<string>({ alias: 'naifTreeName' });
+  /**
+   * The keyboard is on this row (the tree's active row while the tree has
+   * keyboard focus): the cut name shows as it would under the pointer.
+   */
+  readonly active = input(false, { alias: 'naifTreeNameActive' });
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const tip = inject(NaifTooltips).attach(el, () =>
       el.scrollWidth > el.clientWidth ? this.name() : '',
     );
+    effect(() => {
+      const on = this.active();
+      untracked(() => tip.point(on));
+    });
     inject(DestroyRef).onDestroy(() => tip.detach());
   }
 }
@@ -147,6 +156,7 @@ interface Drawn {
         (click)="onClick($event)"
         (dblclick)="onDblclick($event)"
         (focus)="onFocus()"
+        (blur)="focused.set(false)"
         (pointerdown)="keys.set(false)"
       >
         <div #sizer class="naif-tree__rows" [style.height.px]="rows().length * rowHeight()">
@@ -189,6 +199,7 @@ interface Drawn {
                   [class.naif-tree__name--mono]="d.mono"
                   [attr.lang]="d.group ? text.lang : null"
                   [naifTreeName]="d.row.node.name"
+                  [naifTreeNameActive]="d.active && keys() && focused()"
                   >{{ p.before }}<mark class="naif-tree__mark">{{ p.hit }}</mark
                   >{{ p.after }}</span
                 >
@@ -198,6 +209,7 @@ interface Drawn {
                   [class.naif-tree__name--mono]="d.mono"
                   [attr.lang]="d.group ? text.lang : null"
                   [naifTreeName]="d.row.node.name"
+                  [naifTreeNameActive]="d.active && keys() && focused()"
                   >{{ d.row.node.name }}</span
                 >
               }
@@ -559,6 +571,8 @@ export class NaifTree {
 
   // ── the keyboard's row ──
   private readonly activeId = signal<NaifTreeId | null>(null);
+  /** The tree's scroll area holds the focus. */
+  protected readonly focused = signal(false);
   /** The active row; one that closed away hands over to its nearest visible ancestor. */
   protected readonly active = computed<NaifTreeRow | null>(() => {
     const at = this.at();
@@ -767,6 +781,7 @@ export class NaifTree {
   // ── events ──
 
   protected onFocus(): void {
+    this.focused.set(true);
     const el = this.scrollRef()?.nativeElement;
     let keyboard = true;
     try {

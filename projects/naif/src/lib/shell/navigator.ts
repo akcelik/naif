@@ -7,6 +7,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   computed,
+  contentChild,
   inject,
   input,
   model,
@@ -17,6 +18,7 @@ import {
 import { NaifButton } from '../button/button';
 import { NaifField, NaifInput } from '../field/field';
 import { NaifTooltip } from '../tooltip/tooltip';
+import { NaifTree } from '../tree/tree';
 import { NaifShell } from './shell';
 import { NAIF_SHELL_TEXT } from './text';
 
@@ -68,6 +70,16 @@ const STEP = 10;
           [attr.aria-label]="text.reveal"
           [naifTooltip]="text.reveal"
           (click)="reveal.emit()"
+        ></button>
+        <button
+          naif-button
+          variant="ghost"
+          size="s"
+          icon="collapse"
+          iconOnly
+          [attr.aria-label]="text.collapseAll"
+          [naifTooltip]="text.collapseAll"
+          (click)="onCollapseAll()"
         ></button>
         <button
           naif-button
@@ -275,6 +287,12 @@ export class NaifShellNav {
   readonly total = input('');
   /** "Reveal selected" was pressed: open the tree to the current object. */
   readonly reveal = output<void>();
+  /**
+   * "Collapse all" was pressed (spec §14's band). A `naif-tree` inside the
+   * navigator is closed by the navigator itself; any other tree listens here.
+   */
+  readonly collapseAll = output<void>();
+  private readonly tree = contentChild(NaifTree, { descendants: true });
 
   protected readonly dragging = signal(false);
   protected readonly limits = signal({ min: 220, max: 420 });
@@ -297,6 +315,11 @@ export class NaifShellNav {
   }
 
   /** ↓ goes from the filter into the tree. */
+  protected onCollapseAll(): void {
+    this.tree()?.collapseAll();
+    this.collapseAll.emit();
+  }
+
   protected onFilterKey(event: KeyboardEvent): void {
     if (event.key !== 'ArrowDown' || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = this.body().nativeElement.querySelector<HTMLElement>(

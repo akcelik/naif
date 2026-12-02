@@ -10,6 +10,7 @@ export interface NaifShellText {
   /** The language the words are in, for `lang` on the LABELs (uppercase needs it). */
   lang: string;
   reveal: string;
+  collapseAll: string;
   resize: string;
   collapse: string;
   close: string;
@@ -38,6 +39,7 @@ export interface NaifShellText {
 export const NAIF_SHELL_TEXT_EN: NaifShellText = {
   lang: 'en',
   reveal: 'Reveal selected',
+  collapseAll: 'Collapse all',
   resize: 'Resize navigator',
   collapse: 'Collapse navigator',
   close: 'Close navigator',

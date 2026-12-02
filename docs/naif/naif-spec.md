@@ -668,7 +668,7 @@ Kabuk beş bölgeden oluşur ve tek bir CSS grid'dir: `grid-template: 48px 1fr 3
 | --- | --- | --- | --- |
 | Üst çubuk | 48 px yükseklik, alt kenar `line-frame` | marka (28 px glif kutusu + ürün adı 14/600), global arama, çalışan iş sayısı, bildirimler, kullanıcı | arama kutusu içerik kolonunun başlangıcıyla hizalanır, en fazla 420 px; `Ctrl K` ile odaklanır |
 | Görünüm rayı | 48 px genişlik, sağ kenar `line-frame` | dört görünüm, altta ayarlar | 32 × 32 ikon butonlar, ikon 16 / 1.3; aktif görünüm soluk accent plakası (`fill-accent-plate`) + `accent` ikon (K-16; ilk hâli `line-frame` kenarlı kutuydu); adı tooltip'te |
-| Navigator | 280 px, sürükleyerek 220–420; sağ kenar `line-frame` | band başlık (görünüm adı + reveal + daralt), filtre, ağaç (§14), footer özeti | genişlik kullanıcı başına saklanır; tutamağa çift tık 280'e döndürür; daraltılınca 0 olur, raydaki aktif görünüme tıklamak geri açar |
+| Navigator | 280 px, sürükleyerek 220–420; sağ kenar `line-frame` | band başlık (görünüm adı + seçiliyi göster + tümünü kapat + daralt), filtre, ağaç (§14), footer özeti | genişlik kullanıcı başına saklanır; tutamağa çift tık 280'e döndürür; daraltılınca 0 olur, raydaki aktif görünüme tıklamak geri açar |
 | İçerik | esnek, padding `clamp(16px, 3vw, 28px)` | breadcrumb, nesne başlığı, sekmeler, sekme içeriği | §10 sayfa kabuğu; kendi kaydırması vardır, kabuk kaymaz |
 | Görev çubuğu | 36 px, üst kenar `line-frame` | son işler (en fazla 3, ilerleme çizgisiyle), sağda alarm özeti, genişlet | genişletilince 240 px yüksekliğinde görev listesi (datagrid) açılır |
 

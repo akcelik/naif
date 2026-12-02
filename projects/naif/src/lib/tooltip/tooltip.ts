@@ -116,6 +116,12 @@ interface Anchor {
 export interface NaifTooltipHandle {
   /** The text may have changed: say it again if it is showing. */
   update(): void;
+  /**
+   * The element stands for the keyboard's focus without holding it — the
+   * active row of a tree or a list told by `aria-activedescendant`: the
+   * tooltip comes and goes as if it were focused.
+   */
+  point(on: boolean): void;
   /** Take the source away; the last one away lets go of the element. */
   detach(): void;
 }
@@ -213,6 +219,12 @@ export class NaifTooltips implements OnDestroy {
     a.sources = [...a.sources, source].sort((x, y) => x.order - y.order);
     return {
       update: () => this.update(a),
+      point: (on: boolean) => {
+        if (a.focus === on) return;
+        a.focus = on;
+        if (on) this.want(a);
+        else this.settle(a);
+      },
       detach: () => {
         a.sources = a.sources.filter((s) => s !== source);
         if (a.sources.length) {

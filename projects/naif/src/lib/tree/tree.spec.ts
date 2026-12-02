@@ -711,13 +711,25 @@ describe('NaifTreePanel', () => {
 
 @Component({
   imports: [NaifTree, NaifShellNav],
-  template: `<nav naif-shell-nav heading="Hosts & clusters" [(filter)]="filter">
-    <naif-tree label="Hosts and clusters" [nodes]="nodes" [(filter)]="filter" />
+  template: `<nav
+    naif-shell-nav
+    heading="Hosts & clusters"
+    [(filter)]="filter"
+    (collapseAll)="collapsed = collapsed + 1"
+  >
+    <naif-tree
+      label="Hosts and clusters"
+      [nodes]="nodes"
+      [(filter)]="filter"
+      [(expanded)]="expanded"
+    />
   </nav>`,
 })
 class NavHost {
   nodes = TREE;
   filter = signal('');
+  expanded = signal<ReadonlySet<NaifTreeId>>(new Set(['DC2', 'DC2.TnD.CL.01']));
+  collapsed = 0;
 }
 
 describe('NaifTree in the shell navigator', () => {
@@ -731,5 +743,50 @@ describe('NaifTree in the shell navigator', () => {
       new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
     );
     expect(document.activeElement?.getAttribute('role')).toBe('tree');
+  });
+
+  it('closes every branch from the navigator’s band, as the tree panel does (§14)', () => {
+    const fixture = TestBed.createComponent(NavHost);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = el.querySelector<HTMLButtonElement>('button[aria-label="Collapse all"]')!;
+    expect(button, 'beside Reveal selected').toBeTruthy();
+    button.click();
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(fixture.componentInstance.expanded().size).toBe(0);
+    expect(fixture.componentInstance.collapsed, 'and says so to any other tree').toBe(1);
+  });
+});
+
+describe('NaifTree, a cut name under the keyboard', () => {
+  it('shows the whole name in the tooltip when the keyboard comes to the row', () => {
+    vi.useFakeTimers();
+    const width = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollWidth');
+    Object.defineProperty(Element.prototype, 'scrollWidth', {
+      configurable: true,
+      get(this: Element) {
+        return this.classList.contains('naif-tree__name') ? 500 : 0;
+      },
+    });
+    try {
+      const { tree, key, active } = setup();
+      const tips = TestBed.inject(NaifTooltips);
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      tree()!.focus();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      key('ArrowDown');
+      vi.advanceTimersByTime(400);
+      expect(tips.isShown, 'the active row speaks without the pointer').toBe(true);
+      expect(tips.element!.textContent).toBe(active());
+      tree()!.dispatchEvent(new FocusEvent('blur'));
+      TestBed.tick();
+      expect(tips.isShown, 'and goes when the tree lets the focus go').toBe(false);
+    } finally {
+      if (width) Object.defineProperty(Element.prototype, 'scrollWidth', width);
+      else delete (Element.prototype as { scrollWidth?: number }).scrollWidth;
+      vi.useRealTimers();
+    }
   });
 });
