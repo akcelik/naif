@@ -21,7 +21,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { NaifButton } from '../button/button';
+import { NaifState } from '../state/state';
+import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NAIF_KINDS } from '../glyph/glyph';
 import { NaifIcon } from '../icon/icon';
 import { NaifTooltips } from '../tooltip/tooltip';
@@ -35,7 +36,7 @@ import {
   naifTreeSeverity,
   naifTreeWindow,
 } from './tree-model';
-import { NAIF_TREE_TEXT } from './tree-text';
+import { NAIF_TREE_TEXT, naifTreeStateText } from './tree-text';
 
 /** Rows drawn beyond the view on each side, so a quick scroll finds them ready. */
 const OVERSCAN = 8;
@@ -112,8 +113,10 @@ interface Drawn {
  *   child, ← close then the parent, Home End the ends, Enter Space select.
  * - Filter (`filter`, from the navigator's field): case-insensitive, 120 ms
  *   after the last key; the matches and their ancestors show, the ancestors
- *   held open; the match is a `<mark>`. Nothing found: "No objects match
- *   “x”." with a quiet "Clear filter".
+ *   held open; the match is a `<mark>`. Nothing found: the state
+ *   component's no-match line (spec §19), "No objects match “x”." with a
+ *   quiet "Clear filter", in the tree's own words (`NAIF_TREE_TEXT`),
+ *   said politely.
  * - Only the rows in view are drawn (a scroll area of its own,
  *   `overscroll-behavior: contain`). Give the tree a height — or let a
  *   flex column (the navigator, `naif-tree-panel`) give it one — and it
@@ -133,7 +136,8 @@ interface Drawn {
   selector: 'naif-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifButton, NaifTreeName],
+  imports: [NaifIcon, NaifState, NaifTreeName],
+  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifTreeStateText }],
   template: `@if (rows().length) {
       <div
         #scroll
@@ -224,17 +228,18 @@ interface Drawn {
           }
         </div>
       </div>
-    } @else if (queryText()) {
-      <p class="naif-tree__none" [attr.lang]="text.lang">
-        <span
-          >{{ noMatch().head }}<b class="naif-tree__query">{{ noMatch().query }}</b
-          >{{ noMatch().tail }}</span
-        >
-        <button naif-button variant="quiet" size="s" (click)="clearFilter(true)">
-          {{ text.clearFilter }}
-        </button>
-      </p>
-    }`,
+    }
+    <div class="naif-tree__none" [attr.lang]="text.lang" aria-live="polite">
+      @if (!rows().length && queryText()) {
+        <naif-state
+          state="no-match"
+          noun="objects"
+          [query]="queryText()"
+          [live]="false"
+          (clear)="clearFilter(true)"
+        />
+      }
+    </div>`,
   host: { class: 'naif-tree' },
   styles: [
     `
@@ -449,21 +454,12 @@ interface Drawn {
         white-space: nowrap;
       }
 
-      /* In place of the rows: the filter found nothing (§19). */
+      /* In place of the rows: the filter found nothing — the state
+         component's no-match line (§19), said politely. Empty, it is
+         nothing. */
       .naif-tree__none {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 10px;
-        margin: 0;
-        padding: 14px 16px;
-        font: var(--nf-type-control);
-        font-weight: 400;
-        color: var(--nf-text-secondary);
-      }
-      .naif-tree__query {
-        font-weight: 600;
-        color: var(--nf-text-primary);
+        flex: none;
+        min-width: 0;
       }
 
       /* Forced colours: the tones are gone. The joining lines stay (they
@@ -655,7 +651,6 @@ export class NaifTree {
       };
     });
   });
-  protected readonly noMatch = computed(() => this.text.noMatch(this.queryText()));
 
   /** Stable element ids for the rows, by node id: `aria-activedescendant` points at them. */
   private readonly keyOf = new Map<NaifTreeId, number>();

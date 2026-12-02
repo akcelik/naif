@@ -1,4 +1,5 @@
-import { InjectionToken, Provider } from '@angular/core';
+import { InjectionToken, Provider, inject } from '@angular/core';
+import { NAIF_STATE_TEXT, NaifStateText } from '../state/state-text';
 
 /**
  * The tree's own words — the line in place of the rows when the filter finds
@@ -49,4 +50,19 @@ export const NAIF_TREE_TEXT = new InjectionToken<NaifTreeText>('NAIF_TREE_TEXT',
 /** The tree's words in the app's language; what is not given stays English. */
 export function provideNaifTreeText(text: Partial<NaifTreeText>): Provider {
   return { provide: NAIF_TREE_TEXT, useValue: { ...NAIF_TREE_TEXT_EN, ...text } };
+}
+
+/**
+ * The tree's words, handed to the state component that says "nothing
+ * matched" in its rows' place (spec §19): an app that gives the tree its
+ * words gives them to that line too. The tree's view provider.
+ */
+export function naifTreeStateText(): NaifStateText {
+  const tree = inject(NAIF_TREE_TEXT);
+  const base = inject(NAIF_STATE_TEXT, { skipSelf: true });
+  return {
+    ...base,
+    noMatch: (_noun, query) => tree.noMatch(query),
+    clearFilter: tree.clearFilter,
+  };
 }
