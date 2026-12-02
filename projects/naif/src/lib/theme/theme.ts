@@ -79,3 +79,56 @@ export class NaifTheme {
     }
   }
 }
+
+/** Row heights and cell padding: comfortable (default) or compact. */
+export type NaifDensityMode = 'comfortable' | 'compact';
+
+const DENSITY_KEY = 'naif-density';
+
+/**
+ * The density choice for the whole page, written as `data-naif-density` on
+ * `<html>`. The tokens that change with density (`--nf-menu-item-h`, …) follow
+ * the nearest `data-naif-density`, so a region can set its own on any
+ * element: `<section data-naif-density="compact">`. Like `NaifTheme`, it does
+ * nothing until it is injected.
+ */
+@Injectable({ providedIn: 'root' })
+export class NaifDensity {
+  private readonly doc = inject(DOCUMENT);
+  private readonly _mode = signal<NaifDensityMode>(this.read());
+
+  /** The page's density. */
+  readonly mode = this._mode.asReadonly();
+
+  constructor() {
+    this.apply(this._mode());
+  }
+
+  set(mode: NaifDensityMode): void {
+    this._mode.set(mode);
+    this.apply(mode);
+    try {
+      this.doc.defaultView?.localStorage.setItem(DENSITY_KEY, mode);
+    } catch {
+      // Storage unavailable: the choice lasts for the page.
+    }
+  }
+
+  private apply(mode: NaifDensityMode): void {
+    const root = this.doc.documentElement;
+    if (mode === 'comfortable') root.removeAttribute('data-naif-density');
+    else root.setAttribute('data-naif-density', mode);
+  }
+
+  private read(): NaifDensityMode {
+    try {
+      const stored = this.doc.defaultView?.localStorage.getItem(DENSITY_KEY);
+      if (stored === 'comfortable' || stored === 'compact') return stored;
+    } catch {
+      // fall through
+    }
+    return this.doc.documentElement.getAttribute('data-naif-density') === 'compact'
+      ? 'compact'
+      : 'comfortable';
+  }
+}

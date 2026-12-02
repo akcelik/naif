@@ -164,9 +164,11 @@ const TYPEAHEAD_RESET = 500;
       .naif-menu-item[aria-expanded='true'] {
         background: var(--nf-surface-hover);
       }
+      /* Keyboard focus is the soft halo turned inward, no line (K-14). */
       .naif-menu-item:is(:focus-visible, [data-naif-state~='focus']) {
-        outline: none;
-        box-shadow: inset 0 0 0 1px var(--nf-accent);
+        outline: 1px solid transparent;
+        outline-offset: -1px;
+        box-shadow: var(--nf-focus-halo-inset);
       }
       /* danger: the critical word and its icon */
       .naif-menu-item--danger,
@@ -189,7 +191,7 @@ const TYPEAHEAD_RESET = 500;
         border-top: 1px solid var(--nf-line-divider);
       }
 
-      /* Forced colours: the inset line is gone, an outline says the focus;
+      /* Forced colours: the halo is gone, an outline says the focus;
          the pointer's item takes the highlight. */
       @media (forced-colors: active) {
         .naif-menu-item:is(:focus-visible, [data-naif-state~='focus']) {

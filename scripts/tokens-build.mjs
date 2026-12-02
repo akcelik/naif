@@ -5,8 +5,8 @@
  * the library ships, in the exact shape of the reference output
  * docs/naif/naif-tokens.css: primitives, semantic colours as light-dark(),
  * type roles as a `font` shorthand plus tracking, sizes, icon pens, overlay,
- * motion, component values, then the fallback for browsers without
- * light-dark().
+ * motion, component values, the density switch, then the fallback for
+ * browsers without light-dark().
  *
  *   node scripts/tokens-build.mjs          # write the reference and library files
  *   node scripts/tokens-build.mjs --check  # fail unless both files are what
@@ -84,11 +84,26 @@ for (const group of ['size', 'icon', 'overlay', 'motion'])
 push();
 
 push('  /* component */');
-for (const [name, t] of entries(tokens.component)) push(`  --nf-${name}: ${ref(t.$value)};`);
+// A value given per density ({ comfortable, compact }) is comfortable here and
+// switched below by the nearest data-naif-density.
+const dense = (t) => typeof t.$value === 'object' && t.$value !== null && 'compact' in t.$value;
+for (const [name, t] of entries(tokens.component))
+  push(`  --nf-${name}: ${ref(dense(t) ? t.$value.comfortable : t.$value)};`);
 push('}');
 push();
 push(':root[data-theme="light"] { color-scheme: light; }');
 push(':root[data-theme="dark"]  { color-scheme: dark; }');
+push();
+const densities = entries(tokens.component).filter(([, t]) => dense(t));
+push(
+  '/* Density: data-naif-density="compact|comfortable" on any element; the nearest one holds. */',
+);
+for (const density of ['compact', 'comfortable'])
+  push(
+    `[data-naif-density="${density}"] { ` +
+      densities.map(([name, t]) => `--nf-${name}: ${ref(t.$value[density])};`).join(' ') +
+      ' }',
+  );
 push();
 
 const fallback = (side, indent) =>

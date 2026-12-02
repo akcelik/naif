@@ -120,8 +120,9 @@ function lintCss(css) {
         say(`${prop}: ${value} — radius is 0 (50% for a dot or radio)`);
     }
     if (prop === 'box-shadow') {
-      // The one blurred shadow: a button's keyboard focus (decision K-10).
-      if (lower !== 'none' && lower !== 'var(--nf-focus-halo)') {
+      // The one blurred shadow: keyboard focus (K-10), and the same halo
+      // turned inward for an item inside a sheet (K-14).
+      if (!['none', 'var(--nf-focus-halo)', 'var(--nf-focus-halo-inset)'].includes(lower)) {
         for (const layer of value.split(/,(?![^(]*\))/)) {
           const l = layer.trim();
           if (/^inset\b/.test(l)) continue;

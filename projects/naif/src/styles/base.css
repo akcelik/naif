@@ -9,10 +9,14 @@ body {
   margin: 0;
 }
 
-/* Focus is a second thin line, 2px out (spec §7, §15). */
+/* Keyboard focus is a shadow, never a line (K-10, K-14): the soft accent
+   halo round whatever holds it — a link, a button, a card. Items inside a
+   sheet turn it inward (--nf-focus-halo-inset). The transparent outline is
+   there for forced colours, where it is drawn in the system colour. */
 :focus-visible {
-  outline: 1px solid var(--nf-accent);
+  outline: 1px solid transparent;
   outline-offset: 2px;
+  box-shadow: var(--nf-focus-halo);
 }
 
 ::selection {
@@ -35,5 +39,7 @@ body {
     /* A button's focus halo leaves the pale tint for the accent itself, so
        its edge clears 3:1 (K-10). */
     --nf-focus-halo: 0 0 6px 2px var(--nf-accent);
+    /* …and inside a sheet, a 1px accent line inside the item (K-14). */
+    --nf-focus-halo-inset: inset 0 0 0 1px var(--nf-accent);
   }
 }

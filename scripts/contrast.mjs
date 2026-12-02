@@ -169,7 +169,8 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     ['text-primary', 'fill-plate-pressed'],
     ['text-tertiary', 'fill-plate-pressed'],
     ['accent', 'fill-accent-plate-hover'],
-    // The keyboard's 1px line inside a listbox option under the pointer (§17).
+    // Under prefers-contrast: more, the inward halo is a 1px accent line
+    // inside a menu item or option, also under the pointer (K-14).
     ['accent', 'surface-hover'],
   ]) {
     const r = ratio(s.get(mark), s.get(ground));
@@ -185,6 +186,10 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
 }
 if (!/--nf-focus-halo: 0 0 6px 2px var\(--nf-accent\);/.test(block))
   problems.push('base.css: under prefers-contrast the focus halo must turn to the accent (K-10)');
+if (!/--nf-focus-halo-inset: inset 0 0 0 1px var\(--nf-accent\);/.test(block))
+  problems.push(
+    'base.css: under prefers-contrast the inward halo must turn to the accent line (K-14)',
+  );
 if (more.size < 5)
   problems.push(`base.css: the prefers-contrast block was not read (${more.size} overrides)`);
 

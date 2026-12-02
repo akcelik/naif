@@ -40,6 +40,16 @@ export const routes: Routes = [
     title: 'Katmanlar · Naif',
     loadComponent: () => import('./pages/layers.page').then((m) => m.LayersPage),
   },
+  {
+    path: 'kabuk',
+    title: 'Kabuk · Naif',
+    loadComponent: () => import('./pages/shell.page').then((m) => m.ShellPage),
+  },
+  {
+    path: 'kartlar',
+    title: 'Nesne kartları · Naif',
+    loadComponent: () => import('./pages/cards.page').then((m) => m.CardsPage),
+  },
   ...pending,
   { path: '**', redirectTo: '' },
 ];

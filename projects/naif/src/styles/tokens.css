@@ -195,11 +195,16 @@
   --nf-toast-w: 360px;
   --nf-tooltip-max-w: 280px;
   --nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed);
+  --nf-focus-halo-inset: inset 0 0 8px 2px var(--nf-fill-accent-plate-pressed);
   --nf-toast-dot: 8px;
 }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"]  { color-scheme: dark; }
+
+/* Density: data-naif-density="compact|comfortable" on any element; the nearest one holds. */
+[data-naif-density="compact"] { --nf-menu-item-h: 28px; }
+[data-naif-density="comfortable"] { --nf-menu-item-h: 32px; }
 
 /* Fallback for browsers without light-dark() (Chrome < 123, Firefox < 120, Safari < 17.5). */
 @supports not (color: light-dark(#000, #fff)) {

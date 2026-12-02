@@ -171,3 +171,17 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Bir toast birden çok eylem taşıyabilir (Retry, Details).
   - "+N more" arkasındaki toast'ların süresi işlemeye devam eder (sonuç görev panelinde kalır, Faz 3). Hover ve odak yalnız o toast'u durdurur.
   - Nokta 8 px'tir; yeni token `--nf-toast-dot`.
+
+**K-14 — Odak hiçbir yerde çizgi değildir.** Kullanıcı butonda ve checkbox'ta odak çizgisini iki kez reddetti; Faz 2b raporunda menü öğesi ve satırlar için soruldu, kullanıcı "devam et" dedi ve karar bana kaldı. K-10'un ilkesi her yere uygulanır.
+- Tek başına duran her şey (buton, seçim kontrolleri, tag, bağlantı, sekme, kart, kabuk düğmeleri) `--nf-focus-halo` alır. base.css'teki varsayılan `:focus-visible` artık budur; eski 1 px accent outline kalktı.
+- Sheet içindeki öğe (menü öğesi, select seçeneği; Faz 4–5'te datagrid ve ağaç satırı) aynı hâleyi içe döndürür: `--nf-focus-halo-inset: inset 0 0 8px 2px fill-accent-plate-pressed` (yeni token). Dışa taşan hâle komşu satırların ve paspartunun üstüne yayılırdı.
+- `prefers-contrast: more` altında dış hâle accent'e (K-10), içe dönük hâle 1 px accent çizgiye döner; kontrast kapısı ikisini de arar.
+- Object card'ın odağı (spec §11'de 3 px dışarıda 1 px accent outline) hâle olur. Seçili kartın çift çizgisi odak değil seçimdir, kalır.
+- Stil kapısı bulanık gölge olarak yalnız bu iki token'a izin verir.
+
+**K-15 — Yoğunluk Naif'in kendi düzenidir.** Spec "UIStruct'ın density mekanizması" diyordu, ama UIStruct'ta tek bir mekanizma yok (`naif-uistruct-map.md` K7).
+- `data-naif-density="compact|comfortable"` herhangi bir öğeye yazılır; yoğunlukla değişen token'lar en yakın değeri izler. Böylece bir bölge kendi yoğunluğunu seçebilir.
+- Değerler `naif-tokens.json`'da `{ comfortable, compact }` biçimindedir; `tokens-build.mjs` `:root`'a comfortable değeri, `[data-naif-density]` bloklarına ikisini yazar. İlk değer `menu-item-h` (32 / 28): menü öğesi ve select seçeneği. Datagrid değerleri Faz 4'te eklenir.
+- `NaifDensity` servisi sayfanın seçimini `<html>`'e yazar ve hatırlar (`NaifTheme` gibi). Bileşenlerdeki `density` girdisi kendi sunucusuna aynı özniteliği yazar.
+- Showcase çubuğunda tema sözcüklerinin yanında "Rahat · Sık" seçimi vardır.
+

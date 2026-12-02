@@ -2,12 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { NaifTheme, NaifThemeMode } from 'naif';
+import { NaifDensity, NaifDensityMode, NaifTheme, NaifThemeMode } from 'naif';
 import { PHASES, TABS, Tab } from './catalog';
 
 /**
  * The showcase is a book (decision K-12). One bar holds the mark, the
- * chapters that are written and the theme; where you are is a nokta — the
+ * chapters that are written, the theme and the density; where you are is a nokta — the
  * status dot — before the word, never a box or an underline. Chapters still
  * to come are not listed: the Yol page says where the path stands. Every
  * page closes with a ketebe, the scribe's colophon.
@@ -45,6 +45,19 @@ import { PHASES, TABS, Tab } from './catalog';
               (click)="setMode(m.id)"
             >
               <span class="nokta" aria-hidden="true"></span>{{ m.label }}
+            </button>
+          }
+        </div>
+        <div class="mode" role="group" aria-label="Yoğunluk">
+          @for (d of densities; track d.id) {
+            <button
+              type="button"
+              class="mode__opt"
+              [class.is-on]="density.mode() === d.id"
+              [attr.aria-pressed]="density.mode() === d.id"
+              (click)="density.set(d.id)"
+            >
+              <span class="nokta" aria-hidden="true"></span>{{ d.label }}
             </button>
           }
         </div>
@@ -213,6 +226,7 @@ import { PHASES, TABS, Tab } from './catalog';
 })
 export class App {
   protected readonly theme = inject(NaifTheme);
+  protected readonly density = inject(NaifDensity);
   private readonly router = inject(Router);
   /** Written chapters, then the path itself. */
   protected readonly tabs: Tab[] = [
@@ -223,6 +237,10 @@ export class App {
     { id: 'light', label: 'Açık' },
     { id: 'dark', label: 'Koyu' },
     { id: 'system', label: 'Sistem' },
+  ];
+  protected readonly densities: { id: NaifDensityMode; label: string }[] = [
+    { id: 'comfortable', label: 'Rahat' },
+    { id: 'compact', label: 'Sık' },
   ];
   protected readonly path = (() => {
     const done = PHASES.filter((p) => p.progress === 'done').length;

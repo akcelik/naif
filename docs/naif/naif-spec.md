@@ -340,7 +340,7 @@ Object card başka bir nesneyi temsil eder ve her zaman aynı dört bölgeyle, y
 | Rest | `border: 1px solid var(--nf-line-frame)` |
 | Hover | kenar `line-frame-hover`; nesne adının altı çizili (`text-underline-offset: 4px`, renk `line-frame-hover`) |
 | Selected | kenar `text-primary` + `outline: 1px solid text-primary; outline-offset: 3px` (çift çizgi); glif kutusu kenarı ve LABEL `text-primary` |
-| Focus-visible | `outline: 1px solid accent; outline-offset: 3px` |
+| Focus-visible | `box-shadow: var(--nf-focus-halo)` (K-14; ilk hâli 3 px dışarıda 1 px accent outline'dı) |
 | Sorunlu nesne | Çerçeve değişmez; durum, kimlik satırındaki nokta + metin ve ilgili ölçünün rengiyle söylenir |
 
 **Kompakt varyant:** tek satır. Glif kutusu, ad + ikinci satır (durum noktası + "8 hosts · 214 VMs"), sağda iki küçük ölçü (LABEL 10.5 + değer 14/600, arasında iç ayırıcı). İç boşluk 14 16, aralık 14. Izgarada `repeat(3, minmax(0, 1fr))`, gap 16.
@@ -510,7 +510,7 @@ En düşük değerlerin hepsi `surface-selected` üzerinde ölçüldü. `text-di
 
 **Zorunlu kurallar**
 
-- Odak yalnızca `:focus-visible` ile görünür: buton ve seçim kontrollerinde yumuşak bir accent hâlesi (K-10; yüksek kontrastta accent), metin alanında plaka tonu, kartlarda 3 px dış çizgi, satırlarda içeride 1 px; hepsi `accent` ailesinden.
+- Odak yalnızca `:focus-visible` ile görünür ve hiçbir yerde çizgi değildir (K-10, K-14): tek başına duran öğede (buton, seçim kontrolleri, bağlantı, sekme, kart) yumuşak bir accent hâlesi (`--nf-focus-halo`), sheet içindeki öğede (menü öğesi, seçenek, satır) içe dönük aynı hâle (`--nf-focus-halo-inset`), metin alanında plaka tonu. Yüksek kontrastta hâle accent'e, içe dönük hâle 1 px accent çizgiye döner.
 - Durum hiçbir yerde yalnızca renkle anlatılmaz: nokta + metin, halka + görünmez metin.
 - Her etkileşimli öğe native elemandır (`button`, `a`, `input`); `div` + `role` + `click` yasak. Yalnız ikonlu butonda `aria-label` zorunlu.
 - Dekoratif SVG `aria-hidden="true"`; anlam taşıyan SVG `role="img"` + `aria-label`.

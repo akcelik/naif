@@ -1100,7 +1100,11 @@
     },
     "menu-item-h": {
       "$type": "dimension",
-      "$value": "32px"
+      "$value": {
+        "comfortable": "32px",
+        "compact": "28px"
+      },
+      "$description": "A menu item's and a list option's row (spec §17): 32px, 28px in compact density. The value follows the nearest data-naif-density."
     },
     "menu-min-w": {
       "$type": "dimension",
@@ -1138,6 +1142,11 @@
       "$type": "shadow",
       "$value": "0 0 8px 2px {semantic.color.fill-accent-plate-pressed}",
       "$description": "Keyboard focus on a button: a soft halo in the accent plate's pressed tint round the plate, no line, no dark edge (K-10). The one blurred shadow in Naif; under prefers-contrast: more, base.css turns it to the accent itself."
+    },
+    "focus-halo-inset": {
+      "$type": "shadow",
+      "$value": "inset 0 0 8px 2px {semantic.color.fill-accent-plate-pressed}",
+      "$description": "Keyboard focus on an item inside a sheet — a menu item, a list option, a row: the same soft halo turned inward, so it neither spills onto the neighbouring items nor over the mat (K-14). Under prefers-contrast: more, base.css turns it to a 1px accent line inside."
     },
     "toast-dot": {
       "$type": "dimension",

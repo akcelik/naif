@@ -404,10 +404,11 @@ export class NaifOption<T = unknown> {
         background: var(--nf-surface-hover);
       }
       /* :has(:focus), not :focus-within — focus inside the open panel (the
-         filter) does not reach the host through the top layer. */
+         filter) does not reach the host through the top layer. The active
+         option is the soft halo turned inward, no line (K-14). */
       .naif-combobox:has(:focus) .naif-option--active,
       .naif-option[data-naif-state~='active'] {
-        box-shadow: inset 0 0 0 1px var(--nf-accent);
+        box-shadow: var(--nf-focus-halo-inset);
       }
       .naif-option--selected {
         font-weight: 500;
@@ -425,7 +426,7 @@ export class NaifOption<T = unknown> {
         color: var(--nf-text-tertiary);
       }
 
-      /* Forced colours: the keyboard's line becomes an outline, the filter
+      /* Forced colours: the keyboard's halo becomes an outline, the filter
          keeps an edge and takes the highlight in focus, a disabled option
          the grey text. The trigger's edge is the field's. */
       @media (forced-colors: active) {
