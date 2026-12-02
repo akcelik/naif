@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NaifToasts } from '../toast/toast';
 import { NaifAlarmSummary, NaifTaskbar } from './taskbar';
 import { NaifTasks } from './tasks';
+import { provideNaifShellText } from './text';
 
 @Component({
   imports: [NaifTaskbar],
@@ -161,5 +162,32 @@ describe('NaifTaskbar', () => {
     tasks.add({ name: 'Storage rescan' });
     TestBed.tick();
     expect(toasts.settings().overflow).toBe(mine);
+  });
+
+  it('speaks the app’s language when it is given, and says so with lang', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideNaifShellText({
+          lang: 'tr',
+          recentTasks: 'Son işler',
+          running: (n) => `${n} sürüyor`,
+          stateDone: 'Tamamlandı',
+          ended: ({ name, ok }) => `${name} ${ok ? 'tamamlandı' : 'başarısız'}`,
+        }),
+      ],
+    });
+    const { bar, tasks, settle } = setup();
+    const head = bar().querySelector('.naif-taskbar__head')!;
+    expect(head.textContent!.trim()).toBe('Son işler');
+    expect(head.getAttribute('lang')).toBe('tr');
+    expect(text(bar().querySelector('.naif-taskbar__count'))).toBe('0 sürüyor');
+    tasks.add({ name: 'Checkpoint', object: 'SQL-PRD-01' }).finish();
+    settle();
+    expect(text(bar().querySelector('.naif-taskbar__word'))).toBe('Tamamlandı');
+    expect(text(bar().querySelector('[aria-live]'))).toBe('Checkpoint tamamlandı');
+    expect(
+      bar().querySelector('button[aria-controls]')!.getAttribute('aria-label'),
+      'what is not given stays English',
+    ).toBe('Show all tasks');
   });
 });

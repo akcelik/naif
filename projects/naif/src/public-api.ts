@@ -35,6 +35,7 @@ export * from './lib/advisory/advisory';
 export * from './lib/sheet/sheet';
 export * from './lib/card/card';
 export * from './lib/property-sheet/property-sheet';
+export * from './lib/shell/text';
 export * from './lib/shell/tasks';
 export * from './lib/shell/shell';
 export * from './lib/shell/shell-bar';

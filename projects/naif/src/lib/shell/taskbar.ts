@@ -21,6 +21,7 @@ import { NaifToasts } from '../toast/toast';
 import { NaifTooltip } from '../tooltip/tooltip';
 import { NaifShell } from './shell';
 import { NaifTask, NaifTasks } from './tasks';
+import { NAIF_SHELL_TEXT } from './text';
 
 /** The alarms the taskbar sums up on its right. */
 export interface NaifAlarmSummary {
@@ -53,11 +54,16 @@ let nextId = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifButton, NaifStatus, NaifTooltip],
-  template: `<span class="naif-taskbar__label naif-taskbar__head" lang="en">Recent tasks</span>
+  template: `<span class="naif-taskbar__label naif-taskbar__head" [attr.lang]="text.lang">{{
+      text.recentTasks
+    }}</span>
     <span class="naif-taskbar__count"
-      >{{ count(tasks.running().length) }} running
+      >{{ text.running(count(tasks.running().length)) }}
       @if (tasks.failed().length) {
-        · <span class="naif-taskbar__word--failed">{{ count(tasks.failed().length) }} failed</span>
+        ·
+        <span class="naif-taskbar__word--failed">{{
+          text.failed(count(tasks.failed().length))
+        }}</span>
       }
     </span>
     @if (recent().length) {
@@ -83,27 +89,27 @@ let nextId = 0;
               <span
                 class="naif-taskbar__word"
                 [class.naif-taskbar__word--failed]="t.state === 'failed'"
-                >{{ t.state === 'done' ? 'Completed' : 'Failed' }}</span
+                >{{ t.state === 'done' ? text.stateDone : text.stateFailed }}</span
               >
             }
           </li>
         }
       </ul>
     } @else {
-      <span class="naif-taskbar__none">No tasks running</span>
+      <span class="naif-taskbar__none">{{ text.noneRunning }}</span>
     }
     <span class="naif-taskbar__end">
       @if (alarms(); as a) {
         <span class="naif-taskbar__alarms">
-          <span class="naif-taskbar__label" lang="en">Alarms</span>
+          <span class="naif-taskbar__label" [attr.lang]="text.lang">{{ text.alarms }}</span>
           @if (a.critical) {
-            <naif-status state="critical">{{ count(a.critical) }} critical</naif-status>
+            <naif-status state="critical">{{ text.critical(count(a.critical)) }}</naif-status>
           }
           @if (a.watch) {
-            <naif-status state="watch">{{ count(a.watch) }} watch</naif-status>
+            <naif-status state="watch">{{ text.watch(count(a.watch)) }}</naif-status>
           }
           @if (!a.critical && !a.watch) {
-            <naif-status state="ok">None</naif-status>
+            <naif-status state="ok">{{ text.noAlarms }}</naif-status>
           }
         </span>
       }
@@ -125,7 +131,9 @@ let nextId = 0;
     <span class="naif-taskbar__live" aria-live="polite">{{ tasks.announcement() }}</span>
     <div #panel class="naif-layer naif-taskbar__panel" [id]="panelId" [hidden]="!open()">
       <div class="naif-taskbar__panel-head">
-        <span class="naif-taskbar__label" [id]="panelId + '-h'" lang="en">All tasks</span>
+        <span class="naif-taskbar__label" [id]="panelId + '-h'" [attr.lang]="text.lang">{{
+          text.allTasks
+        }}</span>
         <span class="naif-taskbar__total">{{ count(tasks.all().length) }}</span>
         @if (ended()) {
           <button
@@ -135,7 +143,7 @@ let nextId = 0;
             size="s"
             (click)="tasks.clearEnded()"
           >
-            Clear ended
+            {{ text.clearEnded }}
           </button>
         }
       </div>
@@ -150,10 +158,10 @@ let nextId = 0;
           <table class="naif-taskbar__table">
             <thead>
               <tr>
-                <th scope="col">Task</th>
-                <th scope="col">Object</th>
-                <th scope="col">Status</th>
-                <th scope="col" class="naif-taskbar__num">Started</th>
+                <th scope="col">{{ text.columns.task }}</th>
+                <th scope="col">{{ text.columns.object }}</th>
+                <th scope="col">{{ text.columns.status }}</th>
+                <th scope="col" class="naif-taskbar__num">{{ text.columns.started }}</th>
               </tr>
             </thead>
             <tbody>
@@ -192,7 +200,7 @@ let nextId = 0;
             </tbody>
           </table>
         } @else {
-          <p class="naif-taskbar__empty">No tasks yet.</p>
+          <p class="naif-taskbar__empty">{{ text.noTasks }}</p>
         }
       </div>
     </div>`,
@@ -491,6 +499,7 @@ export class NaifTaskbar {
   private readonly toasts = inject(NaifToasts);
   private readonly shell = inject(NaifShell, { optional: true });
   protected readonly tasks = inject(NaifTasks);
+  protected readonly text = inject(NAIF_SHELL_TEXT);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly scroll = viewChild.required<ElementRef<HTMLElement>>('scroll');
   private readonly toggle = viewChild.required('toggle', { read: ElementRef });
@@ -503,7 +512,7 @@ export class NaifTaskbar {
   protected readonly panelId = `naif-taskbar-${nextId++}-panel`;
   protected readonly open = this.tasks.panelOpen;
   protected readonly toggleLabel = computed(() =>
-    this.open() ? 'Hide all tasks' : 'Show all tasks',
+    this.open() ? this.text.hideTasks : this.text.showTasks,
   );
   /** Running first, newest first; then the latest endings. Three at most. */
   protected readonly recent = computed(() => {
@@ -571,9 +580,12 @@ export class NaifTaskbar {
 
   /** The status words in the panel: "Running · 64%", "Completed", "Failed". */
   protected words(task: NaifTask): string {
-    if (task.state === 'done') return 'Completed';
-    if (task.state === 'failed') return 'Failed';
-    return task.progress === undefined ? 'Running' : `Running · ${this.percent(task.progress)}`;
+    const t = this.text;
+    if (task.state === 'done') return t.stateDone;
+    if (task.state === 'failed') return t.stateFailed;
+    return task.progress === undefined
+      ? t.stateRunning
+      : `${t.stateRunning} · ${this.percent(task.progress)}`;
   }
 
   protected count(n: number): string {

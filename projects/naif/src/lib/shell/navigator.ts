@@ -18,6 +18,7 @@ import { NaifButton } from '../button/button';
 import { NaifField, NaifInput } from '../field/field';
 import { NaifTooltip } from '../tooltip/tooltip';
 import { NaifShell } from './shell';
+import { NAIF_SHELL_TEXT } from './text';
 
 /** One arrow key moves the navigator's edge this far (px). */
 const STEP = 10;
@@ -54,15 +55,15 @@ const STEP = 10;
   imports: [NaifButton, NaifField, NaifInput, NaifTooltip],
   template: `<div class="naif-shell-nav__band">
       <span class="naif-shell-nav__heading">{{ heading() }}</span>
-      <span class="naif-shell-nav__tools" lang="en">
+      <span class="naif-shell-nav__tools" [attr.lang]="text.lang">
         <button
           naif-button
           variant="ghost"
           size="s"
           icon="target"
           iconOnly
-          aria-label="Reveal selected"
-          naifTooltip="Reveal selected"
+          [attr.aria-label]="text.reveal"
+          [naifTooltip]="text.reveal"
           (click)="reveal.emit()"
         ></button>
         <button
@@ -100,8 +101,8 @@ const STEP = 10;
         role="separator"
         tabindex="0"
         aria-orientation="vertical"
-        aria-label="Resize navigator"
-        lang="en"
+        [attr.aria-label]="text.resize"
+        [attr.lang]="text.lang"
         [class.naif-shell-nav__handle--drag]="dragging()"
         [attr.aria-controls]="id()"
         [attr.aria-valuenow]="shell.navShownWidth()"
@@ -243,6 +244,7 @@ export class NaifShellNav {
   private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly shell = inject(NaifShell, { optional: true });
+  protected readonly text = inject(NAIF_SHELL_TEXT);
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   /** The current view's name, as the band's LABEL: "Hosts & clusters". */
@@ -266,7 +268,7 @@ export class NaifShellNav {
   protected readonly dragging = signal(false);
   protected readonly limits = signal({ min: 220, max: 420 });
   protected readonly collapseLabel = computed(() =>
-    this.shell?.drawerTier() ? 'Close navigator' : 'Collapse navigator',
+    this.shell?.drawerTier() ? this.text.close : this.text.collapse,
   );
 
   constructor() {

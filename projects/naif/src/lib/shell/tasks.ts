@@ -1,4 +1,5 @@
-import { Injectable, Signal, computed, signal } from '@angular/core';
+import { Injectable, Signal, computed, inject, signal } from '@angular/core';
+import { NAIF_SHELL_TEXT } from './text';
 
 /** Where a task is: still running, done, or failed. */
 export type NaifTaskState = 'running' | 'done' | 'failed';
@@ -67,6 +68,7 @@ const KEEP = 100;
  */
 @Injectable({ providedIn: 'root' })
 export class NaifTasks {
+  private readonly text = inject(NAIF_SHELL_TEXT);
   private serial = 0;
   private readonly list = signal<readonly NaifTask[]>([]);
   private readonly open = signal(false);
@@ -166,20 +168,19 @@ export class NaifTasks {
       ended: new Date(),
     };
     this.patch(id, () => ended);
-    this.said.set(sentence(ended));
+    this.said.set(
+      this.text.ended({
+        name: ended.name,
+        ok: ended.state === 'done',
+        object: ended.object,
+        detail: ended.detail,
+      }),
+    );
   }
 
   private patch(id: number, change: (t: NaifTask) => NaifTask): void {
     this.list.update((list) => list.map((t) => (t.id === id ? change(t) : t)));
   }
-}
-
-/** "Live migration completed: SQL-PRD-01 → HV-DC2-N01" — the words a screen reader hears. */
-function sentence(task: NaifTask): string {
-  const what = `${task.name} ${task.state === 'done' ? 'completed' : 'failed'}`;
-  const on = task.object ? `: ${task.object}` : '';
-  const why = task.state === 'failed' && task.detail ? ` — ${task.detail}` : '';
-  return `${what}${on}${why}`;
 }
 
 /** Past `KEEP`, the oldest ended tasks go; running work is never dropped. */
