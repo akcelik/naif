@@ -84,14 +84,14 @@ export const PHASES: Phase[] = [
     title: 'Durumlar ve grafikler',
     scope: 'Dokuz durum, zaman serisi, sıralı çubuk',
     sections: '§19, §20',
-    progress: 'active',
+    progress: 'done',
   },
   {
     id: '6',
     title: 'Doğrulama',
     scope: 'Görsel karşılaştırma, axe, forced-colors, klavye',
     sections: '§15, §16',
-    progress: 'pending',
+    progress: 'active',
   },
 ];
 
@@ -168,6 +168,6 @@ export const TABS: Tab[] = [
   },
   { id: 'datagrid', label: 'Datagrid', phase: '4', sections: '§12, §13', progress: 'done' },
   { id: 'agac', label: 'Ağaç', phase: '5', sections: '§14', progress: 'done' },
-  { id: 'durumlar', label: 'Durumlar', phase: '5b', sections: '§19', progress: 'active' },
-  { id: 'grafikler', label: 'Grafikler', phase: '5b', sections: '§20', progress: 'active' },
+  { id: 'durumlar', label: 'Durumlar', phase: '5b', sections: '§19', progress: 'done' },
+  { id: 'grafikler', label: 'Grafikler', phase: '5b', sections: '§20', progress: 'done' },
 ];
