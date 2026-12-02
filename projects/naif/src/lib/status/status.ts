@@ -154,11 +154,18 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
       }
 
       /* Forced colours: the mark keeps its shape — dot, ring or dashed ring —
-         in the text colour; the words say the rest. */
+         in the text colour; the words say the rest. What the theme greys for
+         its meaning (off, unknown, stale) is the system's grey. */
       @media (forced-colors: active) {
         .naif-status__mark {
           forced-color-adjust: none;
           --naif-status-mark: CanvasText;
+        }
+        .naif-status:is(.naif-status--off, .naif-status--unknown) {
+          color: GrayText;
+        }
+        .naif-status:is(.naif-status--off, .naif-status--unknown) .naif-status__mark {
+          --naif-status-mark: GrayText;
         }
       }
     `,

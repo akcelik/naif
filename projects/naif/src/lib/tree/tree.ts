@@ -483,7 +483,14 @@ interface Drawn {
           outline: 1px solid CanvasText;
           outline-offset: -1px;
         }
-        .naif-tree__row--selected {
+        /* An off machine's name is the system's grey, as the theme's grey
+           (off is said in words too). On the highlight it is the
+           highlight's text. */
+        .naif-tree__row--off .naif-tree__name {
+          color: GrayText;
+        }
+        .naif-tree__row--selected,
+        .naif-tree__row--selected:is(:hover, [data-naif-state~='hover']) {
           forced-color-adjust: none;
           background: Highlight;
           color: HighlightText;
@@ -500,6 +507,14 @@ interface Drawn {
         .naif-tree__row[data-naif-state~='focus'] {
           outline: 1px solid CanvasText;
           outline-offset: -3px;
+        }
+        /* On the highlight (which keeps its own colours) the lines are the
+           highlight's text, and no halo of the theme shows through. */
+        .naif-tree__row--selected:is(:hover, [data-naif-state~='hover']),
+        .naif-tree__scroll--keys:focus .naif-tree__row--selected.naif-tree__row--active,
+        .naif-tree__row--selected[data-naif-state~='focus'] {
+          outline-color: HighlightText;
+          box-shadow: none;
         }
         .naif-tree__dot {
           forced-color-adjust: none;

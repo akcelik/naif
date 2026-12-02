@@ -21,6 +21,14 @@ const clock = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
   hourCycle: 'h23',
 });
+/** A moment with its day, as the keyboard's reading says it over a window of two days. */
+const dayClock = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
 
 /** Every `step` over the last day, `at(t)` the value. */
 function day(step: number, at: (t: number) => number | null): NaifChartPoint[] {
@@ -223,7 +231,9 @@ describe('NaifTimeSeries', () => {
     key('ArrowLeft');
     const last = MEMORY[MEMORY.length - 1].t as number;
     expect(host.scrub(), 'from the latest moment').toBe(last);
-    expect(live()).toBe(`${clock.format(last)}: Memory 50%, CPU 30%.`);
+    expect(live(), 'the 24 h window holds two days: the reading says which').toBe(
+      `${dayClock.format(last)}: Memory 50%, CPU 30%.`,
+    );
     expect(el.querySelector('.naif-time-series__scrub'), 'the reading line').not.toBeNull();
     key('ArrowLeft');
     expect(host.scrub()).toBe(last - 5 * MIN);

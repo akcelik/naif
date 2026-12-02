@@ -106,6 +106,7 @@ function elevenFortySix(): Date {
       </app-demo>
 
       <app-api-table
+        of="NaifTag"
         [rows]="[
           ['naif-tag', 'içerik: etiketin kelimeleri', '—', 'Mono, type-small, plaka fill-plate'],
           ['removable', 'boolean', 'false', '16 px × butonu; adı “Remove <metin>”'],
@@ -158,31 +159,35 @@ function elevenFortySix(): Date {
         description="Kaynak sistemin durumu Naif durumuna eşlenir (spec §9). Görünen söz kaynağın kendi sözüdür; Naif yalnızca işareti ve tonu verir."
       >
         <ng-template>
-          <div class="sheet">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Object</th>
-                  <th scope="col">Source state</th>
-                  <th scope="col">Naif</th>
-                  <th scope="col">Shown</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (o of objects; track o.object + o.source) {
+          <div class="figure-scroll" role="region" tabindex="0" aria-label="Nesne durumları">
+            <div class="sheet">
+              <table>
+                <thead>
                   <tr>
-                    <td>{{ o.object }}</td>
-                    <td class="muted">{{ o.source }}</td>
-                    <td class="mono muted">{{ o.state }}</td>
-                    <td>
-                      <naif-status [state]="o.state" [asOf]="o.state === 'unknown' ? asOf : null">{{
-                        o.shown
-                      }}</naif-status>
-                    </td>
+                    <th scope="col">Object</th>
+                    <th scope="col">Source state</th>
+                    <th scope="col">Naif</th>
+                    <th scope="col">Shown</th>
                   </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (o of objects; track o.object + o.source) {
+                    <tr>
+                      <td>{{ o.object }}</td>
+                      <td class="muted">{{ o.source }}</td>
+                      <td class="mono muted">{{ o.state }}</td>
+                      <td>
+                        <naif-status
+                          [state]="o.state"
+                          [asOf]="o.state === 'unknown' ? asOf : null"
+                          >{{ o.shown }}</naif-status
+                        >
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
         </ng-template>
       </app-demo>
@@ -234,6 +239,7 @@ function elevenFortySix(): Date {
       </app-demo>
 
       <app-api-table
+        of="NaifStatus"
         [rows]="[
           [
             'state',
@@ -319,6 +325,7 @@ function elevenFortySix(): Date {
       </app-demo>
 
       <app-api-table
+        of="NaifMeter"
         [rows]="[
           ['value', 'number (0–100)', '0', 'Bir ondalıkla, Intl.NumberFormat'],
           ['threshold', 'number (0–100)', '—', 'Çentik konumu ve renk eşiği'],
@@ -381,6 +388,17 @@ function elevenFortySix(): Date {
         align-items: center;
         gap: 12px 24px;
       }
+      /* On a phone the name goes above its status: side by side a status
+         with its time would run past the page (WCAG 1.4.10). */
+      @media (max-width: 480px) {
+        .pairs {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 4px;
+        }
+        .pairs > .cell + .col {
+          margin-top: 10px;
+        }
+      }
       .object__label {
         font: var(--nf-type-label);
         letter-spacing: var(--nf-type-label-tracking);
@@ -394,6 +412,11 @@ function elevenFortySix(): Date {
       .sheet {
         border: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-sheet);
+      }
+      /* In its scroll region the sheet keeps the table's narrowest width,
+         so the frame goes with the table. */
+      .figure-scroll > .sheet {
+        min-width: min-content;
       }
       .sheet--pad {
         padding: 16px 18px;

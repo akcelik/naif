@@ -615,8 +615,9 @@ export class TaskbarSample {
           scrim) · &lt; 720 ray menü düğmesinde, görev çubuğu sayaç
         </p>
         <p class="nf-note">
-          <b>Klavye</b>Skip to content · F6, Shift+F6 bölgeler · kenarda ← → Home End Enter · çift
-          tık varsayılan genişlik · Esc çekmeceyi ve paneli kapatır
+          <b>Klavye</b>Skip to content · F6, Shift+F6 bölgeler (kabuktaki toast yığını, toast
+          varken, görev çubuğundan sonra) · kenarda ← → Home End Enter · çift tık varsayılan
+          genişlik · Esc çekmeceyi ve paneli kapatır
         </p>
         <p class="nf-note">
           <b>Erişim</b><code>header</code> · <code>nav</code> Views · <code>nav</code> Navigator ·
@@ -863,8 +864,11 @@ export class TaskbarSample {
       .window--d600 {
         width: min(600px, 100%);
       }
+      /* The taskbar alone stands where a shell's bottom row would: it
+         measures the same container a shell gives it. */
       .window--e {
         height: 320px;
+        container: naif-shell / inline-size;
       }
       .window--f {
         height: 360px;

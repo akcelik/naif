@@ -110,13 +110,20 @@ import { NaifTooltips } from '../tooltip/tooltip';
       }
 
       /* Forced colours paint the canvas over every plate: there a tag keeps
-         an edge of its own. */
+         an edge of its own. The pointer's × is outlined on its edge, the
+         keyboard's inside it, clear of the tag's edge 2 px away. */
       @media (forced-colors: active) {
         .naif-tag {
           border: 1px solid CanvasText;
         }
-        .naif-tag__remove:hover {
+        .naif-tag__remove:hover,
+        .naif-tag[data-naif-state~='hover'] .naif-tag__remove {
           outline: 1px solid Highlight;
+        }
+        .naif-tag__remove:focus-visible,
+        .naif-tag[data-naif-state~='focus'] .naif-tag__remove {
+          outline: 1px solid Highlight;
+          outline-offset: -3px;
         }
       }
     `,
@@ -210,10 +217,24 @@ export class NaifTag {
       }
 
       /* Forced colours paint the canvas over every plate: there the add
-         button keeps a button's edge. */
+         button keeps a button's edge, the pointer brings the highlight as on
+         a button, and the unavailable one is in the system's grey. */
       @media (forced-colors: active) {
         .naif-tag-add {
           border: 1px solid ButtonText;
+        }
+        .naif-tag-add:not(.naif-tag-add--off):is(:hover, [data-naif-state~='hover']) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+        .naif-tag-add:is(:focus-visible, [data-naif-state~='focus']) {
+          outline-color: Highlight;
+          box-shadow: none;
+        }
+        .naif-tag-add--off {
+          border-color: GrayText;
+          color: GrayText;
         }
       }
     `,

@@ -217,7 +217,12 @@ interface Place {
           forced-color-adjust: auto;
         }
         .naif-stat__ring {
-          border-color: CanvasText;
+          border-color: GrayText;
+        }
+        /* Stale is never live (§9): the value in the system's grey. */
+        .naif-stat.naif-stat--stale .naif-stat__value,
+        .naif-stat.naif-stat--stale .naif-stat__unit {
+          color: GrayText;
         }
       }
     `,

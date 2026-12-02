@@ -28,6 +28,7 @@ export class ChartFormat {
   private readonly dayUtc: Intl.DateTimeFormat;
   private readonly dayClock: Intl.DateTimeFormat;
   private readonly dayClockUtc: Intl.DateTimeFormat;
+  private readonly date: Intl.DateTimeFormat;
 
   private readonly limits: Intl.NumberFormat;
 
@@ -48,6 +49,11 @@ export class ChartFormat {
     const dhm = { month: 'short', day: 'numeric', ...hm } as const;
     this.dayClock = new Intl.DateTimeFormat(locale, dhm);
     this.dayClockUtc = new Intl.DateTimeFormat(locale, { ...dhm, timeZone: 'UTC' });
+    this.date = new Intl.DateTimeFormat('en-CA', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
   }
 
   /** A value and its unit apart: "74.2" "%", "147" "GB" (three figures, 1024-based). */
@@ -74,6 +80,15 @@ export class ChartFormat {
   /** A moment in the user's time zone: "14:20", or "Dec 2, 14:20" over a longer range. */
   moment(t: number, long: boolean): string {
     return (long ? this.dayClock : this.clock).format(t);
+  }
+
+  /**
+   * True when two moments fall on different days in the user's time zone:
+   * a window like that needs the day said with each moment ("Dec 1, 16:40"),
+   * or "16:40" could be either day.
+   */
+  spansDays(from: number, to: number): boolean {
+    return this.date.format(from) !== this.date.format(to);
   }
 
   /** The same moment in UTC. */

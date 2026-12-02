@@ -180,6 +180,7 @@ interface FieldState {
       </app-demo>
 
       <app-api-table
+        of="NaifField"
         [rows]="[
           ['label', 'string', '—', 'Zorunlu; gerçek <label for>'],
           ['labelHidden', 'boolean', 'false', 'Etiket yalnız yardımcı teknolojiye'],

@@ -200,22 +200,36 @@ const TYPEAHEAD_RESET = 500;
       }
 
       /* Forced colours: the halo is gone, an outline says the focus;
-         the pointer's item takes the highlight. */
+         the pointer's item, and the one whose submenu is open, take the
+         highlight — every word on it the highlight's text, the outline too
+         when the keyboard is there as well. */
       @media (forced-colors: active) {
         .naif-menu-item:is(:focus-visible, [data-naif-state~='focus']) {
           outline: 1px solid Highlight;
           outline-offset: -1px;
         }
-        .naif-menu-item:not(.naif-menu-item--off):hover {
+        .naif-menu-item:not(.naif-menu-item--off):is(:hover, [data-naif-state~='hover']),
+        .naif-menu-item[aria-expanded='true'] {
           forced-color-adjust: none;
           background: Highlight;
           color: HighlightText;
         }
-        .naif-menu-item:not(.naif-menu-item--off):hover > .naif-icon {
+        .naif-menu-item:not(.naif-menu-item--off):is(:hover, [data-naif-state~='hover'])
+          > :is(.naif-icon, .naif-menu-item__aside, .naif-menu-item__more),
+        .naif-menu-item[aria-expanded='true']
+          > :is(.naif-icon, .naif-menu-item__aside, .naif-menu-item__more) {
           color: HighlightText;
         }
+        .naif-menu-item:not(.naif-menu-item--off):is(
+            :hover,
+            [data-naif-state~='hover'],
+            [aria-expanded='true']
+          ):is(:focus-visible, [data-naif-state~='focus']) {
+          outline-color: HighlightText;
+          box-shadow: none;
+        }
         .naif-menu-item--off,
-        .naif-menu-item--off > .naif-icon {
+        .naif-menu-item--off > * {
           color: GrayText;
         }
         .naif-menu-divider {

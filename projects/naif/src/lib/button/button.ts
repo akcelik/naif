@@ -267,10 +267,19 @@ export type NaifButtonSize = 's' | 'm' | 'l';
       }
 
       /* Forced colours paint every plate the canvas: there, and only there,
-         a button keeps an edge of its own, and the wash takes the highlight. */
+         a button keeps an edge of its own, and the wash takes the highlight.
+         Hovered or pressed, the wash is the highlight at once (no spread:
+         a half-washed plate would hide half the word) and the words on it
+         are the highlight's text, with no backplate of their own, as on a
+         system button. An unavailable or busy button takes no wash; the
+         unavailable one is in the system's grey, as native disabled is. */
       @media (forced-colors: active) {
         .naif-button {
           border: 1px solid ButtonText;
+        }
+        .naif-button--off {
+          border-color: GrayText;
+          color: GrayText;
         }
         .naif-button--quiet,
         .naif-button--ghost {
@@ -280,8 +289,32 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         .naif-button__busy {
           forced-color-adjust: none;
           background: Highlight;
+          transition: none;
         }
-        .naif-button:hover {
+        .naif-button:not(.naif-button--off):is(
+            :hover,
+            :active,
+            [data-naif-state~='hover'],
+            [data-naif-state~='active']
+          )::before {
+          background: Highlight;
+        }
+        .naif-button:not(.naif-button--off, [aria-busy='true']):is(
+            :hover,
+            :active,
+            [data-naif-state~='hover'],
+            [data-naif-state~='active']
+          ) {
+          color: HighlightText;
+        }
+        .naif-button:not(.naif-button--off, [aria-busy='true']):is(
+            :hover,
+            :active,
+            [data-naif-state~='hover'],
+            [data-naif-state~='active']
+          )
+          > * {
+          forced-color-adjust: none;
           color: HighlightText;
         }
       }

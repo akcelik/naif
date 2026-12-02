@@ -103,6 +103,10 @@ import { NaifShell } from './shell';
         margin-top: auto;
       }
 
+      /* Forced colours: the current view is the highlight, hovered or pressed
+         too (its own colours are kept there, so every state must be named);
+         the pointer's view an edge; the keyboard's an outline in the
+         canvas's ink, where the halo was. */
       @media (forced-colors: active) {
         .naif-shell-rail {
           border-right-color: CanvasText;
@@ -110,13 +114,23 @@ import { NaifShell } from './shell';
         .naif-shell-view {
           border: 1px solid transparent;
         }
-        .naif-shell-view:hover {
+        .naif-shell-view:is(:hover, [data-naif-state~='hover']) {
           border-color: ButtonText;
         }
-        .naif-shell-view[aria-current='true'] {
+        .naif-shell-view[aria-current='true'],
+        .naif-shell-view[aria-current='true']:is(
+            :hover,
+            :active,
+            [data-naif-state~='hover'],
+            [data-naif-state~='active']
+          ) {
           forced-color-adjust: none;
           background: Highlight;
           color: HighlightText;
+        }
+        .naif-shell-view:is(:focus-visible, [data-naif-state~='focus']) {
+          outline-color: CanvasText;
+          box-shadow: none;
         }
       }
     `,

@@ -90,10 +90,15 @@ let nextSegmented = 0;
     `
       /* Felt, not outlined (decision K-8): plates side by side with a 1px
          hair of the surface between them, no edge around them. The chosen
-         plate is the accent's quiet tint, its word the accent at 500. */
+         plate is the accent's quiet tint, its word the accent at 500. Too
+         narrow a place (a toolbar on a phone, 400% zoom) and the plates wrap
+         onto the next line, the same hair between the rows; nothing runs
+         past the sheet (WCAG 1.4.10). */
       .naif-segmented {
         display: inline-flex;
+        flex-wrap: wrap;
         gap: 1px;
+        max-width: 100%;
         vertical-align: middle;
       }
       .naif-segmented__segment {
@@ -218,10 +223,20 @@ let nextSegmented = 0;
       }
 
       /* Forced colours: every plate keeps an edge; the chosen one takes the
-         highlight. */
+         highlight, the pointer's one a highlight edge. The keyboard's line
+         is drawn inside the plate in the ink of the plate's words: the halo
+         is gone there, and the chosen plate keeps its own colours, so its
+         line has to be named. */
       @media (forced-colors: active) {
         .naif-segmented__segment {
           border: 1px solid CanvasText;
+        }
+        .naif-segmented:not(.naif-segmented--off)
+          .naif-segmented__segment:not(.naif-segmented__segment--checked):hover,
+        .naif-segmented[data-naif-state~='hover']:not(.naif-segmented--off)
+          .naif-segmented__segment--checked
+          + .naif-segmented__segment {
+          border-color: Highlight;
         }
         .naif-segmented__segment--checked {
           forced-color-adjust: none;
@@ -231,9 +246,26 @@ let nextSegmented = 0;
         .naif-segmented__segment--checked .naif-segmented__count {
           color: HighlightText;
         }
+        .naif-segmented__segment:has(.naif-segmented__input:focus-visible),
+        .naif-segmented[data-naif-state~='focus'] .naif-segmented__segment--checked {
+          outline: 1px solid CanvasText;
+          outline-offset: -3px;
+          box-shadow: none;
+        }
+        .naif-segmented__segment--checked:has(.naif-segmented__input:focus-visible),
+        .naif-segmented[data-naif-state~='focus'] .naif-segmented__segment--checked {
+          outline-color: HighlightText;
+        }
         .naif-segmented--off .naif-segmented__segment {
           border-color: GrayText;
           color: GrayText;
+        }
+        /* Unavailable, the chosen plate is the grey itself, its words the
+           canvas: still read, never live. */
+        .naif-segmented--off .naif-segmented__segment--checked,
+        .naif-segmented--off .naif-segmented__segment--checked .naif-segmented__count {
+          background: GrayText;
+          color: Canvas;
         }
       }
     `,

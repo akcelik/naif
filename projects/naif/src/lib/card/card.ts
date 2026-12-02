@@ -512,7 +512,8 @@ export class NaifCardActions {}
           outline-color: CanvasText;
         }
         .naif-card__surface:focus-visible,
-        .naif-card__name--link:focus-visible {
+        .naif-card__name--link:focus-visible,
+        .naif-card[data-naif-state~='focus'] .naif-card__surface {
           outline: 1px solid Highlight;
           outline-offset: 3px;
         }

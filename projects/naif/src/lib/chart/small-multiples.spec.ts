@@ -14,6 +14,14 @@ const clock = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
   hourCycle: 'h23',
 });
+/** A moment with its day, as the keyboard's reading says it over a window of two days. */
+const dayClock = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
 
 function day(step: number, at: (t: number) => number): NaifChartPoint[] {
   const out: NaifChartPoint[] = [];
@@ -156,7 +164,9 @@ describe('NaifSmallMultiples', () => {
     const lastBucket = Math.floor(last / (5 * MIN)) * 5 * MIN;
     expect(host.scrub()).toBe(lastBucket);
     expect(host.active()).toBe('HV-DC2-N01');
-    expect(live()).toBe(`HV-DC2-N01, ${clock.format(lastBucket)}: 30%, 1 of 6.`);
+    expect(live(), 'the 24 h window holds two days: the reading says which').toBe(
+      `HV-DC2-N01, ${dayClock.format(lastBucket)}: 30%, 1 of 6.`,
+    );
     expect(el.querySelectorAll('.naif-small-multiples__scrub').length, 'in every cell').toBe(6);
     expect(words(el.querySelector('.naif-small-multiples__at'))).toBe(clock.format(lastBucket));
     key('ArrowDown');

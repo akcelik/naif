@@ -164,6 +164,9 @@ export type NaifMeterSurface = 'sheet' | 'ground';
         .naif-meter__notch {
           background: CanvasText;
         }
+        .naif-meter.naif-meter--stale .naif-meter__value {
+          color: GrayText;
+        }
       }
     `,
   ],

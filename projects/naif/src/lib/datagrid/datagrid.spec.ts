@@ -227,8 +227,72 @@ const key = (target: Element, k: string) => {
   return event;
 };
 
+/**
+ * jsdom has no layout: a ResizeObserver that calls back at once, and a
+ * scroll area of the size given, so the grid can measure its overflow.
+ */
+function withLayout(size: { scrollWidth: number; scrollHeight: number }) {
+  const view = window as unknown as { ResizeObserver?: unknown };
+  const had = view.ResizeObserver;
+  view.ResizeObserver = class {
+    constructor(private readonly done: () => void) {}
+    observe(): void {
+      this.done();
+    }
+    disconnect(): void {
+      // nothing to let go
+    }
+  };
+  const dims = (name: 'scrollWidth' | 'scrollHeight' | 'clientWidth' | 'clientHeight') =>
+    vi.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(function (this: HTMLElement) {
+      if (!this.classList.contains('naif-datagrid__scroll')) return 0;
+      if (name === 'clientWidth') return 600;
+      if (name === 'clientHeight') return 400;
+      return size[name];
+    });
+  const spies = [
+    dims('scrollWidth'),
+    dims('scrollHeight'),
+    dims('clientWidth'),
+    dims('clientHeight'),
+  ];
+  return () => {
+    spies.forEach((s) => s.mockRestore());
+    view.ResizeObserver = had;
+  };
+}
+
 describe('NaifDatagrid', () => {
   afterEach(() => vi.useRealTimers());
+
+  describe('the scroll area', () => {
+    it('is a named region in the tab order when the columns run past the sheet — focusable cells or not', () => {
+      const restore = withLayout({ scrollWidth: 1100, scrollHeight: 400 });
+      try {
+        const { grid, host } = setup();
+        expect(host.selectable(), 'checkboxes, sort buttons and row menus inside').toBe(true);
+        const scroll = grid.querySelector<HTMLElement>('.naif-datagrid__scroll')!;
+        expect(scroll.getAttribute('role')).toBe('region');
+        expect(scroll.getAttribute('tabindex'), 'the keyboard can scroll it').toBe('0');
+        expect(scroll.getAttribute('aria-label'), 'named as the grid').toBe('Virtual machines');
+      } finally {
+        restore();
+      }
+    });
+
+    it('is no region while everything fits, nor when only rows run past it and cells take the focus', () => {
+      const restore = withLayout({ scrollWidth: 600, scrollHeight: 900 });
+      try {
+        const { grid } = setup();
+        const scroll = grid.querySelector<HTMLElement>('.naif-datagrid__scroll')!;
+        expect(scroll.hasAttribute('role')).toBe(false);
+        expect(scroll.hasAttribute('tabindex')).toBe(false);
+        expect(scroll.hasAttribute('aria-label')).toBe(false);
+      } finally {
+        restore();
+      }
+    });
+  });
 
   describe('structure (mandatory)', () => {
     it('is a real table, named, with column headers, a colgroup row and row headers', () => {

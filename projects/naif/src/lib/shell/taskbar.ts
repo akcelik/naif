@@ -394,12 +394,13 @@ let nextId = 0;
           display: none;
         }
       }
-      /* Under 720 px only the counter. */
+      /* Under 720 px only the counter (§18), and the toggle that opens the
+         list: the alarm summary would push the toggle out of the shell. */
       @container naif-shell (width < 720px) {
         .naif-taskbar > .naif-taskbar__head,
         .naif-taskbar > .naif-taskbar__jobs,
         .naif-taskbar > .naif-taskbar__none,
-        .naif-taskbar__alarms > .naif-taskbar__label {
+        .naif-taskbar__end > .naif-taskbar__alarms {
           display: none;
         }
         .naif-taskbar > .naif-taskbar__count {
