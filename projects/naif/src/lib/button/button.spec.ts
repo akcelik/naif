@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifButton, NaifButtonGroup } from './button';
 
 @Component({
@@ -82,9 +83,44 @@ describe('NaifButton', () => {
     fixture.detectChanges();
     expect(button.disabled).toBe(false);
     expect(button.getAttribute('aria-disabled')).toBe('true');
-    expect(button.getAttribute('title')).toBe('Requires Compute Operator role');
+    expect(button.hasAttribute('title'), 'the Naif tooltip, not the native title').toBe(false);
     button.click();
     expect(host.clicks).toBe(0);
+  });
+
+  it('says the reason in the Naif tooltip, linked with aria-describedby', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, host, button } = setup();
+      host.reason.set('Requires Compute Operator role');
+      fixture.detectChanges();
+      const tips = TestBed.inject(NaifTooltips);
+      button.dispatchEvent(new MouseEvent('pointerenter'));
+      const tip = tips.element!;
+      expect(button.getAttribute('aria-describedby')).toBe(tip.id);
+      vi.advanceTimersByTime(400);
+      expect(tip.hidden, 'shown after the delay').toBe(false);
+      expect(tip.getAttribute('role')).toBe('tooltip');
+      expect(tip.textContent).toBe('Requires Compute Operator role');
+      button.dispatchEvent(new MouseEvent('pointerleave'));
+      expect(tip.hidden).toBe(true);
+      expect(button.hasAttribute('aria-describedby')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a button with no reason shows no tooltip', () => {
+    vi.useFakeTimers();
+    try {
+      const { button } = setup();
+      button.dispatchEvent(new MouseEvent('pointerenter'));
+      vi.advanceTimersByTime(400);
+      expect(TestBed.inject(NaifTooltips).isShown).toBe(false);
+      expect(button.hasAttribute('aria-describedby')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('busy sets aria-busy, draws the line and ignores clicks', () => {

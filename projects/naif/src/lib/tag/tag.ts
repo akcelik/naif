@@ -1,17 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   afterEveryRender,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   output,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { NaifIcon } from '../icon/icon';
+import { NaifTooltips } from '../tooltip/tooltip';
 
 /**
  * A tag (spec §8, as revised in docs/naif/naif-kararlar.md, K-8): a word in
@@ -153,8 +157,8 @@ export class NaifTag {
  *   <button naif-tag-add>Add label</button>
  *
  * Unavailable actions stay on screen (spec §9): `disabledReason` sets
- * `aria-disabled`, says why in the title and swallows the click, as on a
- * button.
+ * `aria-disabled`, says why in the Naif tooltip and swallows the click, as on
+ * a button.
  *
  * `data-naif-state="hover|focus"` shows a state without the pointer or the
  * keyboard — for documentation and visual tests, never for real UI.
@@ -171,7 +175,6 @@ export class NaifTag {
     type: 'button',
     '[class.naif-tag-add--off]': 'off()',
     '[attr.aria-disabled]': 'off() ? "true" : null',
-    '[attr.title]': 'disabledReason() || null',
   },
   styles: [
     `
@@ -237,5 +240,11 @@ export class NaifTagAdd {
       },
       true,
     );
+    const tip = inject(NaifTooltips).attach(this.host, () => this.disabledReason(), 1);
+    effect(() => {
+      this.disabledReason();
+      untracked(() => tip.update());
+    });
+    inject(DestroyRef).onDestroy(() => tip.detach());
   }
 }

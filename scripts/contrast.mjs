@@ -174,7 +174,8 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     readings++;
     if (r < 3) problems.push(`${mode}: mark ${mark} on ${ground} is ${r.toFixed(2)}:1, under 3:1`);
   }
-  for (const t of ['text-primary', 'text-secondary', 'text-tertiary']) {
+  // A menu item under the pointer: its words, its note and a danger item's word.
+  for (const t of ['text-primary', 'text-secondary', 'text-tertiary', 'status-critical']) {
     const r = ratio(s.get(t), s.get('surface-hover'));
     readings++;
     if (r < 4.5) problems.push(`${mode}: ${t} on surface-hover is ${r.toFixed(2)}:1, under 4.5:1`);
