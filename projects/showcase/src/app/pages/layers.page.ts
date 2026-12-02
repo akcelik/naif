@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { COMPONENTS } from '../catalog';
 import { Page } from '../ui/page';
 import { LayerFoundationSection } from './layers/foundation.section';
+import { SelectPanelSection } from './layers/select.section';
 
 /**
  * Phase 2b, the layers (spec §17): everything that opens over the page, one
@@ -11,7 +12,7 @@ import { LayerFoundationSection } from './layers/foundation.section';
 @Component({
   selector: 'app-layers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, LayerFoundationSection],
+  imports: [Page, LayerFoundationSection, SelectPanelSection],
   template: `
     <app-page
       label="Faz 2b · §17"
@@ -38,6 +39,7 @@ import { LayerFoundationSection } from './layers/foundation.section';
         </ol>
       </nav>
       <app-layer-foundation-section />
+      <app-select-panel-section />
       <!-- Phase 2b sections, in spec order: menu, select panel, dialog, toast, tooltip. -->
     </app-page>
   `,

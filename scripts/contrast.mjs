@@ -169,6 +169,8 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     ['text-primary', 'fill-plate-pressed'],
     ['text-tertiary', 'fill-plate-pressed'],
     ['accent', 'fill-accent-plate-hover'],
+    // The keyboard's 1px line inside a listbox option under the pointer (§17).
+    ['accent', 'surface-hover'],
   ]) {
     const r = ratio(s.get(mark), s.get(ground));
     readings++;

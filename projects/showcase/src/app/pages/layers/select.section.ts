@@ -1,0 +1,269 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifButton, NaifCombobox, NaifField, NaifOption } from 'naif';
+import { Demo } from '../../ui/demo';
+import { ApiTable } from '../../ui/api-table';
+import { SECTION_STYLES } from '../../ui/section.css';
+
+interface TriggerState {
+  id: string;
+  label: string;
+  value: string | null;
+  force: string | null;
+  error?: string;
+  disabled?: boolean;
+}
+
+/** §17's select panel: Naif's own list under a field's plate — a combobox. */
+@Component({
+  selector: 'app-select-panel-section',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Demo, ApiTable, ReactiveFormsModule, NaifButton, NaifField, NaifCombobox, NaifOption],
+  template: `
+    <section class="component" id="select-panel" aria-labelledby="select-panel-h">
+      <div class="component__label nf-cetvel" lang="en">§17 · Select</div>
+      <h2 id="select-panel-h" class="component__title">Select paneli</h2>
+      <p class="component__lead">
+        Seçim kendi kâğıdında açılır. Tetikleyici bir alanın plakasıdır; açıkken plaka odağın tonunu
+        alır ve chevron yukarı döner, çizgi çekilmez. Liste bir katmandır: tetikleyiciyle en az aynı
+        genişlikte, 4 px altında, paspartusuyla. Seçili seçenek ağırlığıyla ve sağındaki onay
+        işaretiyle okunur; seçilemeyen saklanmaz, nedenini sağında söyler. Sekizden fazla seçenekte
+        üstte bir filtre çıkar. Platformun listesi bu dille çizilemediği için combobox deseni
+        kullanılır: odak tetikleyicide kalır, liste <code>aria-activedescendant</code> ile gezilir.
+      </p>
+      <div class="component__notes">
+        <p class="nf-note">
+          <b>Ölçü</b>seçenek 32 px, 0 12, 13/400; panel en çok 320 px (<code>listbox-max-h</code>),
+          sonra liste kayar
+        </p>
+        <p class="nf-note">
+          <b>Hâller</b>açık <code>fill-accent-plate-hover</code> + chevron yukarı · hover
+          <code>surface-hover</code> · klavye içte 1 px <code>accent</code>
+        </p>
+        <p class="nf-note">
+          <b>Seçili</b>500 ağırlık + 14 px <code>check</code>; seçilemeyen
+          <code>aria-disabled</code>, nedeni 12 px <code>text-tertiary</code>
+        </p>
+        <p class="nf-note">
+          <b>Klavye</b>↑ ↓ uçlarda durur · Home/End · Enter, Space seçer · Esc vazgeçer · Tab
+          seçmeden kapatır · harf atlar
+        </p>
+        <p class="nf-note">
+          <b>Erişilebilirlik</b><code>combobox</code> (native button) + <code>listbox</code> +
+          <code>option</code>
+        </p>
+      </div>
+
+      <app-demo
+        letter="A"
+        heading="Açık panel"
+        description="Panel tetikleyicinin 4 px altında, onunla aynı genişlikte; kenarı yok, paspartusu var. Seçili seçenek 500 ağırlık ve sağda onay; üzerine gelinen satır surface-hover tonunda; yetkisiz seçenek gizlenmez, nedenini sağda yazar. Burada panel yerinde çizildi (inline); gerçek kullanımda tarayıcının üst katmanında açılır."
+      >
+        <ng-template>
+          <div class="open">
+            <naif-field label="On owner failure">
+              <naif-combobox inline value="least">
+                @for (p of policies; track p.value) {
+                  <naif-option
+                    [value]="p.value"
+                    [disabled]="!!p.reason"
+                    [disabledReason]="p.reason ?? ''"
+                    [attr.data-naif-state]="p.value === 'domain' ? 'hover' : null"
+                    >{{ p.label }}</naif-option
+                  >
+                }
+              </naif-combobox>
+            </naif-field>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Tetikleyici"
+        description="Alanın plakası, alanın ölçüsü; sağda 12 px chev-d. Açıkken plaka odağın tonunu alır ve chevron yukarı döner (K-9). Placeholder ve chevron alanın sessiz mürekkebini paylaşır; koyu tonlarda bir kademe koyulaşır. Hover ve açık burada data-naif-state ile sabitlendi."
+      >
+        <ng-template>
+          <div class="grid">
+            @for (s of states; track s.id) {
+              <naif-field
+                [label]="s.label"
+                [error]="s.error ?? ''"
+                [attr.data-naif-state]="s.force"
+              >
+                <naif-combobox
+                  placeholder="Choose a policy"
+                  [value]="s.value"
+                  [disabled]="!!s.disabled"
+                >
+                  @for (p of policies; track p.value) {
+                    <naif-option [value]="p.value">{{ p.label }}</naif-option>
+                  }
+                </naif-combobox>
+              </naif-field>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Formda"
+        description="Gerçek bir panel: tıklayın ya da odaklayıp ↓'ye basın. Reaktif forma ControlValueAccessor ile bağlıdır; değer altta. Dışarı basınca, sayfa kayınca ya da Esc ile kapanır; Esc ve seçim odağı tetikleyiciye geri verir."
+      >
+        <ng-template>
+          <div class="live">
+            <naif-field label="On owner failure" hint="Where the role goes when its owner fails.">
+              <naif-combobox [formControl]="policy">
+                @for (p of policies; track p.value) {
+                  <naif-option
+                    [value]="p.value"
+                    [disabled]="!!p.reason"
+                    [disabledReason]="p.reason ?? ''"
+                    >{{ p.label }}</naif-option
+                  >
+                }
+              </naif-combobox>
+            </naif-field>
+          </div>
+          <div class="readout">
+            <span
+              >value <code>{{ policy.value ?? 'null' }}</code></span
+            >
+            <button naif-button size="s" type="button" (click)="toggleLock()">
+              {{ locked() ? 'Enable' : 'Disable' }}
+            </button>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Uzun liste"
+        description="On dört seçenek: panelin üstünde bir filtre çıkar ve açılınca odak ona geçer. Yazdıkça liste daralır; ↑ ↓ ve Enter filtreden çalışır. Panel 320 px'te durur, liste kayar; klavyenin üzerinde durduğu seçenek görünür kalır. Bakımdaki node gizlenmez."
+      >
+        <ng-template>
+          <div class="live">
+            <naif-field label="Preferred owner">
+              <naif-combobox placeholder="Any node" [(value)]="owner">
+                @for (n of nodes; track n.name) {
+                  <naif-option
+                    [value]="n.name"
+                    [disabled]="!!n.reason"
+                    [disabledReason]="n.reason ?? ''"
+                    >{{ n.name }}</naif-option
+                  >
+                }
+              </naif-combobox>
+            </naif-field>
+          </div>
+          <p class="readout">
+            value <code>{{ owner() ?? 'null' }}</code>
+          </p>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        of="NaifCombobox"
+        [rows]="[
+          ['value', 'T | null', 'null', 'İki yönlü [(value)]; formControl ve ngModel de bağlanır'],
+          ['placeholder', 'string', 'Select…', 'Seçim yokken; alanın sessiz mürekkebi'],
+          ['disabled', 'boolean', 'false', 'Native disabled; formdan setDisabledState'],
+          ['compareWith', '(a, b) => boolean', '===', 'Nesne değerlerinde kimlik karşılaştırması'],
+          [
+            'filterLabel',
+            'string',
+            'Filter',
+            'Filtrenin adı ve placeholder’ı; 8’den fazla seçenek',
+          ],
+          ['noMatchText', 'string', 'No match', 'Filtre bir şey bulamayınca, text-tertiary'],
+          ['inline', 'boolean', 'false', 'Paneli yerinde açık çizer; belge ve test'],
+          ['naif-option: value', 'T', '—', 'Zorunlu; içerik seçeneğin sözüdür'],
+          ['label', 'string', 'içerik', 'Tetikleyici, filtre ve harfle atlama bunu okur'],
+          [
+            'disabled · disabledReason',
+            'boolean · string',
+            'false · —',
+            'aria-disabled; neden sağda',
+          ],
+          ['data-naif-state', 'open | hover | active', '—', 'Yalnız belge ve görsel test'],
+        ]"
+      />
+    </section>
+  `,
+  styles: [
+    SECTION_STYLES,
+    `
+      .open {
+        max-width: 300px;
+        padding-bottom: 148px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 22px 16px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .live {
+        max-width: 320px;
+      }
+      .readout {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 14px 0 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
+      code {
+        font: var(--nf-type-mono);
+      }
+      .readout code {
+        color: var(--nf-text-secondary);
+      }
+    `,
+  ],
+})
+export class SelectPanelSection {
+  protected readonly policies: { value: string; label: string; reason?: string }[] = [
+    { value: 'preferred', label: 'Move to preferred owner' },
+    { value: 'least', label: 'Least-loaded node' },
+    { value: 'domain', label: 'Same fault domain' },
+    { value: 'none', label: 'Do not move', reason: 'locked by policy' },
+  ];
+
+  protected readonly states: TriggerState[] = [
+    { id: 'rest', label: 'Failover · rest', value: 'least', force: null },
+    { id: 'empty', label: 'Failover · placeholder', value: null, force: null },
+    { id: 'hover', label: 'Failover · hover', value: 'least', force: 'hover' },
+    { id: 'open', label: 'Failover · open', value: 'least', force: 'open' },
+    {
+      id: 'error',
+      label: 'Failover · error',
+      value: null,
+      force: null,
+      error: 'Choose where the role goes.',
+    },
+    { id: 'disabled', label: 'Failover · disabled', value: 'least', force: null, disabled: true },
+  ];
+
+  protected readonly nodes: { name: string; reason?: string }[] = [
+    ...Array.from({ length: 8 }, (_, i) => ({ name: `TND-HV-0${i + 1}` })),
+    ...Array.from({ length: 6 }, (_, i) => ({ name: `DC3-HV-0${i + 1}` })),
+  ].map((n) => (n.name === 'TND-HV-05' ? { ...n, reason: 'in maintenance' } : n));
+
+  protected readonly policy = new FormControl<string | null>('least');
+  protected readonly locked = signal(false);
+  protected readonly owner = signal<string | null>(null);
+
+  protected toggleLock(): void {
+    this.locked.update((v) => !v);
+    if (this.locked()) this.policy.disable();
+    else this.policy.enable();
+  }
+}

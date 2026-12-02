@@ -17,28 +17,44 @@ import { NaifIcon } from '../icon/icon';
 /** `null` and `undefined` read as "none", so `[error]="errors?.message"` just works. */
 const text = (value: string | null | undefined): string => value ?? '';
 
+/** The native element a field wires: its label is for it, a press on the plate focuses it. */
+export type NaifFieldElement =
+  HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement;
+
 /**
  * What a field holds: the native control a `naif-input` or `naif-select`
- * sits on. The field finds it through this token, gives it an id, and wires
- * its `aria-describedby` and `aria-invalid`. The control stays the native
- * element — Angular forms bind to it directly, with no value accessor between.
+ * sits on, or the trigger button of a `naif-combobox`. The field finds it
+ * through this token, gives it an id, and wires its `aria-describedby` and
+ * `aria-invalid`. A native control stays the native element — Angular forms
+ * bind to it directly, with no value accessor between.
+ *
+ * Where the host is the native control (`naif-input`, `naif-select`) the
+ * wiring is bound on the host. A component whose host only holds the control
+ * names it as `element`, sets `wiresHost` to false and binds `id`,
+ * `describedBy()` and `aria-invalid` on that element itself; the host then
+ * keeps none of them (an id written on the host moves to the element).
  */
 @Directive({
   host: {
-    '[attr.id]': 'id || null',
-    '[attr.aria-describedby]': 'describedBy()',
-    '[attr.aria-invalid]': 'field?.error() ? "true" : null',
+    '[attr.id]': 'wiresHost ? id || null : null',
+    '[attr.aria-describedby]': 'wiresHost ? describedBy() : null',
+    '[attr.aria-invalid]': 'wiresHost && field?.error() ? "true" : null',
   },
 })
 export abstract class NaifFieldControl {
   protected readonly field = inject(NaifField, { optional: true });
-  readonly element =
-    inject<ElementRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>>(ElementRef)
-      .nativeElement;
-  abstract readonly kind: 'input' | 'textarea' | 'select';
+  /** The control's own element: the native control, or the component that holds one. */
+  readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  /** The native element the field wires: the host itself, unless the control names another. */
+  get element(): NaifFieldElement {
+    return this.host as NaifFieldElement;
+  }
+  /** False where the control binds the wiring on its `element` itself. */
+  protected readonly wiresHost: boolean = true;
+  abstract readonly kind: 'input' | 'textarea' | 'select' | 'combobox';
   /** The control's own id when it has one, else the one its field gives it. */
-  readonly id: string = this.element.id || this.field?.controlId || '';
-  private readonly ownDescribedBy = this.element.getAttribute('aria-describedby');
+  readonly id: string = this.host.id || this.field?.controlId || '';
+  private readonly ownDescribedBy = this.host.getAttribute('aria-describedby');
   protected readonly describedBy = computed(
     () =>
       [this.ownDescribedBy, ...(this.field?.describedBy() ?? [])].filter(Boolean).join(' ') || null,
@@ -47,8 +63,8 @@ export abstract class NaifFieldControl {
   constructor() {
     if (!this.field && isDevMode()) {
       console.warn(
-        '[naif] A naif-input or naif-select outside <naif-field> has no plate and no label. ' +
-          'Put it in a <naif-field label="…">.',
+        '[naif] A naif-input, naif-select or naif-combobox outside <naif-field> has no plate ' +
+          'and no label. Put it in a <naif-field label="…">.',
       );
     }
   }
@@ -172,7 +188,10 @@ export abstract class NaifFieldControl {
         background: var(--nf-fill-accent-plate-hover);
         --naif-field-quiet: var(--nf-text-secondary);
       }
-      .naif-field__plate:has(:disabled, [aria-disabled='true']) {
+      /* The control is the plate's child, or the native element of a
+         component that is (a combobox's trigger) — never an option deeper
+         in a panel, which may be aria-disabled while the control is not. */
+      .naif-field__plate:has(> :disabled, > [aria-disabled='true'], > * > :disabled) {
         background: var(--nf-fill-plate);
         color: var(--nf-text-disabled);
         --naif-field-quiet: var(--nf-text-disabled);
@@ -274,7 +293,7 @@ export abstract class NaifFieldControl {
           outline: 1px solid Highlight;
           outline-offset: 2px;
         }
-        .naif-field__plate:has(:disabled, [aria-disabled='true']) {
+        .naif-field__plate:has(> :disabled, > [aria-disabled='true'], > * > :disabled) {
           border-color: GrayText;
         }
       }
@@ -322,8 +341,10 @@ export class NaifField {
 
   /** A press on the plate around the control — its padding, icon or unit — focuses it. */
   protected focusControl(event: MouseEvent): void {
-    const element = this.control()?.element;
-    if (!element || element.disabled || element.contains(event.target as Node)) return;
+    const control = this.control();
+    const element = control?.element;
+    if (!control || !element || element.disabled || control.host.contains(event.target as Node))
+      return;
     event.preventDefault();
     element.focus();
   }
@@ -360,8 +381,8 @@ export class NaifInput extends NaifFieldControl {
 
 /**
  * A native select on a field's plate, the field's size; the field draws the
- * 12px chevron. The list itself is the platform's until the panel of
- * phase 2b.
+ * 12px chevron. The list itself is the platform's; for Naif's own panel
+ * (spec §17) use `naif-combobox`.
  *
  *   <select naif-select [formControl]="policy"> <option>…</option> </select>
  */

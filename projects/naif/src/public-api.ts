@@ -19,3 +19,4 @@ export * from './lib/status/status';
 export * from './lib/meter/meter';
 export * from './lib/overlay/position';
 export * from './lib/overlay/layer';
+export * from './lib/combobox/combobox';
