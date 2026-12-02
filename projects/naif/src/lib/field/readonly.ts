@@ -5,10 +5,9 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   input,
-  signal,
   viewChild,
 } from '@angular/core';
-import { NaifButton } from '../button/button';
+import { NaifCopy } from './copy';
 
 /**
  * A value that is read, not edited (spec §8, as revised in K-8): a label and
@@ -26,25 +25,16 @@ import { NaifButton } from '../button/button';
   selector: 'naif-readonly',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton],
+  imports: [NaifCopy],
   template: `<div class="naif-readonly__label">{{ label() }}</div>
     <div class="naif-readonly__row">
       <span #shown class="naif-readonly__value">{{ value() }}<ng-content /></span>
       @if (copy()) {
-        <button
-          naif-button
-          variant="ghost"
-          size="s"
-          iconOnly
-          [icon]="copied() ? 'check' : 'copy'"
-          [attr.aria-label]="copyLabel() || 'Copy ' + label()"
-          (click)="copyValue()"
-          (blur)="copied.set(false)"
-          (mouseleave)="copied.set(false)"
-        ></button>
-        <span class="naif-readonly__said" aria-live="polite">{{
-          copied() ? copiedLabel() : ''
-        }}</span>
+        <naif-copy
+          [text]="copyText"
+          [label]="copyLabel() || 'Copy ' + label()"
+          [copiedLabel]="copiedLabel()"
+        />
       }
     </div>`,
   host: {
@@ -84,15 +74,6 @@ import { NaifButton } from '../button/button';
         font: var(--nf-type-mono);
         letter-spacing: var(--nf-type-mono-tracking);
       }
-      .naif-readonly__said {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
     `,
   ],
 })
@@ -112,14 +93,7 @@ export class NaifReadonly {
   /** Said to assistive technology once the value is on the clipboard. */
   readonly copiedLabel = input('Copied');
 
-  protected readonly copied = signal(false);
-
-  protected copyValue(): void {
-    const text = this.value() || this.shown().nativeElement.textContent?.trim() || '';
-    // Without a clipboard (an insecure context) the text is still selectable.
-    navigator.clipboard?.writeText(text).then(
-      () => this.copied.set(true),
-      () => this.copied.set(false),
-    );
-  }
+  /** The value, or the projected text when there is none — read at the press. */
+  protected readonly copyText = (): string =>
+    this.value() || this.shown().nativeElement.textContent?.trim() || '';
 }
