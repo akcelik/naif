@@ -71,8 +71,8 @@ import { NaifCopy } from './copy';
         overflow-wrap: anywhere;
       }
       .naif-readonly--mono .naif-readonly__value {
-        font: var(--nf-type-mono);
-        letter-spacing: var(--nf-type-mono-tracking);
+        font: var(--nf-type-mono-m);
+        letter-spacing: var(--nf-type-mono-m-tracking);
       }
     `,
   ],

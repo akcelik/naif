@@ -42,10 +42,8 @@ export function naifShellTier(width: number): NaifShellTier {
 export type NaifShellRegion = 'bar' | 'rail' | 'nav' | 'main' | 'tasks';
 const ORDER: readonly NaifShellRegion[] = ['bar', 'rail', 'nav', 'main', 'tasks'];
 
-/** The navigator's default width between 1080 and 1280 px (spec §18). */
-const MID_NAV = 240;
 /** The measures when the theme cannot be read (spec §18, `--nf-shell-nav*`). */
-const FALLBACK = { nav: 280, min: 220, max: 420 };
+const FALLBACK = { nav: 280, mid: 240, min: 220, max: 420 };
 
 const TABBABLE = [
   'a[href]',
@@ -159,7 +157,7 @@ interface ShellSearch {
       }
       .naif-shell:has(.naif-taskbar--open) {
         --naif-toasts-bottom: calc(
-          var(--nf-shell-taskbar) + 240px + 2 * var(--nf-overlay-mat) + 12px
+          var(--nf-shell-taskbar) + var(--nf-shell-task-panel) + 2 * var(--nf-overlay-mat) + 12px
         );
       }
 
@@ -260,7 +258,7 @@ interface ShellSearch {
       /* 1080–1279: the navigator starts narrower. */
       @container naif-shell (1080px <= width < 1280px) {
         .naif-shell__grid {
-          --naif-shell-nav-default: 240px;
+          --naif-shell-nav-default: var(--nf-shell-nav-mid);
         }
       }
 
@@ -392,7 +390,7 @@ export class NaifShell implements OnInit {
   );
   /** The navigator's width as drawn (px). */
   readonly navShownWidth = computed(
-    () => this.navWidth() ?? (this.tier() === 'mid' ? MID_NAV : this.limits().nav),
+    () => this.navWidth() ?? (this.tier() === 'mid' ? this.limits().mid : this.limits().nav),
   );
 
   protected readonly regions = signal<Partial<Record<NaifShellRegion, HTMLElement>>>({});
@@ -473,7 +471,7 @@ export class NaifShell implements OnInit {
   }
 
   /** The measures of the navigator from the theme: default, min, max (px). */
-  limits(): { nav: number; min: number; max: number } {
+  limits(): { nav: number; mid: number; min: number; max: number } {
     const style = this.doc.defaultView?.getComputedStyle(this.host);
     const px = (name: string, fallback: number) => {
       const value = parseFloat(style?.getPropertyValue(name) ?? '');
@@ -481,6 +479,7 @@ export class NaifShell implements OnInit {
     };
     return {
       nav: px('--nf-shell-nav', FALLBACK.nav),
+      mid: px('--nf-shell-nav-mid', FALLBACK.mid),
       min: px('--nf-shell-nav-min', FALLBACK.min),
       max: px('--nf-shell-nav-max', FALLBACK.max),
     };

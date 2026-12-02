@@ -215,7 +215,13 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Yoğunluk:** §10, §11, §13 ve §18'de yoğunlukla değişen değer yok; iki yoğunluk aynı görünür. Kabuktaki menüler K-15 ile izler.
 - **Açık konular:**
   - Kabuğun kendi sözleri ("Recent tasks", "Collapse navigator" …) İngilizce sabittir; toast'taki gibi bir metin yapılandırması gerekir.
-  - Spec'in ölçüleri olan 240 px orta kademe gezgin ve 240 px görev paneli token değil; `shell-nav-mid` ve `task-panel-h` önerilir.
-  - Mono 13 için tür rolü yok (`naif-readonly` 12.5 kullanıyor, §8 13 diyor); Faz 4'teki datagrid ile birlikte `type-mono-m` önerilir.
+  - Spec'in ölçüleri olan 240 px orta kademe gezgin ve 240 px görev paneli ile mono 13 için tür rolü K-17'de token oldu.
   - npm adı (K-1) hâlâ açık.
+
+**K-17 — Faz 4'ün token'ları.** Faz 3'ten kalan öneriler ve datagrid'in yoğunluğu (kullanıcı "devam" dedi; karar bana kaldı).
+- **`type-mono-m`** (400 13px/1.4 mono): spec'in "mono 13"ü. Property sheet'teki kimlikler ve read-only değer bunu kullanır (`naif-readonly` 12.5'ten 13'e çıktı, §8'e uydu).
+- **`shell-nav-mid`** (240 px) ve **`shell-task-panel`** (240 px): spec §18'in ölçüleri; kabuk artık sayıyı değil token'ı okur.
+- **Datagrid yoğunluğu** (K-15 düzeniyle):
+  - `grid-cell-y`: gövde hücresinin dikey iç boşluğu, rahatta 11 px, sıkta 8 px. Yatay boşluk ikisinde de 14 px.
+  - `type-cell`: gövde hücresinin yazısı, rahatta 14 px (body), sıkta 13 px. Bir tür rolüdür (`font: var(--nf-type-cell)`); stil kapısı `font-size` yazdırmaz, yoğunluğa göre değişen yazı ancak böyle olur.
 

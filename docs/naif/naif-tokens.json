@@ -919,6 +919,17 @@
           "lineHeight": 1.4,
           "letterSpacing": "0"
         }
+      },
+      "mono-m": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{primitive.font.mono}",
+          "fontSize": "13px",
+          "fontWeight": 400,
+          "lineHeight": 1.4,
+          "letterSpacing": "0"
+        },
+        "$description": "IDs in a property sheet and the read-only value (spec §8, §13: mono 13), host and path cells of a comfortable grid row (K-17)."
       }
     },
     "size": {
@@ -998,6 +1009,11 @@
         "$type": "dimension",
         "$value": "280px"
       },
+      "shell-nav-mid": {
+        "$type": "dimension",
+        "$value": "240px",
+        "$description": "The navigator's default width between 1080 and 1279 px (spec §18)."
+      },
       "shell-nav-min": {
         "$type": "dimension",
         "$value": "220px"
@@ -1009,6 +1025,11 @@
       "shell-taskbar": {
         "$type": "dimension",
         "$value": "36px"
+      },
+      "shell-task-panel": {
+        "$type": "dimension",
+        "$value": "240px",
+        "$description": "The task list's height when the taskbar opens it (spec §18)."
       }
     },
     "icon": {
@@ -1152,6 +1173,22 @@
       "$type": "dimension",
       "$value": "8px",
       "$description": "A toast's status dot (spec §17 Toast anatomy), larger than the 6px --nf-dot of a status line."
+    },
+    "grid-cell-y": {
+      "$type": "dimension",
+      "$value": {
+        "comfortable": "11px",
+        "compact": "8px"
+      },
+      "$description": "A datagrid body cell's vertical padding (spec §12): 11px, 8px in compact density. Horizontal padding is 14px in both."
+    },
+    "type-cell": {
+      "$type": "typography",
+      "$value": {
+        "comfortable": "400 14px/1.45 {primitive.font.sans}",
+        "compact": "400 13px/1.4 {primitive.font.sans}"
+      },
+      "$description": "A datagrid body cell's type (spec §12): the body role, 13px in compact density. A role, so components write font: var(--nf-type-cell)."
     }
   }
 }

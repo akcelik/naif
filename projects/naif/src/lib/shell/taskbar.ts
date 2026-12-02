@@ -339,7 +339,7 @@ let nextId = 0;
         left: calc(var(--naif-shell-start, 0px) + var(--nf-overlay-mat));
         display: flex;
         flex-direction: column;
-        height: 240px;
+        height: var(--nf-shell-task-panel);
         white-space: normal;
       }
       .naif-layer.naif-taskbar__panel[hidden] {

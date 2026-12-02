@@ -50,6 +50,11 @@ export const routes: Routes = [
     title: 'Nesne kartları · Naif',
     loadComponent: () => import('./pages/cards.page').then((m) => m.CardsPage),
   },
+  {
+    path: 'datagrid',
+    title: 'Datagrid · Naif',
+    loadComponent: () => import('./pages/datagrid.page').then((m) => m.DatagridPage),
+  },
   ...pending,
   { path: '**', redirectTo: '' },
 ];

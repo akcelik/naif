@@ -141,6 +141,8 @@
   --nf-type-label-tracking: 0.1em;
   --nf-type-mono: 400 12.5px/1.4 var(--nf-font-mono);
   --nf-type-mono-tracking: 0;
+  --nf-type-mono-m: 400 13px/1.4 var(--nf-font-mono);
+  --nf-type-mono-m-tracking: 0;
 
   /* size, icon, overlay, motion */
   --nf-line: 1px;
@@ -162,9 +164,11 @@
   --nf-shell-topbar: 48px;
   --nf-shell-rail: 48px;
   --nf-shell-nav: 280px;
+  --nf-shell-nav-mid: 240px;
   --nf-shell-nav-min: 220px;
   --nf-shell-nav-max: 420px;
   --nf-shell-taskbar: 36px;
+  --nf-shell-task-panel: 240px;
   --nf-icon-stroke-glyph: 1.1;
   --nf-icon-stroke-ui: 1.3;
   --nf-icon-stroke-chevron: 1.5;
@@ -197,14 +201,16 @@
   --nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed);
   --nf-focus-halo-inset: inset 0 0 8px 2px var(--nf-fill-accent-plate-pressed);
   --nf-toast-dot: 8px;
+  --nf-grid-cell-y: 11px;
+  --nf-type-cell: 400 14px/1.45 var(--nf-font-sans);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"]  { color-scheme: dark; }
 
 /* Density: data-naif-density="compact|comfortable" on any element; the nearest one holds. */
-[data-naif-density="compact"] { --nf-menu-item-h: 28px; }
-[data-naif-density="comfortable"] { --nf-menu-item-h: 32px; }
+[data-naif-density="compact"] { --nf-menu-item-h: 28px; --nf-grid-cell-y: 8px; --nf-type-cell: 400 13px/1.4 var(--nf-font-sans); }
+[data-naif-density="comfortable"] { --nf-menu-item-h: 32px; --nf-grid-cell-y: 11px; --nf-type-cell: 400 14px/1.45 var(--nf-font-sans); }
 
 /* Fallback for browsers without light-dark() (Chrome < 123, Firefox < 120, Safari < 17.5). */
 @supports not (color: light-dark(#000, #fff)) {

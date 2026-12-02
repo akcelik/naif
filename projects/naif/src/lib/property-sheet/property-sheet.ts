@@ -180,9 +180,8 @@ export class NaifPropertyAction {}
       }
       /* An identifier: mono 13, whole and selectable. */
       .naif-property--mono .naif-property__shown {
-        font: var(--nf-type-control);
-        font-family: var(--nf-font-mono);
-        font-weight: 400;
+        font: var(--nf-type-mono-m);
+        letter-spacing: var(--nf-type-mono-m-tracking);
       }
       /* A linked object: its name, in the accent, 500, no underline. */
       .naif-property__shown a:not(.naif-button) {
