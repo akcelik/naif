@@ -16,6 +16,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { NaifButton } from '../button/button';
+import { NaifLedger } from '../ledger/ledger';
+import {
+  NAIF_LEDGER_TEXT,
+  NaifLedgerColumn,
+  NaifLedgerEntry,
+  NaifLedgerText,
+  naifLedgerText,
+} from '../ledger/ledger-model';
 import { NaifStatus, NaifStatusState } from '../status/status';
 import { NaifToasts } from '../toast/toast';
 import { NaifTooltip } from '../tooltip/tooltip';
@@ -32,6 +40,27 @@ export interface NaifAlarmSummary {
 /** At most this many jobs in the bar itself (spec §18). */
 const RECENT = 3;
 
+/** The task panel's ledger: task, object, status with its line, started. */
+const PANEL_COLUMNS: readonly NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
+
+/** The panel's ledger speaks the shell's words; the rest (units, Cancelled) stays the app's ledger's. */
+function panelText(): NaifLedgerText {
+  const shell = inject(NAIF_SHELL_TEXT);
+  return naifLedgerText(
+    {
+      lang: shell.lang,
+      columns: {
+        event: shell.columns.task,
+        object: shell.columns.object,
+        result: shell.columns.status,
+        at: shell.columns.started,
+      },
+      states: { running: shell.stateRunning, done: shell.stateDone, failed: shell.stateFailed },
+    },
+    inject(NAIF_LEDGER_TEXT, { skipSelf: true }),
+  );
+}
+
 let nextId = 0;
 
 /**
@@ -39,7 +68,9 @@ let nextId = 0;
  * `line-frame` above it. The last jobs — three at most, running ones first,
  * each with its 2 px progress line — on the left; the alarm summary and
  * the expand button on the right. The button opens the task panel above
- * it, 240 px of every task in a table (the §12 datagrid comes later).
+ * it, 240 px of every task: a small ledger (§12) on the datagrid — task
+ * (and why it failed), object, status with its line, started — compact,
+ * frameless in its layer, its head held while the rows scroll.
  *
  *   <footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>
  *
@@ -53,7 +84,8 @@ let nextId = 0;
   selector: 'footer[naif-taskbar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifStatus, NaifTooltip],
+  imports: [NaifButton, NaifLedger, NaifStatus, NaifTooltip],
+  viewProviders: [{ provide: NAIF_LEDGER_TEXT, useFactory: panelText }],
   template: `<span class="naif-taskbar__label naif-taskbar__head" [attr.lang]="text.lang">{{
       text.recentTasks
     }}</span>
@@ -148,60 +180,25 @@ let nextId = 0;
         }
       </div>
       <div
-        #scroll
-        class="naif-taskbar__scroll"
-        tabindex="0"
-        role="region"
+        #list
+        class="naif-taskbar__list"
+        tabindex="-1"
+        role="group"
         [attr.aria-labelledby]="panelId + '-h'"
       >
-        @if (tasks.all().length) {
-          <table class="naif-taskbar__table">
-            <thead>
-              <tr>
-                <th scope="col">{{ text.columns.task }}</th>
-                <th scope="col">{{ text.columns.object }}</th>
-                <th scope="col">{{ text.columns.status }}</th>
-                <th scope="col" class="naif-taskbar__num">{{ text.columns.started }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (t of tasks.all(); track t.id) {
-                <tr>
-                  <td>{{ t.name }}</td>
-                  <td class="naif-taskbar__mono">{{ t.object ?? '—' }}</td>
-                  <td>
-                    <span class="naif-taskbar__state">
-                      <naif-status [state]="stateOf(t)">{{ words(t) }}</naif-status>
-                      @if (t.state === 'running') {
-                        <span class="naif-taskbar__track" aria-hidden="true"
-                          ><span
-                            class="naif-taskbar__fill"
-                            [class.naif-taskbar__fill--drift]="t.progress === undefined"
-                            [style.width.%]="t.progress ?? null"
-                          ></span
-                        ></span>
-                      }
-                    </span>
-                    @if (t.detail) {
-                      <span
-                        class="naif-taskbar__detail"
-                        [class.naif-taskbar__detail--failed]="t.state === 'failed'"
-                        >{{ t.detail }}</span
-                      >
-                    }
-                  </td>
-                  <td class="naif-taskbar__num naif-taskbar__mono">
-                    <time [attr.datetime]="iso(t.started)" [naifTooltip]="iso(t.started)">{{
-                      clock(t.started)
-                    }}</time>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        } @else {
-          <p class="naif-taskbar__empty">{{ text.noTasks }}</p>
-        }
+        <naif-ledger
+          [label]="text.allTasks"
+          [labelledby]="panelId + '-h'"
+          noun="tasks"
+          [empty]="text.noTasks"
+          [entries]="entries()"
+          [columns]="columns"
+          [days]="false"
+          [framed]="false"
+          [fixedHeader]="true"
+          maxHeight="calc(var(--nf-shell-task-panel) - 41px)"
+          minWidth="560px"
+        />
       </div>
     </div>`,
   host: {
@@ -372,80 +369,17 @@ let nextId = 0;
       .naif-taskbar__panel-head > .naif-taskbar__clear {
         margin-inline-start: auto;
       }
-      .naif-taskbar__scroll {
+      /* The list: the ledger, frameless in the layer; its head on the
+         band, held while its rows scroll in what is left of the 240 px. */
+      .naif-taskbar__list {
         flex: 1;
         min-height: 0;
-        overflow: auto;
-        overscroll-behavior: contain;
+        overflow: hidden;
       }
-      .naif-taskbar__scroll:focus-visible {
+      .naif-taskbar__list:focus-visible {
         outline: 1px solid transparent;
         outline-offset: -1px;
         box-shadow: var(--nf-focus-halo-inset);
-      }
-      /* The list: a ledger — compact rows, row lines edge to edge, the
-         head on the band, held while the rows scroll. */
-      .naif-taskbar__table {
-        width: 100%;
-        min-width: 560px;
-        border-collapse: separate;
-        border-spacing: 0;
-      }
-      .naif-taskbar__table th {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        padding: 9px 14px;
-        border-bottom: 1px solid var(--nf-line-frame);
-        background: var(--nf-surface-band);
-        font: var(--nf-type-label);
-        letter-spacing: var(--nf-type-label-tracking);
-        text-align: start;
-        text-transform: uppercase;
-        color: var(--nf-text-tertiary);
-      }
-      .naif-taskbar__table td {
-        padding: 8px 14px;
-        border-bottom: 1px solid var(--nf-line-row);
-        font: var(--nf-type-control);
-        font-weight: 400;
-        vertical-align: top;
-        color: var(--nf-text-primary);
-      }
-      .naif-taskbar__table :is(th, td):first-child {
-        padding-inline-start: 16px;
-      }
-      .naif-taskbar__table tr:last-child > td {
-        border-bottom: 0;
-      }
-      .naif-taskbar__table .naif-taskbar__num {
-        text-align: end;
-      }
-      .naif-taskbar__table .naif-taskbar__mono {
-        font: var(--nf-type-mono);
-        color: var(--nf-text-secondary);
-      }
-      .naif-taskbar__state {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        white-space: nowrap;
-      }
-      .naif-taskbar__detail {
-        display: block;
-        margin-top: 2px;
-        font: var(--nf-type-small);
-        color: var(--nf-text-tertiary);
-      }
-      .naif-taskbar__detail--failed {
-        color: var(--nf-status-critical);
-      }
-      .naif-taskbar__empty {
-        margin: 0;
-        padding: 16px;
-        font: var(--nf-type-control);
-        font-weight: 400;
-        color: var(--nf-text-tertiary);
       }
 
       /* As many jobs as the width holds: three from 1280 px, two from
@@ -485,7 +419,7 @@ let nextId = 0;
           forced-color-adjust: none;
           background: CanvasText;
         }
-        .naif-taskbar__scroll:focus-visible {
+        .naif-taskbar__list:focus-visible {
           outline: 1px solid Highlight;
         }
       }
@@ -501,7 +435,8 @@ export class NaifTaskbar {
   protected readonly tasks = inject(NaifTasks);
   protected readonly text = inject(NAIF_SHELL_TEXT);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
-  private readonly scroll = viewChild.required<ElementRef<HTMLElement>>('scroll');
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+  private readonly ledger = viewChild.required(NaifLedger);
   private readonly toggle = viewChild.required('toggle', { read: ElementRef });
 
   /** The landmark's name. */
@@ -523,17 +458,15 @@ export class NaifTaskbar {
     return [...this.tasks.running(), ...ended].slice(0, RECENT);
   });
   protected readonly ended = computed(() => this.tasks.all().some((t) => t.state !== 'running'));
+  protected readonly columns = PANEL_COLUMNS;
+  /** The panel's rows: each task as a ledger entry, kept while the task is the same object. */
+  protected readonly entries = computed(() => this.tasks.all().map((t) => this.entryOf(t)));
+  private readonly entryCache = new WeakMap<NaifTask, NaifLedgerEntry>();
 
   private readonly numbers = new Intl.NumberFormat(this.locale);
   private readonly percents = new Intl.NumberFormat(this.locale, {
     style: 'percent',
     maximumFractionDigits: 0,
-  });
-  private readonly time = new Intl.DateTimeFormat(this.locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hourCycle: 'h23',
   });
   /** The toasts' "+N more" leads here: the panel opens and takes the focus. */
   private readonly overflow = () => this.tasks.showPanel(true);
@@ -554,7 +487,7 @@ export class NaifTaskbar {
       const asked = this.tasks.focusRequests();
       if (asked === seen) return;
       seen = asked;
-      afterNextRender(() => this.scroll().nativeElement.focus(), { injector: this.injector });
+      afterNextRender(() => this.focusList(), { injector: this.injector });
     });
 
     // The panel closed with focus in it: focus goes back to its button.
@@ -578,14 +511,31 @@ export class NaifTaskbar {
     return task.state === 'running' ? 'info' : task.state === 'done' ? 'ok' : 'critical';
   }
 
-  /** The status words in the panel: "Running · 64%", "Completed", "Failed". */
-  protected words(task: NaifTask): string {
-    const t = this.text;
-    if (task.state === 'done') return t.stateDone;
-    if (task.state === 'failed') return t.stateFailed;
-    return task.progress === undefined
-      ? t.stateRunning
-      : `${t.stateRunning} · ${this.percent(task.progress)}`;
+  private entryOf(task: NaifTask): NaifLedgerEntry {
+    let entry = this.entryCache.get(task);
+    if (!entry) {
+      entry = {
+        id: task.id,
+        at: task.started,
+        event: task.name,
+        object: task.object,
+        state: task.state,
+        progress: task.progress,
+        detail: task.detail,
+      };
+      this.entryCache.set(task, entry);
+    }
+    return entry;
+  }
+
+  /**
+   * Into the list: its own scroll when the rows run past the panel (the
+   * keyboard scrolls it from there), else the list's region.
+   */
+  private focusList(): void {
+    const scroll = this.ledger().scrollElement;
+    const target = scroll?.hasAttribute('tabindex') ? scroll : this.list().nativeElement;
+    target.focus();
   }
 
   protected count(n: number): string {
@@ -594,16 +544,6 @@ export class NaifTaskbar {
 
   protected percent(p: number): string {
     return this.percents.format(Math.max(0, Math.min(100, p)) / 100);
-  }
-
-  /** HH:mm:ss in the user's time zone. */
-  protected clock(at: Date): string {
-    return this.time.format(at);
-  }
-
-  /** The ISO 8601 instant in UTC, for the tooltip (spec §9). */
-  protected iso(at: Date): string {
-    return at.toISOString().replace(/\.\d{3}Z$/, 'Z');
   }
 
   protected onKeydown(event: KeyboardEvent): void {

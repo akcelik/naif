@@ -112,18 +112,32 @@ describe('NaifTaskbar', () => {
     expect(panel().classList, 'a layer: sheet and mat').toContain('naif-layer');
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(toggle().getAttribute('aria-label')).toBe('Hide all tasks');
+    // The list is a small ledger on the datagrid: compact, frameless in its layer.
+    const grid = panel().querySelector('naif-datagrid')!;
+    expect(grid.getAttribute('data-naif-density')).toBe('compact');
+    expect(grid.classList, 'the layer is its sheet').toContain('naif-datagrid--frameless');
+    expect(grid.classList, 'aligned to the top').toContain('naif-datagrid--top');
+    expect(
+      grid.querySelector('.naif-datagrid__scroll')?.classList,
+      'the head held while the rows scroll',
+    ).toContain('naif-datagrid__scroll--fixed');
+    expect(grid.querySelector('table')?.getAttribute('aria-labelledby')).toBe(panel().id + '-h');
+    const heads = Array.from(panel().querySelectorAll('th[scope="col"]')).map((th) => text(th));
+    expect(heads).toEqual(['Task', 'Object', 'Status', 'Started']);
     const rows = panel().querySelectorAll('tbody tr');
     expect(rows.length).toBe(1);
-    expect(panel().querySelectorAll('th[scope="col"]').length).toBe(4);
-    const cells = Array.from(rows[0].querySelectorAll('td')).map((td) => text(td));
-    expect(cells.slice(0, 2)).toEqual(['Remediation', 'BATCH-NGT-07']);
-    expect(text(rows[0].querySelector('naif-status'))).toBe('Failed');
-    expect(text(rows[0].querySelector('.naif-taskbar__detail--failed'))).toBe(
-      'guest is powered off',
-    );
-    const time = rows[0].querySelector('time')!;
+    const [task, object, status, started] = Array.from(rows[0].children);
+    expect(text(task.querySelector('.naif-ledger__event'))).toBe('Remediation');
+    expect(text(object)).toBe('BATCH-NGT-07');
+    expect(text(status.querySelector('naif-status'))).toBe('Failed');
+    expect(status.querySelector('.naif-status--critical')).toBeTruthy();
+    const why = task.querySelector('.naif-ledger__detail')!;
+    expect(why.classList, 'why it failed, under the task').toContain('naif-ledger__detail--failed');
+    expect(text(why)).toBe('guest is powered off');
+    const time = started.querySelector('time')!;
     expect(time.getAttribute('datetime'), 'the UTC instant').toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
-    const list = panel().querySelector<HTMLElement>('.naif-taskbar__scroll')!;
+    expect(text(time)).toMatch(/^\d\d:\d\d:\d\d$/);
+    const list = panel().querySelector<HTMLElement>('.naif-taskbar__list')!;
     list.focus();
     const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     list.dispatchEvent(esc);
@@ -137,8 +151,51 @@ describe('NaifTaskbar', () => {
     const { tasks, settle, panel } = setup();
     tasks.showPanel(true);
     settle();
-    expect(active()).toBe(panel().querySelector('.naif-taskbar__scroll'));
-    expect(text(panel().querySelector('.naif-taskbar__empty'))).toBe('No tasks yet.');
+    expect(active()).toBe(panel().querySelector('.naif-taskbar__list'));
+    expect(active().getAttribute('aria-labelledby')).toBe(panel().id + '-h');
+    expect(
+      panel().querySelectorAll('th[scope="col"]').length,
+      'the head stays over an empty list (§19)',
+    ).toBe(4);
+    expect(text(panel().querySelector('.naif-ledger__empty'))).toBe('No tasks yet.');
+  });
+
+  it('shows a running task in the panel with its line, newest first, in place as it moves', () => {
+    const { tasks, settle, panel } = setup();
+    const ago = (min: number) => new Date(Date.now() - min * 60_000);
+    tasks.add({ name: 'Checkpoint', object: 'SQL-PRD-01', started: ago(9) }).finish('1 m 12 s');
+    const rescan = tasks.add({ name: 'Storage rescan', object: 'DC1.Prd.VG.02', started: ago(1) });
+    const migration = tasks.add({
+      name: 'Live migration',
+      object: 'SQL-PRD-01 → HV-DC2-N01',
+      progress: 64,
+      started: ago(2),
+    });
+    tasks.showPanel();
+    settle();
+    const rows = () => Array.from(panel().querySelectorAll('tbody tr'));
+    expect(
+      rows().map((r) => text(r.querySelector('.naif-ledger__event'))),
+      'by the time they started',
+    ).toEqual(['Storage rescan', 'Live migration', 'Checkpoint']);
+    const status = (r: Element) => r.children[2];
+    const moving = rows()[1];
+    expect(text(status(moving))).toBe('Running · 64%');
+    expect(status(moving).querySelector('naif-meter')?.getAttribute('aria-valuenow')).toBe('64');
+    expect(
+      status(rows()[0]).querySelector('.naif-ledger__track naif-loading-line'),
+      'an unknown share drifts',
+    ).toBeTruthy();
+    expect(text(rows()[2].querySelector('.naif-ledger__detail')), 'the result in a few words').toBe(
+      '1 m 12 s',
+    );
+    migration.update({ progress: 71 });
+    settle();
+    expect(rows()[1], 'the same row, its words changed in place').toBe(moving);
+    expect(text(status(moving))).toBe('Running · 71%');
+    rescan.finish();
+    settle();
+    expect(text(status(rows()[0]))).toBe('Completed');
   });
 
   it('leads the toasts’ "+N more" row to its panel while it exists', () => {
@@ -176,7 +233,7 @@ describe('NaifTaskbar', () => {
         }),
       ],
     });
-    const { bar, tasks, settle } = setup();
+    const { bar, tasks, settle, panel } = setup();
     const head = bar().querySelector('.naif-taskbar__head')!;
     expect(head.textContent!.trim()).toBe('Son işler');
     expect(head.getAttribute('lang')).toBe('tr');
@@ -185,6 +242,9 @@ describe('NaifTaskbar', () => {
     settle();
     expect(text(bar().querySelector('.naif-taskbar__word'))).toBe('Tamamlandı');
     expect(text(bar().querySelector('[aria-live]'))).toBe('Checkpoint tamamlandı');
+    const ledger = panel().querySelector('naif-ledger')!;
+    expect(ledger.getAttribute('lang'), 'the panel’s LABELs in the shell’s language').toBe('tr');
+    expect(text(panel().querySelector('tbody tr')?.children[2])).toBe('Tamamlandı');
     expect(
       bar().querySelector('button[aria-controls]')!.getAttribute('aria-label'),
       'what is not given stays English',
