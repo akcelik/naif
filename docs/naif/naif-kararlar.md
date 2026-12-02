@@ -250,8 +250,7 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Bekleyen satırda "not applied"ın altında uygulanmış eski değer sessizce yazılır ("now 2,048 MB").
   - Bir satır eşitlenip düğmesi kaybolunca odak sonraki satırın eylemine, yoksa "Reconcile now"a geçer.
 - **Grup başlığı:** etiketle tarih arasında görünmez bir boşluk var; ekran okuyucu "TodayDec 1" demez.
-- **Açık konular:**
-  - Satırlardaki UTC tooltip'li saatler klavyeyle ulaşılamaz (status'un "as of"u gibi); her saati sekme durağı yapmak satır başına bir durak ekler. Durum karşılaştırmasındaki az sayıdaki saat odaklanabilir; tek bir kurala bağlanmalı.
-  - Durum karşılaştırması eylem hücresinin bitiş boşluğunu kendi stilinden 16 px'e çeker; grid'de bunun için bir seçenek daha temiz olur.
-  - Defter, sıralı başlığı işaretlemeden varsayılan bir sıra için grid'in başlık rengini kendi stilinden nötrler; grid'e "varsayılan sıra" seçeneği önerilir.
-
+- **Faz 4'ten kalan üç konu (Faz 5 başında kapandı):**
+  - Bir satırın içindeki saat sekme durağı değildir; UTC karşılığı imlecin tooltip'indedir (status'un "as of"u gibi). Sayfada tek başına duran saat ("reconciled 11:40") durak olabilir. Her satıra bir durak eklemek klavye kullanıcısının yolunu uzatırdı; UTC zaten yerel saatin ek bilgisidir.
+  - Grid'in `sortMark` girdisi: sıra kullanıcının seçimi değilse (defter, en yeni üstte) başlık işaretlenmez; `aria-sort` ekran okuyucuya yine doğruyu söyler.
+  - Eylem hücresi, içinde plaka bir düğme (28 px secondary) varsa çerçeveden 16 px, ghost "⋯" varsa 12 px durur; grid bunu kendisi bilir.

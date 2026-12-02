@@ -107,6 +107,7 @@ const FILTERS: NaifDatagridFilter<Vm>[] = [
       [(density)]="density"
       [groupBy]="groupBy()"
       [verticalAlign]="valign()"
+      [sortMark]="sortMark()"
       [activatable]="activatable()"
       (rowActivate)="activated.push($event.id)"
       [rowTone]="rowTone"
@@ -144,6 +145,7 @@ class Host {
   density = signal<'comfortable' | 'compact' | undefined>(undefined);
   groupBy = signal<((r: Vm) => NaifDatagridGroup | null) | null>(null);
   valign = signal<'middle' | 'top'>('middle');
+  sortMark = signal(true);
   activatable = signal(false);
   withActions = signal(true);
   rowTone = (r: Vm) => (r.state === 'Off' ? ('muted' as const) : null);
@@ -339,6 +341,17 @@ describe('NaifDatagrid', () => {
       expect(th('CPU').getAttribute('aria-sort')).toBe('descending');
       expect(names()).toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
       expect(th('State').querySelector('button'), 'not sortable: plain words').toBeNull();
+    });
+
+    it('sorts without marking the head when the order is not the user’s choice', () => {
+      const { th, names, render, host } = setup((h) => h.sortMark.set(false));
+      host.sort.set({ key: 'cpu', dir: 'desc' });
+      render();
+      expect(names(), 'still in order').toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
+      expect(th('CPU').classList).not.toContain('naif-datagrid__sorted');
+      expect(th('CPU').getAttribute('aria-sort'), 'still true to a screen reader').toBe(
+        'descending',
+      );
     });
 
     it('puts the arrow before the words of a right-aligned column, so they do not move', () => {

@@ -222,7 +222,10 @@ describe('NaifStateCompare', () => {
     expect(text(status)).toBe('Drift · since 09:05');
     const time = status.querySelector('time')!;
     expect(time.getAttribute('datetime'), 'the UTC instant').toBe(iso(SINCE));
-    expect(time.getAttribute('tabindex'), 'the keyboard reaches its tooltip').toBe('0');
+    expect(
+      time.hasAttribute('tabindex'),
+      'a time in a row is not a tab stop (K-18); the row says it to the pointer',
+    ).toBe(false);
     expect(time.hasAttribute('title'), 'no native title (K-13)').toBe(false);
     const button = c[5].querySelector('button')!;
     expect(text(button)).toBe('Remediate');

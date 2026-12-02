@@ -268,9 +268,7 @@ const ACTION = 'naif-state-compare__act';
               >{{ text.drift }}
               @if (r.since; as t) {
                 · {{ text.since }}
-                <time [attr.datetime]="t.iso" [naifTooltip]="t.iso" tabindex="0">{{
-                  t.local
-                }}</time>
+                <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time>
               }
             </naif-status>
           }
@@ -422,10 +420,6 @@ const ACTION = 'naif-state-compare__act';
       .naif-state-compare__term {
         color: var(--nf-text-primary);
         font-weight: 500;
-      }
-      /* A 28 px secondary stands 16 px from the frame, under Reconcile now. */
-      .naif-state-compare .naif-datagrid__table :is(th, td).naif-datagrid__action {
-        padding-inline-end: 16px;
       }
     `,
   ],

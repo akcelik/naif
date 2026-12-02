@@ -115,6 +115,7 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
     [trackBy]="idOf"
     [rowName]="nameOf"
     [sort]="order"
+    [sortMark]="false"
     [groupBy]="days() ? dayOf() : null"
     [label]="label()"
     [labelledby]="labelledby()"
@@ -195,11 +196,6 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
       .naif-ledger {
         display: block;
         min-width: 0;
-      }
-      /* Newest first is what a ledger is, not a sort the user chose: its
-         time column's head stays as quiet as the others. */
-      .naif-ledger .naif-datagrid__table .naif-datagrid__sorted {
-        color: var(--nf-text-secondary);
       }
 
       /* The day: its word a LABEL in the primary text, the date after it,

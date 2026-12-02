@@ -328,7 +328,7 @@ interface ColumnRun<T> {
                   scope="col"
                   [class.naif-datagrid__start]="starts(c)"
                   [class.naif-datagrid__end]="align(c) === 'end'"
-                  [class.naif-datagrid__sorted]="sort()?.key === c.key"
+                  [class.naif-datagrid__sorted]="sortMark() && sort()?.key === c.key"
                   [class.naif-datagrid__sortable]="c.sortable"
                   [attr.aria-sort]="ariaSort(c)"
                 >
@@ -830,6 +830,12 @@ interface ColumnRun<T> {
         padding-inline: 0 12px;
         text-align: end;
       }
+      /* A row action that is a plate (a 28px secondary "Apply") stands 16px
+         from the frame, under the toolbar's buttons; the ghost ⋯ keeps 12. */
+      .naif-datagrid__table:has(td.naif-datagrid__action .naif-button:not(.naif-button--ghost))
+        :is(th, td).naif-datagrid__action {
+        padding-inline-end: 16px;
+      }
       .naif-datagrid__row:is(:hover, [data-naif-state~='hover']) > * {
         background: var(--nf-surface-hover);
       }
@@ -1104,6 +1110,12 @@ export class NaifDatagrid<T = any> {
   readonly minWidth = input('max-content');
   /** Cells aligned to the top (a ledger), or the middle. */
   readonly verticalAlign = input<'middle' | 'top'>('middle');
+  /**
+   * Whether the sorted column's head says so (text-primary, the arrow). A
+   * grid whose order is what it is — a ledger, newest first — sorts without
+   * marking a head the user never chose.
+   */
+  readonly sortMark = input(true, { transform: booleanAttribute });
   /** The sheet's own frame; false when the grid lies in another sheet or a layer. */
   readonly framed = input(true, { transform: booleanAttribute });
   /** A row's tone, over all its cells: `muted` for stale data. */
@@ -1478,6 +1490,7 @@ export class NaifDatagrid<T = any> {
   }
   protected arrow(c: NaifDatagridColumn<T>): string {
     const sort = this.sort();
+    if (!this.sortMark()) return '';
     return sort?.key === c.key ? (sort.dir === 'asc' ? '↑' : '↓') : '';
   }
 
