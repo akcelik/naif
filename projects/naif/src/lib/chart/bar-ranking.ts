@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { NaifDatagridColumn } from '../datagrid/datagrid-model';
-import { naifDelayed } from '../loading/loading-line';
+import { NaifState } from '../state/state';
 import { NaifHeadingLevel } from '../sheet/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
@@ -67,7 +67,7 @@ interface Bar {
   selector: 'naif-bar-ranking',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifChartFrame, NaifChartClip],
+  imports: [NaifChartFrame, NaifChartClip, NaifState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -93,11 +93,20 @@ interface Bar {
           @if (why === 'state') {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'empty') {
-            <p class="naif-chart__said">{{ text.noData }}</p>
+            <naif-state
+              class="naif-chart__state"
+              state="empty"
+              icon="chart"
+              [heading]="text.noData"
+              [line]="false"
+            />
           } @else {
-            <p class="naif-chart__said" aria-live="polite">
-              {{ showLoading() ? text.loading : '' }}
-            </p>
+            <naif-state
+              class="naif-chart__state"
+              state="loading"
+              [heading]="text.loading"
+              [line]="false"
+            />
           }
         </div>
       } @else {
@@ -347,7 +356,6 @@ export class NaifBarRanking {
       });
   });
 
-  protected readonly showLoading = naifDelayed(() => this.loading() && !this.bars().length);
   protected readonly instead = computed<'state' | 'loading' | 'empty' | null>(() => {
     if (this.stateSlot()) return 'state';
     if (this.bars().length) return null;

@@ -124,12 +124,6 @@ const NAIF_CHART_STYLES = `
     justify-content: center;
     padding: 16px;
   }
-  .naif-chart__said {
-    margin: 0;
-    font: var(--nf-type-control);
-    font-weight: 400;
-    color: var(--nf-text-tertiary);
-  }
   .naif-chart__state {
     max-width: 100%;
   }

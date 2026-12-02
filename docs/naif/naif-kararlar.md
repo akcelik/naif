@@ -272,3 +272,32 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Kesilmiş bir adın tamamı klavyede de görünür: ağaç klavye odağındayken etkin satırın kesilmiş adı tooltip'te açılır (imleçteki gibi 400 ms sonra), odak ağaçtan çıkınca kapanır. Tooltip servisine bunun için `point(on)` eklendi: `aria-activedescendant` ile gösterilen bir öğe odağı tutmadan odaklanmış sayılır.
   - Gezginin bandında da "tümünü kapat" var (§14'ün panel bandı gibi), "seçiliyi göster" ile "gezgini daralt" arasında. Gezginin içindeki `naif-tree`'yi gezgin kendisi kapatır; başka bir ağaç `(collapseAll)` çıktısını dinler. Sözü `NAIF_SHELL_TEXT.collapseAll`.
 
+**K-20 — Faz 5b: durumlar ve grafikler.** (kullanıcının "kendin karar ver" yetkisiyle)
+- **Adlar:** `naif-state` (`state`: empty, no-match, loading, refreshing, partial, error, stale, forbidden, not-found; `provideNaifStateText()`); `naif-time-series`, `naif-bar-ranking`, `naif-small-multiples`, `[naifChartState]` yuvası, saf işlevler (`naifChartSample`, `naifChartCut`, `naifChartNice` …), `provideNaifChartText()`.
+- **Durum bileşeni:**
+  - Datagrid, defter, ağaç, kart ızgarası ve grafikler aynı bileşeni kullanır; çerçeve, band ve başlık satırı yerinde kalır. Grid ve ağaç sözlerini kendi metin ayarlarından devreder; eski `provideNaifDatagridText()` / `provideNaifTreeText()` kurulumları çalışır.
+  - Boş durumun kesik kutusu `line-dashed`'dır (spec `line-control` diyordu; o kontrol kenarıydı ve K-8 ile kalktı, kesik çizginin token'ı budur).
+  - Yenileme yalnız çizgiyi çizer, yer ayırmaz; "Refreshing…" sözü tutanın bandındadır (sheet `note`, grid alt bandı).
+  - Eski veri §9'un kesik halkasıyla gösterilir (referanstaki sarı üçgen değil): renkli görünmez, kısmi durumdan ayrılır.
+  - Yetkisiz ve bulunamadı boş durum gibi ortalı, kesik kutuludur; yetkisizde kilit, bulunamadıda nesnenin kendi glifi.
+  - Hata sola yaslıdır; kod kutusu `surface-ground` + 1 px `line-frame`, her parça bir satır; yanlışlıkla verilen bir yığın izi ilk satırında kesilir.
+  - Girdi adı `requiredRole`: `role` statik yazılınca öğeye ARIA rolü olarak düşüyordu.
+- **Sheet `context`:** sheet başlığındaki kimlik kendi harfini korur ("HOSTS · DC2.TnD.CL.01"; K-16).
+- **Grafikler:**
+  - d3 yok: ölçek, yuvarlak çizgiler, örnekleme ve kesişme hesabı kütüphanenin saf işlevleridir, birim testleriyle (spec §20 d3'ü anıyordu; K-1).
+  - 3. seri `text-primary` noktalı (1.5 2.5), 4. seri `text-secondary` kesik-nokta (8 3 1.5 3); dördü aşan seri çizilmez, geliştirme kipinde uyarı.
+  - Örnekleme: çizgi aralığın ortalamasıdır; eşiği aşan aralık en yüksek değerinde çizilir, ipucu, okunan değer ve tablonun Max kolonu da en yükseği okur. Ayda bir kez 2 dakikalık bir tepe 24 s, 7 g ve 30 g'de görünür kalır (test).
+  - Eşik aşımı tam kesişme noktasından kesilir; eşiğe eşit değer aşım sayılmaz.
+  - Renk tek başına anlam taşımaz: her aşım tepe değerini 12/500 sözle taşır (72 px içinde yalnız en yükseği).
+  - Veri boşluğu max(aralık, 2 × örnekleme aralığı)'nı aşan sessizlikte çizgiyi keser; ara değer uydurulmaz.
+  - "View as table" grafiğin yerinde açılır (dialog değil): çerçeve ve band kalır, aralık seçimi tabloda da çalışır; tablo 20 satırla sayfalanır.
+  - Gezinme ipucu tooltip görünümündedir ama Naif tooltip servisini kullanmaz: servis bir öğenin üstüne yerleşir, gezinme çizgisini izleyemez. Klavyeyle okunan değer `aria-live` bölgesindedir.
+  - Küçük çoklular tek bir resimdir: ← → bütün hücrelerde aynı anı gezer, ↑ ↓ hücreler arasında; yalnız değer kehribar olur.
+  - Sıralı çubuk yalnız yüzde içindir (kapasite 48 px kolona sığmaz).
+  - Grafiklerin varsayılan boş ve yükleniyor hâli `naif-state`'tir.
+- **Paket:** `public-api.ts`'deki her satır `export *` kalmalı: adlı bir yeniden dışa aktarma (`export { X } from …`) esbuild'in bütün kütüphaneyi showcase'in ilk paketine çekmesine yol açtı (294 kB → 728 kB).
+- **Açık konular:**
+  - Mono 12 için tür rolü yok (`type-small` + mono aile); §20 üç yerde "mono 12" diyor. `type-mono-s` önerilir.
+  - Çakışan iki olay etiketinden sonraki çizimden düşer; özette, ipucunda ve tabloda kalır.
+  - Küçük çoklu tablosu 12 host için 25 kolon olur; yalnız Max gösterilmesi düşünülebilir.
+

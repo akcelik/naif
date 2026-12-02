@@ -737,7 +737,7 @@ Grafikler de aynı çizgi dilini konuşur. Izgara yalnızca yataydır ve `line-d
 
 **Küçük çoklular.** Dörtten fazla seri tek grafiğe girmez; aynı ölçekli küçük grafiklere bölünür. Grid `repeat(auto-fill, minmax(240px, 1fr))`, hücreler `line-row` ile ayrılır. Hücre: ad mono 12 + son değer 15/600 sağda + 28 px yüksekliğinde çizgi + kesik eşik. Ölçek her hücrede aynıdır, aksi hâlde karşılaştırma yanıltır. Eşiği aşan hücrede yalnızca değer `status-watch` olur.
 
-**Uygulama:** UIStruct'ta bir grafik altyapısı varsa o kullanılır ve bu kurallar onun teması olarak uygulanır. Yoksa çizim Angular şablonunda SVG ile, ölçek ve eğri hesabı `d3-scale` + `d3-shape` ile yapılır; grafik kütüphanesinin hazır görünümü kullanılmaz. Çizgiler `vector-effect: non-scaling-stroke` taşır, boyut `ResizeObserver` ile izlenir.
+**Uygulama:** UIStruct'ta bir grafik altyapısı varsa o kullanılır ve bu kurallar onun teması olarak uygulanır. Yoksa çizim Angular şablonunda SVG ile, ölçek ve eğri hesabı kütüphanenin kendi saf işlevleriyle yapılır (K-20; d3 yok, bağımlılık kuralı K-1); grafik kütüphanesinin hazır görünümü kullanılmaz. Çizgiler `vector-effect: non-scaling-stroke` taşır, boyut `ResizeObserver` ile izlenir.
 
 **Erişilebilirlik:** grafik `role="img"` ve bir özet cümle (`aria-label`: ne gösteriyor, önemli olay) taşır. Her grafiğin yanında `View as table` eylemi veriyi datagrid olarak açar. Grafik odaklanabilir (`tabindex="0"`); ← → veri noktaları arasında gezer, değer `aria-live="polite"` ile okunur. Renk tek başına anlam taşımaz: eşik aşımı hem renk hem değer etiketiyle görünür.
 

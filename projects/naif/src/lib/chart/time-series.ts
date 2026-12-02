@@ -16,7 +16,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { naifDelayed } from '../loading/loading-line';
+import { NaifState } from '../state/state';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
 import { NaifHeadingLevel } from '../sheet/sheet';
 import { NaifChartFrame } from './chart-frame';
@@ -128,7 +128,7 @@ interface Mark {
   selector: 'naif-time-series',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifChartFrame, NaifSegmented],
+  imports: [NaifChartFrame, NaifSegmented, NaifState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -296,11 +296,20 @@ interface Mark {
           @if (why === 'state') {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'empty') {
-            <p class="naif-chart__said">{{ text.noData }}</p>
+            <naif-state
+              class="naif-chart__state"
+              state="empty"
+              icon="chart"
+              [heading]="text.noData"
+              [line]="false"
+            />
           } @else {
-            <p class="naif-chart__said" aria-live="polite">
-              {{ showLoading() ? text.loading : '' }}
-            </p>
+            <naif-state
+              class="naif-chart__state"
+              state="loading"
+              [heading]="text.loading"
+              [line]="false"
+            />
           }
         </div>
       }
@@ -579,7 +588,6 @@ export class NaifTimeSeries {
 
   private readonly plotRef = viewChild<ElementRef<HTMLElement>>('plot');
   private readonly stateSlot = contentChild(NaifChartState);
-  protected readonly showLoading = naifDelayed(() => this.loading() && !this.hasData());
 
   /** The drawing's measured width; 640 until a layout has measured it. */
   private readonly width = signal(640);

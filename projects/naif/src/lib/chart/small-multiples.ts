@@ -11,7 +11,7 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { naifDelayed } from '../loading/loading-line';
+import { NaifState } from '../state/state';
 import { NaifHeadingLevel } from '../sheet/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
@@ -86,7 +86,7 @@ interface Cell {
   selector: 'naif-small-multiples',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifChartFrame, NaifChartClip],
+  imports: [NaifChartFrame, NaifChartClip, NaifState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -115,11 +115,20 @@ interface Cell {
           @if (why === 'state') {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'empty') {
-            <p class="naif-chart__said">{{ text.noData }}</p>
+            <naif-state
+              class="naif-chart__state"
+              state="empty"
+              icon="chart"
+              [heading]="text.noData"
+              [line]="false"
+            />
           } @else {
-            <p class="naif-chart__said" aria-live="polite">
-              {{ showLoading() ? text.loading : '' }}
-            </p>
+            <naif-state
+              class="naif-chart__state"
+              state="loading"
+              [heading]="text.loading"
+              [line]="false"
+            />
           }
         </div>
       } @else {
@@ -402,7 +411,6 @@ export class NaifSmallMultiples {
     return s !== null && s <= this.to() ? s : null;
   });
 
-  protected readonly showLoading = naifDelayed(() => this.loading() && !this.hasData());
   protected readonly instead = computed<'state' | 'loading' | 'empty' | null>(() => {
     if (this.stateSlot()) return 'state';
     if (this.hasData()) return null;

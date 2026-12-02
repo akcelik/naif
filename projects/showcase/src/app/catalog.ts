@@ -126,10 +126,10 @@ export const COMPONENTS: Entry[] = [
   { name: 'Ledger', section: '§12', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'State comparison', section: '§13', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'Tree', section: '§14', phase: '5', progress: 'done', path: '/agac' },
-  { name: 'State', section: '§19', phase: '5b', progress: 'active', path: '/durumlar' },
-  { name: 'Time series', section: '§20', phase: '5b', progress: 'active', path: '/grafikler' },
-  { name: 'Bar ranking', section: '§20', phase: '5b', progress: 'active', path: '/grafikler' },
-  { name: 'Small multiples', section: '§20', phase: '5b', progress: 'active', path: '/grafikler' },
+  { name: 'State', section: '§19', phase: '5b', progress: 'done', path: '/durumlar' },
+  { name: 'Time series', section: '§20', phase: '5b', progress: 'done', path: '/grafikler' },
+  { name: 'Bar ranking', section: '§20', phase: '5b', progress: 'done', path: '/grafikler' },
+  { name: 'Small multiples', section: '§20', phase: '5b', progress: 'done', path: '/grafikler' },
 ];
 
 export const PROGRESS_WORD: Record<Progress, string> = {
