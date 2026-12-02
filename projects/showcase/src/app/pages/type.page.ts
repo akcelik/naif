@@ -94,12 +94,12 @@ import { Demo } from '../ui/demo';
 export class TypePage {
   protected readonly roles = [
     { id: 'title', spec: '26 / 600', sample: 'DC2.TnD.VG.01' },
-    { id: 'kpi', spec: '40 / 500', sample: '1 284' },
+    { id: 'kpi', spec: '40 / 500', sample: new Intl.NumberFormat('en').format(1284) },
     { id: 'value', spec: '22 / 600', sample: '18.9 TB' },
     { id: 'section', spec: '20 / 600', sample: 'Cluster shared volumes' },
     { id: 'value-s', spec: '18 / 600', sample: '71%' },
     { id: 'heading', spec: '16 / 600', sample: 'Storage' },
-    { id: 'name', spec: '15 / 600', sample: 'HV-DC2-N04' },
+    { id: 'name', spec: '15 / 600', sample: 'DC2.CSV.Prd.Int.T01.L001' },
     { id: 'body', spec: '14 / 400', sample: 'Redirected I/O since 14:20' },
     { id: 'control', spec: '13 / 500', sample: 'Live migrate' },
     { id: 'meta', spec: '12.5 / 400', sample: 'Updated 11:46 · 4 of 4 ready' },

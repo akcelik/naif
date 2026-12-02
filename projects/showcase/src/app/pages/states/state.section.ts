@@ -114,9 +114,10 @@ const HOSTS: HostRow[] = [
     state: 'ok',
     stateText: 'Unknown',
     stale: true,
-    vms: null,
-    cpu: null,
-    memory: null,
+    // The last values it sent: drawn grey, never as if live (§19).
+    vms: 30,
+    cpu: 44,
+    memory: 512,
   },
 ];
 

@@ -82,7 +82,6 @@ const warned = new Set<string>();
         width: var(--naif-icon-size, var(--nf-icon));
         height: var(--naif-icon-size, var(--nf-icon));
         line-height: 0;
-        color: inherit;
       }
       .naif-icon > svg {
         display: block;

@@ -11,7 +11,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   template: `
     <section class="kunye">
       <h3 class="nf-label" [id]="id">
-        Künye<span class="of" lang="en"> · API{{ of() ? ' · ' + of() : '' }}</span>
+        Künye<span class="of" lang="en">
+          · API
+          @if (of()) {
+            · <span class="of__name">{{ of() }}</span>
+          }
+        </span>
       </h3>
       <div class="scroll" role="region" tabindex="0" [attr.aria-labelledby]="id">
         <table>
@@ -46,6 +51,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     .of {
       color: var(--nf-text-tertiary);
+    }
+    /* An API name is code: its own case, in mono (NaifPageHeader, not NAIFPAGEHEADER). */
+    .of__name {
+      font-family: var(--nf-font-mono);
+      text-transform: none;
+      letter-spacing: 0;
     }
     .scroll {
       margin-top: 14px;

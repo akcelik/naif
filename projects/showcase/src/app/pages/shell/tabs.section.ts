@@ -110,7 +110,15 @@ export const VG_SECTIONS: NaifTab[] = [
           <div class="states" inert aria-hidden="true">
             @for (s of states; track s.id) {
               <div class="state">
-                <p class="nf-label state__name" lang="tr">{{ s.name }}</p>
+                <!-- "Sayaç · critical": the tone is the API's English word, so it
+                     is uppercased in English (no dotted İ). -->
+                @let words = s.name.split(' · ');
+                <p class="nf-label state__name" lang="tr">
+                  {{ words[0] }}
+                  @if (words[1]) {
+                    · <span lang="en">{{ words[1] }}</span>
+                  }
+                </p>
                 <naif-tabs
                   [ariaLabel]="s.name"
                   [tabs]="[s.tab]"

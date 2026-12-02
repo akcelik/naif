@@ -103,7 +103,7 @@ describe('NaifSmallMultiples', () => {
     const { cells, words, value } = setup();
     expect(cells().length).toBe(6);
     expect(words(cells()[0].querySelector('.naif-small-multiples__name'))).toBe('HV-DC2-N01');
-    expect(words(value(0))).toBe('30.0%');
+    expect(words(value(0))).toBe('30%');
     expect(value(0).querySelector('.naif-chart__unit')!.textContent, 'the unit apart').toBe('%');
   });
 
@@ -156,7 +156,7 @@ describe('NaifSmallMultiples', () => {
     const lastBucket = Math.floor(last / (5 * MIN)) * 5 * MIN;
     expect(host.scrub()).toBe(lastBucket);
     expect(host.active()).toBe('HV-DC2-N01');
-    expect(live()).toBe(`HV-DC2-N01, ${clock.format(lastBucket)}: 30.0%, 1 of 6.`);
+    expect(live()).toBe(`HV-DC2-N01, ${clock.format(lastBucket)}: 30%, 1 of 6.`);
     expect(el.querySelectorAll('.naif-small-multiples__scrub').length, 'in every cell').toBe(6);
     expect(words(el.querySelector('.naif-small-multiples__at'))).toBe(clock.format(lastBucket));
     key('ArrowDown');
@@ -166,8 +166,8 @@ describe('NaifSmallMultiples', () => {
     key('ArrowUp');
     key('ArrowDown');
     expect(live(), 'the bucket maximum').toContain('HV-DC2-N03');
-    expect(live()).toContain('95.0% above the threshold, 3 of 6.');
-    expect(words(value(2))).toBe('95.0%');
+    expect(live()).toContain('95% above the threshold, 3 of 6.');
+    expect(words(value(2))).toBe('95%');
     key('Escape');
     expect(host.scrub()).toBeNull();
     expect(host.active()).toBeNull();
@@ -179,7 +179,7 @@ describe('NaifSmallMultiples', () => {
     expect(figure().getAttribute('tabindex')).toBe('0');
     const label = figure().getAttribute('aria-label')!;
     expect(label).toContain('Host CPU over the last 24 hours, 6 hosts on one scale.');
-    expect(label).toContain('HV-DC2-N06 78.0% above the 70% threshold.');
+    expect(label).toContain('HV-DC2-N06 78% above the 70% threshold.');
   });
 
   it('draws stale data grey and dashed; the band says "as of"', () => {

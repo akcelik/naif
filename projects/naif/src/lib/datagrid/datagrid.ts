@@ -303,10 +303,11 @@ interface ColumnRun<T> {
                 }
                 @for (run of runs(); track $index) {
                   @if (run.group) {
+                    <!-- A group's name starts where the group does, whatever its
+                         first column's alignment (the reference; K-21). -->
                     <th
                       scope="colgroup"
                       class="naif-datagrid__start"
-                      [class.naif-datagrid__end]="align(run.columns[0]) === 'end'"
                       [attr.colspan]="run.columns.length"
                     >
                       {{ run.group }}
@@ -584,6 +585,7 @@ interface ColumnRun<T> {
         <span class="naif-datagrid__meter">
           <naif-meter
             quiet
+            [stale]="toneOf(row) === 'muted'"
             [showValue]="false"
             [value]="v.meter"
             [threshold]="v.threshold"

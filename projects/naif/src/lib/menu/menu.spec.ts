@@ -80,6 +80,10 @@ describe('NaifMenu', () => {
     expect(menu.classList).toContain('naif-layer');
     const context = menu.querySelector('.naif-menu__context')!;
     expect(context.textContent?.trim()).toBe('VM · SQL-PRD-01');
+    expect(
+      context.querySelector('.naif-menu__context-name')?.textContent,
+      'the name apart, out of the LABEL’s uppercase (K-16)',
+    ).toBe('SQL-PRD-01');
     expect(menu.getAttribute('aria-labelledby'), 'named by its context').toBe(context.id);
     expect(sub.hasAttribute('aria-labelledby'), 'its own aria-label names it').toBe(false);
     for (const item of items) {

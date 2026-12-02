@@ -225,7 +225,7 @@ function elevenFortySix(): Date {
             <span class="cell"
               ><naif-status state="critical" stale [asOf]="asOf">Degraded</naif-status></span
             >
-            <span class="col">srLabel</span>
+            <span class="col col--code">srLabel</span>
             <span class="cell"
               ><naif-status state="watch" srLabel="Watch">CPU 71%</naif-status></span
             >
@@ -351,6 +351,12 @@ function elevenFortySix(): Date {
         letter-spacing: var(--nf-type-label-tracking);
         text-transform: uppercase;
         color: var(--nf-text-tertiary);
+      }
+      /* An input's name is code: its own case. */
+      .col--code {
+        font-family: var(--nf-font-mono);
+        text-transform: none;
+        letter-spacing: 0;
       }
       .col--row {
         text-transform: none;

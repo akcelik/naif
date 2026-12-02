@@ -229,7 +229,7 @@ let nextId = 0;
         font: var(--nf-type-label);
         letter-spacing: var(--nf-type-label-tracking);
         text-transform: uppercase;
-        color: var(--nf-text-tertiary);
+        color: var(--nf-text-secondary);
       }
       .naif-taskbar__count {
         display: none;

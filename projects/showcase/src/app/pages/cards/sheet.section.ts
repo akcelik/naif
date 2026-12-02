@@ -244,8 +244,8 @@ export class SheetSection {
     },
     {
       at: '11:05',
-      verb: 'Live migrate SQL-PRD-01 to',
-      object: 'HV-DC2-N04',
+      verb: 'Live migrate',
+      object: 'SQL-PRD-01 → HV-DC2-N04',
       state: 'critical',
       said: 'Failed',
     },

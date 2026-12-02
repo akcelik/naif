@@ -79,7 +79,7 @@ describe('NaifBarRanking', () => {
     expect(rows().map((r) => words(r.querySelector('.naif-bar-ranking__value')))).toEqual([
       '83.1%',
       '61.4%',
-      '31.0%',
+      '31%',
       '0.4%',
       '—',
     ]);

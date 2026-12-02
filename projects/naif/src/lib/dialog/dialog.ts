@@ -228,7 +228,9 @@ function unlockScroll(doc: Document): void {
         letter-spacing: var(--nf-type-heading-tracking);
         color: var(--nf-text-primary);
       }
-      .naif-dialog__close {
+      /* Two classes: the button's own position: relative has one, and which
+         sheet loads last must not decide where the × stands. */
+      .naif-button.naif-dialog__close {
         position: absolute;
         top: 14px;
         right: 14px;

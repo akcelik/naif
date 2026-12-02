@@ -91,6 +91,12 @@ import { NaifShell } from './shell';
         flex: 0 1 420px;
         min-width: 0;
       }
+      /* The search's unit is its shortcut ("Ctrl K"): a key, so mono 12 like
+         a menu's shortcut, and still no frame (K-8). */
+      .naif-shell-bar__search .naif-field__unit {
+        font: var(--nf-type-small);
+        font-family: var(--nf-font-mono);
+      }
       .naif-shell-bar__end {
         display: flex;
         flex: none;

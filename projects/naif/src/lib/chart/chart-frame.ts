@@ -106,7 +106,9 @@ const NAIF_CHART_STYLES = `
   }
   /* The loading line lies on the band's lower edge and takes no room
      (spec §19, K-18): nothing under it moves. */
-  .naif-chart__loading {
+  /* Over the drawing, taking no room (K-20): two classes, so the line's own
+     position: relative never wins by load order. */
+  .naif-loading-line.naif-chart__loading {
     position: absolute;
     top: 0;
     right: 0;

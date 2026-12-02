@@ -67,7 +67,10 @@ const TYPEAHEAD_RESET = 500;
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `@if (context()) {
-      <div class="naif-menu__context" [id]="contextId()" aria-hidden="true">{{ context() }}</div>
+      <div class="naif-menu__context" [id]="contextId()" aria-hidden="true">
+        {{ contextParts().kind
+        }}<span class="naif-menu__context-name">{{ contextParts().name }}</span>
+      </div>
     }
     <ng-content />`,
   host: {
@@ -110,6 +113,11 @@ const TYPEAHEAD_RESET = 500;
         text-overflow: ellipsis;
         white-space: nowrap;
         color: var(--nf-text-tertiary);
+      }
+      /* The name after the kind keeps its own case: "DC2.TnD.VG.01" uppercased
+         would be another name (K-16). */
+      .naif-menu__context-name {
+        text-transform: none;
       }
 
       /* An item: a line of the sheet. The pointer tints it; the keyboard
@@ -244,6 +252,18 @@ export class NaifMenu implements OnInit, OnDestroy {
   readonly isOpen = computed(() => this.opener() !== null);
 
   protected readonly contextId = computed(() => `${this.id()}-context`);
+  /**
+   * "VM · SQL-PRD-01": the kind (a LABEL, uppercase) and, after the first
+   * " · ", the name in its own case. A context without a name ("3 VMs") is
+   * all kind.
+   */
+  protected readonly contextParts = computed(() => {
+    const context = this.context();
+    const at = context.indexOf(' · ');
+    return at < 0
+      ? { kind: context, name: '' }
+      : { kind: context.slice(0, at + 3), name: context.slice(at + 3) };
+  });
   protected readonly labelledBy = computed(() => {
     if (this.context()) return this.contextId();
     if (this.host.hasAttribute('aria-label')) return null;

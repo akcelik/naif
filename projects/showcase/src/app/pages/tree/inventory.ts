@@ -193,7 +193,7 @@ function build(): Fleet {
       status: 'critical',
       statusText: 'Degraded',
       csvPrefix: 'DC2.CSV.Prd.Int.T01.L00',
-      csvUse: ['2.4%', '1.0%', '0.7%', '0.4%'],
+      csvUse: ['2.4%', '1%', '0.7%', '0.4%'],
       vgInfo: '1.1% used · 23.7 TB free',
       named,
       hostOver: {

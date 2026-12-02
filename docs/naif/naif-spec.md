@@ -298,7 +298,7 @@ Eşikler politika verisidir: API'den gelir, arayüzde sabit yazılmaz ve token d
 **Veri gösterimi kuralları (zorunlu)**
 
 - Kapasite 1024 tabanında hesaplanır ve Windows / Failover Cluster Manager ile aynı biçimde GB / TB etiketlenir; tooltip'te bayt cinsinden tam değer görünür.
-- Sayılar `Intl.NumberFormat` ile arayüz dilinin yerel ayarına göre biçimlenir. Yüzdeler bir ondalık (2.4%); kapasite Windows gibi üç haneyle yazılır: 100 ve üzerinde tam sayı (147 GB), 10–100 arası bir ondalık (41.0 GB), 10'un altında iki ondalık (5.86 TB) (K-18).
+- Sayılar `Intl.NumberFormat` ile arayüz dilinin yerel ayarına göre biçimlenir. Yüzdeler en fazla bir ondalık (74%, 2.4%; K-21); kapasite Windows gibi üç haneyle yazılır: 100 ve üzerinde tam sayı (147 GB), 10–100 arası bir ondalık (41.0 GB), 10'un altında iki ondalık (5.86 TB) (K-18).
 - Zaman kullanıcının saat diliminde HH:mm, ledger'da HH:mm:ss gösterilir; hover'da ISO 8601 ve UTC karşılığı çıkar. Göreli ifade ("since 14:20") her zaman mutlak saatle birlikte yazılır.
 - Canlı güncellemede değerler yerinde değişir. Kullanıcı bir satırla etkileşimdeyken sıralama yeniden uygulanmaz; seçim kimlik (id) üzerinden korunur.
 - Yetkisi olmayan eylem gizlenmez: pasif gösterilir ve nedeni tooltip'te yazar ("Requires Compute Operator role"). Kullanıcı neyi neden yapamadığını görür; denetim konuşmaları kolaylaşır.

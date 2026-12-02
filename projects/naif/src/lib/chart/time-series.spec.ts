@@ -151,7 +151,7 @@ describe('NaifTimeSeries', () => {
     expect(el.querySelector('.naif-time-series__guardrail')).not.toBeNull();
     expect(words(el.querySelector('.naif-time-series__guardrail-label'))).toBe('Guardrail 70%');
     const peak = el.querySelector('.naif-time-series__peak')!;
-    expect(words(peak), 'colour never alone: the value too').toBe('80.0%');
+    expect(words(peak), 'colour never alone: the value too').toBe('80%');
     expect(peak.getAttribute('class')).toContain('naif-time-series__peak--watch');
   });
 
@@ -165,7 +165,7 @@ describe('NaifTimeSeries', () => {
 
   it('names each series at its right end, with its latest value, no legend', () => {
     const { labels, words, el } = setup();
-    expect(labels().map((l) => words(l))).toEqual(['Memory 50.0%', 'CPU 30.0%']);
+    expect(labels().map((l) => words(l))).toEqual(['Memory 50%', 'CPU 30%']);
     expect(labels()[0].getAttribute('class')).toContain('naif-time-series__label--1');
     expect(labels()[1].getAttribute('class')).toContain('naif-time-series__label--2');
     expect(el.querySelector('.naif-time-series__label .naif-chart__unit')?.textContent).toBe('%');
@@ -223,7 +223,7 @@ describe('NaifTimeSeries', () => {
     key('ArrowLeft');
     const last = MEMORY[MEMORY.length - 1].t as number;
     expect(host.scrub(), 'from the latest moment').toBe(last);
-    expect(live()).toBe(`${clock.format(last)}: Memory 50.0%, CPU 30.0%.`);
+    expect(live()).toBe(`${clock.format(last)}: Memory 50%, CPU 30%.`);
     expect(el.querySelector('.naif-time-series__scrub'), 'the reading line').not.toBeNull();
     key('ArrowLeft');
     expect(host.scrub()).toBe(last - 5 * MIN);
@@ -244,7 +244,7 @@ describe('NaifTimeSeries', () => {
     render();
     key('ArrowRight');
     expect(words(el.querySelector('.naif-time-series__figure > .naif-chart__sr'))).toContain(
-      'Memory 80.0% above the guardrail, CPU 30.0%',
+      'Memory 80% above the guardrail, CPU 30%',
     );
     host.scrub.set(Math.floor(LOST / (5 * MIN)) * 5 * MIN);
     render();
@@ -269,8 +269,8 @@ describe('NaifTimeSeries', () => {
       timeZone: 'UTC',
     }).format(T0 + 9 * HOUR);
     expect(words(tip)).toContain(`${clock.format(T0 + 9 * HOUR)} · ${utc} UTC`);
-    expect(words(tip)).toContain('Memory 80.0% · above the guardrail');
-    expect(words(tip)).toContain('CPU 30.0%');
+    expect(words(tip)).toContain('Memory 80% · above the guardrail');
+    expect(words(tip)).toContain('CPU 30%');
     expect(words(tip), 'unsampled: no bucket note').not.toContain('max of');
   });
 
@@ -283,12 +283,12 @@ describe('NaifTimeSeries', () => {
       h.series.set([{ name: 'CPU', points: raw }]);
     });
     expect(paths('--watch').length, 'the peak is past the guardrail, drawn and coloured').toBe(1);
-    expect(words(el.querySelector('.naif-time-series__peak'))).toBe('95.0%');
+    expect(words(el.querySelector('.naif-time-series__peak'))).toBe('95%');
     host.scrub.set(T0 + 7 * HOUR + 10 * MIN);
     render();
     const tip = words(el.querySelector('.naif-time-series__tip'));
     expect(tip).toContain('max of 5 min');
-    expect(tip, 'the tooltip reads the maximum, not the mean (68)').toContain('CPU 95.0%');
+    expect(tip, 'the tooltip reads the maximum, not the mean (68)').toContain('CPU 95%');
     for (const range of ['7d', '30d'] as NaifChartRange[]) {
       host.range.set(range);
       host.scrub.set(null);

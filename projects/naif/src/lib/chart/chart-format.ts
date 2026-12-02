@@ -33,10 +33,8 @@ export class ChartFormat {
 
   constructor(readonly locale: string) {
     this.limits = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-    this.percents = new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    });
+    // At most one decimal (§9, K-21): 74%, 2.4% — as the grid, the stat strip and the meter.
+    this.percents = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     this.counts = new Intl.NumberFormat(locale);
     const hm = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
     this.clock = new Intl.DateTimeFormat(locale, hm);

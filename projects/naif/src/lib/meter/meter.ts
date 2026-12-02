@@ -25,8 +25,8 @@ export type NaifMeterSurface = 'sheet' | 'ground';
  * 0.4% still shows. Thresholds are policy data: they come from the API, never
  * from a constant in the page.
  *
- * The value is a percentage, 0–100, written with `Intl.NumberFormat` to one
- * decimal; the `%` is its own quieter span.
+ * The value is a percentage, 0–100, written with `Intl.NumberFormat` to at
+ * most one decimal (74%, 2.4%; K-21); the `%` is its own quieter span.
  */
 @Component({
   selector: 'naif-meter',
@@ -63,6 +63,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
     '[class.naif-meter--over]': 'over()',
     '[class.naif-meter--quiet]': 'quiet()',
     '[class.naif-meter--progress]': 'progress()',
+    '[class.naif-meter--stale]': 'stale()',
     '[class.naif-meter--ground]': "surface() === 'ground'",
   },
   styles: [
@@ -128,6 +129,12 @@ export type NaifMeterSurface = 'sheet' | 'ground';
       .naif-meter--over .naif-meter__value {
         color: var(--nf-status-watch);
       }
+      .naif-meter.naif-meter--stale .naif-meter__fill {
+        background: var(--nf-text-tertiary);
+      }
+      .naif-meter.naif-meter--stale .naif-meter__value {
+        color: var(--nf-text-tertiary);
+      }
       /* The threshold: a 1 × 10px notch across the track. */
       .naif-meter__notch {
         position: absolute;
@@ -181,10 +188,15 @@ export class NaifMeter {
    * "a 56px accent meter"), the colour of interaction, not of a state.
    */
   readonly progress = input(false, { transform: booleanAttribute });
+  /**
+   * The last value from a source that stopped reporting (§19): the fill and
+   * the value in the tertiary ink, past the threshold too — stale data never
+   * looks live, healthy or alarming.
+   */
+  readonly stale = input(false, { transform: booleanAttribute });
 
   private readonly number = computed(
-    () =>
-      new Intl.NumberFormat(this.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    () => new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 }),
   );
 
   protected readonly percent = computed(() => clamp(this.value()));

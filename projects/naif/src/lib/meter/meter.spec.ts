@@ -40,13 +40,13 @@ describe('NaifMeter', () => {
     expect(meter.getAttribute('aria-valuemax')).toBe('100');
     expect(meter.getAttribute('aria-valuenow')).toBe('42');
     expect(meter.getAttribute('aria-label')).toBe('CPU');
-    expect(meter.getAttribute('aria-valuetext')).toBe('42.0%, threshold 70.0%');
+    expect(meter.getAttribute('aria-valuetext')).toBe('42%, threshold 70%');
   });
 
-  it('writes the value to one decimal, the unit in its own span', () => {
+  it('writes the value to at most one decimal, the unit in its own span', () => {
     const { q } = setup();
     expect(q('.naif-meter__label').textContent).toBe('CPU');
-    expect(q('.naif-meter__value').textContent).toBe('42.0%');
+    expect(q('.naif-meter__value').textContent).toBe('42%');
     expect(q('.naif-meter__unit').textContent, 'the unit apart').toBe('%');
   });
 
@@ -71,7 +71,7 @@ describe('NaifMeter', () => {
     fixture.detectChanges();
     expect(q('.naif-meter__notch')).toBeNull();
     expect(meter.classList.contains('naif-meter--over')).toBe(false);
-    expect(meter.getAttribute('aria-valuetext')).toBe('95.0%');
+    expect(meter.getAttribute('aria-valuetext')).toBe('95%');
   });
 
   it('is over only past the threshold', () => {
@@ -85,7 +85,7 @@ describe('NaifMeter', () => {
     host.value.set(71);
     fixture.detectChanges();
     expect(meter.classList, '71 over 70').toContain('naif-meter--over');
-    expect(meter.getAttribute('aria-valuetext')).toBe('71.0%, above the 70.0% threshold');
+    expect(meter.getAttribute('aria-valuetext')).toBe('71%, above the 70% threshold');
   });
 
   it('keeps a minimum width above zero, and none at zero', () => {
