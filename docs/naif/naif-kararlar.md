@@ -185,3 +185,37 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - `NaifDensity` servisi sayfanın seçimini `<html>`'e yazar ve hatırlar (`NaifTheme` gibi). Bileşenlerdeki `density` girdisi kendi sunucusuna aynı özniteliği yazar.
 - Showcase çubuğunda tema sözcüklerinin yanında "Rahat · Sık" seçimi vardır.
 
+**K-16 — Faz 3: kabuk, sayfa başı ve kartlar.** Üç paralel işin birleşmesinde verilen kararlar (kullanıcının "kendin karar ver" yetkisiyle).
+- **Adlar:**
+  - kabuk: `naif-shell`, `header[naif-shell-bar]`, `[naifShellSearch]`, `nav[naif-shell-rail]`, `button[naif-shell-view]`, `nav[naif-shell-nav]`, `[naifShellMain]`, `footer[naif-taskbar]`; işler için `NaifTasks` servisi;
+  - sayfa başı: `naif-breadcrumb`, `naif-page-header`, `naif-tabs` (+ `[naifTabPanel]`), `naif-stat-strip` + `div[naif-stat]`, `naif-advisory`;
+  - nesneler: `naif-sheet` (+ `[naifSheetActions]`, `[naifSheetRow]`, `naif-sheet-footer`), `naif-card` (+ `div[naif-card-measure]`, `[naifCardContext]`, `[naifCardActions]`, `naif-card-grid`), `naif-property-sheet` + `div[naif-property]` (+ `[naifPropertyAction]`, `naif-property-grid`), `naif-copy`.
+  - `<dl>` içinde duran satırlar `div[…]` öznitelik seçicisidir: `<dl>`'nin doğrudan çocuğu özel öğe olamaz.
+- **Router:** breadcrumb ve sekmeler `routerLink` alır; `@angular/router` peer dependency oldu. Angular'ın kendi paketidir, bağımlılık kuralını bozmaz.
+- **Etiketteki kimlik kendi harfiyle kalır:** LABEL'da yalnız tür sözü büyük harftir ("VOLUME GROUP"); bağlam ("DC2.TnD.CL.01") büyütülmez, büyütmek kimliği değiştirir. Nesne başlığı ve kart aynı kuralla.
+- **Kabuk:**
+  - Raydaki etkin görünüm soluk accent plakası ve `accent` ikondur (K-8 dili; spec'teki `line-frame` kenarlı kutu kalktı).
+  - Genişlik kademeleri konteyner sorgusuyla çalışır: kabuk bir pencerenin içinde de doğru davranır.
+  - Gezginin genişliği ve daraltılmışlığı `localStorage`'da tutulur (`storageKey`).
+  - Çekmece yalnız içerik alanını örter; görev paneli içerik sütununun üstünde, paspartulu bir katmandır (Faz 4'e kadar düz tablo). Toast yığınındaki "+N more" bu paneli açar.
+  - F6 her bölgede odağın son kaldığı yere döner. İçerik ve görev listesi bölge odağında içe dönük hâleyi alır (K-14).
+  - Bir tooltip öğenin kendi adını (`aria-label`) tekrarlıyorsa `aria-describedby` ile bağlanmaz; ekran okuyucu adı iki kez okumaz. Raydaki görünüm düğmeleri böyledir.
+- **Sayfa başı:**
+  - Sekmenin 2 px işareti ayrı bir öğedir: stil kapısı yalnız çıplak hâle token'ına izin verdiği için içe gölge ile hâle bir arada yazılamıyordu. Sekme sözcükleri 500 ağırlığın genişliğini ayırır, seçilince hiçbir şey kaymaz.
+  - Nesne başlığı bir durum taşır (§2 kural 4: her başlıkta durum).
+  - Uzun adlar `.` ve `-` sonrasında `<wbr>` ile kırılır; kopyalanan metin değişmez.
+  - Stat strip kolon sayısını hücre sayısına göre dengeler: 4 hücre dar alanda 3 + 1 değil 2 + 2 dizilir. Hücre sayısı bölünmüyorsa son hücre satırın kalanını kaplar.
+  - Advisory yalnız watch ve critical tonundadır: renk = durum, accent etkileşimdir.
+- **Kartlar ve property sheet:**
+  - Kartın adı tek satırdır; kesilirse tamamı Naif tooltip'inde. Yan yana kartların bölgeleri hizalı kalır.
+  - Property satırı `6px 16px` iç boşluk taşır (spec `0 16px`): tek satırda yine 44 px, kırılan değerde nefes payı; düzenlenen satır 32 + 6 + 6.
+  - Düzenlenen satırda primary Save bir ton koyu plakada durur: `fill-accent-plate` ile `surface-selected` iki temada da aynı renk.
+  - Her düzenlenebilir satırın kendi kalem düğmesi vardır; odak Esc ve kayıttan sonra oraya döner. Bir satır düzenlenirken öbür kalemler `aria-disabled` ve gerekçeleri tooltip'tedir.
+  - Kopyala düğmesi `naif-copy` olarak ayrıldı; read-only değer de onu kullanır.
+- **Yoğunluk:** §10, §11, §13 ve §18'de yoğunlukla değişen değer yok; iki yoğunluk aynı görünür. Kabuktaki menüler K-15 ile izler.
+- **Açık konular:**
+  - Kabuğun kendi sözleri ("Recent tasks", "Collapse navigator" …) İngilizce sabittir; toast'taki gibi bir metin yapılandırması gerekir.
+  - Spec'in ölçüleri olan 240 px orta kademe gezgin ve 240 px görev paneli token değil; `shell-nav-mid` ve `task-panel-h` önerilir.
+  - Mono 13 için tür rolü yok (`naif-readonly` 12.5 kullanıyor, §8 13 diyor); Faz 4'teki datagrid ile birlikte `type-mono-m` önerilir.
+  - npm adı (K-1) hâlâ açık.
+

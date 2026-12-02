@@ -23,6 +23,7 @@ import { NaifTooltip, NaifTooltips } from './tooltip';
       naifTooltip="Shut down"
       disabledReason="Requires Compute Operator role"
     ></button>
+    <button id="named" aria-label="Storage" naifTooltip="Storage">S</button>
     <button id="outside">Elsewhere</button>
   `,
 })
@@ -257,6 +258,15 @@ describe('NaifTooltip', () => {
     enter(both);
     vi.advanceTimersByTime(400);
     expect(tips.element!.textContent).toBe('Shut down · Requires Compute Operator role');
+  });
+
+  it('a tooltip that only repeats the anchor’s name is not linked, so it is not read twice', () => {
+    const { $, tips } = setup();
+    const named = $('named');
+    enter(named);
+    vi.advanceTimersByTime(400);
+    expect(tips.isShown, 'still shown for the eye').toBe(true);
+    expect(named.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('lets go when the page is gone', () => {

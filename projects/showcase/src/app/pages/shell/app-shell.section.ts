@@ -11,15 +11,18 @@ import {
   signal,
 } from '@angular/core';
 import {
+  NaifBreadcrumb,
   NaifButton,
+  NaifCrumb,
   NaifField,
-  NaifGlyph,
   NaifIcon,
   NaifInput,
+  NaifKind,
   NaifMenu,
   NaifMenuDivider,
   NaifMenuItem,
   NaifMenuTrigger,
+  NaifPageHeader,
   NaifShell,
   NaifShellBar,
   NaifShellMain,
@@ -27,7 +30,11 @@ import {
   NaifShellRail,
   NaifShellSearch,
   NaifShellView,
+  NaifStatStrip,
+  NaifStat,
   NaifStatus,
+  NaifTab,
+  NaifTabs,
   NaifTaskRef,
   NaifTaskbar,
   NaifTasks,
@@ -164,6 +171,17 @@ const VIEWS: InventoryView[] = [
 
 const FIRST = VIEWS[2].objects[0];
 
+/** The inventory's kind words that are Naif kinds (spec §11). */
+const KINDS: Record<string, NaifKind> = {
+  Datacenter: 'datacenter',
+  Cluster: 'cluster',
+  Host: 'host',
+  'Virtual machine': 'vm',
+  'Volume group': 'vg',
+  CSV: 'csv',
+  'Virtual switch': 'vswitch',
+};
+
 /** Tasks the user started a while ago: running, done, failed. */
 function seed(tasks: NaifTasks): NaifTaskRef[] {
   const ago = (min: number) => new Date(Date.now() - min * 60_000);
@@ -203,8 +221,12 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifField,
     NaifInput,
     NaifIcon,
-    NaifGlyph,
     NaifStatus,
+    NaifBreadcrumb,
+    NaifPageHeader,
+    NaifTabs,
+    NaifStatStrip,
+    NaifStat,
     NaifTooltip,
     NaifMenu,
     NaifMenuItem,
@@ -306,53 +328,35 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
       }
       <div naifShellMain>
         @if (page() === 'object') {
-          <p class="crumbs">
-            @for (p of selected().path; track $index) {
-              <span>{{ p }}</span><span class="crumbs__sep" aria-hidden="true">/</span>
-            }
-            <span class="crumbs__here">{{ selected().name }}</span>
-          </p>
-          <div class="head">
-            <naif-glyph [icon]="selected().icon" size="l" />
-            <div class="head__text">
-              <p class="nf-label">
-                {{ selected().kind }}{{ selected().path[0] ? ' · ' + selected().path[0] : '' }}
-              </p>
-              <p class="head__title" [class.mono]="selected().mono">{{ selected().name }}</p>
-            </div>
-            <div class="head__actions">
-              <button naif-button icon="refresh" (click)="rescan()">Rescan</button>
-              <button
-                naif-button
-                variant="ghost"
-                icon="more"
-                iconOnly
-                aria-label="More actions"
-                naifTooltip="More actions"
-              ></button>
-            </div>
-          </div>
-          <dl class="facts">
-            <div>
-              <dt class="nf-label">State</dt>
-              <dd><naif-status state="ok">Online</naif-status></dd>
-            </div>
-            <div>
-              <dt class="nf-label">Owner node</dt>
-              <dd class="mono">HV-DC2-N03</dd>
-            </div>
-            <div>
-              <dt class="nf-label">Capacity</dt>
-              <dd>24.0 <span class="unit">TB</span></dd>
-            </div>
-            <div>
-              <dt class="nf-label">Used</dt>
-              <dd>1.1 <span class="unit">%</span></dd>
-            </div>
-          </dl>
+          <naif-breadcrumb [items]="crumbs()" [current]="selected().name" />
+          <naif-page-header
+            [level]="4"
+            [kind]="kindOf()"
+            [icon]="selected().icon"
+            [label]="kindOf() ? '' : selected().kind"
+            [context]="selected().path[0] ?? ''"
+            [heading]="selected().name"
+          >
+            <naif-status state="ok">Online</naif-status>
+            <button naif-button icon="refresh" (click)="rescan()">Rescan</button>
+            <button
+              naif-button
+              variant="ghost"
+              icon="more"
+              iconOnly
+              aria-label="More actions"
+              naifTooltip="More actions"
+            ></button>
+          </naif-page-header>
+          <naif-tabs [tabs]="tabs" [(activeId)]="tab" ariaLabel="Object sections" />
+          <naif-stat-strip ariaLabel="Object summary">
+            <div naif-stat label="State" value="Online" sub="all paths up"></div>
+            <div naif-stat label="Owner node" value="HV-DC2-N03" sub="since 08:12"></div>
+            <div naif-stat label="Capacity" [value]="24" unit="TB" sub="4 volumes"></div>
+            <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
+          </naif-stat-strip>
           <p class="note" lang="tr">
-            Breadcrumb, nesne başlığı ve sekmeler bu sayfada düz metindir; gerçekleri §10'un
-            bâblarındadır. Rescan bir iş başlatır: toast açılır, iş görev çubuğuna düşer.
+            Rescan bir iş başlatır: toast açılır, iş görev çubuğuna düşer.
           </p>
         } @else {
           <p class="nf-label">Volume groups · DC2</p>
@@ -440,80 +444,17 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
       font: var(--nf-type-meta);
       color: var(--nf-text-tertiary);
     }
-    .crumbs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 0 0 18px;
-      font: var(--nf-type-meta);
-      color: var(--nf-text-tertiary);
-    }
-    .crumbs__here {
-      color: var(--nf-text-secondary);
-    }
-    .head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-    }
-    .head__text {
-      flex: 1;
-      min-width: 0;
-    }
     .head__title {
       margin: 4px 0 0;
       font: var(--nf-type-title);
       letter-spacing: var(--nf-type-title-tracking);
       overflow-wrap: anywhere;
     }
-    .head__title.mono {
-      font-family: var(--nf-font-mono);
-    }
-    .head__actions {
-      display: flex;
-      gap: 8px;
-    }
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1px;
-      margin: 24px 0 0;
-      border-top: 1px solid var(--nf-line-rule);
-      border-bottom: 1px solid var(--nf-line-rule);
-      background: var(--nf-line-rule);
-    }
-    .facts > div {
-      padding: 14px 22px 16px;
-      background: var(--nf-surface-ground);
-    }
-    .facts > div:first-child {
-      padding-inline-start: 0;
-    }
-    .facts dd {
-      margin: 6px 0 0;
-      font: var(--nf-type-value-s);
-    }
-    .facts dd.mono {
-      font-family: var(--nf-font-mono);
-    }
-    .unit {
-      font-weight: 400;
-      color: var(--nf-text-tertiary);
-    }
     .note {
       max-width: 64ch;
       margin: 24px 0 0;
       font: var(--nf-type-meta);
       color: var(--nf-text-tertiary);
-    }
-    @container naif-shell (width < 1080px) {
-      .facts {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .facts > div:nth-child(odd) {
-        padding-inline-start: 0;
-      }
     }
     @container naif-shell (width < 720px) {
       .jobs,
@@ -554,6 +495,20 @@ export class InventoryShell implements OnInit {
   protected readonly view = signal('storage');
   protected readonly filter = signal('');
   protected readonly selected = signal<InventoryObject>(FIRST);
+  /** The object's place, for the breadcrumb: every level above it. */
+  protected readonly crumbs = computed<NaifCrumb[]>(() =>
+    this.selected().path.map((label) => ({ label, href: '#' + encodeURIComponent(label) })),
+  );
+  /** The kind, when Naif knows it: it gives the glyph and the label's word. */
+  protected readonly kindOf = computed<NaifKind | null>(() => KINDS[this.selected().kind] ?? null);
+  protected readonly tabs: NaifTab[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'configuration', label: 'Configuration' },
+    { id: 'related', label: 'Related objects', count: 4 },
+    { id: 'alarms', label: 'Alarms', count: 1, countTone: 'watch' },
+    { id: 'activity', label: 'Activity history' },
+  ];
+  protected readonly tab = signal<string | null>('overview');
   protected readonly current = computed(() => VIEWS.find((v) => v.id === this.view()) ?? VIEWS[0]);
   protected readonly shown = computed(() => {
     const q = this.filter().trim().toLowerCase();

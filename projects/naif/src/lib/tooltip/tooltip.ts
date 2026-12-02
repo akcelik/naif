@@ -300,7 +300,10 @@ export class NaifTooltips implements OnDestroy {
     this.current = a;
     const panel = this.panel();
     panel.textContent = text;
-    addToken(a.el, 'aria-describedby', this.id);
+    // A tooltip that only repeats the anchor's own name (an icon button's
+    // aria-label) would be read twice; it is then for the eye alone.
+    if (text.trim() !== a.el.getAttribute('aria-label')?.trim())
+      addToken(a.el, 'aria-describedby', this.id);
     if (this.shown) {
       this.layer?.reposition();
       return;
