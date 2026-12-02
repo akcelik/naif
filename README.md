@@ -52,6 +52,15 @@ The design is specified in `docs/naif/`:
 - `naif-kararlar.md`: decisions that revise it.
 - `naif-reference.html`: the visual reference.
 
+## The showcase on GitHub Pages
+
+`npm run build:pages` builds the showcase for a project site under `/naif/`
+(`BASE_HREF=/other/` for another path) into `dist/showcase/browser`, with a
+`404.html` so a link straight to a chapter opens it. The workflow
+`.github/workflows/pages.yml` runs the gates, lint and tests on every push to
+`main`, then publishes that folder. Once, in the repository: Settings → Pages →
+Source: "GitHub Actions".
+
 ## License
 
 MIT. The embedded fonts are under the SIL Open Font License; see

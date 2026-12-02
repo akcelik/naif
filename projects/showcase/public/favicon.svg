@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- The mark: an elif, the line every other is measured against (K-6).
+       text-primary on surface-ground, light and dark (gray-950 on gray-50,
+       gray-60 on gray-975). -->
+  <style>
+    rect { fill: #ECEDEF; }
+    path { stroke: #15171A; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #111316; }
+      path { stroke: #E7E9EC; }
+    }
+  </style>
+  <rect width="16" height="16" />
+  <path d="M8 2v12" stroke-width="2" fill="none" />
+</svg>
