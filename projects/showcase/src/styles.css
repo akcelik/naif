@@ -1,5 +1,68 @@
-/* The showcase scrolls as a page; the bar stays at the top (app.ts). */
+/* The showcase is a book (decision K-12): a serlevha to open it, a text
+   column and a margin of notes (hâşiye) on every leaf, figures set on the
+   paper without frames, a ketebe to close it. The page scrolls as a page;
+   the bar stays at the top (app.ts). */
 body {
   min-height: 100vh;
   background: var(--nf-surface-ground);
+}
+
+/* The measure of every leaf: the text column and the margin beside it. */
+.leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  column-gap: clamp(40px, 5vw, 80px);
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .leaf {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+}
+
+/* A label: the small capitals of the book. */
+.nf-label {
+  margin: 0;
+  font: var(--nf-type-label);
+  letter-spacing: var(--nf-type-label-tracking);
+  text-transform: uppercase;
+  color: var(--nf-text-tertiary);
+}
+
+/* A cetvel mark: a short rule before a chapter's label. */
+.nf-cetvel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nf-cetvel::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: var(--nf-text-tertiary);
+}
+
+/* Hâşiye: the notes in the margin — measures, tokens, sources. */
+.nf-note {
+  margin: 0 0 22px;
+  font: var(--nf-type-small);
+  color: var(--nf-text-tertiary);
+}
+.nf-note:last-child {
+  margin-bottom: 0;
+}
+.nf-note b {
+  display: block;
+  margin-bottom: 3px;
+  font: var(--nf-type-label);
+  letter-spacing: var(--nf-type-label-tracking);
+  text-transform: uppercase;
+  color: var(--nf-text-secondary);
+}
+.nf-note code {
+  font: var(--nf-type-mono);
+  font-size: inherit;
+  color: var(--nf-text-secondary);
 }

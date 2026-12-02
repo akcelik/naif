@@ -21,7 +21,7 @@ function elevenFortySix(): Date {
   imports: [Demo, ApiTable, NaifTag, NaifTagAdd, NaifStatus, NaifMeter],
   template: `
     <section class="component" id="tag" aria-labelledby="tag-h">
-      <div class="component__label">§8 · Tag</div>
+      <div class="component__label nf-cetvel">§8 · Tag</div>
       <h2 id="tag-h" class="component__title">Tag</h2>
       <p class="component__lead">
         Etiket bir kelimedir, bir plaka üzerinde: kenarsız, çizgisiz, zeminden bir ton ayrı. Değer
@@ -29,6 +29,10 @@ function elevenFortySix(): Date {
         px'lik hayalet bir × butonu vardır; adı etiketin kendisidir ("Remove env:prod"). Ekle
         butonunun plakası yoktur; plaka işaretçiyle gelir.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>mono 12; iç boşluk 2 8</p>
+        <p class="nf-note"><b>Kaldır</b>16 px ghost ×; ekle plakasız, hover’da plaka</p>
+      </div>
 
       <app-demo
         letter="A"
@@ -114,7 +118,7 @@ function elevenFortySix(): Date {
     </section>
 
     <section class="component" id="status" aria-labelledby="status-h">
-      <div class="component__label">§9 · Status</div>
+      <div class="component__label nf-cetvel">§9 · Status</div>
       <h2 id="status-h" class="component__title">Status</h2>
       <p class="component__lead">
         Durum her zaman bir nokta ve bir sözdür; yalnız renkle anlatılmaz. Dolu nokta nesnenin
@@ -122,6 +126,12 @@ function elevenFortySix(): Date {
         halka bilinmeyeni. Normal durumda söz nötr kalır; eşik aşılınca söz de renklenir ve 500
         ağırlığı alır. Eski veri hiçbir zaman yeşil görünmez.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>6 px nokta ve yanında söz</p>
+        <p class="nf-note">
+          <b>Eski veri</b>kesik halka, gri değer ve <code>as of</code> saati; asla yeşil değil
+        </p>
+      </div>
 
       <app-demo
         letter="A"
@@ -240,13 +250,20 @@ function elevenFortySix(): Date {
     </section>
 
     <section class="component" id="meter" aria-labelledby="meter-h">
-      <div class="component__label">§9 · Meter</div>
+      <div class="component__label nf-cetvel">§9 · Meter</div>
       <h2 id="meter-h" class="component__title">Meter</h2>
       <p class="component__lead">
         Meter bir değerin eşiğe uzaklığını gösterir. Çentik eşiktir; renk ancak eşik geçilince
         gelir. 2 px iz ve 2 px dolgu ölçümün kendisidir, çerçeve değildir. Eşikler politika
         verisidir: API'den gelir, sayfada sabit yazılmaz.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>2 px iz, 2 px dolgu</p>
+        <p class="nf-note">
+          <b>Eşik</b><code>status-watch</code> · <code>status-critical</code>;
+          <code>aria-valuetext</code> eşiği söyler
+        </p>
+      </div>
 
       <app-demo
         letter="A"

@@ -10,7 +10,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
   imports: [Demo, ApiTable, NaifButton, NaifButtonGroup],
   template: `
     <section class="component" id="button" aria-labelledby="button-h">
-      <div class="component__label">§7 · Button</div>
+      <div class="component__label nf-cetvel">§7 · Button</div>
       <h2 id="button-h" class="component__title">Button</h2>
       <p class="component__lead">
         Butonlar çizilmez, hissedilir: kenarsız, çizgisiz bir plaka, zeminden bir ton ayrı. Primary
@@ -19,6 +19,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
         söyler: daha koyu bir ton, mürekkebin aharlı kâğıda işlemesi gibi plakaya yayılır. Etiket
         yerinden oynamaz. Yetkisiz bir eylem gizlenmez: pasif görünür ve nedenini söyler.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>28 · 32 · 40 px; iç boşluk 10 · 14 · 18</p>
+        <p class="nf-note">
+          <b>Plaka</b><code>fill-plate</code>; primary <code>fill-accent-plate</code>
+        </p>
+        <p class="nf-note"><b>Hareket</b>ton plakaya yayılır, 320 ms; azaltılmış harekette durur</p>
+        <p class="nf-note"><b>Odak</b>soluk hâle, <code>focus-halo</code> (K-10)</p>
+      </div>
       <app-demo
         letter="A"
         heading="Varyantlar ve durumlar"

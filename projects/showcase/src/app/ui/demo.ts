@@ -8,60 +8,82 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 
 /**
- * One example, drawn in the theme chosen in the bar — light, dark, or the
- * system's (decision K-11). The panel takes the page's `color-scheme`, so
- * switching the theme switches every example with it.
+ * One figure of the book (decision K-12): the example set on the paper with
+ * no frame and no panel, its caption under it as a book has it — "Şekil A",
+ * the title, one sentence. Drawn in the theme chosen in the bar (K-11).
  *
- *   <app-demo heading="Variants" description="…">
+ *   <app-demo letter="A" heading="Variants" description="…">
  *     <ng-template> …examples… </ng-template>
  *   </app-demo>
+ *
+ * The caption comes first in the document, so a screen reader meets the
+ * title before the example; it is set under the example on the page.
+ * `level` is the caption's heading level: 3 under a component, 2 on a page
+ * of its own.
  */
 @Component({
   selector: 'app-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
   template: `
-    <section class="demo" [attr.aria-labelledby]="id">
-      @if (letter()) {
-        <div class="demo__label">{{ letter() }} · {{ heading() }}</div>
-      }
-      <h2 [id]="id">{{ heading() }}</h2>
-      @if (description()) {
-        <p class="desc">{{ description() }}</p>
-      }
-      <div class="panel" lang="en">
+    <figure class="fig" [attr.aria-labelledby]="id">
+      <figcaption class="cap">
+        @if (letter()) {
+          <span class="nf-label cap__no">Şekil {{ letter() }}</span>
+        }
+        <span class="cap__text">
+          @if (level() === 2) {
+            <h2 class="cap__title" [id]="id">{{ heading() }}</h2>
+          } @else {
+            <h3 class="cap__title" [id]="id">{{ heading() }}</h3>
+          }
+          @if (description()) {
+            <span class="cap__desc">{{ description() }}</span>
+          }
+        </span>
+      </figcaption>
+      <div class="body" lang="en">
         <ng-container [ngTemplateOutlet]="body()" />
       </div>
-    </section>
+    </figure>
   `,
   styles: `
-    .demo {
-      margin-top: 56px;
+    .fig {
+      display: flex;
+      flex-direction: column-reverse;
+      margin: 72px 0 0;
+      padding: 0;
     }
-    .demo__label {
-      margin-bottom: 6px;
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
-      color: var(--nf-text-tertiary);
+    .body {
+      min-width: 0;
     }
-    h2 {
-      margin: 0;
-      font: var(--nf-type-section);
-      letter-spacing: var(--nf-type-section-tracking);
+    .cap {
+      display: flex;
+      gap: 16px;
+      margin-top: 24px;
+      max-width: 88ch;
     }
-    .desc {
-      max-width: 78ch;
-      margin: 8px 0 0;
+    .cap__no {
+      flex: none;
+      padding-top: 3px;
       color: var(--nf-text-secondary);
     }
-    .panel {
-      min-width: 0;
-      margin-top: 18px;
-      padding: 18px;
-      border: 1px solid var(--nf-line-frame);
-      background: var(--nf-surface-ground);
+    .cap__text {
+      display: block;
+    }
+    .cap__title {
+      display: inline;
+      margin: 0;
+      font: var(--nf-type-meta);
+      font-weight: 500;
       color: var(--nf-text-primary);
+    }
+    .cap__title::after {
+      content: ' ';
+    }
+    .cap__desc {
+      font: var(--nf-type-meta);
+      color: var(--nf-text-tertiary);
     }
   `,
 })
@@ -69,8 +91,10 @@ export class Demo {
   private static next = 0;
   protected readonly id = `demo-${Demo.next++}`;
   readonly heading = input.required<string>();
-  /** The plate's letter on the page (A, B, C …), as the reference marks them. */
+  /** The figure's letter on the page (A, B, C …). */
   readonly letter = input('');
   readonly description = input('');
+  /** The caption's heading level: 3 under a component section, 2 on a page. */
+  readonly level = input<2 | 3>(3);
   protected readonly body = contentChild.required(TemplateRef);
 }

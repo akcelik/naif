@@ -36,7 +36,7 @@ const REASON = 'Requires Compute Operator role';
   imports: [Demo, ApiTable, NaifCheckbox, NaifRadioGroup, NaifRadio, NaifSwitch, NaifSegmented],
   template: `
     <section class="component" id="checkbox" aria-labelledby="checkbox-h">
-      <div class="component__label" lang="en">§8 · Checkbox</div>
+      <div class="component__label nf-cetvel" lang="en">§8 · Checkbox</div>
       <h2 id="checkbox-h" class="component__title">Checkbox</h2>
       <p class="component__lead">
         Checkbox bir plaka üzerinde bir işarettir: 16 px bir kutu, butonun plakasından bir ton koyu,
@@ -45,6 +45,13 @@ const REASON = 'Requires Compute Operator role';
         plaka tonunu alır. Yetkisiz bir ayar gizlenmez: odaklanabilir kalır, nedenini söyler ve
         değişmez.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>16 × 16 kutu; etiketiyle tek tıklama satırı</p>
+        <p class="nf-note">
+          <b>İşaret</b>onay 1.5 px <code>text-primary</code>, plakaya karşı ≥ 3:1
+        </p>
+        <p class="nf-note"><b>Yapı</b>native <code>input</code>, <code>appearance: none</code></p>
+      </div>
       <app-demo
         letter="A"
         heading="Durumlar"
@@ -113,13 +120,19 @@ const REASON = 'Requires Compute Operator role';
     </section>
 
     <section class="component" id="radio" aria-labelledby="radio-h">
-      <div class="component__label" lang="en">§8 · Radio</div>
+      <div class="component__label nf-cetvel" lang="en">§8 · Radio</div>
       <h2 id="radio-h" class="component__title">Radio</h2>
       <p class="component__lead">
         Radio checkbox’ın akrabasıdır: 16 px yuvarlak bir plaka, seçiliyken içinde 6 px bir nokta.
         Grup bir radiogroup’tur ve değeri tutar; radiolar native’dir ve aynı adı paylaşır. Böylece
         ok tuşları platformun yaptığı gibi gezer ve seçer, Tab bir kez durur.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>16 px daire plaka; içte 6 px nokta</p>
+        <p class="nf-note">
+          <b>Yapı</b>native radio, <code>radiogroup</code>; ok tuşları tarayıcının
+        </p>
+      </div>
       <app-demo
         letter="A"
         heading="Durumlar"
@@ -186,7 +199,7 @@ const REASON = 'Requires Compute Operator role';
     </section>
 
     <section class="component" id="switch" aria-labelledby="switch-h">
-      <div class="component__label" lang="en">§8 · Switch</div>
+      <div class="component__label nf-cetvel" lang="en">§8 · Switch</div>
       <h2 id="switch-h" class="component__title">Switch</h2>
       <p class="component__lead">
         Switch hemen etkili olan bir ayardır: 30 × 16 bir iz ve üzerinde 10 px kare bir düğme.
@@ -194,6 +207,14 @@ const REASON = 'Requires Compute Operator role';
         tonunda. Düğme anında yer değiştirir, hiçbir şey kaymaz. Native bir checkbox’tır,
         role="switch" taşır.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>30 × 16 iz; 10 × 10 düğme, 3 px içeride</p>
+        <p class="nf-note">
+          <b>Açık</b>iz <code>fill-accent-plate-hover</code>, düğme <code>accent</code>; anında yer
+          değiştirir
+        </p>
+        <p class="nf-note"><b>Yapı</b>native checkbox, <code>role="switch"</code></p>
+      </div>
       <app-demo
         letter="A"
         heading="Durumlar"
@@ -248,7 +269,7 @@ const REASON = 'Requires Compute Operator role';
     </section>
 
     <section class="component" id="segmented" aria-labelledby="segmented-h">
-      <div class="component__label" lang="en">§8 · Segmented</div>
+      <div class="component__label nf-cetvel" lang="en">§8 · Segmented</div>
       <h2 id="segmented-h" class="component__title">Segmented</h2>
       <p class="component__lead">
         Segmented iki ila dört seçenekten birini seçtirir: yan yana plakalar, aralarında bir kıl
@@ -256,6 +277,11 @@ const REASON = 'Requires Compute Operator role';
         yok. İsteğe bağlı sayaç mono yazılır. Arkasında native radiolar vardır: ok tuşları seçer,
         formlar değeri okur.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>30 px; parçalar arasında 1 px zemin</p>
+        <p class="nf-note"><b>Seçili</b><code>fill-accent-plate</code>, <code>accent</code> 500</p>
+        <p class="nf-note"><b>Yapı</b>native radio, <code>radiogroup</code></p>
+      </div>
       <app-demo
         letter="A"
         heading="Durumlar"

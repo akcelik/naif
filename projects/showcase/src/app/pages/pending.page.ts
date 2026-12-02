@@ -42,11 +42,8 @@ import { Page } from '../ui/page';
   styles: `
     .state {
       display: flex;
-      gap: 18px;
-      margin-top: 28px;
-      padding: 28px;
-      border: 1px solid var(--nf-line-frame);
-      background: var(--nf-surface-sheet);
+      gap: 24px;
+      margin-top: 72px;
     }
     .ring {
       flex: none;
@@ -76,7 +73,7 @@ import { Page } from '../ui/page';
     }
     .parts li {
       padding: 2px 8px;
-      border: 1px solid var(--nf-line-frame);
+      background: var(--nf-fill-plate);
       font: var(--nf-type-small);
       font-family: var(--nf-font-mono);
     }

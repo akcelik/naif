@@ -1,46 +1,58 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
- * The head of a plate page: a label, the title, one paragraph — then the
- * plates. Text is set in a measure the eye can hold (78ch), the plates take
- * the width.
+ * A leaf of the book (decision K-12): its unvan — a label, the title, one
+ * paragraph — in the text column, and the margin beside it for notes
+ * (`<div hasiye>…</div>`, the hâşiye). Then the leaf's own content.
+ *
+ *   <app-page label="Faz 2 · §7–§9" heading="Temel kontroller" lead="…">
+ *     <div hasiye><p class="nf-note"><b>Ortak dil</b>…</p></div>
+ *     …
+ *   </app-page>
  */
 @Component({
   selector: 'app-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="page">
-      <header class="head">
-        <div class="label">{{ label() }}</div>
-        <h1>{{ heading() }}</h1>
-        @if (lead()) {
-          <p class="lead">{{ lead() }}</p>
-        }
+    <article class="page" lang="tr">
+      <header class="unvan leaf">
+        <div>
+          <p class="nf-label">{{ label() }}</p>
+          <h1>{{ heading() }}</h1>
+          @if (lead()) {
+            <p class="lead">{{ lead() }}</p>
+          }
+        </div>
+        <div class="hasiye">
+          <ng-content select="[hasiye]" />
+        </div>
       </header>
       <ng-content />
-    </div>
+    </article>
   `,
   styles: `
     .page {
-      max-width: 1440px;
+      display: block;
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 40px clamp(16px, 3vw, 40px) 64px;
+      padding: 0 clamp(24px, 6vw, 80px);
     }
-    .label {
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
-      color: var(--nf-text-secondary);
+    .unvan {
+      padding-top: clamp(56px, 8vw, 112px);
     }
     h1 {
-      margin: 8px 0 0;
-      font: var(--nf-type-section);
-      letter-spacing: var(--nf-type-section-tracking);
+      margin: 16px 0 0;
+      font: var(--nf-type-title);
+      font-weight: 500;
+      letter-spacing: var(--nf-type-title-tracking);
     }
     .lead {
-      max-width: 78ch;
-      margin: 8px 0 0;
+      max-width: 60ch;
+      margin: 16px 0 0;
       color: var(--nf-text-secondary);
+    }
+    .hasiye {
+      padding-top: 30px;
     }
   `,
 })

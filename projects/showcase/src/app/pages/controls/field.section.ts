@@ -31,7 +31,9 @@ interface FieldState {
   ],
   template: `
     <section class="component" id="text-field" aria-labelledby="field-h">
-      <div class="component__label" lang="en">§8 · Text field, search, select, read-only</div>
+      <div class="component__label nf-cetvel" lang="en">
+        §8 · Text field, search, select, read-only
+      </div>
       <h2 id="field-h" class="component__title">Text field</h2>
       <p class="component__lead">
         Alanlar da çizilmez, hissedilir: kenarsız bir plaka, zeminden bir ton ayrı. Plaka alanın
@@ -40,6 +42,17 @@ interface FieldState {
         kırmızının soluk tonuna boyar ve ne olduğunu altında söyler. Etiket üstte gerçek bir
         &lt;label&gt;'dır. Angular formları doğrudan native input'a ve select'e bağlanır.
       </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>32 px; iç boşluk 0 10; etiket üstte, 6 px</p>
+        <p class="nf-note">
+          <b>Hâller</b>hover <code>fill-plate-hover</code> · odak
+          <code>fill-accent-plate-hover</code> · hata <code>fill-critical-quiet</code>
+        </p>
+        <p class="nf-note">
+          <b>Erişilebilirlik</b>gerçek <code>&lt;label for&gt;</code>; ipucu ve hata
+          <code>aria-describedby</code>
+        </p>
+      </div>
 
       <app-demo
         letter="A"

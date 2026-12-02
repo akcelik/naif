@@ -49,14 +49,14 @@ export const PHASES: Phase[] = [
     title: 'Temel kontroller',
     scope: 'Button, field, select, checkbox, radio, switch, segmented, tag, status, meter',
     sections: '§7–§9',
-    progress: 'active',
+    progress: 'done',
   },
   {
     id: '2b',
     title: 'Katmanlar',
     scope: 'Overlay, menu, select paneli, dialog, onay, toast, tooltip',
     sections: '§17',
-    progress: 'pending',
+    progress: 'active',
   },
   {
     id: '3',
@@ -144,10 +144,10 @@ export interface Tab {
 
 export const TABS: Tab[] = [
   { id: 'giris', label: 'Giriş', phase: '—', sections: '§1–§2', progress: 'done' },
-  { id: 'durum', label: 'Durum', phase: '—', sections: '§16', progress: 'done' },
+  { id: 'durum', label: 'Yol', phase: '—', sections: '§16', progress: 'done' },
   { id: 'temel', label: 'Temel', phase: '1', sections: '§3–§6', progress: 'done' },
   { id: 'ikonlar', label: 'İkonlar', phase: '1b', sections: '§21', progress: 'done' },
-  { id: 'kontroller', label: 'Kontroller', phase: '2', sections: '§7–§9', progress: 'active' },
+  { id: 'kontroller', label: 'Kontroller', phase: '2', sections: '§7–§9', progress: 'done' },
   { id: 'katmanlar', label: 'Katmanlar', phase: '2b', sections: '§17', progress: 'pending' },
   { id: 'kabuk', label: 'Kabuk', phase: '3', sections: '§10, §18', progress: 'pending' },
   { id: 'kartlar', label: 'Nesne kartları', phase: '3', sections: '§11, §13', progress: 'pending' },

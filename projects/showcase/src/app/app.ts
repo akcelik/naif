@@ -2,37 +2,36 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { NaifIcon, NaifTheme, NaifThemeMode } from 'naif';
-import { TABS } from './catalog';
+import { NaifTheme, NaifThemeMode } from 'naif';
+import { PHASES, TABS, Tab } from './catalog';
 
 /**
- * The showcase is laid out the way Naif lays out a reference: one bar — the
- * mark, the areas of the spec as tabs, the light / dark choice — and under it
- * a single column of plates. No rail, no side list: the page is a sheet of
- * paper ruled once at the top, as a manuscript page is ruled by its cetvel.
+ * The showcase is a book (decision K-12). One bar holds the mark, the
+ * chapters that are written and the theme; where you are is a nokta — the
+ * status dot — before the word, never a box or an underline. Chapters still
+ * to come are not listed: the Yol page says where the path stands. Every
+ * page closes with a ketebe, the scribe's colophon.
  */
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, NaifIcon],
+  imports: [RouterOutlet, RouterLink],
   template: `
     <a class="skip" href="#main">İçeriğe geç</a>
     <header class="bar">
       <div class="bar__in">
-        <a class="brand" routerLink="/">
-          <span class="brand__elif" aria-hidden="true"></span>
-          <span class="brand__name">Naif</span>
-          <span class="brand__tag" lang="tr">Çizgi dili</span>
+        <a class="mark" routerLink="/">
+          <span class="mark__elif" aria-hidden="true"></span>
+          <span>Naif</span>
         </a>
-        <nav class="tabs" aria-label="Bölümler">
+        <nav class="nav" aria-label="Bölümler">
           @for (tab of tabs; track tab.id) {
             <a
-              class="tab"
-              [class.is-active]="tab.id === activeTab()"
-              [class.is-pending]="tab.progress === 'pending'"
+              class="nav__item"
+              [class.is-here]="tab.id === activeTab()"
               [routerLink]="tab.id === 'giris' ? '/' : '/' + tab.id"
               [attr.aria-current]="tab.id === activeTab() ? 'page' : null"
-              >{{ tab.label }}</a
+              ><span class="nokta" aria-hidden="true"></span>{{ tab.label }}</a
             >
           }
         </nav>
@@ -45,7 +44,7 @@ import { TABS } from './catalog';
               [attr.aria-pressed]="theme.mode() === m.id"
               (click)="setMode(m.id)"
             >
-              <naif-icon [name]="m.icon" [size]="14" />{{ m.label }}
+              <span class="nokta" aria-hidden="true"></span>{{ m.label }}
             </button>
           }
         </div>
@@ -54,6 +53,11 @@ import { TABS } from './catalog';
     <main id="main" class="main" tabindex="-1">
       <router-outlet />
     </main>
+    <footer class="ketebe">
+      <span class="ketebe__nokta" aria-hidden="true"></span>
+      <p class="nf-label">Ketebe</p>
+      <p class="ketebe__text">Naif, çizgi dili · {{ path }} · MIT lisansı</p>
+    </footer>
   `,
   styles: `
     :host {
@@ -65,144 +69,142 @@ import { TABS } from './catalog';
       top: -48px;
       z-index: 20;
       padding: 6px 10px;
-      border: 1px solid var(--nf-line-control);
-      background: var(--nf-surface-sheet);
+      background: var(--nf-fill-plate);
       color: var(--nf-text-primary);
     }
     .skip:focus {
       top: 8px;
     }
 
-    /* The one rule at the top of the page. */
+    /* The bar: paper on paper, no rule under it. */
     .bar {
       position: sticky;
       top: 0;
       z-index: 10;
       background: var(--nf-surface-ground);
-      box-shadow: inset 0 -1px 0 var(--nf-line-rule);
     }
     .bar__in {
       display: flex;
-      align-items: stretch;
-      gap: 0 24px;
-      max-width: 1440px;
+      align-items: center;
+      gap: 24px 48px;
+      max-width: 1280px;
+      min-height: 72px;
       margin: 0 auto;
-      padding: 0 clamp(16px, 3vw, 40px);
+      padding: 0 clamp(24px, 6vw, 80px);
     }
-    .brand {
+    .mark {
       display: flex;
       align-items: center;
       gap: 12px;
-      min-height: 56px;
       color: var(--nf-text-primary);
+      font: var(--nf-type-name);
       text-decoration: none;
       white-space: nowrap;
     }
-    /* The mark is an elif: one upright line — the first letter, the line
-       every other is measured against. */
-    .brand__elif {
+    /* The mark is an elif: the first letter, the line every other is
+       measured against. */
+    .mark__elif {
       width: 1px;
-      height: 22px;
+      height: 20px;
       background: var(--nf-text-primary);
     }
-    .brand__name {
-      font: var(--nf-type-body);
-      font-weight: 600;
-    }
-    @media (max-width: 1360px) {
-      .brand__tag {
-        display: none;
-      }
-    }
-    .brand__tag {
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
-      color: var(--nf-text-tertiary);
-    }
-
-    /* Tabs (spec §10): the bar's own rule is inset, so the 2px mark of the
-       active tab sits on it and is never clipped by the scroll. */
-    .tabs {
+    .nav {
       display: flex;
       flex: 1 1 0;
+      gap: 4px 28px;
       min-width: 0;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .tab {
-      display: inline-flex;
-      align-items: center;
-      padding: 0 11px;
-      font: var(--nf-type-body);
-      color: var(--nf-text-secondary);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .tab:hover {
-      color: var(--nf-text-primary);
-    }
-    .tab.is-pending {
-      color: var(--nf-text-tertiary);
-    }
-    .tab.is-active {
-      color: var(--nf-accent);
-      font-weight: 500;
-      box-shadow: inset 0 -2px 0 var(--nf-accent);
-    }
-    .tab:focus-visible {
-      outline: 1px solid var(--nf-accent);
-      outline-offset: -3px;
-    }
-
-    /* Light / dark / system: a segmented control (spec §8). */
-    .mode {
-      display: flex;
-      align-self: center;
-      height: 30px;
-      border: 1px solid var(--nf-line-control);
-    }
+    .nav__item,
     .mode__opt {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 0 12px;
+      gap: 8px;
+      padding: 6px 0;
       border: 0;
-      background: transparent;
-      color: var(--nf-text-secondary);
-      font: var(--nf-type-meta);
+      background: none;
+      color: var(--nf-text-tertiary);
+      font: var(--nf-type-control);
+      font-weight: 400;
+      text-decoration: none;
+      white-space: nowrap;
       cursor: pointer;
     }
-    .mode__opt + .mode__opt {
-      border-left: 1px solid var(--nf-line-frame);
-    }
-    .mode__opt:hover {
-      color: var(--nf-text-primary);
-    }
+    .nav__item:hover,
+    .mode__opt:hover,
+    .nav__item.is-here,
     .mode__opt.is-on {
       color: var(--nf-text-primary);
-      font-weight: 500;
-      box-shadow: inset 0 -2px 0 var(--nf-text-primary);
+    }
+    /* Where you are: a nokta before the word. The place is kept for it on
+       every item, so nothing moves when it comes. */
+    .nokta {
+      flex: none;
+      width: var(--nf-dot);
+      height: var(--nf-dot);
+      border-radius: 50%;
+    }
+    .is-here .nokta,
+    .is-on .nokta {
+      background: var(--nf-text-primary);
+    }
+    .nav__item:focus-visible,
+    .mode__opt:focus-visible {
+      outline: 1px solid transparent;
+      box-shadow: var(--nf-focus-halo);
+    }
+    .mode {
+      display: flex;
+      gap: 20px;
     }
 
     .main {
       display: block;
-      background: var(--nf-surface-ground);
     }
     .main:focus {
       outline: none;
     }
 
+    /* Ketebe: the colophon, where a scribe set down the work's end. */
+    .ketebe {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 128px 24px 96px;
+      text-align: center;
+    }
+    .ketebe__nokta {
+      width: var(--nf-dot);
+      height: var(--nf-dot);
+      border-radius: 50%;
+      background: var(--nf-text-primary);
+    }
+    .ketebe__text {
+      margin: 0;
+      font: var(--nf-type-small);
+      color: var(--nf-text-tertiary);
+    }
+
+    @media (max-width: 900px) {
+      .bar__in {
+        flex-wrap: wrap;
+        padding-block: 16px;
+      }
+      .nav {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
     @media (forced-colors: active) {
       .bar {
         border-bottom: 1px solid CanvasText;
       }
-      .tab.is-active,
-      .mode__opt.is-on {
-        text-decoration: underline;
-        text-underline-offset: 6px;
-      }
-      .brand__elif {
+      .is-here .nokta,
+      .is-on .nokta,
+      .ketebe__nokta,
+      .mark__elif {
         forced-color-adjust: none;
         background: CanvasText;
       }
@@ -212,12 +214,21 @@ import { TABS } from './catalog';
 export class App {
   protected readonly theme = inject(NaifTheme);
   private readonly router = inject(Router);
-  protected readonly tabs = TABS;
-  protected readonly modes: { id: NaifThemeMode; label: string; icon: string }[] = [
-    { id: 'light', label: 'Açık', icon: 'sun' },
-    { id: 'dark', label: 'Koyu', icon: 'moon' },
-    { id: 'system', label: 'Sistem', icon: 'monitor' },
+  /** Written chapters, then the path itself. */
+  protected readonly tabs: Tab[] = [
+    ...TABS.filter((t) => t.id !== 'durum' && t.progress !== 'pending'),
+    ...TABS.filter((t) => t.id === 'durum'),
   ];
+  protected readonly modes: { id: NaifThemeMode; label: string }[] = [
+    { id: 'light', label: 'Açık' },
+    { id: 'dark', label: 'Koyu' },
+    { id: 'system', label: 'Sistem' },
+  ];
+  protected readonly path = (() => {
+    const done = PHASES.filter((p) => p.progress === 'done').length;
+    const active = PHASES.find((p) => p.progress === 'active');
+    return `${done} faz tamam${active ? `, Faz ${active.id} sürüyor` : ''}`;
+  })();
 
   private readonly url = toSignal(
     this.router.events.pipe(

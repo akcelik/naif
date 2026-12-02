@@ -7,7 +7,7 @@ import { Demo } from '../ui/demo';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Demo],
   template: `
-    <app-demo heading="Roller">
+    <app-demo [level]="2" heading="Roller">
       <ng-template>
         <div class="roles">
           @for (r of roles; track r.id) {
@@ -28,6 +28,7 @@ import { Demo } from '../ui/demo';
     </app-demo>
 
     <app-demo
+      [level]="2"
       heading="Ayrıştırma ve hizalama"
       description="ss02, HV-DC1-N01 ile HV-DCl-NO1'i ayırır; tnum sayı kolonlarını hizalar. Birim ayrı span'dir, text-tertiary ve 400 ağırlıkta."
     >

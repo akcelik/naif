@@ -132,3 +132,14 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - Kapsam: `naif-button`, tag'in ekle ve kaldır butonları. Checkbox, radio, switch ve segmented 1 px accent outline'da kalır.
 
 **K-11 — Showcase seçilen temayı gösterir.** Kullanıcı isteği: örnekler artık açık ve koyu yan yana çizilmez; üst çubuktaki seçim (açık, koyu, sistem) neyse bileşenler o temada görünür. K-5'teki yan yana kuralı kalkar. Token tabloları iki değeri de yazmaya devam eder.
+
+**K-12 — Showcase bir kitaptır.** Kullanıcı eski showcase'i "kıdemli bir kreatif direktör için kötü ve hiç naif değil" buldu; üç yön sunuldu (Kitap, Pano, Silsile; artifact "Naif showcase — üç tasarım"), kullanıcı Kitap'ı seçti. K-5'in yerleşimi bununla değişir.
+- **Serlevha:** açılış. Bol boşluk, ad, tek cümle ("Çizilmez, hissedilir."), kısa bir paragraf; kenarda "naif" kelimesinin tanımı ve gerçek bileşenlerden küçük bir örnek. Kart ve girih bandı yok.
+- **Metin ve hâşiye:** her sayfa iki sütundur. Metin solda yalnız anlatır; ölçüler, token'lar ve kaynaklar sağda, kenar notu olarak durur.
+- **Lügat:** kavramlar (K-6) kart değil sözlük maddesidir; her maddenin işareti kenarda kütüphanenin kendi bileşeni ya da token'ıdır.
+- **Şekil:** örnekler çerçevesiz, panelsiz, kâğıdın üstündedir; altında "Şekil A" altyazısı.
+- **Künye:** API tablosu çerçevesiz ve bantsız; başlığın altında bir rule, satırlar arasında row çizgisi.
+- **Bâb:** her bileşen bir bölümdür; etiketinin önünde kısa bir cetvel işareti (28 px).
+- **Üst çubuk:** marka (elif + ad), yazılmış bölümler ve tema sözcükleri. Bulunulan yer sözcüğün önünde bir noktadır; kutu ve alt çizgi yok, çubuğun altında da çizgi yok. Henüz gelmemiş bölümler çubukta yer almaz; Yol sayfası (eski Durum) onları gösterir.
+- **Ketebe:** her sayfanın sonunda bir nokta ve kısa kayıt (faz durumu, lisans).
+- Bu kitaptaki tek çizgiler, çizgi token'larını gösteren örnek ve tablo satırlarıdır.

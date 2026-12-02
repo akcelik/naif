@@ -15,7 +15,7 @@ import { Page } from '../ui/page';
   imports: [Page, RouterLink],
   template: `
     <app-page
-      label="Durum · Seyr-i süluk"
+      label="Yol · Seyr-i süluk · §16"
       heading="Yol, makam makam"
       lead="Yolcu bir makamı geçmeden ötekine varmaz. Naif de faz faz kurulur; her faz bitince durulur, bakılır, sonra yürünür. Bu sayfa spec'in fazlarını ve bileşenlerini şu anki hâlleriyle gösterir: durum, nokta ve sözle."
     >
@@ -113,8 +113,9 @@ import { Page } from '../ui/page';
   `,
   styles: `
     h2 {
-      margin: 56px 0 14px;
+      margin: 96px 0 18px;
       font: var(--nf-type-section);
+      font-weight: 500;
       letter-spacing: var(--nf-type-section-tracking);
     }
     .label {
@@ -124,22 +125,13 @@ import { Page } from '../ui/page';
       color: var(--nf-text-tertiary);
     }
 
-    /* Stat strip (spec §10): page-level, shared lines on the ground. */
+    /* Stat strip (spec §10), set as a book sets figures: four values on the
+       paper, space between them and no rule. */
     .strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      margin: 28px 0 0;
-      background: var(--nf-line-rule);
-      border-top: 1px solid var(--nf-line-rule);
-      border-bottom: 1px solid var(--nf-line-rule);
-    }
-    .cell {
-      padding: 16px 22px 18px;
-      background: var(--nf-surface-ground);
-    }
-    .cell:first-child {
-      padding-left: 0;
+      gap: 32px;
+      margin: 72px 0 0;
     }
     .cell dd {
       margin: 0;
@@ -159,10 +151,9 @@ import { Page } from '../ui/page';
       color: var(--nf-text-tertiary);
     }
 
-    /* A data list (spec §6): sheet, frame, band header, rows edge to edge. */
+    /* A book's table: no frame, no band; a rule under the head, the row
+       line between entries. */
     .sheet {
-      border: 1px solid var(--nf-line-frame);
-      background: var(--nf-surface-sheet);
       overflow-x: auto;
     }
     table {
@@ -170,19 +161,16 @@ import { Page } from '../ui/page';
       border-collapse: collapse;
     }
     th {
-      height: 34px;
-      padding: 0 11px;
-      background: var(--nf-surface-band);
-      border-bottom: 1px solid var(--nf-line-row);
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
+      height: 30px;
+      padding: 0 16px 0 0;
+      border-bottom: 1px solid var(--nf-line-rule);
+      font: var(--nf-type-small);
       text-align: left;
       color: var(--nf-text-tertiary);
     }
     td {
       height: 40px;
-      padding: 0 11px;
+      padding: 0 16px 0 0;
       border-bottom: 1px solid var(--nf-line-row);
     }
     tbody tr:last-child td {

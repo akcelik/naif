@@ -1,13 +1,19 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** The prop table of a component page: name, type, default, note. */
+/**
+ * A component's künye — its record of identity: the props it takes, their
+ * types, defaults and notes (decision K-12). Set as a book's table: no frame
+ * and no band, a rule under the head and the row line between entries.
+ */
 @Component({
   selector: 'app-api-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="api" [attr.aria-labelledby]="id">
-      <h2 [id]="id">API{{ of() ? ' · ' + of() : '' }}</h2>
-      <div class="sheet">
+    <section class="kunye" [attr.aria-labelledby]="id">
+      <h3 class="nf-label" [id]="id">
+        Künye<span class="of"> · API{{ of() ? ' · ' + of() : '' }}</span>
+      </h3>
+      <div class="scroll" role="region" tabindex="0" [attr.aria-labelledby]="id">
         <table>
           <thead>
             <tr>
@@ -20,9 +26,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           <tbody>
             @for (row of rows(); track row[0]) {
               <tr>
-                <td class="mono strong">{{ row[0] }}</td>
-                <td class="mono">{{ row[1] }}</td>
-                <td class="mono muted">{{ row[2] }}</td>
+                <td class="mono strong" lang="en">{{ row[0] }}</td>
+                <td class="mono" lang="en">{{ row[1] }}</td>
+                <td class="mono muted" lang="en">{{ row[2] }}</td>
                 <td class="muted">{{ row[3] }}</td>
               </tr>
             }
@@ -32,17 +38,17 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </section>
   `,
   styles: `
-    .api {
-      margin-top: 56px;
+    .kunye {
+      margin-top: 72px;
     }
-    h2 {
-      margin: 0 0 14px;
-      font: var(--nf-type-section);
-      letter-spacing: var(--nf-type-section-tracking);
+    h3 {
+      color: var(--nf-text-secondary);
     }
-    .sheet {
-      border: 1px solid var(--nf-line-frame);
-      background: var(--nf-surface-sheet);
+    .of {
+      color: var(--nf-text-tertiary);
+    }
+    .scroll {
+      margin-top: 14px;
       overflow-x: auto;
     }
     table {
@@ -50,23 +56,18 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       border-collapse: collapse;
     }
     th {
-      height: 34px;
-      padding: 0 11px;
-      background: var(--nf-surface-band);
-      border-bottom: 1px solid var(--nf-line-row);
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
+      height: 30px;
+      padding: 0 16px 0 0;
+      border-bottom: 1px solid var(--nf-line-rule);
+      font: var(--nf-type-small);
       text-align: left;
       color: var(--nf-text-tertiary);
     }
     td {
       height: 38px;
-      padding: 0 11px;
+      padding: 0 16px 0 0;
       border-bottom: 1px solid var(--nf-line-row);
-    }
-    tbody tr:last-child td {
-      border-bottom: 0;
+      vertical-align: middle;
     }
     .mono {
       font: var(--nf-type-mono);

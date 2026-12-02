@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { NAIF_ICON_NAMES, NAIF_SPEC_ICONS, NaifIcon, naifIconWeight } from 'naif';
+import {
+  NAIF_ICON_NAMES,
+  NAIF_SPEC_ICONS,
+  NaifField,
+  NaifIcon,
+  NaifInput,
+  naifIconWeight,
+} from 'naif';
 import { Demo } from '../ui/demo';
 import { Page } from '../ui/page';
 
@@ -7,29 +14,31 @@ import { Page } from '../ui/page';
 @Component({
   selector: 'app-icons-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Demo, NaifIcon],
+  imports: [Page, Demo, NaifIcon, NaifField, NaifInput],
   template: `
     <app-page
       label="İkonlar · Girih · §21 · Faz 1b"
       heading="İkonlar"
       lead="16 × 16 ızgara, her yönde 1.5 birim pay; kare uç, sivri köşe, yuvarlatma yok; dolgu yalnızca küçük noktalarda. Kalınlık bileşenden gelir: nesne glifi 1.1, arayüz ikonu 1.3, chevron 1.5 — her boyutta aynı. Ad anlamdır, şekil değil."
     >
-      <label class="filter">
-        <span class="filter__label">Filtre</span>
-        <span class="filter__box">
-          <naif-icon name="search" [size]="14" />
+      <div class="filter">
+        <naif-field label="Filtre" icon="search" class="filter__field">
           <input
+            naif-input
             type="search"
             placeholder="host, chev, lock…"
             [value]="query()"
             (input)="query.set($any($event.target).value)"
             (keydown.escape)="query.set('')"
           />
-        </span>
-        <span class="filter__count">{{ shown().length }} / {{ all.length }}</span>
-      </label>
+        </naif-field>
+        <span class="filter__count" aria-live="polite"
+          >{{ shown().length }} / {{ all.length }}</span
+        >
+      </div>
 
       <app-demo
+        [level]="2"
         heading="Set"
         description="Her hücrede 24 ve 16 px. Altı çizili adlar spec'in referans setindeki 46 ikondur (14 nesne glifi, 32 arayüz ikonu)."
       >
@@ -52,40 +61,12 @@ import { Page } from '../ui/page';
   styles: `
     .filter {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-top: 28px;
+      align-items: flex-end;
+      gap: 16px;
+      margin-top: 56px;
     }
-    .filter__label {
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
-      color: var(--nf-text-tertiary);
-    }
-    .filter__box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .filter__field {
       width: 320px;
-      height: var(--nf-control-m);
-      padding: 0 10px;
-      border: 1px solid var(--nf-line-control);
-      background: var(--nf-surface-sheet);
-      color: var(--nf-text-tertiary);
-    }
-    .filter__box:focus-within {
-      border-color: var(--nf-text-primary);
-      outline: 1px solid var(--nf-accent);
-      outline-offset: 2px;
-    }
-    input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      color: var(--nf-text-primary);
-      font: var(--nf-type-body);
-      outline: none;
     }
     .filter__count {
       font: var(--nf-type-mono);
@@ -97,16 +78,12 @@ import { Page } from '../ui/page';
       margin: 0;
       padding: 0;
       list-style: none;
-      border-top: 1px solid var(--nf-line-row);
-      border-left: 1px solid var(--nf-line-row);
     }
     .cell {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      padding: 14px 12px 10px;
-      border-right: 1px solid var(--nf-line-row);
-      border-bottom: 1px solid var(--nf-line-row);
+      padding: 16px 12px 14px 0;
     }
     .cell__icons {
       display: flex;

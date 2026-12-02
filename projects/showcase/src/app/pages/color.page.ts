@@ -9,6 +9,7 @@ import { Demo } from '../ui/demo';
   imports: [Demo, NaifButton],
   template: `
     <app-demo
+      [level]="2"
       heading="Yüzeyler"
       description="Ground sayfa zemini; sheet bir ton açık veri yüzeyi; band sheet içindeki başlık ve alt bilgi şeridi. Hover ve seçim yalnızca zemin tonunu değiştirir."
     >
@@ -16,7 +17,11 @@ import { Demo } from '../ui/demo';
         <div class="swatches">
           @for (s of surfaces; track s) {
             <div class="swatch">
-              <span class="chip" [style.background]="'var(--nf-' + s + ')'"></span>
+              <span
+                class="chip"
+                [class.chip--ground]="s === 'surface-ground'"
+                [style.background]="'var(--nf-' + s + ')'"
+              ></span>
               <code>--nf-{{ s }}</code>
             </div>
           }
@@ -25,6 +30,7 @@ import { Demo } from '../ui/demo';
     </app-demo>
 
     <app-demo
+      [level]="2"
       heading="Dört çizgi görevi"
       description="Rule sayfanın kendi içeriğini ayırır; frame başka bir nesneyi dört yandan kapatır; divider nesnenin içini böler ve çerçeveye değmez (18 px içeride); row sheet içinde kenardan kenara satır çizgisidir. Görünürlük sırası: control → frame-hover → rule-strong → frame → rule → divider → row."
     >
@@ -51,6 +57,7 @@ import { Demo } from '../ui/demo';
     </app-demo>
 
     <app-demo
+      [level]="2"
       heading="Metin, accent ve durum"
       description="Metin üç okunur tonda ve bir pasif tonda; accent yalnızca etkileşim; status-ok, watch ve critical yalnızca durum."
     >
@@ -91,7 +98,10 @@ import { Demo } from '../ui/demo';
     }
     .chip {
       height: 56px;
-      border: 1px solid var(--nf-line-frame);
+    }
+    /* The ground on the ground: the one swatch that needs an edge to be seen. */
+    .chip--ground {
+      border: 1px solid var(--nf-line-rule);
     }
     .lines {
       display: grid;
