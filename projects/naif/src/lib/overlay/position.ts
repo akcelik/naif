@@ -1,0 +1,152 @@
+/**
+ * Where an open layer goes (spec §17, decision K-9): next to what opened it,
+ * `offset` px away; turned to the other side at the edge of the screen, and
+ * pushed back into view when it fits on neither. Naif's own, with no
+ * dependency — the measure UIStruct's `[strctOverlay]` taught, as a pure
+ * function first so it can be held by tests without a layout engine.
+ */
+
+/** The side of the anchor the layer opens on. `after` and `before` follow the text direction. */
+export type NaifSide = 'below' | 'above' | 'after' | 'before';
+
+/** Where along that side: its start, its centre or its end (logical, mirrored under RTL). */
+export type NaifAlign = 'start' | 'center' | 'end';
+
+export interface NaifPlacement {
+  /** The side to open on; `below` by default. */
+  side?: NaifSide;
+  /** Where along the side; `start` by default. */
+  align?: NaifAlign;
+  /** Distance from the anchor in px; the `--nf-overlay-offset` 4 by default. */
+  offset?: number;
+  /** The layer keeps this far inside the viewport, in px; 8 by default. */
+  margin?: number;
+  /** The layer is at least as wide as the anchor (a select's panel). */
+  matchWidth?: boolean;
+}
+
+/** A box on the screen, as getBoundingClientRect gives it. */
+export interface NaifBox {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+
+export interface NaifPlaced {
+  top: number;
+  left: number;
+  /** The side it ended on, after turning at an edge. */
+  side: NaifSide;
+}
+
+const OPPOSITE: Record<NaifSide, NaifSide> = {
+  below: 'above',
+  above: 'below',
+  after: 'before',
+  before: 'after',
+};
+
+/**
+ * Place a layer of `size` next to `anchor` inside `viewport`.
+ *
+ *   naifPlace(button.getBoundingClientRect(), { width: 240, height: 180 },
+ *             { width: innerWidth, height: innerHeight }, { side: 'below', align: 'end' })
+ */
+export function naifPlace(
+  anchor: NaifBox,
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+  placement: NaifPlacement = {},
+  rtl = false,
+): NaifPlaced {
+  const offset = placement.offset ?? 4;
+  const margin = placement.margin ?? 8;
+  const align = placement.align ?? 'start';
+  const width = placement.matchWidth ? Math.max(size.width, anchor.width) : size.width;
+  const height = size.height;
+  const right = anchor.left + anchor.width;
+  const bottom = anchor.top + anchor.height;
+
+  // Room on each physical side, past the offset and inside the margin.
+  const room = {
+    below: viewport.height - margin - (bottom + offset),
+    above: anchor.top - offset - margin,
+    right: viewport.width - margin - (right + offset),
+    left: anchor.left - offset - margin,
+  };
+  const physical = (s: NaifSide): 'below' | 'above' | 'right' | 'left' =>
+    s === 'below' || s === 'above' ? s : (s === 'after') !== rtl ? 'right' : 'left';
+  const need = (s: NaifSide) => (s === 'below' || s === 'above' ? height : width);
+
+  // Turn at the edge: the asked side if it fits, else its opposite if that
+  // fits, else whichever has more room.
+  let side = placement.side ?? 'below';
+  if (room[physical(side)] < need(side)) {
+    const other = OPPOSITE[side];
+    if (room[physical(other)] >= need(other) || room[physical(other)] > room[physical(side)])
+      side = other;
+  }
+
+  let top: number;
+  let left: number;
+  if (side === 'below' || side === 'above') {
+    top = side === 'below' ? bottom + offset : anchor.top - offset - height;
+    const startEdge = rtl ? right - width : anchor.left;
+    const endEdge = rtl ? anchor.left : right - width;
+    left =
+      align === 'center'
+        ? anchor.left + (anchor.width - width) / 2
+        : align === 'end'
+          ? endEdge
+          : startEdge;
+  } else {
+    left = physical(side) === 'right' ? right + offset : anchor.left - offset - width;
+    top =
+      align === 'center'
+        ? anchor.top + (anchor.height - height) / 2
+        : align === 'end'
+          ? bottom - height
+          : anchor.top;
+  }
+
+  // Pushed back into view; a layer larger than the view keeps its start edge.
+  const clamp = (v: number, size: number, span: number) =>
+    Math.max(margin, Math.min(v, span - margin - size));
+  return {
+    top: Math.round(clamp(top, height, viewport.height)),
+    left: Math.round(clamp(left, width, viewport.width)),
+    side,
+  };
+}
+
+/**
+ * Place `panel` next to `anchor` now: it reads both boxes, writes the
+ * panel's `top` and `left` (the panel is `position: fixed`, `.naif-layer`)
+ * and its `data-naif-side`. With `matchWidth` the panel's `min-width` is the
+ * anchor's width.
+ */
+export function naifPosition(
+  anchor: Element,
+  panel: HTMLElement,
+  placement: NaifPlacement = {},
+): NaifPlaced {
+  const box = anchor.getBoundingClientRect();
+  if (placement.matchWidth) panel.style.minWidth = `${Math.round(box.width)}px`;
+  const view = panel.ownerDocument.defaultView;
+  const rtl = view ? view.getComputedStyle(anchor).direction === 'rtl' : false;
+  const placed = naifPlace(
+    box,
+    { width: panel.offsetWidth, height: panel.offsetHeight },
+    {
+      width: view?.innerWidth ?? 0,
+      height: view?.innerHeight ?? 0,
+    },
+    placement,
+    rtl,
+  );
+  panel.style.top = `${placed.top}px`;
+  panel.style.left = `${placed.left}px`;
+  panel.setAttribute('data-naif-side', placed.side);
+  return placed;
+}

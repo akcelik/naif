@@ -35,6 +35,11 @@ export const routes: Routes = [
     title: 'Kontroller · Naif',
     loadComponent: () => import('./pages/controls.page').then((m) => m.ControlsPage),
   },
+  {
+    path: 'katmanlar',
+    title: 'Katmanlar · Naif',
+    loadComponent: () => import('./pages/layers.page').then((m) => m.LayersPage),
+  },
   ...pending,
   { path: '**', redirectTo: '' },
 ];

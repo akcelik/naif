@@ -11,7 +11,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   template: `
     <section class="kunye" [attr.aria-labelledby]="id">
       <h3 class="nf-label" [id]="id">
-        Künye<span class="of"> · API{{ of() ? ' · ' + of() : '' }}</span>
+        Künye<span class="of" lang="en"> · API{{ of() ? ' · ' + of() : '' }}</span>
       </h3>
       <div class="scroll" role="region" tabindex="0" [attr.aria-labelledby]="id">
         <table>
