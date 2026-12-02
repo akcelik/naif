@@ -43,6 +43,13 @@ body {
   height: 1px;
   background: var(--nf-text-tertiary);
 }
+/* Forced colours paint backgrounds the canvas: the mark keeps its ink. */
+@media (forced-colors: active) {
+  .nf-cetvel::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
 
 /* Hâşiye: the notes in the margin — measures, tokens, sources. */
 .nf-note {

@@ -16,6 +16,7 @@ import {
   afterRenderEffect,
   computed,
   createComponent,
+  effect,
   inject,
   input,
   output,
@@ -24,6 +25,7 @@ import {
 } from '@angular/core';
 import { NaifButton } from '../button/button';
 import { NAIF_LAYER_STYLES } from '../overlay/layer';
+import { NAIF_SHELL_REGIONS } from '../shell/shell-regions';
 
 /** A result's tone: the dot's colour and the time it stays. */
 export type NaifToastTone = 'ok' | 'info' | 'watch' | 'critical';
@@ -48,6 +50,8 @@ export interface NaifToastOptions {
   /**
    * One action is a quiet button beside the title; several are a row under
    * the meta, the first on a plate ("Retry"), the rest quiet ("Details").
+   * A toast with an action never times out: it stays until it is closed or
+   * acted on, so no one loses the action to the clock (WCAG 2.2.1).
    */
   action?: NaifToastAction | readonly NaifToastAction[];
   /**
@@ -357,9 +361,10 @@ interface Entry {
  * In the bottom-right corner, 20 px from the edges, newest on top; three
  * at most, the rest behind a "+N more" row (`NaifToastsConfig.overflow`).
  * ok and info go after `--nf-toast-success` (6 s), watch after
- * `--nf-toast-warning` (10 s); critical stays until closed; a running job
- * stays until it has a result. The pointer over a toast, or focus in it,
- * holds its time.
+ * `--nf-toast-warning` (10 s); critical stays until closed, and so does a
+ * toast with an action (WCAG 2.2.1: its action is never taken away by the
+ * clock); a running job stays until it has a result. The pointer over a
+ * toast, or focus in it, holds its time.
  *
  * The stack (`naif-toast-outlet`) is made on first use, in `<body>`; place
  * one in the app's shell yourself to keep it in the app's theme and
@@ -472,9 +477,10 @@ export class NaifToasts {
     this.arm(e);
   }
 
-  /** How long it stays, in ms; null while it runs or when it is critical. */
+  /** How long it stays, in ms; null while it runs, when it is critical or offers an action. */
   private lifetime(toast: NaifToastOptions): number | null {
-    if (toast.progress !== undefined || toast.tone === 'critical') return null;
+    if (toast.progress !== undefined || toast.tone === 'critical' || asList(toast.action).length)
+      return null;
     return toast.tone === 'watch'
       ? this.token('--nf-toast-warning', FALLBACK_MS.warning)
       : this.token('--nf-toast-success', FALLBACK_MS.success);
@@ -527,7 +533,9 @@ export class NaifToasts {
  *   <naif-toast-outlet />
  *
  * Its distance from the bottom is `--naif-toasts-bottom` (20 px); the shell
- * of phase 3 sets it to 12 px above the taskbar.
+ * of phase 3 sets it to 12 px above the taskbar. Inside a `naif-shell`,
+ * while it holds a toast, it is one of the regions F6 walks (after the
+ * taskbar), so a toast's action is a key away.
  */
 @Component({
   selector: 'naif-toast-outlet',
@@ -604,6 +612,7 @@ export class NaifToasts {
 })
 export class NaifToastOutlet {
   private readonly toasts = inject(NaifToasts);
+  private readonly shell = inject(NAIF_SHELL_REGIONS, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly popover =
     typeof (this.host as HTMLElement & { showPopover?: unknown }).showPopover === 'function';
@@ -626,7 +635,18 @@ export class NaifToastOutlet {
       const arrivals = this.toasts.arrivals();
       untracked(() => this.raise(count, arrivals));
     });
-    inject(DestroyRef).onDestroy(() => this.toasts.attach(null));
+    // In a shell, the stack is a region F6 reaches while it holds a toast.
+    effect(() => {
+      const holds = this.toasts.items().length > 0;
+      untracked(() => {
+        if (holds) this.shell?.attachRegion('toasts', this.host);
+        else this.shell?.detachRegion('toasts', this.host);
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.toasts.attach(null);
+      this.shell?.detachRegion('toasts', this.host);
+    });
   }
 
   /** Shown while it holds toasts; shown anew on each arrival, so it is above an open dialog. */

@@ -104,6 +104,7 @@ const REASON = 'Requires Compute Operator role';
       </app-demo>
 
       <app-api-table
+        of="NaifCheckbox"
         [rows]="[
           ['checked', 'boolean (model)', 'false', '[(checked)], ngModel ya da formControl'],
           [
@@ -181,6 +182,7 @@ const REASON = 'Requires Compute Operator role';
       </app-demo>
 
       <app-api-table
+        of="NaifRadioGroup"
         [rows]="[
           [
             'radio-group · value',
@@ -259,6 +261,7 @@ const REASON = 'Requires Compute Operator role';
       </app-demo>
 
       <app-api-table
+        of="NaifSwitch"
         [rows]="[
           ['checked', 'boolean (model)', 'false', '[(checked)], ngModel ya da formControl'],
           ['disabled', 'boolean', 'false', 'Native disabled'],
@@ -331,6 +334,7 @@ const REASON = 'Requires Compute Operator role';
       </app-demo>
 
       <app-api-table
+        of="NaifSegmented"
         [rows]="[
           ['options', '{ value, label, count? }[]', '— (zorunlu)', 'İki ila dört bölüm'],
           ['value', 'string | null (model)', 'null', '[(value)], ngModel ya da formControl'],

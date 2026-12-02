@@ -268,6 +268,7 @@ interface ColumnRun<T> {
         [attr.tabindex]="scrollFocusable() ? 0 : null"
         [attr.role]="scrollFocusable() ? 'region' : null"
         [attr.aria-label]="scrollFocusable() ? label() || null : null"
+        [attr.aria-labelledby]="scrollFocusable() && !label() ? labelledby() || null : null"
         (pointerenter)="pointerIn.set(true)"
         (pointerleave)="pointerIn.set(false)"
       >
@@ -1014,11 +1015,24 @@ interface ColumnRun<T> {
           outline: 1px solid Highlight;
           outline-offset: -1px;
         }
-        .naif-datagrid__row:focus-visible,
+        .naif-datagrid__row:is(:focus-visible, [data-naif-state~='focus']),
         .naif-datagrid__sort:focus-visible,
         .naif-datagrid__scroll:focus-visible {
           outline: 1px solid Highlight;
           outline-offset: -3px;
+        }
+        /* Stale data stays apart from live data: the system's grey, on its
+           words and the grid's own quiet parts (controls keep theirs). */
+        .naif-datagrid__table .naif-datagrid__tone--muted,
+        .naif-datagrid__table
+          .naif-datagrid__tone--muted
+          :is(
+            .naif-datagrid__unit,
+            .naif-datagrid__sub,
+            .naif-datagrid__empty,
+            .naif-datagrid__meter-value
+          ) {
+          color: GrayText;
         }
       }
     `,
@@ -1368,17 +1382,26 @@ export class NaifDatagrid<T = any> {
     const own = this.density();
     return own ? own === 'compact' : this.inheritedCompact();
   });
-  /** Nothing in the table takes the focus: the scroll region does, so the keyboard can scroll it. */
+  /**
+   * The scroll area is a named region that takes the focus, so the keyboard
+   * can scroll it: whenever the columns run past the sheet sideways — even
+   * with focusable things inside, for the columns out of sight may hold
+   * none — and when the rows run past it downwards with nothing inside that
+   * takes the focus.
+   */
   protected readonly scrollFocusable = computed(
     () =>
-      this.overflowing() &&
-      !this.selectable() &&
-      !this.hasActions() &&
-      !this.activatable() &&
-      !this.columns().some((c) => c.sortable),
+      this.overflowingX() ||
+      (this.overflowing() &&
+        !this.selectable() &&
+        !this.hasActions() &&
+        !this.activatable() &&
+        !this.columns().some((c) => c.sortable)),
   );
   /** The rows run past the sheet, sideways or down. */
   private readonly overflowing = signal(false);
+  /** The columns run past the sheet sideways. */
+  private readonly overflowingX = signal(false);
 
   /** Each row's cells, worked out once per row object and column list. */
   private cache = new WeakMap<object, Map<string, CellView>>();
@@ -1422,9 +1445,9 @@ export class NaifDatagrid<T = any> {
         // rather than leaving one for the rows to show through.
         const under = Math.floor(groups?.getBoundingClientRect().height ?? 0);
         this.host.style.setProperty('--naif-datagrid-groups', `${under}px`);
-        this.overflowing.set(
-          scroll.scrollWidth > scroll.clientWidth || scroll.scrollHeight > scroll.clientHeight,
-        );
+        const sideways = scroll.scrollWidth > scroll.clientWidth;
+        this.overflowingX.set(sideways);
+        this.overflowing.set(sideways || scroll.scrollHeight > scroll.clientHeight);
       };
       observer = new view.ResizeObserver(measure);
       observer.observe(head);

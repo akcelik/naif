@@ -100,21 +100,50 @@ describe('NaifToasts', () => {
     expect(shown().length).toBe(0);
   });
 
-  it('holds its time while focus is in it, across its own buttons', () => {
-    toasts.show({ tone: 'ok', title: 'ok', action: { label: 'View', run: () => undefined } });
+  it('holds its time while focus is in it, until focus leaves the toast', () => {
+    toasts.show({ tone: 'ok', title: 'ok' });
     render();
     const [toast] = shown();
-    const [view, close] = Array.from(toast.querySelectorAll('button'));
-    view.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    const close = toast.querySelector('button') as HTMLButtonElement;
+    const inside = toast.querySelector('.naif-toast__text') as HTMLElement;
+    close.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     wait(10_000);
     expect(shown().length, 'held by focus').toBe(1);
-    view.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: close }));
-    close.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    close.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: inside }));
     wait(10_000);
     expect(shown().length, 'still held: focus only moved inside').toBe(1);
     close.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
     wait(6000);
     expect(shown().length, 'released').toBe(0);
+  });
+
+  it('never times out while it offers an action: closed or acted on only (WCAG 2.2.1)', () => {
+    const view = toasts.show({
+      tone: 'ok',
+      title: 'Storage rescan completed',
+      action: { label: 'View', run: () => undefined },
+    });
+    toasts.show({
+      tone: 'watch',
+      title: 'Checkpoint kept',
+      action: [
+        { label: 'Retry', run: () => undefined },
+        { label: 'Details', run: () => undefined },
+      ],
+    });
+    toasts.show({ tone: 'ok', title: 'Done' });
+    render();
+    wait(10 * 60_000);
+    expect(titles(), 'the plain one went after 6 s; the two with actions stay').toEqual([
+      'Checkpoint kept',
+      'Storage rescan completed',
+    ]);
+    view.update({ action: undefined });
+    render();
+    wait(6000);
+    expect(titles(), 'without its action it keeps its tone’s time again').toEqual([
+      'Checkpoint kept',
+    ]);
   });
 
   it('shows three, newest on top, and a "+N more" row', () => {

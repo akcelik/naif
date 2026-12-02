@@ -45,8 +45,8 @@ interface TriggerState {
           <code>aria-disabled</code>, nedeni 12 px <code>text-tertiary</code>
         </p>
         <p class="nf-note">
-          <b>Klavye</b>↑ ↓ uçlarda durur · Home/End · Enter, Space seçer · Esc vazgeçer · Tab
-          seçmeden kapatır · harf atlar
+          <b>Klavye</b>↑ ↓ uçlarda durur, seçilemeyende de durup nedenini okutur · Home/End · Enter,
+          Space seçer · Esc vazgeçer · Tab seçmeden kapatır · harf atlar
         </p>
         <p class="nf-note">
           <b>Erişilebilirlik</b><code>combobox</code> (native button) + <code>listbox</code> +
@@ -184,7 +184,7 @@ interface TriggerState {
             'disabled · disabledReason',
             'boolean · string',
             'false · —',
-            'aria-disabled; neden sağda',
+            'aria-disabled; neden sağda; oklarla okunur, seçilmez',
           ],
           ['data-naif-state', 'open | hover | active', '—', 'Yalnız belge ve görsel test'],
         ]"

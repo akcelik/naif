@@ -383,6 +383,10 @@ export class NaifSmallMultiples {
   );
   private readonly from = computed(() => this.to() - this.spec().span);
   private readonly long = computed(() => this.range() !== '24h');
+  /** The keyboard's reading says the day when the window holds more than one. */
+  private readonly saysDay = computed(
+    () => this.long() || this.format.spansDays(this.from(), this.to()),
+  );
   private readonly limit = computed(() => {
     const v = this.threshold();
     return typeof v === 'number' && Number.isFinite(v) ? v : null;
@@ -586,7 +590,8 @@ export class NaifSmallMultiples {
             : thr !== null && v > thr
               ? ` ${this.text.aboveThreshold}`
               : '');
-    const when = this.scrubTime() ?? this.text.now;
+    const s = this.scrubIndex();
+    const when = s < 0 ? this.text.now : this.format.moment(this.positions()[s], this.saysDay());
     const place = this.text.position(
       this.format.count(i + 1),
       this.format.count(this.lines().length),

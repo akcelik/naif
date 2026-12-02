@@ -4,6 +4,7 @@ import { NaifField, NaifInput } from '../field/field';
 import { NaifShellNav } from './navigator';
 import { NaifShellRail, NaifShellView } from './rail';
 import { NaifShell, NaifShellMain, NaifShellSearch, naifShellTier } from './shell';
+import { NaifToastOutlet, NaifToasts } from '../toast/toast';
 import { NaifShellBar } from './shell-bar';
 import { NaifTaskbar } from './taskbar';
 
@@ -56,6 +57,20 @@ class Host {
   revealed = 0;
   readonly shell = viewChild.required(NaifShell);
 }
+
+/** A shell with its own toast stack in it. */
+@Component({
+  imports: [NaifShell, NaifShellBar, NaifShellMain, NaifTaskbar, NaifToastOutlet],
+  template: `
+    <naif-shell>
+      <header naif-shell-bar product="Console"><button id="user">ops</button></header>
+      <main naifShellMain id="page"><p>The page</p></main>
+      <footer naif-taskbar></footer>
+      <naif-toast-outlet />
+    </naif-shell>
+  `,
+})
+class ToastHost {}
 
 const key = (k: string, init: KeyboardEventInit = {}, target: EventTarget | null = null) => {
   const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init });
@@ -137,6 +152,52 @@ describe('NaifShell', () => {
     key('F6', { shiftKey: true });
     expect(taskbar.contains(active()), 'Shift+F6 goes back').toBe(true);
     expect(bar.contains(active())).toBe(false);
+  });
+
+  it('F6 reaches the toasts in the shell while there are any, and passes them by when not', () => {
+    const fixture = TestBed.createComponent(ToastHost);
+    const settle = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    settle();
+    const el = fixture.nativeElement as HTMLElement;
+    const main = el.querySelector('main')!;
+    const taskbar = el.querySelector('footer')!;
+    const stack = el.querySelector('naif-toast-outlet')!;
+    main.focus();
+    key('F6');
+    expect(taskbar.contains(active()), 'no toasts: content, then the taskbar').toBe(true);
+    key('F6');
+    expect(el.querySelector('header')!.contains(active()), 'and round to the bar').toBe(true);
+
+    const toasts = TestBed.inject(NaifToasts);
+    const ref = toasts.show({
+      tone: 'critical',
+      title: 'Remediation failed',
+      object: 'BATCH-NGT-07',
+      action: { label: 'Retry', run: () => undefined },
+    });
+    settle();
+    taskbar.querySelector('button')!.focus();
+    key('F6');
+    expect(stack.contains(active()), 'a toast: after the taskbar comes the stack').toBe(true);
+    expect(active().textContent?.trim(), 'on its first action').toBe('Retry');
+    key('F6');
+    expect(el.querySelector('header')!.contains(active()), 'round from the stack').toBe(true);
+    key('F6', { shiftKey: true });
+    expect(stack.contains(active()), 'Shift+F6 goes back to it').toBe(true);
+
+    ref.close();
+    settle();
+    main.focus();
+    key('F6');
+    key('F6');
+    expect(
+      el.querySelector('header')!.contains(active()),
+      'the empty stack is no region again',
+    ).toBe(true);
+    toasts.clear();
   });
 
   it('F6 returns to where focus last was in a region, and skips a collapsed navigator', () => {

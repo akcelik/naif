@@ -638,6 +638,10 @@ export class NaifTimeSeries {
   );
   private readonly from = computed(() => this.to() - this.spec().span);
   private readonly long = computed(() => this.range() !== '24h');
+  /** The keyboard's reading says the day when the window holds more than one. */
+  private readonly saysDay = computed(
+    () => this.long() || this.format.spansDays(this.from(), this.to()),
+  );
   private readonly threshold = computed(() => {
     const g = this.guardrail();
     return typeof g === 'number' && Number.isFinite(g) ? g : null;
@@ -1102,6 +1106,6 @@ export class NaifTimeSeries {
     this.scrub.set(t);
     const { rows, events } = this.readingAt(t);
     const values = [...rows.map((r) => r.said), ...events].join(', ');
-    this.said.set(this.text.point(this.format.moment(t, this.long()), values));
+    this.said.set(this.text.point(this.format.moment(t, this.saysDay()), values));
   }
 }

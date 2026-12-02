@@ -41,7 +41,8 @@ const TYPEAHEAD_MS = 500;
  *
  * A disabled option is not hidden (CLAUDE.md): it stays in the list,
  * `aria-disabled`, in the disabled ink, and says why on the right. The
- * arrows pass over it and a press does nothing.
+ * arrows reach it, so its reason is read, but neither a press nor Enter
+ * chooses it — as a disabled menu item.
  *
  * The trigger, the filter and type-ahead read the option's text. Give
  * `label` when the content is more than plain words, or changes after the
@@ -85,7 +86,7 @@ export class NaifOption<T = unknown> {
   readonly value = input.required<T>();
   /** The words the trigger shows, the filter and type-ahead read; the option's text by default. */
   readonly label = input('');
-  /** Unavailable: `aria-disabled`, skipped by the arrows, not chosen by a press. */
+  /** Unavailable: `aria-disabled`, reached by the arrows and read, never chosen. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Why it is unavailable, shown on the right of a disabled option ("locked by policy"). */
   readonly disabledReason = input('');
@@ -138,7 +139,8 @@ export class NaifOption<T = unknown> {
  * Home/End go to the ends, Enter or Space (or Alt+↑) choose and close, a
  * letter jumps (type-ahead), Esc closes without a change and gives focus
  * back to the trigger, Tab closes without choosing and moves on. Disabled
- * options are passed over.
+ * options are reached and read, never chosen: Enter on one leaves the list
+ * open.
  *
  * More than eight options and a filter opens at the top of the panel: focus
  * goes into it, typing narrows the list, ↑ ↓ and Enter work from there
@@ -263,8 +265,10 @@ export class NaifOption<T = unknown> {
         text-align: start;
         cursor: pointer;
       }
+      /* Focus is the field plate's tone (K-8), not base.css's halo. */
       .naif-combobox__trigger:focus {
         outline: none;
+        box-shadow: none;
       }
       .naif-combobox__trigger:disabled {
         cursor: default;
@@ -311,6 +315,7 @@ export class NaifOption<T = unknown> {
       }
       .naif-combobox__list:focus {
         outline: none;
+        box-shadow: none;
       }
       .naif-combobox__panel.naif-layer--inline {
         position: absolute;
@@ -361,6 +366,7 @@ export class NaifOption<T = unknown> {
       }
       .naif-combobox__filter-input:focus {
         outline: none;
+        box-shadow: none;
       }
       .naif-combobox__filter-input::placeholder {
         color: var(--naif-combobox-quiet);
@@ -435,6 +441,13 @@ export class NaifOption<T = unknown> {
           outline: 1px solid Highlight;
           outline-offset: -1px;
         }
+        .naif-option:not([aria-disabled='true']):is(:hover, [data-naif-state~='hover']) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+          outline-color: HighlightText;
+          box-shadow: none;
+        }
         .naif-combobox__filter {
           border: 1px solid CanvasText;
         }
@@ -497,9 +510,12 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   protected readonly filterable = computed(() => this.options().length > 8);
   /** The chosen option, if the value matches one. */
   protected readonly chosen = computed(() => this.options().find((o) => this.isSelected(o)));
-  private readonly reachable = computed(() =>
-    this.options().filter((o) => this.shows(o) && !o.disabled()),
-  );
+  /**
+   * The options the keys reach: every shown one, a disabled one too — it is
+   * never chosen, but it is read with its reason, as a disabled menu item
+   * is (an unauthorised action is never hidden, spec §9).
+   */
+  private readonly reachable = computed(() => this.options().filter((o) => this.shows(o)));
   protected readonly noMatch = computed(
     () => !!this.query() && !this.options().some((o) => this.shows(o)),
   );
@@ -716,10 +732,12 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
    */
   private readonly holdFocus = (event: Event): void => event.preventDefault();
 
+  /** Enter, Space, Alt+↑: choose the active option. A disabled one stays as it is, open. */
   private chooseActive(): void {
     const active = this.activeOption();
-    if (active && !active.disabled() && this.shows(active)) this.choose(active);
-    else this.close(true);
+    if (active && this.shows(active)) {
+      if (!active.disabled()) this.choose(active);
+    } else this.close(true);
   }
 
   private startOption(start: NaifStart): NaifOption<T> | null {
@@ -731,19 +749,18 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     return reachable[0] ?? null;
   }
 
-  /** One step through the shown options, over disabled ones; stops at the ends. */
+  /** One step through the shown options, disabled ones included; stops at the ends. */
   private move(step: 1 | -1): void {
-    const shown = this.options().filter((o) => this.shows(o));
+    const shown = this.reachable();
     const active = this.activeOption();
-    let i = active ? shown.indexOf(active) : -1;
+    const i = active ? shown.indexOf(active) : -1;
     // Nothing active yet (an inline list, an emptied filter): start where it opens.
     if (i < 0) {
       this.activate(this.startOption(step > 0 ? 'chosen' : 'chosen-or-last'));
       return;
     }
-    do i += step;
-    while (i >= 0 && i < shown.length && shown[i].disabled());
-    if (i >= 0 && i < shown.length) this.activate(shown[i]);
+    const next = shown[i + step];
+    if (next) this.activate(next);
   }
 
   /** Jump to the first option that starts with what was typed; a repeated letter cycles. */

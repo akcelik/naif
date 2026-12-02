@@ -218,9 +218,13 @@ export abstract class NaifFieldControl {
         letter-spacing: inherit;
         appearance: none;
       }
+      /* A text field's focus is the plate's tone (K-8), never the halo
+         base.css gives every :focus-visible: the control fills the plate,
+         and a halo would draw two bands inside it. */
       .naif-input:focus,
       .naif-select:focus {
         outline: none;
+        box-shadow: none;
       }
       .naif-input::placeholder {
         color: var(--naif-field-quiet);
@@ -289,7 +293,7 @@ export abstract class NaifFieldControl {
         .naif-field__plate {
           border: 1px solid CanvasText;
         }
-        .naif-field__plate:focus-within {
+        .naif-field__plate:is(:focus-within, [data-naif-state~='focus'] > *) {
           outline: 1px solid Highlight;
           outline-offset: 2px;
         }

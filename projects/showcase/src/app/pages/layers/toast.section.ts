@@ -30,7 +30,7 @@ const noop = () => undefined;
         </p>
         <p class="nf-note">
           <b>Süre</b>ok ve info <code>toast-success</code> 6 s, watch <code>toast-warning</code> 10
-          s, critical kalıcı; üzerine gelince ve odakta durur
+          s, critical ve eylem taşıyan kalıcı; üzerine gelince ve odakta durur
         </p>
         <p class="nf-note">
           <b>Süren iş</b>alt kenarda 2 px <code>accent</code> çizgi; <code>aria-busy</code>,
@@ -79,7 +79,12 @@ const noop = () => undefined;
           ['tone', 'ok | info | watch | critical', '—', 'Nokta rengi ve süre'],
           ['title', 'string', '—', 'Ne oldu; 13/500'],
           ['meta · object', 'string · string', '—', 'Alt satır, 12; nesne adı mono'],
-          ['action', 'NaifToastAction | NaifToastAction[]', '—', 'label, run(ref), keepOpen'],
+          [
+            'action',
+            'NaifToastAction | NaifToastAction[]',
+            '—',
+            'label, run(ref), keepOpen; eylemli toast süreyle kapanmaz',
+          ],
           ['progress', 'number | indeterminate', '—', 'Süren iş: 2 px accent çizgi'],
           ['ref.update(changes)', 'method', '—', 'Aynı toast sonuca döner; süre yeniden başlar'],
           ['ref.close()', 'method', '—', 'Kapatır'],

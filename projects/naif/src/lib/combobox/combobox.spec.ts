@@ -191,8 +191,8 @@ describe('NaifCombobox', () => {
     expect(trigger('policy').getAttribute('aria-activedescendant')).toBeNull();
   });
 
-  it('the keys open it; ↑ ↓ move, pass over a disabled option and stop at the ends', () => {
-    const { trigger, panel, key, active } = setup();
+  it('the keys open it; ↑ ↓ move, reach a disabled option and stop at the ends', () => {
+    const { host, trigger, panel, key, active } = setup();
     const button = trigger('policy');
     button.focus();
     key(button, 'ArrowDown');
@@ -201,15 +201,25 @@ describe('NaifCombobox', () => {
     key(button, 'ArrowDown');
     expect(active('policy')).toBe('Same fault domain');
     key(button, 'ArrowDown');
-    expect(active('policy'), 'the disabled last option is passed over: no wrap').toBe(
-      'Same fault domain',
-    );
+    expect(
+      active('policy'),
+      'the disabled option is reached, so its reason is read (an unauthorised action is never hidden)',
+    ).toBe('Do not movelocked by policy');
+    key(button, 'ArrowDown');
+    expect(active('policy'), 'stops at the bottom: no wrap').toBe('Do not movelocked by policy');
+    key(button, 'Enter');
+    expect(host.policy(), 'Enter does not choose a disabled option').toBe('least');
+    expect(panel('policy').hidden, 'and the list stays open on it').toBe(false);
+    key(button, ' ');
+    expect(host.policy(), 'nor does Space').toBe('least');
     key(button, 'Home');
     expect(active('policy')).toBe('Move to preferred owner');
     key(button, 'ArrowUp');
     expect(active('policy'), 'stops at the top').toBe('Move to preferred owner');
     key(button, 'End');
-    expect(active('policy'), 'End: the last one that can be chosen').toBe('Same fault domain');
+    expect(active('policy'), 'End: the last option, disabled or not').toBe(
+      'Do not movelocked by policy',
+    );
 
     key(button, 'Escape');
     expect(panel('policy').hidden).toBe(true);
@@ -227,7 +237,7 @@ describe('NaifCombobox', () => {
     host.policy.set(null);
     fixture.detectChanges();
     key(trigger('policy'), 'ArrowUp');
-    expect(active('policy')).toBe('Same fault domain');
+    expect(active('policy')).toBe('Do not movelocked by policy');
   });
 
   it('Enter chooses the active option, closes and keeps focus on the trigger', () => {
@@ -364,12 +374,16 @@ describe('NaifCombobox', () => {
     input.value = 'tnd';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
+    const activeText = () =>
+      document.getElementById(input.getAttribute('aria-activedescendant')!)?.textContent?.trim();
     key(input, 'ArrowDown');
     key(input, 'ArrowDown');
-    expect(
-      document.getElementById(input.getAttribute('aria-activedescendant')!)?.textContent?.trim(),
-      'TND-HV-03 is disabled and passed over',
-    ).toBe('TND-HV-04');
+    expect(activeText(), 'TND-HV-03 is disabled, and reached').toBe('TND-HV-03');
+    key(input, 'Enter');
+    expect(host.node.value, 'but not chosen').toBe('TND-HV-02');
+    expect(panel('node').hidden, 'the list stays open').toBe(false);
+    key(input, 'ArrowDown');
+    expect(activeText()).toBe('TND-HV-04');
     key(input, 'Enter');
     expect(host.node.value).toBe('TND-HV-04');
     expect(panel('node').hidden).toBe(true);

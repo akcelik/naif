@@ -33,32 +33,38 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Her satır bir varyant, her sütun bir durum. Hover, basılı ve odak burada data-naif-state ile sabitlendi; gerçek kullanımda işaretçi ve klavye verir."
       >
         <ng-template>
-          <div class="matrix" role="presentation">
-            <span></span>
-            @for (state of states; track state.id) {
-              <span class="col">{{ state.label }}</span>
-            }
-            @for (v of variants; track v.id) {
-              <span class="col col--row">{{ v.id }}</span>
+          <div class="figure-scroll" role="region" tabindex="0" aria-label="Buton durumları">
+            <div class="matrix" role="presentation">
+              <span></span>
               @for (state of states; track state.id) {
-                <span class="cell">
-                  <button
-                    naif-button
-                    [variant]="v.id"
-                    [iconOnly]="v.id === 'ghost'"
-                    [icon]="v.id === 'ghost' ? 'more' : undefined"
-                    [attr.aria-label]="v.id === 'ghost' ? 'More actions' : null"
-                    [attr.data-naif-state]="state.force"
-                    [disabled]="state.id === 'disabled'"
-                    [disabledReason]="state.id === 'reason' ? 'Requires Compute Operator role' : ''"
-                    [busy]="state.id === 'busy' ? true : false"
-                    tabindex="-1"
-                  >
-                    {{ state.id === 'busy' ? v.busyLabel : v.label }}
-                  </button>
-                </span>
+                <span class="col" [attr.lang]="state.id === 'reason' ? 'tr' : null">{{
+                  state.label
+                }}</span>
               }
-            }
+              @for (v of variants; track v.id) {
+                <span class="col col--row">{{ v.id }}</span>
+                @for (state of states; track state.id) {
+                  <span class="cell">
+                    <button
+                      naif-button
+                      [variant]="v.id"
+                      [iconOnly]="v.id === 'ghost'"
+                      [icon]="v.id === 'ghost' ? 'more' : undefined"
+                      [attr.aria-label]="v.id === 'ghost' ? 'More actions' : null"
+                      [attr.data-naif-state]="state.force"
+                      [disabled]="state.id === 'disabled'"
+                      [disabledReason]="
+                        state.id === 'reason' ? 'Requires Compute Operator role' : ''
+                      "
+                      [busy]="state.id === 'busy' ? true : false"
+                      tabindex="-1"
+                    >
+                      {{ state.id === 'busy' ? v.busyLabel : v.label }}
+                    </button>
+                  </span>
+                }
+              }
+            </div>
           </div>
         </ng-template>
       </app-demo>
@@ -183,6 +189,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </app-demo>
 
       <app-api-table
+        of="NaifButton"
         [rows]="[
           [
             'variant',
@@ -204,9 +211,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
   styles: [
     SECTION_STYLES,
     `
+      /* Every column is at least its widest button: below that the matrix
+         scrolls in its own region rather than overlapping (WCAG 1.4.10). */
       .matrix {
         display: grid;
-        grid-template-columns: 84px repeat(7, minmax(0, 1fr));
+        grid-template-columns: 84px repeat(7, minmax(max-content, 1fr));
         align-items: center;
         gap: 14px 12px;
       }

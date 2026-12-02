@@ -16,8 +16,10 @@ import {
   input,
   model,
   signal,
+  forwardRef,
   untracked,
 } from '@angular/core';
+import { NAIF_SHELL_REGIONS } from './shell-regions';
 
 /**
  * The width tiers of spec §18, by the shell's own width — not the window's,
@@ -38,9 +40,12 @@ export function naifShellTier(width: number): NaifShellTier {
   return 'narrow';
 }
 
-/** A region of the shell, in the order F6 walks them. */
-export type NaifShellRegion = 'bar' | 'rail' | 'nav' | 'main' | 'tasks';
-const ORDER: readonly NaifShellRegion[] = ['bar', 'rail', 'nav', 'main', 'tasks'];
+/**
+ * A region of the shell, in the order F6 walks them. `toasts` is the toast
+ * stack placed in the shell, a region only while it holds a toast.
+ */
+export type NaifShellRegion = 'bar' | 'rail' | 'nav' | 'main' | 'tasks' | 'toasts';
+const ORDER: readonly NaifShellRegion[] = ['bar', 'rail', 'nav', 'main', 'tasks', 'toasts'];
 
 /** The measures when the theme cannot be read (spec §18, `--nf-shell-nav*`). */
 const FALLBACK = { nav: 280, mid: 240, min: 220, max: 420 };
@@ -103,7 +108,8 @@ interface ShellSearch {
  *   (`objectChosen()`; a link or a tree item pressed in it does that).
  * - Keyboard: the first focusable element is a "Skip to content" link;
  *   F6 and Shift+F6 walk the regions — bar, rail, navigator, content,
- *   taskbar — back to where focus last was in each; Ctrl K (⌘K) focuses the
+ *   taskbar, and the toasts while there are any — back to where focus last
+ *   was in each; Ctrl K (⌘K) focuses the
  *   search (`[naifShellSearch]`; `searchShortcut` turns it off where several
  *   shells share a page).
  * - A `<naif-toast-outlet />` placed inside the shell keeps the toasts 12 px
@@ -113,6 +119,7 @@ interface ShellSearch {
   selector: 'naif-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  providers: [{ provide: NAIF_SHELL_REGIONS, useExisting: forwardRef(() => NaifShell) }],
   template: `<a
       class="naif-shell__skip"
       [attr.href]="'#' + mainId()"

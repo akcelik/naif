@@ -57,6 +57,14 @@ export const SECTION_STYLES = `
     grid-row: 1 / span 3;
     align-self: start;
   }
+  /* A figure wider than a narrow page scrolls in a region of its own
+     (WCAG 1.4.10), named and reachable by the keyboard; the padding keeps
+     the focus halos inside it whole. */
+  .figure-scroll {
+    margin: -12px;
+    padding: 12px;
+    overflow-x: auto;
+  }
   @media (max-width: 1080px) {
     .component {
       grid-template-columns: minmax(0, 1fr);

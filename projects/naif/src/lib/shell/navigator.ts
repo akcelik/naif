@@ -251,11 +251,13 @@ const STEP = 10;
         .naif-shell-nav {
           border-right-color: CanvasText;
         }
-        .naif-shell-nav__handle:focus-visible {
+        .naif-shell-nav__handle:focus-visible,
+        .naif-shell-nav[data-naif-state~='focus'] > .naif-shell-nav__handle {
           outline: 1px solid Highlight;
         }
         .naif-shell-nav__handle:hover::after,
-        .naif-shell-nav__handle--drag::after {
+        .naif-shell-nav__handle--drag::after,
+        .naif-shell-nav[data-naif-state~='hover'] > .naif-shell-nav__handle::after {
           border-left-color: Highlight;
         }
       }
