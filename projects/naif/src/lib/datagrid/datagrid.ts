@@ -31,6 +31,7 @@ import { NaifMeter } from '../meter/meter';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
 import { NaifDensityMode } from '../theme/theme';
 import { NaifTooltip } from '../tooltip/tooltip';
+import { NAIF_DATAGRID_TEXT } from './datagrid-text';
 import {
   NAIF_DATAGRID_CLIENT_LIMIT,
   NaifDatagridBulkAction,
@@ -186,8 +187,8 @@ interface ColumnRun<T> {
                 variant="ghost"
                 icon="columns"
                 iconOnly
-                aria-label="Choose columns"
-                naifTooltip="Choose columns"
+                [attr.aria-label]="text.chooseColumns"
+                [naifTooltip]="text.chooseColumns"
                 [naifMenuTrigger]="columnsMenu"
               ></button>
             }
@@ -196,14 +197,18 @@ interface ColumnRun<T> {
               variant="ghost"
               icon="density"
               iconOnly
-              aria-label="Compact rows"
-              naifTooltip="Compact rows"
+              [attr.aria-label]="text.compactRows"
+              [naifTooltip]="text.compactRows"
               [attr.aria-pressed]="compact() ? 'true' : 'false'"
               (click)="toggleDensity()"
             ></button>
           }
         </div>
-        <naif-menu #columnsMenu aria-label="Columns" [placement]="{ side: 'below', align: 'end' }">
+        <naif-menu
+          #columnsMenu
+          [attr.aria-label]="text.columns"
+          [placement]="{ side: 'below', align: 'end' }"
+        >
           @for (c of hideable(); track c.key) {
             <button
               naif-menu-item
@@ -220,10 +225,16 @@ interface ColumnRun<T> {
       </div>
     }
     @if (selectable() && selectedCount() > 0) {
-      <div class="naif-datagrid__band" role="group" aria-label="Selection">
-        <span class="naif-datagrid__count"
-          ><span class="naif-datagrid__count-n">{{ number(selectedCount()) }}</span> selected</span
-        >
+      <div class="naif-datagrid__band" role="group" [attr.aria-label]="text.selection">
+        <span class="naif-datagrid__count">
+          @for (part of selectedWords(); track $index) {
+            @if (part.n) {
+              <span class="naif-datagrid__count-n">{{ part.text }}</span>
+            } @else {
+              {{ part.text }}
+            }
+          }
+        </span>
         @for (a of bulkActions(); track a.id) {
           <button
             naif-button
@@ -235,7 +246,7 @@ interface ColumnRun<T> {
           </button>
         }
         <button naif-button variant="quiet" class="naif-datagrid__clear" (click)="clearSelection()">
-          Clear selection
+          {{ text.clearSelection }}
         </button>
       </div>
     }
@@ -383,7 +394,7 @@ interface ColumnRun<T> {
                     <td class="naif-datagrid__check">
                       <naif-checkbox
                         [checked]="picked"
-                        [aria-label]="'Select ' + nameOf(row)"
+                        [aria-label]="text.select(nameOf(row))"
                         (checkedChange)="selectRow(id, $event)"
                       />
                     </td>
@@ -434,7 +445,7 @@ interface ColumnRun<T> {
                             row,
                             id,
                             name: nameOf(row),
-                            label: 'Actions for ' + nameOf(row),
+                            label: text.actionsFor(nameOf(row)),
                           }"
                           ngTemplateOutletInjector="outlet"
                         />
@@ -446,8 +457,8 @@ interface ColumnRun<T> {
                           size="s"
                           icon="more"
                           iconOnly
-                          [attr.aria-label]="'Actions for ' + nameOf(row)"
-                          [naifTooltip]="'Actions for ' + nameOf(row)"
+                          [attr.aria-label]="text.actionsFor(nameOf(row))"
+                          [naifTooltip]="text.actionsFor(nameOf(row))"
                           [naifMenuTrigger]="menu"
                         ></button>
                       }
@@ -463,7 +474,7 @@ interface ColumnRun<T> {
         class="naif-datagrid__loading"
         [active]="loadingShown()"
         [delayed]="false"
-        [label]="firstLoad() ? 'Loading ' + noun() : 'Refreshing'"
+        [label]="firstLoad() ? text.loadingLine(noun()) : text.refreshingLine"
       />
     </div>
     <div
@@ -473,13 +484,13 @@ interface ColumnRun<T> {
     >
       @switch (message()) {
         @case ('loading') {
-          <p class="naif-datagrid__words">Loading {{ noun() }}…</p>
+          <p class="naif-datagrid__words">{{ text.loading(noun()) }}</p>
         }
         @case ('empty') {
           @if (emptyTemplate(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
           } @else {
-            <p class="naif-datagrid__words">No {{ noun() }}.</p>
+            <p class="naif-datagrid__words">{{ text.empty(noun()) }}</p>
           }
         }
         @case ('no-match') {
@@ -492,7 +503,7 @@ interface ColumnRun<T> {
                 >{{ noMatch().tail }}</span
               >
               <button naif-button variant="quiet" size="s" (click)="clearFilters()">
-                Clear filter
+                {{ text.clearFilter }}
               </button>
             </p>
           }
@@ -504,31 +515,31 @@ interface ColumnRun<T> {
         <div class="naif-datagrid__footer-words">
           @if (paged() && !(loading() && firstLoad())) {
             <span
-              ><span class="naif-datagrid__range">{{ range() }}</span> of
-              {{ number(count()) }}</span
+              ><span class="naif-datagrid__range">{{ range() }}</span
+              >{{ text.rangeOf(number(count())) }}</span
             >
           }
           <ng-content select="[naifDatagridFooter]" />
           <span class="naif-datagrid__note" aria-live="polite">{{ note() }}</span>
         </div>
         @if (paged()) {
-          <div class="naif-datagrid__pager" role="group" aria-label="Pages">
+          <div class="naif-datagrid__pager" role="group" [attr.aria-label]="text.pages">
             <button
               naif-button
               variant="ghost"
               size="s"
               icon="chev-l"
               iconOnly
-              aria-label="Previous page"
-              naifTooltip="Previous page"
-              [disabledReason]="currentPage() <= 1 ? 'Already on the first page' : ''"
+              [attr.aria-label]="text.previousPage"
+              [naifTooltip]="text.previousPage"
+              [disabledReason]="currentPage() <= 1 ? text.firstPage : ''"
               (click)="goTo(currentPage() - 1)"
             ></button>
             <span class="naif-datagrid__page"
               ><span aria-hidden="true">{{ currentPage() }} / {{ pageCount() }}</span
-              ><span class="naif-datagrid__sr"
-                >Page {{ currentPage() }} of {{ pageCount() }}</span
-              ></span
+              ><span class="naif-datagrid__sr">{{
+                text.pageOf(number(currentPage()), number(pageCount()))
+              }}</span></span
             >
             <button
               naif-button
@@ -536,9 +547,9 @@ interface ColumnRun<T> {
               size="s"
               icon="chev-r"
               iconOnly
-              aria-label="Next page"
-              naifTooltip="Next page"
-              [disabledReason]="currentPage() >= pageCount() ? 'Already on the last page' : ''"
+              [attr.aria-label]="text.nextPage"
+              [naifTooltip]="text.nextPage"
+              [disabledReason]="currentPage() >= pageCount() ? text.lastPage : ''"
               (click)="goTo(currentPage() + 1)"
             ></button>
           </div>
@@ -579,7 +590,7 @@ interface ColumnRun<T> {
           <span class="naif-datagrid__unit">{{ v.unit === '%' ? '' : ' ' }}{{ v.unit }}</span>
         }
         @if (v.over) {
-          <span class="naif-datagrid__sr">, above the threshold of {{ number(v.threshold!) }}</span>
+          <span class="naif-datagrid__sr">{{ text.aboveThreshold(number(v.threshold!)) }}</span>
         }
       }
       @if (v.sub) {
@@ -1014,6 +1025,7 @@ interface ColumnRun<T> {
 export class NaifDatagrid<T = any> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly locale = inject(LOCALE_ID);
+  protected readonly text = inject(NAIF_DATAGRID_TEXT);
   private readonly numbers = new Intl.NumberFormat(this.locale);
   private readonly percents = new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 });
   private readonly collator = new Intl.Collator(this.locale, {
@@ -1284,6 +1296,18 @@ export class NaifDatagrid<T = any> {
 
   // ── selection ──
   protected readonly selectedCount = computed(() => this.selection().size);
+  /** "2 selected", with the count apart for its mono weight. */
+  protected readonly selectedWords = computed(() => {
+    const n = this.number(this.selectedCount());
+    const said = this.text.selected(n);
+    const at = said.indexOf(n);
+    if (at < 0) return [{ text: said, n: false }];
+    return [
+      { text: said.slice(0, at), n: false },
+      { text: n, n: true },
+      { text: said.slice(at + n.length), n: false },
+    ].filter((part) => part.text);
+  });
   /** The shown page against the selection: all of it, some, or none. */
   protected readonly pageState = computed<'all' | 'some' | 'none'>(() => {
     const ids = this.shownRows().map((r) => this.idOf(r));
@@ -1293,8 +1317,8 @@ export class NaifDatagrid<T = any> {
   });
   protected readonly selectAllLabel = computed(() =>
     this.paged() && this.pageCount() > 1
-      ? `Select all ${this.noun()} on this page`
-      : `Select all ${this.noun()}`,
+      ? this.text.selectAllOnPage(this.noun())
+      : this.text.selectAll(this.noun()),
   );
 
   // ── loading and the words in place of rows ──
@@ -1302,7 +1326,7 @@ export class NaifDatagrid<T = any> {
   /** Nothing has come yet: the first load. */
   protected readonly firstLoad = computed(() => this.rows().length === 0);
   protected readonly note = computed(() =>
-    this.loadingShown() && !this.firstLoad() ? 'Refreshing…' : '',
+    this.loadingShown() && !this.firstLoad() ? this.text.refreshing : '',
   );
   protected readonly message = computed<'loading' | NaifDatagridEmptyReason | null>(() => {
     if (this.shownRows().length) return null;
@@ -1313,13 +1337,7 @@ export class NaifDatagrid<T = any> {
   });
   /** "No virtual machines match “zzz” in Running." — the query apart, for its weight. */
   protected readonly noMatch = computed(() => {
-    const search = this.search().trim();
-    const filter = this.filterName();
-    return {
-      head: `No ${this.noun()}${search ? ' match ' : ''}`,
-      query: search ? `“${search}”` : '',
-      tail: `${filter ? ` in ${filter}` : ''}.`,
-    };
+    return this.text.noMatch(this.noun(), this.search().trim(), this.filterName());
   });
   protected readonly emptyContext = computed<NaifDatagridEmptyContext>(() => {
     const reason = this.message() === 'no-match' ? 'no-match' : 'empty';

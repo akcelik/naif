@@ -96,14 +96,17 @@ import { PHASES, TABS, Tab } from './catalog';
       z-index: 10;
       background: var(--nf-surface-ground);
     }
+    /* Two lines, like a book's running head: the mark and the settings,
+       then the chapters under them — the chapters grow with every phase
+       and never have to be cut. */
     .bar__in {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 24px 48px;
+      gap: 0 48px;
       max-width: 1280px;
-      min-height: 72px;
       margin: 0 auto;
-      padding: 0 clamp(24px, 6vw, 80px);
+      padding: 16px clamp(24px, 6vw, 80px) 6px;
     }
     .mark {
       display: flex;
@@ -113,6 +116,7 @@ import { PHASES, TABS, Tab } from './catalog';
       font: var(--nf-type-name);
       text-decoration: none;
       white-space: nowrap;
+      margin-inline-end: auto;
     }
     /* The mark is an elif: the first letter, the line every other is
        measured against. */
@@ -123,11 +127,12 @@ import { PHASES, TABS, Tab } from './catalog';
     }
     .nav {
       display: flex;
-      flex: 1 1 0;
-      gap: 4px 28px;
+      flex-wrap: wrap;
+      order: 3;
+      flex-basis: 100%;
+      gap: 0 28px;
       min-width: 0;
-      overflow-x: auto;
-      scrollbar-width: none;
+      margin-top: 6px;
     }
     .nav__item,
     .mode__opt {
@@ -200,14 +205,9 @@ import { PHASES, TABS, Tab } from './catalog';
       color: var(--nf-text-tertiary);
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 600px) {
       .bar__in {
-        flex-wrap: wrap;
-        padding-block: 16px;
-      }
-      .nav {
-        order: 3;
-        flex-basis: 100%;
+        gap: 0 24px;
       }
     }
     @media (forced-colors: active) {

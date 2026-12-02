@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifMenu, NaifMenuItem } from '../menu/menu';
 import { NaifDatagrid } from './datagrid';
+import { provideNaifDatagridText } from './datagrid-text';
 import {
   NaifDatagridBulkEvent,
   NaifDatagridColumn,
@@ -425,6 +426,31 @@ describe('NaifDatagrid', () => {
       expect(names()).toEqual(['VM-05']);
       expect(footer()).toContain('5–5 of 5');
       expect(button('Next page').getAttribute('aria-disabled')).toBe('true');
+    });
+  });
+
+  describe('words', () => {
+    it('speaks the app’s language when it is given; what is not given stays English', () => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideNaifDatagridText({
+            selected: (n) => `${n} seçili`,
+            clearSelection: 'Seçimi kaldır',
+            select: (name) => `${name} seç`,
+          }),
+        ],
+      });
+      const { grid, rows, render, host } = setup((h) => h.selection.set(new Set(['vm-1', 'vm-2'])));
+      render();
+      const band = grid.querySelector<HTMLElement>('.naif-datagrid__band')!;
+      expect(band.textContent?.replace(/\s+/g, ' ').trim()).toContain('2 seçili');
+      expect(band.querySelector('.naif-datagrid__count-n')?.textContent, 'the count apart').toBe(
+        '2',
+      );
+      expect(band.textContent).toContain('Seçimi kaldır');
+      const box = rows()[0].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      expect(box.getAttribute('aria-label')).toBe('VM-01 seç');
+      expect(host.selection().size).toBe(2);
     });
   });
 

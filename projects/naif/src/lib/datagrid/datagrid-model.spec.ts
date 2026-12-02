@@ -97,6 +97,9 @@ describe('datagrid model', () => {
     expect(naifCapacity(157_840_048_128, 'en')).toEqual({ value: '147', unit: 'GB' });
     expect(naifCapacity(5.86 * 1024 ** 4, 'en')).toEqual({ value: '5.86', unit: 'TB' });
     expect(naifCapacity(2 * 1024 ** 4, 'en')).toEqual({ value: '2.00', unit: 'TB' });
+    expect(naifCapacity(41 * 1024 ** 3, 'en')).toEqual({ value: '41.0', unit: 'GB' });
+    expect(naifCapacity(9.997 * 1024 ** 3, 'en')).toEqual({ value: '10.0', unit: 'GB' });
+    expect(naifCapacity(99.97 * 1024 ** 3, 'en')).toEqual({ value: '100', unit: 'GB' });
     expect(naifCapacity(512, 'en')).toEqual({ value: '512', unit: 'B' });
     expect(naifCapacity(NaN, 'en').value).toBe('');
   });

@@ -44,5 +44,6 @@ export * from './lib/shell/navigator';
 export * from './lib/shell/taskbar';
 export * from './lib/loading/loading-line';
 export * from './lib/datagrid/datagrid-model';
+export * from './lib/datagrid/datagrid-text';
 export * from './lib/datagrid/datagrid-slots';
 export * from './lib/datagrid/datagrid';

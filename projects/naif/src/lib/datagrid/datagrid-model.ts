@@ -256,8 +256,8 @@ const CAPACITY_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
 
 /**
  * A capacity in bytes, as Windows and Failover Cluster Manager write it
- * (spec §9): 1024-based, GB / TB; a whole number from 100 up ("147 GB"),
- * two decimals below ("5.86 TB"). The unit comes apart, for its own span.
+ * (spec §9, K-18): 1024-based, GB / TB, three figures — "147 GB", "41.0 GB",
+ * "5.86 TB". The unit comes apart, for its own span.
  *
  *   naifCapacity(157_840_048_128)  →  { value: '147', unit: 'GB' }
  */
@@ -269,11 +269,12 @@ export function naifCapacity(bytes: number, locale?: string): NaifDatagridValue 
     n /= 1024;
     u++;
   }
-  // 99.996 rounds to 100.00: write it as the whole number it shows.
-  const whole = u === 0 || n >= 99.995;
+  // Three figures, as Windows writes them (K-18): 5.86 TB, 41.0 GB, 147 GB.
+  // The thresholds are where the rounded value gains a figure (9.996 → 10.0).
+  const digits = u === 0 || n >= 99.95 ? 0 : n >= 9.995 ? 1 : 2;
   const value = new Intl.NumberFormat(locale, {
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(Math.sign(bytes) * n);
   return { value, unit: CAPACITY_UNITS[u] };
 }
