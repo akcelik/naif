@@ -19,6 +19,11 @@ export interface NaifSegmentedOption {
   label: string;
   /** Drawn after the word in mono, formatted for the locale ("1,284"). */
   count?: number;
+  /**
+   * A troubled segment says so in its status colour, word and count
+   * ("Drift 9" in a datagrid's filter, spec §12).
+   */
+  tone?: 'watch' | 'critical';
 }
 
 let nextSegmented = 0;
@@ -53,6 +58,8 @@ let nextSegmented = 0;
     <label
       class="naif-segmented__segment"
       [class.naif-segmented__segment--checked]="option.value === value()"
+      [class.naif-segmented__segment--watch]="option.tone === 'watch'"
+      [class.naif-segmented__segment--critical]="option.tone === 'critical'"
     >
       <input
         type="radio"
@@ -153,6 +160,27 @@ let nextSegmented = 0;
         .naif-segmented__segment--checked
         + .naif-segmented__segment
         .naif-segmented__count {
+        color: var(--nf-text-secondary);
+      }
+
+      /* A troubled segment: word and count in the status colour (spec §12).
+         On the hover plate that ink falls under 4.5:1 in the light theme, so
+         there the word steps back to the secondary ink, as the count does
+         (K-8). Chosen, the word takes the accent and the count keeps the
+         status. */
+      .naif-segmented__segment--watch,
+      .naif-segmented__segment--watch .naif-segmented__count {
+        color: var(--nf-status-watch);
+      }
+      .naif-segmented__segment--critical,
+      .naif-segmented__segment--critical .naif-segmented__count {
+        color: var(--nf-status-critical);
+      }
+      .naif-segmented:not(.naif-segmented--off)
+        .naif-segmented__segment:not(.naif-segmented__segment--checked):hover,
+      .naif-segmented[data-naif-state~='hover']:not(.naif-segmented--off)
+        .naif-segmented__segment--checked
+        + .naif-segmented__segment {
         color: var(--nf-text-secondary);
       }
 
