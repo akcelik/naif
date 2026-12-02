@@ -65,6 +65,18 @@ import { Demo } from '../ui/demo';
     .role:last-child {
       border-bottom: 0;
     }
+    /* Narrow: the token and its measure on one line, the sample under them. */
+    @media (max-width: 600px) {
+      .role {
+        grid-template-columns: 1fr auto;
+        row-gap: 6px;
+      }
+      .sample {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        overflow-wrap: anywhere;
+      }
+    }
     .spec {
       font: var(--nf-type-meta);
       color: var(--nf-text-tertiary);

@@ -484,12 +484,15 @@ interface Mark {
       }
 
       /* The scrub's tooltip: the Naif tooltip's inverse ink, beside the
-         line, under the row of words at the top (events, peaks). */
+         line, under the row of words at the top (events, peaks). It takes
+         the width its words need, up to the chart's edge on its side; only
+         a chart too narrow for them (320 px, 400% zoom) makes a line wrap,
+         so the tooltip never runs off the page (WCAG 1.4.10). */
       .naif-time-series__tip.naif-tooltip--inline {
         position: absolute;
         display: block;
         max-width: none;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
         pointer-events: none;
       }
       .naif-time-series__tip b {
@@ -774,8 +777,9 @@ export class NaifTimeSeries {
       const width = text.length * SANS;
       const end = x + 6 + width > g.w;
       const start = end ? x - 6 - width : x + 6;
-      // Words that would run over the last event's are left to the table and the tooltip.
-      const words = start >= free ? text : '';
+      // Words that would run over the last event's, or that fit on neither
+      // side of their line (a narrow chart), are left to the table and the tooltip.
+      const words = start >= free && start >= 0 ? text : '';
       if (words) free = start + width + 12;
       out.push({ key: `${e.t}-${e.label}`, x, y: 0, text: words, unit: '', cls: '', end });
     }

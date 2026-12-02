@@ -171,6 +171,37 @@ describe('NaifTimeSeries', () => {
     );
   });
 
+  it('leaves an event’s words to the table and the tooltip when they fit on neither side', () => {
+    // jsdom has no layout: an observer that calls back at once, a 160 px plot.
+    const view = window as unknown as { ResizeObserver?: unknown };
+    const had = view.ResizeObserver;
+    view.ResizeObserver = class {
+      constructor(private readonly done: () => void) {}
+      observe(): void {
+        this.done();
+      }
+      disconnect(): void {
+        // nothing to let go
+      }
+    };
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'clientWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('naif-time-series__plot') ? 160 : 0;
+      });
+    try {
+      const { el, words } = setup();
+      expect(el.querySelectorAll('.naif-time-series__event').length, 'the line stays').toBe(1);
+      expect(words(el.querySelector('.naif-time-series__event-label'))).toBe('');
+      expect(el.querySelector('.naif-time-series__plot')!.getAttribute('aria-label')).toContain(
+        `HV-DC2-N05 lost at ${clock.format(LOST)}.`,
+      );
+    } finally {
+      width.mockRestore();
+      view.ResizeObserver = had;
+    }
+  });
+
   it('names each series at its right end, with its latest value, no legend', () => {
     const { labels, words, el } = setup();
     expect(labels().map((l) => words(l))).toEqual(['Memory 50%', 'CPU 30%']);

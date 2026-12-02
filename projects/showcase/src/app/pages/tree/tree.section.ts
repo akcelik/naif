@@ -477,6 +477,7 @@ if (d &gt; 0)
       .guides__tree {
         flex: none;
         width: 340px;
+        max-width: 100%;
         border: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-sheet);
       }
@@ -526,6 +527,14 @@ if (d &gt; 0)
       .state dd b {
         font-weight: 600;
         color: var(--nf-text-primary);
+      }
+      /* Narrow: the row on top, its words under it. */
+      @media (max-width: 600px) {
+        .state {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
+          padding-bottom: 12px;
+        }
       }
       .none__panel {
         width: 340px;
