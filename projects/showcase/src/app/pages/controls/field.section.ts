@@ -145,7 +145,7 @@ interface FieldState {
         id="select"
         letter="D"
         heading="Select"
-        description="Faz 2'de native select[naif-select]: alan ölçüsünde, appearance: none, sağda field'ın çizdiği 12 px chev-d. Bütün plaka listeyi açar; chevron işaretçiyi geçirir. Açılır panel Faz 2b'de gelir."
+        description="Faz 2'de native select[naif-select]: alan ölçüsünde, appearance: none, sağda field'ın çizdiği 12 px chev-d. Bütün plaka listeyi açar; chevron işaretçiyi geçirir. Naif'in kendi paneliyle seçim naif-combobox'tır (Katmanlar, §17)."
       >
         <ng-template>
           <div class="grid grid--3">

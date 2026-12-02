@@ -3,6 +3,7 @@ import { COMPONENTS } from '../catalog';
 import { Page } from '../ui/page';
 import { LayerFoundationSection } from './layers/foundation.section';
 import { MenuSection } from './layers/menu.section';
+import { SelectPanelSection } from './layers/select.section';
 import { DialogSection } from './layers/dialog.section';
 import { ToastSection } from './layers/toast.section';
 import { TooltipSection } from './layers/tooltip.section';
@@ -15,7 +16,15 @@ import { TooltipSection } from './layers/tooltip.section';
 @Component({
   selector: 'app-layers-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, LayerFoundationSection, MenuSection, DialogSection, ToastSection, TooltipSection],
+  imports: [
+    Page,
+    LayerFoundationSection,
+    MenuSection,
+    SelectPanelSection,
+    DialogSection,
+    ToastSection,
+    TooltipSection,
+  ],
   template: `
     <app-page
       label="Faz 2b · §17"
@@ -44,6 +53,7 @@ import { TooltipSection } from './layers/tooltip.section';
       <app-layer-foundation-section />
       <!-- Phase 2b sections, in spec order: menu, select panel, dialog, toast, tooltip. -->
       <app-menu-section />
+      <app-select-panel-section />
       <app-dialog-section />
       <app-toast-section />
       <app-tooltip-section />

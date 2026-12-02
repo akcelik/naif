@@ -20,6 +20,7 @@ export * from './lib/meter/meter';
 export * from './lib/overlay/position';
 export * from './lib/overlay/layer';
 export * from './lib/menu/menu';
+export * from './lib/combobox/combobox';
 export * from './lib/dialog/dialog';
 export * from './lib/dialog/confirm';
 export * from './lib/toast/toast';
