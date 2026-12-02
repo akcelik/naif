@@ -43,6 +43,7 @@ import {
   NaifTaskRef,
   NaifTaskbar,
   NaifTasks,
+  NaifToastOutlet,
   NaifToasts,
   NaifTooltip,
   NaifTree,
@@ -214,6 +215,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifMenuDivider,
     NaifMenuTrigger,
     NaifTree,
+    NaifToastOutlet,
   ],
   template: `
     <naif-shell
@@ -343,6 +345,9 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
       @if (taskbar()) {
         <footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>
       }
+      @if (stack()) {
+        <naif-toast-outlet />
+      }
     </naif-shell>
   `,
   styles: `
@@ -403,6 +408,8 @@ export class InventoryShell implements OnInit {
   /** The handle's state, for a figure: 'hover' or 'focus'. */
   readonly handle = input('');
   readonly page = input<'object' | 'rescan'>('object');
+  /** The page's toast stack is placed in this shell: F6 reaches it while it holds a toast. */
+  readonly stack = input(false, { transform: booleanAttribute });
   readonly startView = input('storage');
 
   protected readonly views = VIEWS;
@@ -724,11 +731,11 @@ export class TaskbarSample {
       <app-demo
         letter="F"
         heading="Toast'tan görev paneline"
-        description="Beş iş birden başlar: üç toast görünür, gerisi “+2 more” satırındadır. O satır görev panelini açar ve odağı listeye taşır; toast'lar giderken işler panelde kalır. En yeni işi tutan görev çubuğu bağlantıyı üstlenir."
+        description="Beş iş birden başlar: üç toast görünür, gerisi “+2 more” satırındadır. O satır görev panelini açar ve odağı listeye taşır; toast'lar giderken işler panelde kalır. En yeni işi tutan görev çubuğu bağlantıyı üstlenir. Sayfanın toast yığını bu kabuğun içindedir: toast varken F6 görev çubuğundan sonra toast'lara gelir, “Open task” bir tuş ötededir."
       >
         <ng-template>
           <div class="window bleed window--f">
-            <app-inventory-shell [bar]="false" [nav]="false" page="rescan" />
+            <app-inventory-shell [bar]="false" [nav]="false" page="rescan" stack />
           </div>
         </ng-template>
       </app-demo>

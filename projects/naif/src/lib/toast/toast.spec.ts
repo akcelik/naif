@@ -1,5 +1,21 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifToasts } from './toast';
+import { NaifToastOutlet, NaifToasts } from './toast';
+
+/** An app that places its own stacks (in its shell), while it wants them. */
+@Component({
+  imports: [NaifToastOutlet],
+  template: `@if (first()) {
+      <div class="first"><naif-toast-outlet /></div>
+    }
+    @if (second()) {
+      <div class="second"><naif-toast-outlet /></div>
+    }`,
+})
+class Placed {
+  first = signal(true);
+  second = signal(false);
+}
 
 describe('NaifToasts', () => {
   let toasts: NaifToasts;
@@ -32,6 +48,41 @@ describe('NaifToasts', () => {
     t.close();
     render();
     expect(outlet().hidden, 'hidden again').toBe(true);
+  });
+
+  it('shows each toast once: a placed stack takes over from the body’s, and gives it back', async () => {
+    const stacks = () => Array.from(document.querySelectorAll<HTMLElement>('naif-toast-outlet'));
+    const holder = () => stacks().find((s) => s.querySelector('naif-toast'))?.parentElement;
+    toasts.show({ tone: 'critical', title: 'Before the shell' });
+    render();
+    expect(holder(), 'made in the body on first use').toBe(document.body);
+
+    const fixture = TestBed.createComponent(Placed);
+    fixture.detectChanges();
+    render();
+    expect(stacks().length, 'the body’s stack went').toBe(1);
+    expect(holder()?.className).toBe('first');
+    expect(titles(), 'shown once').toEqual(['Before the shell']);
+
+    fixture.componentInstance.second.set(true);
+    fixture.detectChanges();
+    render();
+    expect(stacks().length).toBe(2);
+    expect(holder()?.className, 'the one placed last shows them').toBe('second');
+    expect(titles(), 'still once').toEqual(['Before the shell']);
+
+    fixture.componentInstance.second.set(false);
+    fixture.detectChanges();
+    render();
+    expect(holder()?.className, 'the one placed before shows them again').toBe('first');
+
+    fixture.componentInstance.first.set(false);
+    fixture.detectChanges();
+    await Promise.resolve();
+    render();
+    expect(holder(), 'a toast on screen is never lost: back in the body').toBe(document.body);
+    expect(titles()).toEqual(['Before the shell']);
+    fixture.destroy();
   });
 
   it('draws the dot, the title, the meta with the object in mono, and a named ×', () => {

@@ -380,8 +380,11 @@ export class NaifToasts {
   private readonly entries = signal<readonly Entry[]>([]);
   private readonly arrived = signal(0);
   private serial = 0;
-  private outlet: NaifToastOutlet | null = null;
+  /** The stacks there are, the last placed last: that one shows the toasts. */
+  private readonly outlets = signal<readonly NaifToastOutlet[]>([]);
+  /** The stack made in `<body>`, while no stack is placed. */
   private made: ComponentRef<NaifToastOutlet> | null = null;
+  private gone = false;
 
   /** The toasts, newest first. */
   readonly items: Signal<readonly NaifToastItem[]> = computed(() =>
@@ -391,16 +394,17 @@ export class NaifToasts {
   readonly arrivals = this.arrived.asReadonly();
   /** The settings in effect. */
   readonly settings = this.configured.asReadonly();
+  /**
+   * @internal The stack that shows the toasts: the one placed last, or the
+   * one made in `<body>`. Any other stack is empty, so no toast shows twice.
+   */
+  readonly inUse: Signal<NaifToastOutlet | null> = computed(() => this.outlets().at(-1) ?? null);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
+      this.gone = true;
       for (const e of this.entries()) clearTimeout(e.timer);
-      if (this.made) {
-        const host = this.made.location.nativeElement as HTMLElement;
-        this.made.destroy();
-        host.remove();
-        this.made = null;
-      }
+      this.dropMade();
     });
   }
 
@@ -461,9 +465,25 @@ export class NaifToasts {
     }
   }
 
-  /** @internal The outlet says it is there. */
-  attach(outlet: NaifToastOutlet | null): void {
-    this.outlet = outlet;
+  /**
+   * @internal A stack says it is there. A stack placed in the app (in the
+   * shell) takes over from the one made in `<body>`, which goes.
+   */
+  attach(outlet: NaifToastOutlet): void {
+    this.outlets.update((list) => [...list.filter((o) => o !== outlet), outlet]);
+    if (this.made && this.made.instance !== outlet) this.dropMade();
+  }
+
+  /**
+   * @internal A stack goes (its page or shell went). The one placed before
+   * it shows the toasts again; with none left, toasts still on screen move
+   * to a stack made in `<body>`, so a running job's toast is never lost.
+   */
+  detach(outlet: NaifToastOutlet): void {
+    this.outlets.update((list) => list.filter((o) => o !== outlet));
+    queueMicrotask(() => {
+      if (!this.gone && this.entries().length) this.ensureOutlet();
+    });
   }
 
   private find(id: number): Entry | undefined {
@@ -513,10 +533,19 @@ export class NaifToasts {
   }
 
   private ensureOutlet(): void {
-    if (this.outlet) return;
+    if (this.outlets().length) return;
     this.made = createComponent(NaifToastOutlet, { environmentInjector: this.injector });
     this.doc.body.appendChild(this.made.location.nativeElement);
     this.appRef.attachView(this.made.hostView);
+  }
+
+  private dropMade(): void {
+    const made = this.made;
+    if (!made) return;
+    this.made = null;
+    const host = made.location.nativeElement as HTMLElement;
+    made.destroy();
+    host.remove();
   }
 }
 
@@ -531,6 +560,10 @@ export class NaifToasts {
  * app's theme and language, place one in the shell instead:
  *
  *   <naif-toast-outlet />
+ *
+ * One stack shows the toasts at a time: the one placed last. A placed stack
+ * takes over from the one made in `<body>`; when it goes, the one placed
+ * before it shows them again, or toasts still on screen move to `<body>`.
  *
  * Its distance from the bottom is `--naif-toasts-bottom` (20 px); the shell
  * of phase 3 sets it to 12 px above the taskbar. Inside a `naif-shell`,
@@ -619,8 +652,12 @@ export class NaifToastOutlet {
   private seen = 0;
 
   protected readonly settings = this.toasts.settings;
-  protected readonly visible = computed(() => this.toasts.items().slice(0, VISIBLE));
-  protected readonly more = computed(() => this.toasts.items().length - VISIBLE);
+  /** The toasts, when this is the stack in use; another stack stays empty. */
+  private readonly items: Signal<readonly NaifToastItem[]> = computed(() =>
+    this.toasts.inUse() === this ? this.toasts.items() : [],
+  );
+  protected readonly visible = computed(() => this.items().slice(0, VISIBLE));
+  protected readonly more = computed(() => this.items().length - VISIBLE);
   protected readonly moreText = computed(() => {
     const label = this.settings().moreLabel;
     return label ? label(this.more()) : `+${this.more()} more`;
@@ -631,20 +668,20 @@ export class NaifToastOutlet {
     if (this.popover) this.host.setAttribute('popover', 'manual');
     this.host.hidden = true;
     afterRenderEffect(() => {
-      const count = this.toasts.items().length;
+      const count = this.items().length;
       const arrivals = this.toasts.arrivals();
       untracked(() => this.raise(count, arrivals));
     });
     // In a shell, the stack is a region F6 reaches while it holds a toast.
     effect(() => {
-      const holds = this.toasts.items().length > 0;
+      const holds = this.items().length > 0;
       untracked(() => {
         if (holds) this.shell?.attachRegion('toasts', this.host);
         else this.shell?.detachRegion('toasts', this.host);
       });
     });
     inject(DestroyRef).onDestroy(() => {
-      this.toasts.attach(null);
+      this.toasts.detach(this);
       this.shell?.detachRegion('toasts', this.host);
     });
   }
