@@ -1,0 +1,157 @@
+import { InjectionToken, Provider } from '@angular/core';
+import { NaifChartRange } from './chart-model';
+
+/**
+ * The charts' own words — the band's action and range control, the axis's
+ * "now", the guardrail's label, the table's headers, and the pieces of the
+ * summary sentence and of what a screen reader hears while the arrow keys
+ * move along the data. English by default; an app in another language gives
+ * its own with `provideNaifChartText()`. Values, times and names arrive
+ * already formatted (`Intl.NumberFormat`, `Intl.DateTimeFormat`).
+ */
+export interface NaifChartText {
+  /** The language the words are in, for `lang` (the band's heading is an uppercase LABEL). */
+  lang: string;
+  viewAsTable: string;
+  viewAsChart: string;
+  /** The right end of the time axis. */
+  now: string;
+  /** The range control's name. */
+  range: string;
+  /** The range control's words: "24 h", "7 d", "30 d". */
+  ranges: Record<NaifChartRange, string>;
+  /** The range in the summary sentence: "the last 24 hours". */
+  rangeLong: Record<NaifChartRange, string>;
+  /** After the context in the band: "last 24 h". */
+  last: (range: string) => string;
+  /** Each range's sampling step, for the tooltip: "5 min". */
+  buckets: Record<NaifChartRange, string>;
+  /** The guardrail's label on the line: "Guardrail 70%". */
+  guardrail: (value: string) => string;
+  /** A ranking's limit, in its band: "limit 80%". */
+  limit: (value: string) => string;
+  /** Small multiples' scale, in their band: "0–100%, dashed 70%". */
+  scale: (top: string, threshold: string | null) => string;
+  /** After a sampled time in the tooltip: "max of 5 min". */
+  maxOf: (bucket: string) => string;
+  /** The UTC beside a local time: "11:20 UTC". */
+  utc: (time: string) => string;
+  /** After a value past the guardrail (tooltip, table, what is heard). */
+  aboveGuardrail: string;
+  aboveLimit: string;
+  aboveThreshold: string;
+  /** After a value that is stale. */
+  staleValue: string;
+  /** A series with no value at that moment (a gap). */
+  noValue: string;
+  /** The words of the stale mark in the band, before "· as of 16:05". */
+  stale: string;
+  /** The sentence in place of the plot on the first load (spec §19). */
+  loading: string;
+  /** The loading line's name. */
+  loadingLine: string;
+  /** The band's word while new data is on its way. */
+  refreshing: string;
+  refreshingLine: string;
+  /** The sentence in place of the plot when there is nothing to draw. */
+  noData: string;
+  /** The table's headers. */
+  time: string;
+  name: string;
+  value: string;
+  avg: string;
+  max: string;
+  event: string;
+  /** The table's rows, in the plural ("No points."). */
+  points: string;
+  /** "CPU and memory of DC2.TnD.CL.01 over the last 24 hours." */
+  summary: (heading: string, context: string, range: string) => string;
+  /** "Memory crosses the 70% guardrail at 08:10." */
+  crosses: (series: string, guardrail: string, time: string) => string;
+  /** "No series crosses the 70% guardrail." */
+  stays: (guardrail: string) => string;
+  /** "HV-DC2-N05 lost at 14:20." */
+  eventAt: (label: string, time: string) => string;
+  /** "Data is stale since 16:05." */
+  staleSince: (time: string) => string;
+  /** How to read the values with the keyboard. */
+  keys: string;
+  /** "7 volumes, highest DC2.CSV.Prd.T01.L003 at 83.0%." */
+  ranking: (heading: string, context: string, count: string, noun: string) => string;
+  highest: (name: string, value: string) => string;
+  /** "1 above the 80% limit." / "None above the 80% limit." */
+  overLimit: (count: number, countText: string, limit: string) => string;
+  /** "Host CPU over the last 24 hours, 12 hosts on one scale." */
+  multiples: (heading: string, range: string, count: string, noun: string) => string;
+  /** "HV-DC2-N07 above the 70% threshold." / "None above the 70% threshold." */
+  overThreshold: (names: string[], threshold: string) => string;
+  /** What is heard at a moment: "14:20: CPU 62.0%, Memory 74.2% above the guardrail." */
+  point: (time: string, values: string) => string;
+  /** One item among several: "3 of 7". */
+  position: (n: string, of: string) => string;
+}
+
+export const NAIF_CHART_TEXT_EN: NaifChartText = {
+  lang: 'en',
+  viewAsTable: 'View as table',
+  viewAsChart: 'View as chart',
+  now: 'now',
+  range: 'Range',
+  ranges: { '24h': '24 h', '7d': '7 d', '30d': '30 d' },
+  rangeLong: { '24h': 'the last 24 hours', '7d': 'the last 7 days', '30d': 'the last 30 days' },
+  last: (range) => `last ${range}`,
+  buckets: { '24h': '5 min', '7d': '30 min', '30d': '2 h' },
+  guardrail: (v) => `Guardrail ${v}`,
+  limit: (v) => `limit ${v}`,
+  scale: (top, threshold) => `0–${top}${threshold ? `, dashed ${threshold}` : ''}`,
+  maxOf: (bucket) => `max of ${bucket}`,
+  utc: (time) => `${time} UTC`,
+  aboveGuardrail: 'above the guardrail',
+  aboveLimit: 'above the limit',
+  aboveThreshold: 'above the threshold',
+  staleValue: 'stale',
+  noValue: 'no data',
+  stale: 'Stale',
+  loading: 'Loading…',
+  loadingLine: 'Loading',
+  refreshing: 'Refreshing…',
+  refreshingLine: 'Refreshing',
+  noData: 'No data in this range.',
+  time: 'Time',
+  name: 'Name',
+  value: 'Value',
+  avg: 'Avg',
+  max: 'Max',
+  event: 'Event',
+  points: 'points',
+  summary: (heading, context, range) =>
+    `${heading}${context ? ` of ${context}` : ''} over ${range}.`,
+  crosses: (series, guardrail, time) => `${series} crosses the ${guardrail} guardrail at ${time}.`,
+  stays: (guardrail) => `No series crosses the ${guardrail} guardrail.`,
+  eventAt: (label, time) => `${label} at ${time}.`,
+  staleSince: (time) => `Data is stale since ${time}.`,
+  keys: 'The arrow keys read the values.',
+  ranking: (heading, context, count, noun) =>
+    `${heading}${context ? `, ${context}` : ''}: ${count} ${noun}.`,
+  highest: (name, value) => `Highest ${name} at ${value}.`,
+  overLimit: (count, n, limit) =>
+    count ? `${n} above the ${limit} limit.` : `None above the ${limit} limit.`,
+  multiples: (heading, range, count, noun) =>
+    `${heading} over ${range}, ${count} ${noun} on one scale.`,
+  overThreshold: (names, threshold) =>
+    names.length
+      ? `${names.join(', ')} above the ${threshold} threshold.`
+      : `None above the ${threshold} threshold.`,
+  point: (time, values) => `${time}: ${values}.`,
+  position: (n, of) => `${n} of ${of}`,
+};
+
+export const NAIF_CHART_TEXT = new InjectionToken<NaifChartText>('NAIF_CHART_TEXT', {
+  providedIn: 'root',
+  factory: () => NAIF_CHART_TEXT_EN,
+});
+
+/** The charts' words in the app's language; what is not given stays English. */
+export function provideNaifChartText(text: Partial<NaifChartText>): Provider {
+  return { provide: NAIF_CHART_TEXT, useValue: { ...NAIF_CHART_TEXT_EN, ...text } };
+}
