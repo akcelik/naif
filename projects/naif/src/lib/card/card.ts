@@ -598,6 +598,14 @@ export class NaifCard {
  *
  *   <naif-card-grid> <naif-card variant="compact" … /> … </naif-card-grid>
  *   <naif-card-grid [columns]="4"> … </naif-card-grid>
+ *
+ * With no cards — none yet, none matching, not loaded — the grid holds the
+ * state component in their place (spec §19), and it spans the whole row:
+ *
+ *   <naif-card-grid>
+ *     @for (c of clusters(); track c.id) { <naif-card … /> }
+ *     @empty { <naif-state state="empty" noun="clusters" icon="cl" … /> }
+ *   </naif-card-grid>
  */
 @Component({
   selector: 'naif-card-grid',
@@ -621,6 +629,12 @@ export class NaifCard {
         display: grid;
         grid-template-columns: repeat(var(--naif-card-columns, 3), minmax(0, 1fr));
         gap: var(--nf-object-gap);
+      }
+      /* A state in the cards' place spans the row (spec §19); on the
+         ground, its one-line words stand at the cards' edge. */
+      .naif-card-grid__cells > .naif-state {
+        grid-column: 1 / -1;
+        --naif-state-inset: 0;
       }
       @container naif-cards (max-width: 1100px) {
         .naif-card-grid__cells {

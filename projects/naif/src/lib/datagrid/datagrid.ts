@@ -29,9 +29,11 @@ import { NaifLoadingLine, naifDelayed } from '../loading/loading-line';
 import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '../menu/menu';
 import { NaifMeter } from '../meter/meter';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
+import { NaifState } from '../state/state';
+import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NaifDensityMode } from '../theme/theme';
 import { NaifTooltip } from '../tooltip/tooltip';
-import { NAIF_DATAGRID_TEXT } from './datagrid-text';
+import { NAIF_DATAGRID_TEXT, naifDatagridStateText } from './datagrid-text';
 import {
   NAIF_DATAGRID_CLIENT_LIMIT,
   NaifDatagridBulkAction,
@@ -122,9 +124,14 @@ interface ColumnRun<T> {
  *   values keep the selection, the focus and the scroll; while the pointer or
  *   the focus is on the rows, an update does not move them — the sort is
  *   applied again when the user leaves.
- * - Loading (spec §19): after `--nf-delay-loading` a 2 px line runs under the
- *   header band. The rows keep the last data; on the first load the body says
- *   "Loading virtual machines…", politely.
+ * - Loading and nothing (spec §19): after `--nf-delay-loading` a 2 px line
+ *   runs under the header band. The rows keep the last data ("Refreshing…"
+ *   in the footer). With no rows the state component (`naif-state`) stands
+ *   in their place under the head, politely: "Loading virtual machines…" on
+ *   the first load; "No virtual machines yet" in its dashed glyph box;
+ *   "No virtual machines match “zzz” in Running." and Clear filter. A
+ *   `naifDatagridEmpty` template replaces the last two — a page's own
+ *   `naif-state` with its sentence and buttons, an error, a 403.
  * - Over 20 rows the header is held (`position: sticky`) and the rows scroll
  *   inside the sheet, at most 20 rows high unless `maxHeight` says.
  *
@@ -147,9 +154,11 @@ interface ColumnRun<T> {
     NaifMenuTrigger,
     NaifMeter,
     NaifSegmented,
+    NaifState,
     NaifTooltip,
     NaifDatagridActionCell,
   ],
+  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `@if (hasToolbar()) {
       <div class="naif-datagrid__toolbar">
         @if (searchable()) {
@@ -478,35 +487,36 @@ interface ColumnRun<T> {
         [label]="firstLoad() ? text.loadingLine(noun()) : text.refreshingLine"
       />
     </div>
-    <div
-      class="naif-datagrid__message"
-      [class.naif-datagrid__message--on]="!!message()"
-      aria-live="polite"
-    >
+    <div class="naif-datagrid__message" aria-live="polite">
       @switch (message()) {
         @case ('loading') {
-          <p class="naif-datagrid__words">{{ text.loading(noun()) }}</p>
+          <naif-state
+            state="loading"
+            [noun]="noun()"
+            [delayed]="false"
+            [line]="false"
+            [live]="false"
+          />
         }
         @case ('empty') {
           @if (emptyTemplate(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
           } @else {
-            <p class="naif-datagrid__words">{{ text.empty(noun()) }}</p>
+            <naif-state state="empty" [noun]="noun()" [live]="false" />
           }
         }
         @case ('no-match') {
           @if (emptyTemplate(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
           } @else {
-            <p class="naif-datagrid__words naif-datagrid__words--no-match">
-              <span
-                >{{ noMatch().head }}<b class="naif-datagrid__query">{{ noMatch().query }}</b
-                >{{ noMatch().tail }}</span
-              >
-              <button naif-button variant="quiet" size="s" (click)="clearFilters()">
-                {{ text.clearFilter }}
-              </button>
-            </p>
+            <naif-state
+              state="no-match"
+              [noun]="noun()"
+              [query]="search()"
+              [filter]="filterName()"
+              [live]="false"
+              (clear)="clearFilters()"
+            />
           }
         }
       }
@@ -945,26 +955,10 @@ interface ColumnRun<T> {
         z-index: 3;
       }
 
-      /* In place of the rows: loading, nothing, no match. */
-      .naif-datagrid__message--on {
-        padding: 14px 16px;
-        font: var(--nf-type-control);
-        font-weight: 400;
-        color: var(--nf-text-tertiary);
-      }
-      .naif-datagrid__words {
-        margin: 0;
-      }
-      .naif-datagrid__words--no-match {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 10px;
-        color: var(--nf-text-secondary);
-      }
-      .naif-datagrid__query {
-        font-weight: 600;
-        color: var(--nf-text-primary);
+      /* In place of the rows: the state component (spec §19) — loading,
+         nothing, no match — or the page's own template. */
+      .naif-datagrid__message {
+        min-width: 0;
       }
 
       /* 5. The footer band: the range, the pages. */
@@ -1347,10 +1341,6 @@ export class NaifDatagrid<T = any> {
     const searching = !!this.search().trim() || this.filterName() !== null;
     if (!this.serverSide() && this.rows().length) return 'no-match';
     return searching ? 'no-match' : 'empty';
-  });
-  /** "No virtual machines match “zzz” in Running." — the query apart, for its weight. */
-  protected readonly noMatch = computed(() => {
-    return this.text.noMatch(this.noun(), this.search().trim(), this.filterName());
   });
   protected readonly emptyContext = computed<NaifDatagridEmptyContext>(() => {
     const reason = this.message() === 'no-match' ? 'no-match' : 'empty';

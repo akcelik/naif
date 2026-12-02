@@ -56,3 +56,5 @@ export * from './lib/tree/tree-model';
 export * from './lib/tree/tree-text';
 export * from './lib/tree/tree';
 export * from './lib/tree/tree-panel';
+export * from './lib/state/state-text';
+export * from './lib/state/state';

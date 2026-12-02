@@ -445,7 +445,7 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="F"
         heading="Boş ve eşleşme yok"
-        description="Başlık satırı yerinde kalır. Solda koleksiyon boş; sağda arama ve filtre sonuç vermedi, tek satır ve sessiz bir Clear filter. Şimdilik düz birer cümledir: §19'un durum bileşeni (glif, başlık, eylemler) Faz 5b'de gelir ve bu yuvaya (naifDatagridEmpty) oturur."
+        description="Başlık satırı yerinde kalır. Solda koleksiyon boş: §19'un durum bileşeni, kesik glif kutusu ve başlığıyla; sağda arama ve filtre sonuç vermedi, tek satır ve sessiz bir Clear filter. Sayfa kendi cümlesini ve butonlarını naifDatagridEmpty şablonuna bir naif-state koyarak verir (Durumlar, §19)."
       >
         <ng-template>
           <div class="pair">
@@ -681,7 +681,7 @@ const nameOf = (r: Vm) => r.name;
             'ng-template naifDatagridEmpty',
             'let-reason, search, filter, clear',
             '—',
-            'empty | no-match; Faz 5b’de durum bileşeni',
+            'empty | no-match; içine naif-state (§19)',
           ],
           ['ng-template naifDatagridGroup', 'let-group, rows', '—', 'Grup satırının sözleri'],
           [

@@ -61,13 +61,24 @@ export interface NaifDatagridEmptyContext {
 }
 
 /**
- * What the grid says when it has no rows (spec §19), in place of its words:
+ * What the grid says when it has no rows (spec §19), in place of its own
+ * state component — usually a `naif-state` of the page's, with its glyph,
+ * its sentence and its buttons, or another state (an error, a 403):
  *
- *   <ng-template naifDatagridEmpty let-reason let-clear="clear">…</ng-template>
+ *   <ng-template naifDatagridEmpty let-reason let-search="search" let-filter="filter" let-clear="clear">
+ *     @if (reason === 'empty') {
+ *       <naif-state state="empty" noun="virtual machines" icon="vm" sentence="…">
+ *         <button naif-button variant="primary" icon="plus">Create VM</button>
+ *       </naif-state>
+ *     } @else {
+ *       <naif-state state="no-match" noun="VMs" [query]="search" [filter]="filter" (clear)="clear()" />
+ *     }
+ *   </ng-template>
  *
- * Until the state component comes (Phase 5b), the grid's own words are one
- * line: "No virtual machines." or "No virtual machines match “zzz” in
- * Running." with a quiet Clear filter.
+ * Without one, the grid's own: "No virtual machines yet" in the dashed glyph
+ * box, or "No virtual machines match “zzz” in Running." with a quiet Clear
+ * filter. The template stands in the rows' place, under the head; the grid's
+ * message there is a polite live region (give its `naif-state` `[live]="false"`).
  */
 @Directive({ selector: 'ng-template[naifDatagridEmpty]' })
 export class NaifDatagridEmpty {

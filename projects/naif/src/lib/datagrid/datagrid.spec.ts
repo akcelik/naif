@@ -15,6 +15,7 @@ import {
 } from './datagrid-model';
 import {
   NaifDatagridCell,
+  NaifDatagridEmpty,
   NaifDatagridFooter,
   NaifDatagridRowAction,
   NaifDatagridRowMenu,
@@ -153,6 +154,32 @@ class Host {
   queries: NaifDatagridQuery[] = [];
   activated: string[] = [];
   ran: string[] = [];
+}
+
+@Component({
+  imports: [NaifDatagrid, NaifDatagridEmpty],
+  template: `
+    <naif-datagrid
+      label="Virtual machines"
+      noun="virtual machines"
+      [columns]="columns"
+      [rows]="rows()"
+      [trackBy]="byId"
+      searchable
+      [(search)]="search"
+    >
+      <ng-template naifDatagridEmpty let-reason let-search="search" let-clear="clear">
+        <p>own: {{ reason }}{{ search ? ' ' + search : '' }}</p>
+        <button type="button" class="own-clear" (click)="clear()">Clear</button>
+      </ng-template>
+    </naif-datagrid>
+  `,
+})
+class EmptyHost {
+  columns = COLUMNS;
+  rows = signal<Vm[]>([]);
+  search = signal('');
+  byId = (r: Vm) => r.id;
 }
 
 function setup(init: (host: Host) => void = () => undefined) {
@@ -412,11 +439,31 @@ describe('NaifDatagrid', () => {
       expect(names()).toHaveLength(5);
     });
 
-    it('says when there is nothing at all', () => {
+    it('says when there is nothing at all: the state component, its dashed glyph box', () => {
       const { grid } = setup((h) => h.rows.set([]));
-      expect(grid.querySelector('.naif-datagrid__message')?.textContent?.trim()).toBe(
-        'No virtual machines.',
-      );
+      const message = grid.querySelector('.naif-datagrid__message')!;
+      expect(message.textContent?.trim()).toBe('No virtual machines yet');
+      const state = message.querySelector('naif-state')!;
+      expect(state.getAttribute('data-naif-kind')).toBe('empty');
+      expect(state.querySelector('.naif-state__box'), 'the glyph box').not.toBeNull();
+      expect(state.hasAttribute('aria-live'), 'the message is the live region').toBe(false);
+      expect(grid.querySelector('thead'), 'the head row stays').not.toBeNull();
+    });
+
+    it('a page’s naifDatagridEmpty template takes the place, with the reason and Clear', () => {
+      const fixture = TestBed.createComponent(EmptyHost);
+      fixture.detectChanges();
+      const grid = fixture.nativeElement as HTMLElement;
+      const said = () => grid.querySelector('.naif-datagrid__message p')?.textContent?.trim();
+      expect(said()).toBe('own: empty');
+      fixture.componentInstance.rows.set(FIVE);
+      fixture.componentInstance.search.set('zzz');
+      fixture.detectChanges();
+      expect(said()).toBe('own: no-match zzz');
+      grid.querySelector<HTMLButtonElement>('.own-clear')!.click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.search(), 'clear() empties the search').toBe('');
+      expect(grid.querySelectorAll('tr.naif-datagrid__row')).toHaveLength(5);
     });
   });
 
@@ -464,6 +511,26 @@ describe('NaifDatagrid', () => {
       const box = rows()[0].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
       expect(box.getAttribute('aria-label')).toBe('VM-01 seç');
       expect(host.selection().size).toBe(2);
+    });
+
+    it('gives its words to the state component in the rows’ place', () => {
+      TestBed.configureTestingModule({
+        providers: [
+          provideNaifDatagridText({
+            empty: (noun) => `Henüz ${noun} yok`,
+            noMatch: (_noun, search) => ({ head: '', query: `“${search}”`, tail: ' bulunamadı.' }),
+            clearFilter: 'Filtreyi temizle',
+          }),
+        ],
+      });
+      const { grid, render, host, button } = setup((h) => h.rows.set([]));
+      const said = () => grid.querySelector('.naif-datagrid__message')?.textContent?.trim();
+      expect(said()).toBe('Henüz virtual machines yok');
+      host.rows.set(FIVE);
+      host.search.set('zzz');
+      render();
+      expect(said()).toContain('“zzz” bulunamadı.');
+      expect(button('Filtreyi temizle')).toBeTruthy();
     });
   });
 

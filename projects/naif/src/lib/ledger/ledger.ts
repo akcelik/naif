@@ -25,8 +25,11 @@ import {
   NaifDatagridEmpty,
   NaifDatagridGroupHeader,
 } from '../datagrid/datagrid-slots';
+import { naifDatagridStateText } from '../datagrid/datagrid-text';
 import { NaifLoadingLine } from '../loading/loading-line';
 import { NaifMeter } from '../meter/meter';
+import { NaifState } from '../state/state';
+import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NaifStatus, NaifStatusState } from '../status/status';
 import { NaifTooltip } from '../tooltip/tooltip';
 import {
@@ -103,9 +106,11 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
     NaifDatagridGroupHeader,
     NaifLoadingLine,
     NaifMeter,
+    NaifState,
     NaifStatus,
     NaifTooltip,
   ],
+  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `<naif-datagrid
     density="compact"
     verticalAlign="top"
@@ -181,11 +186,16 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
         <span class="naif-ledger__none">—</span>
       }
     </ng-template>
-    @if (empty()) {
-      <ng-template naifDatagridEmpty>
-        <p class="naif-ledger__empty">{{ empty() }}</p>
-      </ng-template>
-    }
+    <ng-template naifDatagridEmpty>
+      <naif-state
+        class="naif-ledger__empty"
+        state="empty"
+        icon="history"
+        [noun]="noun()"
+        [heading]="empty()"
+        [live]="false"
+      />
+    </ng-template>
   </naif-datagrid>`,
   host: {
     class: 'naif-ledger',
@@ -259,9 +269,6 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
         color: var(--nf-text-tertiary);
         font-weight: 400;
       }
-      .naif-ledger__empty {
-        margin: 0;
-      }
 
       /* Forced colours: the line keeps its shape in the text colour. */
       @media (forced-colors: active) {
@@ -286,7 +293,7 @@ export class NaifLedger {
   readonly labelledby = input('');
   /** What the rows are, in the plural, for the grid's words: "Loading activity…". */
   readonly noun = input('activity');
-  /** The words in place of the rows when there are none; the grid's own by default. */
+  /** The empty state's heading (spec §19), in its dashed history box; "No activity yet" by default. */
   readonly empty = input('');
   /** Which columns, in what order. */
   readonly columns = input<readonly NaifLedgerColumn[]>(NAIF_LEDGER_COLUMNS);

@@ -1,4 +1,5 @@
-import { InjectionToken, Provider } from '@angular/core';
+import { InjectionToken, Provider, inject } from '@angular/core';
+import { NAIF_STATE_TEXT, NaifStateText } from '../state/state-text';
 
 /**
  * The datagrid's own words — its tools, the selection band, the pager, the
@@ -24,6 +25,7 @@ export interface NaifDatagridText {
   loadingLine: (noun: string) => string;
   refreshing: string;
   refreshingLine: string;
+  /** The empty state's heading (spec §19): "No virtual machines yet". */
   empty: (noun: string) => string;
   /** "No virtual machines match “zzz” in Running." — the query is set in bold between head and tail. */
   noMatch: (
@@ -62,7 +64,7 @@ export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
   loadingLine: (noun) => `Loading ${noun}`,
   refreshing: 'Refreshing…',
   refreshingLine: 'Refreshing',
-  empty: (noun) => `No ${noun}.`,
+  empty: (noun) => `No ${noun} yet`,
   noMatch: (noun, search, filter) => ({
     head: `No ${noun}${search ? ' match ' : ''}`,
     query: search ? `“${search}”` : '',
@@ -87,4 +89,27 @@ export const NAIF_DATAGRID_TEXT = new InjectionToken<NaifDatagridText>('NAIF_DAT
 /** The datagrid's words in the app's language; what is not given stays English. */
 export function provideNaifDatagridText(text: Partial<NaifDatagridText>): Provider {
   return { provide: NAIF_DATAGRID_TEXT, useValue: { ...NAIF_DATAGRID_TEXT_EN, ...text } };
+}
+
+/**
+ * The grid's words, handed to the state component in its rows' place (spec
+ * §19): an app that gives the grid its words gives them to its empty, no
+ * match and loading states too; the rest are the state component's own. A
+ * view provider of the grid and the ledger:
+ *
+ *   viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }]
+ */
+export function naifDatagridStateText(): NaifStateText {
+  const grid = inject(NAIF_DATAGRID_TEXT);
+  const base = inject(NAIF_STATE_TEXT, { skipSelf: true });
+  return {
+    ...base,
+    empty: grid.empty,
+    noMatch: grid.noMatch,
+    clearFilter: grid.clearFilter,
+    loading: grid.loading,
+    loadingLine: grid.loadingLine,
+    refreshing: grid.refreshing,
+    refreshingLine: grid.refreshingLine,
+  };
 }
