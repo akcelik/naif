@@ -1,17 +1,598 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  NAIF_KINDS,
+  NaifCard,
+  NaifCardContext,
+  NaifKind,
+  NaifStatusState,
+  NaifTree,
+  NaifTreeId,
+  NaifTreeNode,
+  NaifTreePanel,
+  naifTreePath,
+} from 'naif';
+import { Demo } from '../../ui/demo';
+import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
+import { HOSTS_AND_CLUSTERS, HOSTS_OPEN, InventoryNode, VM_COUNT, countOf } from './inventory';
 
-/** Placeholder bâb, filled in Phase 5. */
+const n = new Intl.NumberFormat('en-US');
+
+const N = (
+  id: string,
+  kind: string,
+  over: Partial<NaifTreeNode> = {},
+  children?: NaifTreeNode[],
+): NaifTreeNode => ({ id, kind, name: id, ...over, ...(children ? { children } : {}) });
+
+const vms = (host: string, count: number) =>
+  Array.from({ length: count }, (_, i) =>
+    N(`${host}-VM${i}`, 'vm', { name: `APP-TND-0${i + 10}` }),
+  );
+
+/** Every case of the joining lines in eleven rows (figure B). */
+const GUIDES: NaifTreeNode[] = [
+  N('DC2', 'datacenter', {}, [
+    N('DC2.Prd.CL.01', 'cluster', { count: 231 }, [N('HV-DC2-A01', 'host')]),
+    N('DC2.TnD.CL.01', 'cluster', {}, [
+      N('Nodes', 'group', {}, [
+        N('HV-DC2-N02', 'host', { count: 39 }, vms('N02', 2)),
+        N('HV-DC2-N03', 'host', {}, [N('SQL-PRD-01', 'vm')]),
+      ]),
+      N('Storage', 'group', {}, [
+        N('DC2.TnD.VG.01', 'vg', {}, [
+          N('DC2.CSV.Prd.Int.T01.L001', 'csv'),
+          N('DC2.CSV.Prd.Int.T01.L002', 'csv'),
+        ]),
+      ]),
+    ]),
+  ]),
+];
+const GUIDES_OPEN = new Set([
+  'DC2',
+  'DC2.TnD.CL.01',
+  'Nodes',
+  'HV-DC2-N03',
+  'Storage',
+  'DC2.TnD.VG.01',
+]);
+
+/** The signal's rules in one cluster (figure C). */
+const SIGNALS: NaifTreeNode[] = [
+  N('Nodes', 'group', {}, [
+    N('HV-DC2-N02', 'host', { count: 39 }, vms('S02', 3)),
+    N('HV-DC2-N03', 'host', { count: 1 }, [
+      N('SQL-PRD-01', 'vm', { status: 'watch', statusText: 'CPU 71%' }),
+    ]),
+    N('HV-DC2-N04', 'host', { count: 2 }, [
+      N('MQ-PRD-01', 'vm', { status: 'watch', statusText: 'Drift · 2' }),
+      N('BATCH-NGT-07', 'vm', { off: true }),
+    ]),
+    N('HV-DC2-N05', 'host', { status: 'critical', statusText: 'Unreachable' }),
+  ]),
+  N('Storage', 'group', { count: 1 }, [N('DC2.TnD.VG.01', 'vg')]),
+];
+const SIGNALS_OPEN = new Set(['Nodes', 'HV-DC2-N04']);
+
+/** One row per state (figure D). */
+interface RowState {
+  title: string;
+  note: string;
+  nodes: NaifTreeNode[];
+  state?: string;
+  selected?: string;
+  filter?: string;
+}
+const STATES: RowState[] = [
+  {
+    title: 'Dinlenme',
+    note: 'Kapalı dalın sayacı sağda.',
+    nodes: [N('HV-DC2-N02', 'host', { count: 39 }, vms('R1', 1))],
+  },
+  {
+    title: 'Hover',
+    note: 'Satırın tonu koyulaşır; hiçbir şey yerinden oynamaz.',
+    nodes: [N('HV-DC2-N02', 'host', { count: 39 }, vms('R2', 1))],
+    state: 'hover',
+  },
+  {
+    title: 'Seçili',
+    note: 'Datagrid seçimiyle aynı ton, ad 500.',
+    nodes: [N('DC2.TnD.VG.01', 'vg')],
+    selected: 'DC2.TnD.VG.01',
+  },
+  {
+    title: 'Klavye odağı',
+    note: 'İçe dönük hâle (K-14); odak ağaçta, satır aria-activedescendant.',
+    nodes: [N('CBS-APP-01', 'vm')],
+    state: 'focus',
+  },
+  {
+    title: 'Seçili · odak',
+    note: 'İkisi birlikte: ton ve hâle.',
+    nodes: [N('SQL-PRD-01', 'vm', { status: 'watch', statusText: 'CPU 71%' })],
+    state: 'focus',
+    selected: 'SQL-PRD-01',
+  },
+  {
+    title: 'Filtre eşleşmesi',
+    note: 'Eşleşen parça: zemin yok, 600, altında accent çizgi.',
+    nodes: [N('CBS-APP-02', 'vm')],
+    filter: 'app',
+  },
+  {
+    title: 'Kapalı',
+    note: 'Çalışmayan VM’in adı text-tertiary’ye çekilir; ekran okuyucu “Off” duyar.',
+    nodes: [N('BATCH-NGT-07', 'vm', { off: true })],
+  },
+];
+
+/** A state's word for an object in the normal state (the card says it). */
+const NORMAL: Record<string, string> = {
+  datacenter: 'Online',
+  cluster: 'Healthy',
+  host: 'Up',
+  vm: 'Running',
+  vg: 'Ready',
+  csv: 'Online',
+  vswitch: 'Up',
+};
+
+/** §14's tree: the navigator's inventory. */
 @Component({
   selector: 'app-tree-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Demo, ApiTable, NaifTree, NaifTreePanel, NaifCard, NaifCardContext],
   template: `
     <section class="component" id="tree" aria-labelledby="tree-h">
       <div class="component__label nf-cetvel" lang="en">§14 · Tree</div>
       <h2 id="tree-h" class="component__title">Ağaç</h2>
-      <p class="component__lead">Bu bölüm Faz 5'te yazılıyor.</p>
+      <p class="component__lead">
+        Gezginin envanteri: veri merkezi, cluster, host, sanal makine. Derinlik büyük girintilerle
+        değil, her seviyede 16 px'lik bir kolonun ortasından inen ince bağlantı çizgileriyle
+        söylenir; satır otuz piksel, sakin. Bir nesnenin kendi sorunu dolu bir noktadır; kapalı bir
+        dalın içindeki sorun dalın kendisine halka olarak yükselir, açmadan görülür. Filtre
+        eşleşenleri ve yollarını gösterir, eşleşen parçanın altını çizer. Bin iki yüz makinede de
+        akıcıdır, çünkü yalnız görünen satırlar çizilir; klavyeyle baştan sona gezilir, odak ağaçta
+        kalır, etkin satır ekran okuyucuya adıyla söylenir.
+      </p>
+      <div class="component__notes">
+        <p class="nf-note">
+          <b>Satır</b>30 px (<code>tree-row</code>) · iç boşluk 0 12 0 10 ·
+          <code>type-control</code> 13, 400; host adı <code>type-mono</code> 12.5
+        </p>
+        <p class="nf-note">
+          <b>Girinti</b>seviye başına 16 px (<code>tree-indent</code>), satır boyunca; dikey çizgi
+          kolonun 7. pikselinde · ok alanı 16, chevron 12 / 1.5, <code>text-tertiary</code> · glif
+          16, sol 4 sağ 8, <code>text-secondary</code> · grup düğümü glifsiz, LABEL, sol 6
+        </p>
+        <p class="nf-note">
+          <b>Bağlantı</b><code>line-divider</code>, 1 px, öğeyle çizilir; ├ ortadan 9 px, yaprakta
+          24 px
+        </p>
+        <pre class="nf-note algo" lang="en"><b lang="tr">Algoritma</b>for (k = 0; k &lt; d - 1; k++)
+  col(k, guides[k + 1]
+    ? 'vertical' : 'empty');
+if (d &gt; 0)
+  col(d - 1, isLast
+    ? 'elbow' : 'tee',
+    {{ '{' }} leaf: !hasChildren {{ '}' }});</pre>
+        <p class="nf-note">
+          <b>Sinyal</b>sağda, sol 10, ara 8 · kendi durumu dolu nokta · kapalı dalda en kötü alt
+          durum halka (critical &gt; watch) · sayaç mono 12, yalnız dal kapalıyken
+        </p>
+        <p class="nf-note">
+          <b>Hâl</b>hover <code>surface-hover</code> · seçili <code>surface-selected</code> + 500 ·
+          odak <code>focus-halo-inset</code> (K-14; spec'teki 1 px accent çizgi yüksek kontrastta)
+        </p>
+        <p class="nf-note">
+          <b>Filtre</b>büyük-küçük harf duyarsız alt dize, 120 ms sonra · eşleşme
+          <code>&lt;mark&gt;</code> 600, içte 1 px accent · atalar açık ve kapanmaz
+        </p>
+        <p class="nf-note">
+          <b>Klavye</b>↑ ↓ satırlar · → aç, sonra ilk çocuk · ← kapat, sonra üst · Home End · Enter
+          Space seç · çift tık aç/kapat · ok yalnız fareyle
+        </p>
+        <p class="nf-note">
+          <b>Erişim</b><code>tree</code> + düz <code>treeitem</code>; level, setsize, posinset,
+          selected, expanded; odak ağaçta, <code>aria-activedescendant</code>
+        </p>
+        <p class="nf-note">
+          <b>Hız</b>yalnız görünen satırlar (+8) çizilir, CDK'sız; adlar ve rollup veri gelince bir
+          kez
+        </p>
+        <p class="nf-note">
+          <b>Yoğunluk</b>ağaçta yoğunlukla değişen değer yok; iki yoğunluk aynı görünür
+        </p>
+        <p class="nf-note"><b>Kaynak</b>spec §14, §18, §19; karar K-13, K-14</p>
+      </div>
+
+      <app-demo
+        letter="A"
+        heading="Envanter"
+        [description]="
+          'Referansın ağacı, ' +
+          vmCount +
+          ' sanal makineyle, kendi panelinde: band başlık, filtre, kendi kaydırması, alt bant. Tıklayın, oklarla gezin ya da filtreye yazın; ↓ filtreden ağaca geçer. Seçili nesne yandaki kartta. Bantta seçiliyi göster ve tümünü kapat. Yalnız görünen satırlar sayfadadır.'
+        "
+      >
+        <ng-template>
+          <div class="inventory">
+            <naif-tree-panel
+              class="inventory__panel"
+              heading="Hosts & clusters"
+              [summary]="summary"
+              [total]="total"
+            >
+              <naif-tree
+                label="Hosts and clusters"
+                [nodes]="hosts"
+                [(expanded)]="open"
+                [(selectedId)]="selected"
+                [(filter)]="filter"
+              />
+            </naif-tree-panel>
+            <div class="inventory__side">
+              <p class="nf-label" lang="en">Selected object</p>
+              @if (chosen(); as c) {
+                <naif-card
+                  [kind]="c.kind"
+                  [name]="c.name"
+                  [context]="c.context"
+                  [status]="c.status"
+                  [statusText]="c.statusText"
+                >
+                  <div naifCardContext class="inventory__context">
+                    <p>{{ c.info }}</p>
+                    <p class="mono">{{ c.path }}</p>
+                  </div>
+                </naif-card>
+              }
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Bağlantı çizgileri"
+        description="Her satır derinliği kadar kolon çizer. Bir atanın ardından kardeşi geliyorsa onun kolonu boyunca │ iner, gelmiyorsa kolon boştur; satırın kendi kolonu kardeşi varsa ├, sonuncuysa └. Yaprağın yatayı boş ok alanını geçip glife yaklaşır (24 px). Sağda her satırın kolonları."
+      >
+        <ng-template>
+          <div class="guides" inert aria-hidden="true">
+            <naif-tree class="guides__tree" [nodes]="guides" [expanded]="guidesOpen" />
+            <ol class="callouts" lang="tr">
+              @for (c of guideNotes; track $index) {
+                <li>
+                  <code>{{ c[0] }}</code><span>{{ c[1] }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Sinyal"
+        description="Kendi durumu olan nesne dolu bir noktadır (MQ-PRD-01, HV-DC2-N05). Kapalı bir dalda alt ağaçtaki en kötü durum halka olur: HV-DC2-N03 açılmadan sorunlu bir VM taşıdığını söyler; açılınca halka iner, satırlar söyler. Sayaç yalnız dal kapalıyken görünür (HV-DC2-N02 39, açık HV-DC2-N04'te yok). Kapalı VM'in adı geri çekilir; host adları mono."
+      >
+        <ng-template>
+          <div class="guides" inert aria-hidden="true">
+            <naif-tree class="guides__tree" [nodes]="signals" [expanded]="signalsOpen" />
+            <ol class="callouts" lang="tr">
+              @for (c of signalNotes; track $index) {
+                <li>
+                  <span>{{ c }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Satır hâlleri"
+        description="Dinlenen, imlecin altındaki, seçili, klavyenin etkin satırı, ikisi birden, filtre eşleşmesi ve kapalı VM. İmleç ve klavye gereken hâller data-naif-state ile (rowState) sabitlendi."
+      >
+        <ng-template>
+          <dl class="states" inert aria-hidden="true">
+            @for (s of states; track s.title) {
+              <div class="state">
+                <dt>
+                  <naif-tree
+                    [nodes]="s.nodes"
+                    [rowState]="s.rowState"
+                    [selectedId]="s.selected ?? null"
+                    [filter]="s.filter ?? ''"
+                  />
+                </dt>
+                <dd lang="tr">
+                  <b>{{ s.title }}.</b> {{ s.note }}
+                </dd>
+              </div>
+            }
+          </dl>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="E"
+        heading="Eşleşme yok"
+        description="Filtre hiçbir şey bulamayınca ağacın yerinde tek satır: sorgu metin olarak, tırnak içinde, ve sessiz bir Clear filter. Panelin bandı, filtresi ve alt bandı yerinde kalır; kullanıcı nerede olduğunu bilir. Ekran okuyucu için boş bir ağaç bırakılmaz."
+      >
+        <ng-template>
+          <naif-tree-panel
+            class="none__panel"
+            heading="Hosts & clusters"
+            [summary]="summary"
+            [total]="total"
+          >
+            <naif-tree label="Hosts and clusters" [nodes]="hosts" [(filter)]="noneFilter" />
+          </naif-tree-panel>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        of="NaifTree"
+        [rows]="[
+          ['naif-tree', 'component', '—', 'Satırlar ve kendi kaydırması; yalnız görünen satırlar'],
+          ['nodes', 'NaifTreeNode[]', '[]', 'Kökler; children altında. Kimlik ağaçta tektir'],
+          ['expanded', 'model<ReadonlySet<id>>', 'boş', '(expandedChange); açık düğümler'],
+          ['selectedId', 'model<id | null>', 'null', 'Seçili nesne'],
+          [
+            '(selectionChange)',
+            'output<NaifTreeNode>',
+            '—',
+            'Tıklama, Enter, Space; seçili olana yeniden de',
+          ],
+          ['filter', 'model<string>', '“”', '120 ms sonra; Clear filter boşaltır'],
+          ['monoKinds', 'string[]', '[host]', 'Adı mono 12.5 olan türler'],
+          ['label', 'string', '“”', 'role=tree adı: görünümün adı'],
+          ['rowState', '(node) => string', 'null', 'hover, focus: belge için'],
+          [
+            'reveal(id, { focus? })',
+            'boolean',
+            '—',
+            'Ataları açar, ortaya kaydırır, etkin satır yapar; gizleyen filtreyi temizler',
+          ],
+          ['collapseAll() / expandAll()', 'method', '—', 'Tüm dalları kapat / aç'],
+          ['focus()', 'method', '—', 'Odak ağaca; eşleşme yoksa Clear filter’a'],
+        ]"
+      />
+      <app-api-table
+        of="NaifTreeNode"
+        [rows]="[
+          ['id', 'string', '—', 'Her görünümde aynı nesne, aynı kimlik (§18)'],
+          [
+            'kind',
+            'NaifKind | group | ikon adı',
+            '—',
+            'Kartın glifi; group etiket düğümü (glifsiz, LABEL, seçilmez)',
+          ],
+          ['name', 'string', '—', 'Taşarsa üç nokta, tamamı ipucunda'],
+          [
+            'status / statusText',
+            'NaifStatusState / string',
+            '—',
+            'watch, critical nokta; unknown kesik halka; söz ekran okuyucuya',
+          ],
+          ['count', 'number', '—', 'Dal kapalıyken, mono 12'],
+          ['meta', 'string', '—', 'Sağda her zaman, mono: VLAN 210'],
+          ['off', 'boolean', 'false', 'Ad text-tertiary; “Off” söylenir'],
+          ['children', 'NaifTreeNode[]', '—', 'Alt düğümler'],
+        ]"
+      />
+      <app-api-table
+        of="NaifTreePanel · yardımcılar"
+        [rows]="[
+          [
+            'naif-tree-panel',
+            'component',
+            '—',
+            'Sheet + line-frame; band, filtre, ağaç, alt bant. Kabuk dışında',
+          ],
+          ['heading / summary / total', 'string', '—', 'Bant LABEL’ı; alt bant sözü ve mono sayı'],
+          ['nav[naif-shell-nav]', 'component', '—', 'Kabuktaki aynı panel; ağaç içine konur'],
+          [
+            'provideNaifTreeText()',
+            'Provider',
+            'English',
+            'Sözler: no match, Clear filter, issue inside…',
+          ],
+          [
+            'naifTreeRows / naifTreeGuides',
+            'function',
+            '—',
+            'Düzleştirme ve §14 çizgi algoritması',
+          ],
+          [
+            'naifTreePath(nodes, id)',
+            'NaifTreeNode[] | null',
+            '—',
+            'Düğüm ve ataları: breadcrumb için',
+          ],
+        ]"
+      />
     </section>
   `,
-  styles: SECTION_STYLES,
+  styles: [
+    SECTION_STYLES,
+    `
+      .algo {
+        font: var(--nf-type-small);
+        font-family: var(--nf-font-mono);
+        color: var(--nf-text-secondary);
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .algo b {
+        font-family: var(--nf-font-sans);
+      }
+      .mono {
+        font-family: var(--nf-font-mono);
+      }
+      /* Figure A: the panel and the card beside it. */
+      .inventory {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 32px;
+        align-items: start;
+      }
+      .inventory__panel {
+        height: 640px;
+      }
+      .inventory__side {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+        max-width: 480px;
+      }
+      .inventory__context p {
+        margin: 0 0 6px;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-secondary);
+        overflow-wrap: anywhere;
+      }
+      .inventory__context .mono {
+        margin: 0;
+        font: var(--nf-type-small);
+        font-family: var(--nf-font-mono);
+        color: var(--nf-text-tertiary);
+      }
+      @media (max-width: 820px) {
+        .inventory {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      /* Figures B and C: a tree on its sheet, its rows told on the right. */
+      .guides {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 24px 40px;
+      }
+      .guides__tree {
+        flex: none;
+        width: 340px;
+        border: 1px solid var(--nf-line-frame);
+        background: var(--nf-surface-sheet);
+      }
+      .callouts {
+        margin: 0;
+        padding: 5px 0 0;
+        list-style: none;
+      }
+      .callouts li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: var(--nf-tree-row);
+        font: var(--nf-type-small);
+        color: var(--nf-text-tertiary);
+      }
+      .callouts code {
+        min-width: 128px;
+        font: var(--nf-type-small);
+        font-family: var(--nf-font-mono);
+        color: var(--nf-text-secondary);
+      }
+      /* Figure D: one row per state, its words beside it. */
+      .states {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 720px;
+        margin: 0;
+        border-top: 1px solid var(--nf-line-rule);
+      }
+      .state {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: center;
+        gap: 24px;
+        border-bottom: 1px solid var(--nf-line-row);
+      }
+      .state dt {
+        background: var(--nf-surface-sheet);
+        --naif-tree-pad: 0;
+      }
+      .state dd {
+        margin: 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-secondary);
+      }
+      .state dd b {
+        font-weight: 600;
+        color: var(--nf-text-primary);
+      }
+      .none__panel {
+        width: 340px;
+        max-width: 100%;
+      }
+    `,
+  ],
 })
-export class TreeSection {}
+export class TreeSection {
+  protected readonly hosts = HOSTS_AND_CLUSTERS;
+  protected readonly vmCount = n.format(VM_COUNT);
+  protected readonly summary = `${countOf(HOSTS_AND_CLUSTERS, 'cluster')} clusters · ${countOf(HOSTS_AND_CLUSTERS, 'host')} hosts`;
+  protected readonly total = `${n.format(VM_COUNT)} VMs`;
+  protected readonly open = signal<ReadonlySet<NaifTreeId>>(HOSTS_OPEN);
+  protected readonly selected = signal<NaifTreeId | null>('vg:DC2.TnD.VG.01');
+  protected readonly filter = signal('');
+  protected readonly noneFilter = signal('zzz');
+
+  protected readonly guides = GUIDES;
+  protected readonly guidesOpen = GUIDES_OPEN;
+  /** Figure B's rows, column by column: · empty, │ vertical, ├ tee, └ elbow. */
+  protected readonly guideNotes: [string, string][] = [
+    ['—', 'kök: kolon yok'],
+    ['├', 'ardından kardeşi var; dal kapalı'],
+    ['└', 'son çocuk; dal açık'],
+    ['· ├', 'atası son: onun kolonu boş'],
+    ['· │ ├', 'Nodes’un ardından Storage var: │ iner'],
+    ['· │ └', 'son host'],
+    ['· │ · └', 'yaprak: yatay 24 px, boş ok alanını geçer'],
+    ['· └', 'son grup'],
+    ['· · └', 'tek çocuk'],
+    ['· · · ├', 'yaprak, ardından kardeşi var'],
+    ['· · · └', 'son yaprak'],
+  ];
+  protected readonly signals = SIGNALS;
+  protected readonly signalsOpen = SIGNALS_OPEN;
+  protected readonly signalNotes = [
+    'Açık grup: halka ve sayaç yok',
+    'Kapalı dal: sayaç 39',
+    'İçeride sorun: halka (watch) + sayaç',
+    'Açık dal: sayaç ve halka iner',
+    'Kendi durumu: dolu nokta',
+    'Kapalı VM: ad geri çekilir',
+    'Kendi durumu (critical); yaprakta sayaç yok',
+    'Kapalı grup: sayaç 1',
+  ];
+  protected readonly states = STATES.map((s) => ({
+    ...s,
+    rowState: s.state ? () => s.state ?? null : null,
+  }));
+
+  /** The card's object: the selected node, where it lives, how it is. */
+  protected readonly chosen = computed(() => {
+    const id = this.selected();
+    const path = id === null ? null : naifTreePath(HOSTS_AND_CLUSTERS, id);
+    const node = path?.at(-1) as InventoryNode | undefined;
+    if (!path || !node || !(node.kind in NAIF_KINDS)) return null;
+    const above = path.slice(0, -1).filter((p) => p.kind !== 'group');
+    const status: NaifStatusState = node.status ?? (node.off ? 'off' : 'ok');
+    return {
+      kind: node.kind as NaifKind,
+      name: node.name,
+      context: above.at(-1)?.name ?? '',
+      status,
+      statusText: node.statusText ?? (node.off ? 'Off' : (NORMAL[node.kind] ?? '')),
+      info: node.info ?? (node.children ? `${node.children.length} items` : ''),
+      path: above.length ? above.map((p) => p.name).join(' / ') : 'Inventory root',
+    };
+  });
+}

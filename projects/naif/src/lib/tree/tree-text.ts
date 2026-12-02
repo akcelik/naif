@@ -1,0 +1,52 @@
+import { InjectionToken, Provider } from '@angular/core';
+
+/**
+ * The tree's own words — the line in place of the rows when the filter finds
+ * nothing, the words a screen reader hears after a name, and the tree
+ * panel's tools. English by default; an app in another language gives its
+ * own with `provideNaifTreeText()`. The names in the tree are the app's data.
+ */
+export interface NaifTreeText {
+  /** The language the words are in, for `lang` (a group's LABEL is uppercase). */
+  lang: string;
+  /** "No objects match “x”." — the query set apart between head and tail; it is text, never markup. */
+  noMatch: (query: string) => { head: string; query: string; tail: string };
+  clearFilter: string;
+  /** Heard after a node's name for its own state: ", Degraded". */
+  state: (words: string) => string;
+  /** A state's word when the node gives none (`statusText`). */
+  stateWords: { watch: string; critical: string; unknown: string };
+  /** Heard after a closed branch's name when trouble is inside it. */
+  issueInside: string;
+  /** Heard after the name of an object that is off (the name's tone says it to the eye). */
+  off: string;
+  /** The tree panel's band tools and filter. */
+  reveal: string;
+  collapseAll: string;
+  filter: string;
+  filterPlaceholder: string;
+}
+
+export const NAIF_TREE_TEXT_EN: NaifTreeText = {
+  lang: 'en',
+  noMatch: (query) => ({ head: 'No objects match ', query: `“${query}”`, tail: '.' }),
+  clearFilter: 'Clear filter',
+  state: (words) => `, ${words}`,
+  stateWords: { watch: 'Watch', critical: 'Critical', unknown: 'Unknown' },
+  issueInside: ', issue inside',
+  off: ', Off',
+  reveal: 'Reveal selected object',
+  collapseAll: 'Collapse all',
+  filter: 'Filter inventory',
+  filterPlaceholder: 'Filter by name',
+};
+
+export const NAIF_TREE_TEXT = new InjectionToken<NaifTreeText>('NAIF_TREE_TEXT', {
+  providedIn: 'root',
+  factory: () => NAIF_TREE_TEXT_EN,
+});
+
+/** The tree's words in the app's language; what is not given stays English. */
+export function provideNaifTreeText(text: Partial<NaifTreeText>): Provider {
+  return { provide: NAIF_TREE_TEXT, useValue: { ...NAIF_TREE_TEXT_EN, ...text } };
+}

@@ -1,0 +1,735 @@
+import { Component, signal, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
+import { NaifShellNav } from '../shell/navigator';
+import { NaifTree } from './tree';
+import { NaifTreeId, NaifTreeNode } from './tree-model';
+import { NaifTreePanel } from './tree-panel';
+import { provideNaifTreeText } from './tree-text';
+
+const N = (
+  id: string,
+  kind: string,
+  over: Partial<NaifTreeNode> = {},
+  children?: NaifTreeNode[],
+): NaifTreeNode => ({ id, kind, name: id, ...over, ...(children ? { children } : {}) });
+
+const TREE: NaifTreeNode[] = [
+  N('DC1', 'datacenter', { count: 573 }, [N('DC1.Prd.CL.01', 'cluster')]),
+  N('DC2', 'datacenter', {}, [
+    N('DC2.Prd.CL.01', 'cluster', { status: 'watch', statusText: 'Memory 74%', count: 231 }, [
+      N('HV-DC2-A01', 'host'),
+    ]),
+    N('DC2.TnD.CL.01', 'cluster', { status: 'critical', statusText: 'Degraded' }, [
+      N('Nodes', 'group', { count: 3 }, [
+        N('HV-DC2-N02', 'host', { count: 1039 }, [
+          N('CBS-APP-02', 'vm'),
+          N('BATCH-NGT-07', 'vm', { off: true }),
+        ]),
+        N('HV-DC2-N03', 'host', { count: 1 }, [N('SQL-PRD-01', 'vm', { status: 'watch' })]),
+        N('HV-DC2-N05', 'host', { status: 'unknown' }),
+      ]),
+      N('Storage', 'group', {}, [
+        N('DC2.TnD.VG.01', 'vg', {}, [N('DC2.CSV.Prd.Int.T01.L001', 'csv')]),
+      ]),
+      N('Networks', 'group', {}, [N('VS-Prod', 'vswitch', { meta: 'VLAN 210' })]),
+    ]),
+  ]),
+];
+
+@Component({
+  imports: [NaifTree],
+  template: `<naif-tree
+    label="Hosts and clusters"
+    [nodes]="nodes()"
+    [(expanded)]="expanded"
+    [(selectedId)]="selected"
+    [(filter)]="filter"
+    [rowState]="rowState()"
+    (selectionChange)="chosen.push($event.id)"
+  />`,
+})
+class Host {
+  nodes = signal<readonly NaifTreeNode[]>(TREE);
+  expanded = signal<ReadonlySet<NaifTreeId>>(new Set(['DC2', 'DC2.TnD.CL.01']));
+  selected = signal<NaifTreeId | null>(null);
+  filter = signal('');
+  rowState = signal<((n: NaifTreeNode) => string | null) | null>(null);
+  chosen: string[] = [];
+  readonly tree = viewChild.required(NaifTree);
+}
+
+function setup(init: (host: Host) => void = () => undefined) {
+  const fixture = TestBed.createComponent(Host);
+  init(fixture.componentInstance);
+  fixture.detectChanges();
+  TestBed.tick();
+  const el = fixture.nativeElement as HTMLElement;
+  const render = () => {
+    fixture.detectChanges();
+    TestBed.tick();
+  };
+  const tree = () => el.querySelector<HTMLElement>('[role="tree"]');
+  const items = () => [...el.querySelectorAll<HTMLElement>('[role="treeitem"]')];
+  const names = () => items().map((i) => i.querySelector('.naif-tree__name')!.textContent!.trim());
+  const item = (name: string) =>
+    items().find((i) => i.querySelector('.naif-tree__name')!.textContent!.trim() === name)!;
+  const key = (k: string) => {
+    const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+    tree()!.dispatchEvent(event);
+    render();
+    return event;
+  };
+  const active = () => {
+    const id = tree()?.getAttribute('aria-activedescendant');
+    return id
+      ? el.querySelector(`#${id}`)?.querySelector('.naif-tree__name')?.textContent?.trim()
+      : null;
+  };
+  return {
+    fixture,
+    host: fixture.componentInstance,
+    el,
+    render,
+    tree,
+    items,
+    names,
+    item,
+    key,
+    active,
+  };
+}
+
+const click = (target: Element, type: 'click' | 'dblclick' = 'click') => {
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }));
+};
+
+describe('NaifTree', () => {
+  describe('ARIA (spec §14, mandatory)', () => {
+    it('is one tree of flat treeitems, named, with level, set size, position and selection', () => {
+      const { tree, items, names } = setup();
+      expect(tree()?.getAttribute('aria-label')).toBe('Hosts and clusters');
+      expect(tree()?.tabIndex, 'the focus stays on the tree').toBe(0);
+      expect(names()).toEqual([
+        'DC1',
+        'DC2',
+        'DC2.Prd.CL.01',
+        'DC2.TnD.CL.01',
+        'Nodes',
+        'Storage',
+        'Networks',
+      ]);
+      const nodes = items()[4];
+      expect(nodes.getAttribute('aria-level')).toBe('3');
+      expect(nodes.getAttribute('aria-setsize')).toBe('3');
+      expect(nodes.getAttribute('aria-posinset')).toBe('1');
+      expect(nodes.getAttribute('aria-selected')).toBe('false');
+      expect(nodes.getAttribute('aria-expanded')).toBe('false');
+      expect(items()[1].getAttribute('aria-expanded')).toBe('true');
+      expect(
+        items().every((i) => !i.hasAttribute('tabindex')),
+        'rows are not tab stops: the tree is, and names its row',
+      ).toBe(true);
+    });
+
+    it('leaves aria-expanded off a leaf, and gives each row a stable id', () => {
+      const { render, items, item, host } = setup();
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Networks']));
+      render();
+      expect(item('VS-Prod').hasAttribute('aria-expanded')).toBe(false);
+      const id = item('DC2').id;
+      expect(id).toMatch(/^naif-tree-\d+-\d+$/);
+      host.nodes.set(structuredClone(TREE));
+      render();
+      expect(item('DC2').id, 'new data, same object: the same id').toBe(id);
+      expect(new Set(items().map((i) => i.id)).size).toBe(items().length);
+    });
+
+    it('tells the active row with aria-activedescendant once focused: the selected row, else the first', () => {
+      const { tree, render, active, host } = setup((h) => h.selected.set('DC2.Prd.CL.01'));
+      expect(tree()?.hasAttribute('aria-activedescendant')).toBe(false);
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      expect(active()).toBe('DC2.Prd.CL.01');
+      host.selected.set(null);
+      render();
+      expect(active(), 'the active row stays where it is').toBe('DC2.Prd.CL.01');
+    });
+  });
+
+  describe('row anatomy', () => {
+    it('draws the joining lines column by column (the §14 algorithm)', () => {
+      const { render, item, host } = setup();
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Storage', 'DC2.TnD.VG.01']));
+      render();
+      const cols = (name: string) =>
+        [...item(name).querySelectorAll('.naif-tree__guide')].map((g) =>
+          [...g.classList]
+            .filter((c) => c !== 'naif-tree__guide')
+            .map((c) => c.slice(18))
+            .join('+'),
+        );
+      expect(cols('DC2'), 'a root has none').toEqual([]);
+      expect(cols('DC2.Prd.CL.01')).toEqual(['tee']);
+      expect(cols('DC2.TnD.CL.01')).toEqual(['elbow']);
+      expect(cols('Storage')).toEqual(['empty', 'tee']);
+      expect(cols('DC2.TnD.VG.01')).toEqual(['empty', 'vertical', 'elbow']);
+      expect(cols('DC2.CSV.Prd.Int.T01.L001'), "a leaf's turn runs past the empty arrow").toEqual([
+        'empty',
+        'vertical',
+        'empty',
+        'elbow+leaf',
+      ]);
+    });
+
+    it('has an arrow on a branch and an empty arrow area on a leaf; a glyph but on a group', () => {
+      const { render, item, host } = setup();
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Networks']));
+      render();
+      expect(item('DC2').querySelector('.naif-tree__twist naif-icon')).not.toBeNull();
+      expect(item('VS-Prod').querySelector('.naif-tree__twist')?.children.length).toBe(0);
+      expect(item('VS-Prod').querySelector('.naif-tree__glyph')).not.toBeNull();
+      const group = item('Networks');
+      expect(group.querySelector('.naif-tree__glyph'), 'a group is a label').toBeNull();
+      expect(group.classList).toContain('naif-tree__row--group');
+      expect(group.querySelector('.naif-tree__name')?.getAttribute('lang')).toBe('en');
+    });
+
+    it('sets the names of the mono kinds in mono, hosts by default', () => {
+      const { render, item, host } = setup();
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Nodes']));
+      render();
+      expect(item('HV-DC2-N02').querySelector('.naif-tree__name--mono')).not.toBeNull();
+      expect(item('Nodes').querySelector('.naif-tree__name--mono')).toBeNull();
+    });
+  });
+
+  describe('signals', () => {
+    it('shows an own state as a filled dot, said after the name', () => {
+      const { item } = setup();
+      const row = item('DC2.TnD.CL.01');
+      const dot = row.querySelector('.naif-tree__dot')!;
+      expect(dot.classList).toContain('naif-tree__dot--critical');
+      expect(dot.classList).not.toContain('naif-tree__dot--ring');
+      expect(row.querySelector('.naif-tree__sr')?.textContent).toBe(', Degraded');
+    });
+
+    it('rolls trouble up to a closed branch as a ring — and drops it once open', () => {
+      const { item, render, host } = setup();
+      const nodes = item('Nodes');
+      const ring = nodes.querySelector('.naif-tree__dot')!;
+      expect(ring.classList).toContain('naif-tree__dot--ring');
+      expect(ring.classList, 'the worst below: a watch VM, an unknown host → watch').toContain(
+        'naif-tree__dot--watch',
+      );
+      expect(nodes.querySelector('.naif-tree__sr')?.textContent).toBe(', issue inside');
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Nodes']));
+      render();
+      expect(item('Nodes').querySelector('.naif-tree__dot'), 'open: the rows say it').toBeNull();
+      expect(
+        item('HV-DC2-N05').querySelector('.naif-tree__dot--unknown'),
+        'unknown: dashed',
+      ).not.toBeNull();
+      expect(item('HV-DC2-N05').querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
+    });
+
+    it('shows the count only while the branch is closed, as a number of the locale', () => {
+      const { item, render, host } = setup();
+      expect(item('DC1').querySelector('.naif-tree__count')?.textContent).toBe('573');
+      expect(item('DC2.Prd.CL.01').querySelector('.naif-tree__count')?.textContent).toBe('231');
+      host.expanded.set(new Set(['DC1', 'DC2', 'DC2.TnD.CL.01', 'Nodes']));
+      render();
+      expect(item('DC1').querySelector('.naif-tree__count')).toBeNull();
+      expect(item('HV-DC2-N02').querySelector('.naif-tree__count')?.textContent).toBe('1,039');
+    });
+
+    it("steps an off VM's name back and says so", () => {
+      const { item, render, host } = setup();
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Nodes', 'HV-DC2-N02']));
+      render();
+      const off = item('BATCH-NGT-07');
+      expect(off.classList).toContain('naif-tree__row--off');
+      expect(off.querySelector('.naif-tree__sr')?.textContent).toBe(', Off');
+    });
+
+    it('shows meta on the right, always', () => {
+      const { item, render, host } = setup();
+      host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Networks']));
+      render();
+      expect(item('VS-Prod').querySelector('.naif-tree__meta')?.textContent).toBe('VLAN 210');
+    });
+  });
+
+  describe('pointer', () => {
+    it('selects on a click, even the selected one again', () => {
+      const { item, render, host } = setup();
+      click(item('DC2.Prd.CL.01').querySelector('.naif-tree__name')!);
+      render();
+      expect(host.selected()).toBe('DC2.Prd.CL.01');
+      expect(item('DC2.Prd.CL.01').getAttribute('aria-selected')).toBe('true');
+      expect(item('DC2.Prd.CL.01').classList).toContain('naif-tree__row--selected');
+      click(item('DC2.Prd.CL.01'));
+      expect(host.chosen).toEqual(['DC2.Prd.CL.01', 'DC2.Prd.CL.01']);
+    });
+
+    it('opens and closes on the arrow without selecting; a double click toggles too', () => {
+      const { item, names, render, host } = setup();
+      click(item('DC1').querySelector('.naif-tree__twist')!);
+      render();
+      expect(host.expanded().has('DC1')).toBe(true);
+      expect(names()).toContain('DC1.Prd.CL.01');
+      expect(host.selected()).toBeNull();
+      click(item('DC2.Prd.CL.01'), 'dblclick');
+      render();
+      expect(host.expanded().has('DC2.Prd.CL.01')).toBe(true);
+    });
+
+    it('opens a group on a click: a label is never selected', () => {
+      const { item, render, host } = setup();
+      click(item('Nodes'));
+      render();
+      expect(host.expanded().has('Nodes')).toBe(true);
+      expect(host.selected()).toBeNull();
+      expect(host.chosen).toEqual([]);
+      expect(item('Nodes').getAttribute('aria-selected')).toBe('false');
+    });
+  });
+
+  describe('keyboard (spec §14)', () => {
+    it('↑ ↓ move between the visible rows, Home End to the ends', () => {
+      const { tree, key, active, render } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      expect(active()).toBe('DC1');
+      key('ArrowDown');
+      expect(active()).toBe('DC2');
+      key('ArrowDown');
+      key('ArrowUp');
+      expect(active()).toBe('DC2');
+      key('End');
+      expect(active()).toBe('Networks');
+      const home = key('Home');
+      expect(active()).toBe('DC1');
+      expect(home.defaultPrevented).toBe(true);
+    });
+
+    it('→ opens, then steps into the first child; ← closes, then steps out to the parent', () => {
+      const { tree, key, active, render, host } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      key('ArrowRight');
+      expect(host.expanded().has('DC1')).toBe(true);
+      expect(active()).toBe('DC1');
+      key('ArrowRight');
+      expect(active()).toBe('DC1.Prd.CL.01');
+      key('ArrowRight');
+      expect(active(), 'a leaf: nothing').toBe('DC1.Prd.CL.01');
+      key('ArrowLeft');
+      expect(active()).toBe('DC1');
+      key('ArrowLeft');
+      expect(host.expanded().has('DC1')).toBe(false);
+      expect(active()).toBe('DC1');
+    });
+
+    it('Enter and Space select; on a group they open and close it', () => {
+      const { tree, key, render, host } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      key('ArrowDown');
+      key('ArrowDown');
+      const enter = key('Enter');
+      expect(host.selected()).toBe('DC2.Prd.CL.01');
+      expect(enter.defaultPrevented).toBe(true);
+      key('ArrowDown');
+      key('ArrowDown');
+      const space = key(' ');
+      expect(host.expanded().has('Nodes'), 'Nodes is a group').toBe(true);
+      expect(host.selected()).toBe('DC2.Prd.CL.01');
+      expect(space.defaultPrevented, 'the page does not scroll').toBe(true);
+      expect(host.chosen).toEqual(['DC2.Prd.CL.01']);
+    });
+
+    it('hands the active row to its parent when a branch closes over it', () => {
+      const { tree, key, active, render, host } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      key('End');
+      key('ArrowUp');
+      key('ArrowUp');
+      expect(active()).toBe('Nodes');
+      host.expanded.set(new Set(['DC2']));
+      render();
+      expect(active()).toBe('DC2.TnD.CL.01');
+    });
+
+    it('leaves keys with a modifier alone', () => {
+      const { tree, render } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      tree()!.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    });
+  });
+
+  describe('filter', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('waits 120 ms after the last key (mandatory)', () => {
+      const { names, render, host } = setup();
+      host.filter.set('app');
+      render();
+      vi.advanceTimersByTime(119);
+      render();
+      expect(names()).toContain('DC1');
+      vi.advanceTimersByTime(1);
+      render();
+      expect(names()).toEqual(['DC2', 'DC2.TnD.CL.01', 'Nodes', 'HV-DC2-N02', 'CBS-APP-02']);
+    });
+
+    it('shows matches with their ancestors held open, the match in a <mark>, as text', () => {
+      const { item, items, tree, key, active, render, host } = setup();
+      host.filter.set('APP');
+      render();
+      vi.advanceTimersByTime(120);
+      render();
+      const vm = item('CBS-APP-02');
+      expect(
+        vm.querySelector('mark')?.textContent,
+        'case-insensitive; the name keeps its case',
+      ).toBe('APP');
+      expect(
+        items()
+          .slice(0, 4)
+          .every((i) => i.getAttribute('aria-expanded') === 'true'),
+      ).toBe(true);
+      // Ancestors cannot be closed while the filter holds them open.
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      expect(active(), 'with a filter the keyboard starts at the first match').toBe('DC2');
+      key('ArrowLeft');
+      expect(item('DC2').getAttribute('aria-expanded')).toBe('true');
+      click(item('DC2').querySelector('.naif-tree__twist')!);
+      render();
+      expect(item('DC2').getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('treats the query as text, never markup', () => {
+      const { el, render, host } = setup((h) => h.filter.set('<b>x</b>'));
+      render();
+      const none = el.querySelector('.naif-tree__none')!;
+      expect(none.textContent).toContain('No objects match “<b>x</b>”.');
+      expect(none.querySelector('b b'), 'no element was made of it').toBeNull();
+      expect(host.filter()).toBe('<b>x</b>');
+    });
+
+    it('says when nothing matches, without a tree, and clears with a quiet button', () => {
+      const { el, tree, names, render, host } = setup();
+      host.filter.set('zzz');
+      render();
+      vi.advanceTimersByTime(120);
+      render();
+      expect(tree(), 'no empty tree for a screen reader').toBeNull();
+      const button = el.querySelector<HTMLButtonElement>('.naif-tree__none button')!;
+      expect(button.textContent?.trim()).toBe('Clear filter');
+      expect(button.classList).toContain('naif-button--quiet');
+      button.click();
+      render();
+      expect(host.filter(), 'the filter is emptied: filterChange').toBe('');
+      expect(names()).toContain('DC1');
+    });
+
+    it('clears at once when emptied from outside (Esc in the field)', () => {
+      const { names, render, host } = setup((h) => h.filter.set('zzz'));
+      render();
+      host.filter.set('');
+      render();
+      expect(names()).toContain('DC1');
+    });
+  });
+
+  describe('reveal, collapse all, expand all', () => {
+    it('reveal() opens the way to a node and makes it the active row', () => {
+      const { host, render, active, names, tree } = setup((h) => h.expanded.set(new Set()));
+      expect(host.tree().reveal('SQL-PRD-01')).toBe(true);
+      render();
+      expect([...host.expanded()].sort()).toEqual(['DC2', 'DC2.TnD.CL.01', 'HV-DC2-N03', 'Nodes']);
+      expect(names()).toContain('SQL-PRD-01');
+      expect(active()).toBe('SQL-PRD-01');
+      expect(document.activeElement, 'no focus unless asked').not.toBe(tree());
+      expect(host.tree().reveal('nowhere')).toBe(false);
+    });
+
+    it('reveal() clears a filter that hides the node, and can bring the focus', () => {
+      vi.useFakeTimers();
+      try {
+        const { host, render, active, tree } = setup((h) => h.filter.set('app'));
+        render();
+        host.tree().reveal('VS-Prod', { focus: true });
+        render();
+        expect(host.filter()).toBe('');
+        expect(active()).toBe('VS-Prod');
+        expect(document.activeElement).toBe(tree());
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('collapseAll() closes every branch; expandAll() opens them', () => {
+      const { host, render, names } = setup();
+      host.tree().expandAll();
+      render();
+      expect(names().length).toBe(18);
+      host.tree().collapseAll();
+      render();
+      expect(names()).toEqual(['DC1', 'DC2']);
+      expect(host.expanded().size).toBe(0);
+    });
+  });
+
+  it('keeps selection, open branches and the active row when the data is refreshed', () => {
+    const { host, render, tree, key, active, item } = setup((h) => h.selected.set('DC2.Prd.CL.01'));
+    tree()!.dispatchEvent(new FocusEvent('focus'));
+    render();
+    key('ArrowDown');
+    const refreshed = structuredClone(TREE) as NaifTreeNode[];
+    (refreshed[1].children![0] as { count?: number }).count = 232;
+    host.nodes.set(refreshed);
+    render();
+    expect(active()).toBe('DC2.TnD.CL.01');
+    expect(item('DC2.Prd.CL.01').getAttribute('aria-selected')).toBe('true');
+    expect(item('DC2.Prd.CL.01').querySelector('.naif-tree__count')?.textContent).toBe('232');
+    expect(item('DC2').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('fixes a row look for documentation with rowState', () => {
+    const { item } = setup((h) => h.rowState.set((n) => (n.id === 'DC1' ? 'hover' : null)));
+    expect(item('DC1').getAttribute('data-naif-state')).toBe('hover');
+    expect(item('DC2').hasAttribute('data-naif-state')).toBe(false);
+  });
+
+  it('says a cut name whole in the Naif tooltip, a name that fits says nothing', () => {
+    vi.useFakeTimers();
+    try {
+      const { item } = setup();
+      const tips = TestBed.inject(NaifTooltips);
+      const cut = item('DC2.TnD.CL.01').querySelector<HTMLElement>('.naif-tree__name')!;
+      Object.defineProperty(cut, 'scrollWidth', { value: 200 });
+      Object.defineProperty(cut, 'clientWidth', { value: 120 });
+      cut.dispatchEvent(new Event('pointerenter'));
+      vi.advanceTimersByTime(400);
+      expect(tips.isShown).toBe(true);
+      expect(tips.element?.textContent).toBe('DC2.TnD.CL.01');
+      cut.dispatchEvent(new Event('pointerleave'));
+      const fits = item('DC1').querySelector<HTMLElement>('.naif-tree__name')!;
+      fits.dispatchEvent(new Event('pointerenter'));
+      vi.advanceTimersByTime(400);
+      expect(tips.isShown).toBe(false);
+      expect(item('DC1').hasAttribute('title'), 'never a native title (K-13)').toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  describe('virtualisation (mandatory)', () => {
+    /** The reference's size: 6 clusters of 8 hosts, 27 VMs each — 1,296 VMs. */
+    const big = (): NaifTreeNode[] =>
+      Array.from({ length: 6 }, (_, c) =>
+        N(`CL${c}`, 'cluster', {}, [
+          N(
+            `CL${c}-nodes`,
+            'group',
+            {},
+            Array.from({ length: 8 }, (_, h) =>
+              N(
+                `H${c}-${h}`,
+                'host',
+                {},
+                Array.from({ length: 27 }, (_, v) => N(`VM-${c}-${h}-${v}`, 'vm')),
+              ),
+            ),
+          ),
+        ]),
+      );
+
+    it('draws only the rows in view, and the active row wherever it is', async () => {
+      const rects = vi
+        .spyOn(Element.prototype, 'getClientRects')
+        .mockReturnValue([{} as DOMRect] as unknown as DOMRectList);
+      let sizerTop = 0;
+      const box = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const top = this.classList.contains('naif-tree__rows') ? sizerTop : 0;
+        return {
+          top,
+          bottom: top,
+          left: 0,
+          right: 0,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: top,
+        } as DOMRect;
+      });
+      try {
+        const { host, render, tree, items, key, active } = setup((h) => h.nodes.set(big()));
+        host.tree().expandAll();
+        render();
+        Object.defineProperty(tree()!, 'clientHeight', { configurable: true, value: 300 });
+        // A scroll anywhere measures the window again, on the next frame.
+        document.dispatchEvent(new Event('scroll'));
+        await new Promise((r) => setTimeout(r, 40));
+        render();
+        expect(items().length, '10 rows in view + 8 below, to a step of 4').toBe(20);
+        expect(tree()!.querySelector<HTMLElement>('.naif-tree__rows')?.style.height).toBe(
+          `${(6 + 6 + 48 + 1296) * 30}px`,
+        );
+        sizerTop = -3000;
+        tree()!.dispatchEvent(new Event('scroll'));
+        await new Promise((r) => setTimeout(r, 40));
+        render();
+        expect(items()[0].style.top, '100 rows up, less the overscan').toBe(`${92 * 30}px`);
+        expect(items().length).toBe(28);
+        tree()!.dispatchEvent(new FocusEvent('focus'));
+        render();
+        key('End');
+        expect(active(), 'drawn though out of view: aria-activedescendant names it').toBe(
+          'VM-5-7-26',
+        );
+        expect(items().length).toBe(29);
+      } finally {
+        rects.mockRestore();
+        box.mockRestore();
+      }
+    });
+  });
+
+  it('speaks the app’s language (provideNaifTreeText)', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideNaifTreeText({
+          lang: 'tr',
+          clearFilter: 'Filtreyi temizle',
+          noMatch: (q) => ({ head: '', query: `“${q}”`, tail: ' ile eşleşen nesne yok.' }),
+          issueInside: ', içeride sorun var',
+        }),
+      ],
+    });
+    const rows = setup();
+    expect(rows.item('Nodes').querySelector('.naif-tree__sr')?.textContent).toBe(
+      ', içeride sorun var',
+    );
+    const { el } = setup((h) => h.filter.set('zzz'));
+    const none = el.querySelector('.naif-tree__none')!;
+    expect(none.textContent).toContain('“zzz” ile eşleşen nesne yok.');
+    expect(none.querySelector('button')?.textContent?.trim()).toBe('Filtreyi temizle');
+    expect(none.getAttribute('lang')).toBe('tr');
+  });
+});
+
+@Component({
+  imports: [NaifTree, NaifTreePanel],
+  template: `<naif-tree-panel heading="Hosts & clusters" summary="2 datacenters" total="1,284 VMs">
+    <naif-tree
+      label="Hosts and clusters"
+      [nodes]="nodes"
+      [(selectedId)]="selected"
+      [(expanded)]="expanded"
+      [(filter)]="filter"
+    />
+  </naif-tree-panel>`,
+})
+class PanelHost {
+  nodes = TREE;
+  selected = signal<NaifTreeId | null>('SQL-PRD-01');
+  expanded = signal<ReadonlySet<NaifTreeId>>(new Set(['DC1']));
+  filter = signal('');
+}
+
+describe('NaifTreePanel', () => {
+  function panel() {
+    const fixture = TestBed.createComponent(PanelHost);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    const button = (label: string) =>
+      el.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    return { fixture, el, render, host: fixture.componentInstance, button };
+  }
+
+  it('is a sheet with a band head, a filter, the tree and a footer', () => {
+    const { el } = panel();
+    expect(el.querySelector('.naif-tree-panel__heading')?.textContent).toBe('Hosts & clusters');
+    expect(el.querySelector('.naif-tree-panel__foot')?.textContent).toContain('2 datacenters');
+    expect(el.querySelector('.naif-tree-panel__total')?.textContent).toBe('1,284 VMs');
+    expect(el.querySelector('input[type="search"]')?.getAttribute('placeholder')).toBe(
+      'Filter by name',
+    );
+    expect(el.querySelector('label')?.textContent?.trim()).toBe('Filter inventory');
+    expect(el.querySelector('.naif-tree-panel__body [role="tree"]')).not.toBeNull();
+  });
+
+  it('reveals the selected object and brings the focus; collapses all', () => {
+    const { el, render, host, button } = panel();
+    button('Reveal selected object').click();
+    render();
+    expect(host.expanded().has('HV-DC2-N03')).toBe(true);
+    expect(document.activeElement).toBe(el.querySelector('[role="tree"]'));
+    button('Collapse all').click();
+    render();
+    expect(host.expanded().size).toBe(0);
+  });
+
+  it('writes the tree’s filter from its field, and ↓ goes into the tree', () => {
+    const { el, render, host } = panel();
+    const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.value = 'sql';
+    input.dispatchEvent(new Event('input'));
+    render();
+    expect(host.filter()).toBe('sql');
+    const down = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    input.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(el.querySelector('[role="tree"]'));
+  });
+});
+
+@Component({
+  imports: [NaifTree, NaifShellNav],
+  template: `<nav naif-shell-nav heading="Hosts & clusters" [(filter)]="filter">
+    <naif-tree label="Hosts and clusters" [nodes]="nodes" [(filter)]="filter" />
+  </nav>`,
+})
+class NavHost {
+  nodes = TREE;
+  filter = signal('');
+}
+
+describe('NaifTree in the shell navigator', () => {
+  it('takes the focus when ↓ is pressed in the navigator’s filter', () => {
+    const fixture = TestBed.createComponent(NavHost);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    expect(document.activeElement?.getAttribute('role')).toBe('tree');
+  });
+});

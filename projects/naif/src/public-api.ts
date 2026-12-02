@@ -52,3 +52,7 @@ export * from './lib/state-compare/state-compare-text';
 export * from './lib/state-compare/state-compare';
 export * from './lib/ledger/ledger-model';
 export * from './lib/ledger/ledger';
+export * from './lib/tree/tree-model';
+export * from './lib/tree/tree-text';
+export * from './lib/tree/tree';
+export * from './lib/tree/tree-panel';
