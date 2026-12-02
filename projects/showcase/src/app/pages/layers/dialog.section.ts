@@ -1,0 +1,362 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  NaifButton,
+  NaifConfirm,
+  NaifConfirmDialog,
+  NaifConfirmObject,
+  NaifConfirmOptions,
+  NaifDialog,
+  NaifDialogCloseReason,
+  NaifDialogFooter,
+  NaifField,
+  NaifInput,
+  NaifSelect,
+  NaifToasts,
+} from 'naif';
+import { Demo } from '../../ui/demo';
+import { ApiTable } from '../../ui/api-table';
+import { SECTION_STYLES } from '../../ui/section.css';
+
+const VMS: NaifConfirmObject[] = [
+  { glyph: 'vm', name: 'JUMP-ADM-02', context: 'HV-DC2-N01' },
+  { glyph: 'vm', name: 'MQ-PRD-01', context: 'HV-DC2-N04' },
+  { glyph: 'vm', name: 'CBS-APP-01', context: 'HV-DC2-N01' },
+  { glyph: 'vm', name: 'RPT-PRD-02', context: 'HV-DC2-N02' },
+  { glyph: 'vm', name: 'WEB-DMZ-03', context: 'HV-DC2-N02' },
+  { glyph: 'vm', name: 'BATCH-NGT-07', context: 'HV-DC2-N03' },
+  { glyph: 'vm', name: 'SQL-TST-04', context: 'HV-DC2-N04' },
+];
+
+const shutDown = (count: number): NaifConfirmOptions => ({
+  title: `Shut down ${count} virtual machines?`,
+  body: 'The guest OS receives a shutdown request. Services on these VMs stay down until they are started again.',
+  action: `Shut down ${count} VMs`,
+  danger: true,
+  objects: VMS.slice(0, count),
+  note: 'Recorded in the audit log',
+});
+
+/** §17: the dialog, and the confirmation built on it. */
+@Component({
+  selector: 'app-dialog-section',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    Demo,
+    ApiTable,
+    NaifButton,
+    NaifConfirmDialog,
+    NaifDialog,
+    NaifDialogFooter,
+    NaifField,
+    NaifInput,
+    NaifSelect,
+  ],
+  template: `
+    <section class="component" id="dialog" aria-labelledby="dialog-h">
+      <div class="component__label nf-cetvel" lang="en">§17 · Dialog</div>
+      <h2 id="dialog-h" class="component__title">Pencere ve onay</h2>
+      <p class="component__lead">
+        Pencere sayfanın üstüne konmuş daha büyük bir kâğıttır; arkasında sayfa bir perdeyle kararır
+        ama bulanıklaşmaz. Onay penceresi bir soru sorar ve cevabı eylemin adıyla verdirir: “OK”
+        değil, “Shut down 2 VMs”. Açılışta el Cancel’dadır. Geri dönüşü olmayan bir silmede
+        kullanıcı nesnenin adını yazar; ad tutana kadar buton pasif kalır ve nedenini söyler.
+      </p>
+      <div class="component__notes">
+        <p class="nf-note">
+          <b>Genişlik</b>440 onay · 640 form · 880 sihirbaz; <code>dialog-w-s · m · l</code>; en
+          fazla <code>100vh − 96</code>, yalnız gövde kayar
+        </p>
+        <p class="nf-note"><b>Başlık</b>16/600, iç boşluk 18 20; sağda 28 px ×</p>
+        <p class="nf-note">
+          <b>Footer</b><code>surface-band</code>, üstte <code>line-row</code>; solda not, sağda önce
+          Cancel sonra eylem
+        </p>
+        <p class="nf-note">
+          <b>Perde</b><code>overlay-scrim</code>, bulanıklık yok; tıklaması yalnız bilgi penceresini
+          kapatır
+        </p>
+        <p class="nf-note">
+          <b>Odak</b>onayda Cancel, formda ilk alan; içeride döner, kapanınca açana döner
+        </p>
+      </div>
+
+      <app-demo
+        letter="A"
+        heading="Onay"
+        description="Bir tablonun üstünde onay penceresi, yerinde ve hareketsiz çizildi. Başlık bir soru, buton eylemin adı ve sayısı; etkilenen nesneler glif, ad ve bağlamla satır satır."
+      >
+        <ng-template>
+          <div class="stage">
+            <div class="rows" aria-hidden="true">
+              <div class="row row--head">
+                <span class="nf-label">Name</span><span class="nf-label">Host</span
+                ><span class="nf-label num">CPU</span>
+              </div>
+              @for (r of rows; track r[0]) {
+                <div class="row">
+                  <span>{{ r[0] }}</span><span class="mono">{{ r[1] }}</span
+                  ><span class="num">{{ r[2] }}</span>
+                </div>
+              }
+            </div>
+            <div class="scrim"></div>
+            <div class="stage__dialog">
+              <naif-confirm inline [options]="inlineConfirm" />
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Canlı onay"
+        description="Gerçek pencereler: tarayıcının üst katmanında açılır, arkadaki sayfa kilitlenir. Esc ve × kapatır; perdeye basmak kapatmaz. Beşten fazla nesnede ilk beşi ve “+2 more”."
+      >
+        <ng-template>
+          <div class="triggers">
+            <button naif-button variant="danger" (click)="askShutDown(2)">Shut down 2 VMs…</button>
+            <button naif-button variant="danger" (click)="askShutDown(7)">Shut down 7 VMs…</button>
+          </div>
+          <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Adını yazarak silme"
+        description="Veriyi geri dönüşsüz silen eylemde kullanıcı nesnenin adını yazar. Ad tutana kadar buton aria-disabled kalır ve nedenini söyler; odak yine Cancel’da açılır."
+      >
+        <ng-template>
+          <div class="triggers">
+            <button naif-button variant="danger" icon="trash" (click)="askDelete()">
+              Delete SQL-PRD-01…
+            </button>
+          </div>
+          <p class="said" lang="tr" aria-live="polite">{{ saidDelete() }}</p>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Form ve bilgi"
+        description="Form penceresi 640 px; odak ilk alana gider, perdeye basmak yarım girdiyi kaybettirmez. Bilgi penceresi salt anlatır: perdeye basmak onu kapatır."
+      >
+        <ng-template>
+          <div class="triggers">
+            <button naif-button icon="snapshot" (click)="formOpen.set(true)">
+              Create checkpoint…
+            </button>
+            <button naif-button variant="quiet" (click)="infoOpen.set(true)">
+              About live migration
+            </button>
+          </div>
+          <p class="said" lang="tr" aria-live="polite">{{ saidForm() }}</p>
+
+          <naif-dialog
+            #form
+            heading="Create checkpoint"
+            [(open)]="formOpen"
+            (closed)="formClosed($event)"
+          >
+            <p>A checkpoint saves the state, data and configuration of SQL-PRD-01 as it is now.</p>
+            <div class="form">
+              <naif-field label="Name" hint="Shown in the checkpoint tree.">
+                <input naif-input [value]="checkpointName" (input)="setName($event)" />
+              </naif-field>
+              <naif-field label="Type">
+                <select naif-select>
+                  <option>Production</option>
+                  <option>Standard</option>
+                </select>
+              </naif-field>
+            </div>
+            <naif-dialog-footer note="Recorded in the audit log">
+              <button naif-button variant="quiet" (click)="form.close('cancel')">Cancel</button>
+              <button naif-button variant="primary" (click)="form.close('action')">
+                Create checkpoint
+              </button>
+            </naif-dialog-footer>
+          </naif-dialog>
+
+          <naif-dialog heading="About live migration" size="s" dismissable [(open)]="infoOpen">
+            <p>
+              Live migration moves a running VM to another node without downtime. Memory is copied
+              while the guest runs; the last pages move in a pause of a few milliseconds.
+            </p>
+            <p>The VM keeps its address, its disks on the CSV and its open connections.</p>
+          </naif-dialog>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        of="NaifDialog"
+        [rows]="[
+          ['open', 'model<boolean>', 'false', 'Açık ya da kapalı; [(open)]'],
+          ['heading', 'string', '—', 'Soru ya da eylem; “Warning”, “Confirm” değil'],
+          ['size', 's | m | l', 'm', '440 · 640 · 880 px'],
+          ['dismissable', 'boolean', 'false', 'Perdeye basmak kapatır; yalnız bilgi penceresi'],
+          [
+            'initialFocus',
+            'string (selector)',
+            '—',
+            'Yoksa ilk alan, footer’ın ilk butonu (Cancel), ×',
+          ],
+          ['returnFocus', 'HTMLElement', 'açan öğe', 'Kapanınca odağın döneceği yer'],
+          ['closeLabel', 'string', 'Close', '× butonunun adı'],
+          ['inline', 'boolean', 'false', 'Yerinde, kipsiz çizim; yalnız belge ve test için'],
+          [
+            '(closed)',
+            'NaifDialogCloseReason',
+            '—',
+            'escape · close-button · scrim · cancel · action · api',
+          ],
+          ['close(reason?)', 'method', 'api', 'Footer butonları nedenini vererek kapatır'],
+          ['naif-dialog-footer', 'note: string', '—', 'Band; solda not, sağda butonlar'],
+        ]"
+      />
+      <app-api-table
+        of="NaifConfirm"
+        [rows]="[
+          ['confirm(options)', 'Promise<boolean>', '—', 'Eylem seçilirse true; gerisi false'],
+          ['open(options)', 'NaifConfirmRef', '—', 'result, update(changes), close()'],
+          ['title', 'string', '—', 'Soru ya da eylem'],
+          ['body', 'string', '—', 'Ne olacağı; pencereyi tanımlayan paragraf'],
+          ['action', 'string', '—', 'Eylemin adı ve sayısı; OK / Yes değil'],
+          ['danger', 'boolean', 'false', 'Geri alınamaz: danger buton'],
+          ['objects', '{ glyph, name, context? }[]', '—', 'Beşten fazlası “+N more”'],
+          ['note', 'string', '—', 'Footer’da solda'],
+          ['typeToConfirm', 'string', '—', 'Nesnenin adı; tutana kadar aria-disabled + neden'],
+          ['notice', 'string', '—', 'Açıkken gelen değişiklik, watch mürekkebiyle'],
+          ['opener · colorScheme', 'HTMLElement · light | dark', 'açan öğe', 'Odak ve tema'],
+          ['<naif-confirm>', '[options] [(open)] (answered)', '—', 'Şablonda bildirimsel kullanım'],
+        ]"
+      />
+    </section>
+  `,
+  styles: [
+    SECTION_STYLES,
+    `
+      .stage {
+        position: relative;
+        max-width: 720px;
+        overflow: hidden;
+      }
+      .rows {
+        background: var(--nf-surface-sheet);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 64px;
+        align-items: center;
+        height: 40px;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--nf-line-row);
+      }
+      .row--head {
+        height: 34px;
+        background: var(--nf-surface-band);
+      }
+      .mono {
+        font: var(--nf-type-mono);
+        color: var(--nf-text-secondary);
+      }
+      .num {
+        text-align: right;
+      }
+      .scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--nf-overlay-scrim);
+      }
+      .stage__dialog {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      .triggers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .said {
+        min-height: 1.4em;
+        margin: 14px 0 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
+      .form {
+        display: grid;
+        gap: 18px;
+      }
+      code {
+        font: var(--nf-type-mono);
+      }
+    `,
+  ],
+})
+export class DialogSection {
+  private readonly confirm = inject(NaifConfirm);
+  private readonly toasts = inject(NaifToasts);
+
+  protected readonly rows = [
+    ['CBS-APP-01', 'HV-DC2-N01', '34%'],
+    ['JUMP-ADM-02', 'HV-DC2-N01', '6%'],
+    ['MQ-PRD-01', 'HV-DC2-N04', '12%'],
+    ['RPT-PRD-02', 'HV-DC2-N02', '22%'],
+    ['SQL-PRD-01', 'HV-DC2-N03', '71%'],
+    ['WEB-DMZ-03', 'HV-DC2-N02', '9%'],
+    ['BATCH-NGT-07', 'HV-DC2-N03', '—'],
+    ['SQL-TST-04', 'HV-DC2-N04', '3%'],
+    ['RPT-PRD-03', 'HV-DC2-N02', '17%'],
+  ];
+  protected readonly inlineConfirm = shutDown(2);
+  protected readonly said = signal('');
+  protected readonly saidDelete = signal('');
+  protected readonly saidForm = signal('');
+  protected readonly formOpen = signal(false);
+  protected readonly infoOpen = signal(false);
+  protected checkpointName = 'Before patch 2026-12';
+
+  protected async askShutDown(count: number): Promise<void> {
+    const options = shutDown(count);
+    const ok = await this.confirm.confirm(options);
+    this.said.set(ok ? `Yanıt: “${options.action}” seçildi.` : 'Yanıt: vazgeçildi.');
+  }
+
+  protected async askDelete(): Promise<void> {
+    const ok = await this.confirm.confirm({
+      title: 'Delete SQL-PRD-01 and its disks?',
+      body: 'The virtual machine and its 3 virtual disks are deleted from CSV-02. This cannot be undone.',
+      action: 'Delete VM and 3 disks',
+      danger: true,
+      objects: [
+        { glyph: 'vm', name: 'SQL-PRD-01', context: 'HV-DC2-N03' },
+        { glyph: 'vhdx', name: 'SQL-PRD-01-os.vhdx', context: 'CSV-02' },
+        { glyph: 'vhdx', name: 'SQL-PRD-01-data.vhdx', context: 'CSV-02' },
+        { glyph: 'vhdx', name: 'SQL-PRD-01-log.vhdx', context: 'CSV-02' },
+      ],
+      note: 'Recorded in the audit log',
+      typeToConfirm: 'SQL-PRD-01',
+    });
+    this.saidDelete.set(ok ? 'Yanıt: silme seçildi.' : 'Yanıt: vazgeçildi.');
+  }
+
+  protected setName(event: Event): void {
+    this.checkpointName = (event.target as HTMLInputElement).value;
+  }
+
+  protected formClosed(reason: NaifDialogCloseReason): void {
+    if (reason !== 'action') {
+      this.saidForm.set(`Kapandı: ${reason}.`);
+      return;
+    }
+    this.saidForm.set('Kapandı: action. Sonuç bir toast olarak sağ altta.');
+    this.toasts.show({
+      tone: 'ok',
+      title: 'Checkpoint created',
+      object: 'SQL-PRD-01',
+      meta: this.checkpointName,
+    });
+  }
+}
