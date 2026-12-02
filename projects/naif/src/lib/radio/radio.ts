@@ -177,10 +177,14 @@ export class NaifRadioGroup implements ControlValueAccessor {
         background: var(--nf-fill-plate-pressed);
         cursor: inherit;
       }
+      /* Keyboard focus is a shadow, not a line (K-10): the soft accent halo
+         round the plate; the transparent outline shows only under forced
+         colours. */
       .naif-radio__input:focus-visible,
       .naif-radio[data-naif-state~='focus'] .naif-radio__input {
-        outline: 1px solid var(--nf-accent);
+        outline: 1px solid transparent;
         outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
       .naif-radio__dot {
         display: none;

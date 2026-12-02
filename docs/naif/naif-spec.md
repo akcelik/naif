@@ -222,7 +222,7 @@ Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plak
 
 ## 8. Form kontrolleri
 
-Kontroller hissedilir, çizilmez (karar K-8, 1 Aralık 2026 revizyonu): kenar, çerçeve ve keskin çizgi yoktur; bir kontrol zeminden bir ton ayrı bir plakadır ya da plaka üzerinde bir işarettir. Hover tonu koyulaştırır; etkileşimin yeri (odaktaki alan, seçili parça) soluk accent plakadır; hata soluk critical plakadır. Klavye odağı checkbox, radio, switch ve segmented'da 1 px accent outline ile, metin alanında plaka tonuyla gösterilir. Forced colors altında her kontrol 1 px sistem rengi kenar alır.
+Kontroller hissedilir, çizilmez (karar K-8, 1 Aralık 2026 revizyonu): kenar, çerçeve ve keskin çizgi yoktur; bir kontrol zeminden bir ton ayrı bir plakadır ya da plaka üzerinde bir işarettir. Hover tonu koyulaştırır; etkileşimin yeri (odaktaki alan, seçili parça) soluk accent plakadır; hata soluk critical plakadır. Klavye odağı checkbox, radio, switch ve segmented'da butondaki gibi soluk bir accent hâlesiyle (K-10), metin alanında plaka tonuyla gösterilir. Forced colors altında her kontrol 1 px sistem rengi kenar alır.
 
 | Kontrol | Ölçü | Rest | Durumlar |
 | --- | --- | --- | --- |
@@ -510,7 +510,7 @@ En düşük değerlerin hepsi `surface-selected` üzerinde ölçüldü. `text-di
 
 **Zorunlu kurallar**
 
-- Odak yalnızca `:focus-visible` ile görünür: butonlarda yumuşak bir accent hâlesi (K-10; yüksek kontrastta accent), öbür kontrollerde dış çizgi 2 px aralıkla, kartlarda 3 px, satırlarda içeride 1 px; hepsi `accent` ailesinden.
+- Odak yalnızca `:focus-visible` ile görünür: buton ve seçim kontrollerinde yumuşak bir accent hâlesi (K-10; yüksek kontrastta accent), metin alanında plaka tonu, kartlarda 3 px dış çizgi, satırlarda içeride 1 px; hepsi `accent` ailesinden.
 - Durum hiçbir yerde yalnızca renkle anlatılmaz: nokta + metin, halka + görünmez metin.
 - Her etkileşimli öğe native elemandır (`button`, `a`, `input`); `div` + `role` + `click` yasak. Yalnız ikonlu butonda `aria-label` zorunlu.
 - Dekoratif SVG `aria-hidden="true"`; anlam taşıyan SVG `role="img"` + `aria-label`.

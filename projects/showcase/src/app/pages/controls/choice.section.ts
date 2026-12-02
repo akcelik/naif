@@ -285,7 +285,7 @@ const REASON = 'Requires Compute Operator role';
       <app-demo
         letter="A"
         heading="Durumlar"
-        description="Hover seçilinin yanındaki bölümde, odak seçili bölümde data-naif-state ile sabitlendi. Odak çizgisi plakanın 3 px içindedir."
+        description="Hover seçilinin yanındaki bölümde, odak seçili bölümde data-naif-state ile sabitlendi. Odak bir çizgi değil, plakanın çevresinde soluk bir hâledir."
       >
         <ng-template>
           <div class="states">

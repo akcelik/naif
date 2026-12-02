@@ -62,7 +62,7 @@ Ortak dil:
 | Etkileşimin yeri: odaktaki alan, seçili parça | `fill-accent-plate`. Focus'ta alan `fill-accent-plate-hover`. Metin `text-primary` kalır; seçilide `accent` 500 |
 | Hata | plaka `fill-critical-quiet`; altında 6 px aralıkla `type-small` mesaj, `status-critical` |
 | Pasif | plaka `fill-plate`, metin ve işaret `text-disabled`; yetkisizse `aria-disabled` + gerekçe |
-| Klavye odağı | metin alanında plaka tonu (fareyle odakta da görünür, çizgi yok); checkbox, radio, switch ve segmented'da `:focus-visible` 1 px `accent` outline, 2 px dışarıda, yalnız klavyede |
+| Klavye odağı | metin alanında plaka tonu (fareyle odakta da görünür, çizgi yok); checkbox, radio, switch ve segmented'da `:focus-visible` soluk accent hâlesi, yalnız klavyede (K-10; ilk hâli 1 px outline'dı) |
 | Forced colors | plakalar kaybolur; her kontrol o kipte 1 px `ButtonText`/`CanvasText` kenar alır |
 
 Kontrol kontrol:
@@ -129,7 +129,7 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - `--nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed)`: plakanın çevresinde soluk accent tonunda yumuşak bir hâle. Naif'te bulanık tek gölge budur; stil kapısı yalnız bu token'a izin verir.
 - İlk deneme accent'in kendisiydi (`0 0 6px 2px accent`, kenarı 3.17:1); kullanıcı "çok koyu" buldu.
 - Bedeli: soluk hâle zemine karşı 3:1'in altında kalır (WCAG 1.4.11'in katı okuması). Bu yüzden `prefers-contrast: more` altında hâle accent'e döner (base.css; kontrast kapısı bunu da ölçer). Forced colors altında şeffaf outline sistem rengiyle çizilir.
-- Kapsam: `naif-button`, tag'in ekle ve kaldır butonları. Checkbox, radio, switch ve segmented 1 px accent outline'da kalır.
+- Kapsam: `naif-button`, tag'in ekle ve kaldır butonları; aynı gün kullanıcı isteğiyle checkbox, radio, switch ve segmented de ("checkbox focus'ta da çizgi kullanmışsın… gölge olsun"). Odakta çizgi yalnız satırda, menü öğesinde (içte 1 px accent, CLAUDE.md) ve bağlantıda kalır.
 
 **K-11 — Showcase seçilen temayı gösterir.** Kullanıcı isteği: örnekler artık açık ve koyu yan yana çizilmez; üst çubuktaki seçim (açık, koyu, sistem) neyse bileşenler o temada görünür. K-5'teki yan yana kuralı kalkar. Token tabloları iki değeri de yazmaya devam eder.
 

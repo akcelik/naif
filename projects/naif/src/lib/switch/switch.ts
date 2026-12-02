@@ -99,10 +99,14 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         background: var(--nf-fill-plate-pressed);
         cursor: inherit;
       }
+      /* Keyboard focus is a shadow, not a line (K-10): the soft accent halo
+         round the plate; the transparent outline shows only under forced
+         colours. */
       .naif-switch__input:focus-visible,
       .naif-switch[data-naif-state~='focus'] .naif-switch__input {
-        outline: 1px solid var(--nf-accent);
+        outline: 1px solid transparent;
         outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
       /* The knob: 3px in from the start when off, 3px in from the end when
          on (30 − 3 − 10 = 17). Logical, so it follows the writing direction. */

@@ -112,10 +112,14 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
         background: var(--nf-fill-plate-pressed);
         cursor: inherit;
       }
+      /* Keyboard focus is a shadow, not a line (K-10): the soft accent halo
+         round the plate; the transparent outline shows only under forced
+         colours. */
       .naif-checkbox__input:focus-visible,
       .naif-checkbox[data-naif-state~='focus'] .naif-checkbox__input {
-        outline: 1px solid var(--nf-accent);
+        outline: 1px solid transparent;
         outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
       /* The mark: a 1.5 stroke in the primary ink, square-ended; the
          indeterminate bar 8 × 1.5, butt-ended so it is exactly 8 long. */

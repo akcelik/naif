@@ -163,11 +163,16 @@ let nextSegmented = 0;
         cursor: default;
       }
 
-      /* Keyboard focus: the second thin line, inside the plate. */
+      /* Keyboard focus is a shadow, not a line (K-10): the soft accent halo
+         round the plate, lifted over its neighbours; the transparent outline
+         shows only under forced colours. */
       .naif-segmented__segment:has(.naif-segmented__input:focus-visible),
       .naif-segmented[data-naif-state~='focus'] .naif-segmented__segment--checked {
-        outline: 1px solid var(--nf-accent);
+        position: relative;
+        z-index: 1;
+        outline: 1px solid transparent;
         outline-offset: -3px;
+        box-shadow: var(--nf-focus-halo);
       }
 
       /* unavailable: quiet plates, the disabled ink; the chosen plate one
