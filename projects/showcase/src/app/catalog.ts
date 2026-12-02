@@ -70,14 +70,14 @@ export const PHASES: Phase[] = [
     title: 'Datagrid',
     scope: 'Toolbar, seçim bandı, sıralama, sayfalama, ledger',
     sections: '§12, §13',
-    progress: 'active',
+    progress: 'done',
   },
   {
     id: '5',
     title: 'Tree',
     scope: 'Navigator ağacı, sinyal rollup, sanallaştırma',
     sections: '§14',
-    progress: 'pending',
+    progress: 'active',
   },
   {
     id: '5b',
@@ -125,7 +125,7 @@ export const COMPONENTS: Entry[] = [
   { name: 'Datagrid', section: '§12', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'Ledger', section: '§12', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'State comparison', section: '§13', phase: '4', progress: 'done', path: '/datagrid' },
-  { name: 'Tree', section: '§14', phase: '5', progress: 'pending' },
+  { name: 'Tree', section: '§14', phase: '5', progress: 'active', path: '/agac' },
   { name: 'State', section: '§19', phase: '5b', progress: 'pending' },
   { name: 'Charts', section: '§20', phase: '5b', progress: 'pending' },
 ];
@@ -164,8 +164,8 @@ export const TABS: Tab[] = [
     sections: '§6, §11, §13',
     progress: 'done',
   },
-  { id: 'datagrid', label: 'Datagrid', phase: '4', sections: '§12, §13', progress: 'active' },
-  { id: 'agac', label: 'Ağaç', phase: '5', sections: '§14', progress: 'pending' },
+  { id: 'datagrid', label: 'Datagrid', phase: '4', sections: '§12, §13', progress: 'done' },
+  { id: 'agac', label: 'Ağaç', phase: '5', sections: '§14', progress: 'active' },
   { id: 'durumlar', label: 'Durumlar', phase: '5b', sections: '§19', progress: 'pending' },
   { id: 'grafikler', label: 'Grafikler', phase: '5b', sections: '§20', progress: 'pending' },
 ];

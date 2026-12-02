@@ -55,6 +55,11 @@ export const routes: Routes = [
     title: 'Datagrid · Naif',
     loadComponent: () => import('./pages/datagrid.page').then((m) => m.DatagridPage),
   },
+  {
+    path: 'agac',
+    title: 'Ağaç · Naif',
+    loadComponent: () => import('./pages/tree.page').then((m) => m.TreePage),
+  },
   ...pending,
   { path: '**', redirectTo: '' },
 ];
