@@ -405,7 +405,8 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <naif-sheet
             class="narrow"
-            heading="Volumes · DC2.TnD.VG.01"
+            heading="Volumes"
+            context="DC2.TnD.VG.01"
             [note]="refreshing() ? 'Refreshing…' : ''"
           >
             @if (refreshing()) {
@@ -435,7 +436,7 @@ const byId = (r: { id: string }) => r.id;
         description="Bazı kaynaklar yanıt vermedi. Gelen veri gösterilir; üstünde status-watch bir satır hangi kaynağın ne zamandan beri susduğunu ve neyin eksik kaldığını söyler, Retry now ile yeniden sorulur. Saatin UTC karşılığı ipucunda."
       >
         <ng-template>
-          <naif-sheet heading="Virtual machines · DC2.TnD.CL.01">
+          <naif-sheet heading="Virtual machines" context="DC2.TnD.CL.01">
             <naif-state
               state="partial"
               source="HV-DC2-N05"
@@ -505,7 +506,7 @@ const byId = (r: { id: string }) => r.id;
       >
         <ng-template>
           <div data-naif-density="compact">
-            <naif-sheet heading="Hosts · DC2.TnD.CL.01">
+            <naif-sheet heading="Hosts" context="DC2.TnD.CL.01">
               <naif-state
                 state="stale"
                 source="HV-DC2-N05"

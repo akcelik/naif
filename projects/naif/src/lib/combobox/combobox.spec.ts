@@ -289,12 +289,18 @@ describe('NaifCombobox', () => {
   });
 
   it('a letter jumps to the first option it starts (type-ahead)', () => {
-    const { trigger, key, active } = setup();
-    const button = trigger('policy');
-    key(button, 's');
-    expect(active('policy'), 'opens on the match').toBe('Same fault domain');
-    key(button, 'm');
-    expect(active('policy'), '"sm" matches nothing: stays').toBe('Same fault domain');
+    // The clock stands still between the two keys, however busy the machine.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const { trigger, key, active } = setup();
+      const button = trigger('policy');
+      key(button, 's');
+      expect(active('policy'), 'opens on the match').toBe('Same fault domain');
+      key(button, 'm');
+      expect(active('policy'), '"sm" matches nothing: stays').toBe('Same fault domain');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a press outside closes it', () => {

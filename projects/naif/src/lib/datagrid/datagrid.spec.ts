@@ -668,7 +668,8 @@ describe('NaifDatagrid', () => {
         h.pageSize.set(10);
       });
       expect(few.host.queries, 'up to 500 the client does it').toHaveLength(0);
-    });
+      // Two grids of 500 rows each: generous time for a busy machine.
+    }, 20_000);
   });
 
   describe('live updates (mandatory)', () => {

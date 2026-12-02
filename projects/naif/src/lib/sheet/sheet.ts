@@ -7,6 +7,7 @@ import {
   contentChild,
   input,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 
 /** The level of a sheet's heading: `h3` unless the page says otherwise. */
 export type NaifHeadingLevel = 2 | 3 | 4 | 5 | 6;
@@ -75,24 +76,31 @@ export class NaifSheetFooter {}
   selector: 'naif-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [NgTemplateOutlet],
   template: `@if (band()) {
+      <ng-template #words
+        >{{ heading() }}
+        @if (context()) {
+          <span class="naif-sheet__context">{{ ' · ' + context() }}</span>
+        }
+      </ng-template>
       <div class="naif-sheet__band">
         @if (heading()) {
           @switch (headingLevel()) {
             @case (2) {
-              <h2 class="naif-sheet__heading">{{ heading() }}</h2>
+              <h2 class="naif-sheet__heading"><ng-container *ngTemplateOutlet="words" /></h2>
             }
             @case (4) {
-              <h4 class="naif-sheet__heading">{{ heading() }}</h4>
+              <h4 class="naif-sheet__heading"><ng-container *ngTemplateOutlet="words" /></h4>
             }
             @case (5) {
-              <h5 class="naif-sheet__heading">{{ heading() }}</h5>
+              <h5 class="naif-sheet__heading"><ng-container *ngTemplateOutlet="words" /></h5>
             }
             @case (6) {
-              <h6 class="naif-sheet__heading">{{ heading() }}</h6>
+              <h6 class="naif-sheet__heading"><ng-container *ngTemplateOutlet="words" /></h6>
             }
             @default {
-              <h3 class="naif-sheet__heading">{{ heading() }}</h3>
+              <h3 class="naif-sheet__heading"><ng-container *ngTemplateOutlet="words" /></h3>
             }
           }
         }
@@ -137,6 +145,11 @@ export class NaifSheetFooter {}
         letter-spacing: var(--nf-type-label-tracking);
         text-transform: uppercase;
         color: var(--nf-text-primary);
+      }
+      /* An identifier after the group's name keeps its own case: "DC2.TnD.CL.01"
+         uppercased would be another name (K-16). */
+      .naif-sheet__context {
+        text-transform: none;
       }
       .naif-sheet__aside {
         display: flex;
@@ -201,6 +214,8 @@ export class NaifSheetFooter {}
 export class NaifSheet {
   /** The group's name in the band head. Empty: no heading. */
   readonly heading = input('');
+  /** What it belongs to, after the name and in its own case: "Hosts · DC2.TnD.CL.01". */
+  readonly context = input('');
   /** The heading's level; `h3` by default. */
   readonly headingLevel = input<NaifHeadingLevel>(3);
   /** A quiet word in the band, left of the actions: "1 field editing". */

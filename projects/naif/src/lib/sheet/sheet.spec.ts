@@ -14,6 +14,7 @@ import { NaifSheet, NaifSheetActions, NaifSheetFooter, NaifSheetRow } from './sh
       <naif-sheet-footer>2 of 128</naif-sheet-footer>
     </naif-sheet>
     <naif-sheet class="h2" heading="Volumes" [headingLevel]="2"><p>rows</p></naif-sheet>
+    <naif-sheet class="ctx" heading="Hosts" context="DC2.TnD.CL.01"><p>rows</p></naif-sheet>
     <naif-sheet class="bare"><p>just rows</p></naif-sheet>
   `,
 })
@@ -42,6 +43,13 @@ describe('NaifSheet', () => {
     const heading = band.querySelector('h3');
     expect(heading?.textContent?.trim()).toBe('Recent activity');
     expect(heading?.classList).toContain('naif-sheet__heading');
+  });
+
+  it('keeps an identifier after the name in its own case (K-16)', () => {
+    const { sheet } = setup();
+    const h = sheet('ctx').querySelector('h3')!;
+    expect(h.textContent!.replace(/\s+/g, ' ').trim()).toBe('Hosts · DC2.TnD.CL.01');
+    expect(h.querySelector('.naif-sheet__context')!.textContent).toBe(' · DC2.TnD.CL.01');
   });
 
   it('takes the heading level it is given', () => {
