@@ -31,8 +31,10 @@ const STEP = 10;
  * summary:
  *
  *   <nav naif-shell-nav heading="Hosts & clusters" [(filter)]="q"
- *        summary="6 clusters · 46 hosts" total="1,284 VMs" (reveal)="reveal()">
- *     <naif-tree … [filter]="q" (selectionChange)="open($event); shell.objectChosen()" />
+ *        summary="6 clusters · 46 hosts" total="1,284 VMs"
+ *        (reveal)="tree.reveal(selected(), { focus: true })">
+ *     <naif-tree #tree label="Hosts and clusters" [nodes]="inventory" [(filter)]="q"
+ *                [(selectedId)]="selected" (selectionChange)="open($event); shell.objectChosen()" />
  *   </nav>
  *
  * Its width is the shell's (`navWidth`, `navCollapsed`). The right edge is
@@ -43,7 +45,8 @@ const STEP = 10;
  *
  * Under 1080 px it is the shell's drawer. A link pressed in it closes the
  * drawer; a tree should call `shell.objectChosen()` when an object is
- * chosen. ↓ in the filter goes into the tree.
+ * chosen. ↓ in the filter goes into the tree. A `naif-tree` scrolls itself
+ * (it draws only the rows in view), so the body gives it its whole place.
  *
  * `data-naif-state="hover|focus"` shows the handle's state without the
  * pointer or the keyboard — for documentation only.
@@ -169,6 +172,14 @@ const STEP = 10;
         overflow: auto;
         overscroll-behavior: contain;
         border-top: 1px solid var(--nf-line-row);
+      }
+      /* The §14 tree has a scroll area of its own, with this padding inside
+         it: the body only holds it. */
+      .naif-shell-nav__body:has(> naif-tree) {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        overflow: hidden;
       }
       .naif-shell-nav__foot {
         display: flex;

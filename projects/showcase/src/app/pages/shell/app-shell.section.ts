@@ -2,15 +2,20 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
+  Injector,
   OnInit,
+  afterNextRender,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import {
+  NAIF_KINDS,
   NaifBreadcrumb,
   NaifButton,
   NaifCrumb,
@@ -40,147 +45,123 @@ import {
   NaifTasks,
   NaifToasts,
   NaifTooltip,
+  NaifTree,
+  NaifTreeId,
+  NaifTreeNode,
+  naifTreePath,
 } from 'naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
+import {
+  HOSTS_AND_CLUSTERS,
+  HOSTS_OPEN,
+  InventoryNode,
+  NETWORKS,
+  STORAGE,
+  VM_COUNT,
+  WORKLOADS,
+  countOf,
+} from '../tree/inventory';
 
-/** An object in the navigator's list: a plain list here, the §14 tree in phase 5. */
-interface InventoryObject {
-  id: string;
-  name: string;
-  icon: string;
-  kind: string;
-  depth: number;
-  /** Where it lives: the breadcrumb's words. */
-  path: string[];
-  mono?: boolean;
-  meta?: string;
-}
-
+/** A view of the navigator: its tree, where it opens, its footer. */
 interface InventoryView {
   id: string;
   label: string;
   icon: string;
   summary: string;
   total: string;
-  objects: InventoryObject[];
+  nodes: readonly InventoryNode[];
+  open: ReadonlySet<NaifTreeId>;
 }
 
 const n = new Intl.NumberFormat('en-US');
+const untagged = WORKLOADS.find((w) => w.id === 'folder:untagged')?.count ?? 0;
 
-/** Build a view's list from rows of [depth, icon, kind, name, meta?]. */
-function objects(
-  view: string,
-  rows: [number, string, string, string, string?][],
-): InventoryObject[] {
-  const trail: string[] = [];
-  return rows.map(([depth, icon, kind, name, meta]) => {
-    trail.length = depth;
-    const path = [...trail];
-    trail[depth] = name;
-    return {
-      id: `${view}:${name}`,
-      name,
-      icon,
-      kind,
-      depth,
-      path,
-      meta,
-      mono: kind === 'Host' || kind === 'Disk',
-    };
-  });
-}
-
-/** A plausible Hyper-V inventory, in the four views of spec §18. */
+/**
+ * The four views of spec §18 on one Hyper-V inventory (the §14 bâb's): an
+ * object keeps its id in every view, so a view change can reveal it.
+ */
 const VIEWS: InventoryView[] = [
   {
     id: 'hosts',
     label: 'Hosts & clusters',
     icon: 'cl',
-    summary: '6 clusters · 46 hosts',
-    total: `${n.format(1284)} VMs`,
-    objects: objects('hosts', [
-      [0, 'dc', 'Datacenter', 'DC1', '573'],
-      [0, 'dc', 'Datacenter', 'DC2'],
-      [1, 'cl', 'Cluster', 'DC2.Prd.CL.01', '231'],
-      [1, 'cl', 'Cluster', 'DC2.Prd.CL.02', '205'],
-      [1, 'cl', 'Cluster', 'DC2.TnD.CL.01'],
-      [2, 'host', 'Host', 'HV-DC2-N01'],
-      [2, 'host', 'Host', 'HV-DC2-N02'],
-      [2, 'host', 'Host', 'HV-DC2-N03'],
-      [3, 'vm', 'Virtual machine', 'SQL-PRD-01'],
-      [3, 'vm', 'Virtual machine', 'MQ-PRD-01'],
-      [2, 'host', 'Host', 'HV-DC2-N04'],
-      [2, 'vg', 'Volume group', 'DC2.TnD.VG.01'],
-      [3, 'csv', 'CSV', 'DC2.CSV.Prd.Int.T01.L001'],
-      [3, 'csv', 'CSV', 'DC2.CSV.Prd.Int.T01.L002'],
-    ]),
+    summary: `${countOf(HOSTS_AND_CLUSTERS, 'cluster')} clusters · ${countOf(HOSTS_AND_CLUSTERS, 'host')} hosts`,
+    total: `${n.format(VM_COUNT)} VMs`,
+    nodes: HOSTS_AND_CLUSTERS,
+    open: HOSTS_OPEN,
   },
   {
     id: 'workloads',
     label: 'Workloads',
     icon: 'app',
-    summary: '14 tags · 41 untagged',
-    total: `${n.format(1284)} VMs`,
-    objects: objects('workloads', [
-      [0, 'tag', 'Tag', 'app:cbs'],
-      [1, 'vm', 'Virtual machine', 'CBS-APP-01'],
-      [1, 'vm', 'Virtual machine', 'CBS-APP-02'],
-      [1, 'tpl', 'Template', 'CBS-APP-TPL', 'template'],
-      [0, 'tag', 'Tag', 'app:mq', '3'],
-      [0, 'tag', 'Tag', 'app:sql', '12'],
-      [1, 'vm', 'Virtual machine', 'SQL-PRD-01'],
-      [0, 'tag', 'Tag', 'env:dmz', '8'],
-      [0, 'folder', 'Folder', 'Untagged', '41'],
-    ]),
+    summary: `${countOf(WORKLOADS, 'tag')} tags · ${untagged} untagged`,
+    total: `${n.format(VM_COUNT)} VMs`,
+    nodes: WORKLOADS,
+    open: new Set(['tag:app:cbs']),
   },
   {
     id: 'storage',
     label: 'Storage',
     icon: 'vg',
-    summary: '6 volume groups · 24 CSVs',
-    total: '312 TB',
-    objects: objects('storage', [
-      [0, 'vg', 'Volume group', 'DC2.TnD.VG.01'],
-      [1, 'csv', 'CSV', 'DC2.CSV.Prd.Int.T01.L001'],
-      [2, 'vhdx', 'Disk', 'SQL-PRD-01_os.vhdx'],
-      [2, 'vhdx', 'Disk', 'SQL-PRD-01_data.vhdx'],
-      [2, 'ckpt', 'Disk', 'SQL-PRD-01_C1.avhdx', 'checkpoint'],
-      [1, 'csv', 'CSV', 'DC2.CSV.Prd.Int.T01.L002', '9'],
-      [1, 'csv', 'CSV', 'DC2.CSV.Prd.Int.T01.L003', '6'],
-      [0, 'vg', 'Volume group', 'DC1.Prd.VG.02'],
-    ]),
+    summary: `${countOf(STORAGE, 'vg')} volume groups · ${countOf(STORAGE, 'csv')} CSVs`,
+    total: `${n.format(countOf(STORAGE, 'vhdx') + countOf(STORAGE, 'ckpt'))} disks`,
+    nodes: STORAGE,
+    open: new Set(['vg:DC2.TnD.VG.01']),
   },
   {
     id: 'networks',
     label: 'Networks',
     icon: 'net',
-    summary: '3 virtual switches',
-    total: `${n.format(1406)} adapters`,
-    objects: objects('networks', [
-      [0, 'net', 'Virtual switch', 'VS-Prod'],
-      [1, 'nic', 'Network adapter', 'SQL-PRD-01', 'VLAN 210'],
-      [1, 'nic', 'Network adapter', 'CBS-APP-01', 'VLAN 120'],
-      [1, 'nic', 'Network adapter', 'MQ-PRD-01', 'VLAN 130'],
-      [0, 'net', 'Virtual switch', 'VS-Mgmt', '46'],
-      [0, 'net', 'Virtual switch', 'VS-LiveMigration', '46'],
-    ]),
+    summary: `${NETWORKS.length} virtual switches`,
+    total: `${n.format(countOf(NETWORKS, 'nic'))} adapters`,
+    nodes: NETWORKS,
+    open: new Set(),
   },
 ];
 
-const FIRST = VIEWS[2].objects[0];
-
-/** The inventory's kind words that are Naif kinds (spec §11). */
-const KINDS: Record<string, NaifKind> = {
-  Datacenter: 'datacenter',
-  Cluster: 'cluster',
-  Host: 'host',
-  'Virtual machine': 'vm',
-  'Volume group': 'vg',
-  CSV: 'csv',
-  'Virtual switch': 'vswitch',
+/** The kind words of the objects that are not Naif kinds. */
+const WORDS: Record<string, string> = {
+  tag: 'Tag',
+  folder: 'Folder',
+  tpl: 'Template',
+  vhdx: 'Virtual disk',
+  ckpt: 'Checkpoint',
+  nic: 'Network adapter',
 };
+
+/** The object the content shows, and where it lives in a view's tree. */
+interface Chosen {
+  id: NaifTreeId;
+  name: string;
+  icon: string;
+  /** Its kind's word, for a kind Naif does not know. */
+  kind: string;
+  naif: NaifKind | null;
+  /** The objects above it (groups are labels, not places): the breadcrumb. */
+  path: string[];
+}
+
+function chosen(nodes: readonly NaifTreeNode[], id: NaifTreeId): Chosen | null {
+  const path = naifTreePath(nodes, id);
+  const node = path?.at(-1);
+  if (!path || !node) return null;
+  const naif = node.kind in NAIF_KINDS ? (node.kind as NaifKind) : null;
+  return {
+    id,
+    name: node.name,
+    icon: naif ? NAIF_KINDS[naif].icon : node.kind,
+    kind: naif ? NAIF_KINDS[naif].label : (WORDS[node.kind] ?? node.kind),
+    naif,
+    path: path
+      .slice(0, -1)
+      .filter((p) => p.kind !== 'group')
+      .map((p) => p.name),
+  };
+}
+
+const FIRST = chosen(STORAGE, 'vg:DC2.TnD.VG.01')!;
 
 /** Tasks the user started a while ago: running, done, failed. */
 function seed(tasks: NaifTasks): NaifTaskRef[] {
@@ -232,6 +213,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifMenuItem,
     NaifMenuDivider,
     NaifMenuTrigger,
+    NaifTree,
   ],
   template: `
     <naif-shell
@@ -299,31 +281,17 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           [summary]="current().summary"
           [total]="current().total"
           [attr.data-naif-state]="handle() || null"
-          (reveal)="reveal()"
+          (reveal)="revealSelected(true)"
         >
-          @if (shown().length) {
-            <ul class="objects" role="list">
-              @for (o of shown(); track o.id) {
-                <li>
-                  <a
-                    class="object"
-                    [href]="'#' + o.id"
-                    [style.padding-inline-start.px]="12 + o.depth * 16"
-                    [attr.aria-current]="o.name === selected().name ? 'page' : null"
-                    (click)="choose($event, o)"
-                  >
-                    <naif-icon [name]="o.icon" weight="glyph" />
-                    <span class="object__name" [class.mono]="o.mono">{{ o.name }}</span>
-                    @if (o.meta) {
-                      <span class="object__meta">{{ o.meta }}</span>
-                    }
-                  </a>
-                </li>
-              }
-            </ul>
-          } @else {
-            <p class="objects__none">No objects match “{{ filter() }}”.</p>
-          }
+          <naif-tree
+            [label]="current().label"
+            [nodes]="current().nodes"
+            [expanded]="open()"
+            (expandedChange)="setOpen($event)"
+            [selectedId]="selected().id"
+            [(filter)]="filter"
+            (selectionChange)="choose($event); shell.objectChosen()"
+          />
         </nav>
       }
       <div naifShellMain>
@@ -394,56 +362,6 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
       margin-inline-end: 4px;
       font: var(--nf-type-mono);
     }
-    .objects {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .object {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: var(--nf-tree-row);
-      padding-inline-end: 12px;
-      color: var(--nf-text-primary);
-      font: var(--nf-type-control);
-      font-weight: 400;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .object naif-icon {
-      color: var(--nf-text-secondary);
-    }
-    .object:hover {
-      background: var(--nf-surface-hover);
-    }
-    .object[aria-current] {
-      background: var(--nf-surface-selected);
-      font-weight: 500;
-    }
-    .object:focus-visible {
-      outline: 1px solid transparent;
-      outline-offset: -1px;
-      box-shadow: var(--nf-focus-halo-inset);
-    }
-    .object__name {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .object__meta {
-      margin-inline-start: auto;
-      padding-inline-start: 10px;
-      font: var(--nf-type-small);
-      font-family: var(--nf-font-mono);
-      color: var(--nf-text-tertiary);
-    }
-    .objects__none {
-      margin: 0;
-      padding: 8px 14px;
-      font: var(--nf-type-meta);
-      color: var(--nf-text-tertiary);
-    }
     .head__title {
       margin: 4px 0 0;
       font: var(--nf-type-title);
@@ -462,17 +380,13 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
         display: none;
       }
     }
-    @media (forced-colors: active) {
-      .object:focus-visible {
-        outline: 1px solid Highlight;
-      }
-    }
   `,
 })
 export class InventoryShell implements OnInit {
   protected readonly tasks = inject(NaifTasks);
   private readonly toasts = inject(NaifToasts);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private readonly tree = viewChild(NaifTree);
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   /** Run the jobs and answer Ctrl K: the one live shell of the page. */
@@ -494,13 +408,18 @@ export class InventoryShell implements OnInit {
   protected readonly views = VIEWS;
   protected readonly view = signal('storage');
   protected readonly filter = signal('');
-  protected readonly selected = signal<InventoryObject>(FIRST);
+  protected readonly selected = signal<Chosen>(FIRST);
+  /** Each view's open branches, kept while another view is shown. */
+  private readonly openByView = signal<Record<string, ReadonlySet<NaifTreeId>>>(
+    Object.fromEntries(VIEWS.map((v) => [v.id, v.open])),
+  );
+  protected readonly open = computed(() => this.openByView()[this.view()] ?? new Set());
   /** The object's place, for the breadcrumb: every level above it. */
   protected readonly crumbs = computed<NaifCrumb[]>(() =>
     this.selected().path.map((label) => ({ label, href: '#' + encodeURIComponent(label) })),
   );
   /** The kind, when Naif knows it: it gives the glyph and the label's word. */
-  protected readonly kindOf = computed<NaifKind | null>(() => KINDS[this.selected().kind] ?? null);
+  protected readonly kindOf = computed<NaifKind | null>(() => this.selected().naif);
   protected readonly tabs: NaifTab[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'configuration', label: 'Configuration' },
@@ -510,11 +429,6 @@ export class InventoryShell implements OnInit {
   ];
   protected readonly tab = signal<string | null>('overview');
   protected readonly current = computed(() => VIEWS.find((v) => v.id === this.view()) ?? VIEWS[0]);
-  protected readonly shown = computed(() => {
-    const q = this.filter().trim().toLowerCase();
-    const list = this.current().objects;
-    return q ? list.filter((o) => o.name.toLowerCase().includes(q)) : list;
-  });
   protected readonly runningWords = computed(() => {
     const count = this.tasks.running().length;
     return count === 1 ? '1 task running' : `${n.format(count)} tasks running`;
@@ -522,6 +436,14 @@ export class InventoryShell implements OnInit {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.timers.forEach((t) => clearTimeout(t)));
+    // §18: a view change keeps the selected object, and opens the new tree
+    // to it when the tree has it; the content stays on it either way.
+    effect(() => {
+      this.view();
+      untracked(() =>
+        afterNextRender(() => this.revealSelected(false), { injector: this.injector }),
+      );
+    });
   }
 
   ngOnInit(): void {
@@ -550,16 +472,21 @@ export class InventoryShell implements OnInit {
     this.timers.add(t);
   }
 
-  protected choose(event: Event, o: InventoryObject): void {
-    // The link's href is the object's address; here it stays on the page.
-    event.preventDefault();
-    this.selected.set(o);
+  protected setOpen(open: ReadonlySet<NaifTreeId>): void {
+    this.openByView.update((all) => ({ ...all, [this.view()]: open }));
   }
 
-  protected reveal(): void {
-    const el = this.host.querySelector<HTMLElement>('.object[aria-current]');
-    el?.scrollIntoView({ block: 'nearest' });
-    el?.focus();
+  protected choose(node: NaifTreeNode): void {
+    const object = chosen(this.current().nodes, node.id);
+    if (object) this.selected.set(object);
+  }
+
+  /** Open the tree to the selected object; the breadcrumb follows its place in this view. */
+  protected revealSelected(focus: boolean): void {
+    const id = this.selected().id;
+    if (!this.tree()?.reveal(id, { focus })) return;
+    const object = chosen(this.current().nodes, id);
+    if (object) this.selected.set(object);
   }
 
   /** One job: a task, and a toast that becomes its result. */
@@ -701,7 +628,7 @@ export class TaskbarSample {
       <app-demo
         letter="A"
         heading="Kabuk"
-        description="Canlı bir kabuk, bir Hyper-V envanteri üzerinde. Raydan görünüm değiştirin, gezginin kenarını sürükleyin ya da çift tıklayın, daraltıp raydaki görünümle geri açın; Ctrl K aramaya, F6 bölgeden bölgeye götürür. Rescan bir iş başlatır; görev çubuğundaki ok tüm işleri açar. Gezginin genişliği bu tarayıcıda hatırlanır."
+        description="Canlı bir kabuk, bir Hyper-V envanteri üzerinde. Raydan görünüm değiştirin, gezginin kenarını sürükleyin ya da çift tıklayın, daraltıp raydaki görünümle geri açın; Ctrl K aramaya, F6 bölgeden bölgeye götürür. Gezginde §14'ün ağacı: görünüm değişince seçili nesne korunur, yeni ağaçta varsa açılıp gösterilir. Rescan bir iş başlatır; görev çubuğundaki ok tüm işleri açar. Gezginin genişliği bu tarayıcıda hatırlanır."
       >
         <ng-template>
           <div class="window bleed window--a">
