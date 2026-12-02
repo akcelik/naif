@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifChartPoint, NaifChartSeries, NaifSmallMultiples } from 'naif';
+import { NaifChartPoint, NaifChartSeries, NaifSmallMultiples } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';

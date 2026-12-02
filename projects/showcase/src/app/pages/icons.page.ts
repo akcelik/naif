@@ -6,7 +6,7 @@ import {
   NaifIcon,
   NaifInput,
   naifIconWeight,
-} from 'naif';
+} from '@akcelik/naif';
 import { Demo } from '../ui/demo';
 import { Page } from '../ui/page';
 

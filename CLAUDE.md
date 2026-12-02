@@ -1,6 +1,6 @@
 # Naif — tasarım dili ve kütüphane kuralları
 
-Naif bağımsız bir Angular bileşen kütüphanesidir (depo ve paket: `naif`). UIStruct (`../UIStruct`) yalnızca deneyim ve bilgi referansıdır; görsel tasarım, şema ve yerleşimler Naif'e özgüdür (karar K-1).
+Naif bağımsız bir Angular bileşen kütüphanesidir (depo `naif`, npm paketi `@akcelik/naif`). UIStruct (`../UIStruct`) yalnızca deneyim ve bilgi referansıdır; görsel tasarım, şema ve yerleşimler Naif'e özgüdür (karar K-1).
 
 **Yapı:** `projects/naif` kütüphane, `projects/showcase` örnek sitesi, `scripts/` bağımlılıksız kapılar. Bileşen öneki `naif` (`naif-icon`, `button[naif-button]`, `NaifIcon`), token öneki `--nf-`.
 

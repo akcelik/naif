@@ -4,10 +4,10 @@ Spec'i (`naif-spec.md`) değiştiren ya da tamamlayan kararlar, tarihleriyle. Bi
 
 ## 1 Aralık 2026
 
-**K-1 — Naif bağımsız bir projedir.** Kütüphane kendi deposunda (`naif`, herkese açık) ve kendi npm paketinde (`naif`) yaşar. UIStruct yalnızca deneyim ve bilgi referansıdır; görsel tasarım, şema ve yerleşimler Naif'e özgüdür.
+**K-1 — Naif bağımsız bir projedir.** Kütüphane kendi deposunda (`naif`, herkese açık) ve kendi npm paketinde (`@akcelik/naif`) yaşar. UIStruct yalnızca deneyim ve bilgi referansıdır; görsel tasarım, şema ve yerleşimler Naif'e özgüdür.
 - UIStruct içinde palet olarak yapılan Faz 1 ve 1b, UIStruct'ın `naif/faz-1-tema` dalında referans olarak kalır (8791f08, bd582f7). Token, font, ikon çizimi ve kapı betikleri buraya taşındı.
 - `naif-uistruct-map.md` artık bir eşleme değil, UIStruct'tan öğrenilenlerin notudur.
-- **Açık konu:** npm'de `naif` adı 2022'den beri başka bir pakete ait (0.0.7). Yayından önce ya ad devri ya kapsamlı bir ad (`@akcelik/naif` gibi) gerekir.
+- **Paket adı `@akcelik/naif`** (kullanıcı kararı, 2 Aralık 2026): npm'de `naif` adı 2022'den beri başka bir pakete ait (0.0.7). Kapsamlı ad seçildi; depo, bileşen öneki (`naif-`), sınıf adları (`Naif…`) ve token öneki (`--nf-`) değişmez. Kurulum `npm install @akcelik/naif`, içe aktarma `from '@akcelik/naif'`, tema `node_modules/@akcelik/naif/styles/naif.css`.
 
 **K-2 — Adlar.** Token öneki `--nf-` (spec'teki adlar aynen). Bileşen öneki `naif`: `naif-icon`, `button[naif-button]`, sınıflar `NaifIcon`, CSS sınıfları `.naif-…`, sağlayıcılar `provideNaif…`.
 
@@ -216,7 +216,7 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Açık konular:**
   - Kabuğun kendi sözleri ("Recent tasks", "Collapse navigator" …) K-17'de değiştirilebilir oldu.
   - Spec'in ölçüleri olan 240 px orta kademe gezgin ve 240 px görev paneli ile mono 13 için tür rolü K-17'de token oldu.
-  - npm adı (K-1) hâlâ açık.
+  - npm adı K-1'de kapandı: `@akcelik/naif`.
 
 **K-17 — Faz 4'ün token'ları.** Faz 3'ten kalan öneriler ve datagrid'in yoğunluğu (kullanıcı "devam" dedi; karar bana kaldı).
 - **`type-mono-m`** (400 13px/1.4 mono): spec'in "mono 13"ü. Property sheet'teki kimlikler ve read-only değer bunu kullanır (`naif-readonly` 12.5'ten 13'e çıktı, §8'e uydu).

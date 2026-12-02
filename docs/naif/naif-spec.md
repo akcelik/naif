@@ -15,7 +15,7 @@ Bu doküman Naif tasarım dilini kod tarafına aktarmak için tek kaynaktır: to
 
 **Kapsam:** token mimarisi, temel kontroller, sayfa kabuğu, nesne kartı, datagrid, property sheet, state karşılaştırma ve ağaç menü (§3–§16); katmanlar, uygulama kabuğu, boş / yükleniyor / hata durumları, grafikler ve ikon seti (§17–§21). Açık tasarım işi kalmamıştır; ekler ve review kaydı §22'dedir.
 
-**Bağımsız kütüphane (1 Aralık 2026 revizyonu).** Naif kendi başına bir Angular bileşen kütüphanesidir (paket `naif`, depo `naif`). UIStruct (`@akcelik/strct`) yalnızca deneyim ve bilgi referansıdır: mimari, test ve kapı (gate) alışkanlıkları oradan öğrenilir; görsel tasarım, şema ve yerleşimler Naif'e özgüdür. Kararların kaydı `naif-kararlar.md`'dedir.
+**Bağımsız kütüphane (1 Aralık 2026 revizyonu).** Naif kendi başına bir Angular bileşen kütüphanesidir (npm paketi `@akcelik/naif`, depo `naif`). UIStruct (`@akcelik/strct`) yalnızca deneyim ve bilgi referansıdır: mimari, test ve kapı (gate) alışkanlıkları oradan öğrenilir; görsel tasarım, şema ve yerleşimler Naif'e özgüdür. Kararların kaydı `naif-kararlar.md`'dedir.
 
 **Çatışma kuralı:** her karar bu dokümandan ve `naif-kararlar.md`'den alınır; ikisi çelişirse daha yeni olan karar kaydı geçerlidir. Doküman bir teknik konuda sessizse UIStruct'taki çözüm örnek alınabilir. `--nf-*` adları kesindir. Prop tabloları Angular `input()` / `output()` olarak uygulanır; bileşen öneki `naif` (`naif-icon`, `button[naif-button]`).
 

@@ -7,7 +7,7 @@ import {
   NaifMenuTrigger,
   NaifPageHeader,
   NaifStatus,
-} from 'naif';
+} from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { NaifDensity, NaifDensityMode, NaifTheme, NaifThemeMode } from 'naif';
+import { NaifDensity, NaifDensityMode, NaifTheme, NaifThemeMode } from '@akcelik/naif';
 import { PHASES, TABS, Tab } from './catalog';
 
 /**

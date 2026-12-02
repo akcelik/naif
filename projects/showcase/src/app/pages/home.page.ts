@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NaifButton, NaifIcon, NaifStatus } from 'naif';
+import { NaifButton, NaifIcon, NaifStatus } from '@akcelik/naif';
 
 interface Concept {
   id: string;

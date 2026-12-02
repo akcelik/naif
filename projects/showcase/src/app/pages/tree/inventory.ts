@@ -1,4 +1,4 @@
-import { NaifTreeNode } from 'naif';
+import { NaifTreeNode } from '@akcelik/naif';
 
 /**
  * A plausible Hyper-V inventory for the book — the reference's (Ağaç menü):

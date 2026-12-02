@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NaifButton, NaifToast, NaifToastOptions, NaifToastRef, NaifToasts } from 'naif';
+import { NaifButton, NaifToast, NaifToastOptions, NaifToastRef, NaifToasts } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';

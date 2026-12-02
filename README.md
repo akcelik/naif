@@ -16,13 +16,17 @@ elif, nokta, cetvel, girih.
 
 ## Use
 
+```sh
+npm install @akcelik/naif
+```
+
 ```jsonc
 // angular.json → styles
-"styles": ["node_modules/naif/styles/naif.css"]
+"styles": ["node_modules/@akcelik/naif/styles/naif.css"]
 ```
 
 ```ts
-import { NaifButton, NaifIcon } from 'naif';
+import { NaifButton, NaifIcon } from '@akcelik/naif';
 ```
 
 ```html

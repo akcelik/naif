@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NAIF_ICON_NAMES } from 'naif';
+import { NAIF_ICON_NAMES } from '@akcelik/naif';
 import { COMPONENTS, PHASES, PROGRESS_WORD, Progress } from '../catalog';
 import { Page } from '../ui/page';
 

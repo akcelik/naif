@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NAIF_TOOLTIP_STYLES, NaifButton, NaifTooltip } from 'naif';
+import { NAIF_TOOLTIP_STYLES, NaifButton, NaifTooltip } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';

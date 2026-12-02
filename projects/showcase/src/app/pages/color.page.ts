@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifButton } from 'naif';
+import { NaifButton } from '@akcelik/naif';
 import { Demo } from '../ui/demo';
 
 /** Surfaces, the four line tasks, text, accent and status (spec §4, §6). */

@@ -1,8 +1,8 @@
 /*
- * Public API of naif.
+ * Public API of @akcelik/naif.
  *
  * Styles are not imported from here: add the theme once, in angular.json,
- *   "styles": ["node_modules/naif/styles/naif.css"]
+ *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
 export * from './lib/icon/glyphs';
 export * from './lib/icon/icon';
