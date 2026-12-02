@@ -802,6 +802,15 @@ interface ColumnRun<T> {
       th:last-child > .naif-datagrid__sort {
         padding-inline-end: 16px;
       }
+      /* WCAG 2.2 target size (2.5.8, spacing): the header's select-all box is
+         16 px, flush with the column after it. That column's sort button
+         starts 4 px further on, so a 24 px circle round the box meets no
+         other target; its words stay where they were (4 + 10 = 14). */
+      .naif-datagrid__check + th > .naif-datagrid__sort {
+        width: calc(100% - 4px);
+        margin-inline-start: 4px;
+        padding-inline-start: 10px;
+      }
       .naif-datagrid__sort:hover {
         color: var(--nf-text-primary);
       }
