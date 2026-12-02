@@ -369,6 +369,7 @@ interface ColumnRun<T> {
                     } @else {
                       <span class="naif-datagrid__group-label">{{ group.label }}</span>
                       @if (group.meta) {
+                        <span class="naif-datagrid__sr">{{ ' ' }}</span>
                         <span class="naif-datagrid__group-meta">{{ group.meta }}</span>
                       }
                     }

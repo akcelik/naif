@@ -226,3 +226,32 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - `type-cell`: gövde hücresinin yazısı, rahatta 14 px (body), sıkta 13 px. Bir tür rolüdür (`font: var(--nf-type-cell)`); stil kapısı `font-size` yazdırmaz, yoğunluğa göre değişen yazı ancak böyle olur.
 - **Kabuğun sözleri:** gezginin araçları, görev çubuğu, görev paneli ve bir iş bitince ekran okuyucunun duyduğu cümle `NAIF_SHELL_TEXT`'ten okunur; uygulama kendi dilini `provideNaifShellText()` ile verir, verilmeyen İngilizce kalır. Sözlerin dili `lang` olarak LABEL'lara yazılır (büyük harf doğru dilde çıksın diye).
 
+**K-18 — Faz 4: datagrid, defter ve durum karşılaştırması.** Üç işin birleşmesinde verilen kararlar (kullanıcının "kendin karar ver" yetkisiyle).
+- **Adlar:** `naif-datagrid` (+ `naifDatagridCell`, `naifDatagridRowAction`, `naifDatagridRowMenu`, `naifDatagridEmpty`, `naifDatagridGroup` şablonları; `[naifDatagridToolbar]`, `[naifDatagridToolbarEnd]`, `[naifDatagridFooter]` yuvaları), `naif-loading-line` + `naifDelayed()`, `naif-ledger`, `naif-state-compare` + `naifStateCompare()`. Sözleri `provideNaifDatagridText()`, `provideNaifLedgerText()`, `provideNaifStateCompareText()` ile verilir (kabuktaki gibi).
+- **Kapasite üç haneyle yazılır:** 147 GB, 41.0 GB, 5.86 TB. Spec §9'un örnekleri ve Windows böyle yazar; "100'ün altında iki ondalık" kuralı "41.00 GB" veriyordu. `naifCapacity()` ve spec §9 buna göre.
+- **Büyük veri:** `mode` girdisi; `auto` 500 satırın ya da `total` 500'ün üstünde sunucuya geçer. `(query)` başta ve her değişiklikte bir kez çıkar, spec'teki alanlara ek olarak arama metnini de taşır. Gecikme (debounce) sayfanındır.
+- **Canlı güncelleme:** imleç tablonun üstündeyken ya da odak gövdedeyken gelen veri gösterilen sırayı bozmaz, değerler yerinde değişir; yeni bir sıralama, filtre ya da arama hemen sıralar, imleç ayrılınca da sıralanır.
+- **Yapı:**
+  - İlk kolon satır başlığıdır (`th scope="row"`).
+  - Başlıktaki checkbox gösterilen sayfayı seçer; seçim sayfanındır, grid hiçbir kimliği kendiliğinden düşürmez.
+  - Önceki/sonraki düğmeleri uçta `disabled` değil `disabledReason` alır; odak kaybolmaz.
+  - Satıra odaklanmak isteğe bağlıdır (`activatable`): tek sekme durağı, oklarla gezilir, odaktaki satır içe dönük hâleyi alır (K-14).
+  - 20 satırı aşan grid'in varsayılan yüksekliği 21 satırdır; yeni token gerekmedi.
+- **Görünüm:**
+  - Yükleme çizgisi ilk satırın üst 2 px'inin üstüne çizilir, yer ayırmaz; içerik oynamaz. "Refreshing…" alt bantta.
+  - Sağa yaslı kolonda sıralama oku sözcüğün önündedir; sıralanınca sözcük kaymaz.
+  - Sorunlu filtre sözcüğü durum rengindedir; hover plakasında `status-watch` açık temada 4.06:1'e düştüğü için hover'da `text-secondary`'ye döner (K-8'deki ilkeyle).
+  - Segmented seçeneği isteğe bağlı `tone` (watch, critical) alır.
+- **Defter bir sarmalayıcıdır (`naif-ledger`):** her uygulama aynı dört hücre şablonunu (UTC tooltip'li saat, başarısızlık satırı, sonuç, birimleri ayrı süre) ve gün gruplamasını tekrar yazmasın diye. Gün adları `Intl.RelativeTimeFormat` ve `Intl.DateTimeFormat` ile kullanıcının saat diliminde; gece yarısı kendiliğinden döner. Süren iş 56 px accent meter'dır: `naif-meter`'a `progress` girdisi eklendi (accent dolgu: bir ölçü değil, süren bir iş). Kabuğun görev paneli artık bu defterdir.
+- **Durum karşılaştırması bir bileşendir (`naif-state-compare`)** ve kuralı saf bir işlevdir (`naifStateCompare`):
+  - İkisi de farklıysa (desired ≠ configured ≠ observed) satır Drift sayılır (kötü olan), iki hücre de vurgulanır, eylem Apply'dır: uygulamak üç katmanı birleştirir.
+  - Gözlem eskiyse satır asla "In sync" görünmez: Unknown · as of saati, kesik halka, gri değer; sapma ve eylem gösterilmez.
+  - Üç kolon `group` değil `separated` çizgiyle ayrılır: spec her birinin solunda çizgi ister, referansta grup başlık satırı yok.
+  - Bekleyen satırda "not applied"ın altında uygulanmış eski değer sessizce yazılır ("now 2,048 MB").
+  - Bir satır eşitlenip düğmesi kaybolunca odak sonraki satırın eylemine, yoksa "Reconcile now"a geçer.
+- **Grup başlığı:** etiketle tarih arasında görünmez bir boşluk var; ekran okuyucu "TodayDec 1" demez.
+- **Açık konular:**
+  - Satırlardaki UTC tooltip'li saatler klavyeyle ulaşılamaz (status'un "as of"u gibi); her saati sekme durağı yapmak satır başına bir durak ekler. Durum karşılaştırmasındaki az sayıdaki saat odaklanabilir; tek bir kurala bağlanmalı.
+  - Durum karşılaştırması eylem hücresinin bitiş boşluğunu kendi stilinden 16 px'e çeker; grid'de bunun için bir seçenek daha temiz olur.
+  - Defter, sıralı başlığı işaretlemeden varsayılan bir sıra için grid'in başlık rengini kendi stilinden nötrler; grid'e "varsayılan sıra" seçeneği önerilir.
+

@@ -11,6 +11,7 @@ import { NaifMeter, NaifMeterSurface } from './meter';
       [threshold]="threshold()"
       [surface]="surface()"
       [quiet]="quiet()"
+      [progress]="progress()"
     />
   `,
 })
@@ -20,6 +21,7 @@ class Host {
   threshold = signal<number | undefined>(70);
   surface = signal<NaifMeterSurface>('sheet');
   quiet = signal(false);
+  progress = signal(false);
 }
 
 function setup() {
@@ -52,6 +54,14 @@ describe('NaifMeter', () => {
     const { q } = setup();
     expect(q('.naif-meter__fill').style.width).toBe('42%');
     expect(q('.naif-meter__notch').style.left, 'notch at the threshold').toBe('70%');
+  });
+
+  it('work under way is a progress meter: the class that draws the accent fill', () => {
+    const { fixture, host, meter } = setup();
+    expect(meter.classList).not.toContain('naif-meter--progress');
+    host.progress.set(true);
+    fixture.detectChanges();
+    expect(meter.classList).toContain('naif-meter--progress');
   });
 
   it('no threshold, no notch and never over', () => {

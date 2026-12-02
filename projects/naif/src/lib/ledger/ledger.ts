@@ -154,6 +154,7 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
           @if (v.progress !== null) {
             <naif-meter
               class="naif-ledger__meter"
+              progress
               aria-hidden="true"
               [value]="v.progress"
               [showValue]="false"
@@ -248,9 +249,6 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
         flex: none;
         width: 56px;
       }
-      .naif-ledger__meter .naif-meter__fill {
-        background: var(--nf-accent);
-      }
       .naif-ledger__track {
         position: relative;
         flex: none;
@@ -271,9 +269,6 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
 
       /* Forced colours: the line keeps its shape in the text colour. */
       @media (forced-colors: active) {
-        .naif-ledger__meter .naif-meter__fill {
-          background: CanvasText;
-        }
         .naif-ledger__track {
           forced-color-adjust: none;
           background: GrayText;

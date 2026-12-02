@@ -62,6 +62,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
     '[attr.aria-label]': 'label() || null',
     '[class.naif-meter--over]': 'over()',
     '[class.naif-meter--quiet]': 'quiet()',
+    '[class.naif-meter--progress]': 'progress()',
     '[class.naif-meter--ground]': "surface() === 'ground'",
   },
   styles: [
@@ -117,6 +118,9 @@ export type NaifMeterSurface = 'sheet' | 'ground';
       .naif-meter--quiet .naif-meter__fill {
         background: var(--nf-text-secondary);
       }
+      .naif-meter--progress .naif-meter__fill {
+        background: var(--nf-accent);
+      }
       /* Past the threshold the fill and the value take the watch colour. */
       .naif-meter--over .naif-meter__fill {
         background: var(--nf-status-watch);
@@ -146,6 +150,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
         }
         .naif-meter__fill,
         .naif-meter--quiet .naif-meter__fill,
+        .naif-meter--progress .naif-meter__fill,
         .naif-meter--over .naif-meter__fill {
           background: CanvasText;
         }
@@ -171,6 +176,11 @@ export class NaifMeter {
   readonly surface = input<NaifMeterSurface>('sheet');
   /** A quieter fill (`text-secondary`), for a datagrid's many rows. */
   readonly quiet = input(false, { transform: booleanAttribute });
+  /**
+   * Work under way, not a measure: the fill is the accent (spec §12 ledger,
+   * "a 56px accent meter"), the colour of interaction, not of a state.
+   */
+  readonly progress = input(false, { transform: booleanAttribute });
 
   private readonly number = computed(
     () =>
