@@ -25,7 +25,13 @@ import { Page } from '../ui/page';
           <dd class="value">
             {{ done(phases) }}<span class="unit"> / {{ phases.length }}</span>
           </dd>
-          <dd class="sub">tamamlandı; Faz {{ active?.id }} sürüyor</dd>
+          <dd class="sub">
+            @if (active; as a) {
+              tamamlandı; Faz {{ a.id }} sürüyor
+            } @else {
+              tamamlandı
+            }
+          </dd>
         </div>
         <div class="cell">
           <dt class="label">Bileşenler</dt>

@@ -301,3 +301,19 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Çakışan iki olay etiketinden sonraki çizimden düşer; özette, ipucunda ve tabloda kalır.
   - Küçük çoklu tablosu 12 host için 25 kolon olur; yalnız Max gösterilmesi düşünülebilir.
 
+**K-21 — Faz 6: doğrulamanın kararları.** İki denetim (referansla görsel karşılaştırma; yüksek kontrast, klavye, hareket, kontrast ve yeniden akış) ve sonuçlarının kapatılması; ayrıntı `naif-dogrulama.md`'de. (kullanıcının "kendin karar ver" yetkisiyle)
+- **Yüzdeler her yerde en fazla bir ondalıktır** (74%, 2.4%): grid, stat strip ve kart zaten böyleydi; meter ve grafikler "48.0%" yazıyordu. Spec §9 buna göre.
+- **Kolon grubunun adı grubun başından başlar**, ilk kolonunun hizası ne olursa olsun (referans).
+- **Eski satırın meter'ı gridir:** `naif-meter`'a `stale` girdisi; eşiğin üstünde de renk almaz (eski veri ne sağlıklı ne alarmlı görünür).
+- **Menü bağlamındaki ad kendi harfini korur:** "VM · SQL-PRD-01"de tür büyük harf, ad olduğu gibi (K-16).
+- **Yükleme sırası hiçbir şeye karar vermez:** bileşenin temel kuralı başka bir bileşenin aynı ağırlıktaki kuralını ancak yükleme sırasıyla yenebiliyordu (ağaç glifi ve arama ikonu yanlış renkte, grafik yüklenirken 2 px kayıyordu). `naif-icon` artık renk yazmaz (renk zaten miras alınır); konumu dışarıdan ayarlanan öğeler (dialog ×, grafik yükleme çizgisi) iki sınıfla yazılır.
+- **Görev çubuğunun LABEL'ları `text-secondary`'dir** (kabuğun öbür LABEL'ları gibi); aramanın "Ctrl K" ipucu menü kısayolu gibi mono.
+- **Erişilebilirlik hedefi WCAG 2.1 AA'dır** (spec §15). WCAG 2.2'nin hedef boyutu (2.5.8) bilinen bir açıktır: grid checkbox'ı 16 px, breadcrumb bağlantıları 17.5 px yüksekliğinde.
+- **Eylem taşıyan toast kendiliğinden kapanmaz** (WCAG 2.2.1); kullanıcı kapatır ya da eylemi seçer. Toast yığını doluyken kabuğun F6 döngüsüne girer.
+- **Select panelindeki pasif seçenek oklarla ulaşılır, seçilmez:** gerekçesi okunur (menüdeki pasif öğe gibi; "yetkisiz eylem gizlenmez").
+- **Yüksek kontrast kipi kitaptaki sabit hâlleri de kapsar:** forced-colors kuralları `data-naif-state` gösterimlerini de hedefler. Anlam için soluk yazılan metin (kapalı VM, eski değer, pasif) o kipte `GrayText` olur.
+- **Grid'in kaydırma alanı taştığında her zaman adlandırılmış, odaklanabilir bir bölgedir:** içinde odaklanabilir öğe olsa da (taşan kolonlarda olmayabilir).
+- **Grafiğin klavye okuması pencere birden çok güne yayılınca günü de söyler.**
+- **Hareket kuralı** CLAUDE.md'de gerçek duruma göre yazıldı: hover tonu kontrol plakalarında da bir ton geçişidir (K-8), yükleme çizgisi grid, buton, toast ve görev çubuğunda aynı çizgidir.
+- **Bilerek farklı kalanlar:** ikon sayfası örnek olarak bütün ikonları birincil mürekkeple çizer (referans nesne gliflerini ikincil mürekkeple); band yüksekliği 40 px kenarıyla birlikte (referansta 41, `box-sizing` farkı).
+

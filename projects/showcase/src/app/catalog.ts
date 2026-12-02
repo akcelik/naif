@@ -91,7 +91,7 @@ export const PHASES: Phase[] = [
     title: 'Doğrulama',
     scope: 'Görsel karşılaştırma, axe, forced-colors, klavye',
     sections: '§15, §16',
-    progress: 'active',
+    progress: 'done',
   },
 ];
 

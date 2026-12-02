@@ -41,7 +41,7 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Odak hiçbir yerde çizgi değildir, gölgedir (K-10, K-14). Tek başına duran her şeyde (buton, seçim kontrolleri, tag, bağlantı, sekme, kart) `:focus-visible { box-shadow: var(--nf-focus-halo); outline: 1px solid transparent; }`: soluk accent hâlesi; base.css'te varsayılan budur. Sheet içindeki öğede (menü öğesi, seçenek, satır, ağaç satırı) aynı hâle içe döner: `var(--nf-focus-halo-inset)`. Yüksek kontrastta hâle accent'e, içe dönük hâle 1 px accent çizgiye döner. Metin alanında plaka tonu.
 - Yazı yalnızca `--nf-type-*` token'larıyla. En küçük boyut 12 px; 10.5 px yalnızca LABEL. Kökte `font-feature-settings: "tnum" 1, "ss02" 1`. Inter ve IBM Plex Mono woff2 olarak gömülür; Google Fonts ya da CDN çağrısı yok.
 - İkonlar 16 ızgarada, yalnız çizgi, `currentColor`, `vector-effect: non-scaling-stroke`; kalınlık bileşenden gelir (glyph 1.1, ui 1.3, chevron 1.5). Dolu ikon yok.
-- Hareket: yalnızca ağaç çevirme oku (140 ms), belirsiz yükleme çizgisi ve butonun hover tonu (`--nf-motion-hover`); `prefers-reduced-motion` altında üçü de durur. Başka geçiş ya da animasyon ekleme.
+- Hareket üç türdür: ağaç çevirme oku (140 ms), belirsiz yükleme çizgisi (grid, buton busy, toast ve görev çubuğundaki aynı 2 px çizgi) ve hover tonu (butonda yayılan ton, kontrol plakalarında ton geçişi; `--nf-motion-hover`, K-7, K-8). `prefers-reduced-motion` altında hepsi durur. Başka geçiş ya da animasyon ekleme.
 
 ## Veri ve davranış
 

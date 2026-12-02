@@ -17,10 +17,11 @@ describe('showcase catalog', () => {
     }
   });
 
-  it('one phase is under way at a time, and the phases before it are done', () => {
-    const active = PHASES.findIndex((p) => p.progress === 'active');
-    expect(PHASES.filter((p) => p.progress === 'active').length).toBe(1);
-    expect(PHASES.slice(0, active).every((p) => p.progress === 'done')).toBe(true);
-    expect(PHASES.slice(active + 1).every((p) => p.progress === 'pending')).toBe(true);
+  it('at most one phase is under way, the phases before it done and after it pending', () => {
+    expect(PHASES.filter((p) => p.progress === 'active').length).toBeLessThanOrEqual(1);
+    const found = PHASES.findIndex((p) => p.progress !== 'done');
+    const open = found < 0 ? PHASES.length : found;
+    expect(PHASES.slice(0, open).every((p) => p.progress === 'done')).toBe(true);
+    expect(PHASES.slice(open + 1).every((p) => p.progress === 'pending')).toBe(true);
   });
 });
