@@ -60,6 +60,16 @@ export const routes: Routes = [
     title: 'Ağaç · Naif',
     loadComponent: () => import('./pages/tree.page').then((m) => m.TreePage),
   },
+  {
+    path: 'durumlar',
+    title: 'Durumlar · Naif',
+    loadComponent: () => import('./pages/states.page').then((m) => m.StatesPage),
+  },
+  {
+    path: 'grafikler',
+    title: 'Grafikler · Naif',
+    loadComponent: () => import('./pages/charts.page').then((m) => m.ChartsPage),
+  },
   ...pending,
   { path: '**', redirectTo: '' },
 ];

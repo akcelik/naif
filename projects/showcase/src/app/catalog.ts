@@ -77,14 +77,14 @@ export const PHASES: Phase[] = [
     title: 'Tree',
     scope: 'Navigator ağacı, sinyal rollup, sanallaştırma',
     sections: '§14',
-    progress: 'active',
+    progress: 'done',
   },
   {
     id: '5b',
     title: 'Durumlar ve grafikler',
     scope: 'Dokuz durum, zaman serisi, sıralı çubuk',
     sections: '§19, §20',
-    progress: 'pending',
+    progress: 'active',
   },
   {
     id: '6',
@@ -126,8 +126,10 @@ export const COMPONENTS: Entry[] = [
   { name: 'Ledger', section: '§12', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'State comparison', section: '§13', phase: '4', progress: 'done', path: '/datagrid' },
   { name: 'Tree', section: '§14', phase: '5', progress: 'done', path: '/agac' },
-  { name: 'State', section: '§19', phase: '5b', progress: 'pending' },
-  { name: 'Charts', section: '§20', phase: '5b', progress: 'pending' },
+  { name: 'State', section: '§19', phase: '5b', progress: 'active', path: '/durumlar' },
+  { name: 'Time series', section: '§20', phase: '5b', progress: 'active', path: '/grafikler' },
+  { name: 'Bar ranking', section: '§20', phase: '5b', progress: 'active', path: '/grafikler' },
+  { name: 'Small multiples', section: '§20', phase: '5b', progress: 'active', path: '/grafikler' },
 ];
 
 export const PROGRESS_WORD: Record<Progress, string> = {
@@ -165,7 +167,7 @@ export const TABS: Tab[] = [
     progress: 'done',
   },
   { id: 'datagrid', label: 'Datagrid', phase: '4', sections: '§12, §13', progress: 'done' },
-  { id: 'agac', label: 'Ağaç', phase: '5', sections: '§14', progress: 'active' },
-  { id: 'durumlar', label: 'Durumlar', phase: '5b', sections: '§19', progress: 'pending' },
-  { id: 'grafikler', label: 'Grafikler', phase: '5b', sections: '§20', progress: 'pending' },
+  { id: 'agac', label: 'Ağaç', phase: '5', sections: '§14', progress: 'done' },
+  { id: 'durumlar', label: 'Durumlar', phase: '5b', sections: '§19', progress: 'active' },
+  { id: 'grafikler', label: 'Grafikler', phase: '5b', sections: '§20', progress: 'active' },
 ];
