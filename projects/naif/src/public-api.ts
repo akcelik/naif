@@ -46,3 +46,5 @@ export * from './lib/loading/loading-line';
 export * from './lib/datagrid/datagrid-model';
 export * from './lib/datagrid/datagrid-slots';
 export * from './lib/datagrid/datagrid';
+export * from './lib/ledger/ledger-model';
+export * from './lib/ledger/ledger';
