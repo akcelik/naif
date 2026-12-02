@@ -1,0 +1,399 @@
+import { Component, signal, viewChild } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NaifField, NaifInput } from '../field/field';
+import { NaifShellNav } from './navigator';
+import { NaifShellRail, NaifShellView } from './rail';
+import { NaifShell, NaifShellMain, NaifShellSearch, naifShellTier } from './shell';
+import { NaifShellBar } from './shell-bar';
+import { NaifTaskbar } from './taskbar';
+
+@Component({
+  imports: [
+    NaifShell,
+    NaifShellBar,
+    NaifShellSearch,
+    NaifShellRail,
+    NaifShellView,
+    NaifShellNav,
+    NaifShellMain,
+    NaifTaskbar,
+    NaifField,
+    NaifInput,
+  ],
+  template: `
+    <naif-shell [storageKey]="key" [searchShortcut]="shortcut()">
+      <header naif-shell-bar product="Console">
+        <naif-field naifShellSearch label="Search" labelHidden>
+          <input naif-input type="search" id="search" />
+        </naif-field>
+        <button id="user">ops-compute</button>
+      </header>
+      <nav naif-shell-rail [(view)]="view">
+        <button naif-shell-view view="hosts" icon="cl" aria-label="Hosts & clusters"></button>
+        <button naif-shell-view view="storage" icon="vg" aria-label="Storage"></button>
+        <button naif-shell-view id="settings" icon="settings" aria-label="Settings" end></button>
+      </nav>
+      <nav
+        naif-shell-nav
+        heading="Storage"
+        [(filter)]="filter"
+        summary="6 volume groups · 24 CSVs"
+        total="312 TB"
+        (reveal)="revealed = revealed + 1"
+      >
+        <a id="object" href="#vg" (click)="$event.preventDefault()">DC2.TnD.VG.01</a>
+      </nav>
+      <main naifShellMain id="content"><p>The page</p></main>
+      <footer naif-taskbar></footer>
+    </naif-shell>
+  `,
+})
+class Host {
+  key = '';
+  readonly shortcut = signal(true);
+  view = 'storage';
+  filter = '';
+  revealed = 0;
+  readonly shell = viewChild.required(NaifShell);
+}
+
+const key = (k: string, init: KeyboardEventInit = {}, target: EventTarget | null = null) => {
+  const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init });
+  (target ?? document.activeElement ?? document.body).dispatchEvent(event);
+  return event;
+};
+const active = () => document.activeElement as HTMLElement;
+
+function setup(before?: (host: Host) => void) {
+  const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+  before?.(fixture.componentInstance);
+  const settle = () => {
+    fixture.detectChanges();
+    TestBed.tick();
+  };
+  settle();
+  const el = fixture.nativeElement as HTMLElement;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector<T>(s)!;
+  return {
+    fixture,
+    host: fixture.componentInstance,
+    shell: fixture.componentInstance.shell(),
+    el,
+    q,
+    settle,
+    shellEl: q('naif-shell'),
+    bar: q('header'),
+    rail: q('nav[naif-shell-rail]'),
+    nav: q('nav[naif-shell-nav]'),
+    main: q('main'),
+    taskbar: q('footer'),
+    search: q<HTMLInputElement>('#search'),
+    views: Array.from(el.querySelectorAll<HTMLButtonElement>('[naif-shell-view]')),
+    handle: () => q('.naif-shell-nav__handle'),
+  };
+}
+
+describe('NaifShell', () => {
+  afterEach(() => localStorage.clear());
+
+  it('speaks in landmarks: header, two named navs, main, a footer named Tasks', () => {
+    const { bar, rail, nav, main, taskbar } = setup();
+    expect(bar.tagName).toBe('HEADER');
+    expect(rail.getAttribute('aria-label')).toBe('Views');
+    expect(nav.getAttribute('aria-label')).toBe('Navigator');
+    expect(main.tagName).toBe('MAIN');
+    expect(taskbar.tagName).toBe('FOOTER');
+    expect(taskbar.getAttribute('aria-label')).toBe('Tasks');
+  });
+
+  it('opens with "Skip to content", which jumps to the content', () => {
+    const { shellEl, main } = setup();
+    const focusables = shellEl.querySelectorAll('a[href], button, input, [tabindex="0"]');
+    const skip = focusables[0] as HTMLAnchorElement;
+    expect(skip.textContent?.trim(), 'the first focusable element').toBe('Skip to content');
+    expect(skip.getAttribute('href')).toBe('#content');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    skip.dispatchEvent(click);
+    expect(click.defaultPrevented, 'no navigation past a base href').toBe(true);
+    expect(active()).toBe(main);
+    expect(main.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('F6 walks the regions — bar, rail, navigator, content, taskbar — and Shift+F6 back', () => {
+    const { search, views, nav, main, taskbar, bar } = setup();
+    search.focus();
+    const f6 = key('F6');
+    expect(f6.defaultPrevented).toBe(true);
+    expect(active(), 'the rail: its current view').toBe(views[1]);
+    key('F6');
+    expect(nav.contains(active()), 'the navigator').toBe(true);
+    expect(active().tagName, 'its filter').toBe('INPUT');
+    key('F6');
+    expect(active(), 'the content itself').toBe(main);
+    key('F6');
+    expect(taskbar.contains(active()), 'the taskbar').toBe(true);
+    key('F6');
+    expect(active(), 'round, back to where focus was in the bar').toBe(search);
+    key('F6', { shiftKey: true });
+    expect(taskbar.contains(active()), 'Shift+F6 goes back').toBe(true);
+    expect(bar.contains(active())).toBe(false);
+  });
+
+  it('F6 returns to where focus last was in a region, and skips a collapsed navigator', () => {
+    const { el, shell, views, main, settle } = setup();
+    el.querySelector<HTMLButtonElement>('#user')!.focus();
+    key('F6');
+    expect(active()).toBe(views[1]);
+    key('F6', { shiftKey: true });
+    expect(active().id, 'back to the user button, not the search').toBe('user');
+    shell.navCollapsed.set(true);
+    settle();
+    views[1].focus();
+    key('F6');
+    expect(active(), 'the collapsed navigator is skipped').toBe(main);
+  });
+
+  it('Ctrl K and ⌘K focus the search from anywhere; searchShortcut turns it off', () => {
+    const { search, fixture, settle } = setup();
+    expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
+    (document.activeElement as HTMLElement | null)?.blur();
+    const ctrl = key('k', { ctrlKey: true }, document);
+    expect(ctrl.defaultPrevented).toBe(true);
+    expect(active()).toBe(search);
+    search.blur();
+    key('K', { metaKey: true }, document);
+    expect(active(), '⌘K').toBe(search);
+    search.blur();
+    fixture.componentInstance.shortcut.set(false);
+    settle();
+    const off = key('k', { ctrlKey: true }, document);
+    expect(off.defaultPrevented).toBe(false);
+    expect(active()).not.toBe(search);
+  });
+
+  it('marks the current view, names each button and keeps settings at the end', () => {
+    const { views, host, settle } = setup();
+    const [hosts, storage, settings] = views;
+    expect(storage.getAttribute('aria-current')).toBe('true');
+    expect(hosts.getAttribute('aria-current')).toBeNull();
+    expect(hosts.getAttribute('aria-label')).toBe('Hosts & clusters');
+    expect(hosts.getAttribute('type')).toBe('button');
+    expect(hosts.hasAttribute('title'), 'no native title (K-13)').toBe(false);
+    expect(settings.classList).toContain('naif-shell-view--end');
+    expect(settings.hasAttribute('aria-current')).toBe(false);
+    hosts.click();
+    settle();
+    expect(host.view).toBe('hosts');
+    expect(hosts.getAttribute('aria-current')).toBe('true');
+  });
+
+  it('brings a collapsed navigator back when a view is pressed (spec §18)', () => {
+    const { shell, shellEl, views, settle } = setup();
+    shell.navCollapsed.set(true);
+    settle();
+    expect(shellEl.classList).toContain('naif-shell--collapsed');
+    views[1].click();
+    settle();
+    expect(shell.navCollapsed()).toBe(false);
+    expect(shellEl.classList).not.toContain('naif-shell--collapsed');
+  });
+
+  it('the navigator: band, filter, footer, reveal and collapse', () => {
+    const { nav, host, shell, views, settle } = setup();
+    expect(nav.querySelector('.naif-shell-nav__heading')?.textContent?.trim()).toBe('Storage');
+    const filter = nav.querySelector<HTMLInputElement>('input[type="search"]')!;
+    expect(filter.placeholder).toBe('Filter by name');
+    filter.value = 'L00';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(host.filter).toBe('L00');
+    const down = key('ArrowDown', {}, filter);
+    expect(down.defaultPrevented).toBe(true);
+    expect(active().id, '↓ goes from the filter into the tree').toBe('object');
+    expect(nav.querySelector('.naif-shell-nav__summary')?.textContent?.trim()).toBe(
+      '6 volume groups · 24 CSVs',
+    );
+    expect(nav.querySelector('.naif-shell-nav__total')?.textContent?.trim()).toBe('312 TB');
+    nav.querySelector<HTMLButtonElement>('[aria-label="Reveal selected"]')!.click();
+    expect(host.revealed).toBe(1);
+    const collapse = nav.querySelector<HTMLButtonElement>('[aria-label="Collapse navigator"]')!;
+    collapse.focus();
+    collapse.click();
+    settle();
+    expect(shell.navCollapsed()).toBe(true);
+    expect(active(), 'focus goes to the view that brings it back').toBe(views[1]);
+  });
+
+  it('its edge is a window splitter: ← → step 10 px, Home End to the measures, Enter collapses', () => {
+    const { handle, nav, shell, shellEl, settle } = setup();
+    const h = handle();
+    expect(h.getAttribute('role')).toBe('separator');
+    expect(h.getAttribute('aria-orientation')).toBe('vertical');
+    expect(h.getAttribute('tabindex')).toBe('0');
+    expect(h.getAttribute('aria-controls')).toBe(nav.id);
+    expect(h.getAttribute('aria-valuenow'), 'the default width').toBe('280');
+    expect(h.getAttribute('aria-valuemin')).toBe('220');
+    expect(h.getAttribute('aria-valuemax')).toBe('420');
+    key('ArrowRight', {}, h);
+    settle();
+    expect(shell.navWidth()).toBe(290);
+    expect(h.getAttribute('aria-valuenow')).toBe('290');
+    expect(shellEl.style.getPropertyValue('--nf-nav-width'), 'the grid reads it').toBe('290px');
+    key('ArrowLeft', {}, h);
+    key('ArrowLeft', {}, h);
+    settle();
+    expect(shell.navWidth()).toBe(270);
+    key('Home', {}, h);
+    expect(shell.navWidth()).toBe(220);
+    key('ArrowLeft', {}, h);
+    expect(shell.navWidth(), 'held at the minimum').toBe(220);
+    key('End', {}, h);
+    key('ArrowRight', {}, h);
+    expect(shell.navWidth(), 'held at the maximum').toBe(420);
+    h.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    settle();
+    expect(shell.navWidth(), 'a double click goes back to the default').toBeNull();
+    expect(h.getAttribute('aria-valuenow')).toBe('280');
+    expect(shellEl.style.getPropertyValue('--nf-nav-width')).toBe('');
+    key('Enter', {}, h);
+    expect(shell.navCollapsed()).toBe(true);
+  });
+
+  it('follows the pointer dragging its edge, between 220 and 420', () => {
+    const { handle, shell, settle } = setup();
+    const h = handle();
+    const at = (type: string, clientX: number) =>
+      h.dispatchEvent(
+        new MouseEvent(type, { bubbles: true, cancelable: true, clientX, button: 0 }),
+      );
+    at('pointerdown', 300);
+    settle();
+    expect(h.classList).toContain('naif-shell-nav__handle--drag');
+    at('pointermove', 360);
+    expect(shell.navWidth()).toBe(340);
+    at('pointermove', 1000);
+    expect(shell.navWidth()).toBe(420);
+    at('pointermove', 0);
+    expect(shell.navWidth()).toBe(220);
+    at('pointerup', 0);
+    settle();
+    at('pointermove', 360);
+    expect(shell.navWidth(), 'the drag has ended').toBe(220);
+    expect(h.classList).not.toContain('naif-shell-nav__handle--drag');
+  });
+
+  it('remembers the width and the collapse under its key, and nothing without one', () => {
+    localStorage.setItem('ops.shell', JSON.stringify({ width: 999, collapsed: true }));
+    const { shell, settle } = setup((h) => (h.key = 'ops.shell'));
+    expect(shell.navWidth(), 'read back, held at the maximum').toBe(420);
+    expect(shell.navCollapsed()).toBe(true);
+    shell.resizeNav(300);
+    shell.navCollapsed.set(false);
+    settle();
+    expect(JSON.parse(localStorage.getItem('ops.shell')!)).toEqual({
+      width: 300,
+      collapsed: false,
+    });
+    localStorage.clear();
+    const other = setup();
+    other.shell.resizeNav(250);
+    other.settle();
+    expect(localStorage.length, "storageKey '' keeps nothing").toBe(0);
+  });
+
+  it('names its tiers by its own width', () => {
+    expect(naifShellTier(2560)).toBe('wide');
+    expect(naifShellTier(1280)).toBe('wide');
+    expect(naifShellTier(1279)).toBe('mid');
+    expect(naifShellTier(1080)).toBe('mid');
+    expect(naifShellTier(1079)).toBe('drawer');
+    expect(naifShellTier(720)).toBe('drawer');
+    expect(naifShellTier(719)).toBe('narrow');
+  });
+
+  it('starts the navigator at 240 between 1080 and 1280 px', () => {
+    const { shell, handle, settle } = setup();
+    shell.measureTier(1100);
+    settle();
+    expect(shell.tier()).toBe('mid');
+    expect(handle().getAttribute('aria-valuenow')).toBe('240');
+    shell.resizeNav(300);
+    settle();
+    expect(handle().getAttribute('aria-valuenow'), "the user's width wins").toBe('300');
+  });
+
+  it('under 1080 px the navigator is a drawer: over a scrim, inert content, Esc and the scrim close it', () => {
+    const { shell, shellEl, views, nav, main, settle } = setup();
+    shell.measureTier(900);
+    settle();
+    expect(shell.drawerTier()).toBe(true);
+    expect(shell.navShown(), 'closed at first').toBe(false);
+    expect(nav.querySelector('[aria-label="Close navigator"]')).toBeTruthy();
+
+    views[0].focus();
+    views[0].click();
+    settle();
+    expect(shell.drawerOpen()).toBe(true);
+    expect(shellEl.classList).toContain('naif-shell--drawer');
+    expect(shellEl.querySelector('.naif-shell__scrim')).toBeTruthy();
+    expect(main.hasAttribute('inert'), 'the content under the scrim').toBe(true);
+    expect(nav.contains(active()), 'focus goes into the drawer').toBe(true);
+
+    key('Escape');
+    settle();
+    expect(shell.drawerOpen()).toBe(false);
+    expect(main.hasAttribute('inert')).toBe(false);
+    expect(active(), 'back to what opened it').toBe(views[0]);
+
+    views[0].click();
+    settle();
+    shellEl.querySelector<HTMLElement>('.naif-shell__scrim')!.click();
+    settle();
+    expect(shell.drawerOpen(), 'the scrim closes it').toBe(false);
+  });
+
+  it('closes the drawer when an object is chosen, and focus goes to the content', () => {
+    const { shell, views, nav, main, settle } = setup();
+    shell.measureTier(900);
+    views[1].click();
+    settle();
+    nav.querySelector<HTMLAnchorElement>('#object')!.click();
+    settle();
+    expect(shell.drawerOpen()).toBe(false);
+    expect(active()).toBe(main);
+    shell.openDrawer();
+    settle();
+    shell.objectChosen();
+    settle();
+    expect(shell.drawerOpen()).toBe(false);
+  });
+
+  it('under 720 px the bar’s menu button opens the drawer with the views in it', () => {
+    const { shell, bar, rail, nav, views, settle } = setup();
+    shell.measureTier(600);
+    settle();
+    const menu = bar.querySelector<HTMLButtonElement>('.naif-shell-bar__menu')!;
+    expect(menu.getAttribute('aria-label')).toBe('Views and navigator');
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect(menu.getAttribute('aria-controls')).toBe(`${rail.id} ${nav.id}`);
+    menu.focus();
+    menu.click();
+    settle();
+    expect(shell.drawerOpen()).toBe(true);
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(active(), 'the current view').toBe(views[1]);
+    key('Escape');
+    settle();
+    expect(active(), 'Esc gives focus back to the menu button').toBe(menu);
+  });
+
+  it('a wider shell closes the drawer', () => {
+    const { shell, settle } = setup();
+    shell.measureTier(900);
+    shell.openDrawer();
+    settle();
+    shell.measureTier(1300);
+    settle();
+    expect(shell.drawerOpen()).toBe(false);
+    expect(shell.navShown()).toBe(true);
+  });
+});
