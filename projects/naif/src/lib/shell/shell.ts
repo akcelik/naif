@@ -1,0 +1,784 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Injector,
+  OnInit,
+  ViewEncapsulation,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+  untracked,
+} from '@angular/core';
+
+/**
+ * The width tiers of spec §18, by the shell's own width — not the window's,
+ * so a shell set in a page behaves as it would filling one:
+ * - `wide`, 1280 px and up: every region;
+ * - `mid`, 1080–1279: the navigator's default width is 240;
+ * - `drawer`, 720–1079: the navigator is a drawer over the content;
+ * - `narrow`, under 720: the rail goes into the drawer too, behind a menu
+ *   button in the bar, and the taskbar shows only a counter (best effort).
+ */
+export type NaifShellTier = 'wide' | 'mid' | 'drawer' | 'narrow';
+
+/** The tier of a shell this wide (px). */
+export function naifShellTier(width: number): NaifShellTier {
+  if (width >= 1280) return 'wide';
+  if (width >= 1080) return 'mid';
+  if (width >= 720) return 'drawer';
+  return 'narrow';
+}
+
+/** A region of the shell, in the order F6 walks them. */
+export type NaifShellRegion = 'bar' | 'rail' | 'nav' | 'main' | 'tasks';
+const ORDER: readonly NaifShellRegion[] = ['bar', 'rail', 'nav', 'main', 'tasks'];
+
+/** The navigator's default width between 1080 and 1280 px (spec §18). */
+const MID_NAV = 240;
+/** The measures when the theme cannot be read (spec §18, `--nf-shell-nav*`). */
+const FALLBACK = { nav: 280, min: 220, max: 420 };
+
+const TABBABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]',
+].join(',');
+
+/** Drawn and reachable: not hidden, not inert, not under `display: none`. */
+function shown(el: HTMLElement): boolean {
+  if (el.closest('[hidden], [inert]')) return false;
+  const check = (el as HTMLElement & { checkVisibility?: () => boolean }).checkVisibility;
+  return typeof check === 'function' ? check.call(el) : true;
+}
+
+function tabbables(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
+    (el) => el.tabIndex >= 0 && shown(el),
+  );
+}
+
+/** What the shell asks of the search it focuses on Ctrl K. */
+interface ShellSearch {
+  focus(): void;
+}
+
+/**
+ * The application shell (spec §18): one CSS grid of five regions an app
+ * composes in this order —
+ *
+ *   <naif-shell>
+ *     <header naif-shell-bar product="Console"> search · jobs · notifications · user </header>
+ *     <nav naif-shell-rail [(view)]="view"> <button naif-shell-view …> … </nav>
+ *     <nav naif-shell-nav [heading]="viewName()"> tree </nav>
+ *     <main naifShellMain> … the page … </main>
+ *     <footer naif-taskbar [alarms]="alarms()"></footer>
+ *   </naif-shell>
+ *
+ * The grid is `48px 1fr 36px / 48px var(--nf-nav-width) 1fr`; the regions
+ * are parted by 1 px `line-frame` and nothing else — the bar, the rail, the
+ * navigator and the taskbar are sheet, the content is ground. The shell
+ * fills its container (`height: 100%`) and never scrolls; the content
+ * scrolls on its own. Give its container a height: `100vh` for a whole app.
+ *
+ * - The navigator's width is `navWidth` (px; `null` is the default: 280, or
+ *   240 between 1080 and 1280 px), dragged on its edge between 220 and 420;
+ *   `navCollapsed` takes it away. Both are models, so an app can own them;
+ *   otherwise they are remembered in `localStorage` under `storageKey`
+ *   (`''` keeps nothing; put the user in the key where people share a
+ *   browser).
+ * - The tiers (`NaifShellTier`) follow the shell's own width through
+ *   container queries. Under 1080 px the navigator is a drawer — a sheet
+ *   with its mat over a scrim, like the layers of §17; `drawerOpen` is its
+ *   model. Esc and the scrim close it, and so does choosing an object
+ *   (`objectChosen()`; a link or a tree item pressed in it does that).
+ * - Keyboard: the first focusable element is a "Skip to content" link;
+ *   F6 and Shift+F6 walk the regions — bar, rail, navigator, content,
+ *   taskbar — back to where focus last was in each; Ctrl K (⌘K) focuses the
+ *   search (`[naifShellSearch]`; `searchShortcut` turns it off where several
+ *   shells share a page).
+ * - A `<naif-toast-outlet />` placed inside the shell keeps the toasts 12 px
+ *   above the taskbar, and above the task panel while it is open.
+ */
+@Component({
+  selector: 'naif-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  template: `<a
+      class="naif-shell__skip"
+      [attr.href]="'#' + mainId()"
+      (click)="skipToContent($event)"
+      >{{ skipLabel() }}</a
+    >
+    <div class="naif-shell__grid">
+      <ng-content />
+      @if (drawerOpen()) {
+        <div class="naif-shell__scrim" aria-hidden="true"></div>
+      }
+    </div>`,
+  host: {
+    class: 'naif-shell',
+    '[class.naif-shell--collapsed]': 'navCollapsed()',
+    '[class.naif-shell--drawer]': 'drawerOpen()',
+    '[class.naif-shell--no-rail]': '!regions().rail',
+    '[class.naif-shell--no-nav]': '!regions().nav',
+    '[style.--nf-nav-width.px]': 'navWidth()',
+    '(keydown)': 'onKeydown($event)',
+    '(focusin)': 'onFocusin($event)',
+    '(click)': 'onClick($event)',
+  },
+  styles: [
+    `
+      /* The shell is a container: its tiers follow its own width, so a
+         shell set in a page behaves as one filling a window. It fills its
+         container and never scrolls; the content does. */
+      .naif-shell {
+        container: naif-shell / inline-size;
+        position: relative;
+        display: block;
+        height: 100%;
+        overflow: hidden;
+        background: var(--nf-surface-ground);
+        color: var(--nf-text-primary);
+        font: var(--nf-type-body);
+        letter-spacing: var(--nf-type-body-tracking);
+        /* A toast outlet inside the shell stands 12 px above the taskbar,
+           and above the task panel while it is open. */
+        --naif-toasts-bottom: calc(var(--nf-shell-taskbar) + 12px);
+      }
+      .naif-shell:has(.naif-taskbar--open) {
+        --naif-toasts-bottom: calc(
+          var(--nf-shell-taskbar) + 240px + 2 * var(--nf-overlay-mat) + 12px
+        );
+      }
+
+      /* One grid (spec §18): bar, then rail · navigator · content, then
+         the taskbar. The navigator's column is the width the user gave
+         (--nf-nav-width), or the tier's default; collapsed, it is 0.
+         --naif-shell-start is where the content column begins: the search
+         in the bar and the task panel line up with it. */
+      .naif-shell__grid {
+        --naif-shell-rail-w: var(--nf-shell-rail);
+        --naif-shell-nav-default: var(--nf-shell-nav);
+        --naif-shell-col: var(--nf-nav-width, var(--naif-shell-nav-default));
+        --naif-shell-start: calc(var(--naif-shell-rail-w) + var(--naif-shell-col));
+        position: relative;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-columns: var(--naif-shell-rail-w) var(--naif-shell-col) minmax(0, 1fr);
+        grid-template-areas:
+          'bar bar bar'
+          'rail nav main'
+          'tasks tasks tasks';
+        height: 100%;
+      }
+      /* Collapsed, or an app without a navigator or a rail: no column. */
+      .naif-shell--collapsed > .naif-shell__grid,
+      .naif-shell--no-nav > .naif-shell__grid {
+        --naif-shell-col: 0px;
+      }
+      .naif-shell--no-rail > .naif-shell__grid {
+        --naif-shell-rail-w: 0px;
+      }
+      .naif-shell__grid > .naif-shell-bar {
+        grid-area: bar;
+      }
+      .naif-shell__grid > .naif-shell-rail {
+        grid-area: rail;
+      }
+      .naif-shell__grid > .naif-shell-nav {
+        grid-area: nav;
+      }
+      .naif-shell__grid > .naif-shell__main {
+        grid-area: main;
+      }
+      .naif-shell__grid > .naif-taskbar {
+        grid-area: tasks;
+      }
+      .naif-shell--collapsed > .naif-shell__grid > .naif-shell-nav {
+        display: none;
+      }
+
+      /* The content: ground, its own scroll, the page's padding — of the
+         shell's width, not the window's. */
+      .naif-shell__main {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: clamp(16px, 3cqi, 28px);
+        background: var(--nf-surface-ground);
+      }
+      /* Reached by the skip link or F6: the soft halo turned inward, as for
+         an item inside a frame (K-14). */
+      .naif-shell__main:focus-visible {
+        outline: 1px solid transparent;
+        outline-offset: -1px;
+        box-shadow: var(--nf-focus-halo-inset);
+      }
+
+      /* The skip link: the first thing the keyboard meets, seen only then. */
+      .naif-shell__skip {
+        position: absolute;
+        z-index: 5;
+        top: 8px;
+        left: 8px;
+        display: inline-flex;
+        align-items: center;
+        height: var(--nf-control-m);
+        padding: 0 14px;
+        background: var(--nf-fill-accent-plate);
+        color: var(--nf-accent);
+        font: var(--nf-type-control);
+        letter-spacing: var(--nf-type-control-tracking);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .naif-shell__skip:not(:focus) {
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .naif-shell__scrim {
+        display: none;
+      }
+
+      /* 1080–1279: the navigator starts narrower. */
+      @container naif-shell (1080px <= width < 1280px) {
+        .naif-shell__grid {
+          --naif-shell-nav-default: 240px;
+        }
+      }
+
+      /* Under 1080: the navigator leaves the grid and becomes a drawer — a
+         sheet with its mat, laid over the content beside the rail, over a
+         scrim that dims only the content (spec §18, §17). */
+      @container naif-shell (width < 1080px) {
+        .naif-shell__grid {
+          --naif-shell-col: 0px;
+        }
+        .naif-shell__grid > .naif-shell-nav {
+          display: none;
+          position: absolute;
+          z-index: 2;
+          grid-area: 2 / 1 / 3 / 4;
+          top: var(--nf-overlay-mat);
+          bottom: var(--nf-overlay-mat);
+          left: calc(var(--naif-shell-rail-w) + var(--nf-overlay-mat));
+          width: min(
+            var(--nf-nav-width, var(--nf-shell-nav)),
+            100% - var(--naif-shell-rail-w) - 2 * var(--nf-overlay-mat)
+          );
+          border-right: 0;
+          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+        }
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell-nav {
+          display: flex;
+        }
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell__scrim {
+          display: block;
+          position: absolute;
+          z-index: 1;
+          grid-area: 2 / 1 / 3 / 4;
+          inset: 0 0 0 var(--naif-shell-rail-w);
+          background: var(--nf-overlay-scrim);
+        }
+      }
+
+      /* Under 720: the rail goes into the drawer too, before the navigator;
+         the bar's menu button opens them. The two sheets share one mat. */
+      @container naif-shell (width < 720px) {
+        .naif-shell__grid {
+          --naif-shell-rail-w: 0px;
+        }
+        .naif-shell__grid > .naif-shell-rail {
+          display: none;
+          position: absolute;
+          z-index: 2;
+          grid-area: 2 / 1 / 3 / 4;
+          top: var(--nf-overlay-mat);
+          bottom: var(--nf-overlay-mat);
+          left: var(--nf-overlay-mat);
+          width: var(--nf-shell-rail);
+          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+          clip-path: inset(
+            calc(-1 * var(--nf-overlay-mat)) 0 calc(-1 * var(--nf-overlay-mat))
+              calc(-1 * var(--nf-overlay-mat))
+          );
+        }
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell-rail {
+          display: flex;
+        }
+        .naif-shell__grid > .naif-shell-nav {
+          left: calc(var(--nf-overlay-mat) + var(--nf-shell-rail));
+          width: min(
+            var(--nf-nav-width, var(--nf-shell-nav)),
+            100% - var(--nf-shell-rail) - 2 * var(--nf-overlay-mat)
+          );
+          clip-path: inset(
+            calc(-1 * var(--nf-overlay-mat)) calc(-1 * var(--nf-overlay-mat))
+              calc(-1 * var(--nf-overlay-mat)) 0
+          );
+        }
+      }
+
+      /* Forced colours: the regions keep their lines (the system draws
+         them in its own colour); the drawer, whose mat is gone, takes an
+         edge; focus in the content is an outline. */
+      @media (forced-colors: active) {
+        .naif-shell__main:focus-visible {
+          outline: 1px solid Highlight;
+          outline-offset: -1px;
+        }
+        .naif-shell__skip {
+          border: 1px solid ButtonText;
+        }
+        @container naif-shell (width < 1080px) {
+          .naif-shell__grid > .naif-shell-nav {
+            border: 1px solid CanvasText;
+          }
+        }
+        @container naif-shell (width < 720px) {
+          .naif-shell__grid > .naif-shell-rail {
+            border: 1px solid CanvasText;
+          }
+        }
+      }
+    `,
+  ],
+})
+export class NaifShell implements OnInit {
+  private readonly doc = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
+  /** The shell's element. */
+  readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** The navigator's width in px, held between 220 and 420; `null` is the tier's default. */
+  readonly navWidth = model<number | null>(null);
+  /** The navigator is taken away (width 0); the rail's views bring it back. */
+  readonly navCollapsed = model(false);
+  /** Under 1080 px: the navigator's drawer is open. */
+  readonly drawerOpen = model(false);
+  /** Where width and collapse are remembered in `localStorage`; `''` remembers nothing. */
+  readonly storageKey = input('naif-shell');
+  /** Ctrl K and ⌘K focus the search; off where several shells share a page. */
+  readonly searchShortcut = input(true, { transform: booleanAttribute });
+  /** The skip link's words. */
+  readonly skipLabel = input('Skip to content');
+
+  private readonly measured = signal<NaifShellTier | null>(null);
+  /** The tier of the shell's width now; `wide` until it is measured. */
+  readonly tier = computed<NaifShellTier>(() => this.measured() ?? 'wide');
+  /** Under 1080 px, where the navigator is a drawer. */
+  readonly drawerTier = computed(() => this.tier() === 'drawer' || this.tier() === 'narrow');
+  /** The navigator is on screen: beside the content, or as an open drawer. */
+  readonly navShown = computed(() =>
+    this.drawerTier() ? this.drawerOpen() : !this.navCollapsed(),
+  );
+  /** The navigator's width as drawn (px). */
+  readonly navShownWidth = computed(
+    () => this.navWidth() ?? (this.tier() === 'mid' ? MID_NAV : this.limits().nav),
+  );
+
+  protected readonly regions = signal<Partial<Record<NaifShellRegion, HTMLElement>>>({});
+  protected readonly mainId = computed(() => this.regions().main?.id ?? '');
+  private readonly lastFocus = new Map<NaifShellRegion, HTMLElement>();
+  private readonly restored = signal(false);
+  private search: ShellSearch | null = null;
+  private opener: HTMLElement | null = null;
+
+  constructor() {
+    // Remember width and collapse, once the remembered ones are read.
+    effect(() => {
+      const key = this.storageKey();
+      const state = { width: this.navWidth(), collapsed: this.navCollapsed() };
+      if (!key || !this.restored()) return;
+      untracked(() => {
+        try {
+          this.doc.defaultView?.localStorage.setItem(key, JSON.stringify(state));
+        } catch {
+          // Storage unavailable: the width lasts for the page.
+        }
+      });
+    });
+
+    // Ctrl K, ⌘K: the search, from anywhere in the document.
+    const onKey = (event: KeyboardEvent) => {
+      if (!this.searchShortcut() || !this.search || event.defaultPrevented) return;
+      if (event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey)) return;
+      if (event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      this.focusSearch();
+    };
+    this.doc.addEventListener('keydown', onKey);
+    this.destroyRef.onDestroy(() => this.doc.removeEventListener('keydown', onKey));
+
+    // The tier follows the shell's own width.
+    afterNextRender(() => {
+      const view = this.doc.defaultView as (Window & typeof globalThis) | null;
+      if (!view?.ResizeObserver) return;
+      const observer = new view.ResizeObserver((entries) => {
+        const box = entries[entries.length - 1];
+        const width = box.contentBoxSize?.[0]?.inlineSize ?? box.contentRect.width;
+        this.measureTier(width);
+      });
+      observer.observe(this.host);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  ngOnInit(): void {
+    const key = this.storageKey();
+    if (key) {
+      try {
+        const raw = this.doc.defaultView?.localStorage.getItem(key);
+        const saved = raw ? (JSON.parse(raw) as { width?: unknown; collapsed?: unknown }) : null;
+        if (saved && typeof saved.width === 'number') this.navWidth.set(this.clamp(saved.width));
+        if (saved && saved.width === null) this.navWidth.set(null);
+        if (saved && typeof saved.collapsed === 'boolean') this.navCollapsed.set(saved.collapsed);
+      } catch {
+        // Nothing remembered, or nothing readable: the defaults hold.
+      }
+    }
+    this.restored.set(true);
+  }
+
+  /** Set the tier for a width (px). The shell measures itself; call it only to test. */
+  measureTier(width: number): void {
+    const was = this.measured();
+    const now = naifShellTier(width);
+    if (was === now) return;
+    this.measured.set(now);
+    // Wide enough for the navigator beside the content: no drawer is open.
+    const drawer = (t: NaifShellTier | null) => t === 'drawer' || t === 'narrow';
+    if (was !== null && drawer(was) && !drawer(now) && this.drawerOpen()) {
+      this.drawerOpen.set(false);
+      this.opener = null;
+    }
+  }
+
+  /** The measures of the navigator from the theme: default, min, max (px). */
+  limits(): { nav: number; min: number; max: number } {
+    const style = this.doc.defaultView?.getComputedStyle(this.host);
+    const px = (name: string, fallback: number) => {
+      const value = parseFloat(style?.getPropertyValue(name) ?? '');
+      return Number.isFinite(value) ? value : fallback;
+    };
+    return {
+      nav: px('--nf-shell-nav', FALLBACK.nav),
+      min: px('--nf-shell-nav-min', FALLBACK.min),
+      max: px('--nf-shell-nav-max', FALLBACK.max),
+    };
+  }
+
+  /** A width held between the measures, in whole px. */
+  clamp(width: number): number {
+    const { min, max } = this.limits();
+    return Math.round(Math.min(max, Math.max(min, width)));
+  }
+
+  /** Give the navigator a width (held between the measures); `null` goes back to the default. */
+  resizeNav(width: number | null): void {
+    this.navWidth.set(width === null ? null : this.clamp(width));
+  }
+
+  /**
+   * Show the navigator: beside the content, or as the drawer under 1080 px.
+   * A view of the rail calls this; `from` gets focus back when the drawer closes.
+   */
+  showNav(from?: HTMLElement | null): void {
+    if (this.drawerTier()) this.openDrawer(from);
+    else this.navCollapsed.set(false);
+  }
+
+  /** Take the navigator away: collapse it, or close the drawer. */
+  hideNav(): void {
+    if (this.drawerTier()) {
+      this.closeDrawer(true);
+      return;
+    }
+    const nav = this.regions().nav;
+    const hadFocus = !!nav && nav.contains(this.doc.activeElement);
+    this.navCollapsed.set(true);
+    // Focus was in what is now gone: it goes to the view that brings it back.
+    if (hadFocus) this.landOn(['rail', 'main']);
+  }
+
+  /** Open the drawer; focus goes into it, and back to `from` (or what had it) on closing. */
+  openDrawer(from?: HTMLElement | null): void {
+    if (this.drawerOpen()) return;
+    const active = this.doc.activeElement;
+    this.opener = from ?? (active instanceof HTMLElement ? active : null);
+    this.drawerOpen.set(true);
+    this.landAfterRender([this.tier() === 'narrow' ? 'rail' : 'nav', 'nav']);
+  }
+
+  /** Close the drawer; focus that was in it goes back to what opened it. */
+  closeDrawer(returnFocus = false): void {
+    if (!this.drawerOpen()) return;
+    const inside = this.drawerHolds(this.doc.activeElement);
+    const back = this.opener;
+    this.opener = null;
+    this.drawerOpen.set(false);
+    if (!returnFocus && !inside) return;
+    if (back?.isConnected && !this.drawerHolds(back)) back.focus();
+    else this.landAfterRender(['main']);
+  }
+
+  toggleDrawer(from?: HTMLElement | null): void {
+    if (this.drawerOpen()) this.closeDrawer(true);
+    else this.openDrawer(from);
+  }
+
+  /**
+   * An object was chosen in the navigator: under 1080 px the drawer closes
+   * and focus goes to the content, where the object now is.
+   */
+  objectChosen(): void {
+    if (!this.drawerTier() || !this.drawerOpen()) return;
+    this.opener = null;
+    this.drawerOpen.set(false);
+    // The content is inert until the drawer is drawn closed.
+    this.landAfterRender(['main']);
+  }
+
+  /** Focus the search (`[naifShellSearch]`), as Ctrl K does. */
+  focusSearch(): void {
+    this.search?.focus();
+  }
+
+  /** The ids of what the drawer holds, for a button's `aria-controls`. */
+  drawerIds(): string {
+    const { rail, nav } = this.regions();
+    const ids = this.tier() === 'narrow' ? [rail?.id, nav?.id] : [nav?.id];
+    return ids.filter(Boolean).join(' ');
+  }
+
+  /** @internal A region says it is there. */
+  attachRegion(kind: NaifShellRegion, el: HTMLElement): void {
+    this.regions.update((r) => ({ ...r, [kind]: el }));
+  }
+
+  /** @internal A region is gone. */
+  detachRegion(kind: NaifShellRegion, el: HTMLElement): void {
+    if (this.regions()[kind] !== el) return;
+    this.regions.update((r) => {
+      const next = { ...r };
+      delete next[kind];
+      return next;
+    });
+    this.lastFocus.delete(kind);
+  }
+
+  /** @internal The search says it is there. */
+  attachSearch(search: ShellSearch | null): void {
+    this.search = search;
+  }
+
+  /** @internal The element of a region, once it is there. */
+  region(kind: NaifShellRegion): HTMLElement | undefined {
+    return this.regions()[kind];
+  }
+
+  protected skipToContent(event: Event): void {
+    // The link's href would leave the app (a base href); focus is the jump.
+    event.preventDefault();
+    this.regions().main?.focus();
+  }
+
+  protected onClick(event: MouseEvent): void {
+    const target = event.target;
+    if (target instanceof Element && target.classList.contains('naif-shell__scrim'))
+      this.closeDrawer(true);
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'F6' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      this.cycle(event.shiftKey);
+      return;
+    }
+    if (
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      this.drawerOpen() &&
+      this.drawerTier()
+    ) {
+      event.preventDefault();
+      this.closeDrawer(true);
+    }
+  }
+
+  protected onFocusin(event: FocusEvent): void {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const regions = this.regions();
+    for (const kind of ORDER) {
+      if (regions[kind]?.contains(target)) {
+        this.lastFocus.set(kind, target);
+        return;
+      }
+    }
+  }
+
+  /** True while the drawer is open and `el` is in it. */
+  private drawerHolds(el: Element | null): boolean {
+    if (!el || !this.drawerOpen() || !this.drawerTier()) return false;
+    const { rail, nav } = this.regions();
+    return !!nav?.contains(el) || (this.tier() === 'narrow' && !!rail?.contains(el));
+  }
+
+  /** Can F6 go there now? */
+  private reachable(kind: NaifShellRegion, el: HTMLElement): boolean {
+    if (el.hidden || el.closest('[inert]')) return false;
+    if (kind === 'nav') return this.navShown();
+    if (kind === 'rail') return this.tier() !== 'narrow' || this.drawerOpen();
+    return true;
+  }
+
+  /** F6, Shift+F6: the next region, round. */
+  private cycle(back: boolean): void {
+    const regions = this.regions();
+    const list = ORDER.filter((k) => regions[k] && this.reachable(k, regions[k]!));
+    if (!list.length) return;
+    const active = this.doc.activeElement;
+    const at = list.findIndex((k) => regions[k]!.contains(active));
+    const step = back ? list.length - 1 : 1;
+    const next = at < 0 ? (back ? list.length - 1 : 0) : (at + step) % list.length;
+    this.focusRegion(list[next]);
+  }
+
+  /** Once the shell is drawn anew, focus the first of these regions that is there. */
+  private landAfterRender(kinds: NaifShellRegion[]): void {
+    afterNextRender(() => this.landOn(kinds), { injector: this.injector });
+  }
+
+  /** Focus the first of these regions that is there. */
+  private landOn(kinds: NaifShellRegion[]): void {
+    const regions = this.regions();
+    const kind = kinds.find((k) => regions[k] && this.reachable(k, regions[k]!));
+    if (kind) this.focusRegion(kind, false);
+  }
+
+  /** Into a region: where focus last was in it, else its landing place. */
+  private focusRegion(kind: NaifShellRegion, remember = true): void {
+    const el = this.regions()[kind];
+    if (!el) return;
+    const last = remember ? this.lastFocus.get(kind) : undefined;
+    const target =
+      last && last.isConnected && el.contains(last) && (last === el || shown(last))
+        ? last
+        : this.landing(kind, el);
+    target.focus();
+  }
+
+  /**
+   * Where focus lands in a region it has not been in: the content itself
+   * (to read and scroll), the rail's current view, the navigator's filter,
+   * else the first thing that takes focus — else the region itself.
+   */
+  private landing(kind: NaifShellRegion, el: HTMLElement): HTMLElement {
+    if (kind === 'main') return el;
+    const preferred =
+      kind === 'rail'
+        ? el.querySelector<HTMLElement>('[aria-current="true"]')
+        : kind === 'nav'
+          ? el.querySelector<HTMLElement>('input')
+          : null;
+    if (preferred && shown(preferred)) return preferred;
+    const first = tabbables(el)[0];
+    if (first) return first;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    return el;
+  }
+}
+
+/**
+ * The content region of the shell: put it on the app's `<main>`.
+ *
+ *   <main naifShellMain> … breadcrumb, header, tabs, the page … </main>
+ *
+ * It scrolls on its own and takes the page's padding,
+ * `clamp(16px, 3cqi, 28px)` of the shell's width. It is the skip link's
+ * target (`tabindex="-1"`), and inert while the navigator's drawer is open
+ * over it. (A documentation figure inside a page that already has a `<main>`
+ * may put it on a `<div>`.)
+ */
+@Directive({
+  selector: '[naifShellMain]',
+  host: {
+    class: 'naif-shell__main',
+    tabindex: '-1',
+    '[attr.id]': 'id()',
+    '[attr.inert]': 'inert() ? "" : null',
+  },
+})
+export class NaifShellMain {
+  private static next = 0;
+  private readonly shell = inject(NaifShell, { optional: true });
+  /** The element's id: the skip link's target. */
+  readonly id = input(`naif-shell-main-${NaifShellMain.next++}`);
+  protected readonly inert = computed(
+    () => !!this.shell && this.shell.drawerOpen() && this.shell.drawerTier(),
+  );
+
+  constructor() {
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    this.shell?.attachRegion('main', el);
+    inject(DestroyRef).onDestroy(() => this.shell?.detachRegion('main', el));
+  }
+}
+
+/**
+ * The shell's global search: on the bar's search field, or on its input.
+ *
+ *   <naif-field naifShellSearch label="Search" labelHidden unit="Ctrl K">
+ *     <input naif-input type="search" placeholder="Search objects, tasks and settings" />
+ *   </naif-field>
+ *
+ * Ctrl K and ⌘K focus it from anywhere in the document (`aria-keyshortcuts`
+ * says so). Write the key in the plate (`unit`) to show it.
+ */
+@Directive({
+  selector: '[naifShellSearch]',
+})
+export class NaifShellSearch implements ShellSearch {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly shell = inject(NaifShell, { optional: true });
+
+  constructor() {
+    this.shell?.attachSearch(this);
+    afterNextRender(() => this.input()?.setAttribute('aria-keyshortcuts', 'Control+K Meta+K'));
+    inject(DestroyRef).onDestroy(() => this.shell?.attachSearch(null));
+  }
+
+  /** The text input it holds, or is. */
+  input(): HTMLInputElement | HTMLTextAreaElement | null {
+    if (this.host instanceof HTMLInputElement || this.host instanceof HTMLTextAreaElement)
+      return this.host;
+    return this.host.querySelector('input, textarea');
+  }
+
+  /** Focus the input and select what is written in it. */
+  focus(): void {
+    const input = this.input();
+    if (!input) return;
+    input.focus();
+    input.select();
+  }
+}
