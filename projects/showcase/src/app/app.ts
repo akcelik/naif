@@ -36,7 +36,14 @@ import { PHASES, TABS, Tab } from './catalog';
               d="M10.3 1.5C9.8 2.3 8.7 2.8 7.5 3L6.7 3.9C7.1 4.2 7.3 4.7 7.3 5.6C7.4 8.8 7.3 11.9 7.1 14.5L9.1 14.1C9.4 10.6 9.8 6.2 10.3 1.5Z"
             />
           </svg>
-          <span>Naif</span>
+          <svg class="mark__word" viewBox="0 0 27.3 11.1" role="img" aria-label="Naif">
+            <path d="M0 0H1.183L6.5 8.417V0H7.5V10H6.317L1 1.583V10H0Z" />
+            <circle cx="19.5" cy="1.4" r="0.8" />
+            <g fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="12.95" cy="6.75" r="2.75" />
+              <path d="M15.7 3.5V10M19.5 3.5V10M24.4 10V2.8A2.3 2.3 0 0 1 26.7 0.5H27.3M22.8 4H26.6" />
+            </g>
+          </svg>
         </a>
         <div class="settings">
           <naif-segmented
@@ -127,12 +134,10 @@ import { PHASES, TABS, Tab } from './catalog';
     }
     .mark {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      align-items: flex-end;
+      gap: 8px;
       color: var(--nf-text-primary);
-      font: var(--nf-type-name);
       text-decoration: none;
-      white-space: nowrap;
       margin-inline-end: auto;
     }
     /* The mark is the letter elif, as the naskh pen writes it: the head the
@@ -143,6 +148,18 @@ import { PHASES, TABS, Tab } from './catalog';
       height: 20px;
       width: auto;
       fill: currentColor;
+    }
+    /* The name is drawn too, with the same care and a lighter hand (K-34):
+       thin single-weight letters, the capital 10 px — the chapters' own —
+       with a short lowercase, on the elif's baseline,
+       as if written on one line with it; the i's dot is the nokta. Its
+       viewBox keeps a unit under the baseline, where the elif's cut ends. */
+    .mark__word {
+      display: block;
+      height: 11px;
+      width: auto;
+      fill: currentColor;
+      overflow: visible;
     }
     /* The settings: theme and density, two rows of circles at the far end
        of the first line (K-33); their words are in the tooltips. Even at

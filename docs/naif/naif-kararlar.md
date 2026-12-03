@@ -576,3 +576,16 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - `NaifSegmented.round` eklendi, geriye uyumlu. `iconOnly` ile birlikte anlamlıdır. İkonu olmayan bölüm sözünü ve kare plakasını korur.
   - İki yeni ikon eklendi, set 200'e çıktı: `density-comfortable` (çerçevede iki yüksek satır) ve `density-compact` (çerçevede dört alçak satır). İkisi `grid` ve `columns` ailesindendir.
 - **Forced colors:** her daire 1 px `CanvasText` kenarla çizilir; seçili daire `Highlight` olur.
+
+**K-34 — "Naif" adı da çizilir.** (kullanıcının isteğiyle: "Naif yazısını da Elif gibi yazabilir misin... zarif ince, harf yüksekliği normalde fazla")
+- **Önce:** başlıkta elifin yanında ad, Inter 15 px 600 ağırlıkla yazılıyordu (`type-name`). Büyük harf yaklaşık 11 px'ti ve kalın duruyordu; elifin yanında ağırdı.
+- **Şimdi:** ad da elif gibi elle çizilmiş bir SVG'dir. Bir yazı tipinden alınmadı. Gömülü Inter yalnız 400, 500 ve 600 ağırlıktadır; ince bir kesim yoktur, yeni font dosyası da eklenmedi.
+  - Tek kalınlıkta ince çizgi: 1 birim, yaklaşık 1 px.
+  - Büyük harf 10 px, yani bölüm adlarının büyük harfi kadar; adın marka olarak bölümlerin altına düşmemesi için. Küçük harf yüksekliği büyük harfin 0,65'idir, 6,5 px. Inter'in küçük harfi bu boyda 8 px'ten uzundu; asıl "fazla" duran oydu.
+  - 9 px de denendi: ad bölüm adlarından küçük kaldı ve sıradüzen ters döndü.
+  - Geometrik harfler: düz birleşimli N, yuvarlak gövdeli tek katlı a, üstte sağa dönen f.
+  - i'nin noktası Naif'in noktasıdır: çizgiden bir buçuk kat geniş, tam yuvarlak.
+  - Harf araları optiktir: düz–düz 2,8 birim, yuvarlak–düz 2,2 birim.
+  - Ad, elifle aynı taban çizgisine oturur, sanki aynı satırda yazılmışlar gibi. Elif 20 px yükselir, ad onun dibinde durur. Aralarında 8 px var.
+- **Renk ve erişilebilirlik:** `currentColor`; tema ve forced colors yazının rengini taşır. Elif `aria-hidden`'dır; adın SVG'si `role="img"` ve `aria-label="Naif"` taşır, bağlantının adı odur. Native `title` yok.
+- **Değişmeyen:** favicon ve `naif-logo.svg` yalnız eliftir. Ana sayfanın büyük "Naif" başlığı bir başlıktır, işaret değildir; Inter'de kalır.
