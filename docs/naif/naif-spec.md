@@ -233,7 +233,7 @@ Kontroller hissedilir, çizilmez (karar K-8, 1 Aralık 2026 revizyonu): kenar, �
 | Checkbox | 16 × 16 kutu, etiketiyle tek tıklanabilir satır | Kutu plakası `fill-plate-pressed`, kenar yok | Checked: 1.5 px onay işareti `text-primary`. Indeterminate: 8 × 1.5 px çubuk. Satır hover'da `fill-plate`. Disabled: işaret ve etiket `text-disabled`. Dolu iç kare kullanılmaz |
 | Radio | 16 × 16 daire plaka | Checkbox gibi | Checked: içte 6 px `text-primary` nokta |
 | Switch | 30 × 16 iz, 10 × 10 kare düğme | Off: iz `fill-plate-pressed`, düğme `text-tertiary` solda 3 px | On: iz `fill-accent-plate-hover`, düğme `accent` sağda; düğme anında yer değiştirir |
-| Segmented | 30 px yüksek, iç boşluk 0 12 px, yazı 12.5 | Bölümler 1 px zemin aralığıyla yan yana plakalar (`fill-plate`), metin `text-secondary`; sayaç mono 12 | Seçili: `fill-accent-plate` + metin `accent` 500 |
+| Segmented | 30 px yüksek, iç boşluk 0 12 px, yazı 12.5; glif 14 px, sözle arası 6 px; yalnız glifte 30 × 30 (K-32) | Bölümler 1 px zemin aralığıyla yan yana plakalar (`fill-plate`), metin `text-secondary`; sayaç mono 12; glif sözün mürekkebinde | Seçili: `fill-accent-plate` + metin `accent` 500 |
 | Tag | Mono 12, iç boşluk 2 8 px | Plaka `fill-plate`, kenar yok | Kaldırılabilir: sağda 16 px × butonu. Ekle: plaka yok, metin `text-tertiary`; hover'da plaka |
 
 **Erişilebilirlik:** her field gerçek `<label>` taşır (görünmez olabilir). Switch `role="switch"` + `aria-checked`. Segmented iki seçenekten fazlasında `role="radiogroup"`, filtre gibi davranıyorsa `aria-pressed`. Checkbox ve radio native input'tur; görsel onay işareti bileşen şablonundaki SVG ile çizilir (CSP'de data: URI gerekmez); input `appearance: none` ile çizilir, klavye davranışı korunur.

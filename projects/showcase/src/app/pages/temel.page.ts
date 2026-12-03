@@ -12,7 +12,7 @@ import { TypePage } from './type.page';
     <app-page
       label="Temel · §3–§6 · Faz 1"
       heading="Renk, çizgi ve yazı"
-      lead="Üç yüzey, dört çizgi görevi, dört metin tonu ve on üç yazı rolü. Değerlerin tek kaynağı naif-tokens.json; kütüphanenin CSS'i ondan üretilir ve kapı her ikisinin bayt bayt aynı olduğunu doğrular. Her token açık ve koyu değerini tek satırda taşır."
+      lead="Üç yüzey, dört çizgi görevi, dört metin tonu ve on üç yazı rolü. Değerlerin tek kaynağı naif-tokens.json; kütüphanenin CSS'i ondan üretilir ve kapı her ikisinin bayt bayt aynı olduğunu doğrular. Her token Şems'teki ve Kamer'deki, yani açık ve koyu temadaki değerini tek satırda taşır."
     >
       <app-color-sections />
       <app-type-sections />

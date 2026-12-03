@@ -13,15 +13,23 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NaifIcon, type NaifIconName } from '@akcelik/naif/icon';
 import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
 
 /**
  * One segment: the value it stands for — of its own type, matched with `===`
- * and given to a form as it is (review R-38) — its word, and an optional count.
+ * and given to a form as it is (review R-38) — its word, and an optional
+ * glyph and count.
  */
 export interface NaifSegmentedOption<T = string> {
   value: T;
   label: string;
+  /**
+   * A glyph before the word, 14 px, in the word's ink: the sun and the moon
+   * of a theme switch. The word still names the segment, even where
+   * `iconOnly` keeps it from the eye.
+   */
+  icon?: NaifIconName | (string & {});
   /** Drawn after the word in mono, formatted for the locale ("1,284"). */
   count?: number;
   /**
@@ -51,6 +59,11 @@ let nextSegmented = 0;
  *     { value: 'critical', label: 'Critical', count: 1 },
  *   ]" [(value)]="filter" />
  *
+ *   <naif-segmented label="View" iconOnly [options]="[
+ *     { value: 'table', label: 'Table', icon: 'list-view' },
+ *     { value: 'cards', label: 'Cards', icon: 'grid' },
+ *   ]" [(value)]="view" />
+ *
  * Native first: a `radiogroup` of real radios, visually hidden, each inside
  * the label that is its plate — so the arrow keys move and choose, Tab stops
  * once, and forms read the value. `data-naif-state="hover|focus"` shows a
@@ -64,7 +77,7 @@ let nextSegmented = 0;
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifSegmented), multi: true },
   ],
-  imports: [NaifTooltip],
+  imports: [NaifIcon, NaifTooltip],
   template: `@for (option of options(); track option.value) {
     <label
       class="naif-segmented__segment"
@@ -72,7 +85,8 @@ let nextSegmented = 0;
       [class.naif-segmented__segment--watch]="option.tone === 'watch'"
       [class.naif-segmented__segment--critical]="option.tone === 'critical'"
       [class.naif-segmented__segment--off]="!!option.disabledReason"
-      [naifTooltip]="disabledReason() ? null : option.disabledReason"
+      [class.naif-segmented__segment--glyph]="wordless(option)"
+      [naifTooltip]="tipOf(option)"
     >
       <input
         type="radio"
@@ -90,7 +104,14 @@ let nextSegmented = 0;
         (change)="choose(option)"
         (blur)="onTouched()"
       />
-      <span class="naif-segmented__text" [attr.data-text]="option.label">{{ option.label }}</span>
+      @if (option.icon) {
+        <naif-icon class="naif-segmented__icon" [name]="option.icon" />
+      }
+      <span
+        class="naif-segmented__text"
+        [class.naif-segmented__text--hidden]="wordless(option)"
+        [attr.data-text]="option.label"
+        >{{ option.label }}</span>
       @if (option.count !== undefined) {
         <span class="naif-segmented__count">{{ format(option.count) }}</span>
       }
@@ -157,6 +178,32 @@ let nextSegmented = 0;
         overflow: hidden;
         visibility: hidden;
         font-weight: 500;
+      }
+      /* The glyph takes the word's ink, chosen, troubled or unavailable;
+         the button's size. */
+      .naif-segmented__icon {
+        --naif-icon-size: 14px;
+        margin-inline-end: 6px;
+      }
+      /* Glyphs only: the plate squares to its own height and the word
+         stays the radio's name, for the ear alone; the tooltip says it to the
+         eye. */
+      .naif-segmented__segment--glyph {
+        justify-content: center;
+        width: 30px;
+        padding: 0;
+      }
+      .naif-segmented__segment--glyph .naif-segmented__icon {
+        margin-inline-end: 0;
+      }
+      .naif-segmented__text--hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .naif-segmented__count {
         margin-inline-start: 6px;
@@ -314,6 +361,12 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
    * stays (review R-37).
    */
   readonly disabledReason = input('');
+  /**
+   * Glyphs without their words, for a narrow place: each segment that has an
+   * `icon` shows only it, says its word in the Naif tooltip and keeps it as
+   * its name. A segment without an icon keeps its word.
+   */
+  readonly iconOnly = input(false, { transform: booleanAttribute });
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly formDisabled = signal(false);
@@ -329,6 +382,20 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
     () => this.disabledReason(),
     1,
   );
+
+  /** Shows its glyph without its word. */
+  protected wordless(option: NaifSegmentedOption<T>): boolean {
+    return this.iconOnly() && !!option.icon;
+  }
+
+  /**
+   * What a segment's own tooltip says: why it cannot be chosen, else, shown
+   * without its word, the word. The group's reason has the group's tooltip.
+   */
+  protected tipOf(option: NaifSegmentedOption<T>): string | null {
+    if (this.disabledReason()) return null;
+    return option.disabledReason || (this.wordless(option) ? option.label : null);
+  }
 
   /** Why a segment cannot be chosen: the group's reason, else its own. */
   protected reasonOf(option: NaifSegmentedOption<T>): string {

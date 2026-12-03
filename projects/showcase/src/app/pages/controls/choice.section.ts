@@ -310,13 +310,14 @@ const REASON = 'Requires Compute Operator role';
       <p class="component__lead">
         Segmented iki ila dört seçenekten birini seçtirir: yan yana plakalar, aralarında bir kıl
         payı zemin, kenar yok. Seçili plaka accent’in soluk tonunu, yazısı accent’i alır; alt çizgi
-        yok. İsteğe bağlı sayaç mono yazılır. Arkasında native radiolar vardır: ok tuşları seçer,
-        formlar değeri okur.
+        yok. İsteğe bağlı sayaç mono yazılır, glif sözün önüne çizilir. Arkasında native radiolar
+        vardır: ok tuşları seçer, formlar değeri okur.
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>Ölçü</b>30 px; parçalar arasında 1 px zemin</p>
         <p class="nf-note"><b>Seçili</b><code>fill-accent-plate</code>, <code>accent</code> 500</p>
         <p class="nf-note"><b>Yapı</b>native radio, <code>radiogroup</code></p>
+        <p class="nf-note"><b>Glif</b>14 px, sözün mürekkebinde; yalnız glifte plaka 30 × 30</p>
       </div>
       <app-demo
         letter="A"
@@ -385,12 +386,31 @@ const REASON = 'Requires Compute Operator role';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="E"
+        heading="Gliflerle"
+        description="Glif sözün önünde, sözün mürekkebinde: seçilince accent’i, yetkisizken soluk mürekkebi alır. Dar bir yerde iconOnly yalnız glifi bırakır; söz radionun adı olarak kalır, göze Naif tooltip’inde söylenir. Vitrinin üst çubuğundaki tema anahtarı da budur: 520 px altında yalnız güneş, ay ve ekran."
+      >
+        <ng-template>
+          <div class="list list--gap">
+            <naif-segmented label="View" [options]="layouts" [(value)]="layout" />
+            <naif-segmented
+              label="View, glyphs only"
+              iconOnly
+              [options]="layouts"
+              [(value)]="layout"
+            />
+          </div>
+          <p class="readout"><span class="readout__key">value</span> {{ layout() }}</p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifSegmented"
         [rows]="[
           [
             'options',
-            '{ value, label, count?, tone?, disabledReason? }[]',
+            '{ value, label, icon?, count?, tone?, disabledReason? }[]',
             '— (zorunlu)',
             'İki ila dört bölüm; değer türünü korur',
           ],
@@ -403,6 +423,12 @@ const REASON = 'Requires Compute Operator role';
             'string',
             '—',
             'Bütün bölümler aria-disabled + Naif tooltip; değer kalır',
+          ],
+          [
+            'iconOnly',
+            'boolean',
+            'false',
+            'İkonlu bölümler yalnız glif; söz ad olarak kalır, tooltip’te görünür',
           ],
         ]"
       />
@@ -559,6 +585,12 @@ export class ChoiceSection {
     { value: '30', label: '30 days' },
     { value: '90', label: '90 days' },
   ];
+  protected readonly layouts: NaifSegmentedOption[] = [
+    { value: 'table', label: 'Table', icon: 'list-view' },
+    { value: 'cards', label: 'Cards', icon: 'grid' },
+    { value: 'map', label: 'Map', icon: 'globe', disabledReason: 'Requires the topology module' },
+  ];
+  protected readonly layout = signal<string | null>('table');
   protected readonly view = signal<string | null>('list');
   protected readonly range = signal<string | null>('week');
   protected readonly timeWindow = signal<string | null>('24h');

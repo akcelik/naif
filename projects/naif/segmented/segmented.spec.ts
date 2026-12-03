@@ -30,6 +30,23 @@ class Reasoned {
   scope = signal<string | null>('mine');
 }
 
+/** Glyphs before the words: a theme switch. */
+@Component({
+  imports: [NaifSegmented],
+  template: `
+    <naif-segmented aria-label="Tema" [options]="modes" [(value)]="mode" />
+    <naif-segmented aria-label="Tema" iconOnly [options]="modes" [(value)]="mode" />
+  `,
+})
+class Lit {
+  modes: NaifSegmentedOption[] = [
+    { value: 'light', label: 'Şems', icon: 'sun' },
+    { value: 'dark', label: 'Kamer', icon: 'moon' },
+    { value: 'system', label: 'Sistem' },
+  ];
+  mode = signal<string | null>('light');
+}
+
 /** Values that are numbers (review R-38). */
 @Component({
   imports: [NaifSegmented, ReactiveFormsModule],
@@ -118,6 +135,49 @@ describe('NaifSegmented', () => {
     expect(radios(1)[0].getAttribute('aria-label')).toBe('All 1,284');
     expect(groups[0].querySelector('.naif-segmented__count'), 'no count, no mono').toBeNull();
     expect(radios(0)[0].getAttribute('aria-label'), 'no count: the label names it').toBeNull();
+  });
+
+  it('draws a glyph before the word, hidden; the word still names the segment', () => {
+    const fixture = TestBed.createComponent(Lit);
+    fixture.detectChanges();
+    const first = (fixture.nativeElement as HTMLElement).querySelector('naif-segmented')!;
+    const segments = Array.from(first.querySelectorAll('.naif-segmented__segment'));
+    const icons = segments.map((s) => s.querySelector('naif-icon'));
+    expect(icons[0]?.nextElementSibling?.classList).toContain('naif-segmented__text');
+    expect(icons[0]?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(icons[2], 'no icon, no glyph').toBeNull();
+    expect(segments.map((s) => s.textContent?.trim())).toEqual(['Şems', 'Kamer', 'Sistem']);
+  });
+
+  it('iconOnly: the glyph alone, the word kept as the name and said in the tooltip', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(Lit);
+    fixture.detectChanges();
+    const [, narrow] = (fixture.nativeElement as HTMLElement).querySelectorAll('naif-segmented');
+    const segments = Array.from(narrow.querySelectorAll<HTMLElement>('.naif-segmented__segment'));
+    const words = segments.map((s) => s.querySelector('.naif-segmented__text')!);
+    expect(segments.map((s) => s.classList.contains('naif-segmented__segment--glyph'))).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(words.map((w) => w.classList.contains('naif-segmented__text--hidden'))).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(words[1].textContent, 'still the name').toBe('Kamer');
+
+    const tips = TestBed.inject(NaifTooltips);
+    segments[1].dispatchEvent(new MouseEvent('pointerenter'));
+    vi.advanceTimersByTime(400);
+    expect(tips.element?.hidden).toBe(false);
+    expect(tips.element?.textContent).toBe('Kamer');
+    segments[1].dispatchEvent(new MouseEvent('pointerleave'));
+    segments[2].dispatchEvent(new MouseEvent('pointerenter'));
+    vi.advanceTimersByTime(400);
+    expect(tips.element?.hidden, 'its word is there to read').toBe(true);
+    vi.useRealTimers();
   });
 
   it('a reason, for the whole or for one segment: focusable, said, never chosen (R-37)', () => {

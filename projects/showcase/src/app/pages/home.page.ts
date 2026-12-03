@@ -61,7 +61,7 @@ interface Concept {
           </div>
           <div class="hasiye">
             <p class="nf-note">
-              <b>Kaynak</b>spec §2 ilkeler, §5 hareket, §9 durum, §21 ikon; kararlar K-6 … K-12
+              <b>Kaynak</b>spec §2 ilkeler, §5 hareket, §9 durum, §21 ikon; kararlar K-6 … K-12, K-32
             </p>
           </div>
         </div>
@@ -95,6 +95,12 @@ interface Concept {
                       <span class="m-swatch m-swatch--sheet"></span>
                       <span class="m-swatch m-swatch--band"></span>
                       <span class="m-swatch m-swatch--plate"></span>
+                    </span>
+                  }
+                  @case ('sems') {
+                    <span class="m-icons" aria-hidden="true">
+                      <naif-icon name="sun" [size]="16" />
+                      <naif-icon name="moon" [size]="16" />
                     </span>
                   }
                   @case ('kunye') {
@@ -408,6 +414,12 @@ export class HomePage {
       name: 'Âher',
       rule: 'yüzey',
       text: 'Hattatın kâğıdı aharlanır: yüzey yazıyı taşır, kendini göstermez; mürekkep ona yavaşça işler. Üç yüzey vardır: zemin, veri yüzeyi, şerit. Buton da bu kâğıttan bir plakadır; üzerine gelindiğinde ton ona mürekkep gibi işler.',
+    },
+    {
+      id: 'sems',
+      name: 'Şems ve Kamer',
+      rule: 'tema',
+      text: 'Şems güneş, Kamer aydır; ay kendi ışığıyla değil, güneşten aldığıyla parlar. Naif’in iki teması da öyledir: Kamer ayrı bir çizim değil, aynı token’ların gece değeridir; her token iki değerini tek satırda taşır. Sistem seçilirse cihazın tercihine uyulur.',
     },
     {
       id: 'kunye',

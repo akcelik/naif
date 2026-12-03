@@ -7,6 +7,14 @@ change what was there.
 
 ## Unreleased
 
+### Added
+
+- **Segmented:** an option may carry an `icon`, drawn at 14 px before its
+  word in the word's ink. `iconOnly` shows the glyphs alone for a narrow
+  place: each plate squares to 30 × 30, the word stays the radio's name
+  and the Naif tooltip says it to the eye. A segment without an icon keeps
+  its word.
+
 ### Changed
 
 - **Buttons:** the hover tone fades in over the whole plate and fades out

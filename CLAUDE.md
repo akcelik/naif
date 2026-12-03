@@ -29,7 +29,7 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Faz 0 kod değiştirmez.
 - Public API spec'teki prop tablolarından kurulur (`input()` / `output()`, signals, OnPush, standalone). Yayınlanmış bir API'yi değiştirmek gerekirse önce öner.
 - Faz sonunda commit at; onay bekleme. Push, yayın ve depo açma kullanıcıya aittir.
-- Her bileşen için showcase'te bir bölüm: örnekler üst çubukta seçilen temada (açık, koyu ya da sistem) çizilir (K-11), comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase bir kitaptır (K-12): serlevha, metin + hâşiye (ölçüler kenarda), lügat, çerçevesiz şekiller ("Şekil A" altyazısı), künye (API), ketebe. Tek üst çubuk; bulunulan yer nokta ile gösterilir; ray, yan liste ve çerçeveli panel yok.
+- Her bileşen için showcase'te bir bölüm: örnekler üst çubukta seçilen temada (açık, koyu ya da sistem) çizilir (K-11), comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase bir kitaptır (K-12): serlevha, metin + hâşiye (ölçüler kenarda), lügat, çerçevesiz şekiller ("Şekil A" altyazısı), künye (API), ketebe. Tek üst çubuk; bulunulan yer nokta ile gösterilir, ayarlar (tema Şems · Kamer · Sistem, yoğunluk) segmented plakalarıdır, yer ile ayar aynı biçimi taşımaz (K-32); ray, yan liste ve çerçeveli panel yok.
 
 ## Görsel kurallar (lint ile denetlenir)
 

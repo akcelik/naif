@@ -140,7 +140,7 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Şekil:** örnekler çerçevesiz, panelsiz, kâğıdın üstündedir; altında "Şekil A" altyazısı.
 - **Künye:** API tablosu çerçevesiz ve bantsız; başlığın altında bir rule, satırlar arasında row çizgisi.
 - **Bâb:** her bileşen bir bölümdür; etiketinin önünde kısa bir cetvel işareti (28 px).
-- **Üst çubuk:** marka (elif + ad), yazılmış bölümler ve tema sözcükleri. Bulunulan yer sözcüğün önünde bir noktadır; kutu ve alt çizgi yok, çubuğun altında da çizgi yok. Henüz gelmemiş bölümler çubukta yer almaz; Yol sayfası (eski Durum) onları gösterir.
+- **Üst çubuk:** marka (elif + ad), yazılmış bölümler ve tema sözcükleri. Bulunulan yer sözcüğün önünde bir noktadır; kutu ve alt çizgi yok, çubuğun altında da çizgi yok. Henüz gelmemiş bölümler çubukta yer almaz; Yol sayfası (eski Durum) onları gösterir. Tema ve yoğunluk için K-32.
 - **Ketebe:** her sayfanın sonunda bir nokta ve kısa kayıt (faz durumu, lisans).
 - Bu kitaptaki tek çizgiler, çizgi token'larını gösteren örnek ve tablo satırlarıdır.
 
@@ -543,3 +543,21 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Başlıkta `currentColor`; tema ve forced colors yazının rengini taşır (forced colors'ta LinkText).
   - Favicon ve logo dosyası `text-primary`'nin iki temadaki değerlerini kullanır: gray-950 ve gray-60, favicon zemini gray-50 ve gray-975.
 - **Değişmeyen:** ana sayfadaki "Elif" kavram işareti 1 px çizgi olarak kaldı; o, çizgi kuralını gösterir.
+
+**K-32 — Üst çubukta yer ile ayar ayrı konuşur; temaların adı Şems ve Kamer.** (kullanıcının isteğiyle: "Ana menü ile açık koyu system menüsü birbirine karışıyor" ve "açık koyu kavramlarını şems kamer diyebilirsin")
+- **Önce:** K-12'den beri çubukta bölümler ile tema ve yoğunluk seçenekleri aynı biçimdeydi: üçüncül mürekkepte bir söz, seçilinin önünde nokta. "Neredesin" ile "sayfa nasıl ayarlı" aynı işaretle söyleniyordu. 320 px'te ayarlar bölümlerin arasına karışıyordu.
+- **Şimdi:**
+  - **Yer** kâğıt üstünde sözdür: bölümler yazılır, bulunulan yerin önünde nokta durur. K-12'deki bu kural değişmedi.
+  - **Ayar** bir kontroldür: tema ve yoğunluk Naif'in kendi segmented'ıdır, yani hissedilen plakalardır (K-8). Seçim noktayla değil, plakanın soluk accent tonuyla gösterilir. Ayarlar birinci satırın sonunda durur; ikinci satır bölümlerindir.
+  - **Tema seçenekleri glif taşır:** güneş Şems, ay Kamer, ekran Sistem.
+  - **Dar ekranda:** 520 px altında yalnız glifler kalır (`iconOnly`). Söz radionun adı olarak kalır ve Naif tooltip'inde görünür. 375 px'te ayarlar işaretin yanına sığar; 320 px'te işaretin altına, yine satırın sonuna iner.
+  - **600 px altında çubuk yapışkan değildir:** bölümler orada dört satır tutar; çubuk sayfanın üçte birini örtmesin.
+- **Adlar:**
+  - Açık tema Şems, koyu tema Kamer. Vitrinde ve belgelerde görünen ad budur. Kütüphane API'si (`'light' | 'dark' | 'system'`, `data-theme`) değişmedi.
+  - Lügate "Şems ve Kamer — tema" maddesi eklendi: ay kendi ışığıyla değil, güneşten aldığıyla parlar. Koyu tema da ayrı bir çizim değil, aynı token'ların gece değeridir.
+- **Kütüphanede:** `NaifSegmentedOption.icon` ve `NaifSegmented.iconOnly` eklendi; ikisi de geriye uyumlu.
+  - Glif 14 px'tir (butondaki boy), sözle arası 6 px'tir ve sözün mürekkebini alır: seçilince accent, yetkisizken soluk mürekkep.
+  - Yalnız glifte plaka 30 × 30 olur. İkonu olmayan bölüm sözünü korur.
+  - Bölümün kendi yetkisizlik gerekçesi varsa tooltip gerekçeyi söyler; glif neyin yetkisiz olduğunu gösterir.
+- **Yoğunlukta glif yok:** setteki `density` ve `menu` çizimleri neredeyse aynıdır (üç yatay çizgi) ve Rahat ile Sık'ı ayırt ettirmez. Sözler kısa ve yeterli.
+- **Referansla karşılaştırma:** `naif-reference.html` de temayı glifli bir segment olarak çizer (güneş ya da ay, yanında söz). Bilerek farklı olan: referansta seçim alt çizgiyle gösterilir, Naif'te K-8 plakasıyla.
