@@ -25,6 +25,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifButton } from '../button/button';
 import { NAIF_LAYER_STYLES } from '../overlay/layer';
 import { NAIF_SHELL_REGIONS } from '../shell/shell-regions';
@@ -173,7 +174,7 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
       size="s"
       icon="close"
       iconOnly
-      [attr.aria-label]="closeLabel()"
+      [attr.aria-label]="closeLabel() || words.dismiss"
       (click)="dismissed.emit()"
     ></button>
     @if (running()) {
@@ -315,8 +316,9 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
 export class NaifToast {
   /** What it says. */
   readonly toast = input.required<NaifToastOptions>();
-  /** The ×'s accessible name. */
-  readonly closeLabel = input('Dismiss');
+  /** The ×'s accessible name. Empty: the words' "Dismiss". */
+  readonly closeLabel = input('');
+  protected readonly words = inject(NAIF_TEXT);
   /** The × was pressed. */
   readonly dismissed = output<void>();
   /** An action's button was pressed. */

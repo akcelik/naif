@@ -9,6 +9,10 @@ import { NAIF_STATE_TEXT, NaifStateText } from '../state/state-text';
  * machines"); counts and pages arrive already formatted (`Intl.NumberFormat`).
  */
 export interface NaifDatagridText {
+  /** The search field's name, the filter segmented's name, the actions column's hidden head. */
+  search: string;
+  filterBy: string;
+  actions: string;
   chooseColumns: string;
   columns: string;
   compactRows: string;
@@ -56,6 +60,9 @@ export interface NaifDatagridText {
 }
 
 export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
+  search: 'Filter',
+  filterBy: 'Filter by state',
+  actions: 'Actions',
   chooseColumns: 'Choose columns',
   columns: 'Columns',
   compactRows: 'Compact rows',

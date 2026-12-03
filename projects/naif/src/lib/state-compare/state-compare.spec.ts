@@ -4,9 +4,13 @@ import { NaifStateEquals, naifStateEquals } from './state-compare-model';
 import { NaifStateCompare, NaifStateProperty } from './state-compare';
 import { provideNaifStateCompareText } from './state-compare-text';
 
-const SINCE = new Date(2026, 11, 2, 9, 5);
-const RECONCILED = new Date(2026, 11, 2, 11, 40);
-const AS_OF = new Date(2026, 11, 2, 11, 46);
+// Today: a time of today is said as HH:mm alone; another day's carries its day (R-40).
+const TODAY = new Date();
+const at = (h: number, m: number) =>
+  new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate(), h, m);
+const SINCE = at(9, 5);
+const RECONCILED = at(11, 40);
+const AS_OF = at(11, 46);
 const iso = (d: Date) => d.toISOString().replace(/\.000Z$/, 'Z');
 
 /** The reference's six properties: four in sync, one pending, one drift. */

@@ -3,10 +3,12 @@ import {
   Component,
   ViewEncapsulation,
   computed,
+  inject,
   input,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NgTemplateOutlet } from '@angular/common';
-import { NAIF_KINDS, NaifGlyph, NaifKind } from '../glyph/glyph';
+import { NaifGlyph, NaifKind } from '../glyph/glyph';
 import { NaifIconName } from '../icon/glyphs';
 
 /**
@@ -23,7 +25,7 @@ import { NaifIconName } from '../icon/glyphs';
  *             [naifMenuTrigger]="more"></button>
  *   </naif-page-header>
  *
- * - The label is the kind's word (`NAIF_KINDS`, English, so it carries
+ * - The label is the kind's word (`provideNaifText`'s `kinds`; English unless given, so it carries
  *   `lang="en"` for its capitals) and the context, "VOLUME GROUP · DC2". The
  *   context is a name and keeps its own case (DC2.TnD.CL.01 stays so).
  *   `label` replaces the whole label, in capitals.
@@ -51,7 +53,7 @@ import { NaifIconName } from '../icon/glyphs';
                 {{ label() }}
               } @else {
                 @if (kindWord()) {
-                  <span lang="en">{{ kindWord() }}</span>
+                  <span [attr.lang]="words.lang">{{ kindWord() }}</span>
                 }
                 @if (context()) {
                   <span class="naif-page-header__context">{{
@@ -173,10 +175,11 @@ export class NaifPageHeader {
   /** The heading's level: 1 on an object page, lower where the page has its own. */
   readonly level = input<1 | 2 | 3 | 4>(1);
 
-  /** The kind's word, "Volume group", from `NAIF_KINDS`. */
+  /** The kind's word, "Volume group", in the app's words (`provideNaifText`). */
+  protected readonly words = inject(NAIF_TEXT);
   protected readonly kindWord = computed(() => {
     const kind = this.kind();
-    return kind ? NAIF_KINDS[kind].label : '';
+    return kind ? this.words.kinds[kind] : '';
   });
 
   /** The name in pieces that may break after a dot, a dash or a slash, never inside one. */

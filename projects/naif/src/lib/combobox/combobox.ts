@@ -19,6 +19,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifFieldControl, NaifFieldElement } from '../field/field';
 import { NaifIcon } from '../icon/icon';
@@ -187,7 +188,7 @@ export class NaifOption<T = unknown> {
       (keyup.space)="$event.preventDefault()"
     >
       <span class="naif-combobox__value" [class.naif-combobox__value--placeholder]="!chosen()">{{
-        chosen()?.text() || placeholder()
+        chosen()?.text() || placeholder() || words.select
       }}</span>
       <naif-icon class="naif-combobox__chevron" name="chev-d" [size]="12" />
     </button>
@@ -207,8 +208,8 @@ export class NaifOption<T = unknown> {
               type="text"
               autocomplete="off"
               spellcheck="false"
-              [attr.aria-label]="filterLabel()"
-              [placeholder]="filterLabel()"
+              [attr.aria-label]="filterLabel() || words.filter"
+              [placeholder]="filterLabel() || words.filter"
               [attr.aria-controls]="listId"
               [attr.aria-activedescendant]="activeOption()?.id ?? null"
               [value]="query()"
@@ -230,7 +231,7 @@ export class NaifOption<T = unknown> {
         </div>
         <p class="naif-combobox__empty" aria-live="polite">
           @if (noMatch()) {
-            {{ noMatchText() }}
+            {{ noMatchText() || words.noMatch }}
           }
         </p>
       </div>
@@ -483,7 +484,7 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   /** Two-way: `[(value)]`; the chosen option's value, `null` for none. */
   readonly value = model<T | null>(null);
   /** The trigger's words while nothing is chosen. */
-  readonly placeholder = input('Select…');
+  readonly placeholder = input('');
   /** Unavailable: the trigger is natively disabled. Forms set it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
@@ -495,9 +496,10 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   /** How a value is matched to an option's; `===` by default (objects: compare ids). */
   readonly compareWith = input<(option: T, value: T) => boolean>((a, b) => a === b);
   /** The filter's accessible name and placeholder. */
-  readonly filterLabel = input('Filter');
+  readonly filterLabel = input('');
   /** The line shown when the filter matches nothing. */
-  readonly noMatchText = input('No match');
+  readonly noMatchText = input('');
+  protected readonly words = inject(NAIF_TEXT);
   /** Draw the panel open in place, with no layer — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 

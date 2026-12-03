@@ -16,6 +16,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   NavigationCancel,
@@ -108,7 +109,11 @@ const HALO_ROOM = 10;
   imports: [NgTemplateOutlet, RouterLink, NaifTooltip],
   template: `<div #scroller class="naif-tabs__scroller">
       @if (mode() === 'tablist') {
-        <div class="naif-tabs__bar" role="tablist" [attr.aria-label]="ariaLabel() || null">
+        <div
+          class="naif-tabs__bar"
+          role="tablist"
+          [attr.aria-label]="ariaLabel() || words.sections"
+        >
           @for (tab of tabs(); track tab.id) {
             <button
               type="button"
@@ -133,7 +138,7 @@ const HALO_ROOM = 10;
           }
         </div>
       } @else {
-        <nav class="naif-tabs__bar" [attr.aria-label]="ariaLabel() || null">
+        <nav class="naif-tabs__bar" [attr.aria-label]="ariaLabel() || words.sections">
           @for (tab of tabs(); track tab.id) {
             @if (tab.disabledReason) {
               <button
@@ -373,8 +378,9 @@ export class NaifTabs {
   readonly activeId = model<string | null>(null);
   /** `links`: a nav of links, `aria-current`. `tablist`: tabs and panels, ← → between them. */
   readonly mode = input<'links' | 'tablist'>('links');
-  /** The bar's accessible name ("Volume group sections"). */
-  readonly ariaLabel = input('Sections');
+  /** The bar's accessible name ("Volume group sections"). Empty: the words' "Sections". */
+  readonly ariaLabel = input('');
+  protected readonly words = inject(NAIF_TEXT);
 
   /** The tab that has the focus, in a tablist. */
   protected readonly focusId = signal<string | null>(null);

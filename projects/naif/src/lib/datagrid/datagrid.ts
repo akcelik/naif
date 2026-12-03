@@ -166,7 +166,11 @@ interface ColumnRun<T> {
   template: `@if (hasToolbar()) {
       <div class="naif-datagrid__toolbar">
         @if (searchable()) {
-          <naif-field class="naif-datagrid__search" [label]="searchLabel()" labelHidden>
+          <naif-field
+            class="naif-datagrid__search"
+            [label]="searchLabel() || text.search"
+            labelHidden
+          >
             <input
               naif-input
               type="search"
@@ -181,7 +185,7 @@ interface ColumnRun<T> {
         @if (filters().length) {
           <naif-segmented
             class="naif-datagrid__filters"
-            [label]="filterLabel()"
+            [label]="filterLabel() || text.filterBy"
             [options]="filterOptions()"
             [value]="activeFilter()"
             (valueChange)="setFilter($event)"
@@ -366,7 +370,7 @@ interface ColumnRun<T> {
               }
               @if (hasActions()) {
                 <th scope="col" class="naif-datagrid__action">
-                  <span class="naif-datagrid__sr">{{ actionsLabel() }}</span>
+                  <span class="naif-datagrid__sr">{{ actionsLabel() || text.actions }}</span>
                 </th>
               }
             </tr>
@@ -1131,13 +1135,15 @@ export class NaifDatagrid<T = any> {
   readonly searchable = input(false, { transform: booleanAttribute });
   /** Two-way: `[(search)]`, the search text. */
   readonly search = model('');
-  readonly searchLabel = input('Filter');
+  /** The search field's name. Empty: the words' "Filter". */
+  readonly searchLabel = input('');
   readonly searchPlaceholder = input('');
   /** The filter segmented of the toolbar, with counts. */
   readonly filters = input<readonly NaifDatagridFilter<T>[]>([]);
   /** Two-way: `[(filter)]`, the chosen filter's id; the first filter when null. */
   readonly filter = model<string | null>(null);
-  readonly filterLabel = input('Filter by state');
+  /** The filter segmented's name. Empty: the words' "Filter by state". */
+  readonly filterLabel = input('');
   /** The columns and density buttons at the toolbar's end. */
   readonly tools = input(true, { transform: booleanAttribute });
   /** Two-way: `[(hiddenColumns)]`, the keys of columns the user put away. */
@@ -1191,8 +1197,8 @@ export class NaifDatagrid<T = any> {
   readonly rowState = input<((row: T) => string | null | undefined) | null>(null);
   /** Rows that are cut into groups, each under a header row spanning the table. */
   readonly groupBy = input<((row: T) => NaifDatagridGroup | null | undefined) | null>(null);
-  /** The hidden header of the actions column. */
-  readonly actionsLabel = input('Actions');
+  /** The hidden header of the actions column. Empty: the words' "Actions". */
+  readonly actionsLabel = input('');
   /** Rows take the focus (↑ ↓ Home End), Enter or a click activates, Space selects. */
   readonly activatable = input(false, { transform: booleanAttribute });
   /** A row was activated. */

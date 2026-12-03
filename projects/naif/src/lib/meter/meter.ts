@@ -8,6 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 
 /** The surface a meter sits on; it chooses the tone of the track. */
 export type NaifMeterSurface = 'sheet' | 'ground';
@@ -229,14 +230,14 @@ export class NaifMeter {
   protected readonly formatted = computed(() =>
     this.unread() ? '—' : this.number().format(this.read()),
   );
+  private readonly words = inject(NAIF_TEXT);
   protected readonly valueText = computed(() => {
-    if (this.unread()) return 'Not read';
+    if (this.unread()) return this.words.notRead;
     const text = `${this.formatted()}%`;
-    if (this.stale()) return `${text}, out of date`;
+    if (this.stale()) return this.words.staleValue(text);
     const limit = this.limit();
     if (limit === null) return text;
-    const at = `${this.number().format(limit)}%`;
-    return this.over() ? `${text}, above the ${at} threshold` : `${text}, threshold ${at}`;
+    return this.words.threshold(text, `${this.number().format(limit)}%`, this.over());
   });
 }
 

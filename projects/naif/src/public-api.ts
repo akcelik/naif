@@ -4,6 +4,8 @@
  * Styles are not imported from here: add the theme once, in angular.json,
  *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
+export * from './lib/text/text';
+export * from './lib/text/moment';
 export * from './lib/icon/glyphs';
 export * from './lib/icon/icon';
 export * from './lib/theme/theme';

@@ -4,7 +4,9 @@ import {
   ViewEncapsulation,
   computed,
   input,
+  inject,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifIcon } from '../icon/icon';
 
 /** An advisory's state: something wants a look (`watch`), or is already wrong (`critical`). */
@@ -38,8 +40,8 @@ export type NaifAdvisoryTone = 'watch' | 'critical';
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon],
   template: `<naif-icon class="naif-advisory__icon" [name]="icon()" [size]="16" />
-    <span class="naif-advisory__label" [attr.lang]="label() ? null : 'en'">{{
-      label() || 'Advisory'
+    <span class="naif-advisory__label" [attr.lang]="label() ? null : words.lang">{{
+      label() || words.advisory
     }}</span>
     <span class="naif-advisory__text"><ng-content /></span>
     <span class="naif-advisory__action"
@@ -98,6 +100,7 @@ export type NaifAdvisoryTone = 'watch' | 'critical';
   ],
 })
 export class NaifAdvisory {
+  protected readonly words = inject(NAIF_TEXT);
   /** `watch` (the default) or `critical`. */
   readonly tone = input<NaifAdvisoryTone>('watch');
   /** The LABEL, in place of "Advisory". */

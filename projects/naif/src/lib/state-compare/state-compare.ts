@@ -12,6 +12,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { naifMoment } from '../text/moment';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifButton } from '../button/button';
 import { NaifDatagrid } from '../datagrid/datagrid';
@@ -428,11 +429,6 @@ export class NaifStateCompare<V = unknown> {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly locale = inject(LOCALE_ID);
   private readonly numbers = new Intl.NumberFormat(this.locale);
-  private readonly clock = new Intl.DateTimeFormat(this.locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  });
   protected readonly text = inject(NAIF_STATE_COMPARE_TEXT);
 
   /** The properties, one row each, in the order given. */
@@ -596,14 +592,9 @@ export class NaifStateCompare<V = unknown> {
     return { text: String(value), unit, mono };
   }
 
+  /** HH:mm in the user's time zone — the day too when not today (R-40) — and the instant in UTC. */
   private clockOf(value: Date | string | null | undefined): Clock | null {
-    if (value === null || value === undefined || value === '') return null;
-    const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    return {
-      local: this.clock.format(date),
-      iso: date.toISOString().replace(/\.000Z$/, 'Z'),
-    };
+    return naifMoment(value, this.locale);
   }
 
   // ── the focus, when a row's action goes ──

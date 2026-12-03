@@ -17,6 +17,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifButton } from '../button/button';
 import { NAIF_LAYER_STYLES } from '../overlay/layer';
@@ -198,7 +199,7 @@ export class NaifDialogBody {
           icon="close"
           iconOnly
           data-naif-dialog-close
-          [attr.aria-label]="closeLabel()"
+          [attr.aria-label]="closeLabel() || words.close"
           (click)="close('close-button')"
         ></button>
       </div>
@@ -355,8 +356,9 @@ export class NaifDialog {
   readonly initialFocus = input('');
   /** Where focus goes on closing; the element focused when it opened by default. */
   readonly returnFocus = input<HTMLElement | null | undefined>(undefined);
-  /** The × button's accessible name. */
-  readonly closeLabel = input('Close');
+  /** The × button's accessible name. Empty: the words' "Close". */
+  readonly closeLabel = input('');
+  protected readonly words = inject(NAIF_TEXT);
   /** Drawn open in the page, not modal: documentation and tests only. */
   readonly inline = input(false, { transform: booleanAttribute });
 

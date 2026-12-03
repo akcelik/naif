@@ -13,6 +13,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 
 /** The delay before anything says "loading", when the theme gives none (ms). */
 const FALLBACK_DELAY = 400;
@@ -95,7 +96,7 @@ export function naifDelayed(
   host: {
     class: 'naif-loading-line',
     role: 'progressbar',
-    '[attr.aria-label]': 'label()',
+    '[attr.aria-label]': 'label() || words.loading',
     '[hidden]': '!shown()',
   },
   styles: [
@@ -153,8 +154,9 @@ export function naifDelayed(
 export class NaifLoadingLine {
   /** Something is loading. */
   readonly active = input(false, { transform: booleanAttribute });
-  /** The progress bar's name: "Loading virtual machines", "Refreshing". */
-  readonly label = input('Loading');
+  /** The progress bar's name: "Loading virtual machines", "Refreshing". Empty: the words' "Loading". */
+  readonly label = input('');
+  protected readonly words = inject(NAIF_TEXT);
   /** Wait `--nf-delay-loading` before showing (the default); false shows at once. */
   readonly delayed = input(true, { transform: booleanAttribute });
 

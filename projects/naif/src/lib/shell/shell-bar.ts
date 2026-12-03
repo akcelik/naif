@@ -7,6 +7,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_SHELL_TEXT } from './text';
 import { NaifButton } from '../button/button';
 import { NaifGlyph } from '../glyph/glyph';
 import { NaifIconName } from '../icon/glyphs';
@@ -45,8 +46,8 @@ import { NaifShell } from './shell';
         variant="ghost"
         icon="menu"
         iconOnly
-        [attr.aria-label]="menuLabel()"
-        [naifTooltip]="menuLabel()"
+        [attr.aria-label]="menuLabel() || shellText.menu"
+        [naifTooltip]="menuLabel() || shellText.menu"
         [attr.aria-expanded]="shell.drawerOpen() ? 'true' : 'false'"
         [attr.aria-controls]="shell.drawerIds() || null"
         (click)="toggleDrawer($event)"
@@ -130,7 +131,8 @@ export class NaifShellBar {
   /** The glyph in the brand's tile. */
   readonly glyph = input<NaifIconName | (string & {})>('app');
   /** The menu button's name, under 720 px. */
-  readonly menuLabel = input('Views and navigator');
+  readonly menuLabel = input('');
+  protected readonly shellText = inject(NAIF_SHELL_TEXT);
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

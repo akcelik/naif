@@ -16,8 +16,9 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NgTemplateOutlet } from '@angular/common';
-import { NAIF_KINDS, NaifGlyph, NaifKind } from '../glyph/glyph';
+import { NaifGlyph, NaifKind } from '../glyph/glyph';
 import { NaifStatus, NaifStatusState } from '../status/status';
 import { NaifTooltips } from '../tooltip/tooltip';
 
@@ -208,7 +209,7 @@ export class NaifCardActions {}
           <naif-glyph [kind]="kind()" [icon]="icon()" />
           <div class="naif-card__who">
             <span class="naif-card__label"
-              ><span class="naif-card__kind" lang="en">{{ kindLabel() }}</span>
+              ><span class="naif-card__kind" [attr.lang]="words.lang">{{ kindLabel() }}</span>
               @if (context()) {
                 <span class="naif-card__where"> · {{ context() }}</span>
               }
@@ -568,7 +569,8 @@ export class NaifCard {
   /** Buttons inside: the card is an article and the name alone links. */
   protected readonly nameLink = computed(() => !!this.href() && !this.wholeLink());
   protected readonly monoName = computed(() => this.mono() ?? this.kind() === 'host');
-  protected readonly kindLabel = computed(() => NAIF_KINDS[this.kind()].label);
+  protected readonly words = inject(NAIF_TEXT);
+  protected readonly kindLabel = computed(() => this.words.kinds[this.kind()]);
   /** The normal state keeps its word for the screen reader; any other says it. */
   private readonly quiet = computed(() => this.status() === 'ok' && !this.stale());
   protected readonly summaryText = computed(() =>

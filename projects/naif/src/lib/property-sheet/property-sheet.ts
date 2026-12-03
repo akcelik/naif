@@ -19,6 +19,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifButton } from '../button/button';
 import { NaifCopy } from '../field/copy';
 import { NaifField, NaifInput } from '../field/field';
@@ -85,7 +86,7 @@ export class NaifPropertyAction {}
       <span class="naif-property__aside" [hidden]="editing()">
         <ng-content select="[naifPropertyAction]" />
         @if (copy()) {
-          <naif-copy [text]="copyText" [label]="copyLabel() || 'Copy ' + label()" />
+          <naif-copy [text]="copyText" [label]="copyLabel() || wording.copy(label())" />
         }
         @if (editable()) {
           <button
@@ -95,7 +96,7 @@ export class NaifPropertyAction {}
             size="s"
             iconOnly
             icon="pencil"
-            [attr.aria-label]="editLabel() + ' ' + label()"
+            [attr.aria-label]="(editLabel() || wording.edit) + ' ' + label()"
             [disabledReason]="waitReason()"
             (click)="edit()"
           ></button>
@@ -119,8 +120,12 @@ export class NaifPropertyAction {}
               (keydown.enter)="commit($event)"
             />
           </naif-field>
-          <button naif-button variant="primary" (click)="commit()">{{ saveLabel() }}</button>
-          <button naif-button variant="quiet" (click)="dismiss()">{{ cancelLabel() }}</button>
+          <button naif-button variant="primary" (click)="commit()">
+            {{ saveLabel() || wording.save }}
+          </button>
+          <button naif-button variant="quiet" (click)="dismiss()">
+            {{ cancelLabel() || wording.cancel }}
+          </button>
           @if (helper()) {
             <span class="naif-property__helper" aria-hidden="true">{{ helper() }}</span>
           }
@@ -330,10 +335,11 @@ export class NaifProperty {
   readonly inputLabel = input('');
   /** The field's `inputmode`: `decimal` for a number. */
   readonly inputmode = input<string | null>(null);
-  /** The pencil's word, before the property's name: "Edit Rebalance above". */
-  readonly editLabel = input('Edit');
-  readonly saveLabel = input('Save');
-  readonly cancelLabel = input('Cancel');
+  /** The pencil's word, before the property's name: "Edit Rebalance above". Empty: the words'. */
+  readonly editLabel = input('');
+  readonly saveLabel = input('');
+  readonly cancelLabel = input('');
+  protected readonly wording = inject(NAIF_TEXT);
   /** The row is being edited. Two-way: the page may open it. */
   readonly editing = model(false);
 
@@ -367,7 +373,7 @@ export class NaifProperty {
   /** Another row of the sheet is open: this one waits, and says why. */
   protected readonly waitReason: Signal<string> = computed((): string => {
     const open: NaifProperty | null = this.sheet?.editingRow() ?? null;
-    return open && open !== this ? `Finish editing ${open.label()} first` : '';
+    return open && open !== this ? this.wording.finishEditing(open.label()) : '';
   });
 
   protected readonly copyText = (): string => this.shown().nativeElement.textContent?.trim() ?? '';
@@ -435,7 +441,7 @@ export class NaifProperty {
   template: `<naif-sheet
     [heading]="heading()"
     [headingLevel]="headingLevel()"
-    [note]="editingRow() ? editingNote() : ''"
+    [note]="editingRow() ? editingNote() || wording.editingNote : ''"
   >
     @if (editable() && !editingRow()) {
       <button
@@ -443,10 +449,10 @@ export class NaifProperty {
         naifSheetActions
         variant="quiet"
         size="s"
-        [attr.aria-label]="editLabel() + ' ' + heading()"
+        [attr.aria-label]="(editLabel() || wording.edit) + ' ' + heading()"
         (click)="editRequested.emit()"
       >
-        {{ editLabel() }}
+        {{ editLabel() || wording.edit }}
       </button>
     }
     <dl class="naif-property-sheet__list"><ng-content /></dl>
@@ -471,10 +477,11 @@ export class NaifPropertySheet {
   readonly headingLevel = input<NaifHeadingLevel>(3);
   /** Show the band's quiet Edit. */
   readonly editable = input(false, { transform: booleanAttribute });
-  /** The band Edit's word; it is named "Edit General" for a screen reader. */
-  readonly editLabel = input('Edit');
-  /** What the band says while a row edits. */
-  readonly editingNote = input('1 field editing');
+  /** The band Edit's word; it is named "Edit General" for a screen reader. Empty: the words'. */
+  readonly editLabel = input('');
+  /** What the band says while a row edits. Empty: the words'. */
+  readonly editingNote = input('');
+  protected readonly wording = inject(NAIF_TEXT);
 
   /** The band's Edit was pressed: the page edits the group. */
   readonly editRequested = output<void>();

@@ -9,6 +9,15 @@ import { InjectionToken, Provider } from '@angular/core';
 export interface NaifShellText {
   /** The language the words are in, for `lang` on the LABELs (uppercase needs it). */
   lang: string;
+  /** The skip link; the shell bar's menu button; the rail's, the navigator's and the taskbar's names. */
+  skip: string;
+  menu: string;
+  views: string;
+  navigator: string;
+  tasks: string;
+  /** The navigator's filter: its name and its placeholder. */
+  filter: string;
+  filterPlaceholder: string;
   reveal: string;
   collapseAll: string;
   resize: string;
@@ -38,6 +47,13 @@ export interface NaifShellText {
 
 export const NAIF_SHELL_TEXT_EN: NaifShellText = {
   lang: 'en',
+  skip: 'Skip to content',
+  menu: 'Views and navigator',
+  views: 'Views',
+  navigator: 'Navigator',
+  tasks: 'Tasks',
+  filter: 'Filter',
+  filterPlaceholder: 'Filter by name',
   reveal: 'Reveal selected',
   collapseAll: 'Collapse all',
   resize: 'Resize navigator',

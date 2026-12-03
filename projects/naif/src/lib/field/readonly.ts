@@ -4,9 +4,11 @@ import {
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
+  inject,
   input,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifCopy } from './copy';
 
 /**
@@ -32,7 +34,7 @@ import { NaifCopy } from './copy';
       @if (copy()) {
         <naif-copy
           [text]="copyText"
-          [label]="copyLabel() || 'Copy ' + label()"
+          [label]="copyLabel() || words.copy(label())"
           [copiedLabel]="copiedLabel()"
         />
       }
@@ -90,8 +92,9 @@ export class NaifReadonly {
   readonly copy = input(false, { transform: booleanAttribute });
   /** The copy button's accessible name; unset, "Copy" and the label. */
   readonly copyLabel = input('');
-  /** Said to assistive technology once the value is on the clipboard. */
-  readonly copiedLabel = input('Copied');
+  /** Said to assistive technology once the value is on the clipboard. Empty: the words'. */
+  readonly copiedLabel = input('');
+  protected readonly words = inject(NAIF_TEXT);
 
   /** The value, or the projected text when there is none — read at the press. */
   protected readonly copyText = (): string =>

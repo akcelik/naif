@@ -93,11 +93,11 @@ const STEP = 10;
         ></button>
       </span>
     </div>
-    <naif-field class="naif-shell-nav__filter" [label]="filterLabel()" labelHidden>
+    <naif-field class="naif-shell-nav__filter" [label]="filterLabel() || text.filter" labelHidden>
       <input
         naif-input
         type="search"
-        [placeholder]="filterPlaceholder()"
+        [placeholder]="filterPlaceholder() || text.filterPlaceholder"
         [value]="filter()"
         (input)="onFilter($event)"
         (keydown)="onFilterKey($event)"
@@ -130,7 +130,7 @@ const STEP = 10;
     }`,
   host: {
     class: 'naif-shell-nav',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.aria-label]': 'label() || text.navigator',
     '[attr.id]': 'id()',
     '(click)': 'onClick($event)',
   },
@@ -275,14 +275,14 @@ export class NaifShellNav {
   /** The current view's name, as the band's LABEL: "Hosts & clusters". */
   readonly heading = input('');
   /** The landmark's name. */
-  readonly label = input('Navigator');
+  readonly label = input('');
   /** The element's id. */
   readonly id = input(`naif-shell-nav-${NaifShellNav.next++}`);
   /** What is typed in the filter; give it to the tree. */
   readonly filter = model('');
   /** The filter's accessible name. */
-  readonly filterLabel = input('Filter');
-  readonly filterPlaceholder = input('Filter by name');
+  readonly filterLabel = input('');
+  readonly filterPlaceholder = input('');
   /** The footer's words on the left: "6 clusters · 46 hosts". */
   readonly summary = input('');
   /** The footer's count on the right, in mono: "1,284 VMs". */

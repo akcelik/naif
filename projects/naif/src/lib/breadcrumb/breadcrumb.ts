@@ -8,6 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { ActivatedRoute, Params, Router, RouterLink, UrlTree } from '@angular/router';
 import { NaifLinkParts, NaifRouterLink, naifLinkParts } from '../link/link';
 import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '../menu/menu';
@@ -62,7 +63,7 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [RouterLink, NaifMenu, NaifMenuItem, NaifMenuTrigger],
-  template: `<nav class="naif-breadcrumb__nav" [attr.aria-label]="ariaLabel()">
+  template: `<nav class="naif-breadcrumb__nav" [attr.aria-label]="ariaLabel() || words.breadcrumb">
     <ol class="naif-breadcrumb__list">
       @for (slot of slots(); track $index; let first = $first) {
         <li class="naif-breadcrumb__item">
@@ -73,7 +74,7 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
             <button
               type="button"
               class="naif-breadcrumb__fold"
-              [attr.aria-label]="foldLabel()"
+              [attr.aria-label]="foldLabel() || words.moreLevels"
               [naifMenuTrigger]="folded"
             >
               …
@@ -204,10 +205,11 @@ export class NaifBreadcrumb {
   readonly current = input('');
   /** Past this many levels (current included) the middle folds into "…". 0 never folds. */
   readonly max = input(5);
-  /** The navigation's name. */
-  readonly ariaLabel = input('Breadcrumb');
-  /** The fold's accessible name. */
-  readonly foldLabel = input('More levels');
+  /** The navigation's name. Empty: the words' "Breadcrumb". */
+  readonly ariaLabel = input('');
+  /** The fold's accessible name. Empty: the words' "More levels". */
+  readonly foldLabel = input('');
+  protected readonly words = inject(NAIF_TEXT);
 
   /** Each router link split for `routerLink`, made once per items array. */
   protected readonly routes = computed(() => {

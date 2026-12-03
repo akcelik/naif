@@ -10,6 +10,7 @@ import {
   input,
   model,
 } from '@angular/core';
+import { NAIF_SHELL_TEXT } from './text';
 import { NaifIcon } from '../icon/icon';
 import { NaifIconName } from '../icon/glyphs';
 import { NaifTooltips } from '../tooltip/tooltip';
@@ -36,7 +37,7 @@ import { NaifShell } from './shell';
   template: '<ng-content />',
   host: {
     class: 'naif-shell-rail',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.aria-label]': 'label() || shellText.views',
     '[attr.id]': 'id()',
   },
   styles: [
@@ -143,7 +144,8 @@ export class NaifShellRail {
   /** The current view's id. */
   readonly view = model('');
   /** The landmark's name. */
-  readonly label = input('Views');
+  readonly label = input('');
+  protected readonly shellText = inject(NAIF_SHELL_TEXT);
   /** The element's id (the drawer's menu button controls it). */
   readonly id = input(`naif-shell-rail-${NaifShellRail.next++}`);
 

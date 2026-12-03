@@ -49,7 +49,12 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
 - **Density:** comfortable by default; `data-naif-density="compact"` on any
   element makes that region compact. `NaifDensity` sets it for the page.
 - **Words:** every built-in word (labels, states, counts) can be given in
-  another language with the `provideNaif…Text()` providers.
+  another language: `provideNaifText()` for the small components (tag,
+  copy, meter, status, dialog, breadcrumb…), and `provideNaifDatagridText()`,
+  `provideNaifTreeText()`, `provideNaifShellText()`,
+  `provideNaifStateText()`, `provideNaifStateCompareText()`, `provideNaifLedgerText()` and
+  `provideNaifChartText()` for the rest. A component's own input (`label`,
+  `closeLabel`…) still wins for that one element.
 - **Toasts:** place `<naif-toast-outlet />` in your shell to keep toasts in
   the app's theme and in its F6 cycle; otherwise one is made in `<body>`.
 - **Diagnostics:** in development, a component given something it accepts

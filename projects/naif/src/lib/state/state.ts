@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { naifMoment } from '../text/moment';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NaifCrumb } from '../breadcrumb/breadcrumb';
@@ -601,26 +602,10 @@ export class NaifState {
     return !busy || !this.delayed() || this.late();
   });
 
-  private readonly clock = computed(
-    () =>
-      new Intl.DateTimeFormat(this.locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }),
+  /** The time the state names: since (partial) or as of (stale); its day too when not today (R-40). */
+  protected readonly moment = computed<Moment | null>(() =>
+    naifMoment(this.state() === 'stale' ? this.asOf() : this.since(), this.locale),
   );
-
-  /** The time the state names: since (partial) or as of (stale). */
-  protected readonly moment = computed<Moment | null>(() => {
-    const value = this.state() === 'stale' ? this.asOf() : this.since();
-    if (value === null || value === undefined || value === '') return null;
-    const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    return {
-      local: this.clock().format(date),
-      iso: date.toISOString().replace(/\.000Z$/, 'Z'),
-    };
-  });
 
   /** The state's main words: the page's `heading`, else its own. */
   protected readonly main = computed(() => {

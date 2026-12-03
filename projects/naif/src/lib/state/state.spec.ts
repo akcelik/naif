@@ -6,7 +6,10 @@ import { NaifCrumb } from '../breadcrumb/breadcrumb';
 import { NaifState, NaifStateHeadingLevel, NaifStateKind } from './state';
 import { provideNaifStateText } from './state-text';
 
-const AT = new Date(Date.UTC(2026, 11, 1, 8, 46, 2));
+// Today, at 08:46:02 in the user's zone: a time of today is said as HH:mm alone (R-40).
+const NOW = new Date();
+const AT = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate(), 8, 46, 2);
+const AT_ISO = AT.toISOString().replace(/\.000Z$/, 'Z');
 const hhmm = (d: Date) =>
   new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(
     d,
@@ -242,7 +245,7 @@ describe('NaifState', () => {
         'HV-DC2-N05',
       );
       const time = el.querySelector('time')!;
-      expect(time.getAttribute('datetime'), 'the UTC instant').toBe('2026-12-01T08:46:02Z');
+      expect(time.getAttribute('datetime'), 'the UTC instant').toBe(AT_ISO);
       expect(time.textContent?.trim()).toBe(hhmm(AT));
       const retry = el.querySelector<HTMLButtonElement>('button')!;
       expect(retry.textContent?.trim()).toBe('Retry now');
@@ -258,14 +261,14 @@ describe('NaifState', () => {
       const { el, text } = setup((h) => {
         h.state.set('stale');
         h.source.set('HV-DC2-N05');
-        h.asOf.set('2026-12-01T08:46:02Z');
+        h.asOf.set(AT_ISO);
       });
       expect(el.querySelector('.naif-state__ring'), 'the dashed ring').not.toBeNull();
       expect(el.querySelector('.naif-state__warn')).toBeNull();
       expect(text('.naif-state__said')).toBe(
         `Data as of ${hhmm(AT)} — HV-DC2-N05 has not reported since.`,
       );
-      expect(el.querySelector('time')?.getAttribute('datetime')).toBe('2026-12-01T08:46:02Z');
+      expect(el.querySelector('time')?.getAttribute('datetime')).toBe(AT_ISO);
     });
   });
 

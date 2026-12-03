@@ -4,6 +4,7 @@ import {
   Component,
   DOCUMENT,
   EnvironmentInjector,
+  LOCALE_ID,
   Injectable,
   ViewEncapsulation,
   booleanAttribute,
@@ -18,6 +19,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifButton } from '../button/button';
 import { NaifField, NaifInput } from '../field/field';
 import { NaifIcon } from '../icon/icon';
@@ -106,14 +108,17 @@ export interface NaifConfirmOptions {
           </li>
         }
         @if (more() > 0) {
-          <li class="naif-confirm__object naif-confirm__more">+{{ more() }} more</li>
+          <li class="naif-confirm__object naif-confirm__more">
+            {{ words.more(count(more())) }}
+          </li>
         }
       </ul>
     }
     @if (options().typeToConfirm; as name) {
       <div class="naif-confirm__type">
         <span class="naif-confirm__ask" aria-hidden="true"
-          >Type <span class="naif-confirm__mono">{{ name }}</span> to confirm</span
+          >{{ words.typeToConfirm.head }}<span class="naif-confirm__mono">{{ name }}</span
+          >{{ words.typeToConfirm.tail }}</span
         >
         <naif-field [label]="typeLabel()" labelHidden>
           <input
@@ -129,7 +134,7 @@ export interface NaifConfirmOptions {
     }
     <naif-dialog-footer [note]="options().note ?? ''">
       <button naif-button variant="quiet" data-naif-confirm-cancel (click)="answer(false)">
-        {{ options().cancelLabel ?? 'Cancel' }}
+        {{ options().cancelLabel ?? words.cancel }}
       </button>
       <button
         naif-button
@@ -239,7 +244,13 @@ export class NaifConfirmDialog {
 
   protected readonly shown = computed(() => (this.options().objects ?? []).slice(0, 5));
   protected readonly more = computed(() => (this.options().objects?.length ?? 0) - 5);
-  protected readonly typeLabel = computed(() => `Type ${this.options().typeToConfirm} to confirm`);
+  protected readonly words = inject(NAIF_TEXT);
+  private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID));
+  protected readonly count = (n: number) => this.numbers.format(n);
+  protected readonly typeLabel = computed(() => {
+    const ask = this.words.typeToConfirm;
+    return `${ask.head}${this.options().typeToConfirm}${ask.tail}`;
+  });
   protected readonly matches = computed(() => {
     const name = this.options().typeToConfirm;
     return !name || this.typed().trim() === name;

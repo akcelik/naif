@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   ViewEncapsulation,
+  inject,
   input,
   signal,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifButton } from '../button/button';
 
 /**
@@ -30,12 +32,14 @@ import { NaifButton } from '../button/button';
       size="s"
       iconOnly
       [icon]="copied() ? 'check' : 'copy'"
-      [attr.aria-label]="label()"
+      [attr.aria-label]="label() || words.copy('')"
       (click)="copyValue()"
       (blur)="copied.set(false)"
       (mouseleave)="copied.set(false)"
     ></button>
-    <span class="naif-copy__said" aria-live="polite">{{ copied() ? copiedLabel() : '' }}</span>`,
+    <span class="naif-copy__said" aria-live="polite">{{
+      copied() ? copiedLabel() || words.copied : ''
+    }}</span>`,
   host: { class: 'naif-copy' },
   styles: [
     `
@@ -58,10 +62,11 @@ import { NaifButton } from '../button/button';
 export class NaifCopy {
   /** What is copied: the text, or a function that reads it at the press. */
   readonly text = input.required<string | (() => string)>();
-  /** The button's accessible name: "Copy object ID". */
-  readonly label = input('Copy');
-  /** Said to assistive technology once the value is on the clipboard. */
-  readonly copiedLabel = input('Copied');
+  /** The button's accessible name: "Copy object ID". Empty: the words' "Copy" (`provideNaifText`). */
+  readonly label = input('');
+  /** Said to assistive technology once the value is on the clipboard. Empty: the words' "Copied". */
+  readonly copiedLabel = input('');
+  protected readonly words = inject(NAIF_TEXT);
 
   protected readonly copied = signal(false);
 

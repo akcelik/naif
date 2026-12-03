@@ -9,6 +9,8 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
+import { naifMoment } from '../text/moment';
 import { naifBreakable } from '../page-header/page-header';
 import { NaifTooltip } from '../tooltip/tooltip';
 
@@ -63,7 +65,7 @@ interface Place {
   host: {
     class: 'naif-stat-strip',
     role: 'group',
-    '[attr.aria-label]': 'ariaLabel() || null',
+    '[attr.aria-label]': 'ariaLabel() || words.summary',
     '[style.--naif-stat-cols-l]': 'columns().l',
     '[style.--naif-stat-cols-m]': 'columns().m',
     '[style.--naif-stat-cols-s]': 'columns().s',
@@ -229,8 +231,9 @@ interface Place {
   ],
 })
 export class NaifStatStrip {
+  protected readonly words = inject(NAIF_TEXT);
   /** The strip's accessible name. */
-  readonly ariaLabel = input('Summary');
+  readonly ariaLabel = input('');
 
   private readonly stats = contentChildren(NaifStat, { descendants: true });
 
@@ -296,12 +299,13 @@ export class NaifStatStrip {
       <ng-content />
       @if (time(); as t) {
         <span class="naif-stat__as-of"
-          ><span class="naif-stat__ring" aria-hidden="true"></span>as of
-          <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time></span
+          ><span class="naif-stat__ring" aria-hidden="true"></span>{{ words.asOf.head
+          }}<time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time
+          >{{ words.asOf.tail }}</span
         >
       } @else if (stale()) {
         <span class="naif-stat__as-of"
-          ><span class="naif-stat__ring" aria-hidden="true"></span>out of date</span
+          ><span class="naif-stat__ring" aria-hidden="true"></span>{{ words.outOfDate }}</span
         >
       }
     </dd>
@@ -382,22 +386,10 @@ export class NaifStat {
     return parts;
   });
 
-  private readonly clock = computed(
-    () =>
-      new Intl.DateTimeFormat(this.locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }),
-  );
+  protected readonly words = inject(NAIF_TEXT);
 
-  /** "as of" — HH:mm in the user's time zone, the ISO instant in UTC — while stale. */
-  protected readonly time = computed(() => {
-    const value = this.asOf();
-    if (!this.stale() || value === null || value === undefined || value === '') return null;
-    const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    const iso = date.toISOString().replace(/\.000Z$/, 'Z');
-    return { local: this.clock().format(date), iso };
-  });
+  /** "as of" — HH:mm in the user's time zone, the day when not today, the instant in UTC — while stale. */
+  protected readonly time = computed(() =>
+    this.stale() ? naifMoment(this.asOf(), this.locale) : null,
+  );
 }

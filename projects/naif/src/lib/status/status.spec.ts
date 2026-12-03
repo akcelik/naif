@@ -90,7 +90,8 @@ describe('NaifStatus', () => {
 
   it('asOf reads "· as of HH:mm" in local time, with the ISO UTC instant on hover', () => {
     const { fixture, host, status } = setup();
-    const when = new Date(2026, 11, 1, 11, 46, 0);
+    const day = new Date();
+    const when = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 11, 46, 0);
     host.asOf.set(when);
     fixture.detectChanges();
     const asOf = status.querySelector('.naif-status__as-of') as HTMLElement;
@@ -109,7 +110,8 @@ describe('NaifStatus', () => {
 
   it('asOf takes an ISO string, and midnight is 00', () => {
     const { fixture, host, status } = setup();
-    const when = new Date(2026, 11, 1, 0, 5, 0);
+    const day = new Date();
+    const when = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, 5, 0);
     host.asOf.set(when.toISOString());
     fixture.detectChanges();
     expect(status.querySelector('time')?.textContent).toBe('00:05');

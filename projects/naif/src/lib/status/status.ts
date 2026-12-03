@@ -8,6 +8,8 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
+import { naifMoment } from '../text/moment';
 import { NaifTooltip } from '../tooltip/tooltip';
 
 /** The seven states an object can be in (spec §9). */
@@ -48,10 +50,12 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
     <span class="naif-status__text"><ng-content /></span>
     @if (time(); as t) {
       <span class="naif-status__as-of">
-        · as of <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time>
-      </span>
+        · {{ words.asOf.head
+        }}<time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time
+        >{{ words.asOf.tail }}</span
+      >
     } @else if (stale()) {
-      <span class="naif-status__as-of">· out of date</span>
+      <span class="naif-status__as-of">· {{ words.outOfDate }}</span>
     }`,
   host: {
     class: 'naif-status',
@@ -192,24 +196,8 @@ export class NaifStatus {
     this.stale() ? 'unknown' : this.state(),
   );
 
-  private readonly clock = computed(
-    () =>
-      new Intl.DateTimeFormat(this.locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      }),
-  );
+  protected readonly words = inject(NAIF_TEXT);
 
-  /** HH:mm in the user's time zone, and the ISO 8601 instant in UTC. */
-  protected readonly time = computed(() => {
-    const value = this.asOf();
-    if (value === null || value === undefined || value === '') return null;
-    const date = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(date.getTime())) return null;
-    return {
-      local: this.clock().format(date),
-      iso: date.toISOString().replace(/\.000Z$/, 'Z'),
-    };
-  });
+  /** HH:mm in the user's time zone — with the day when not today — and the instant in UTC. */
+  protected readonly time = computed(() => naifMoment(this.asOf(), this.locale));
 }

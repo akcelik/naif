@@ -19,6 +19,7 @@ import {
   forwardRef,
   untracked,
 } from '@angular/core';
+import { NAIF_SHELL_TEXT } from './text';
 import { NAIF_SHELL_REGIONS } from './shell-regions';
 
 /**
@@ -124,7 +125,7 @@ interface ShellSearch {
       class="naif-shell__skip"
       [attr.href]="'#' + mainId()"
       (click)="skipToContent($event)"
-      >{{ skipLabel() }}</a
+      >{{ skipLabel() || shellText.skip }}</a
     >
     <div class="naif-shell__grid">
       <ng-content />
@@ -387,8 +388,9 @@ export class NaifShell implements OnInit {
   readonly storageKey = input('naif-shell');
   /** Ctrl K and ⌘K focus the search; off where several shells share a page. */
   readonly searchShortcut = input(true, { transform: booleanAttribute });
-  /** The skip link's words. */
-  readonly skipLabel = input('Skip to content');
+  /** The skip link's words. Empty: the words' "Skip to content" (`provideNaifShellText`). */
+  readonly skipLabel = input('');
+  protected readonly shellText = inject(NAIF_SHELL_TEXT);
 
   private readonly measured = signal<NaifShellTier | null>(null);
   /** The tier of the shell's width now; `wide` until it is measured. */

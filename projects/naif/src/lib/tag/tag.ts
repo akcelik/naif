@@ -14,6 +14,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NAIF_TEXT } from '../text/text';
 import { NaifIcon } from '../icon/icon';
 import { NaifTooltips } from '../tooltip/tooltip';
 
@@ -139,6 +140,7 @@ export class NaifTag {
   readonly label = input('');
   /** The remove button was pressed. */
   readonly removed = output<void>();
+  private readonly words = inject(NAIF_TEXT);
 
   constructor() {
     // The remove button is named after the words in the plate, which are
@@ -149,7 +151,7 @@ export class NaifTag {
         const button = this.remove()?.nativeElement;
         if (!button) return;
         const words = this.label() || (this.text().nativeElement.textContent ?? '').trim();
-        const name = words ? `Remove ${words}` : 'Remove';
+        const name = this.words.remove(words);
         if (button.getAttribute('aria-label') !== name) button.setAttribute('aria-label', name);
       },
     });

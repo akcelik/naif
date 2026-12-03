@@ -204,7 +204,7 @@ let nextId = 0;
   host: {
     class: 'naif-taskbar',
     '[class.naif-taskbar--open]': 'open()',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.aria-label]': 'label() || text.tasks',
     '(keydown)': 'onKeydown($event)',
   },
   styles: [
@@ -441,7 +441,7 @@ export class NaifTaskbar {
   private readonly toggle = viewChild.required('toggle', { read: ElementRef });
 
   /** The landmark's name. */
-  readonly label = input('Tasks');
+  readonly label = input('');
   /** The alarm summary on the right; none when not given. */
   readonly alarms = input<NaifAlarmSummary | null>(null);
 

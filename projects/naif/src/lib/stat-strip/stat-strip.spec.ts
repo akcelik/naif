@@ -135,7 +135,10 @@ describe('NaifStatStrip', () => {
     expect(asOf.querySelector('.naif-stat__ring')!.getAttribute('aria-hidden')).toBe('true');
     const time = asOf.querySelector('time')!;
     expect(time.getAttribute('datetime')).toBe('2026-12-02T08:46:00Z');
-    expect(time.textContent, 'HH:mm in the user’s zone').toMatch(/^\d\d:\d\d$/);
+    expect(time.textContent, 'HH:mm in the user’s zone').toMatch(/\d\d:\d\d$/);
+    expect(time.textContent, 'a day before today: its day is said too (R-40)').not.toMatch(
+      /^\d\d:\d\d$/,
+    );
     expect(asOf.textContent).toContain('as of');
   });
 
