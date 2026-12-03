@@ -67,7 +67,7 @@ export const VG_TRAIL: NaifCrumb[] = [
       >
         <ng-template>
           <naif-breadcrumb
-            ariaLabel="Breadcrumb states"
+            aria-label="Breadcrumb states"
             [items]="trail"
             current="DC2.TnD.VG.01"
             [appForceState]="{ 'li:nth-child(2) a': 'hover', 'li:nth-child(3) a': 'focus' }"
@@ -81,10 +81,14 @@ export const VG_TRAIL: NaifCrumb[] = [
         description="Bir sanal diskin yolu yedi halkadır; beşi aşan iz ortasını katlar. “…” bir menü açar, katlanan halkalar orada sırasıyla durur. Altında katlanmayan aynı iz dar bir sütunda: sığmayan halkalar ikinci satıra iner."
       >
         <ng-template>
-          <naif-breadcrumb ariaLabel="Folded breadcrumb" [items]="long" current="SQL-PRD-01.vhdx" />
+          <naif-breadcrumb
+            aria-label="Folded breadcrumb"
+            [items]="long"
+            current="SQL-PRD-01.vhdx"
+          />
           <div class="narrow">
             <naif-breadcrumb
-              ariaLabel="Wrapped breadcrumb"
+              aria-label="Wrapped breadcrumb"
               [items]="long"
               current="SQL-PRD-01.vhdx"
               [max]="0"
@@ -99,7 +103,7 @@ export const VG_TRAIL: NaifCrumb[] = [
           ['items', 'NaifCrumb[]', '—', 'Sayfanın üstündeki halkalar, en üstten (zorunlu)'],
           ['current', 'string', '—', 'Sayfanın kendisi; son halka, aria-current=page'],
           ['max', 'number', '5', 'Bu kadar halkayı aşınca orta katlanır; 0 katlamaz'],
-          ['ariaLabel', 'string', 'Breadcrumb', 'nav’ın adı'],
+          ['aria-label', 'string', 'Breadcrumb', 'nav’ın adı'],
           ['foldLabel', 'string', 'More levels', '“…” düğmesinin adı'],
         ]"
       />

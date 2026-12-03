@@ -11,9 +11,10 @@ import {
   inject,
   input,
   untracked,
+  type InputSignal,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifIcon } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 
 export type NaifButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost';
@@ -344,7 +345,7 @@ export class NaifButton {
   readonly variant = input<NaifButtonVariant>('secondary');
   readonly size = input<NaifButtonSize>('m');
   /** A Naif icon name drawn at 14px beside the label. */
-  readonly icon = input<string | undefined>(undefined);
+  readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
   readonly iconPosition = input<'start' | 'end'>('start');
   /**
    * Square, icon only. Its words, if written, stay its name for a screen

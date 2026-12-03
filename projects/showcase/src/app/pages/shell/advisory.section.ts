@@ -108,7 +108,7 @@ import { VG_SECTIONS } from './tabs.section';
       >
         <ng-template>
           <div class="head">
-            <naif-breadcrumb [items]="trail" ariaLabel="Breadcrumb, DC2.TnD.VG.01" />
+            <naif-breadcrumb [items]="trail" aria-label="Breadcrumb, DC2.TnD.VG.01" />
             <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
               <naif-status state="ok">Healthy</naif-status>
               <button naif-button icon="refresh">Rescan</button>
@@ -122,8 +122,8 @@ import { VG_SECTIONS } from './tabs.section';
                 [naifMenuTrigger]="more"
               ></button>
             </naif-page-header>
-            <naif-tabs ariaLabel="Volume group sections" [tabs]="sections" [(activeId)]="open" />
-            <naif-stat-strip ariaLabel="Volume group summary">
+            <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
+            <naif-stat-strip aria-label="Volume group summary">
               <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
               <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
               <div

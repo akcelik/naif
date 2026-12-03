@@ -75,7 +75,7 @@ const HALO_ROOM = 10;
  * a 1 px `line-rule` under it; the open section in the accent with a 2 px
  * accent mark on that line.
  *
- *   <naif-tabs ariaLabel="Volume group sections" [tabs]="sections" [(activeId)]="section" />
+ *   <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="section" />
  *
  *   sections: NaifTab[] = [
  *     { id: 'overview', label: 'Overview', link: 'overview' },
@@ -208,7 +208,8 @@ const HALO_ROOM = 10;
         }
       }
     </ng-template>`,
-  host: { class: 'naif-tabs' },
+  // The name goes to the bar; the element itself carries none (no role).
+  host: { class: 'naif-tabs', '[attr.aria-label]': 'null' },
   styles: [
     `
       .naif-tabs {
@@ -382,8 +383,8 @@ export class NaifTabs {
   readonly activeId = model<string | null>(null);
   /** `links`: a nav of links, `aria-current`. `tablist`: tabs and panels, ← → between them. */
   readonly mode = input<'links' | 'tablist'>('links');
-  /** The bar's accessible name ("Volume group sections"). Empty: the words' "Sections". */
-  readonly ariaLabel = input('');
+  /** The bar's accessible name, `aria-label="Volume group sections"`. Empty: the words' "Sections". */
+  readonly ariaLabel = input('', { alias: 'aria-label' });
   protected readonly words = inject(NAIF_TEXT);
 
   /** The tab that has the focus, in a tablist. */
@@ -457,17 +458,26 @@ export class NaifTabs {
     if (scrolls) this.reveal(untracked(this.activeId));
   }
 
-  /** The id of a tab's element, for a panel's `aria-labelledby`. */
+  /**
+   * The id of a tab's element, for a panel's `aria-labelledby`.
+   * @internal
+   */
   tabId(id: string): string {
     return `${this.uid}-tab-${slug(id)}`;
   }
 
-  /** The id a tab's panel takes (`naifTabPanel` sets it). */
+  /**
+   * The id a tab's panel takes (`naifTabPanel` sets it).
+   * @internal
+   */
   panelId(id: string): string {
     return `${this.uid}-panel-${slug(id)}`;
   }
 
-  /** A panel says it belongs to tab `id`; returns the way to take that back. */
+  /**
+   * A panel says it belongs to tab `id`; returns the way to take that back.
+   * @internal
+   */
   registerPanel(id: string): () => void {
     this.panels.update((set) => new Set(set).add(id));
     return () =>

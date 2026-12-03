@@ -30,7 +30,7 @@ import { NaifStat, NaifStatStrip, NaifStatTone } from './stat-strip';
         srLabel="Watch"
       ></div>
     </naif-stat-strip>
-    <naif-stat-strip id="units" ariaLabel="Capacity">
+    <naif-stat-strip id="units" aria-label="Capacity">
       <div
         naif-stat
         label="Free"

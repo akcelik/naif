@@ -3,3 +3,5 @@ docs/naif/
 # Generated from docs/naif/naif-tokens.json by scripts/tokens-build.mjs.
 projects/naif/src/styles/tokens.css
 dist/
+# Written by scripts/api-report.mjs from the published declarations.
+api/naif.api.md

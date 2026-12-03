@@ -12,6 +12,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { ɵnaifIsEmpty as naifIsEmpty } from '@akcelik/naif/core';
 import { naifMoment } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import {
@@ -19,7 +20,6 @@ import {
   NaifDatagridColumn,
   NaifDatagridId,
   NaifDatagridValue,
-  naifDatagridIsEmpty,
   NaifDatagridCell,
   NaifDatagridFooter,
   NaifDatagridRowAction,
@@ -520,13 +520,16 @@ export class NaifStateCompare<V = unknown> {
         desired: this.show(property.desired, property),
         configured: this.show(property.configured, property),
         observed: this.show(property.observed, property),
-        hasConfigured: !naifDatagridIsEmpty(property.configured),
+        hasConfigured: !naifIsEmpty(property.configured),
         since: comparison.state === 'drift' ? this.clockOf(property.since) : null,
       };
     });
   });
 
-  /** The toolbar's counts. */
+  /**
+   * The toolbar's counts.
+   * @internal
+   */
   readonly summary = computed(() => naifStateSummary(this.rows().map((r) => r.comparison)));
   protected readonly reconciled = computed(() => this.clockOf(this.reconciledAt()));
   protected readonly shownState = computed(() => {
@@ -577,7 +580,7 @@ export class NaifStateCompare<V = unknown> {
   /** A value as its cell says it: the property's format, else numbers by locale, booleans in words. */
   private show(value: V, property: NaifStateProperty<V>): Shown {
     const unit = property.unit ?? null;
-    const mono = !!property.mono && !naifDatagridIsEmpty(value);
+    const mono = !!property.mono && !naifIsEmpty(value);
     const none: Shown = { text: null, unit: null, mono: false };
     if (property.format) {
       const f = property.format(value);
@@ -585,7 +588,7 @@ export class NaifStateCompare<V = unknown> {
       if (typeof f === 'string') return { text: f, unit, mono };
       return f.value ? { text: f.value, unit: f.unit ?? unit, mono } : none;
     }
-    if (naifDatagridIsEmpty(value)) return none;
+    if (naifIsEmpty(value)) return none;
     if (typeof value === 'number') return { text: this.numbers.format(value), unit, mono };
     if (typeof value === 'boolean') {
       return { text: value ? this.text.on : this.text.off, unit, mono: false };

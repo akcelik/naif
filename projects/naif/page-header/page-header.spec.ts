@@ -2,7 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifKind } from '@akcelik/naif/glyph';
 import { NaifStatus } from '@akcelik/naif/status';
-import { NaifPageHeader, naifBreakable } from './page-header';
+import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
+import { NaifPageHeader } from './page-header';
 
 @Component({
   imports: [NaifPageHeader, NaifStatus],

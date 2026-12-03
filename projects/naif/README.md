@@ -91,6 +91,54 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   (`[naif-datagrid] 600 rows, and nobody listens to (query)…`). Production
   builds carry none of it.
 
+## Versioning
+
+Naif follows [Semantic Versioning](https://semver.org/). Before 1.0 a minor
+version may still break; from 1.0 only a major version does.
+
+**What is public**
+
+- Every name exported from `@akcelik/naif` and its entry points, as the
+  repository's [`api/naif.api.md`](https://github.com/akcelik/naif/blob/main/api/naif.api.md)
+  writes it down — not names starting with `ɵ`, not protected members, and
+  not members whose documentation says `@internal` (one component's
+  handshake with another).
+- In templates: selectors, inputs and outputs by the names you bind
+  (`aria-label`, `[(value)]`), and the slots a component projects
+  (`[naifDatagridToolbar]`, `naif-dialog-footer`).
+- In styles: the `--nf-*` tokens; `data-theme` and `data-naif-density`; and
+  the six component properties their documentation names —
+  `--naif-icon-size`, `--naif-glyph-edge`, `--naif-glyph-ink`,
+  `--naif-state-inset`, `--naif-toasts-bottom`, `--naif-tree-pad`.
+- The stored keys (`naif-theme`, `naif-density`) and `NAIF_BOOT_SCRIPT` with
+  its CSP hash.
+
+**Not public:** a component's markup and its `naif-*` classes, every other
+`--naif-*` property, and the English the components say by default. Style a
+component through its inputs and the tokens, and give your own words through
+the providers: then a version that redraws a component, or says something
+better, changes nothing for you.
+
+**Which version a change needs**
+
+- **Patch:** a fix that keeps the API — a drawing brought back to the
+  specification, a keyboard or assistive-technology fix (even one that
+  changes an ARIA attribute), a performance fix.
+- **Minor:** anything added — a component, an input, an output, an icon, a
+  token, an entry point, a word to translate; a token's value tuned; a
+  default English word bettered; the next Angular major supported beside the
+  current one; a name marked `@deprecated`, with what replaces it.
+- **Major:** anything removed or renamed, or changed so that code that
+  compiled no longer does — a name, an input, an output, a selector, a slot,
+  an entry point, an icon name, a token; an Angular major no longer
+  supported; the boot script or the stored keys changed. A deprecated name
+  goes no sooner than the next major.
+
+`npm run check:package` compares the built package with the API record and
+fails on any difference, saying whether it is only an addition (a minor
+version) or a removal or change (a major one). Decision K-35 in the
+repository has the reasoning.
+
 ## Changes
 
 What each version changed, and what to do about it, is in

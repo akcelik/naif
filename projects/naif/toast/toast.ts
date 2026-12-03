@@ -398,13 +398,20 @@ export class NaifToasts {
   readonly items: Signal<readonly NaifToastItem[]> = computed(() =>
     this.entries().map((e) => ({ id: e.id, toast: e.data(), ref: e.ref })),
   );
-  /** Counts every toast shown: the outlet raises itself above an open dialog on each. */
+  /**
+   * Counts every toast shown: the outlet raises itself above an open dialog on each.
+   * @internal
+   */
   readonly arrivals = this.arrived.asReadonly();
-  /** The settings in effect. */
+  /**
+   * The settings in effect.
+   * @internal
+   */
   readonly settings = this.configured.asReadonly();
   /**
    * @internal The stack that shows the toasts: the one placed last, or the
    * one made in `<body>`. Any other stack is empty, so no toast shows twice.
+   * @internal
    */
   readonly inUse: Signal<NaifToastOutlet | null> = computed(() => this.outlets().at(-1) ?? null);
 
@@ -452,7 +459,10 @@ export class NaifToasts {
     this.entries.set([]);
   }
 
-  /** The pointer is over it, or focus is in it: its time stops; off, it goes on. */
+  /**
+   * The pointer is over it, or focus is in it: its time stops; off, it goes on.
+   * @internal
+   */
   hold(id: number, by: 'hover' | 'focus', on: boolean): void {
     const e = this.find(id);
     if (!e) return;
@@ -477,6 +487,7 @@ export class NaifToasts {
    * @internal A toast left the screen while held — pushed behind "+N more",
    * or its stack went: no pointer or focus leaves an element that is gone,
    * so its holds let go and its time goes on (K-13).
+   * @internal
    */
   release(id: number): void {
     const e = this.find(id);
@@ -492,6 +503,7 @@ export class NaifToasts {
   /**
    * @internal A stack says it is there. A stack placed in the app (in the
    * shell) takes over from the one made in `<body>`, which goes.
+   * @internal
    */
   attach(outlet: NaifToastOutlet): void {
     this.outlets.update((list) => [...list.filter((o) => o !== outlet), outlet]);
@@ -502,6 +514,7 @@ export class NaifToasts {
    * @internal A stack goes (its page or shell went). The one placed before
    * it shows the toasts again; with none left, toasts still on screen move
    * to a stack made in `<body>`, so a running job's toast is never lost.
+   * @internal
    */
   detach(outlet: NaifToastOutlet): void {
     this.outlets.update((list) => list.filter((o) => o !== outlet));

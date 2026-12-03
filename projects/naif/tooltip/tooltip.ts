@@ -196,12 +196,18 @@ export class NaifTooltips implements OnDestroy {
   /** The tooltip element's id, for `aria-describedby`. */
   readonly id = `naif-tooltip-${NaifTooltips.next++}`;
 
-  /** The tooltip element, once it exists (the first hover or focus creates it). */
+  /**
+   * The tooltip element, once it exists (the first hover or focus creates it).
+   * @internal
+   */
   get element(): HTMLElement | null {
     return this.ref ? (this.ref.location.nativeElement as HTMLElement) : null;
   }
 
-  /** True while the tooltip is on screen. */
+  /**
+   * True while the tooltip is on screen.
+   * @internal
+   */
   get isShown(): boolean {
     return this.shown;
   }

@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { NaifIcon, type NaifIconName } from '@akcelik/naif/icon';
+import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
 
 /**
@@ -29,7 +29,7 @@ export interface NaifSegmentedOption<T = string> {
    * of a theme switch. The word still names the segment, even where
    * `iconOnly` keeps it from the eye.
    */
-  icon?: NaifIconName | (string & {});
+  icon?: NaifIconKey;
   /** Drawn after the word in mono, formatted for the locale ("1,284"). */
   count?: number;
   /**
@@ -112,7 +112,8 @@ let nextSegmented = 0;
         class="naif-segmented__text"
         [class.naif-segmented__text--hidden]="wordless(option)"
         [attr.data-text]="option.label"
-        >{{ option.label }}</span>
+        >{{ option.label }}</span
+      >
       @if (option.count !== undefined) {
         <span class="naif-segmented__count">{{ format(option.count) }}</span>
       }
@@ -209,7 +210,8 @@ let nextSegmented = 0;
       .naif-segmented--round .naif-segmented__segment--glyph {
         border-radius: 50%;
       }
-      .naif-segmented--round .naif-segmented__segment--glyph:not(.naif-segmented__segment--checked) {
+      .naif-segmented--round
+        .naif-segmented__segment--glyph:not(.naif-segmented__segment--checked) {
         background: transparent;
       }
       .naif-segmented.naif-segmented--round:not(.naif-segmented--off)

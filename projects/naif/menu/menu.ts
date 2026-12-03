@@ -15,8 +15,9 @@ import {
   input,
   output,
   signal,
+  type InputSignal,
 } from '@angular/core';
-import { NaifIcon } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer, NaifPlacement } from '@akcelik/naif/overlay';
 
 let nextId = 0;
@@ -240,7 +241,10 @@ const TYPEAHEAD_RESET = 500;
 })
 export class NaifMenu implements OnInit, OnDestroy {
   private readonly doc = inject(DOCUMENT);
-  /** The panel element. */
+  /**
+   * The panel element.
+   * @internal
+   */
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The panel's id, for the trigger's `aria-controls`. */
@@ -260,7 +264,10 @@ export class NaifMenu implements OnInit, OnDestroy {
   private readonly items = contentChildren(NaifMenuItem, { descendants: true });
   /** What opened it — a trigger, or an item of the parent menu; null while closed. */
   private readonly opener = signal<HTMLElement | null>(null);
-  /** The element that opened it now; null while closed. */
+  /**
+   * The element that opened it now; null while closed.
+   * @internal
+   */
   readonly openedFrom = this.opener.asReadonly();
   readonly isOpen = computed(() => this.opener() !== null);
 
@@ -358,13 +365,19 @@ export class NaifMenu implements OnInit, OnDestroy {
     this.closed.emit();
   }
 
-  /** Close this menu and the one it opened from: an item ran, or Tab. */
+  /**
+   * Close this menu and the one it opened from: an item ran, or Tab.
+   * @internal
+   */
   closeAll(returnFocus = false): void {
     if (this.parent) this.parent.closeAll(returnFocus);
     else this.close(returnFocus);
   }
 
-  /** The pointer came onto an item: focus follows it, and its submenu opens. */
+  /**
+   * The pointer came onto an item: focus follows it, and its submenu opens.
+   * @internal
+   */
   hovered(item: NaifMenuItem): void {
     if (!this.isOpen()) return;
     item.host.focus({ preventScroll: true });
@@ -559,14 +572,20 @@ export class NaifMenu implements OnInit, OnDestroy {
 })
 export class NaifMenuItem {
   private static next = 0;
-  /** The item's button. */
+  /**
+   * The item's button.
+   * @internal
+   */
   readonly host = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
-  /** The menu it is written in. */
+  /**
+   * The menu it is written in.
+   * @internal
+   */
   readonly menu = inject(NaifMenu, { optional: true });
   protected readonly reasonId = `naif-menu-item-${NaifMenuItem.next++}-reason`;
 
   /** A Naif icon name, drawn at 14 px before the words. */
-  readonly icon = input<string | undefined>(undefined);
+  readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
   /** A keyboard shortcut on the right, in mono (`Ctrl+↵`). */
   readonly shortcut = input('');
   /** A short note on the right, in the tertiary ink. */
@@ -580,7 +599,10 @@ export class NaifMenuItem {
   /** A menu that opens beside this item: one level only. */
   readonly naifSubmenu = input<NaifMenu | null | undefined>(undefined);
 
-  /** It cannot run. */
+  /**
+   * It cannot run.
+   * @internal
+   */
   readonly off = computed(() => this.disabled() || !!this.disabledReason());
   protected readonly expanded = computed(() => this.naifSubmenu()?.openedFrom() === this.host);
 
@@ -599,7 +621,10 @@ export class NaifMenuItem {
     );
   }
 
-  /** The item's words, for type-ahead. */
+  /**
+   * The item's words, for type-ahead.
+   * @internal
+   */
   text(): string {
     const label = this.host.querySelector('.naif-menu-item__label');
     return (label?.textContent ?? '').trim();

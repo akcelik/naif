@@ -9,9 +9,10 @@ import {
   inject,
   input,
   signal,
+  type InputSignal,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NAIF_GLYPH_ICONS, NAIF_ICONS, NaifIconName } from './glyphs';
+import { NAIF_GLYPH_ICONS, NAIF_ICONS, NaifIconKey } from './glyphs';
 import { NaifIconShape, naifIconShapes } from './shapes';
 
 /**
@@ -125,7 +126,7 @@ export class NaifIcon {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   /** Built-in name (`NaifIconName`) or one added with `registerNaifIcon`. */
-  readonly name = input.required<NaifIconName | (string & {})>();
+  readonly name: InputSignal<NaifIconKey> = input.required<NaifIconKey>();
   /** Size in px: 12, 14, 15, 16, 20 or 24 (spec §21). Unset: inherited, else 16. */
   readonly size = input<number | undefined>(undefined);
   /** The pen; unset, it follows the name (`naifIconWeight`). */
@@ -133,6 +134,7 @@ export class NaifIcon {
   /** Accessible name. Empty: decorative and hidden from assistive technology. */
   readonly label = input('');
 
+  /** @internal */
   readonly shownWeight = computed<NaifIconWeight>(
     () => this.weight() ?? naifIconWeight(this.name()),
   );

@@ -93,7 +93,7 @@ export const VG_SECTIONS: NaifTab[] = [
         description="Bir birim grubunun bölümleri. Tıklayın: açık sekme değişir, yanındakiler yerinden oynamaz. CSVs'in sayacı sessiz, Recommendations'ınki bir bakış istediği için kehribar. Gerçek sayfada her sekmenin bir link'i ya da href'i olur; burada sayfa değişmesin diye yerinde değişir."
       >
         <ng-template>
-          <naif-tabs ariaLabel="Volume group sections" [tabs]="sections" [(activeId)]="open" />
+          <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
           <p class="said" aria-live="polite">
             <span class="said__key" lang="tr">Açık</span>
             <span class="mono">{{ open() }}</span>
@@ -120,7 +120,7 @@ export const VG_SECTIONS: NaifTab[] = [
                   }
                 </p>
                 <naif-tabs
-                  [ariaLabel]="s.name"
+                  [aria-label]="s.name"
                   [tabs]="[s.tab]"
                   [activeId]="s.active ? s.tab.id : null"
                   [appForceState]="s.force ? { '.naif-tab': s.force } : {}"
@@ -139,7 +139,7 @@ export const VG_SECTIONS: NaifTab[] = [
         <ng-template>
           <div class="narrow">
             <naif-tabs
-              ariaLabel="Volume group sections, narrow"
+              aria-label="Volume group sections, narrow"
               [tabs]="sections"
               [(activeId)]="narrowOpen"
             />
@@ -156,7 +156,7 @@ export const VG_SECTIONS: NaifTab[] = [
           <naif-tabs
             #capacity
             mode="tablist"
-            ariaLabel="Capacity views"
+            aria-label="Capacity views"
             [tabs]="views"
             [(activeId)]="view"
           />
@@ -186,7 +186,7 @@ export const VG_SECTIONS: NaifTab[] = [
           ['tabs', 'NaifTab[]', '—', 'Sekmeler, sırayla (zorunlu)'],
           ['activeId', 'model<string | null>', 'null', 'Açık sekme; tıklama ve oklar da yazar'],
           ['mode', 'links | tablist', 'links', 'Bağlantılı nav ya da tablist + panel'],
-          ['ariaLabel', 'string', 'Sections', 'Çubuğun adı'],
+          ['aria-label', 'string', 'Sections', 'Çubuğun adı'],
           ['tabId(id) · panelId(id)', 'string', '—', 'Panel bağlamak için kimlikler'],
         ]"
       />

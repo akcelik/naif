@@ -22,7 +22,7 @@ import {
   NaifDatagridCell,
   NaifDatagridEmpty,
   NaifDatagridGroupHeader,
-  naifDatagridStateText,
+  ɵnaifDatagridStateText as naifDatagridStateText,
 } from '@akcelik/naif/datagrid';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NaifMeter } from '@akcelik/naif/meter';
@@ -445,7 +445,10 @@ export class NaifLedger {
     return v;
   }
 
-  /** The grid's own scroll element, for a page that focuses, restores or reads it. */
+  /**
+   * The grid's own scroll element, for a page that focuses, restores or reads it.
+   * @internal
+   */
   get scrollElement(): HTMLElement | undefined {
     return this.grid()?.scrollElement;
   }

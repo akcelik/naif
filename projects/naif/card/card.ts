@@ -15,7 +15,9 @@ import {
   numberAttribute,
   output,
   viewChild,
+  type InputSignal,
 } from '@angular/core';
+import type { NaifIconKey } from '@akcelik/naif/icon';
 import { NAIF_STALE, NaifStatus, NaifStatusState } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifGlyph, NaifKind } from '@akcelik/naif/glyph';
@@ -545,7 +547,7 @@ export class NaifCard {
   /** The object's kind: gives the glyph and the LABEL's first word. */
   readonly kind = input.required<NaifKind>();
   /** A glyph by name, when the kind's own is not the right one. */
-  readonly icon = input<string | null>(null);
+  readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
   /** The object's name. */
   readonly name = input.required<string>();
   /** Where the object lives: the LABEL reads "KIND · context". */

@@ -76,11 +76,17 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
 
   private readonly radios = contentChildren<NaifRadio<unknown>>(NaifRadio, { descendants: true });
   private readonly formDisabled = signal(false);
-  /** @internal */
+  /**
+   * @internal
+   * @internal
+   */
   readonly off = computed(() => this.disabled() || this.formDisabled());
 
   private onChange: (value: T | null) => void = () => undefined;
-  /** @internal */
+  /**
+   * @internal
+   * @internal
+   */
   onTouched: () => void = () => undefined;
 
   constructor() {
@@ -102,13 +108,19 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
       });
   }
 
-  /** @internal A radio was chosen. */
+  /**
+   * @internal A radio was chosen.
+   * @internal
+   */
   choose(value: T): void {
     this.value.set(value);
     this.onChange(value);
   }
 
-  /** @internal Puts every native radio back to the group's value. */
+  /**
+   * @internal Puts every native radio back to the group's value.
+   * @internal
+   */
   sync(): void {
     for (const radio of this.radios()) radio.sync();
   }
@@ -350,7 +362,10 @@ export class NaifRadio<T = string> {
     this.group.choose(this.value());
   }
 
-  /** @internal */
+  /**
+   * @internal
+   * @internal
+   */
   sync(): void {
     this.input().nativeElement.checked = this.checked();
   }

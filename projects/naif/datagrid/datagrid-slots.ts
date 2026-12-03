@@ -35,6 +35,7 @@ export interface NaifDatagridCellContext<T = any> {
 export class NaifDatagridCell {
   /** The column's key. */
   readonly key = input.required<string>({ alias: 'naifDatagridCell' });
+  /** @internal */
   readonly template = inject<TemplateRef<NaifDatagridCellContext>>(TemplateRef);
 
   // Types the template's context for strict templates; the body has nothing to check.
@@ -82,6 +83,7 @@ export interface NaifDatagridEmptyContext {
  */
 @Directive({ selector: 'ng-template[naifDatagridEmpty]' })
 export class NaifDatagridEmpty {
+  /** @internal */
   readonly template = inject<TemplateRef<NaifDatagridEmptyContext>>(TemplateRef);
 
   // Types the template's context for strict templates; the body has nothing to check.
@@ -119,6 +121,7 @@ export interface NaifDatagridRowActionContext<T = any> {
  */
 @Directive({ selector: 'ng-template[naifDatagridRowAction]' })
 export class NaifDatagridRowAction {
+  /** @internal */
   readonly template = inject<TemplateRef<NaifDatagridRowActionContext>>(TemplateRef);
 
   // Types the template's context for strict templates; the body has nothing to check.
@@ -144,6 +147,7 @@ export interface NaifDatagridGroupContext<T = any> {
  */
 @Directive({ selector: 'ng-template[naifDatagridGroup]' })
 export class NaifDatagridGroupHeader {
+  /** @internal */
   readonly template = inject<TemplateRef<NaifDatagridGroupContext>>(TemplateRef);
 
   // Types the template's context for strict templates; the body has nothing to check.
@@ -160,7 +164,10 @@ export class NaifDatagridGroupHeader {
  */
 @Directive({ selector: '[naifDatagridActionCell]', exportAs: 'naifDatagridActionCell' })
 export class NaifDatagridActionCell {
-  /** The menu written in this row's action template, if any. */
+  /**
+   * The menu written in this row's action template, if any.
+   * @internal
+   */
   readonly menu = signal<NaifMenu | null>(null);
 }
 

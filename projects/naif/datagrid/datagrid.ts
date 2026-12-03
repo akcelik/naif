@@ -32,7 +32,7 @@ import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
 import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '@akcelik/naif/menu';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
-import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import { ɵnaifIsEmpty as naifIsEmpty, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_STALE } from '@akcelik/naif/status';
 import { NaifDensityMode } from '@akcelik/naif/theme';
@@ -51,7 +51,6 @@ import {
   NaifDatagridSegment,
   NaifDatagridSort,
   NaifDatagridTone,
-  naifDatagridIsEmpty,
   naifDatagridKeepOrder,
   naifDatagridSegments,
   naifDatagridSort,
@@ -1223,7 +1222,10 @@ export class NaifDatagrid<T = any> {
   readonly problem = input<NaifProblem | null>(null);
   /** Retry, from the error or the line above the rows. */
   readonly retry = output<void>();
-  /** A refresh failed with rows on screen: they are stale. */
+  /**
+   * A refresh failed with rows on screen: they are stale.
+   * @internal
+   */
   readonly failed = computed(() => this.problem()?.kind === 'error' && this.rows().length > 0);
   /** The line above the rows: a partial answer, or a failed refresh. */
   protected readonly problemLine = computed(() => {
@@ -1311,6 +1313,7 @@ export class NaifDatagrid<T = any> {
         ? src.mode === 'server'
         : (src.big && this.asked.observed) || (prev?.source.mode === 'auto' && prev.value),
   });
+  /** @internal */
   readonly serverSide = this.server.asReadonly();
 
   protected readonly shownColumns = computed(() => {
@@ -1862,7 +1865,7 @@ export class NaifDatagrid<T = any> {
         text = f.value || null;
         unit = f.unit ?? unit;
       }
-    } else if (naifDatagridIsEmpty(raw)) text = null;
+    } else if (naifIsEmpty(raw)) text = null;
     else if (c.meter && num !== null) text = this.percents.format(num);
     else if (num !== null) text = this.numbers.format(num);
     else text = String(raw);
@@ -2052,7 +2055,10 @@ export class NaifDatagrid<T = any> {
     rows[to]?.focus();
   }
 
-  /** The grid's own scroll element, for a page that restores or reads it. */
+  /**
+   * The grid's own scroll element, for a page that restores or reads it.
+   * @internal
+   */
   get scrollElement(): HTMLElement | undefined {
     return this.scrollEl()?.nativeElement;
   }

@@ -23,7 +23,7 @@ const SECTIONS: NaifTab[] = [
   template: `
     <naif-tabs
       #bar
-      ariaLabel="Volume group sections"
+      aria-label="Volume group sections"
       [tabs]="tabs()"
       [mode]="mode()"
       [(activeId)]="active"
@@ -52,7 +52,7 @@ function setup(mode: 'links' | 'tablist' = 'links') {
 
 @Component({
   imports: [NaifTabs],
-  template: `<naif-tabs ariaLabel="Host" [tabs]="tabs" [(activeId)]="active" />`,
+  template: `<naif-tabs aria-label="Host" [tabs]="tabs" [(activeId)]="active" />`,
 })
 class Guarded {
   tabs: NaifTab[] = [

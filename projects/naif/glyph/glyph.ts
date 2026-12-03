@@ -4,8 +4,9 @@ import {
   ViewEncapsulation,
   computed,
   input,
+  type InputSignal,
 } from '@angular/core';
-import { NaifIcon, NaifIconName } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey, NaifIconName } from '@akcelik/naif/icon';
 
 /** The kinds of object Naif draws a card or a page header for (spec §11). */
 export type NaifKind = 'cluster' | 'host' | 'vm' | 'csv' | 'vg' | 'datacenter' | 'vswitch';
@@ -74,7 +75,7 @@ export class NaifGlyph {
   /** The object's kind; gives the glyph. */
   readonly kind = input<NaifKind | null>(null);
   /** A glyph by name, when the object is not one of the kinds. Wins over `kind`. */
-  readonly icon = input<NaifIconName | (string & {}) | null>(null);
+  readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
   /** `m` 28px with a 15px glyph (default), `l` 48px with a 24px glyph. */
   readonly size = input<'m' | 'l'>('m');
 

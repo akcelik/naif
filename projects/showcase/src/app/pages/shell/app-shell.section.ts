@@ -318,8 +318,8 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
               naifTooltip="More actions"
             ></button>
           </naif-page-header>
-          <naif-tabs [tabs]="tabs" [(activeId)]="tab" ariaLabel="Object sections" />
-          <naif-stat-strip ariaLabel="Object summary">
+          <naif-tabs [tabs]="tabs" [(activeId)]="tab" aria-label="Object sections" />
+          <naif-stat-strip aria-label="Object summary">
             <div naif-stat label="State" value="Online" sub="all paths up"></div>
             <div naif-stat label="Owner node" value="HV-DC2-N03" sub="since 08:12"></div>
             <div naif-stat label="Capacity" [value]="24" unit="TB" sub="4 volumes"></div>

@@ -3,6 +3,7 @@
  * pure steps the grid runs on the client — read a value, sort, page, group.
  * Kept apart from the component so they can be read, and tested, alone.
  */
+import { ɵnaifIsEmpty as naifIsEmpty } from '@akcelik/naif/core';
 
 /** A row's identity: what selection, focus and live updates hold on to. */
 export type NaifDatagridId = string | number;
@@ -147,25 +148,14 @@ export function naifDatagridValueOf<T>(column: NaifDatagridColumn<T>, row: T): u
     : undefined;
 }
 
-/** Nothing to say: null, undefined, NaN, an empty string or a date that is not one. */
-export function naifDatagridIsEmpty(value: unknown): boolean {
-  return (
-    value === null ||
-    value === undefined ||
-    value === '' ||
-    (typeof value === 'number' && Number.isNaN(value)) ||
-    (value instanceof Date && Number.isNaN(value.getTime()))
-  );
-}
-
 /**
  * Two values in natural order: numbers as numbers, dates as times, words by
  * the collator ("HV-DC2-N2" before "HV-DC2-N10"). Empty values go last in
  * either direction, so a sort never opens on a column of dashes.
  */
 export function naifDatagridCompare(a: unknown, b: unknown, collator: Intl.Collator): number {
-  const ea = naifDatagridIsEmpty(a);
-  const eb = naifDatagridIsEmpty(b);
+  const ea = naifIsEmpty(a);
+  const eb = naifIsEmpty(b);
   if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
   if (typeof a === 'number' && typeof b === 'number') return a - b;
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
@@ -191,7 +181,7 @@ export function naifDatagridSort<T>(
       const a = naifDatagridValueOf(column, x.row);
       const b = naifDatagridValueOf(column, y.row);
       // Empty values stay last whichever way the column is sorted.
-      if (naifDatagridIsEmpty(a) || naifDatagridIsEmpty(b)) d = naifDatagridCompare(a, b, collator);
+      if (naifIsEmpty(a) || naifIsEmpty(b)) d = naifDatagridCompare(a, b, collator);
       else d = naifDatagridCompare(a, b, collator) * sign;
     }
     return d || x.i - y.i;

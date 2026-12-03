@@ -9,12 +9,13 @@ import {
   input,
   output,
   signal,
+  type InputSignal,
 } from '@angular/core';
 import { ɵnaifLinkParts as naifLinkParts } from '@akcelik/naif/core';
 import { naifMoment } from '@akcelik/naif/text';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifIcon, NaifIconName } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
@@ -588,7 +589,7 @@ export class NaifState {
   /** One sentence more: what it affects, what can be done now. */
   readonly sentence = input('');
   /** The glyph in the dashed box (empty, forbidden, not found). */
-  readonly icon = input<NaifIconName | (string & {}) | null>(null);
+  readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
 
   // ── no match ──
   /** The search text that found nothing; said as text, never markup. */
@@ -645,7 +646,10 @@ export class NaifState {
   private readonly late = naifDelayed(
     () => this.state() === 'loading' || this.state() === 'refreshing',
   );
-  /** Loading or refreshing is on screen; any other state always is. */
+  /**
+   * Loading or refreshing is on screen; any other state always is.
+   * @internal
+   */
   readonly shown = computed(() => {
     const busy = this.state() === 'loading' || this.state() === 'refreshing';
     return !busy || !this.delayed() || this.late();
@@ -710,7 +714,10 @@ export class NaifState {
     () => this.icon() ?? (this.state() === 'forbidden' ? 'lock' : 'folder'),
   );
 
-  /** The error's code box: kind · source · request id, one line each. */
+  /**
+   * The error's code box: kind · source · request id, one line each.
+   * @internal
+   */
   readonly code = computed(() =>
     [
       firstLine(this.errorKind()),

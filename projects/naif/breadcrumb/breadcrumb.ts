@@ -121,7 +121,8 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
       }
     </ol>
   </nav>`,
-  host: { class: 'naif-breadcrumb' },
+  // The name goes to the nav; the element itself carries none (no role).
+  host: { class: 'naif-breadcrumb', '[attr.aria-label]': 'null' },
   styles: [
     `
       /* The trail: 12.5 in the tertiary ink, 8 px either side of each slash,
@@ -209,8 +210,8 @@ export class NaifBreadcrumb {
   readonly current = input('');
   /** Past this many levels (current included) the middle folds into "…". 0 never folds. */
   readonly max = input(5);
-  /** The navigation's name. Empty: the words' "Breadcrumb". */
-  readonly ariaLabel = input('');
+  /** The navigation's name, `aria-label="…"`. Empty: the words' "Breadcrumb". */
+  readonly ariaLabel = input('', { alias: 'aria-label' });
   /** The fold's accessible name. Empty: the words' "More levels". */
   readonly foldLabel = input('');
   protected readonly words = inject(NAIF_TEXT);

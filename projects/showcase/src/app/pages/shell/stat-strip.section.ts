@@ -58,7 +58,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
         description="Bir birim grubunun altı ölçüsü. Volumes özellikle iyi olduğu için yeşil, Storage QoS bir bakış istediği için kehribar; geri kalanı sessiz. Fullest'in alt satırı bir CSV'nin adıdır, mono."
       >
         <ng-template>
-          <naif-stat-strip ariaLabel="Volume group summary">
+          <naif-stat-strip aria-label="Volume group summary">
             <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
             <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
             <div
@@ -101,7 +101,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
         description="Özellikle iyi, eşiği aşan, kritik ve eski. Rengi olmayan bir sayı durumunu ekran okuyucuya sözle de söyler. Son değer üç yoklamadır gelmedi: tonu ne olursa olsun griye döner, yanında kesik halka ve saat durur; saatin UTC karşılığı ipucundadır."
       >
         <ng-template>
-          <naif-stat-strip ariaLabel="Tones and stale data">
+          <naif-stat-strip aria-label="Tones and stale data">
             <div naif-stat label="Nodes" value="4 of 4 up" tone="ok" sub="N+1 holds"></div>
             <div
               naif-stat
@@ -149,7 +149,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
             </div>
             <div class="width width--900">
               <p class="nf-label width__name" lang="tr">900 px · beş ölçü</p>
-              <naif-stat-strip ariaLabel="Five measures at 900 px">
+              <naif-stat-strip aria-label="Five measures at 900 px">
                 <div
                   naif-stat
                   label="Volumes"
@@ -165,7 +165,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
             </div>
           </div>
           <ng-template #six let-name="name">
-            <naif-stat-strip [ariaLabel]="name">
+            <naif-stat-strip [aria-label]="name">
               <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
               <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
               <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB to the limit"></div>
@@ -187,7 +187,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
       <app-api-table
         of="NaifStatStrip"
         [rows]="[
-          ['ariaLabel', 'string', 'Summary', 'Grubun adı'],
+          ['aria-label', 'string', 'Summary', 'Grubun adı'],
           ['<div naif-stat>', 'içerik', '—', 'Hücreler; dl içinde dt + dd'],
         ]"
       />

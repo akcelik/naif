@@ -165,6 +165,9 @@ export class NaifLoadingLine {
   readonly delayed = input(true, { transform: booleanAttribute });
 
   private readonly late = naifDelayed(() => this.active());
-  /** True while the line is on screen. */
+  /**
+   * True while the line is on screen.
+   * @internal
+   */
   readonly shown = computed(() => (this.delayed() ? this.late() : this.active()));
 }

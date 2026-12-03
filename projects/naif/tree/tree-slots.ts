@@ -37,6 +37,7 @@ export interface NaifTreeRowActionContext {
  */
 @Directive({ selector: 'ng-template[naifTreeRowAction]' })
 export class NaifTreeRowAction {
+  /** @internal */
   readonly template = inject<TemplateRef<NaifTreeRowActionContext>>(TemplateRef);
 
   // Types the template's context for strict templates; the body has nothing to check.

@@ -1,6 +1,28 @@
-/* Public API of @akcelik/naif/tree. */
-export * from './tree-model';
-export * from './tree-text';
+/*
+ * Public API of @akcelik/naif/tree. The pure steps of K-19 — index, rows,
+ * guides, window, path — are a page's to call; the rest is the tree's own
+ * (K-35).
+ */
+export {
+  type NaifTreeId,
+  type NaifTreeNode,
+  type NaifTreeSeverity,
+  type NaifTreeEntry,
+  type NaifTreeIndex,
+  naifTreeIndex,
+  type NaifTreeGuide,
+  naifTreeGuides,
+  type NaifTreeRow,
+  naifTreeRows,
+  naifTreeWindow,
+  naifTreePath,
+} from './tree-model';
+export {
+  type NaifTreeText,
+  NAIF_TREE_TEXT_EN,
+  NAIF_TREE_TEXT,
+  provideNaifTreeText,
+} from './tree-text';
 export * from './tree';
-export * from './tree-slots';
+export { type NaifTreeRowActionContext, NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
 export * from './tree-panel';

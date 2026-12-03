@@ -10,7 +10,7 @@ import {
   input,
 } from '@angular/core';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
-import { naifBreakable } from '@akcelik/naif/page-header';
+import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
 /** A stat's value is coloured only when it is out of the normal, or notably good. */
@@ -231,8 +231,8 @@ interface Place {
 })
 export class NaifStatStrip {
   protected readonly words = inject(NAIF_TEXT);
-  /** The strip's accessible name. */
-  readonly ariaLabel = input('');
+  /** The strip's accessible name, `aria-label="…"`. */
+  readonly ariaLabel = input('', { alias: 'aria-label' });
 
   private readonly stats = contentChildren(NaifStat, { descendants: true });
 
@@ -242,7 +242,10 @@ export class NaifStatStrip {
     return { l: columnsFor(n, MOST.l), m: columnsFor(n, MOST.m), s: columnsFor(n, MOST.s) };
   });
 
-  /** Where `stat` stands at each width. */
+  /**
+   * Where `stat` stands at each width.
+   * @internal
+   */
   placeOf(stat: NaifStat): Record<Size, Place> | null {
     const stats = this.stats();
     const i = stats.indexOf(stat);

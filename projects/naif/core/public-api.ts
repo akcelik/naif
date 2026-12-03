@@ -7,6 +7,7 @@ export type { NaifShellRegion } from './shell-regions';
 
 export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
 export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';
+export { naifBreakable as ɵnaifBreakable, naifIsEmpty as ɵnaifIsEmpty } from './text-parts';
 export {
   NAIF_SHELL_REGIONS as ɵNAIF_SHELL_REGIONS,
   type NaifShellRegions as ɵNaifShellRegions,

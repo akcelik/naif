@@ -148,6 +148,7 @@ function unlockScroll(doc: Document): void {
  */
 @Directive({ selector: 'ng-template[naifDialogBody]' })
 export class NaifDialogBody {
+  /** @internal */
   readonly template = inject(TemplateRef);
 }
 

@@ -84,11 +84,20 @@ export class NaifTasks {
   readonly failed = computed(() => this.list().filter((t) => t.state === 'failed'));
   /** The task panel is open. */
   readonly panelOpen = this.open.asReadonly();
-  /** The last ending, in words, for a polite live region; never a percentage. */
+  /**
+   * The last ending, in words, for a polite live region; never a percentage.
+   * @internal
+   */
   readonly announcement = this.said.asReadonly();
-  /** Counts the tasks added: the taskbar that holds the newest work links the toasts to its panel. */
+  /**
+   * Counts the tasks added: the taskbar that holds the newest work links the toasts to its panel.
+   * @internal
+   */
   readonly added = this.adds.asReadonly();
-  /** Counts the requests to show the panel and move focus into it. */
+  /**
+   * Counts the requests to show the panel and move focus into it.
+   * @internal
+   */
   readonly focusRequests = this.asked.asReadonly();
 
   /** Start a task; it runs until `finish` or `fail`. */

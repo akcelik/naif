@@ -11,9 +11,10 @@ import {
   forwardRef,
   inject,
   input,
+  type InputSignal,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifIcon } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 
 /** `null` and `undefined` read as "none", so `[error]="errors?.message"` just works. */
 const text = (value: string | null | undefined): string => value ?? '';
@@ -44,14 +45,21 @@ export type NaifFieldElement =
 })
 export abstract class NaifFieldControl {
   protected readonly field = inject(NaifField, { optional: true });
-  /** The control's own element: the native control, or the component that holds one. */
+  /**
+   * The control's own element: the native control, or the component that holds one.
+   * @internal
+   */
   readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  /** The native element the field wires: the host itself, unless the control names another. */
+  /**
+   * The native element the field wires: the host itself, unless the control names another.
+   * @internal
+   */
   get element(): NaifFieldElement {
     return this.host as NaifFieldElement;
   }
   /** False where the control binds the wiring on its `element` itself. */
   protected readonly wiresHost: boolean = true;
+  /** @internal */
   abstract readonly kind: 'input' | 'textarea' | 'select' | 'combobox';
   /**
    * The control's own id, written or bound (`id`, `[id]`). The field's
@@ -342,7 +350,10 @@ export abstract class NaifFieldControl {
 export class NaifField {
   private static next = 0;
   private readonly uid = `naif-field-${NaifField.next++}`;
-  /** The id a control without one of its own is given. */
+  /**
+   * The id a control without one of its own is given.
+   * @internal
+   */
   readonly controlId = `${this.uid}-control`;
   protected readonly unitId = `${this.uid}-unit`;
   protected readonly hintId = `${this.uid}-hint`;
@@ -359,7 +370,7 @@ export class NaifField {
   /** The unit after the value, inside the plate ("GB", "%"). */
   readonly unit = input('');
   /** A Naif icon before the value, at 14px. A search gets `search` unless told otherwise. */
-  readonly icon = input<string | undefined>(undefined);
+  readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
   /**
    * The plate's height, the buttons' three (spec §6 `control-s / m / l`,
    * review R-43): `s` 28 px beside a small button in a toolbar, `m` 32 px,
@@ -375,7 +386,10 @@ export class NaifField {
       control?.kind === 'input' && (control.element as HTMLInputElement).type === 'search';
     return this.icon() || (search ? 'search' : undefined);
   });
-  /** The ids the control is described by: unit, hint, error — those shown. */
+  /**
+   * The ids the control is described by: unit, hint, error — those shown.
+   * @internal
+   */
   readonly describedBy = computed(() =>
     [
       this.unit() ? this.unitId : '',
@@ -431,6 +445,7 @@ export class NaifField {
 export class NaifInput extends NaifFieldControl {
   // Written out: an inferred type is widened to string in the emitted
   // declarations, which a strict consumer then rejects (a fresh app found it).
+  /** @internal */
   readonly kind: 'input' | 'textarea' = this.element.tagName === 'TEXTAREA' ? 'textarea' : 'input';
 
   protected clearSearch(event: Event): void {
@@ -456,5 +471,6 @@ export class NaifInput extends NaifFieldControl {
   providers: [{ provide: NaifFieldControl, useExisting: forwardRef(() => NaifSelect) }],
 })
 export class NaifSelect extends NaifFieldControl {
+  /** @internal */
   readonly kind = 'select' as const;
 }

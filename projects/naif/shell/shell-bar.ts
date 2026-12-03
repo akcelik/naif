@@ -6,11 +6,12 @@ import {
   ViewEncapsulation,
   inject,
   input,
+  type InputSignal,
 } from '@angular/core';
 import { NAIF_SHELL_TEXT } from './text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifGlyph } from '@akcelik/naif/glyph';
-import { NaifIconName } from '@akcelik/naif/icon';
+import { NaifIconKey } from '@akcelik/naif/icon';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifShell } from './shell';
 
@@ -129,7 +130,7 @@ export class NaifShellBar {
   /** The product's name beside the glyph: "Console". */
   readonly product = input.required<string>();
   /** The glyph in the brand's tile. */
-  readonly glyph = input<NaifIconName | (string & {})>('app');
+  readonly glyph: InputSignal<NaifIconKey> = input<NaifIconKey>('app');
   /** The menu button's name, under 720 px. */
   readonly menuLabel = input('');
   protected readonly shellText = inject(NAIF_SHELL_TEXT);

@@ -5,10 +5,12 @@ import {
   computed,
   inject,
   input,
+  type InputSignal,
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifGlyph, NaifKind } from '@akcelik/naif/glyph';
-import { NaifIconName } from '@akcelik/naif/icon';
+import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
+import { NaifIconKey } from '@akcelik/naif/icon';
 import { NgTemplateOutlet } from '@angular/common';
 
 /**
@@ -165,7 +167,7 @@ export class NaifPageHeader {
   /** The object's kind: its glyph, and the first word of the label. */
   readonly kind = input<NaifKind | null>(null);
   /** A glyph by name, when the object is not one of the kinds. Wins over `kind`'s glyph. */
-  readonly icon = input<NaifIconName | (string & {}) | null>(null);
+  readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
   /** Where it is, after the kind: "DC2" in "VOLUME GROUP · DC2". */
   readonly context = input('');
   /** The whole label, in place of the kind's word and the context. */
@@ -184,9 +186,4 @@ export class NaifPageHeader {
 
   /** The name in pieces that may break after a dot, a dash or a slash, never inside one. */
   protected readonly headingParts = computed(() => naifBreakable(this.heading()));
-}
-
-/** A name cut after each dot, dash, underscore, slash or colon: where it may break onto a new line. */
-export function naifBreakable(name: string): string[] {
-  return name.split(/(?<=[.\-_/\\:])/).filter(Boolean);
 }

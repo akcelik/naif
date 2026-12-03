@@ -48,7 +48,16 @@ npm start          # the showcase, http://localhost:4200
 npm test
 npm run lint
 npm run gates      # tokens, style, contrast, icons
+npm run check:package   # the package as published, and its public API
 ```
+
+The public API is written down in `api/naif.api.md`, from the published
+declarations. `npm run check:package` fails while the package and the record
+differ, and says whether the difference is only an addition (a minor version)
+or a removal or change (a major one). When the change is meant,
+`npm run api:update` writes the record anew; commit it with the change and
+say it in the CHANGELOG. What counts as public is in the package README
+("Versioning") and decision K-35.
 
 With the showcase running (`npm start`), `npm run verify` checks every page in
 both themes with axe-core (WCAG 2.0/2.1 A and AA, and 2.2's target size) and at

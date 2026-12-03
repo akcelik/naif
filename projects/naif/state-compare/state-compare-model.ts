@@ -4,7 +4,7 @@
  * (observed) — and the one rule that reads them. Pure, so it can be read,
  * and tested, alone; the state comparison component draws what it says.
  */
-import { naifDatagridIsEmpty } from '@akcelik/naif/datagrid';
+import { ɵnaifIsEmpty as naifIsEmpty } from '@akcelik/naif/core';
 
 /**
  * A property's state, one per row:
@@ -80,8 +80,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 export function naifStateEquals(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   // Nothing said, either way: the grid draws both as "—".
-  const ea = naifDatagridIsEmpty(a);
-  const eb = naifDatagridIsEmpty(b);
+  const ea = naifIsEmpty(a);
+  const eb = naifIsEmpty(b);
   if (ea || eb) return ea && eb;
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
   if (Array.isArray(a) && Array.isArray(b)) {

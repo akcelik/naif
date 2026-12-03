@@ -1,0 +1,2731 @@
+# @akcelik/naif — public API
+
+Written by `scripts/api-report.mjs` from the published declarations; do not
+edit by hand. `npm run check:package` fails while the package and this record
+differ; `npm run api:update` writes it anew. What counts as public, and which
+change needs which version, is in the README ("Versioning") and K-35.
+
+## @akcelik/naif
+
+```ts
+export * from "@akcelik/naif/text";
+export * from "@akcelik/naif/icon";
+export * from "@akcelik/naif/theme";
+export * from "@akcelik/naif/glyph";
+export * from "@akcelik/naif/button";
+export * from "@akcelik/naif/field";
+export * from "@akcelik/naif/checkbox";
+export * from "@akcelik/naif/radio";
+export * from "@akcelik/naif/switch";
+export * from "@akcelik/naif/segmented";
+export * from "@akcelik/naif/tag";
+export * from "@akcelik/naif/status";
+export * from "@akcelik/naif/meter";
+export * from "@akcelik/naif/overlay";
+export * from "@akcelik/naif/menu";
+export * from "@akcelik/naif/combobox";
+export * from "@akcelik/naif/dialog";
+export * from "@akcelik/naif/toast";
+export * from "@akcelik/naif/tooltip";
+export * from "@akcelik/naif/breadcrumb";
+export * from "@akcelik/naif/page-header";
+export * from "@akcelik/naif/tabs";
+export * from "@akcelik/naif/stat-strip";
+export * from "@akcelik/naif/advisory";
+export * from "@akcelik/naif/sheet";
+export * from "@akcelik/naif/card";
+export * from "@akcelik/naif/property-sheet";
+export * from "@akcelik/naif/shell";
+export * from "@akcelik/naif/loading";
+export * from "@akcelik/naif/datagrid";
+export * from "@akcelik/naif/state-compare";
+export * from "@akcelik/naif/ledger";
+export * from "@akcelik/naif/tree";
+export * from "@akcelik/naif/state";
+export * from "@akcelik/naif/chart";
+export type { NaifRouterLink };
+```
+
+## @akcelik/naif/advisory
+
+```ts
+export type NaifAdvisoryTone = 'watch' | 'critical';
+@Component
+  selector: "naif-advisory"
+  input tone
+  input label
+  content *
+  content [naif-button], [naifAdvisoryAction]
+export declare class NaifAdvisory {
+    readonly tone: import("@angular/core").InputSignal<NaifAdvisoryTone>;
+    readonly label: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/breadcrumb
+
+```ts
+export interface NaifCrumb {
+    label: string;
+    href?: string;
+    link?: NaifRouterLink;
+    queryParams?: Params;
+    fragment?: string;
+}
+type Slot = {
+    crumb: NaifCrumb;
+    fold?: undefined;
+} | {
+    crumb?: undefined;
+    fold: NaifCrumb[];
+};
+@Component
+  selector: "naif-breadcrumb"
+  input items required
+  input current
+  input max
+  input aria-label (ariaLabel)
+  input foldLabel
+export declare class NaifBreadcrumb {
+    readonly items: import("@angular/core").InputSignal<readonly NaifCrumb[]>;
+    readonly current: import("@angular/core").InputSignal<string>;
+    readonly max: import("@angular/core").InputSignal<number>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly foldLabel: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/button
+
+```ts
+export type NaifButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost';
+export type NaifButtonSize = 's' | 'm' | 'l';
+@Component
+  selector: "button[naif-button], a[naif-button]"
+  input variant
+  input size
+  input icon
+  input iconPosition
+  input iconOnly
+  input busy
+  input disabled
+  input disabledReason
+  input type
+  content *
+export declare class NaifButton {
+    readonly variant: InputSignal<NaifButtonVariant>;
+    readonly size: InputSignal<NaifButtonSize>;
+    readonly icon: InputSignal<NaifIconKey | undefined>;
+    readonly iconPosition: InputSignal<"start" | "end">;
+    readonly iconOnly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly busy: InputSignal<number | boolean>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: InputSignal<string>;
+    readonly type: InputSignal<"button" | "submit" | "reset">;
+    constructor();
+}
+@Component
+  selector: "naif-button-group"
+  input split
+  content *
+export declare class NaifButtonGroup {
+    readonly split: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+```
+
+## @akcelik/naif/card
+
+```ts
+export type NaifCardTone = 'neutral' | 'watch' | 'critical';
+export type NaifCardVariant = 'default' | 'compact';
+@Component
+  selector: "div[naif-card-measure]"
+  input label required
+  input value
+  input unit
+  input tone
+  input toneLabel
+export declare class NaifCardMeasure {
+    readonly label: InputSignal<string>;
+    readonly value: InputSignal<string | number | null | undefined>;
+    readonly unit: InputSignal<string>;
+    readonly tone: InputSignal<NaifCardTone>;
+    readonly toneLabel: InputSignal<string>;
+}
+@Directive
+  selector: "[naifCardContext]"
+export declare class NaifCardContext {
+}
+@Directive
+  selector: "[naifCardActions]"
+export declare class NaifCardActions {
+}
+@Component
+  selector: "naif-card"
+  input kind required
+  input icon
+  input name required
+  input context
+  input status
+  input statusText
+  input stale
+  input asOf
+  input href
+  input selected
+  input variant
+  input summary
+  input mono
+  output opened
+  content [naif-card-measure]
+  content [naifCardContext]
+  content [naifCardActions]
+export declare class NaifCard {
+    readonly kind: InputSignal<NaifKind>;
+    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly name: InputSignal<string>;
+    readonly context: InputSignal<string>;
+    readonly status: InputSignal<NaifStatusState>;
+    readonly statusText: InputSignal<string>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly asOf: InputSignal<string | Date | null | undefined>;
+    readonly href: InputSignal<string | null | undefined>;
+    readonly selected: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly variant: InputSignal<NaifCardVariant>;
+    readonly summary: InputSignal<string>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly opened: import("@angular/core").OutputEmitterRef<MouseEvent>;
+    constructor();
+}
+@Component
+  selector: "naif-card-grid"
+  input columns
+  content *
+export declare class NaifCardGrid {
+    readonly columns: import("@angular/core").InputSignalWithTransform<number, unknown>;
+}
+```
+
+## @akcelik/naif/chart
+
+```ts
+export type NaifChartTime = Date | number | string;
+export interface NaifChartPoint {
+    t: NaifChartTime;
+    v: number | null;
+}
+export interface NaifChartSeries {
+    name: string;
+    id?: string;
+    points: readonly NaifChartPoint[];
+    staleFrom?: NaifChartTime | null;
+}
+export interface NaifChartEvent {
+    t: NaifChartTime;
+    label: string;
+}
+export type NaifChartRange = '24h' | '7d' | '30d';
+export type NaifChartUnit = 'percent' | 'bytes' | 'rate' | 'count' | 'duration';
+export type NaifChartLevel = 'watch' | 'critical';
+export declare const NAIF_CHART_RANGES: Readonly<Record<NaifChartRange, {
+    span: number;
+    bucket: number;
+}>>;
+export interface NaifChartSample {
+    t: number;
+    v: number | null;
+}
+export declare function naifChartNewest(series: readonly (readonly NaifChartSample[])[]): number;
+export declare function naifChartStaleFrom(series: readonly (readonly NaifChartSample[])[], interval: number, now: number): number | null;
+export interface NaifChartBucket {
+    t: number;
+    avg: number;
+    max: number;
+    last: number;
+    count: number;
+}
+export declare function naifChartSample(samples: readonly NaifChartSample[], from: number, to: number, bucket: number): NaifChartBucket[];
+export interface NaifChartXY {
+    t: number;
+    v: number;
+}
+export declare function naifChartCut(points: readonly NaifChartXY[], threshold: number | null): {
+    points: NaifChartXY[];
+    over: boolean;
+}[];
+export interface NaifChartScale {
+    max: number;
+    step: number;
+    ticks: number[];
+}
+export declare function naifChartNice(max: number): NaifChartScale;
+export interface NaifChartCapacityScale {
+    max: number;
+    ticks: {
+        value: number;
+        label: string;
+    }[];
+    unit: string;
+}
+export declare function naifChartUnitText(unit: string | null | undefined): string;
+export declare function naifChartAxis(max: number, unit: NaifChartUnit, locale?: string): NaifChartCapacityScale;
+export interface NaifChartText {
+    lang: string;
+    viewAsTable: string;
+    viewAsChart: string;
+    now: string;
+    range: string;
+    ranges: Record<NaifChartRange, string>;
+    rangeLong: Record<NaifChartRange, string>;
+    last: (range: string) => string;
+    buckets: Record<NaifChartRange, string>;
+    guardrail: (value: string) => string;
+    limit: (value: string) => string;
+    scale: (top: string, threshold: string | null) => string;
+    maxOf: (bucket: string) => string;
+    utc: (time: string) => string;
+    aboveGuardrail: string;
+    aboveLimit: string;
+    aboveThreshold: string;
+    staleValue: string;
+    noValue: string;
+    stale: string;
+    loading: string;
+    loadingLine: string;
+    refreshing: string;
+    retry: string;
+    refreshingLine: string;
+    noData: string;
+    time: string;
+    name: string;
+    value: string;
+    avg: string;
+    max: string;
+    event: string;
+    points: string;
+    summary: (heading: string, context: string, range: string) => string;
+    crosses: (series: string, guardrail: string, time: string) => string;
+    stays: (guardrail: string) => string;
+    eventAt: (label: string, time: string) => string;
+    staleSince: (time: string) => string;
+    staleUnknown: string;
+    staleSeries: (names: string) => string;
+    keys: string;
+    ranking: (heading: string, context: string, count: string, noun: string) => string;
+    highest: (name: string, value: string) => string;
+    overLimit: (count: number, countText: string, limit: string) => string;
+    multiples: (heading: string, range: string, count: string, noun: string) => string;
+    overThreshold: (names: string[], threshold: string) => string;
+    point: (time: string, values: string) => string;
+    position: (n: string, of: string) => string;
+}
+export declare const NAIF_CHART_TEXT_EN: NaifChartText;
+export declare const NAIF_CHART_TEXT: InjectionToken<NaifChartText>;
+export declare function provideNaifChartText(text: Partial<NaifChartText>): Provider;
+@Directive
+  selector: "[naifChartState]"
+export declare class NaifChartState {
+}
+interface ChartTableRow {
+    id: number;
+    t: number;
+    cells: (NaifChartBucket | null)[];
+    over: boolean[];
+    stale: boolean;
+    event: string | null;
+}
+interface Stroke {
+    key: string;
+    d: string;
+    cls: string;
+    offset: number;
+}
+interface Mark {
+    key: string;
+    x: number;
+    y: number;
+    text: string;
+    unit: string;
+    cls: string;
+    end: boolean;
+}
+@Component
+  selector: "naif-time-series"
+  input heading
+  input headingLevel
+  input context
+  input series
+  input unit
+  input guardrail
+  input guardrailLevel
+  input events
+  input range
+  input ranges
+  input now
+  input interval
+  input staleFrom
+  input summary
+  input height
+  input framed
+  input loading
+  input scrub
+  input table
+  input problem
+  output rangeChange (range)
+  output scrubChange (scrub)
+  output tableChange (table)
+  output retry
+  content [naifChartState]
+export declare class NaifTimeSeries {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly context: import("@angular/core").InputSignal<string>;
+    readonly series: import("@angular/core").InputSignal<readonly NaifChartSeries[]>;
+    readonly unit: import("@angular/core").InputSignal<NaifChartUnit>;
+    readonly guardrail: import("@angular/core").InputSignal<number | null>;
+    readonly guardrailLevel: import("@angular/core").InputSignal<NaifChartLevel>;
+    readonly events: import("@angular/core").InputSignal<readonly NaifChartEvent[]>;
+    readonly range: import("@angular/core").ModelSignal<NaifChartRange>;
+    readonly ranges: import("@angular/core").InputSignal<readonly NaifChartRange[]>;
+    readonly now: import("@angular/core").InputSignal<NaifChartTime | null>;
+    readonly interval: import("@angular/core").InputSignal<number | null>;
+    readonly staleFrom: import("@angular/core").InputSignal<NaifChartTime | null>;
+    readonly summary: import("@angular/core").InputSignal<string>;
+    readonly height: import("@angular/core").InputSignal<number>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly scrub: import("@angular/core").ModelSignal<number | null>;
+    readonly table: import("@angular/core").ModelSignal<boolean>;
+    readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+}
+export interface NaifBarItem {
+    id?: string;
+    name: string;
+    value: number | null;
+}
+interface Bar {
+    key: string;
+    name: string;
+    value: number | null;
+    text: string;
+    unit: string;
+    width: number;
+    over: boolean;
+}
+@Component
+  selector: "naif-bar-ranking"
+  input heading
+  input headingLevel
+  input context
+  input items
+  input limit
+  input limitLevel
+  input noun
+  input summary
+  input framed
+  input loading
+  input stale
+  input asOf
+  input active
+  input table
+  input problem
+  output activeChange (active)
+  output tableChange (table)
+  output retry
+  content [naifChartState]
+export declare class NaifBarRanking {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly context: import("@angular/core").InputSignal<string>;
+    readonly items: import("@angular/core").InputSignal<readonly NaifBarItem[]>;
+    readonly limit: import("@angular/core").InputSignal<number | null>;
+    readonly limitLevel: import("@angular/core").InputSignal<NaifChartLevel>;
+    readonly noun: import("@angular/core").InputSignal<string>;
+    readonly summary: import("@angular/core").InputSignal<string>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly asOf: import("@angular/core").InputSignal<NaifChartTime | null>;
+    readonly active: import("@angular/core").ModelSignal<string | null>;
+    readonly table: import("@angular/core").ModelSignal<boolean>;
+    readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+}
+interface Cell {
+    key: string;
+    name: string;
+    paths: {
+        key: string;
+        d: string;
+        stale: boolean;
+    }[];
+    value: string;
+    unit: string;
+    over: boolean;
+    stale: boolean;
+}
+@Component
+  selector: "naif-small-multiples"
+  input heading
+  input headingLevel
+  input context
+  input series
+  input unit
+  input threshold
+  input thresholdLevel
+  input range
+  input now
+  input interval
+  input staleFrom
+  input noun
+  input summary
+  input framed
+  input loading
+  input scrub
+  input active
+  input table
+  input problem
+  output scrubChange (scrub)
+  output activeChange (active)
+  output tableChange (table)
+  output retry
+  content [naifChartState]
+export declare class NaifSmallMultiples {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly context: import("@angular/core").InputSignal<string>;
+    readonly series: import("@angular/core").InputSignal<readonly NaifChartSeries[]>;
+    readonly unit: import("@angular/core").InputSignal<NaifChartUnit>;
+    readonly threshold: import("@angular/core").InputSignal<number | null>;
+    readonly thresholdLevel: import("@angular/core").InputSignal<NaifChartLevel>;
+    readonly range: import("@angular/core").InputSignal<NaifChartRange>;
+    readonly now: import("@angular/core").InputSignal<NaifChartTime | null>;
+    readonly interval: import("@angular/core").InputSignal<number | null>;
+    readonly staleFrom: import("@angular/core").InputSignal<NaifChartTime | null>;
+    readonly noun: import("@angular/core").InputSignal<string>;
+    readonly summary: import("@angular/core").InputSignal<string>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly scrub: import("@angular/core").ModelSignal<number | null>;
+    readonly active: import("@angular/core").ModelSignal<string | null>;
+    readonly table: import("@angular/core").ModelSignal<boolean>;
+    readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+}
+```
+
+## @akcelik/naif/checkbox
+
+```ts
+@Component
+  selector: "naif-checkbox"
+  input checked
+  input indeterminate
+  input disabled
+  input disabledReason
+  input description
+  input aria-describedby (ownDescribedBy)
+  input aria-label (ariaLabel)
+  output checkedChange (checked)
+  output indeterminateChange (indeterminate)
+  content *
+export declare class NaifCheckbox implements ControlValueAccessor {
+    readonly checked: import("@angular/core").ModelSignal<boolean>;
+    readonly indeterminate: import("@angular/core").ModelSignal<boolean>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: boolean) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/combobox
+
+```ts
+type NaifStart = 'chosen' | 'chosen-or-last' | 'first' | 'last';
+@Component
+  selector: "naif-option"
+  input value required
+  input label
+  input disabled
+  input disabledReason
+  content *
+export declare class NaifOption<T = unknown> {
+    readonly value: import("@angular/core").InputSignal<T>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+}
+@Component
+  selector: "naif-combobox"
+  input value
+  input placeholder
+  input disabled
+  input disabledReason
+  input compareWith
+  input filterLabel
+  input noMatchText
+  input inline
+  output valueChange (value)
+  content *
+export declare class NaifCombobox<T = unknown> extends NaifFieldControl implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<T | null>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly compareWith: import("@angular/core").InputSignal<(option: T, value: T) => boolean>;
+    readonly filterLabel: import("@angular/core").InputSignal<string>;
+    readonly noMatchText: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    open(start?: NaifStart): void;
+    close(returnFocus?: boolean): void;
+    writeValue(value: T | null): void;
+    registerOnChange(fn: (value: T | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/core
+
+```ts
+export type NaifRouterLink = string | readonly unknown[] | UrlTree;
+export type NaifShellRegion = 'bar' | 'rail' | 'nav' | 'main' | 'tasks' | 'toasts';
+```
+
+## @akcelik/naif/datagrid
+
+```ts
+export type NaifDatagridId = string | number;
+export type NaifDatagridTone = 'muted' | 'accent' | 'watch' | 'critical';
+export type NaifDatagridSortDir = 'asc' | 'desc';
+export interface NaifDatagridSort {
+    key: string;
+    dir: NaifDatagridSortDir;
+}
+export interface NaifDatagridValue {
+    value: string;
+    unit?: string | null;
+}
+export interface NaifDatagridColumn<T = any> {
+    key: string;
+    label: string;
+    group?: string;
+    align?: 'start' | 'end';
+    numeric?: boolean;
+    mono?: boolean;
+    width?: string;
+    sortable?: boolean;
+    value?: (row: T) => unknown;
+    format?: (value: unknown, row: T) => string | NaifDatagridValue | null | undefined;
+    unit?: string;
+    sub?: (row: T) => string | null | undefined;
+    strong?: boolean;
+    tone?: (row: T) => NaifDatagridTone | null | undefined;
+    meter?: boolean;
+    threshold?: number | ((row: T) => number | null | undefined);
+    separated?: boolean;
+    wrap?: boolean;
+    hideable?: boolean;
+    labelHidden?: boolean;
+    compare?: (a: T, b: T) => number;
+}
+export interface NaifDatagridFilter<T = any> {
+    id: string;
+    label: string;
+    count?: number;
+    tone?: 'watch' | 'critical';
+    predicate?: (row: T) => boolean;
+}
+export interface NaifDatagridBulkAction {
+    id: string;
+    label: string;
+    tone?: 'default' | 'danger';
+    disabledReason?: string;
+}
+export interface NaifDatagridBulkEvent {
+    id: string;
+    ids: NaifDatagridId[];
+}
+export interface NaifDatagridQuery {
+    sort: NaifDatagridSort | null;
+    filter: string | null;
+    search: string;
+    page: number;
+    pageSize: number;
+}
+export interface NaifDatagridGroup {
+    key: string;
+    label: string;
+    meta?: string;
+}
+export type NaifDatagridMode = 'auto' | 'client' | 'server';
+export declare const NAIF_DATAGRID_CLIENT_LIMIT = 500;
+export declare function naifDatagridSort<T>(rows: readonly T[], sort: NaifDatagridSort | null, columns: readonly NaifDatagridColumn<T>[], collator: Intl.Collator): T[];
+interface NaifDatagridSegment<T> {
+    key: string;
+    group: NaifDatagridGroup | null;
+    rows: T[];
+}
+export declare function naifCapacity(bytes: number, locale?: string): NaifDatagridValue;
+export interface NaifDatagridText {
+    search: string;
+    filterBy: string;
+    actions: string;
+    chooseColumns: string;
+    columns: string;
+    compactRows: string;
+    selection: string;
+    selected: (count: string) => string;
+    clearSelection: string;
+    select: (name: string) => string;
+    rowAt: (place: string) => string;
+    selectAll: (noun: string) => string;
+    selectAllOnPage: (noun: string) => string;
+    actionsFor: (name: string) => string;
+    loading: (noun: string) => string;
+    loadingLine: (noun: string) => string;
+    refreshing: string;
+    refreshingLine: string;
+    empty: (noun: string) => string;
+    noMatch: (noun: string, search: string, filter: string | null) => {
+        head: string;
+        query: string;
+        tail: string;
+    };
+    clearFilter: string;
+    rangeOf: (count: string) => string;
+    pages: string;
+    previousPage: string;
+    nextPage: string;
+    firstPage: string;
+    lastPage: string;
+    pageOf: (page: string, pages: string) => string;
+    aboveThreshold: (threshold: string) => string;
+    sortedBy: (column: string, dir: 'asc' | 'desc') => string;
+    unsorted: string;
+    matching: (count: string, all: string, noun: string) => string;
+}
+export declare const NAIF_DATAGRID_TEXT_EN: NaifDatagridText;
+export declare const NAIF_DATAGRID_TEXT: InjectionToken<NaifDatagridText>;
+export declare function provideNaifDatagridText(text: Partial<NaifDatagridText>): Provider;
+export interface NaifDatagridCellContext<T = any> {
+    $implicit: T;
+    row: T;
+    value: unknown;
+    column: NaifDatagridColumn<T>;
+    selected: boolean;
+    tone: NaifDatagridTone | null;
+}
+@Directive
+  selector: "ng-template[naifDatagridCell]"
+  input naifDatagridCell (key) required
+export declare class NaifDatagridCell {
+    readonly key: import("@angular/core").InputSignal<string>;
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridCellContext;
+}
+export type NaifDatagridEmptyReason = 'empty' | 'no-match';
+export interface NaifDatagridEmptyContext {
+    $implicit: NaifDatagridEmptyReason;
+    reason: NaifDatagridEmptyReason;
+    search: string;
+    filter: string | null;
+    clear: () => void;
+}
+@Directive
+  selector: "ng-template[naifDatagridEmpty]"
+export declare class NaifDatagridEmpty {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridEmptyContext;
+}
+export interface NaifDatagridRowActionContext<T = any> {
+    $implicit: T;
+    row: T;
+    id: NaifDatagridId;
+    name: string;
+    label: string;
+}
+@Directive
+  selector: "ng-template[naifDatagridRowAction]"
+export declare class NaifDatagridRowAction {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridRowActionContext;
+}
+export interface NaifDatagridGroupContext<T = any> {
+    $implicit: NaifDatagridGroup;
+    group: NaifDatagridGroup;
+    rows: T[];
+}
+@Directive
+  selector: "ng-template[naifDatagridGroup]"
+export declare class NaifDatagridGroupHeader {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridGroupContext;
+}
+@Directive
+  selector: "[naifDatagridActionCell]"
+  exportAs: naifDatagridActionCell
+export declare class NaifDatagridActionCell {
+}
+@Directive
+  selector: "naif-menu[naifDatagridRowMenu]"
+export declare class NaifDatagridRowMenu {
+    constructor();
+}
+@Directive
+  selector: "[naifDatagridToolbar]"
+export declare class NaifDatagridToolbar {
+}
+@Directive
+  selector: "[naifDatagridToolbarEnd]"
+export declare class NaifDatagridToolbarEnd {
+}
+@Directive
+  selector: "[naifDatagridFooter]"
+export declare class NaifDatagridFooter {
+}
+interface CellView {
+    text: string | null;
+    unit: string | null;
+    sub: string | null;
+    tone: NaifDatagridTone | null;
+    meter: number | null;
+    threshold: number | null;
+    over: boolean;
+}
+interface ColumnRun<T> {
+    group: string | null;
+    columns: NaifDatagridColumn<T>[];
+}
+@Component
+  selector: "naif-datagrid"
+  input columns
+  input rows
+  input trackBy
+  input rowName
+  input label
+  input labelledby
+  input noun
+  input selectable
+  input selection
+  input bulkActions
+  input searchable
+  input search
+  input searchLabel
+  input searchPlaceholder
+  input filters
+  input filter
+  input filterLabel
+  input tools
+  input hiddenColumns
+  input density
+  input sort
+  input page
+  input pageSize
+  input total
+  input mode
+  input loading
+  input problem
+  input fixedHeader
+  input maxHeight
+  input minWidth
+  input verticalAlign
+  input sortMark
+  input framed
+  input rowTone
+  input rowState
+  input groupBy
+  input actionsLabel
+  input activatable
+  output selectionChange (selection)
+  output bulkAction
+  output searchChange (search)
+  output filterChange (filter)
+  output hiddenColumnsChange (hiddenColumns)
+  output densityChange (density)
+  output sortChange (sort)
+  output pageChange (page)
+  output query
+  output retry
+  output rowActivate
+  content [naifDatagridToolbar]
+  content [naifDatagridToolbarEnd]
+  content [naifDatagridFooter]
+export declare class NaifDatagrid<T = any> {
+    readonly columns: import("@angular/core").InputSignal<readonly NaifDatagridColumn<T>[]>;
+    readonly rows: import("@angular/core").InputSignal<readonly T[]>;
+    readonly trackBy: import("@angular/core").InputSignal<(row: T) => NaifDatagridId>;
+    readonly rowName: import("@angular/core").InputSignal<((row: T) => string) | null>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly labelledby: import("@angular/core").InputSignal<string>;
+    readonly noun: import("@angular/core").InputSignal<string>;
+    readonly selectable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly selection: import("@angular/core").ModelSignal<ReadonlySet<NaifDatagridId>>;
+    readonly bulkActions: import("@angular/core").InputSignal<readonly NaifDatagridBulkAction[]>;
+    readonly bulkAction: import("@angular/core").OutputEmitterRef<NaifDatagridBulkEvent>;
+    readonly searchable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly search: import("@angular/core").ModelSignal<string>;
+    readonly searchLabel: import("@angular/core").InputSignal<string>;
+    readonly searchPlaceholder: import("@angular/core").InputSignal<string>;
+    readonly filters: import("@angular/core").InputSignal<readonly NaifDatagridFilter<T>[]>;
+    readonly filter: import("@angular/core").ModelSignal<string | null>;
+    readonly filterLabel: import("@angular/core").InputSignal<string>;
+    readonly tools: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly hiddenColumns: import("@angular/core").ModelSignal<readonly string[]>;
+    readonly density: import("@angular/core").ModelSignal<NaifDensityMode | undefined>;
+    readonly sort: import("@angular/core").ModelSignal<NaifDatagridSort | null>;
+    readonly page: import("@angular/core").ModelSignal<number>;
+    readonly pageSize: import("@angular/core").InputSignal<number>;
+    readonly total: import("@angular/core").InputSignal<number | null>;
+    readonly mode: import("@angular/core").InputSignal<NaifDatagridMode>;
+    readonly query: import("@angular/core").OutputRef<NaifDatagridQuery>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+    readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
+    readonly maxHeight: import("@angular/core").InputSignal<string>;
+    readonly minWidth: import("@angular/core").InputSignal<string>;
+    readonly verticalAlign: import("@angular/core").InputSignal<"middle" | "top">;
+    readonly sortMark: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly rowTone: import("@angular/core").InputSignal<((row: T) => NaifDatagridTone | null | undefined) | null>;
+    readonly rowState: import("@angular/core").InputSignal<((row: T) => string | null | undefined) | null>;
+    readonly groupBy: import("@angular/core").InputSignal<((row: T) => NaifDatagridGroup | null | undefined) | null>;
+    readonly actionsLabel: import("@angular/core").InputSignal<string>;
+    readonly activatable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly rowActivate: import("@angular/core").OutputEmitterRef<T>;
+    readonly shownRows: import("@angular/core").Signal<readonly T[]>;
+    constructor();
+    clearFilters(): void;
+    clearSelection(): void;
+}
+```
+
+## @akcelik/naif/dialog
+
+```ts
+export type NaifDialogSize = 's' | 'm' | 'l';
+export type NaifDialogCloseReason = 'escape' | 'close-button' | 'scrim' | 'cancel' | 'action' | 'api';
+@Directive
+  selector: "ng-template[naifDialogBody]"
+export declare class NaifDialogBody {
+}
+@Component
+  selector: "naif-dialog"
+  input open
+  input heading required
+  input size
+  input dismissable
+  input initialFocus
+  input returnFocus
+  input closeLabel
+  input inline
+  output openChange (open)
+  output closed
+  content *
+  content naif-dialog-footer
+export declare class NaifDialog {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<NaifDialogSize>;
+    readonly dismissable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly initialFocus: import("@angular/core").InputSignal<string>;
+    readonly returnFocus: import("@angular/core").InputSignal<HTMLElement | null | undefined>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closed: import("@angular/core").OutputEmitterRef<NaifDialogCloseReason>;
+    constructor();
+    close(reason?: NaifDialogCloseReason): void;
+}
+@Component
+  selector: "naif-dialog-footer"
+  input note
+  content *
+export declare class NaifDialogFooter {
+    readonly note: import("@angular/core").InputSignal<string>;
+}
+export interface NaifConfirmObject {
+    glyph: string;
+    name: string;
+    context?: string;
+}
+export interface NaifConfirmOptions {
+    title: string;
+    body?: string;
+    action: string;
+    danger?: boolean;
+    objects?: readonly NaifConfirmObject[];
+    note?: string;
+    typeToConfirm?: string;
+    notice?: string;
+    cancelLabel?: string;
+    opener?: HTMLElement | null;
+    colorScheme?: 'light' | 'dark';
+}
+@Component
+  selector: "naif-confirm"
+  input options required
+  input open
+  input inline
+  output openChange (open)
+  output answered
+export declare class NaifConfirmDialog {
+    readonly options: import("@angular/core").InputSignal<NaifConfirmOptions>;
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly answered: import("@angular/core").OutputEmitterRef<boolean>;
+    constructor();
+    dismiss(): void;
+}
+export interface NaifConfirmRef {
+    readonly result: Promise<boolean>;
+    update(changes: Partial<NaifConfirmOptions>): void;
+    close(): void;
+}
+export declare class NaifConfirm {
+    confirm(options: NaifConfirmOptions): Promise<boolean>;
+    open(options: NaifConfirmOptions): NaifConfirmRef;
+}
+```
+
+## @akcelik/naif/field
+
+```ts
+export type NaifFieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement;
+@Directive
+  selector: never
+  input id (ownId)
+  input aria-describedby (ownDescribedBy)
+export declare abstract class NaifFieldControl {
+    readonly ownId: InputSignal<string | null | undefined>;
+    readonly ownDescribedBy: InputSignal<string | null | undefined>;
+    readonly id: import("@angular/core").Signal<string>;
+    constructor();
+}
+@Component
+  selector: "naif-field"
+  input label required
+  input labelHidden
+  input hint
+  input error
+  input unit
+  input icon
+  input size
+  content *
+export declare class NaifField {
+    readonly label: InputSignal<string>;
+    readonly labelHidden: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly hint: import("@angular/core").InputSignalWithTransform<string, string | null | undefined>;
+    readonly error: import("@angular/core").InputSignalWithTransform<string, string | null | undefined>;
+    readonly unit: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | undefined>;
+    readonly size: InputSignal<"s" | "m" | "l">;
+    constructor();
+}
+@Directive
+  selector: "input[naif-input], textarea[naif-input]"
+export declare class NaifInput extends NaifFieldControl {
+}
+@Directive
+  selector: "select[naif-select]"
+export declare class NaifSelect extends NaifFieldControl {
+}
+@Component
+  selector: "naif-readonly"
+  input label required
+  input value
+  input mono
+  input copy
+  input copyLabel
+  input copiedLabel
+  content *
+export declare class NaifReadonly {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly value: import("@angular/core").InputSignal<string>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copyLabel: import("@angular/core").InputSignal<string>;
+    readonly copiedLabel: import("@angular/core").InputSignal<string>;
+}
+@Component
+  selector: "naif-copy"
+  input text required
+  input label
+  input copiedLabel
+export declare class NaifCopy {
+    readonly text: import("@angular/core").InputSignal<string | (() => string)>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly copiedLabel: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/glyph
+
+```ts
+export type NaifKind = 'cluster' | 'host' | 'vm' | 'csv' | 'vg' | 'datacenter' | 'vswitch';
+export declare const NAIF_KINDS: Readonly<Record<NaifKind, {
+    icon: NaifIconName;
+    label: string;
+}>>;
+@Component
+  selector: "naif-glyph"
+  input kind
+  input icon
+  input size
+export declare class NaifGlyph {
+    readonly kind: InputSignal<NaifKind | null>;
+    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly size: InputSignal<"m" | "l">;
+}
+```
+
+## @akcelik/naif/icon
+
+```ts
+export declare const NAIF_ICONS: {
+    readonly ai: "…";
+    readonly 'ai-chip': "…";
+    readonly alarm: "…";
+    readonly api: "…";
+    readonly app: "…";
+    readonly archive: "…";
+    readonly 'arrow-d': "…";
+    readonly 'arrow-l': "…";
+    readonly 'arrow-r': "…";
+    readonly 'arrow-u': "…";
+    readonly backup: "…";
+    readonly ban: "…";
+    readonly bars: "…";
+    readonly battery: "…";
+    readonly bell: "…";
+    readonly 'bell-off': "…";
+    readonly bluetooth: "…";
+    readonly book: "…";
+    readonly braille: "…";
+    readonly brain: "…";
+    readonly calendar: "…";
+    readonly 'calendar-clock': "…";
+    readonly certificate: "…";
+    readonly chart: "…";
+    readonly chat: "…";
+    readonly check: "…";
+    readonly 'chev-d': "…";
+    readonly 'chev-double-d': "…";
+    readonly 'chev-double-l': "…";
+    readonly 'chev-double-r': "…";
+    readonly 'chev-double-u': "…";
+    readonly 'chev-l': "…";
+    readonly 'chev-r': "…";
+    readonly 'chev-u': "…";
+    readonly ckpt: "…";
+    readonly cl: "…";
+    readonly clipboard: "…";
+    readonly clock: "…";
+    readonly close: "…";
+    readonly cloud: "…";
+    readonly 'cloud-off': "…";
+    readonly code: "…";
+    readonly collapse: "…";
+    readonly columns: "…";
+    readonly compass: "…";
+    readonly compress: "…";
+    readonly console: "…";
+    readonly container: "…";
+    readonly copy: "…";
+    readonly cpu: "…";
+    readonly critical: "…";
+    readonly csv: "…";
+    readonly dc: "…";
+    readonly dedup: "…";
+    readonly density: "…";
+    readonly 'density-comfortable': "…";
+    readonly 'density-compact': "…";
+    readonly deployment: "…";
+    readonly dns: "…";
+    readonly download: "…";
+    readonly 'drag-handle': "…";
+    readonly 'dual-control': "…";
+    readonly ethernet: "…";
+    readonly event: "…";
+    readonly 'exit-fullscreen': "…";
+    readonly external: "…";
+    readonly eye: "…";
+    readonly 'eye-off': "…";
+    readonly fan: "…";
+    readonly favorite: "…";
+    readonly file: "…";
+    readonly filter: "…";
+    readonly fingerprint: "…";
+    readonly firewall: "…";
+    readonly flag: "…";
+    readonly folder: "…";
+    readonly form: "…";
+    readonly fullscreen: "…";
+    readonly gauge: "…";
+    readonly globe: "…";
+    readonly gpu: "…";
+    readonly grid: "…";
+    readonly hba: "…";
+    readonly hearing: "…";
+    readonly help: "…";
+    readonly history: "…";
+    readonly home: "…";
+    readonly host: "…";
+    readonly hourglass: "…";
+    readonly info: "…";
+    readonly ingress: "…";
+    readonly key: "…";
+    readonly keyboard: "…";
+    readonly link: "…";
+    readonly 'link-off': "…";
+    readonly 'list-view': "…";
+    readonly 'load-balancer': "…";
+    readonly lock: "…";
+    readonly 'lock-timed': "…";
+    readonly login: "…";
+    readonly logout: "…";
+    readonly logs: "…";
+    readonly 'low-vision': "…";
+    readonly mail: "…";
+    readonly maintenance: "…";
+    readonly megaphone: "…";
+    readonly memory: "…";
+    readonly menu: "…";
+    readonly metrics: "…";
+    readonly migrate: "…";
+    readonly minus: "…";
+    readonly model: "…";
+    readonly monitor: "…";
+    readonly moon: "…";
+    readonly more: "…";
+    readonly 'more-vertical': "…";
+    readonly motherboard: "…";
+    readonly net: "…";
+    readonly 'neural-network': "…";
+    readonly nic: "…";
+    readonly node: "…";
+    readonly 'optical-disc': "…";
+    readonly palette: "…";
+    readonly panel: "…";
+    readonly pause: "…";
+    readonly pencil: "…";
+    readonly pin: "…";
+    readonly plus: "…";
+    readonly pod: "…";
+    readonly port: "…";
+    readonly 'port-group': "…";
+    readonly power: "…";
+    readonly printer: "…";
+    readonly psu: "…";
+    readonly queue: "…";
+    readonly rack: "…";
+    readonly redo: "…";
+    readonly refresh: "…";
+    readonly replicate: "…";
+    readonly 'resource-pool': "…";
+    readonly restore: "…";
+    readonly robot: "…";
+    readonly rocket: "…";
+    readonly router: "…";
+    readonly scrub: "…";
+    readonly 'sd-card': "…";
+    readonly search: "…";
+    readonly sensor: "…";
+    readonly service: "…";
+    readonly settings: "…";
+    readonly share: "…";
+    readonly shield: "…";
+    readonly 'shield-alert': "…";
+    readonly 'shield-check': "…";
+    readonly 'sign-language': "…";
+    readonly siren: "…";
+    readonly skip: "…";
+    readonly snapshot: "…";
+    readonly sort: "…";
+    readonly 'sort-asc': "…";
+    readonly 'sort-desc': "…";
+    readonly ssd: "…";
+    readonly star: "…";
+    readonly start: "…";
+    readonly stop: "…";
+    readonly success: "…";
+    readonly sun: "…";
+    readonly switch: "…";
+    readonly sync: "…";
+    readonly tag: "…";
+    readonly tape: "…";
+    readonly target: "…";
+    readonly template: "…";
+    readonly thermometer: "…";
+    readonly timer: "…";
+    readonly tpl: "…";
+    readonly trace: "…";
+    readonly trash: "…";
+    readonly tune: "…";
+    readonly undo: "…";
+    readonly 'universal-access': "…";
+    readonly unlock: "…";
+    readonly upload: "…";
+    readonly ups: "…";
+    readonly usb: "…";
+    readonly user: "…";
+    readonly users: "…";
+    readonly vg: "…";
+    readonly vhdx: "…";
+    readonly vm: "…";
+    readonly 'vm-clone': "…";
+    readonly 'vm-migration': "…";
+    readonly vpn: "…";
+    readonly wand: "…";
+    readonly warning: "…";
+    readonly wheelchair: "…";
+    readonly wifi: "…";
+    readonly 'wifi-off': "…";
+    readonly 'zoom-in': "…";
+    readonly 'zoom-out': "…";
+};
+export type NaifIconName = keyof typeof NAIF_ICONS;
+export type NaifIconKey = NaifIconName | (string & {});
+export declare const NAIF_ICON_NAMES: readonly NaifIconName[];
+export declare const NAIF_SPEC_ICONS: readonly NaifIconName[];
+export declare const NAIF_GLYPH_ICONS: ReadonlySet<string>;
+export type NaifIconWeight = 'glyph' | 'ui' | 'chevron';
+export declare function registerNaifIcon(name: string, markup: string): void;
+export declare function naifIconWeight(name: string): NaifIconWeight;
+@Component
+  selector: "naif-icon"
+  input name required
+  input size
+  input weight
+  input label
+export declare class NaifIcon {
+    readonly name: InputSignal<NaifIconKey>;
+    readonly size: InputSignal<number | undefined>;
+    readonly weight: InputSignal<NaifIconWeight | undefined>;
+    readonly label: InputSignal<string>;
+    constructor();
+}
+```
+
+## @akcelik/naif/ledger
+
+```ts
+export type NaifLedgerState = 'running' | 'done' | 'failed' | 'cancelled';
+export interface NaifLedgerEntry {
+    id?: NaifDatagridId;
+    at: Date | string;
+    event: string;
+    object?: string | null;
+    initiator?: string | null;
+    state: NaifLedgerState;
+    progress?: number | null;
+    detail?: string | null;
+    duration?: number | null;
+}
+export type NaifLedgerColumn = 'at' | 'event' | 'object' | 'initiator' | 'result' | 'duration';
+export declare const NAIF_LEDGER_COLUMNS: readonly NaifLedgerColumn[];
+export interface NaifLedgerText {
+    lang: string;
+    columns: Record<NaifLedgerColumn, string>;
+    states: Record<NaifLedgerState, string>;
+    units: {
+        d: string;
+        h: string;
+        m: string;
+        s: string;
+    };
+}
+export declare const NAIF_LEDGER_TEXT_EN: NaifLedgerText;
+export declare const NAIF_LEDGER_TEXT: InjectionToken<NaifLedgerText>;
+export interface NaifLedgerTextOverrides {
+    lang?: string;
+    columns?: Partial<NaifLedgerText['columns']>;
+    states?: Partial<NaifLedgerText['states']>;
+    units?: Partial<NaifLedgerText['units']>;
+}
+export declare function provideNaifLedgerText(text: NaifLedgerTextOverrides): Provider;
+export declare function naifLedgerDays(options?: {
+    locale?: string;
+    now?: Date;
+}): (at: Date) => NaifDatagridGroup;
+export declare function naifDuration(ms: number, locale?: string, units?: NaifLedgerText['units']): NaifDatagridValue[];
+interface EntryView {
+    local: string;
+    iso: string;
+    words: string;
+    progress: number | null;
+    duration: NaifDatagridValue[];
+}
+@Component
+  selector: "naif-ledger"
+  input entries
+  input label
+  input labelledby
+  input noun
+  input empty
+  input columns
+  input days
+  input now
+  input loading
+  input framed
+  input fixedHeader
+  input maxHeight
+  input minWidth
+  input rowState
+  input words
+export declare class NaifLedger {
+    readonly entries: import("@angular/core").InputSignal<readonly NaifLedgerEntry[]>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly labelledby: import("@angular/core").InputSignal<string>;
+    readonly noun: import("@angular/core").InputSignal<string>;
+    readonly empty: import("@angular/core").InputSignal<string>;
+    readonly columns: import("@angular/core").InputSignal<readonly NaifLedgerColumn[]>;
+    readonly days: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly now: import("@angular/core").InputSignal<Date | null>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
+    readonly maxHeight: import("@angular/core").InputSignal<string>;
+    readonly minWidth: import("@angular/core").InputSignal<string>;
+    readonly rowState: import("@angular/core").InputSignal<((entry: NaifLedgerEntry) => string | null | undefined) | null>;
+    readonly words: import("@angular/core").InputSignal<NaifLedgerTextOverrides | null>;
+    constructor();
+}
+```
+
+## @akcelik/naif/loading
+
+```ts
+export declare function naifDelayed(active: () => boolean, token?: string, fallback?: number): Signal<boolean>;
+@Component
+  selector: "naif-loading-line"
+  input active
+  input label
+  input delayed
+export declare class NaifLoadingLine {
+    readonly active: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly delayed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+```
+
+## @akcelik/naif/menu
+
+```ts
+export type NaifMenuFocus = 'first' | 'last' | null;
+@Component
+  selector: "naif-menu"
+  input id
+  input context
+  input inline
+  input placement
+  output opened
+  output closed
+  content *
+export declare class NaifMenu implements OnInit, OnDestroy {
+    readonly id: InputSignal<string>;
+    readonly context: InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly placement: InputSignal<NaifPlacement>;
+    readonly opened: import("@angular/core").OutputEmitterRef<void>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    readonly isOpen: import("@angular/core").Signal<boolean>;
+    ngOnInit(): void;
+    ngOnDestroy(): void;
+    open(anchor: HTMLElement, focus?: NaifMenuFocus, parent?: NaifMenu | null): void;
+    close(returnFocus?: boolean): void;
+}
+@Component
+  selector: "button[naif-menu-item]"
+  input icon
+  input shortcut
+  input note
+  input danger
+  input disabled
+  input disabledReason
+  input naifSubmenu
+  content *
+export declare class NaifMenuItem {
+    readonly icon: InputSignal<NaifIconKey | undefined>;
+    readonly shortcut: InputSignal<string>;
+    readonly note: InputSignal<string>;
+    readonly danger: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: InputSignal<string>;
+    readonly naifSubmenu: InputSignal<NaifMenu | null | undefined>;
+    constructor();
+}
+@Component
+  selector: "naif-menu-divider"
+export declare class NaifMenuDivider {
+}
+@Directive
+  selector: "[naifMenuTrigger]"
+  input naifMenuTrigger (menu) required
+export declare class NaifMenuTrigger {
+    readonly menu: InputSignal<NaifMenu>;
+    constructor();
+}
+```
+
+## @akcelik/naif/meter
+
+```ts
+export type NaifMeterSurface = 'sheet' | 'ground';
+@Component
+  selector: "naif-meter"
+  input value
+  input threshold
+  input label
+  input showValue
+  input surface
+  input quiet
+  input progress
+  input stale
+export declare class NaifMeter {
+    readonly value: import("@angular/core").InputSignal<number | null | undefined>;
+    readonly threshold: import("@angular/core").InputSignal<number | null | undefined>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly showValue: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly surface: import("@angular/core").InputSignal<NaifMeterSurface>;
+    readonly quiet: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly progress: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+```
+
+## @akcelik/naif/overlay
+
+```ts
+export type NaifSide = 'below' | 'above' | 'after' | 'before';
+export type NaifAlign = 'start' | 'center' | 'end';
+export interface NaifPlacement {
+    side?: NaifSide;
+    align?: NaifAlign;
+    offset?: number;
+    margin?: number;
+    matchWidth?: boolean;
+}
+export interface NaifBox {
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+}
+export interface NaifPlaced {
+    top: number;
+    left: number;
+    side: NaifSide;
+    maxHeight?: number;
+}
+export declare function naifPlace(anchor: NaifBox, size: {
+    width: number;
+    height: number;
+}, viewport: {
+    width: number;
+    height: number;
+}, placement?: NaifPlacement, rtl?: boolean): NaifPlaced;
+export declare const NAIF_LAYER_STYLES: string;
+export type NaifDismissReason = 'outside' | 'scroll';
+export interface NaifLayerOptions {
+    anchor: () => Element | null | undefined;
+    placement?: NaifPlacement;
+    dismiss?: (reason: NaifDismissReason) => void;
+    inside?: () => readonly (Element | null | undefined)[];
+    closeOnScroll?: boolean;
+}
+export declare class NaifLayer {
+    readonly panel: HTMLElement;
+    constructor(panel: HTMLElement, options: NaifLayerOptions);
+    get isOpen(): boolean;
+    open(): NaifPlaced | null;
+    reposition(): NaifPlaced | null;
+    close(): void;
+    destroy(): void;
+}
+```
+
+## @akcelik/naif/page-header
+
+```ts
+@Component
+  selector: "naif-page-header"
+  input kind
+  input icon
+  input context
+  input label
+  input heading required
+  input level
+  content naif-status
+  content *
+export declare class NaifPageHeader {
+    readonly kind: InputSignal<NaifKind | null>;
+    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly context: InputSignal<string>;
+    readonly label: InputSignal<string>;
+    readonly heading: InputSignal<string>;
+    readonly level: InputSignal<1 | 2 | 3 | 4>;
+}
+```
+
+## @akcelik/naif/property-sheet
+
+```ts
+export type NaifPropertyTone = 'neutral' | 'watch' | 'critical';
+@Directive
+  selector: "[naifPropertyAction]"
+export declare class NaifPropertyAction {
+}
+@Component
+  selector: "div[naif-property]"
+  input label required
+  input mono
+  input copy
+  input copyLabel
+  input tone
+  input toneLabel
+  input editable
+  input value
+  input unit
+  input helper
+  input inputLabel
+  input inputmode
+  input editLabel
+  input saveLabel
+  input cancelLabel
+  input editing
+  output editingChange (editing)
+  output saved
+  output canceled
+  content *
+  content [naifPropertyAction]
+export declare class NaifProperty {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copyLabel: import("@angular/core").InputSignal<string>;
+    readonly tone: import("@angular/core").InputSignal<NaifPropertyTone>;
+    readonly toneLabel: import("@angular/core").InputSignal<string>;
+    readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").InputSignal<string | number | null | undefined>;
+    readonly unit: import("@angular/core").InputSignal<string>;
+    readonly helper: import("@angular/core").InputSignal<string>;
+    readonly inputLabel: import("@angular/core").InputSignal<string>;
+    readonly inputmode: import("@angular/core").InputSignal<string | null>;
+    readonly editLabel: import("@angular/core").InputSignal<string>;
+    readonly saveLabel: import("@angular/core").InputSignal<string>;
+    readonly cancelLabel: import("@angular/core").InputSignal<string>;
+    readonly editing: import("@angular/core").ModelSignal<boolean>;
+    readonly saved: import("@angular/core").OutputEmitterRef<string>;
+    readonly canceled: import("@angular/core").OutputEmitterRef<void>;
+    edit(): void;
+}
+@Component
+  selector: "naif-property-sheet"
+  input heading required
+  input headingLevel
+  input editable
+  input editLabel
+  input editingNote
+  output editRequested
+  content *
+export declare class NaifPropertySheet {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly editLabel: import("@angular/core").InputSignal<string>;
+    readonly editingNote: import("@angular/core").InputSignal<string>;
+    readonly editRequested: import("@angular/core").OutputEmitterRef<void>;
+    readonly editingRow: Signal<NaifProperty | null>;
+}
+@Component
+  selector: "naif-property-grid"
+  content *
+export declare class NaifPropertyGrid {
+}
+```
+
+## @akcelik/naif/radio
+
+```ts
+@Component
+  selector: "naif-radio-group"
+  input value
+  input label
+  input aria-label (ariaLabel)
+  input name
+  input disabled
+  output valueChange (value)
+  content *
+export declare class NaifRadioGroup<T = string> implements ControlValueAccessor {
+    readonly value: import("@angular/core").ModelSignal<T | null>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly name: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: T | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+@Component
+  selector: "naif-radio"
+  input value required
+  input disabled
+  input disabledReason
+  input description
+  input aria-describedby (ownDescribedBy)
+  content *
+export declare class NaifRadio<T = string> {
+    readonly value: import("@angular/core").InputSignal<T>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
+}
+```
+
+## @akcelik/naif/segmented
+
+```ts
+export interface NaifSegmentedOption<T = string> {
+    value: T;
+    label: string;
+    icon?: NaifIconKey;
+    count?: number;
+    tone?: 'watch' | 'critical';
+    disabledReason?: string;
+}
+@Component
+  selector: "naif-segmented"
+  input options required
+  input value
+  input label
+  input aria-label (ariaLabel)
+  input name
+  input disabled
+  input disabledReason
+  input iconOnly
+  input round
+  output valueChange (value)
+export declare class NaifSegmented<T = string> implements ControlValueAccessor {
+    readonly options: import("@angular/core").InputSignal<readonly NaifSegmentedOption<T>[]>;
+    readonly value: import("@angular/core").ModelSignal<T | null>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly name: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly iconOnly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly round: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: T | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/sheet
+
+```ts
+export type NaifHeadingLevel = 2 | 3 | 4 | 5 | 6;
+@Directive
+  selector: "[naifSheetActions]"
+export declare class NaifSheetActions {
+}
+@Directive
+  selector: "[naifSheetRow]"
+export declare class NaifSheetRow {
+}
+@Component
+  selector: "naif-sheet-footer"
+  content *
+export declare class NaifSheetFooter {
+}
+@Component
+  selector: "naif-sheet"
+  input heading
+  input context
+  input headingLevel
+  input note
+  content [naifSheetActions]
+  content *
+  content naif-sheet-footer
+export declare class NaifSheet {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly context: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly note: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/shell
+
+```ts
+export interface NaifShellText {
+    lang: string;
+    skip: string;
+    menu: string;
+    views: string;
+    navigator: string;
+    tasks: string;
+    filter: string;
+    filterPlaceholder: string;
+    reveal: string;
+    collapseAll: string;
+    resize: string;
+    collapse: string;
+    close: string;
+    recentTasks: string;
+    running: (count: string) => string;
+    failed: (count: string) => string;
+    noneRunning: string;
+    stateRunning: string;
+    stateDone: string;
+    stateFailed: string;
+    alarms: string;
+    critical: (count: string) => string;
+    watch: (count: string) => string;
+    noAlarms: string;
+    allTasks: string;
+    showTasks: string;
+    hideTasks: string;
+    clearEnded: string;
+    noTasks: string;
+    columns: {
+        task: string;
+        object: string;
+        status: string;
+        started: string;
+    };
+    ended: (task: {
+        name: string;
+        ok: boolean;
+        object?: string;
+        detail?: string;
+    }) => string;
+}
+export declare const NAIF_SHELL_TEXT_EN: NaifShellText;
+export declare const NAIF_SHELL_TEXT: InjectionToken<NaifShellText>;
+export declare function provideNaifShellText(text: Partial<NaifShellText>): Provider;
+export type NaifTaskState = 'running' | 'done' | 'failed';
+export interface NaifTask {
+    readonly id: number;
+    readonly name: string;
+    readonly object?: string;
+    readonly state: NaifTaskState;
+    readonly progress?: number;
+    readonly detail?: string;
+    readonly started: Date;
+    readonly ended?: Date;
+}
+export interface NaifTaskOptions {
+    name: string;
+    object?: string;
+    progress?: number;
+    detail?: string;
+    started?: Date;
+}
+export type NaifTaskChanges = Partial<Pick<NaifTask, 'name' | 'object' | 'progress' | 'detail'>>;
+export interface NaifTaskRef {
+    readonly id: number;
+    update(changes: NaifTaskChanges): void;
+    finish(detail?: string): void;
+    fail(detail?: string): void;
+}
+export declare class NaifTasks {
+    readonly all: Signal<readonly NaifTask[]>;
+    readonly running: Signal<NaifTask[]>;
+    readonly failed: Signal<NaifTask[]>;
+    readonly panelOpen: Signal<boolean>;
+    add(options: NaifTaskOptions): NaifTaskRef;
+    ref(id: number): NaifTaskRef;
+    update(id: number, changes: NaifTaskChanges): void;
+    finish(id: number, detail?: string): void;
+    fail(id: number, detail?: string): void;
+    remove(id: number): void;
+    clearEnded(): void;
+    showPanel(focus?: boolean): void;
+    hidePanel(): void;
+    togglePanel(): void;
+}
+export type NaifShellTier = 'wide' | 'mid' | 'drawer' | 'narrow';
+interface ShellSearch {
+    focus(): void;
+}
+@Component
+  selector: "naif-shell"
+  input navWidth
+  input navCollapsed
+  input drawerOpen
+  input storageKey
+  input searchShortcut
+  input skipLabel
+  output navWidthChange (navWidth)
+  output navCollapsedChange (navCollapsed)
+  output drawerOpenChange (drawerOpen)
+  content *
+export declare class NaifShell implements OnInit {
+    readonly navWidth: import("@angular/core").ModelSignal<number | null>;
+    readonly navCollapsed: import("@angular/core").ModelSignal<boolean>;
+    readonly drawerOpen: import("@angular/core").ModelSignal<boolean>;
+    readonly storageKey: import("@angular/core").InputSignal<string>;
+    readonly searchShortcut: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly skipLabel: import("@angular/core").InputSignal<string>;
+    readonly tier: import("@angular/core").Signal<NaifShellTier>;
+    constructor();
+    ngOnInit(): void;
+    showNav(from?: HTMLElement | null): void;
+    hideNav(): void;
+    openDrawer(from?: HTMLElement | null): void;
+    closeDrawer(returnFocus?: boolean): void;
+    toggleDrawer(from?: HTMLElement | null): void;
+    objectChosen(): void;
+    focusSearch(): void;
+}
+@Directive
+  selector: "[naifShellMain]"
+  input id
+export declare class NaifShellMain {
+    readonly id: import("@angular/core").InputSignal<string>;
+    constructor();
+}
+@Directive
+  selector: "[naifShellSearch]"
+export declare class NaifShellSearch implements ShellSearch {
+    constructor();
+}
+@Component
+  selector: "header[naif-shell-bar]"
+  input product required
+  input glyph
+  input menuLabel
+  content [naifShellSearch]
+  content *
+export declare class NaifShellBar {
+    readonly product: InputSignal<string>;
+    readonly glyph: InputSignal<NaifIconKey>;
+    readonly menuLabel: InputSignal<string>;
+    constructor();
+}
+@Component
+  selector: "nav[naif-shell-rail]"
+  input view
+  input label
+  input id
+  output viewChange (view)
+  content *
+export declare class NaifShellRail {
+    readonly view: import("@angular/core").ModelSignal<string>;
+    readonly label: InputSignal<string>;
+    readonly id: InputSignal<string>;
+    constructor();
+}
+@Component
+  selector: "button[naif-shell-view]"
+  input view
+  input icon required
+  input end
+export declare class NaifShellView {
+    readonly view: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey>;
+    readonly end: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+}
+@Component
+  selector: "nav[naif-shell-nav]"
+  input heading
+  input label
+  input id
+  input filter
+  input filterLabel
+  input filterPlaceholder
+  input summary
+  input total
+  output filterChange (filter)
+  output reveal
+  output collapseAll
+  content *
+export declare class NaifShellNav {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly id: import("@angular/core").InputSignal<string>;
+    readonly filter: import("@angular/core").ModelSignal<string>;
+    readonly filterLabel: import("@angular/core").InputSignal<string>;
+    readonly filterPlaceholder: import("@angular/core").InputSignal<string>;
+    readonly summary: import("@angular/core").InputSignal<string>;
+    readonly total: import("@angular/core").InputSignal<string>;
+    readonly reveal: import("@angular/core").OutputEmitterRef<void>;
+    readonly collapseAll: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+}
+export interface NaifAlarmSummary {
+    critical: number;
+    watch: number;
+}
+@Component
+  selector: "footer[naif-taskbar]"
+  input label
+  input alarms
+  content *
+export declare class NaifTaskbar {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly alarms: import("@angular/core").InputSignal<NaifAlarmSummary | null>;
+    constructor();
+}
+export type { NaifShellRegion };
+```
+
+## @akcelik/naif/stat-strip
+
+```ts
+export type NaifStatTone = 'neutral' | 'ok' | 'watch' | 'critical';
+declare const MOST: {
+    readonly l: 6;
+    readonly m: 3;
+    readonly s: 2;
+};
+type Size = keyof typeof MOST;
+interface Place {
+    first: boolean;
+    span: number;
+}
+@Component
+  selector: "naif-stat-strip"
+  input aria-label (ariaLabel)
+  content *
+export declare class NaifStatStrip {
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+}
+@Component
+  selector: "div[naif-stat]"
+  input label required
+  input value
+  input unit
+  input format
+  input tone
+  input srLabel
+  input sub
+  input subMono
+  input stale
+  input asOf
+  content *
+export declare class NaifStat {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly value: import("@angular/core").InputSignal<string | number | null | undefined>;
+    readonly unit: import("@angular/core").InputSignal<string>;
+    readonly format: import("@angular/core").InputSignal<Intl.NumberFormatOptions>;
+    readonly tone: import("@angular/core").InputSignal<NaifStatTone>;
+    readonly srLabel: import("@angular/core").InputSignal<string>;
+    readonly sub: import("@angular/core").InputSignal<string>;
+    readonly subMono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly asOf: import("@angular/core").InputSignal<string | Date | null | undefined>;
+}
+```
+
+## @akcelik/naif/state-compare
+
+```ts
+export type NaifStateCompareState = 'in-sync' | 'pending' | 'drift' | 'unknown';
+export type NaifStateCompareAction = 'apply' | 'remediate';
+export type NaifStateEquals<V = unknown> = (a: V, b: V) => boolean;
+export interface NaifStateLayers<V = unknown> {
+    desired: V;
+    configured: V;
+    observed: V;
+    stale?: boolean;
+}
+export interface NaifStateComparison {
+    state: NaifStateCompareState;
+    highlight: {
+        configured: boolean;
+        observed: boolean;
+    };
+    action: NaifStateCompareAction | null;
+}
+export interface NaifStateSummary {
+    drift: number;
+    pending: number;
+    inSync: number;
+    unknown: number;
+    total: number;
+}
+export declare function naifStateEquals(a: unknown, b: unknown): boolean;
+export declare function naifStateCompare<V>(layers: NaifStateLayers<V>, equals?: NaifStateEquals<V>): NaifStateComparison;
+export declare function naifStateSummary(comparisons: Iterable<NaifStateComparison>): NaifStateSummary;
+export interface NaifStateCompareText {
+    lang: string;
+    noun: string;
+    columns: {
+        property: string;
+        desired: string;
+        configured: string;
+        observed: string;
+        status: string;
+        action: string;
+    };
+    inSync: string;
+    pending: string;
+    drift: string;
+    unknown: string;
+    since: string;
+    notApplied: string;
+    now: string;
+    differs: string;
+    lastKnown: string;
+    apply: string;
+    remediate: string;
+    history: string;
+    reconcile: string;
+    summary: {
+        drift: (count: string) => string;
+        pending: (count: string) => string;
+        inSync: (count: string) => string;
+        unknown: (count: string) => string;
+        reconciled: string;
+    };
+    terms: {
+        desired: string;
+        configured: string;
+        observed: string;
+    };
+    on: string;
+    off: string;
+}
+export declare const NAIF_STATE_COMPARE_TEXT_EN: NaifStateCompareText;
+export declare const NAIF_STATE_COMPARE_TEXT: InjectionToken<NaifStateCompareText>;
+export declare function provideNaifStateCompareText(text: Partial<Omit<NaifStateCompareText, 'columns' | 'summary' | 'terms'> & {
+    columns: Partial<NaifStateCompareText['columns']>;
+    summary: Partial<NaifStateCompareText['summary']>;
+    terms: Partial<NaifStateCompareText['terms']>;
+}>): Provider;
+export interface NaifStateProperty<V = unknown> {
+    id?: NaifDatagridId;
+    name: string;
+    technical?: string | null;
+    desired: V;
+    configured: V;
+    observed: V;
+    unit?: string | null;
+    mono?: boolean;
+    format?: (value: V) => string | NaifDatagridValue | null | undefined;
+    equals?: NaifStateEquals<V>;
+    since?: Date | string | null;
+    stale?: boolean;
+    asOf?: Date | string | null;
+    busy?: boolean | number;
+    disabledReason?: string;
+}
+interface Shown {
+    text: string | null;
+    unit: string | null;
+    mono: boolean;
+}
+interface Clock {
+    local: string;
+    iso: string;
+}
+interface Row<V> {
+    id: NaifDatagridId;
+    property: NaifStateProperty<V>;
+    comparison: NaifStateComparison;
+    desired: Shown;
+    configured: Shown;
+    observed: Shown;
+    hasConfigured: boolean;
+    since: Clock | null;
+}
+@Component
+  selector: "naif-state-compare"
+  input properties
+  input equals
+  input label
+  input labelledby
+  input reconciledAt
+  input reconciling
+  input reconcileDisabledReason
+  input density
+  input loading
+  input framed
+  input rowState
+  output apply
+  output remediate
+  output reconcile
+  output history
+export declare class NaifStateCompare<V = unknown> {
+    readonly properties: import("@angular/core").InputSignal<readonly NaifStateProperty<V>[]>;
+    readonly equals: import("@angular/core").InputSignal<NaifStateEquals<V>>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly labelledby: import("@angular/core").InputSignal<string>;
+    readonly reconciledAt: import("@angular/core").InputSignal<string | Date | null | undefined>;
+    readonly reconciling: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly reconcileDisabledReason: import("@angular/core").InputSignal<string>;
+    readonly density: import("@angular/core").InputSignal<NaifDensityMode | undefined>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly rowState: import("@angular/core").InputSignal<((property: NaifStateProperty<V>) => string | null | undefined) | null>;
+    readonly apply: import("@angular/core").OutputEmitterRef<NaifStateProperty<V>>;
+    readonly remediate: import("@angular/core").OutputEmitterRef<NaifStateProperty<V>>;
+    readonly reconcile: import("@angular/core").OutputEmitterRef<void>;
+    readonly history: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+}
+```
+
+## @akcelik/naif/state
+
+```ts
+export interface NaifStateText {
+    empty: (noun: string) => string;
+    noMatch: (noun: string, query: string, filter: string | null) => {
+        head: string;
+        query: string;
+        tail: string;
+    };
+    clearFilter: string;
+    loading: (noun: string) => string;
+    loadingLine: (noun: string) => string;
+    refreshing: string;
+    refreshingLine: string;
+    partial: (source: string, since: string) => string;
+    stale: (time: string, source: string) => string;
+    retryNow: string;
+    error: (noun: string) => string;
+    retry: string;
+    copyDetails: string;
+    copied: string;
+    request: (id: string) => string;
+    forbidden: (object: string) => string;
+    forbiddenRole: (role: string) => string;
+    notFound: (object: string) => string;
+    lastKnown: (place: string) => string;
+    backTo: (parent: string) => string;
+}
+export declare const NAIF_STATE_TEXT_EN: NaifStateText;
+export declare const NAIF_STATE_TEXT: InjectionToken<NaifStateText>;
+export declare function provideNaifStateText(text: Partial<NaifStateText>): Provider;
+export type NaifStateKind = 'empty' | 'no-match' | 'loading' | 'refreshing' | 'partial' | 'error' | 'stale' | 'forbidden' | 'not-found';
+export interface NaifProblem {
+    kind: 'error' | 'partial';
+    sentence?: string;
+    source?: string;
+    errorKind?: string;
+    requestId?: string;
+    retryable?: boolean;
+    since?: Date | string | number | null;
+    asOf?: Date | string | number | null;
+}
+export type NaifStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+interface Part {
+    text: string;
+    kind: 'words' | 'source' | 'time';
+}
+interface Moment {
+    local: string;
+    iso: string;
+}
+@Component
+  selector: "naif-state"
+  input state
+  input noun
+  input heading
+  input headingLevel
+  input sentence
+  input icon
+  input query
+  input filter
+  input source
+  input since
+  input asOf
+  input errorKind
+  input requestId
+  input retryable
+  input object
+  input requiredRole
+  input lastKnown
+  input parent
+  input whoCan
+  input delayed
+  input line
+  input live
+  output clear
+  output retry
+  content *
+export declare class NaifState {
+    readonly state: InputSignal<NaifStateKind>;
+    readonly noun: InputSignal<string>;
+    readonly heading: InputSignal<string>;
+    readonly headingLevel: InputSignal<NaifStateHeadingLevel | null>;
+    readonly sentence: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly query: InputSignal<string>;
+    readonly filter: InputSignal<string | null>;
+    readonly source: InputSignal<string>;
+    readonly since: InputSignal<string | number | Date | null>;
+    readonly asOf: InputSignal<string | number | Date | null>;
+    readonly errorKind: InputSignal<string>;
+    readonly requestId: InputSignal<string>;
+    readonly retryable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly object: InputSignal<string>;
+    readonly requiredRole: InputSignal<string>;
+    readonly lastKnown: InputSignal<string>;
+    readonly parent: InputSignal<NaifCrumb | null>;
+    readonly whoCan: InputSignal<string>;
+    readonly delayed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly line: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly clear: import("@angular/core").OutputEmitterRef<void>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+}
+```
+
+## @akcelik/naif/status
+
+```ts
+export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'critical' | 'unknown';
+@Component
+  selector: "naif-status"
+  input state
+  input rollup
+  input stale
+  input asOf
+  input srLabel
+  content *
+export declare class NaifStatus {
+    readonly state: import("@angular/core").InputSignal<NaifStatusState>;
+    readonly rollup: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly asOf: import("@angular/core").InputSignal<string | Date | null | undefined>;
+    readonly srLabel: import("@angular/core").InputSignal<string>;
+}
+export declare const NAIF_STALE: InjectionToken<Signal<boolean>>;
+```
+
+## @akcelik/naif/switch
+
+```ts
+@Component
+  selector: "naif-switch"
+  input checked
+  input disabled
+  input disabledReason
+  input description
+  input aria-describedby (ownDescribedBy)
+  input aria-label (ariaLabel)
+  output checkedChange (checked)
+  content *
+export declare class NaifSwitch implements ControlValueAccessor {
+    readonly checked: import("@angular/core").ModelSignal<boolean>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: boolean) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/tabs
+
+```ts
+export type NaifTabCountTone = 'neutral' | 'watch' | 'critical';
+export interface NaifTab {
+    id: string;
+    label: string;
+    count?: number | string | null;
+    countTone?: NaifTabCountTone;
+    countLabel?: string;
+    href?: string;
+    link?: NaifRouterLink;
+    queryParams?: Params;
+    fragment?: string;
+    disabledReason?: string;
+}
+@Component
+  selector: "naif-tabs"
+  input tabs required
+  input activeId
+  input mode
+  input aria-label (ariaLabel)
+  output activeIdChange (activeId)
+export declare class NaifTabs {
+    readonly tabs: import("@angular/core").InputSignal<readonly NaifTab[]>;
+    readonly activeId: import("@angular/core").ModelSignal<string | null>;
+    readonly mode: import("@angular/core").InputSignal<"links" | "tablist">;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    constructor();
+}
+@Directive
+  selector: "[naifTabPanel]"
+  input naifTabPanel required
+  input naifTabPanelOf (of) required
+export declare class NaifTabPanel {
+    readonly naifTabPanel: import("@angular/core").InputSignal<string>;
+    readonly of: import("@angular/core").InputSignal<NaifTabs>;
+    constructor();
+}
+```
+
+## @akcelik/naif/tag
+
+```ts
+@Component
+  selector: "naif-tag"
+  input removable
+  input label
+  output removed
+  content *
+export declare class NaifTag {
+    readonly removable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly removed: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+}
+@Component
+  selector: "button[naif-tag-add]"
+  input disabledReason
+  content *
+export declare class NaifTagAdd {
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    constructor();
+}
+```
+
+## @akcelik/naif/text
+
+```ts
+export interface NaifText {
+    lang: string;
+    asOf: {
+        head: string;
+        tail: string;
+    };
+    outOfDate: string;
+    notRead: string;
+    staleValue: (value: string) => string;
+    threshold: (value: string, at: string, over: boolean) => string;
+    remove: (what: string) => string;
+    copy: (what: string) => string;
+    copied: string;
+    edit: string;
+    save: string;
+    cancel: string;
+    finishEditing: (what: string) => string;
+    editingNote: string;
+    summary: string;
+    select: string;
+    filter: string;
+    noMatch: string;
+    loading: string;
+    dismiss: string;
+    close: string;
+    breadcrumb: string;
+    moreLevels: string;
+    sections: string;
+    typeToConfirm: {
+        head: string;
+        tail: string;
+    };
+    more: (count: string) => string;
+    advisory: string;
+    kinds: Record<NaifKind, string>;
+}
+export declare const NAIF_TEXT_EN: NaifText;
+export declare const NAIF_TEXT: InjectionToken<NaifText>;
+export declare function provideNaifText(text: Partial<Omit<NaifText, 'kinds'>> & {
+    kinds?: Partial<Record<NaifKind, string>>;
+}): Provider;
+export interface NaifMoment {
+    local: string;
+    iso: string;
+}
+export declare function naifMoment(value: Date | string | number | null | undefined, locale: string, now?: number): NaifMoment | null;
+```
+
+## @akcelik/naif/theme
+
+```ts
+export type NaifThemeMode = 'light' | 'dark' | 'system';
+export declare const NAIF_THEME_KEY = "naif-theme";
+export declare const NAIF_DENSITY_KEY = "naif-density";
+export declare const NAIF_BOOT_SCRIPT: string;
+export declare class NaifTheme {
+    readonly mode: import("@angular/core").Signal<NaifThemeMode>;
+    readonly resolved: import("@angular/core").Signal<"light" | "dark">;
+    constructor();
+    set(mode: NaifThemeMode): void;
+    toggle(): void;
+}
+export type NaifDensityMode = 'comfortable' | 'compact';
+export declare class NaifDensity {
+    readonly mode: import("@angular/core").Signal<NaifDensityMode>;
+    constructor();
+    set(mode: NaifDensityMode): void;
+}
+```
+
+## @akcelik/naif/toast
+
+```ts
+export type NaifToastTone = 'ok' | 'info' | 'watch' | 'critical';
+export interface NaifToastAction {
+    label: string;
+    run: (toast: NaifToastRef) => void;
+    keepOpen?: boolean;
+}
+export interface NaifToastOptions {
+    tone: NaifToastTone;
+    title: string;
+    meta?: string;
+    object?: string;
+    action?: NaifToastAction | readonly NaifToastAction[];
+    progress?: number | 'indeterminate';
+}
+export interface NaifToastRef {
+    readonly id: number;
+    update(changes: Partial<NaifToastOptions>): void;
+    close(): void;
+}
+export interface NaifToastsConfig {
+    overflow?: () => void;
+    closeLabel?: string;
+    moreLabel?: (count: number) => string;
+}
+export declare const NAIF_TOASTS_CONFIG: InjectionToken<NaifToastsConfig>;
+export declare function provideNaifToasts(config: NaifToastsConfig): Provider;
+@Component
+  selector: "naif-toast"
+  input toast required
+  input closeLabel
+  output dismissed
+  output acted
+export declare class NaifToast {
+    readonly toast: import("@angular/core").InputSignal<NaifToastOptions>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    readonly dismissed: import("@angular/core").OutputEmitterRef<void>;
+    readonly acted: import("@angular/core").OutputEmitterRef<NaifToastAction>;
+}
+export interface NaifToastItem {
+    readonly id: number;
+    readonly toast: NaifToastOptions;
+    readonly ref: NaifToastRef;
+}
+export declare class NaifToasts {
+    readonly items: Signal<readonly NaifToastItem[]>;
+    constructor();
+    configure(config: NaifToastsConfig): void;
+    show(options: NaifToastOptions): NaifToastRef;
+    close(id: number): void;
+    clear(): void;
+}
+@Component
+  selector: "naif-toast-outlet"
+export declare class NaifToastOutlet {
+    constructor();
+}
+```
+
+## @akcelik/naif/tooltip
+
+```ts
+export declare const NAIF_TOOLTIP_STYLES: string;
+export interface NaifTooltipHandle {
+    update(): void;
+    point(on: boolean): void;
+    detach(): void;
+}
+export declare class NaifTooltips implements OnDestroy {
+    readonly id: string;
+    attach(el: HTMLElement, text: () => string | null | undefined, order?: number): NaifTooltipHandle;
+    ngOnDestroy(): void;
+}
+@Directive
+  selector: "[naifTooltip]"
+  input naifTooltip (text)
+export declare class NaifTooltip {
+    readonly text: import("@angular/core").InputSignal<string | null | undefined>;
+    constructor();
+}
+export declare function injectNaifTooltip(anchor: () => HTMLElement | null | undefined, text: () => string | null | undefined, order?: number): string;
+```
+
+## @akcelik/naif/tree
+
+```ts
+export type NaifTreeId = string;
+export interface NaifTreeNode {
+    readonly id: NaifTreeId;
+    readonly kind: NaifKind | 'group' | (string & {});
+    readonly name: string;
+    readonly status?: NaifStatusState;
+    readonly statusText?: string;
+    readonly count?: number;
+    readonly meta?: string;
+    readonly off?: boolean;
+    readonly children?: readonly NaifTreeNode[];
+    readonly lazy?: boolean;
+}
+export type NaifTreeSeverity = 0 | 1 | 2 | 3;
+export interface NaifTreeEntry {
+    readonly node: NaifTreeNode;
+    readonly parent: NaifTreeId | null;
+    readonly depth: number;
+    readonly lower: string;
+    readonly worst: NaifTreeSeverity;
+}
+export interface NaifTreeIndex {
+    readonly roots: readonly NaifTreeNode[];
+    readonly entries: ReadonlyMap<NaifTreeId, NaifTreeEntry>;
+    readonly duplicates: readonly NaifTreeId[];
+}
+export declare function naifTreeIndex(nodes: readonly NaifTreeNode[]): NaifTreeIndex;
+export type NaifTreeGuide = 'vertical' | 'empty' | 'tee' | 'elbow';
+export declare function naifTreeGuides(depth: number, guides: readonly boolean[], isLast: boolean): NaifTreeGuide[];
+export interface NaifTreeRow {
+    readonly node: NaifTreeNode;
+    readonly id: NaifTreeId;
+    readonly index: number;
+    readonly depth: number;
+    readonly guides: readonly boolean[];
+    readonly last: boolean;
+    readonly cols: readonly NaifTreeGuide[];
+    readonly branch: boolean;
+    readonly open: boolean;
+    readonly forced: boolean;
+    readonly setSize: number;
+    readonly posInSet: number;
+    readonly worst: NaifTreeSeverity;
+    readonly match: readonly [
+        number,
+        number
+    ] | null;
+    readonly waiting?: boolean;
+}
+export declare function naifTreeRows(index: NaifTreeIndex, expanded: ReadonlySet<NaifTreeId>, filter?: string): NaifTreeRow[];
+export declare function naifTreeWindow(top: number, height: number, count: number, rowHeight: number, overscan?: number): {
+    start: number;
+    end: number;
+};
+export declare function naifTreePath(nodes: readonly NaifTreeNode[], id: NaifTreeId): NaifTreeNode[] | null;
+export interface NaifTreeText {
+    lang: string;
+    noMatch: (query: string) => {
+        head: string;
+        query: string;
+        tail: string;
+    };
+    clearFilter: string;
+    state: (words: string) => string;
+    stateWords: {
+        watch: string;
+        critical: string;
+        unknown: string;
+    };
+    issueInside: string;
+    unknownInside: string;
+    off: string;
+    loading: string;
+    actionsFor: (name: string) => string;
+    reveal: string;
+    collapseAll: string;
+    filter: string;
+    filterPlaceholder: string;
+}
+export declare const NAIF_TREE_TEXT_EN: NaifTreeText;
+export declare const NAIF_TREE_TEXT: InjectionToken<NaifTreeText>;
+export declare function provideNaifTreeText(text: Partial<NaifTreeText>): Provider;
+export interface NaifTreeRowActionContext {
+    $implicit: NaifTreeNode;
+    node: NaifTreeNode;
+    label: string;
+}
+@Directive
+  selector: "ng-template[naifTreeRowAction]"
+export declare class NaifTreeRowAction {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifTreeRowActionContext;
+}
+@Directive
+  selector: "naif-menu[naifTreeRowMenu]"
+export declare class NaifTreeRowMenu {
+    constructor();
+}
+interface Drawn {
+    row: NaifTreeRow;
+    dom: string;
+    top: number;
+    group: boolean;
+    mono: boolean;
+    icon: string;
+    selected: boolean;
+    active: boolean;
+    state: string | null;
+    mark: 'watch' | 'critical' | 'unknown' | null;
+    ring: boolean;
+    inside: 'watch' | 'critical' | null;
+    busy: boolean;
+    menu: boolean;
+    said: string;
+    count: string | null;
+    parts: {
+        before: string;
+        hit: string;
+        after: string;
+    } | null;
+}
+@Component
+  selector: "naif-tree"
+  input nodes
+  input expanded
+  input selectedId
+  input filter
+  input monoKinds
+  input label
+  input rowState
+  input problem
+  output expandedChange (expanded)
+  output selectedIdChange (selectedId)
+  output filterChange (filter)
+  output selectionChange
+  output loadChildren
+  output retry
+export declare class NaifTree {
+    readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNode[]>;
+    readonly expanded: import("@angular/core").ModelSignal<ReadonlySet<string>>;
+    readonly selectedId: import("@angular/core").ModelSignal<string | null>;
+    readonly filter: import("@angular/core").ModelSignal<string>;
+    readonly monoKinds: import("@angular/core").InputSignal<readonly string[]>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly rowState: import("@angular/core").InputSignal<((node: NaifTreeNode) => string | null | undefined) | null>;
+    readonly selectionChange: import("@angular/core").OutputEmitterRef<NaifTreeNode>;
+    readonly loadChildren: import("@angular/core").OutputEmitterRef<NaifTreeNode>;
+    readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+    focus(): void;
+    reveal(id: NaifTreeId, options?: {
+        focus?: boolean;
+    }): boolean;
+    collapseAll(): void;
+    expandAll(): void;
+}
+@Component
+  selector: "naif-tree-panel"
+  input heading
+  input summary
+  input total
+  content *
+export declare class NaifTreePanel {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly summary: import("@angular/core").InputSignal<string>;
+    readonly total: import("@angular/core").InputSignal<string>;
+}
+```

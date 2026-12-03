@@ -386,7 +386,10 @@ export class NaifShell implements OnInit {
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  /** The shell's element. */
+  /**
+   * The shell's element.
+   * @internal
+   */
   readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   /** The navigator's width in px, held between 220 and 420; `null` is the tier's default. */
@@ -410,13 +413,22 @@ export class NaifShell implements OnInit {
   private readonly measured = signal<NaifShellTier | null>(null);
   /** The tier of the shell's width now; `wide` until it is measured. */
   readonly tier = computed<NaifShellTier>(() => this.measured() ?? 'wide');
-  /** Under 1080 px, where the navigator is a drawer. */
+  /**
+   * Under 1080 px, where the navigator is a drawer.
+   * @internal
+   */
   readonly drawerTier = computed(() => this.tier() === 'drawer' || this.tier() === 'narrow');
-  /** The navigator is on screen: beside the content, or as an open drawer. */
+  /**
+   * The navigator is on screen: beside the content, or as an open drawer.
+   * @internal
+   */
   readonly navShown = computed(() =>
     this.drawerTier() ? this.drawerOpen() : !this.navCollapsed(),
   );
-  /** The navigator's width as drawn (px). */
+  /**
+   * The navigator's width as drawn (px).
+   * @internal
+   */
   readonly navShownWidth = computed(
     () => this.navWidth() ?? (this.tier() === 'mid' ? this.limits().mid : this.limits().nav),
   );
@@ -523,7 +535,10 @@ export class NaifShell implements OnInit {
     }
   }
 
-  /** Set the tier for a width (px). The shell measures itself; call it only to test. */
+  /**
+   * Set the tier for a width (px). The shell measures itself; call it only to test.
+   * @internal
+   */
   measureTier(width: number): void {
     const was = this.measured();
     const now = naifShellTier(width);
@@ -543,7 +558,10 @@ export class NaifShell implements OnInit {
     if (held && !this.navShown()) this.landAfterRender(['main']);
   }
 
-  /** The measures of the navigator from the theme: default, min, max (px). */
+  /**
+   * The measures of the navigator from the theme: default, min, max (px).
+   * @internal
+   */
   limits(): { nav: number; mid: number; min: number; max: number } {
     const style = this.doc.defaultView?.getComputedStyle(this.host);
     const px = (name: string, fallback: number) => {
@@ -558,13 +576,19 @@ export class NaifShell implements OnInit {
     };
   }
 
-  /** A width held between the measures, in whole px. */
+  /**
+   * A width held between the measures, in whole px.
+   * @internal
+   */
   clamp(width: number): number {
     const { min, max } = this.limits();
     return Math.round(Math.min(max, Math.max(min, width)));
   }
 
-  /** Give the navigator a width (held between the measures); `null` goes back to the default. */
+  /**
+   * Give the navigator a width (held between the measures); `null` goes back to the default.
+   * @internal
+   */
   resizeNav(width: number | null): void {
     this.navWidth.set(width === null ? null : this.clamp(width));
   }
@@ -634,19 +658,28 @@ export class NaifShell implements OnInit {
     this.search?.focus();
   }
 
-  /** The ids of what the drawer holds, for a button's `aria-controls`. */
+  /**
+   * The ids of what the drawer holds, for a button's `aria-controls`.
+   * @internal
+   */
   drawerIds(): string {
     const { rail, nav } = this.regions();
     const ids = this.tier() === 'narrow' ? [rail?.id, nav?.id] : [nav?.id];
     return ids.filter(Boolean).join(' ');
   }
 
-  /** @internal A region says it is there. */
+  /**
+   * @internal A region says it is there.
+   * @internal
+   */
   attachRegion(kind: NaifShellRegion, el: HTMLElement): void {
     this.regions.update((r) => ({ ...r, [kind]: el }));
   }
 
-  /** @internal A region is gone. */
+  /**
+   * @internal A region is gone.
+   * @internal
+   */
   detachRegion(kind: NaifShellRegion, el: HTMLElement): void {
     if (this.regions()[kind] !== el) return;
     this.regions.update((r) => {
@@ -657,12 +690,18 @@ export class NaifShell implements OnInit {
     this.lastFocus.delete(kind);
   }
 
-  /** @internal The search says it is there. */
+  /**
+   * @internal The search says it is there.
+   * @internal
+   */
   attachSearch(search: ShellSearch | null): void {
     this.search = search;
   }
 
-  /** @internal The element of a region, once it is there. */
+  /**
+   * @internal The element of a region, once it is there.
+   * @internal
+   */
   region(kind: NaifShellRegion): HTMLElement | undefined {
     return this.regions()[kind];
   }
@@ -839,14 +878,20 @@ export class NaifShellSearch implements ShellSearch {
     inject(DestroyRef).onDestroy(() => this.shell?.attachSearch(null));
   }
 
-  /** The text input it holds, or is. */
+  /**
+   * The text input it holds, or is.
+   * @internal
+   */
   input(): HTMLInputElement | HTMLTextAreaElement | null {
     if (this.host instanceof HTMLInputElement || this.host instanceof HTMLTextAreaElement)
       return this.host;
     return this.host.querySelector('input, textarea');
   }
 
-  /** Focus the input and select what is written in it. */
+  /**
+   * Focus the input and select what is written in it.
+   * @internal
+   */
   focus(): void {
     const input = this.input();
     if (!input) return;

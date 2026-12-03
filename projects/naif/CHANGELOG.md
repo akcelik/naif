@@ -5,6 +5,55 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+The public API is written down, ahead of 1.0: what is public, and which
+change needs which version, is in the README ("Versioning"). Helpers the
+documentation never named are no longer exported, so 1.0 does not freeze
+them.
+
+### Breaking changes
+
+- **`aria-label` on breadcrumb, tabs and stat strip:** the accessible name
+  is bound as `aria-label="…"` / `[aria-label]="…"`, as on every other
+  element; `ariaLabel="…"` no longer binds. The breadcrumb and the tabs no
+  longer leave the attribute on their host: the `nav` and the `tablist`
+  carry the name.
+- **No longer exported** — the charts', the grid's and the tree's own
+  steps, never documented:
+  - chart: `naifChartTime`, `naifChartSamples`, `naifChartInterval`,
+    `naifChartDrawn`, `naifChartJoin`, `naifChartRuns`, `naifChartSplit`,
+    `naifChartPieces`, `NaifChartPiece`, `naifChartLinear`,
+    `naifChartCapacity` (use `naifChartAxis(max, 'bytes')`),
+    `naifChartTimeTicks`, `naifChartPath`, `naifChartLength`,
+    `naifChartLabelLayout`, `naifChartNearest`;
+  - datagrid: `naifDatagridValueOf`, `naifDatagridIsEmpty`,
+    `naifDatagridCompare`, `naifDatagridKeepOrder`, `naifDatagridSegments`,
+    `NaifDatagridSegment`, `naifDatagridStateText`;
+  - tree: `naifTreeSeverity` (the `NaifTreeSeverity` type stays),
+    `naifTreeQuery`, `naifTreeStateText`, `NAIF_TREE_WAITING` (a waiting
+    row is `kind: 'loading'`), `NAIF_TREE_ROW_MENU`;
+  - ledger: `naifLedgerText`, `naifLedgerDate`, `naifLedgerDayKey`;
+  - overlay: `naifPosition` (use `NaifLayer`, or `naifPlace` to compute);
+  - shell: `naifShellTier` (the `NaifShellTier` type and the shell's `tier`
+    stay);
+  - page header: `naifBreakable`.
+- **`@internal` members:** members public only so that one component can
+  reach another — the shell's region registry, the toast stack's outlet,
+  the menu's `hovered()`, the tabs' panel registry, a field control's
+  `kind` and `element`, a slot directive's `template` … — say `@internal`
+  in their documentation and may change in any version.
+
+### Added
+
+- **Icons:** `NaifIconKey`, the type of every input that takes an icon:
+  the built-in names autocomplete, and any registered name is accepted.
+  An input that took a `string` takes the same strings.
+- **The API record** (in the repository, not the package):
+  `api/naif.api.md`, written from the published declarations;
+  `npm run check:package` fails while the package differs from it and says
+  whether the difference is only an addition or a removal.
+
 ## 0.5.0 — 2026-12-03
 
 Round glyph choices, and two icons for density.

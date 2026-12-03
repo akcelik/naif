@@ -274,6 +274,12 @@ export const NAIF_ICONS = {
 /** Every built-in icon name — a mistyped name is a compile error. */
 export type NaifIconName = keyof typeof NAIF_ICONS;
 
+/**
+ * What an icon input takes: a built-in name, offered by the editor, or the
+ * name of one added with `registerNaifIcon`.
+ */
+export type NaifIconKey = NaifIconName | (string & {});
+
 /** All built-in names, sorted. */
 export const NAIF_ICON_NAMES = Object.keys(NAIF_ICONS).sort() as readonly NaifIconName[];
 

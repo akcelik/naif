@@ -589,3 +589,29 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Ad, elifle aynı taban çizgisine oturur, sanki aynı satırda yazılmışlar gibi. Elif 20 px yükselir, ad onun dibinde durur. Aralarında 8 px var.
 - **Renk ve erişilebilirlik:** `currentColor`; tema ve forced colors yazının rengini taşır. Elif `aria-hidden`'dır; adın SVG'si `role="img"` ve `aria-label="Naif"` taşır, bağlantının adı odur. Native `title` yok.
 - **Değişmeyen:** favicon ve `naif-logo.svg` yalnız eliftir. Ana sayfanın büyük "Naif" başlığı bir başlıktır, işaret değildir; Inter'de kalır.
+
+**K-35 — Public yüzey yazılıdır; 1.0'dan sonra yalnız majör sürüm onu daraltır.** (1.0 yolunun ilk adımı: yüzeyi tanımla, dondur, sürüm politikasını yaz)
+- **Kayıt:** `api/naif.api.md`, yayınlanan `.d.ts` dosyalarından `scripts/api-report.mjs` ile yazılır, elle düzenlenmez.
+  - Tutulanlar: her dışa açık bildirim; bileşen ve yönergenin seçicisi, girdileri (takma adıyla, zorunlu olanlar işaretli), çıktıları ve yuvaları. Her biri ayrı satırdadır; böylece bir ekleme yalnız ekleme olarak görünür.
+  - Dışarıda kalanlar: yorumlar, içe aktarmalar, private ve protected üyeler, `@internal` işaretli üyeler, fabrika işaretleri, `ɵ` adları; ikon çizimlerinin ve stil metinlerinin içeriği (ad API'dir, çizim değildir).
+  - `npm run check:package` paketle kaydı karşılaştırır, fark varsa düşer ve farkın türünü söyler: yalnız ekleme (minör) ya da kaldırma/değiştirme (1.0'dan sonra majör). Bilerek yapılan değişiklikte `npm run api:update`, kayıt değişiklikle birlikte commit edilir, CHANGELOG'a yazılır.
+- **Public olan:** belgelenen yüzeydir. Belge sayılanlar: kararlar, CHANGELOG'daki "Added" satırları, vitrinin künyesi ve bileşenin kendi doc yorumu.
+  - TypeScript: girişlerin dışa açtığı adlar; `ɵ` adları, protected üyeler ve `@internal` üyeler hariç.
+  - Şablon: seçiciler, bağlanan adlarıyla girdiler ve çıktılar, yuvalar.
+  - Stil: `--nf-*` token'ları, `data-theme`, `data-naif-density` ve doc yorumunda adı geçen altı bileşen özelliği: `--naif-icon-size`, `--naif-glyph-edge`, `--naif-glyph-ink`, `--naif-state-inset`, `--naif-toasts-bottom`, `--naif-tree-pad`.
+  - Saklanan anahtarlar (`naif-theme`, `naif-density`) ve `NAIF_BOOT_SCRIPT` ile CSP özeti.
+  - Public olmayan: bileşenin işaretlemesi ve `naif-*` sınıfları, öbür `--naif-*` özellikleri, varsayılan İngilizce sözler.
+- **Daraltma (0.6.0'da, 1.0'dan önce):** `export *` ile her model dosyası olduğu gibi dışarı çıkıyordu; belgede hiç geçmeyen 30 işlev, 2 sabit ve 2 tür de public'ti ve 1.0'da donacaktı.
+  - Grafik: kararlarda ve CHANGELOG'da adı geçen saf işlevler kalır (`naifChartSample`, `naifChartCut`, `naifChartNice`, `naifChartAxis`, `naifChartUnitText`, `naifChartStaleFrom`, `naifChartNewest`). Geometri (yol, ölçek, tik, etiket yeri, parçalar) grafiklerin kendisinindir.
+  - Datagrid: `naifDatagridSort` ve `naifCapacity` kalır; değer okuma, karşılaştırma, sıra koruma ve bölütleme içeridedir.
+  - Ağaç: K-19'un beş saf işlevi kalır (`naifTreeIndex`, `naifTreeRows`, `naifTreeGuides`, `naifTreeWindow`, `naifTreePath`); sorgu, ağırlık ve bekleme satırının kimliği içeridedir.
+  - Ledger: `naifLedgerDays` ve `naifDuration` kalır. Overlay: `naifPlace` ve `NaifLayer` kalır, `naifPosition` içeridedir. Kabuk: `NaifShellTier` türü kalır, onu hesaplayan işlev içeridedir.
+  - Model dosyalarını dışa açan girişler artık açık bir liste kullanır; public'e bir ad eklemek bilinçli bir satırdır.
+- **Girişler arası paylaşılan:** `naifBreakable` (sayfa başlığı ve stat şeridi) ve boş değer sınaması (datagrid ve durum karşılaştırması) `core`'a `ɵ` adıyla taşındı. Stat şeridi artık sayfa başlığına bağımlı değil.
+  - İstisna: `naifDatagridStateText` ızgaranın sözlerine bağlıdır; `core`'a taşınamaz. `datagrid` girişinden `ɵnaifDatagridStateText` adıyla açılır; onu kullanan ledger zaten datagrid'e bağımlıdır.
+- **`@internal`:** bir bileşenin başka bir bileşenle el sıkışması için public kalan üyeler (kabuğun bölge kaydı, toast yığınının bağlanması, menünün `hovered`'ı, sekmelerin panel kaydı, alan denetiminin `kind`'ı …) doc yorumunda `@internal` taşır. Kayıt onları yazmaz; herhangi bir sürümde değişebilirler. Angular'ın kendi iç üyeleri de böyledir. `stripInternal` kullanılmadı: girişler birbirinin derlenmiş bildirimlerine karşı derlenir, iç üye bildirimden silinirse komşu giriş derlenmez.
+- **API gözden geçirmesinde düzeltilenler:**
+  - İkon alan bütün girdiler `NaifIconKey` türündedir (`NaifIconName | (string & {})`): yerleşik adlar otomatik tamamlanır, kayıtlı her ad geçerlidir. Açık `InputSignal<…>` notu, `.d.ts`'te 200 adlık bir birleşim yerine türün adını tutar.
+  - Breadcrumb, sekmeler ve stat şeridinin erişilebilir adı `aria-label` adıyla bağlanır (önce `ariaLabel`). Breadcrumb ve sekmelerde ana öğede bu öznitelik bırakılmaz; adı `nav` / `tablist` taşır.
+- **Bilerek bırakılanlar:** datagrid, ledger ve durum karşılaştırmasındaki `label` / `labelledby` çifti kendi aralarında tutarlıdır. `NaifStateHeadingLevel` 1–6'dır, `NaifHeadingLevel` 2–6'dır: durum bileşeni sayfanın tek başlığı olabilir, sheet olamaz. `NAIF_LAYER_STYLES` ve `NAIF_TOOLTIP_STYLES` künyede belgelidir.
+- **Sürüm politikası:** paket README'sinin "Versioning" bölümünde. Yama: API'yi koruyan düzeltme. Minör: her ekleme, token değeri ayarı, varsayılan sözün iyileşmesi, yanına eklenen yeni Angular majörü, `@deprecated` işareti. Majör: kaldırma, yeniden adlandırma, derlenen kodu kıran tür değişikliği, bırakılan Angular majörü, açılış betiği ya da anahtarlar. `@deprecated` bir ad en erken bir sonraki majörde gider.

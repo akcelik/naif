@@ -211,7 +211,7 @@ Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plak
 | `variant` | `primary \| secondary \| quiet \| danger \| ghost` | `secondary` | Ekranda en fazla bir primary |
 | `size` | `s \| m \| l` | `m` |  |
 | `icon` / `iconPosition` | ikon adı / `start \| end` | — / `start` |  |
-| `iconOnly` | boolean | false | `ariaLabel` zorunlu olur |
+| `iconOnly` | boolean | false | `aria-label` zorunlu olur |
 | `busy` | boolean \| number (0–100) | false | number = belirli ilerleme |
 | `disabled` | boolean | false | Native `disabled` |
 | `href` | string | — | Verilirse `<a>` olarak render edilir |

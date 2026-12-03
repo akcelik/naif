@@ -9,9 +9,10 @@ import {
   inject,
   input,
   model,
+  type InputSignal,
 } from '@angular/core';
 import { NAIF_SHELL_TEXT } from './text';
-import { NaifIcon, NaifIconName } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifShell } from './shell';
 
@@ -193,11 +194,14 @@ export class NaifShellView {
   /** The view it shows; empty for an action (settings). */
   readonly view = input('');
   /** Its 16 px icon, drawn in the interface pen. */
-  readonly icon = input.required<NaifIconName | (string & {})>();
+  readonly icon: InputSignal<NaifIconKey> = input.required<NaifIconKey>();
   /** At the bottom of the rail. */
   readonly end = input(false, { transform: booleanAttribute });
 
-  /** It is the rail's current view. */
+  /**
+   * It is the rail's current view.
+   * @internal
+   */
   readonly current = computed(() => !!this.view() && this.rail?.view() === this.view());
 
   constructor() {

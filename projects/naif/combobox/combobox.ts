@@ -79,9 +79,15 @@ const TYPEAHEAD_MS = 500;
 })
 export class NaifOption<T = unknown> {
   private readonly combobox = inject(NaifCombobox) as NaifCombobox<T>;
-  /** The option's element, `role="option"`. */
+  /**
+   * The option's element, `role="option"`.
+   * @internal
+   */
   readonly element: HTMLElement = inject(ElementRef).nativeElement;
-  /** Its id, which the combobox names in `aria-activedescendant`. */
+  /**
+   * Its id, which the combobox names in `aria-activedescendant`.
+   * @internal
+   */
   readonly id = `naif-option-${nextOption++}`;
 
   /** What choosing this option sets the combobox's value to. */
@@ -95,14 +101,20 @@ export class NaifOption<T = unknown> {
    * makes the option unavailable by itself (review R-37).
    */
   readonly disabledReason = input('');
-  /** Unavailable: disabled, or given a reason. */
+  /**
+   * Unavailable: disabled, or given a reason.
+   * @internal
+   */
   readonly unavailable = computed(() => this.disabled() || !!this.disabledReason());
 
   protected readonly selected = computed(() => this.combobox.isSelected(this));
   protected readonly active = computed(() => this.combobox.activeOption() === this);
   protected readonly shown = computed(() => this.combobox.shows(this));
 
-  /** The option's words: `label`, else its text without the reason. */
+  /**
+   * The option's words: `label`, else its text without the reason.
+   * @internal
+   */
   text(): string {
     const words = this.element.querySelector(':scope > .naif-option__label')?.textContent;
     return this.label() || (words ?? '').trim();
@@ -475,8 +487,12 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   private readonly injector = inject(Injector);
   private readonly locale = inject(LOCALE_ID);
   private readonly uid = `naif-combobox-${nextCombobox++}`;
-  /** The listbox's id: the trigger's and the filter's `aria-controls`. */
+  /**
+   * The listbox's id: the trigger's and the filter's `aria-controls`.
+   * @internal
+   */
   readonly listId = `${this.uid}-listbox`;
+  /** @internal */
   readonly kind = 'combobox' as const;
   /** The field's id, describedby and invalid go on the trigger, not on this host. */
   protected override readonly wiresHost = false;
@@ -503,7 +519,10 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   /** Draw the panel open in place, with no layer — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
-  /** The options, in order. */
+  /**
+   * The options, in order.
+   * @internal
+   */
   readonly options = contentChildren<NaifOption<T>>(NaifOption, { descendants: true });
 
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
@@ -513,7 +532,10 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
 
   private readonly opened = signal(false);
   private readonly formDisabled = signal(false);
-  /** The option the keyboard is on, named by `aria-activedescendant`. */
+  /**
+   * The option the keyboard is on, named by `aria-activedescendant`.
+   * @internal
+   */
   readonly activeOption = signal<NaifOption<T> | null>(null);
   /** What is typed in the filter. */
   protected readonly query = signal('');
@@ -558,7 +580,10 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   private onChange: (value: T | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
-  /** The trigger: the field's label is for it and its plate focuses it. */
+  /**
+   * The trigger: the field's label is for it and its plate focuses it.
+   * @internal
+   */
   override get element(): NaifFieldElement {
     return this.trigger().nativeElement;
   }
@@ -575,13 +600,19 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     });
   }
 
-  /** True when this option holds the value. */
+  /**
+   * True when this option holds the value.
+   * @internal
+   */
   isSelected(option: NaifOption<T>): boolean {
     const value = this.value();
     return value !== null && value !== undefined && this.compareWith()(option.value(), value);
   }
 
-  /** True when the filter lets this option through. */
+  /**
+   * True when the filter lets this option through.
+   * @internal
+   */
   shows(option: NaifOption<T>): boolean {
     const query = this.lower(this.query().trim());
     return !query || this.lower(option.text()).includes(query);
@@ -623,7 +654,10 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     this.query.set('');
   }
 
-  /** Choose an option, as a press or Enter does: set the value and close. */
+  /**
+   * Choose an option, as a press or Enter does: set the value and close.
+   * @internal
+   */
   choose(option: NaifOption<T>): void {
     if (option.unavailable() || this.off()) return;
     const value = option.value();
