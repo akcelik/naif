@@ -56,6 +56,17 @@ for (const [, name, a, b] of block.matchAll(
   /--nf-([a-z-]+): light-dark\(var\(--nf-([a-z0-9-]+)\), var\(--nf-([a-z0-9-]+)\)\);/g,
 ))
   more.set(name, [primitives.get(a), primitives.get(b)]);
+/**
+ * The same block for browsers without light-dark() (review R-49): the
+ * light side of each override, by name — read, so the two cannot part.
+ */
+const older = new Map();
+const olderBlock =
+  base.match(
+    /@supports not \(color: light-dark\(#000, #fff\)\) \{\s*@media \(prefers-contrast: more\) \{([\s\S]*?)\n\}/,
+  )?.[1] ?? '';
+for (const [, name, v] of olderBlock.matchAll(/--nf-([a-z-]+): var\(--nf-([a-z0-9-]+)\);/g))
+  older.set(name, primitives.get(v));
 
 const lin = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const lum = (hex) =>
@@ -192,6 +203,15 @@ if (!/--nf-focus-halo-inset: inset 0 0 0 1px var\(--nf-accent\);/.test(block))
   );
 if (more.size < 5)
   problems.push(`base.css: the prefers-contrast block was not read (${more.size} overrides)`);
+for (const [name, [light]] of more)
+  if (older.get(name) !== light)
+    problems.push(
+      `base.css: without light-dark(), more contrast must give --nf-${name} its light side (R-49)`,
+    );
+if (older.size !== more.size)
+  problems.push(
+    `base.css: the block for browsers without light-dark() has ${older.size} overrides, not ${more.size}`,
+  );
 
 if (problems.length) {
   console.error(`✗ contrast: ${problems.length} problem(s)`);

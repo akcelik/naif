@@ -27,19 +27,41 @@ body {
 /* More contrast: lines one step darker on their own ramp, the control edge two,
    tertiary text toward secondary. Only ever raises a reading — held by
    scripts/contrast.mjs. */
-@media (prefers-contrast: more) {
-  :root {
-    --nf-line-control: light-dark(var(--nf-gray-600), var(--nf-gray-325));
-    --nf-line-frame: light-dark(var(--nf-gray-300), var(--nf-gray-600));
-    --nf-line-rule: light-dark(var(--nf-gray-200), var(--nf-gray-750));
-    --nf-line-divider: light-dark(var(--nf-gray-200), var(--nf-gray-750));
-    --nf-line-row: light-dark(var(--nf-gray-150), var(--nf-gray-800));
-    --nf-line-dashed: light-dark(var(--nf-gray-400), var(--nf-gray-500));
-    --nf-text-tertiary: light-dark(var(--nf-gray-750), var(--nf-gray-200));
-    /* A button's focus halo leaves the pale tint for the accent itself, so
-       its edge clears 3:1 (K-10). */
-    --nf-focus-halo: 0 0 6px 2px var(--nf-accent);
-    /* …and inside a sheet, a 1px accent line inside the item (K-14). */
-    --nf-focus-halo-inset: inset 0 0 0 1px var(--nf-accent);
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-contrast: more) {
+    :root {
+      --nf-line-control: light-dark(var(--nf-gray-600), var(--nf-gray-325));
+      --nf-line-frame: light-dark(var(--nf-gray-300), var(--nf-gray-600));
+      --nf-line-rule: light-dark(var(--nf-gray-200), var(--nf-gray-750));
+      --nf-line-divider: light-dark(var(--nf-gray-200), var(--nf-gray-750));
+      --nf-line-row: light-dark(var(--nf-gray-150), var(--nf-gray-800));
+      --nf-line-dashed: light-dark(var(--nf-gray-400), var(--nf-gray-500));
+      --nf-text-tertiary: light-dark(var(--nf-gray-750), var(--nf-gray-200));
+      /* A button's focus halo leaves the pale tint for the accent itself, so
+         its edge clears 3:1 (K-10). */
+      --nf-focus-halo: 0 0 6px 2px var(--nf-accent);
+      /* …and inside a sheet, a 1px accent line inside the item (K-14). */
+      --nf-focus-halo-inset: inset 0 0 0 1px var(--nf-accent);
+    }
+  }
+}
+/* Where light-dark() is not read (Chrome < 123, Firefox < 120, Safari < 17.5)
+   the tokens fall back to the light theme (tokens.css): more contrast raises
+   that theme by the same steps. A light-dark() there would be a value the
+   browser drops, and the lines with it (review R-49). The gate holds these
+   to the light side above. */
+@supports not (color: light-dark(#000, #fff)) {
+  @media (prefers-contrast: more) {
+    :root {
+      --nf-line-control: var(--nf-gray-600);
+      --nf-line-frame: var(--nf-gray-300);
+      --nf-line-rule: var(--nf-gray-200);
+      --nf-line-divider: var(--nf-gray-200);
+      --nf-line-row: var(--nf-gray-150);
+      --nf-line-dashed: var(--nf-gray-400);
+      --nf-text-tertiary: var(--nf-gray-750);
+      --nf-focus-halo: 0 0 6px 2px var(--nf-accent);
+      --nf-focus-halo-inset: inset 0 0 0 1px var(--nf-accent);
+    }
   }
 }
