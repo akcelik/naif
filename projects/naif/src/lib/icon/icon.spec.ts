@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DomSanitizer } from '@angular/platform-browser';
 import { naifForgetWarnings } from '../dev/warn';
 import { NAIF_ICONS, NAIF_ICON_NAMES, NAIF_SPEC_ICONS } from './glyphs';
 import { NaifIcon, naifIconWeight, registerNaifIcon } from './icon';
@@ -84,6 +85,41 @@ describe('NaifIcon', () => {
       /Unknown icon "constructor"/,
     );
     warn.mockRestore();
+  });
+
+  it('is built as SVG elements, never through innerHTML or a trust bypass (R-47)', () => {
+    const sanitizer = TestBed.inject(DomSanitizer);
+    const bypass = vi.spyOn(sanitizer, 'bypassSecurityTrustHtml');
+    const { svg } = render('host');
+    expect(bypass).not.toHaveBeenCalled();
+    expect(svg.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    const shapes = [...svg.children];
+    expect(shapes.length).toBeGreaterThan(0);
+    expect(shapes.every((e) => e.namespaceURI === 'http://www.w3.org/2000/svg')).toBe(true);
+    bypass.mockRestore();
+  });
+
+  it('keeps only shapes and their geometry from a registered drawing (R-47)', () => {
+    registerNaifIcon(
+      'app-mixed',
+      '<g transform="translate(1 1)"><line x1="2" y1="2" x2="12" y2="12" onclick="alert(1)"/>' +
+        '<script>alert(2)</script><polyline points="2 8 8 2 14 8" style="stroke:red"/></g>' +
+        '<image href="x.png"/><foreignObject><div>x</div></foreignObject>',
+    );
+    const { svg } = render('app-mixed');
+    expect(svg.innerHTML).not.toMatch(/script|onclick|image|foreignObject|style|alert/);
+    const g = svg.querySelector('g')!;
+    expect(g.getAttribute('transform')).toBe('translate(1 1)');
+    expect(g.querySelector('line')?.getAttribute('x2')).toBe('12');
+    expect(g.querySelector('polyline')?.getAttribute('points')).toBe('2 8 8 2 14 8');
+  });
+
+  it('draws again when its name changes, and keeps one drawing', () => {
+    const { fixture, host } = render('host');
+    fixture.componentRef.setInput('name', 'refresh');
+    fixture.detectChanges();
+    expect(host.querySelectorAll('svg')).toHaveLength(1);
+    expect(host.querySelector('svg')!.innerHTML).toBe(render('refresh').svg.innerHTML);
   });
 
   it("has every name of the spec's reference set (§21)", () => {

@@ -1,15 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Renderer2,
+  ElementRef,
   ViewEncapsulation,
   computed,
+  effect,
   inject,
   input,
   signal,
 } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { naifWarn } from '../dev/warn';
 import { NAIF_GLYPH_ICONS, NAIF_ICONS, NaifIconName } from './glyphs';
+import { NaifIconShape, naifIconShapes } from './shapes';
 
 /**
  * The pen an icon is drawn with (spec §21): an object glyph 1.1, an interface
@@ -36,8 +39,10 @@ function drawingOf(name: string): string | undefined {
  *
  *   registerNaifIcon('rack-unit', '<rect x="2.5" y="6" width="11" height="4"/>');
  *
- * The markup is trusted and rendered as given — register only drawings you
- * ship, never strings from users or an API. A built-in name keeps its
+ * The markup is read for its shapes, never inserted as HTML: only shape
+ * elements (`path`, `rect`, `circle`, `ellipse`, `line`, `polyline`,
+ * `polygon`, `g`) and their geometry are drawn, anything else is left out
+ * (review R-47). A built-in name keeps its
  * drawing: the library's meaning of "host" is the same in every app. An icon
  * already on screen is drawn the moment its name is registered.
  */
@@ -77,18 +82,9 @@ export function naifIconWeight(name: string): NaifIconWeight {
   selector: 'naif-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  template: `<svg
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    stroke-linecap="butt"
-    stroke-linejoin="miter"
-    focusable="false"
-    [attr.role]="label() ? 'img' : null"
-    [attr.aria-label]="label() || null"
-    [attr.aria-hidden]="label() ? null : 'true'"
-    [innerHTML]="markup()"
-  ></svg>`,
+  // The SVG is built element by element (see the constructor): no
+  // innerHTML, no trust bypass, Trusted Types allowed (review R-47).
+  template: '',
   host: {
     class: 'naif-icon',
     '[class.naif-icon--glyph]': "shownWeight() === 'glyph'",
@@ -125,7 +121,8 @@ export function naifIconWeight(name: string): NaifIconWeight {
   ],
 })
 export class NaifIcon {
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly renderer = inject(Renderer2);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   /** Built-in name (`NaifIconName`) or one added with `registerNaifIcon`. */
   readonly name = input.required<NaifIconName | (string & {})>();
@@ -140,7 +137,7 @@ export class NaifIcon {
     () => this.weight() ?? naifIconWeight(this.name()),
   );
 
-  protected readonly markup = computed<SafeHtml>(() => {
+  private readonly shapes = computed<readonly NaifIconShape[]>(() => {
     const name = this.name();
     const drawing = drawingOf(name);
     if (typeof ngDevMode !== 'undefined' && ngDevMode && drawing === undefined)
@@ -149,6 +146,48 @@ export class NaifIcon {
         `Unknown icon "${name}" — it renders empty. Built-in names are ` +
           `NAIF_ICON_NAMES (type NaifIconName); add your own with registerNaifIcon().`,
       );
-    return this.sanitizer.bypassSecurityTrustHtml(drawing ?? '');
+    return naifIconShapes(drawing ?? '');
   });
+
+  constructor() {
+    const r = this.renderer;
+    // One drawing surface: the one rendered on the server is taken over.
+    const found = this.host.querySelector(':scope > svg');
+    const svg: Element = found ?? r.createElement('svg', 'svg');
+    const fixed: [string, string][] = [
+      ['viewBox', '0 0 16 16'],
+      ['fill', 'none'],
+      ['stroke', 'currentColor'],
+      ['stroke-linecap', 'butt'],
+      ['stroke-linejoin', 'miter'],
+      ['focusable', 'false'],
+    ];
+    for (const [k, v] of fixed) r.setAttribute(svg, k, v);
+    if (!found) r.appendChild(this.host, svg);
+
+    effect(() => {
+      const label = this.label();
+      if (label) {
+        r.setAttribute(svg, 'role', 'img');
+        r.setAttribute(svg, 'aria-label', label);
+        r.removeAttribute(svg, 'aria-hidden');
+      } else {
+        r.removeAttribute(svg, 'role');
+        r.removeAttribute(svg, 'aria-label');
+        r.setAttribute(svg, 'aria-hidden', 'true');
+      }
+    });
+    effect(() => {
+      const shapes = this.shapes();
+      while (svg.firstChild) r.removeChild(svg, svg.firstChild);
+      for (const shape of shapes) r.appendChild(svg, this.build(shape));
+    });
+  }
+
+  private build(shape: NaifIconShape): Element {
+    const el = this.renderer.createElement(shape.tag, 'svg') as Element;
+    for (const [k, v] of shape.attrs) this.renderer.setAttribute(el, k, v);
+    for (const child of shape.children) this.renderer.appendChild(el, this.build(child));
+    return el;
+  }
 }

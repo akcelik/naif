@@ -15,7 +15,7 @@
  *      walked, curves and arcs sampled, so a bulge past the margin is caught
  *      where a scan of the numbers in the string would not see it;
  *   5. each definition is under 1 KB;
- *   6. <naif-icon> wraps every glyph in `viewBox="0 0 16 16"`, `fill="none"`,
+ *   6. <naif-icon> builds the svg itself — `viewBox="0 0 16 16"`, `fill="none"`,
  *      square ends and mitred corners, and sets `vector-effect:
  *      non-scaling-stroke` on what it draws.
  *
@@ -379,12 +379,17 @@ for (const name of names) {
 
 // The wrapper every glyph is drawn in.
 const icon = readFileSync(ICON_FILE, 'utf8');
-if (!/<svg\s[^>]*viewBox="0 0 16 16"/.test(icon))
+// The svg is built in code (review R-47): its fixed attributes are pairs,
+// ['viewBox', '0 0 16 16'], in the component's constructor.
+const fixedAttr = (k, v) => new RegExp(`\\['${k}',\\s*'${v}'\\]`).test(icon);
+if (!fixedAttr('viewBox', '0 0 16 16'))
   failures.push('icon.ts: the svg is not viewBox="0 0 16 16"');
-if (!/<svg\s[^>]*fill="none"/.test(icon)) failures.push('icon.ts: the svg is not fill="none"');
-if (!/<svg\s[^>]*stroke-linecap="butt"/.test(icon)) failures.push('icon.ts: ends are not butt');
-if (!/<svg\s[^>]*stroke-linejoin="miter"/.test(icon))
-  failures.push('icon.ts: corners are not mitred');
+if (!fixedAttr('fill', 'none')) failures.push('icon.ts: the svg is not fill="none"');
+if (!fixedAttr('stroke-linecap', 'butt')) failures.push('icon.ts: ends are not butt');
+if (!fixedAttr('stroke-linejoin', 'miter')) failures.push('icon.ts: corners are not mitred');
+// …and it is the shape vocabulary that draws, never markup (R-47).
+if (/innerHTML|bypassSecurityTrust/.test(icon.replace(/\/\/.*$/gm, '')))
+  failures.push('icon.ts: a drawing goes in as markup (innerHTML or a trust bypass)');
 if (!/\.naif-icon > svg \*\s*\{\s*vector-effect: non-scaling-stroke;/.test(icon))
   failures.push('icon.ts: the drawn shapes are not vector-effect: non-scaling-stroke');
 
