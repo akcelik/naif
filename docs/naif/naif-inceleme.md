@@ -33,7 +33,7 @@
 
 ## 1. Ekran yanlış söylüyor
 
-> **Durum (3 Aralık 2026):** R-1…R-13 kapandı, D-2 ile birlikte (K-23). Ağacın bütün için stale / "as of" hâli (R-7'nin ikinci yarısı) 4. gruba, API boşluklarına kaldı.
+> **Durum (3 Aralık 2026):** R-1…R-13 kapandı, D-2 ile birlikte (K-23). Ağacın bütün için stale / "as of" hâli (R-7'nin ikinci yarısı) 4. grupta kapandı (K-26).
 
 **R-1 · Datagrid: kimliği olmayan ya da tekrarlanan satırlar birleşiyor.** hata · sınandı
 - Yer: `datagrid/datagrid.ts:1068` (varsayılan `trackBy`, `row.id`), `:1486-1491`, `:1475`.
@@ -214,7 +214,7 @@
 
 ## 3. Sessizce bozulan kullanım ve API boşlukları
 
-> **Durum (3 Aralık 2026):** sessiz yanlış kullanım grubu (R-28, R-30, R-31, R-44, R-45; R-50 §4'te) kapandı (K-25). Bu bölümün API boşlukları (R-29, R-32…R-43) 4. gruba kaldı.
+> **Durum (3 Aralık 2026):** sessiz yanlış kullanım grubu (R-28, R-30, R-31, R-44, R-45; R-50 §4'te) kapandı (K-25). API boşlukları (R-29, R-32…R-43) 4. grupta kapandı (K-26).
 
 **R-28 · `auto` kipte 500'den fazla istemci satırı: sıralama, sayfa ve arama sessizce duruyor.** boşluk · sınandı
 - Yer: `datagrid/datagrid.ts:1309-1320`.
@@ -364,6 +364,8 @@
   - durum mürekkebi / `fill-accent-plate`: 5.03:1.
 
 ## 5. Karar isteyenler
+
+> **Durum (3 Aralık 2026):** D-1, D-4 ve D-5 kararlaştırıldı ve uygulandı (K-26); D-2 K-23'te. D-3 (RTL) 5. grupta.
 
 - **D-1 · Kapalı dalda kendi durumu, daha kötü rollup'ı gizliyor.**
   - Kural: spec §14 "kendi durumu varsa dolu nokta. Yoksa… halka" diyor.

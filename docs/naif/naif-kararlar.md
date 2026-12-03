@@ -412,3 +412,41 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Kayıt bir sinyaldir: kaydedilmeden çizilen ikon, adı kaydedildiği an çizilir.
   - Yerleşik bir adın üzerine kayıt yok sayılır ve uyarır. "host"un anlamı her uygulamada aynı kalır.
   - Nesne prototipinin adları (`constructor`, `toString`) bilinmeyen ikondur, boş çizilir.
+
+**K-26 — UIStruct dersleriyle inceleme, dördüncü grup: API boşlukları; D-1, D-4, D-5 kararları.** `naif-inceleme.md`'deki R-29, R-32…R-43 ve ağacın bütün için eski veri hâli (R-7'nin ikinci yarısı) kapatıldı. Her biri önce başarısız olan bir testle başladı. jsdom'un ölçemediği yerler (sarılan kolon, menü, çekmece, boylar, grafik birimleri) Chrome'da iki temada ölçüldü. (kullanıcının "kendin karar ver" yetkisiyle)
+- **D-1 · kendi durumu olan kapalı dal:** nokta kendi durumunu çizer. Altında daha kötüsü varsa yanında o rengin halkası durur. Ekran okuyucu ", Memory 74%, issue inside" duyar. Önerilen "sayacı boyamak" yerine ikinci işaret seçildi: sayacı olmayan dalda da görünür (UIStruct d2f0515 de ikisini birden gösterir).
+- **D-4 · zaman serisinin birimleri:** `NaifChartUnit` = `percent | bytes | rate | count | duration`. Spec §20'ye ekleyici karar.
+  - `rate` saniyede bayttır, kapasite gibi 1024 tabanında yazılır ("1.50 MB/s").
+  - `count` sade sayıdır (IOPS); adını başlık söyler.
+  - `duration` milisaniyedir, binden sonra saniye olur.
+  - Eksen `naifChartAxis`'te, eşik serinin biriminde yazılır ("20 ms").
+- **D-5 · ağaçta tembel dal ve satır menüsü:** spec §14'e ekleyici kararlar.
+  - `NaifTreeNode.lazy`: çocukları gelmeden de dal sayılır. Açılınca `(loadChildren)` bir kez çıkar, yerlerinde sessiz bir "Loading…" satırı durur ve dal `aria-busy` olur. Spinner yok.
+  - `<ng-template naifTreeRowAction let-node>` içinde `naif-menu[naifTreeRowMenu]`: ağaç için bir kez yazılır, bir nesne için açılır.
+  - Klavyede etkin satırda Shift+F10 ya da Menu tuşu; imleçte sağ tık ya da satır sonundaki sessiz ⋯. ⋯ hiçbir zaman sekme durağı değildir, ağaç tek duraktır. Esc odağı ağaca geri verir.
+- **R-35 · ağaç klavyesi:** harfle atlama (çabuk harfler adı heceler, aynı harf döner, 500 ms) ve PageUp / PageDown (bir sayfa satır; ölçülmemiş ağaçta on).
+- **R-29 · başarısız okuma:** `NaifProblem { kind: 'error' | 'partial', … }` ve `(retry)`; datagrid, ağaç ve üç grafikte.
+  - Hata, veri yokken içeriğin yerindeki durum bileşenidir; "henüz yok" demez.
+  - Veri ekrandayken yenileme düşerse veri kalır ama eskidir: gri satırlar, işaretler kesik halka, eşik rengi yok, üstte "as of" ve Retry now. Grafikte bantta Retry çıkar.
+  - Kısmi cevap, canlı verinin üstünde uyarı satırıdır.
+- **R-41 · eskilik çevreye geçer:** `NAIF_STALE` (`status/stale.ts`). Eski kart ve yenilemesi düşmüş datagrid bunu verir; `naif-meter` ve `naif-status` okur, eski çizer. Kartın bağlam yazısı gri olur. Sayfanın kendi çizdiği şey `.naif-card--stale` ile izler.
+- **R-40 · zaman:**
+  - `naifMoment`: saat kullanıcının diliminde; bugün değilse günüyle, bu yıl değilse yılıyla. Status, stat, state ve durum karşılaştırması bunu kullanır.
+  - Grafikler `staleFrom` verilmezse §19'u kendileri uygular: son gözlemden beri üç toplama aralığı geçtiyse veri eskidir.
+  - Küçük çoklularda her serinin kendi `staleFrom`'u ve kendi kuralı var: tek host grileşir, öbürleri canlı kalır ("Stale: HV-DC2-N04.").
+- **R-42 · her söz:** `provideNaifText()` (`NAIF_TEXT`) küçük bileşenlerin sözlerini taşır. Kabuk ve datagrid sözleri kendi sağlayıcılarına geçti. Aynı amaçlı girdiler kaldı ve o öğe için hâlâ kazanır; varsayılanları artık boş, sözler sağlayıcıdan gelir. Türlerin sözü (`kinds`) `lang` ile gelir: büyük harf doğru dilde.
+- **R-37 · her kontrol söyler:**
+  - Checkbox, switch ve radio `description` alır: etiketin dışında, adın parçası değil, adın ardından okunur.
+  - Host'a yazılan `aria-describedby` native input'a geçer.
+  - Segmented ve combobox `disabledReason` alır; segmented'da seçenek başına da.
+  - Yalnız gerekçesi yazılmış combobox seçeneği de kullanılamaz (önceden seçilebiliyordu).
+- **R-38 · değer türü korunur:** radio ve segmented'da `[value]="2"` forma 2 verir. Eşleşme `===` ile. Yalnız `String()` ile eşleşen değer geliştirme kipinde uyarır.
+- **R-34 · link sorgusu:** sekme ve breadcrumb linki sorgusunu ve parçasını taşır; `UrlTree`, `queryParams` ve `fragment` alır (`NaifRouterLink`). Katlanmış breadcrumb seviyesi aynı URL'ye gider.
+- **R-39 · sarılan kolon:** içeriği `contain: inline-size` olan bir kutudadır, en az 24ch. Tablo kâğıda sığar, sözler sarar.
+  - 24ch yeni bir yerleşim tabanıdır, renk ya da aralık token'ı değil.
+  - Bedeli: kısa içerikli sarılan kolonlar dar pencerede biraz daha yana kayar. 1280 px'te başka hiçbir grid'in genişliği değişmedi.
+- **R-32 · navigator ağacını işler:** süzgeç ağacı süzer, "Reveal selected" ağacı açıp odaklar, çekmecede seçilen nesne çekmeceyi kapatır. Sayfa `objectChosen()` çağırmaz.
+- **R-33 · geç gelen `storageKey`:** yeni anahtar yazılmadan önce okunur.
+- **R-36 · süzgeç gidince bulunan kalır:** etkin satır görünür kalır, yolu açılır.
+- **R-43 · field boyları:** `size="s | m | l"`: control-s / m / l (28 / 32 / 40 px), butonla aynı çizgi.
+- **Yan bulgular:** status "Running· out of date" diyordu (nokta öncesi boşluk yoktu); R-39 örneğinin `.narrow` sınıfı bölümün kendi sınıfını ezmişti.
