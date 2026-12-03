@@ -29,13 +29,13 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Faz 0 kod değiştirmez.
 - Public API spec'teki prop tablolarından kurulur (`input()` / `output()`, signals, OnPush, standalone). Yayınlanmış bir API'yi değiştirmek gerekirse önce öner.
 - Faz sonunda commit at; onay bekleme. Push, yayın ve depo açma kullanıcıya aittir.
-- Her bileşen için showcase'te bir bölüm: örnekler üst çubukta seçilen temada (açık, koyu ya da sistem) çizilir (K-11), comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase bir kitaptır (K-12): serlevha, metin + hâşiye (ölçüler kenarda), lügat, çerçevesiz şekiller ("Şekil A" altyazısı), künye (API), ketebe. Tek üst çubuk; bulunulan yer nokta ile gösterilir, ayarlar (tema Şems · Kamer · Sistem, yoğunluk) segmented plakalarıdır, yer ile ayar aynı biçimi taşımaz (K-32); ray, yan liste ve çerçeveli panel yok.
+- Her bileşen için showcase'te bir bölüm: örnekler üst çubukta seçilen temada (açık, koyu ya da sistem) çizilir (K-11), comfortable + compact, tüm durumlar (rest, hover, selected, focus, disabled, busy, error). Showcase bir kitaptır (K-12): serlevha, metin + hâşiye (ölçüler kenarda), lügat, çerçevesiz şekiller ("Şekil A" altyazısı), künye (API), ketebe. Tek üst çubuk; bulunulan yer nokta ile gösterilir, ayarlar (tema Şems · Kamer · Sistem, yoğunluk Rahat · Sık) glif dairelerinden bir segmented'dır, yer ile ayar aynı biçimi taşımaz (K-32, K-33); ray, yan liste ve çerçeveli panel yok.
 
 ## Görsel kurallar (lint ile denetlenir)
 
 - Bileşen stilleri yalnızca semantic ve component token okur. Hex, `rgb()`, isimli renk ve primitive token yasak.
 - Tek çizgi kalınlığı: `border-width: 1px`. 2 px işaretler (aktif sekme, segmented seçimi, meter dolgusu, yükleme çizgisi) `box-shadow: inset` ya da 2 px yükseklikli öğeyle çizilir.
-- `border-radius: 0`. Tek istisna: durum noktası ve radio (`50%`).
+- `border-radius: 0`. Tek istisna: durum noktası ve radio (`50%`); yuvarlak segmented'ın glif daireleri de birer radiodur (K-33).
 - Gölge, gradyan ve blur yok. `box-shadow` yalnızca `inset` ya da bulanıklığı 0 olan yayılım. İstisnalar: overlay paspartusu `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (§17) ve klavye odağı `var(--nf-focus-halo)` / `var(--nf-focus-halo-inset)` (K-10, K-14).
 - Katmanlar (menü, select paneli, dialog, toast) kenarsızdır: `surface-sheet` + paspartu (K-9).
 - Dört çizgi görevi, dört token: sayfa içeriği → `line-rule`; başka bir nesneyi dört yandan kapatan → `line-frame`; nesnenin içini bölen, çerçeveye değmeyen (18 px içeride) → `line-divider`; sheet içinde kenardan kenara satır → `line-row`.

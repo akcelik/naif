@@ -318,6 +318,9 @@ const REASON = 'Requires Compute Operator role';
         <p class="nf-note"><b>Seçili</b><code>fill-accent-plate</code>, <code>accent</code> 500</p>
         <p class="nf-note"><b>Yapı</b>native radio, <code>radiogroup</code></p>
         <p class="nf-note"><b>Glif</b>14 px, sözün mürekkebinde; yalnız glifte plaka 30 × 30</p>
+        <p class="nf-note">
+          <b>Daire</b><code>round</code>: 30 px daire, 4 px ara; plaka yalnız imleçle belirir
+        </p>
       </div>
       <app-demo
         letter="A"
@@ -405,6 +408,53 @@ const REASON = 'Requires Compute Operator role';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="F"
+        heading="Daireler"
+        description="Vitrinin üst çubuğundaki ayarlar: tema ve yoğunluk. Her glif bir daire; daire radionun kendi biçimidir. Dururken yalnız glif görünür; imleç gelince plaka butondaki gibi yavaşça belirir, gidince söner. Seçili daire accent’in soluk tonunu taşır, sözler tooltip’tedir. İkinci satırda hover ve odak data-naif-state ile sabitlendi; üçüncüsü yetkisiz."
+      >
+        <ng-template>
+          <div class="list list--gap" lang="tr">
+            <div class="list list--row">
+              <naif-segmented label="Tema" iconOnly round [options]="themes" [(value)]="themeDemo" />
+              <naif-segmented
+                label="Yoğunluk"
+                iconOnly
+                round
+                [options]="densities"
+                [(value)]="densityDemo"
+              />
+            </div>
+            <div class="list list--row">
+              <naif-segmented
+                label="Tema, hover"
+                iconOnly
+                round
+                [options]="themes"
+                value="light"
+                data-naif-state="hover"
+              />
+              <naif-segmented
+                label="Tema, odak"
+                iconOnly
+                round
+                [options]="themes"
+                value="light"
+                data-naif-state="focus"
+              />
+            </div>
+            <naif-segmented
+              label="Tema, yetkisiz"
+              iconOnly
+              round
+              [options]="themes"
+              value="light"
+              disabledReason="Tema yönetici tarafından sabitlendi"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifSegmented"
         [rows]="[
@@ -429,6 +479,12 @@ const REASON = 'Requires Compute Operator role';
             'boolean',
             'false',
             'İkonlu bölümler yalnız glif; söz ad olarak kalır, tooltip’te görünür',
+          ],
+          [
+            'round',
+            'boolean',
+            'false',
+            'iconOnly ile: glifler daire, plaka yalnız imleçle belirir (K-33)',
           ],
         ]"
       />
@@ -462,6 +518,12 @@ const REASON = 'Requires Compute Operator role';
       }
       .list--gap {
         gap: 14px;
+      }
+      .list--row {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 16px;
       }
       .list__children {
         display: flex;
@@ -591,6 +653,17 @@ export class ChoiceSection {
     { value: 'map', label: 'Map', icon: 'globe', disabledReason: 'Requires the topology module' },
   ];
   protected readonly layout = signal<string | null>('table');
+  protected readonly themes: NaifSegmentedOption[] = [
+    { value: 'light', label: 'Şems', icon: 'sun' },
+    { value: 'dark', label: 'Kamer', icon: 'moon' },
+    { value: 'system', label: 'Sistem', icon: 'monitor' },
+  ];
+  protected readonly themeDemo = signal<string | null>('light');
+  protected readonly densities: NaifSegmentedOption[] = [
+    { value: 'comfortable', label: 'Rahat', icon: 'density-comfortable' },
+    { value: 'compact', label: 'Sık', icon: 'density-compact' },
+  ];
+  protected readonly densityDemo = signal<string | null>('comfortable');
   protected readonly view = signal<string | null>('list');
   protected readonly range = signal<string | null>('week');
   protected readonly timeWindow = signal<string | null>('24h');

@@ -63,6 +63,7 @@ let nextSegmented = 0;
  *     { value: 'table', label: 'Table', icon: 'list-view' },
  *     { value: 'cards', label: 'Cards', icon: 'grid' },
  *   ]" [(value)]="view" />
+ *   <naif-segmented label="Theme" iconOnly round [options]="themes" [(value)]="theme" />
  *
  * Native first: a `radiogroup` of real radios, visually hidden, each inside
  * the label that is its plate — so the arrow keys move and choose, Tab stops
@@ -121,6 +122,7 @@ let nextSegmented = 0;
     class: 'naif-segmented',
     role: 'radiogroup',
     '[class.naif-segmented--off]': 'off()',
+    '[class.naif-segmented--round]': 'round()',
     '[attr.aria-label]': 'label() || ariaLabel()',
   },
   styles: [
@@ -195,6 +197,30 @@ let nextSegmented = 0;
       }
       .naif-segmented__segment--glyph .naif-segmented__icon {
         margin-inline-end: 0;
+      }
+      /* Round: each glyph a circle, the shape of the radio it is (K-33),
+         four apart. At rest only the glyph; the plate comes with the
+         pointer, fading in and out like a ghost button's (the plates' own
+         tone transition), above the square plates' hover; the chosen circle
+         keeps the accent's tint. */
+      .naif-segmented--round {
+        gap: 4px;
+      }
+      .naif-segmented--round .naif-segmented__segment--glyph {
+        border-radius: 50%;
+      }
+      .naif-segmented--round .naif-segmented__segment--glyph:not(.naif-segmented__segment--checked) {
+        background: transparent;
+      }
+      .naif-segmented.naif-segmented--round:not(.naif-segmented--off)
+        .naif-segmented__segment--glyph:not(
+          .naif-segmented__segment--checked,
+          .naif-segmented__segment--off
+        ):hover,
+      .naif-segmented.naif-segmented--round[data-naif-state~='hover']:not(.naif-segmented--off)
+        .naif-segmented__segment--checked
+        + .naif-segmented__segment--glyph {
+        background: var(--nf-fill-plate);
       }
       .naif-segmented__text--hidden {
         position: absolute;
@@ -367,6 +393,11 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
    * its name. A segment without an icon keeps its word.
    */
   readonly iconOnly = input(false, { transform: booleanAttribute });
+  /**
+   * With `iconOnly`: each glyph a circle, the radio's own shape (K-33), its
+   * plate only under the pointer, the chosen one in the accent's tint.
+   */
+  readonly round = input(false, { transform: booleanAttribute });
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly formDisabled = signal(false);

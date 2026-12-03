@@ -561,3 +561,18 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Bölümün kendi yetkisizlik gerekçesi varsa tooltip gerekçeyi söyler; glif neyin yetkisiz olduğunu gösterir.
 - **Yoğunlukta glif yok:** setteki `density` ve `menu` çizimleri neredeyse aynıdır (üç yatay çizgi) ve Rahat ile Sık'ı ayırt ettirmez. Sözler kısa ve yeterli.
 - **Referansla karşılaştırma:** `naif-reference.html` de temayı glifli bir segment olarak çizer (güneş ya da ay, yanında söz). Bilerek farklı olan: referansta seçim alt çizgiyle gösterilir, Naif'te K-8 plakasıyla.
+
+**K-33 — Ayarlar dairedir; dairenin zemini imleçle belirir.** (kullanıcının isteğiyle: "Şems/kamer/system rahat/sık menülerini daire yap" ve "daire butonun üzerine gelince arka planı fade effect ile belirsin")
+- **Önce (K-32):** tema ve yoğunluk, sözlü segmented plakalarıydı. Tema 520 px altında yalnız glife iniyordu.
+- **Şimdi:**
+  - Üst çubuktaki her seçenek 30 px'lik bir dairedir, içinde 14 px glif: ☉ Şems, ☾ Kamer, ▭ Sistem; Rahat ve Sık.
+  - Dururken yalnız glif görünür, zemin yoktur. İmleç gelince `fill-plate` zemini dairenin bütününde yavaşça belirir, gidince söner. Bu, ghost butonun ve kontrol plakalarının ton geçişidir (`--nf-motion-hover`, K-30). Yeni bir hareket türü değildir.
+  - Seçili daire `fill-accent-plate` zemini ve accent glifi taşır.
+  - Sözler her genişlikte tooltip'te ve radionun erişilebilir adındadır.
+  - Gruplar arası 16 px, daireler arası 4 px. 320 px'te bile ayarlar işaretin yanına sığar. Dar ekran sinyali (520 px) kalktı.
+- **Neden kurala aykırı değil:** `border-radius` 0'dır; tek istisna durum noktası ve radio'dur. Bu daireler de birer native radio'dur, radio'nun kendi biçimini alırlar. Kural metni (CLAUDE.md, spec §2) bunu açıkça söyleyecek biçimde güncellendi.
+- **K-8'den sapma:** kontroller dururken plaka olarak hissedilir. Yuvarlak segmented ise ghost buton gibi davranır: plaka imleçle gelir. Bilerek böyle; yalnız `round` biçimine aittir. Kare segmented değişmedi.
+- **Kütüphanede:**
+  - `NaifSegmented.round` eklendi, geriye uyumlu. `iconOnly` ile birlikte anlamlıdır. İkonu olmayan bölüm sözünü ve kare plakasını korur.
+  - İki yeni ikon eklendi, set 200'e çıktı: `density-comfortable` (çerçevede iki yüksek satır) ve `density-compact` (çerçevede dört alçak satır). İkisi `grid` ve `columns` ailesindendir.
+- **Forced colors:** her daire 1 px `CanvasText` kenarla çizilir; seçili daire `Highlight` olur.

@@ -54,6 +54,8 @@ csv,volume,yeni,glyph,spec csv: tek silindir
 dc,datacenter,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 dedup,dedup,yeniden çiz,ui,yuvarlak köşe kaldırıldı
 density,density,yeni,ui,yeni ad; klasik çizimde dört çizgi (menu üç)
+density-comfortable,—,yeni,ui,yoğunluk seçimi Rahat: çerçevede iki yüksek satır (K-33)
+density-compact,—,yeni,ui,yoğunluk seçimi Sık: çerçevede dört alçak satır (K-33)
 deployment,deployment,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 dns,dns,yeniden çiz,glyph,kare düğümlü hiyerarşi: network ile ayrışır
 download,download,yeniden çiz,ui,

@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DOCUMENT,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -24,7 +17,8 @@ import { PHASES, TABS, Tab } from './catalog';
  * chapters that are written, and the reader's settings: the theme — Şems,
  * Kamer or the system's — and the density. Where you are is a nokta, the
  * status dot, before the word, never a box or an underline; a setting is a
- * Naif segmented control, so a place and a setting never look alike (K-32).
+ * Naif segmented control of glyph circles, so a place and a setting never
+ * look alike (K-32, K-33).
  * Chapters still to come are not listed: the Yol page says where the path
  * stands. Every page closes with a ketebe, the scribe's colophon.
  */
@@ -47,13 +41,16 @@ import { PHASES, TABS, Tab } from './catalog';
         <div class="settings">
           <naif-segmented
             label="Tema"
-            [iconOnly]="narrow()"
+            iconOnly
+            round
             [options]="modes"
             [value]="theme.mode()"
             (valueChange)="$event && theme.set($event)"
           />
           <naif-segmented
             label="Yoğunluk"
+            iconOnly
+            round
             [options]="densities"
             [value]="density.mode()"
             (valueChange)="$event && density.set($event)"
@@ -147,14 +144,14 @@ import { PHASES, TABS, Tab } from './catalog';
       width: auto;
       fill: currentColor;
     }
-    /* The settings: theme and density, side by side, at the far end of the
-       first line. Where the line is too short they go under the mark, still
-       at the end, and wrap there before anything runs past the page. */
+    /* The settings: theme and density, two rows of circles at the far end
+       of the first line (K-33); their words are in the tooltips. Even at
+       320 px they fit beside the mark. */
     .settings {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
-      gap: 8px 12px;
+      gap: 8px 16px;
       margin-inline-start: auto;
     }
     .nav {
@@ -257,19 +254,9 @@ export class App {
     { value: 'dark', label: 'Kamer', icon: 'moon' },
     { value: 'system', label: 'Sistem', icon: 'monitor' },
   ];
-  /**
-   * Under 520 px the theme shows its glyphs alone, its words in the
-   * tooltip, so the settings still fit beside the mark on a phone.
-   */
-  protected readonly narrow = (() => {
-    const query = inject(DOCUMENT).defaultView?.matchMedia('(max-width: 520px)');
-    const narrow = signal(!!query?.matches);
-    query?.addEventListener('change', (e) => narrow.set(e.matches));
-    return narrow.asReadonly();
-  })();
   protected readonly densities: NaifSegmentedOption<NaifDensityMode>[] = [
-    { value: 'comfortable', label: 'Rahat' },
-    { value: 'compact', label: 'Sık' },
+    { value: 'comfortable', label: 'Rahat', icon: 'density-comfortable' },
+    { value: 'compact', label: 'Sık', icon: 'density-compact' },
   ];
   protected readonly path = (() => {
     const done = PHASES.filter((p) => p.progress === 'done').length;

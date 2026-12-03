@@ -5,6 +5,17 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Added
+
+- **Segmented:** `round`, with `iconOnly`: each glyph a 30 px circle,
+  4 px apart, the shape of the radio it is. At rest only the glyph shows;
+  the plate fades in under the pointer and out as it leaves, like a ghost
+  button's; the chosen circle keeps the accent's tint.
+- **Icons:** `density-comfortable` and `density-compact`, a frame of two
+  tall rows and of four short ones, for a density choice.
+
 ## 0.4.0 — 2026-12-03
 
 Glyphs for the segmented control, and a quieter hover on the buttons.

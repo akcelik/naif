@@ -36,6 +36,7 @@ class Reasoned {
   template: `
     <naif-segmented aria-label="Tema" [options]="modes" [(value)]="mode" />
     <naif-segmented aria-label="Tema" iconOnly [options]="modes" [(value)]="mode" />
+    <naif-segmented aria-label="Tema" iconOnly round [options]="modes" [(value)]="mode" />
   `,
 })
 class Lit {
@@ -178,6 +179,19 @@ describe('NaifSegmented', () => {
     vi.advanceTimersByTime(400);
     expect(tips.element?.hidden, 'its word is there to read').toBe(true);
     vi.useRealTimers();
+  });
+
+  it('round: the glyphs as circles, only when asked (K-33)', () => {
+    const fixture = TestBed.createComponent(Lit);
+    fixture.detectChanges();
+    const [plain, square, round] = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('naif-segmented'),
+    );
+    expect(plain.classList).not.toContain('naif-segmented--round');
+    expect(square.classList).not.toContain('naif-segmented--round');
+    expect(round.classList).toContain('naif-segmented--round');
+    const glyphs = round.querySelectorAll('.naif-segmented__segment--glyph');
+    expect(glyphs.length, 'a segment without an icon keeps its word, and its plate').toBe(2);
   });
 
   it('a reason, for the whole or for one segment: focusable, said, never chosen (R-37)', () => {

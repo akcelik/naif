@@ -31,7 +31,7 @@ Naif'in özü tek cümle: her kenar 1 px'tir; bir çizginin anlamı kalınlığ�
 4. **Nesne kendini tanıtır.** Her kart ve her sayfa başlığı aynı kimlikle açılır: tür glifi, TÜR · BAĞLAM etiketi, nesne adı, durum. Kartlar arasında 16 px boşluk vardır; ortak kenar yasaktır.
 5. **Renk = durum.** Normal durum sessizdir (nötr ton). Renk yalnızca bir eşik aşıldığında ya da etkileşim olduğunda görünür: mavi etkileşim, yeşil sağlıklı, kehribar izle, kırmızı kritik.
 6. **Durum çerçevede taşınır.** Hover, seçim ve klavye odağı yalnızca çerçeve, çizgi ya da zemin tonunu değiştirir; içerik yerinden oynamaz.
-7. **Gölge yok, köşe yok, süs yok.** Butonlar çizilmez, hissedilir: zeminden bir ton ayrı bir plakadır; hover'da daha koyu bir ton plakanın bütününde belirir. Butonda çizgi ve çerçeve yoktur (§7, kararlar K-7, K-30). `border-radius` 0'dır; yalnızca durum noktası ve radio daire olabilir. Gölge ve gradyan kullanılmaz; tek istisna, açılan katmanları ayıran bulanıklıksız paspartudur (§17).
+7. **Gölge yok, köşe yok, süs yok.** Butonlar çizilmez, hissedilir: zeminden bir ton ayrı bir plakadır; hover'da daha koyu bir ton plakanın bütününde belirir. Butonda çizgi ve çerçeve yoktur (§7, kararlar K-7, K-30). `border-radius` 0'dır; yalnızca durum noktası ve radio daire olabilir (yuvarlak segmented'ın glif daireleri de radiodur, K-33). Gölge ve gradyan kullanılmaz; tek istisna, açılan katmanları ayıran bulanıklıksız paspartudur (§17).
 
 **Hiyerarşi kuralı (zorunlu):** nesne içindeki boşluk, nesneler arası boşluktan her zaman küçüktür. Kart içi kenar boşluğu 16–18 px, kartlar arası 16 px boşluk + çerçeve, bölümler arası 56–64 px.
 
@@ -233,7 +233,7 @@ Kontroller hissedilir, çizilmez (karar K-8, 1 Aralık 2026 revizyonu): kenar, �
 | Checkbox | 16 × 16 kutu, etiketiyle tek tıklanabilir satır | Kutu plakası `fill-plate-pressed`, kenar yok | Checked: 1.5 px onay işareti `text-primary`. Indeterminate: 8 × 1.5 px çubuk. Satır hover'da `fill-plate`. Disabled: işaret ve etiket `text-disabled`. Dolu iç kare kullanılmaz |
 | Radio | 16 × 16 daire plaka | Checkbox gibi | Checked: içte 6 px `text-primary` nokta |
 | Switch | 30 × 16 iz, 10 × 10 kare düğme | Off: iz `fill-plate-pressed`, düğme `text-tertiary` solda 3 px | On: iz `fill-accent-plate-hover`, düğme `accent` sağda; düğme anında yer değiştirir |
-| Segmented | 30 px yüksek, iç boşluk 0 12 px, yazı 12.5; glif 14 px, sözle arası 6 px; yalnız glifte 30 × 30 (K-32) | Bölümler 1 px zemin aralığıyla yan yana plakalar (`fill-plate`), metin `text-secondary`; sayaç mono 12; glif sözün mürekkebinde | Seçili: `fill-accent-plate` + metin `accent` 500 |
+| Segmented | 30 px yüksek, iç boşluk 0 12 px, yazı 12.5; glif 14 px, sözle arası 6 px; yalnız glifte 30 × 30 (K-32); `round` ile 30 px daire, 4 px ara, dururken zeminsiz (K-33) | Bölümler 1 px zemin aralığıyla yan yana plakalar (`fill-plate`), metin `text-secondary`; sayaç mono 12; glif sözün mürekkebinde | Seçili: `fill-accent-plate` + metin `accent` 500 |
 | Tag | Mono 12, iç boşluk 2 8 px | Plaka `fill-plate`, kenar yok | Kaldırılabilir: sağda 16 px × butonu. Ekle: plaka yok, metin `text-tertiary`; hover'da plaka |
 
 **Erişilebilirlik:** her field gerçek `<label>` taşır (görünmez olabilir). Switch `role="switch"` + `aria-checked`. Segmented iki seçenekten fazlasında `role="radiogroup"`, filtre gibi davranıyorsa `aria-pressed`. Checkbox ve radio native input'tur; görsel onay işareti bileşen şablonundaki SVG ile çizilir (CSP'de data: URI gerekmez); input `appearance: none` ile çizilir, klavye davranışı korunur.

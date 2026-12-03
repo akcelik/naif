@@ -78,6 +78,9 @@ export const NAIF_ICONS = {
   dedup:
     '<rect x="2" y="2.5" width="4" height="4"/><rect x="2" y="9.5" width="4" height="4"/><rect x="10" y="6" width="4" height="4"/><path d="M6 4.5h1.5v7H6M7.5 8H10"/>',
   density: '<path d="M2.5 4h11M2.5 8h11M2.5 12h11"/>',
+  'density-comfortable': '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 8h11"/>',
+  'density-compact':
+    '<rect x="2.5" y="2.5" width="11" height="11"/><path d="M2.5 5.25h11M2.5 8h11M2.5 10.75h11"/>',
   deployment:
     '<rect x="2.5" y="2.5" width="8" height="4.5"/><rect x="2.5" y="9" width="8" height="4.5"/><path d="M12.5 4v8M11 10.5l1.5 1.5 1.5-1.5"/>',
   dns: '<rect x="6.25" y="2" width="3.5" height="3"/><rect x="2" y="11" width="3.5" height="3"/><rect x="10.5" y="11" width="3.5" height="3"/><path d="M8 5v3M3.75 11V8h8.5v3"/>',
