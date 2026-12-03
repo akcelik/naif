@@ -531,6 +531,40 @@ describe('NaifDatagrid', () => {
     });
   });
 
+  describe('what a screen reader hears (WCAG 4.1.3)', () => {
+    it('says the new order, how many rows match, and the page, once things settle', () => {
+      vi.useFakeTimers();
+      try {
+        const { grid, th, render, host } = setup((h) => h.pageSize.set(2));
+        const said = () => grid.querySelector('.naif-datagrid__said')?.textContent?.trim();
+        expect(said(), 'nothing at first').toBe('');
+        th('CPU').querySelector('button')!.click();
+        render();
+        vi.advanceTimersByTime(600);
+        render();
+        expect(said()).toBe('Sorted by CPU, ascending.');
+        host.search.set('vm-0');
+        render();
+        host.search.set('vm-01');
+        render();
+        vi.advanceTimersByTime(600);
+        render();
+        expect(said(), 'once, for the settled search').toBe('1 of 5 virtual machines.');
+        host.search.set('');
+        render();
+        vi.advanceTimersByTime(600);
+        render();
+        host.page.set(2);
+        render();
+        vi.advanceTimersByTime(600);
+        render();
+        expect(said()).toBe('Page 2 of 3.');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
   describe('pages', () => {
     it('shows a page, its range and the pages in the footer; prev and next move', () => {
       const { grid, names, render, host, button } = setup((h) => h.pageSize.set(2));
@@ -1002,6 +1036,19 @@ describe('NaifDatagrid', () => {
       // Keys on a control in the row are the control's.
       key(rows()[4].querySelector('input')!, 'Enter');
       expect(host.activated).toHaveLength(1);
+    });
+
+    it('a live update that deletes the focused row gives the focus to the row in its place', () => {
+      const { rows, render, host, names } = setup((h) => h.activatable.set(true));
+      render();
+      rows()[2].focus();
+      render();
+      expect(document.activeElement).toBe(rows()[2]);
+      host.rows.set(FIVE.filter((r) => r.id !== 'vm-3'));
+      render();
+      expect(names()).toEqual(['VM-01', 'VM-02', 'VM-04', 'VM-05']);
+      expect(document.activeElement, 'not <body>').toBe(rows()[2]);
+      expect(rows()[2].getAttribute('tabindex')).toBe('0');
     });
   });
 });

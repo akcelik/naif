@@ -154,6 +154,25 @@ describe('NaifShell', () => {
     expect(bar.contains(active())).toBe(false);
   });
 
+  it('F6 works from <body> too: at page load, or after the focused element went away', () => {
+    const { bar } = setup();
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(active()).toBe(document.body);
+    const f6 = key('F6', {}, document.body);
+    expect(f6.defaultPrevented).toBe(true);
+    expect(bar.contains(active()), 'the first region').toBe(true);
+  });
+
+  it('the navigator going away under focus (the window narrowed) hands the focus to the content', () => {
+    const { shell, nav, main, settle } = setup();
+    shell.measureTier(1300);
+    settle();
+    nav.querySelector('input')!.focus();
+    shell.measureTier(900);
+    settle();
+    expect(active(), 'not <body>').toBe(main);
+  });
+
   it('F6 reaches the toasts in the shell while there are any, and passes them by when not', () => {
     const fixture = TestBed.createComponent(ToastHost);
     const settle = () => {

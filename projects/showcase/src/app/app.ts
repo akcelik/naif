@@ -89,12 +89,19 @@ import { PHASES, TABS, Tab } from './catalog';
       top: 8px;
     }
 
-    /* The bar: paper on paper, no rule under it. */
+    /* The bar: paper on paper, no rule under it. It stays at the top while
+       the window has room for it; in a short one (400% zoom, a phone held
+       sideways) it scrolls away with the page rather than cover half of it. */
     .bar {
       position: sticky;
       top: 0;
       z-index: 10;
       background: var(--nf-surface-ground);
+    }
+    @media (max-height: 520px) {
+      .bar {
+        position: static;
+      }
     }
     /* Two lines, like a book's running head: the mark and the settings,
        then the chapters under them — the chapters grow with every phase

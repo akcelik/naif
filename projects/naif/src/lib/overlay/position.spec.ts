@@ -54,11 +54,28 @@ describe('naifPlace', () => {
     expect(naifPlace({ ...anchor, left: -50 }, size, view).left, 'left edge').toBe(8);
   });
 
-  it('on neither side it takes the roomier one and stays in view', () => {
+  it('on neither side it takes the roomier one, cut to its room: never over the anchor', () => {
     const tall = { width: 200, height: 500 };
     const placed = naifPlace({ ...anchor, top: 420 }, tall, view);
     expect(placed.side).toBe('above');
-    expect(placed.top, 'clamped to the margin').toBe(8);
+    expect(placed.top, 'from the margin').toBe(8);
+    expect(placed.maxHeight, 'down to the offset above the anchor (FR-48-10)').toBe(406);
+    expect(placed.top + placed.maxHeight!).toBe(420 - 6);
+  });
+
+  it('a menu taller than a small window scrolls inside it', () => {
+    const small = { width: 320, height: 256 };
+    const menu = { width: 200, height: 300 };
+    const placed = naifPlace({ top: 20, left: 20, width: 100, height: 32 }, menu, small);
+    expect(placed.side).toBe('below');
+    expect(placed.top).toBe(58);
+    expect(placed.maxHeight, 'to the bottom margin').toBe(256 - 8 - 58);
+  });
+
+  it('a side layer taller than the window is cut to the window', () => {
+    const placed = naifPlace(anchor, { width: 200, height: 900 }, view, { side: 'after' });
+    expect(placed.top).toBe(8);
+    expect(placed.maxHeight).toBe(800 - 16);
   });
 
   it('is at least as wide as the anchor with matchWidth', () => {

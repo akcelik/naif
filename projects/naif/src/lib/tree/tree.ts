@@ -15,6 +15,7 @@ import {
   inject,
   input,
   isDevMode,
+  linkedSignal,
   model,
   output,
   signal,
@@ -28,6 +29,7 @@ import { NaifIcon } from '../icon/icon';
 import { NaifTooltips } from '../tooltip/tooltip';
 import {
   NaifTreeId,
+  NaifTreeIndex,
   NaifTreeNode,
   NaifTreeRow,
   naifTreeIndex,
@@ -584,13 +586,33 @@ export class NaifTree {
   private readonly activeId = signal<NaifTreeId | null>(null);
   /** The tree's scroll area holds the focus. */
   protected readonly focused = signal(false);
-  /** The active row; one that closed away hands over to its nearest visible ancestor. */
+  /**
+   * The active row and its ancestors, nearest first, as the data last knew
+   * them: a live update that deletes the row keeps its lineage, so the
+   * keyboard stays where it was (UIStruct 4a3c442).
+   */
+  private readonly lineage = linkedSignal<
+    { index: NaifTreeIndex; id: NaifTreeId | null },
+    readonly NaifTreeId[]
+  >({
+    source: () => ({ index: this.index(), id: this.activeId() }),
+    computation: (src, prev) => {
+      const entries = src.index.entries;
+      if (src.id !== null && !entries.has(src.id) && prev?.source.id === src.id) return prev.value;
+      const chain: NaifTreeId[] = [];
+      for (let id = src.id; id !== null && entries.has(id); id = entries.get(id)!.parent)
+        chain.push(id);
+      return chain;
+    },
+  });
+  /**
+   * The active row; one that closed away — or was deleted — hands over to
+   * its nearest visible ancestor.
+   */
   protected readonly active = computed<NaifTreeRow | null>(() => {
     const at = this.at();
-    const entries = this.index().entries;
-    let id = this.activeId();
-    while (id !== null && !at.has(id)) id = entries.get(id)?.parent ?? null;
-    return id === null ? null : this.rows()[at.get(id)!];
+    const id = this.lineage().find((a) => at.has(a));
+    return id === undefined ? null : this.rows()[at.get(id)!];
   });
   protected readonly activeDom = computed(() => {
     const row = this.active();

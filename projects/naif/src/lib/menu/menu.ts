@@ -383,7 +383,22 @@ export class NaifMenu implements OnInit, OnDestroy {
     const items = this.ownItems();
     if (!items.length) return;
     const i = ((index % items.length) + items.length) % items.length;
-    items[i].host.focus({ preventScroll: true });
+    this.focusItem(items[i].host);
+  }
+
+  /**
+   * Focus an item without moving the page; in a menu cut to its room
+   * (a small window) the menu itself scrolls to show it.
+   */
+  private focusItem(el: HTMLElement): void {
+    el.focus({ preventScroll: true });
+    const menu = this.host;
+    if (menu.scrollHeight <= menu.clientHeight) return;
+    const top = el.offsetTop;
+    const bottom = top + el.offsetHeight;
+    if (top < menu.scrollTop) menu.scrollTop = top;
+    else if (bottom > menu.scrollTop + menu.clientHeight)
+      menu.scrollTop = bottom - menu.clientHeight;
   }
 
   /** The width of the mat, `--nf-overlay-mat`; 6 px without a theme. */
@@ -460,7 +475,7 @@ export class NaifMenu implements OnInit, OnDestroy {
     for (let k = 0; k < items.length; k++) {
       const i = (start + k) % items.length;
       if (items[i].text().toLocaleLowerCase(lang).startsWith(word)) {
-        items[i].host.focus({ preventScroll: true });
+        this.focusItem(items[i].host);
         return;
       }
     }
@@ -529,6 +544,10 @@ export class NaifMenu implements OnInit, OnDestroy {
     role: 'menuitem',
     type: 'button',
     tabindex: '-1',
+    // Written `disabled`, the item is still never natively disabled: a
+    // disabled button takes no focus and strands the arrow keys (UIStruct
+    // 4262053). The static attribute is taken off; aria-disabled says it.
+    '[attr.disabled]': 'null',
     '[class.naif-menu-item--danger]': 'danger()',
     '[class.naif-menu-item--off]': 'off()',
     '[attr.aria-disabled]': 'off() ? "true" : null',

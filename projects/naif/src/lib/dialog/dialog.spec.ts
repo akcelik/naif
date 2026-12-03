@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NaifButton } from '../button/button';
+import { NaifCombobox, NaifOption } from '../combobox/combobox';
 import { NaifField, NaifInput } from '../field/field';
 import { NaifDialog, NaifDialogCloseReason, NaifDialogFooter } from './dialog';
 
@@ -22,6 +23,7 @@ import { NaifDialog, NaifDialogCloseReason, NaifDialogFooter } from './dialog';
         <naif-field label="Filter" labelHidden
           ><input naif-input id="search" type="search"
         /></naif-field>
+        <input id="plain" type="search" aria-label="Plain search" />
       }
       <naif-dialog-footer note="Recorded in the audit log">
         <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
@@ -40,6 +42,25 @@ class Host {
   withField = signal(true);
   initialFocus = signal('');
   reasons: NaifDialogCloseReason[] = [];
+}
+
+@Component({
+  imports: [NaifDialog, NaifField, NaifInput, NaifCombobox, NaifOption],
+  template: `
+    <naif-dialog heading="Move SQL-PRD-01" [(open)]="open">
+      <input id="ghost" class="not-drawn" aria-label="Not drawn" />
+      <naif-field label="Policy">
+        <naif-combobox placeholder="Choose a policy">
+          <naif-option value="least">Least-loaded node</naif-option>
+        </naif-combobox>
+      </naif-field>
+      <naif-field label="Note"><input naif-input id="note" /></naif-field>
+      <input id="ghost-last" class="not-drawn" aria-label="Not drawn either" />
+    </naif-dialog>
+  `,
+})
+class ComboFirst {
+  open = signal(false);
 }
 
 async function settle(fixture: ComponentFixture<Host>): Promise<void> {
@@ -160,6 +181,49 @@ describe('NaifDialog', () => {
     await settle(fixture);
     expect(search.value, 'cleared').toBe('');
     expect(host.open(), 'still open').toBe(true);
+  });
+
+  it('leaves Esc to a plain search field too, and to an IME finishing a word', async () => {
+    const { fixture, host, dialog, open, key } = await setup();
+    await open();
+    const plain = dialog.querySelector('#plain') as HTMLInputElement;
+    plain.value = 'sql';
+    plain.focus();
+    const event = key('Escape');
+    await settle(fixture);
+    expect(event.defaultPrevented, 'the browser clears it').toBe(false);
+    expect(host.open(), 'still open').toBe(true);
+    (dialog.querySelector('#name') as HTMLInputElement).focus();
+    key('Escape', { isComposing: true });
+    await settle(fixture);
+    expect(host.open(), 'the key ended a composition').toBe(true);
+  });
+
+  it('opens on the first field drawn — a combobox too — and Tab skips what is not drawn', async () => {
+    // jsdom draws nothing; the browser's checkVisibility says what is drawn.
+    const proto = HTMLElement.prototype as unknown as { checkVisibility?: () => boolean };
+    const had = proto.checkVisibility;
+    proto.checkVisibility = function (this: HTMLElement) {
+      return !this.classList.contains('not-drawn');
+    };
+    try {
+      const fixture = TestBed.createComponent(ComboFirst);
+      fixture.detectChanges();
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const el = fixture.nativeElement as HTMLElement;
+      const combo = el.querySelector<HTMLElement>('[role="combobox"]')!;
+      expect(document.activeElement, 'the combobox, not the hidden input').toBe(combo);
+      el.querySelector<HTMLElement>('#note')!.focus();
+      const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(tab);
+      expect(tab.defaultPrevented, 'the last drawn stop wraps round').toBe(true);
+      expect(document.activeElement).not.toBe(el.querySelector('#ghost-last'));
+    } finally {
+      if (had) proto.checkVisibility = had;
+      else Reflect.deleteProperty(proto, 'checkVisibility');
+    }
   });
 
   it('closes on the ×', async () => {

@@ -17,7 +17,15 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationSkipped,
+  Router,
+  RouterLink,
+} from '@angular/router';
+import { Subscription } from 'rxjs';
 import { NaifTooltip } from '../tooltip/tooltip';
 
 /** How a tab's count reads: quiet, or in the colour of a state that wants a look. */
@@ -336,6 +344,8 @@ export class NaifTabs {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
+  private readonly router = inject(Router, { optional: true });
+  private navigation: Subscription | null = null;
   private readonly uid = `naif-tabs-${NaifTabs.next++}`;
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
@@ -376,7 +386,10 @@ export class NaifTabs {
     });
     // Keep the open tab in the bar's view; the page itself never scrolls.
     afterRenderEffect(() => this.reveal(this.activeId()));
-    this.destroyRef.onDestroy(() => this.observer?.disconnect());
+    this.destroyRef.onDestroy(() => {
+      this.observer?.disconnect();
+      this.navigation?.unsubscribe();
+    });
   }
 
   /** Scroll only when the tabs do not fit the column; where nothing can measure, always. */
@@ -449,7 +462,27 @@ export class NaifTabs {
     // A modified click opens elsewhere; this page stays where it is.
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
+    const before = this.activeId();
     this.activeId.set(tab.id);
+    if (tab.link !== undefined) this.followRouter(before, tab.id);
+  }
+
+  /**
+   * A router link is marked at once, and the mark goes back if the router
+   * does not go there — a guard said no, or the navigation failed — so
+   * `aria-current` never names a page the user is not on (UIStruct BUG-58-06).
+   */
+  private followRouter(before: string | null, to: string): void {
+    const router = this.router;
+    if (!router) return;
+    this.navigation?.unsubscribe();
+    this.navigation = router.events.subscribe((e) => {
+      const failed = e instanceof NavigationCancel || e instanceof NavigationError;
+      if (!failed && !(e instanceof NavigationEnd) && !(e instanceof NavigationSkipped)) return;
+      this.navigation?.unsubscribe();
+      this.navigation = null;
+      if (failed && this.activeId() === to) this.activeId.set(before);
+    });
   }
 
   protected onKeydown(event: KeyboardEvent): void {

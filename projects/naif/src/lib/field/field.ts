@@ -36,7 +36,7 @@ export type NaifFieldElement =
  */
 @Directive({
   host: {
-    '[attr.id]': 'wiresHost ? id || null : null',
+    '[attr.id]': 'wiresHost ? id() || null : null',
     '[attr.aria-describedby]': 'wiresHost ? describedBy() : null',
     '[attr.aria-invalid]': 'wiresHost && field?.error() ? "true" : null',
   },
@@ -52,12 +52,29 @@ export abstract class NaifFieldControl {
   /** False where the control binds the wiring on its `element` itself. */
   protected readonly wiresHost: boolean = true;
   abstract readonly kind: 'input' | 'textarea' | 'select' | 'combobox';
+  /**
+   * The control's own id, written or bound (`id`, `[id]`). The field's
+   * label points at it, so it is an input, never read once and overwritten
+   * (UIStruct password-caps-lock: a field wrote over the page's own wiring).
+   */
+  // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+  readonly ownId = input<string | null | undefined>(undefined, { alias: 'id' });
+  /**
+   * Descriptions of the control's own, written or bound (`aria-describedby`,
+   * `[aria-describedby]` — not `[attr.aria-describedby]`, which the field's
+   * wiring would write over); said before the field's hint and error.
+   */
+  /* eslint-disable @angular-eslint/no-input-rename -- the native attribute's own name */
+  readonly ownDescribedBy = input<string | null | undefined>(undefined, {
+    alias: 'aria-describedby',
+  });
+  /* eslint-enable @angular-eslint/no-input-rename */
   /** The control's own id when it has one, else the one its field gives it. */
-  readonly id: string = this.host.id || this.field?.controlId || '';
-  private readonly ownDescribedBy = this.host.getAttribute('aria-describedby');
+  readonly id = computed(() => this.ownId() || this.field?.controlId || '');
   protected readonly describedBy = computed(
     () =>
-      [this.ownDescribedBy, ...(this.field?.describedBy() ?? [])].filter(Boolean).join(' ') || null,
+      [this.ownDescribedBy(), ...(this.field?.describedBy() ?? [])].filter(Boolean).join(' ') ||
+      null,
   );
 
   constructor() {
@@ -105,7 +122,7 @@ export abstract class NaifFieldControl {
   template: `<label
       class="naif-field__label"
       [class.naif-field__label--hidden]="labelHidden()"
-      [attr.for]="control()?.id || controlId"
+      [attr.for]="control()?.id() || controlId"
       >{{ label() }}</label
     >
     <div class="naif-field__plate" (mousedown)="focusControl($event)">
@@ -124,7 +141,7 @@ export abstract class NaifFieldControl {
       <div class="naif-field__hint" [id]="hintId">{{ hint() }}</div>
     }
     @if (error()) {
-      <div class="naif-field__error" [id]="errorId">{{ error() }}</div>
+      <div class="naif-field__error" role="alert" [id]="errorId">{{ error() }}</div>
     }`,
   host: {
     class: 'naif-field',

@@ -128,6 +128,8 @@
 
 ## 2. Klavye ve erişilebilirlik
 
+> **Durum (3 Aralık 2026):** R-14…R-27 kapandı (K-24). Açık kalanlar: zorunlu alan işareti (spec söylemiyor) ve combobox panelinin açıkken büyüyünce yeniden yerleşmesi (görülmedi).
+
 **R-14 · Menü öğesi `disabled` diye yazılınca native disabled oluyor, klavye takılıyor.** hata · sınandı (Chrome)
 - Yer: `menu/menu.ts:527-540`, `:558-559`.
 - Ders: 4262053 (devre dışı öğe klavyeyi mahsur bırakıyordu).

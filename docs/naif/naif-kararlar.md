@@ -353,3 +353,36 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Çubuk sıralaması** sayı olmayan değeri (`undefined`, NaN) sıralamadan önce boş sayar.
 - **Küçük çoklular hücreyi `id`'siyle tanır** (`NaifChartSeries.id`, isteğe bağlı). Yoksa adıyla tanır; tekrarlanan ad sırasıyla ayrılır. `[(active)]` bu anahtarı taşır.
 - **Her seri kendi hızında birleşir:** bağlantı mesafesi her serinin kendi örnekleme aralığından hesaplanır. `interval` verilmişse hepsine o uygulanır.
+
+**K-24 — UIStruct dersleriyle inceleme, ikinci grup: klavye ve erişilebilirlik.** `naif-inceleme.md`'deki R-14…R-27 kapatıldı. Her biri önce başarısız olan bir testle başladı; jsdom'un göremediği dördü (R-14, R-15, R-16, R-24) ayrıca gerçek Chrome'da, düzeltmeli ve düzeltmesiz sınandı. (kullanıcının "kendin karar ver" yetkisiyle)
+- **Menü öğesi hiçbir zaman native disabled değildir:** `disabled` yazılsa da öznitelik kaldırılır, `aria-disabled` söyler. jsdom devre dışı butona odak verdiği için birim testi bunu göremiyordu. `npm run verify` artık her sayfada hem `aria-disabled` hem native disabled olan öğe arar.
+- **Modal dialog açıkken katmanlar:**
+  - Tooltip, bağlayıcısı açık bir dialogdaysa o dialogun içinde yaşar; imleç üzerinde durabilir (WCAG 1.4.13).
+  - Modal dialogun içinden açılıp dışına yazılmış bir menü ya da panel geliştirme kipinde uyarı verir.
+  - Dialog dışındaki açık bir katmana (`<body>`'deki toast) basmak arka plana basmak sayılmaz; `dismissable` dialog kapanmaz.
+- **Dialogda Esc** dolu bir native aramayı tarayıcıya, IME bileşimini IME'ye bırakır.
+- **Dialogun açılış odağı ve Tab tuzağı** yalnız çizilmiş öğeleri sayar (`checkVisibility`; jsdom'da her şey sayılır). Naif'in select'i (`role="combobox"`) ilk alan sayılır.
+- **Sadece ikonlu buton** sözcüklerini görünmez ad olarak tutar. Adı hiç yoksa geliştirme kipinde uyarı verir.
+- **Field:**
+  - `id` ve `aria-describedby` kontrolün girdileridir: yazılan da (`[id]`, `[aria-describedby]`) bağlanan da korunur ve izlenir. `[attr.aria-describedby]` desteklenmez, field'ın bağı onun üstüne yazar; belgede söylenir.
+  - Hata `role="alert"` ile belirdiği anda duyurulur.
+  - Zorunlu alan işareti eklenmedi: spec bunu söylemiyor, native `required` yetiyor.
+- **Sekme:** router'ın gitmediği (guard reddi, hata) bir geçişte işaret önceki sekmeye döner.
+- **Canlı güncellemede silinen odak:**
+  - Ağaçta etkin satır silinirse en yakın atası etkin olur; satırın soyu bir önceki veriden hatırlanır.
+  - Datagrid'de odaktaki satır silinirse odak onun yerine gelen satıra geçer, `<body>`'ye düşmez.
+- **Datagrid duyurur:**
+  - sıralamayı ("Sorted by CPU, descending."), eşleşen satır sayısını ("3 of 214 virtual machines.") ve sayfayı;
+  - her biri yerleşince bir kez: arama her tuşta değil, sunucuda cevap gelince;
+  - sıfır eşleşmeyi satırların yerindeki durum söyler;
+  - yeni sözler: `sortedBy`, `unsorted`, `matching`.
+- **Katman iki yana da sığmazsa kendi alanına kesilip kayar** (`NaifPlaced.maxHeight`); tetikleyicinin üstüne binmez. Kesilen menü odaktaki öğeyi görünür alana kaydırır. Yan katman pencereden uzunsa pencereye kesilir.
+- **F6:**
+  - `<body>`'den de çalışır: sayfa açılışında ve odaktaki öğe gittiğinde.
+  - `<body>`'deki toast yığınından da çalışır.
+  - Pencere daralırken odaktaki navigator gizlenirse odak içeriğe geçer.
+- **Toast:**
+  - Tutulurken "+N more"un arkasına itilen ya da yığını giden toast tutmayı bırakır ve süresi işler (K-13).
+  - Odak ondaysa en yeni toast'a geçer.
+- **Vitrin:** üst çubuk 520 px'ten kısa pencerede yapışkan değildir (%400 yakınlaştırmada ekranın yarısını örtüyordu).
+- **Kalan:** combobox paneli açıkken gelen seçeneklerle büyüyünce yeniden yerleşmiyor (okundu, görülmedi). Katmana `ResizeObserver` eklemek döngü riski taşıdığı için yapılmadı.

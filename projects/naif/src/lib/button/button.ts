@@ -4,7 +4,9 @@ import {
   DestroyRef,
   ElementRef,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
+  isDevMode,
   computed,
   effect,
   inject,
@@ -47,9 +49,9 @@ export type NaifButtonSize = 's' | 'm' | 'l';
   template: `@if (icon() && iconPosition() === 'start') {
       <naif-icon [name]="icon()!" />
     }
-    @if (!iconOnly()) {
-      <span class="naif-button__label"><ng-content /></span>
-    }
+    <span class="naif-button__label" [class.naif-button__label--hidden]="iconOnly()"
+      ><ng-content
+    /></span>
     @if (icon() && iconPosition() === 'end') {
       <naif-icon [name]="icon()!" />
     }
@@ -149,6 +151,16 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         padding: 0 18px;
         font: var(--nf-type-body);
         font-weight: 500;
+      }
+      /* Icon only: the words stay the button's name, for the ear alone. */
+      .naif-button__label--hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .naif-button--icon {
         width: var(--nf-control-m);
@@ -331,7 +343,10 @@ export class NaifButton {
   /** A Naif icon name drawn at 14px beside the label. */
   readonly icon = input<string | undefined>(undefined);
   readonly iconPosition = input<'start' | 'end'>('start');
-  /** Square, icon only. The button then needs its own `aria-label`. */
+  /**
+   * Square, icon only. Its words, if written, stay its name for a screen
+   * reader; with none, give it an `aria-label`.
+   */
   readonly iconOnly = input(false, { transform: booleanAttribute });
   /** `true` runs the indeterminate line; a number 0–100 is the progress itself. */
   readonly busy = input<boolean | number>(false);
@@ -376,6 +391,23 @@ export class NaifButton {
       untracked(() => tip.update());
     });
     inject(DestroyRef).onDestroy(() => tip.detach());
+
+    // An icon-only button with no words and no label has no name: say so
+    // rather than ship a silent button (UIStruct silent-misuse).
+    if (isDevMode())
+      afterNextRender(() => {
+        const el = this.host;
+        if (
+          this.iconOnly() &&
+          !el.textContent?.trim() &&
+          !el.getAttribute('aria-label') &&
+          !el.getAttribute('aria-labelledby')
+        )
+          console.warn(
+            `[naif-button] An icon-only button (icon "${this.icon() ?? ''}") has no name: ` +
+              'write its words inside it, or give it an aria-label.',
+          );
+      });
   }
 }
 

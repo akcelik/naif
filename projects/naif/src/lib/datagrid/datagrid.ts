@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   LOCALE_ID,
   TemplateRef,
   ViewEncapsulation,
@@ -490,6 +491,7 @@ interface ColumnRun<T> {
         [label]="firstLoad() ? text.loadingLine(noun()) : text.refreshingLine"
       />
     </div>
+    <span class="naif-datagrid__sr naif-datagrid__said" aria-live="polite">{{ said() }}</span>
     <div class="naif-datagrid__message" aria-live="polite">
       @switch (message()) {
         @case ('loading') {
@@ -1369,6 +1371,12 @@ export class NaifDatagrid<T = any> {
   protected readonly loadingShown = naifDelayed(() => this.loading());
   /** Nothing has come yet: the first load. */
   protected readonly firstLoad = computed(() => this.rows().length === 0);
+  /**
+   * What a screen reader is told when the order, the match or the page
+   * changes and settles (WCAG 4.1.3; UIStruct cac79b6). Nothing matching is
+   * said by the state in the rows' place.
+   */
+  protected readonly said = signal('');
   protected readonly note = computed(() =>
     this.loadingShown() && !this.firstLoad() ? this.text.refreshing : '',
   );
@@ -1488,6 +1496,37 @@ export class NaifDatagrid<T = any> {
       untracked(() => this.query.emit(q));
     });
 
+    // Say the new order, the match and the page once they settle: a search
+    // is said once, not at every key; on the server, once the answer came.
+    let sayTimer: ReturnType<typeof setTimeout> | null = null;
+    let last: { sort: string; match: string; page: number } | null = null;
+    const changed = new Set<'sort' | 'match' | 'page'>();
+    effect(() => {
+      const now = {
+        sort: JSON.stringify(this.sort()),
+        match: `${this.activeFilter()}\u0000${this.search().trim()}`,
+        page: this.currentPage(),
+      };
+      if (last) {
+        if (now.sort !== last.sort) changed.add('sort');
+        if (now.match !== last.match) changed.add('match');
+        if (now.page !== last.page) changed.add('page');
+      }
+      last = now;
+      if (!changed.size) return;
+      if (sayTimer !== null) clearTimeout(sayTimer);
+      const say = () => {
+        sayTimer = untracked(this.loading) ? setTimeout(say, 500) : null;
+        if (sayTimer !== null) return;
+        this.said.set(untracked(() => this.announcement(changed)));
+        changed.clear();
+      };
+      sayTimer = setTimeout(say, 500);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      if (sayTimer !== null) clearTimeout(sayTimer);
+    });
+
     // On the server a page that no longer exists (its last row was deleted)
     // becomes the last one that does: `[(page)]` says where the grid is.
     effect(() => {
@@ -1542,12 +1581,36 @@ export class NaifDatagrid<T = any> {
     });
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
 
-    // Rows take the focus: one tab stop, on the first shown row until another is chosen.
+    // Rows take the focus: one tab stop, on the first shown row until another
+    // is chosen. A live update that deletes the focused row hands the focus
+    // to the row now in its place, never to <body> (review R-22).
+    const injector = inject(Injector);
+    let lastIds: NaifDatagridId[] = [];
     effect(() => {
       if (!this.activatable()) return;
       const ids = this.shownRows().map((r) => this.idOf(r));
       const active = untracked(() => this.activeId());
-      if (active === null || !ids.includes(active)) this.activeId.set(ids[0] ?? null);
+      const was = active === null ? -1 : lastIds.indexOf(active);
+      lastIds = ids;
+      if (active !== null && ids.includes(active)) return;
+      const next = ids.length ? ids[Math.min(Math.max(was, 0), ids.length - 1)] : null;
+      const doc = this.host.ownerDocument;
+      const focused = doc.activeElement;
+      const held =
+        active !== null &&
+        focused instanceof Element &&
+        !!this.rowOf(focused) &&
+        focused.isConnected;
+      this.activeId.set(next);
+      if (held && next !== null)
+        afterNextRender(
+          () => {
+            const now = doc.activeElement;
+            if (now && now !== doc.body && now.isConnected) return;
+            this.rowEl(next)?.focus();
+          },
+          { injector },
+        );
     });
   }
 
@@ -1752,6 +1815,34 @@ export class NaifDatagrid<T = any> {
   private rowById(id: string | null): T | undefined {
     if (id === null) return undefined;
     return this.shownRows().find((r) => String(this.idOf(r)) === id);
+  }
+
+  /** The words for what changed: the order, how many match (else the page). */
+  private announcement(changed: ReadonlySet<'sort' | 'match' | 'page'>): string {
+    const t = this.text;
+    const parts: string[] = [];
+    if (changed.has('sort')) {
+      const sort = this.sort();
+      const column = sort ? this.columns().find((c) => c.key === sort.key) : undefined;
+      parts.push(sort ? t.sortedBy(column?.label ?? sort.key, sort.dir) : t.unsorted);
+    }
+    if (changed.has('match')) {
+      const count = this.count();
+      const all = this.serverSide() ? (this.total() ?? this.rows().length) : this.rows().length;
+      if (count > 0) parts.push(t.matching(this.number(count), this.number(all), this.noun()));
+    } else if (changed.has('page') && this.paged()) {
+      parts.push(`${t.pageOf(this.number(this.currentPage()), this.number(this.pageCount()))}.`);
+    }
+    return parts.join(' ');
+  }
+
+  /** A shown row's element, by id. */
+  private rowEl(id: NaifDatagridId): HTMLElement | null {
+    return (
+      [...this.host.querySelectorAll<HTMLElement>('tr.naif-datagrid__row')].find(
+        (tr) => tr.getAttribute('data-naif-id') === String(id),
+      ) ?? null
+    );
   }
 
   protected onFocus(event: FocusEvent, entering: boolean): void {

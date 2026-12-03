@@ -24,6 +24,10 @@ import { NaifField, NaifInput, NaifSelect } from './field';
     <naif-field class="notes" label="Notes">
       <textarea naif-input></textarea>
     </naif-field>
+    <span id="own-note">Shown on the invoice</span>
+    <naif-field class="bound" label="Reference" hint="Six digits">
+      <input naif-input [id]="boundId()" [aria-describedby]="boundNote()" />
+    </naif-field>
   `,
 })
 class Host {
@@ -32,6 +36,8 @@ class Host {
   name = new FormControl('DC2.TnD.VG.01');
   filter = new FormControl('');
   policy = new FormControl('least');
+  boundId = signal('reference');
+  boundNote = signal<string | null>('own-note');
 }
 
 function setup() {
@@ -48,6 +54,29 @@ const escape = () =>
   new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 
 describe('NaifField', () => {
+  it('keeps an id and a description the page binds, and follows them', () => {
+    const { fixture, host, field, control } = setup();
+    const input = control('bound');
+    const label = field('bound').querySelector('label') as HTMLLabelElement;
+    const hint = field('bound').querySelector('.naif-field__hint') as HTMLElement;
+    expect(input.id).toBe('reference');
+    expect(label.htmlFor).toBe('reference');
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toEqual(['own-note', hint.id]);
+    host.boundId.set('ref-2');
+    host.boundNote.set(null);
+    fixture.detectChanges();
+    expect(input.id).toBe('ref-2');
+    expect(label.htmlFor).toBe('ref-2');
+    expect(input.getAttribute('aria-describedby')).toBe(hint.id);
+  });
+
+  it('says an error the moment it appears (UIStruct strct-field)', () => {
+    const { fixture, host, field } = setup();
+    host.error.set('Name is taken.');
+    fixture.detectChanges();
+    expect(field('name').querySelector('.naif-field__error')?.getAttribute('role')).toBe('alert');
+  });
+
   it('gives its control an id and a real label for it', () => {
     const { field, control } = setup();
     const input = control('name');

@@ -25,6 +25,9 @@ import { NaifTooltip, NaifTooltips } from './tooltip';
     ></button>
     <button id="named" aria-label="Storage" naifTooltip="Storage">S</button>
     <button id="outside">Elsewhere</button>
+    <dialog id="modal">
+      <button id="inside" naifTooltip="Type the name to confirm">Delete</button>
+    </dialog>
   `,
 })
 class Host {
@@ -199,6 +202,23 @@ describe('NaifTooltip', () => {
     expect(tips.element).toBe(tip);
     expect(document.querySelectorAll('naif-tooltip').length).toBe(1);
     expect(tip!.textContent).toBe('157,840,048,128 bytes');
+  });
+
+  it('in an open modal dialog it lives in the dialog, where the pointer can rest on it', () => {
+    const { $, tips } = setup();
+    const modal = $('modal') as HTMLDialogElement;
+    // A modal dialog makes the rest of the page inert: a tooltip in <body>
+    // could be seen but not hovered (WCAG 1.4.13; UIStruct BUG-50-04).
+    modal.setAttribute('open', '');
+    enter($('inside'));
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.hidden).toBe(false);
+    expect(tips.element!.parentElement).toBe(modal);
+    leave($('inside'));
+    modal.removeAttribute('open');
+    enter($('b'));
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.parentElement, 'back in <body> for the page').toBe(document.body);
   });
 
   it('an empty text says nothing', () => {

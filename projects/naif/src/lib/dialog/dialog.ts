@@ -44,11 +44,22 @@ const TABBABLE = [
   '[tabindex]',
   '[contenteditable]:not([contenteditable="false"])',
 ].join(',');
-const FIELDS = 'input:not([type="hidden"]), select, textarea';
+/** A field the dialog opens on: a native one, or Naif's select (a combobox button). */
+const FIELDS = 'input:not([type="hidden"]), select, textarea, [role="combobox"]';
+
+/**
+ * Drawn, so it can take the focus: a closed popover (a select's panel), a
+ * closed dialog or anything `display: none` cannot. The browser says so;
+ * where it cannot (jsdom), everything not hidden counts.
+ */
+function drawn(el: HTMLElement): boolean {
+  const check = (el as { checkVisibility?: () => boolean }).checkVisibility;
+  return typeof check === 'function' ? check.call(el) : true;
+}
 
 function tabbables(root: Element): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]'),
+    (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && drawn(el),
   );
 }
 
@@ -393,8 +404,12 @@ export class NaifDialog {
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.shown) return;
     if (event.key === 'Escape') {
-      // A field that used the key (a search clearing itself) keeps the dialog open.
-      if (event.defaultPrevented) return;
+      // A field that used the key keeps the dialog open: one that says so
+      // (naif-input clearing its search), a plain search the browser clears
+      // by itself, and an IME ending a composition (UIStruct BUG-58-05).
+      if (event.defaultPrevented || event.isComposing) return;
+      const t = event.target;
+      if (t instanceof HTMLInputElement && t.type === 'search' && t.value) return;
       event.preventDefault();
       this.close('escape');
     } else if (event.key === 'Tab') {
@@ -441,12 +456,26 @@ export class NaifDialog {
     const panel = this.panel().nativeElement;
     if (target !== panel) return false;
     const box = panel.getBoundingClientRect();
-    return (
+    const outside =
       event.clientX < box.left ||
       event.clientX > box.right ||
       event.clientY < box.top ||
-      event.clientY > box.bottom
-    );
+      event.clientY > box.bottom;
+    return outside && !this.onLayer(event.clientX, event.clientY, panel);
+  }
+
+  /**
+   * A press on a layer outside the dialog — a toast in <body>, which a modal
+   * dialog makes inert — reaches the dialog as a press on its backdrop. It
+   * was meant for the layer, not for the scrim (review R-15).
+   */
+  private onLayer(x: number, y: number, panel: Element): boolean {
+    for (const el of Array.from(this.doc.querySelectorAll('[popover]'))) {
+      if (panel.contains(el) || !el.matches(':popover-open')) continue;
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+    }
+    return false;
   }
 
   protected onPointerDown(event: MouseEvent): void {

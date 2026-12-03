@@ -10,6 +10,10 @@
  *   violation fails.
  * - Reflow (WCAG 1.4.10): at 320 CSS px no page is wider than the window;
  *   wide tables scroll in their own named regions.
+ * - What jsdom cannot see: nothing that says it is unavailable with a
+ *   reason (`aria-disabled`) is natively disabled too — a browser gives such
+ *   an element no focus, so the keys and the reason's tooltip cannot reach
+ *   it (K-13; review R-14, where jsdom let the unit test pass).
  *
  * Not a gate: it needs a running showcase, a Chrome and an axe-core the
  * repository does not carry (no dependency beyond Angular, K-1). Any
@@ -157,6 +161,12 @@ const AXE_RUN = `axe.run(document, {
   count: v.nodes.length,
 })))`;
 
+/** Elements that say why they cannot act, yet are natively disabled: no focus, no reason. */
+const STRANDED = `[...document.querySelectorAll('[aria-disabled="true"]:disabled')].map(
+  (e) => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '') +
+    ' “' + (e.textContent || '').trim().slice(0, 40) + '”',
+)`;
+
 let failures = 0;
 try {
   await send('Page.enable');
@@ -173,6 +183,10 @@ try {
       console.log(`  ${mark} ${theme.padEnd(5)} ${route.padEnd(12)} ${found.length} violation(s)`);
       for (const v of found)
         console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
+      const stranded = await evaluate(STRANDED);
+      failures += stranded.length;
+      for (const s of stranded)
+        console.log(`      ✗ aria-disabled and natively disabled, unreachable: ${s}`);
     }
   }
 

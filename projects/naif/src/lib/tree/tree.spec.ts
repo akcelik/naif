@@ -332,6 +332,25 @@ describe('NaifTree', () => {
       expect(home.defaultPrevented).toBe(true);
     });
 
+    it('a live update that deletes the active row hands the keyboard to its nearest ancestor', () => {
+      const without = (nodes: readonly NaifTreeNode[], id: string): NaifTreeNode[] =>
+        nodes
+          .filter((n) => n.id !== id)
+          .map((n) => (n.children ? { ...n, children: without(n.children, id) } : n));
+      const { tree, key, active, render, host } = setup((h) => {
+        h.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Nodes', 'HV-DC2-N02']));
+        h.selected.set('CBS-APP-02');
+      });
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      expect(active()).toBe('CBS-APP-02');
+      host.nodes.set(without(TREE, 'CBS-APP-02'));
+      render();
+      expect(active(), 'its host, not nothing').toBe('HV-DC2-N02');
+      key('ArrowDown');
+      expect(active(), 'and on from there, not from the top').toBe('BATCH-NGT-07');
+    });
+
     it('→ opens, then steps into the first child; ← closes, then steps out to the parent', () => {
       const { tree, key, active, render, host } = setup();
       tree()!.dispatchEvent(new FocusEvent('focus'));

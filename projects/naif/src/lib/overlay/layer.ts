@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { NaifPlacement, NaifPlaced, naifPosition } from './position';
 
 /**
@@ -115,6 +116,7 @@ export class NaifLayer {
   open(): NaifPlaced | null {
     if (!this.shown) {
       this.shown = true;
+      if (isDevMode()) this.warnIfInert();
       if (this.popover) {
         if (!this.panel.matches(':popover-open')) this.panel.showPopover();
       } else {
@@ -149,6 +151,19 @@ export class NaifLayer {
   /** Close and let go: call from the owner's ngOnDestroy. */
   destroy(): void {
     this.close();
+  }
+
+  /**
+   * A layer opened from inside a modal dialog but written outside it is
+   * inert there: seen, never reached. Say so (UIStruct BUG-50-04).
+   */
+  private warnIfInert(): void {
+    const dialog = this.options.anchor()?.closest('dialog[open]');
+    if (!dialog || dialog.contains(this.panel) || !dialog.matches(':modal')) return;
+    console.warn(
+      '[naif] A menu or panel opened from inside a modal dialog is written outside it, ' +
+        'where the dialog makes it inert. Write it inside the <naif-dialog>.',
+    );
   }
 
   private unlisten(): void {

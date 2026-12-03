@@ -167,7 +167,9 @@ function removeToken(el: Element, attr: string, token: string): void {
  *
  * It opens above, centred, 6 px away, and turns below at the top of the
  * screen. In the top layer as a manual popover where the browser has one,
- * else `position: fixed` on `--nf-z-tooltip`. Living in `<body>`, it takes
+ * else `position: fixed` on `--nf-z-tooltip`. For an anchor in an open
+ * dialog it moves into that dialog, which a modal one leaves alone of the
+ * page as the only part that is not inert. Living in `<body>`, it takes
  * the anchor's `color-scheme`, language and direction when it shows, so a
  * dark corner of a light page gets a dark tooltip.
  *
@@ -362,6 +364,11 @@ export class NaifTooltips implements OnDestroy {
     const a = this.current;
     if (!a || this.shown) return;
     const panel = this.panel();
+    // An open modal dialog makes everything outside it inert: there the
+    // tooltip could be seen but not hovered (WCAG 1.4.13). It lives in the
+    // anchor's dialog while it shows for it, and in <body> otherwise.
+    const home = a.el.closest('dialog[open]') ?? this.doc.body;
+    if (panel.parentElement !== home) home.appendChild(panel);
     const view = this.doc.defaultView;
     const style = view?.getComputedStyle(a.el);
     // In <body> it inherits nothing from the anchor's corner of the page:

@@ -9,10 +9,12 @@ import {
   EnvironmentInjector,
   Injectable,
   InjectionToken,
+  Injector,
   Provider,
   Signal,
   ViewEncapsulation,
   WritableSignal,
+  afterNextRender,
   afterRenderEffect,
   computed,
   createComponent,
@@ -466,6 +468,22 @@ export class NaifToasts {
   }
 
   /**
+   * @internal A toast left the screen while held — pushed behind "+N more",
+   * or its stack went: no pointer or focus leaves an element that is gone,
+   * so its holds let go and its time goes on (K-13).
+   */
+  release(id: number): void {
+    const e = this.find(id);
+    if (!e?.holds.size) return;
+    e.holds.clear();
+    if (e.left !== undefined) {
+      const ms = e.left;
+      e.left = undefined;
+      this.start(e, ms);
+    }
+  }
+
+  /**
    * @internal A stack says it is there. A stack placed in the app (in the
    * shell) takes over from the one made in `<body>`, which goes.
    */
@@ -586,6 +604,7 @@ export class NaifToasts {
         (mouseleave)="hold(t.id, 'hover', false)"
         (focusin)="hold(t.id, 'focus', true)"
         (focusout)="leave($event, t.id)"
+        [attr.data-naif-toast]="t.id"
       />
     }
     @if (more() > 0) {
@@ -672,6 +691,28 @@ export class NaifToastOutlet {
       const arrivals = this.toasts.arrivals();
       untracked(() => this.raise(count, arrivals));
     });
+    // A toast that leaves the screen while held lets go of its hold; one that
+    // held the focus hands it to the newest toast, never to <body>.
+    let onScreen = new Set<number>();
+    const injector = inject(Injector);
+    effect(() => {
+      const now = new Set(this.visible().map((t) => t.id));
+      const doc = this.host.ownerDocument;
+      const focused = doc.activeElement;
+      let lostFocus = false;
+      for (const id of onScreen) {
+        if (now.has(id)) continue;
+        untracked(() => this.toasts.release(id));
+        const el = this.host.querySelector(`[data-naif-toast="${id}"]`);
+        if (el && focused && el.contains(focused)) lostFocus = true;
+      }
+      onScreen = now;
+      if (lostFocus)
+        afterNextRender(
+          () => this.host.querySelector<HTMLElement>('naif-toast button, naif-toast a')?.focus(),
+          { injector },
+        );
+    });
     // In a shell, the stack is a region F6 reaches while it holds a toast.
     effect(() => {
       const holds = this.items().length > 0;
@@ -681,6 +722,7 @@ export class NaifToastOutlet {
       });
     });
     inject(DestroyRef).onDestroy(() => {
+      for (const id of onScreen) this.toasts.release(id);
       this.toasts.detach(this);
       this.shell?.detachRegion('toasts', this.host);
     });

@@ -47,6 +47,12 @@ export interface NaifDatagridText {
   lastPage: string;
   pageOf: (page: string, pages: string) => string;
   aboveThreshold: (threshold: string) => string;
+  /** Heard when the order changes: "Sorted by CPU, descending." */
+  sortedBy: (column: string, dir: 'asc' | 'desc') => string;
+  /** Heard when the sort is taken off. */
+  unsorted: string;
+  /** Heard when a filter or search settles: "3 of 214 virtual machines." */
+  matching: (count: string, all: string, noun: string) => string;
 }
 
 export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
@@ -79,6 +85,10 @@ export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
   lastPage: 'Already on the last page',
   pageOf: (page, pages) => `Page ${page} of ${pages}`,
   aboveThreshold: (t) => `, above the threshold of ${t}`,
+  sortedBy: (column, dir) => `Sorted by ${column}, ${dir === 'asc' ? 'ascending' : 'descending'}.`,
+  unsorted: 'In the original order.',
+  matching: (count, all, noun) =>
+    count === all ? `${count} ${noun}.` : `${count} of ${all} ${noun}.`,
 };
 
 export const NAIF_DATAGRID_TEXT = new InjectionToken<NaifDatagridText>('NAIF_DATAGRID_TEXT', {

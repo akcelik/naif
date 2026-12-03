@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { NaifTab, NaifTabPanel, NaifTabs } from './tabs';
 
 const SECTIONS: NaifTab[] = [
@@ -49,6 +49,42 @@ function setup(mode: 'links' | 'tablist' = 'links') {
   const tabs = () => Array.from(el.querySelectorAll('.naif-tab')) as HTMLElement[];
   return { fixture, host: fixture.componentInstance, el, root, tabs };
 }
+
+@Component({
+  imports: [NaifTabs],
+  template: `<naif-tabs ariaLabel="Host" [tabs]="tabs" [(activeId)]="active" />`,
+})
+class Guarded {
+  tabs: NaifTab[] = [
+    { id: 'summary', label: 'Summary', link: '/summary' },
+    { id: 'settings', label: 'Settings', link: '/settings' },
+  ];
+  active = signal<string | null>('summary');
+}
+
+describe('NaifTabs — a navigation the router refuses', () => {
+  it('gives the mark back to the tab the page is still on (UIStruct BUG-58-06)', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'summary', children: [] },
+          { path: 'settings', canActivate: [() => false], children: [] },
+        ]),
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl('/summary');
+    const fixture = TestBed.createComponent(Guarded);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const settings = el.querySelector<HTMLElement>('[data-naif-tab="settings"]')!;
+    settings.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(TestBed.inject(Router).url).toBe('/summary');
+    expect(fixture.componentInstance.active()).toBe('summary');
+    expect(el.querySelector('[aria-current="page"]')?.textContent).toContain('Summary');
+  });
+});
 
 function key(target: HTMLElement, k: string) {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));

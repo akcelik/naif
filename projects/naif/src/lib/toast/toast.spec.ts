@@ -168,6 +168,31 @@ describe('NaifToasts', () => {
     expect(shown().length, 'released').toBe(0);
   });
 
+  it('a held toast pushed behind "+N more" lets go: its time goes on (K-13)', () => {
+    toasts.show({ tone: 'ok', title: 'Rescan done' });
+    render();
+    const [held] = shown();
+    held.dispatchEvent(new MouseEvent('mouseenter'));
+    const jobs = [1, 2, 3].map((n) => toasts.show({ tone: 'critical', title: `Job ${n} failed` }));
+    render();
+    expect(titles(), 'pushed off the stack').not.toContain('Rescan done');
+    wait(6000);
+    for (const job of jobs) job.close();
+    render();
+    expect(titles(), 'its time ran out while it was behind').toEqual([]);
+  });
+
+  it('a toast holding the focus, pushed off the stack, hands the focus to the newest', () => {
+    toasts.show({ tone: 'ok', title: 'Rescan done' });
+    render();
+    const close = shown()[0].querySelector('button') as HTMLButtonElement;
+    close.focus();
+    for (const n of [1, 2, 3]) toasts.show({ tone: 'critical', title: `Job ${n} failed` });
+    render();
+    expect(document.activeElement, 'not <body>').not.toBe(document.body);
+    expect(shown()[0].contains(document.activeElement)).toBe(true);
+  });
+
   it('never times out while it offers an action: closed or acted on only (WCAG 2.2.1)', () => {
     const view = toasts.show({
       tone: 'ok',

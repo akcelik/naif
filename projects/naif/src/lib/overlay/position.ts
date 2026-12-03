@@ -39,6 +39,11 @@ export interface NaifPlaced {
   left: number;
   /** The side it ended on, after turning at an edge. */
   side: NaifSide;
+  /**
+   * Set when the layer fits on neither side: the height it is cut to, so it
+   * scrolls inside its room rather than covering what opened it.
+   */
+  maxHeight?: number;
 }
 
 const OPPOSITE: Record<NaifSide, NaifSide> = {
@@ -89,10 +94,18 @@ export function naifPlace(
       side = other;
   }
 
+  // A layer that fits on neither side is cut to its room and scrolls: it
+  // never covers its anchor (UIStruct FR-48-10). Beside the anchor, the
+  // window's height is the room.
+  const vertical = side === 'below' || side === 'above';
+  const fits = vertical ? room[physical(side)] : viewport.height - 2 * margin;
+  const cut = height > fits ? Math.max(0, Math.floor(fits)) : null;
+  const tall = cut ?? height;
+
   let top: number;
   let left: number;
-  if (side === 'below' || side === 'above') {
-    top = side === 'below' ? bottom + offset : anchor.top - offset - height;
+  if (vertical) {
+    top = side === 'below' ? bottom + offset : anchor.top - offset - tall;
     const startEdge = rtl ? right - width : anchor.left;
     const endEdge = rtl ? anchor.left : right - width;
     left =
@@ -105,20 +118,22 @@ export function naifPlace(
     left = physical(side) === 'right' ? right + offset : anchor.left - offset - width;
     top =
       align === 'center'
-        ? anchor.top + (anchor.height - height) / 2
+        ? anchor.top + (anchor.height - tall) / 2
         : align === 'end'
-          ? bottom - height
+          ? bottom - tall
           : anchor.top;
   }
 
   // Pushed back into view; a layer larger than the view keeps its start edge.
   const clamp = (v: number, size: number, span: number) =>
     Math.max(margin, Math.min(v, span - margin - size));
-  return {
-    top: Math.round(clamp(top, height, viewport.height)),
+  const placed: NaifPlaced = {
+    top: Math.round(clamp(top, tall, viewport.height)),
     left: Math.round(clamp(left, width, viewport.width)),
     side,
   };
+  if (cut !== null) placed.maxHeight = cut;
+  return placed;
 }
 
 /**
@@ -134,6 +149,9 @@ export function naifPosition(
 ): NaifPlaced {
   const box = anchor.getBoundingClientRect();
   if (placement.matchWidth) panel.style.minWidth = `${Math.round(box.width)}px`;
+  // Measured whole: a cut from the last placing would make it look smaller.
+  panel.style.maxHeight = '';
+  panel.style.overflowY = '';
   const view = panel.ownerDocument.defaultView;
   const rtl = view ? view.getComputedStyle(anchor).direction === 'rtl' : false;
   const placed = naifPlace(
@@ -148,6 +166,10 @@ export function naifPosition(
   );
   panel.style.top = `${placed.top}px`;
   panel.style.left = `${placed.left}px`;
+  if (placed.maxHeight !== undefined) {
+    panel.style.maxHeight = `${placed.maxHeight}px`;
+    panel.style.overflowY = 'auto';
+  }
   panel.setAttribute('data-naif-side', placed.side);
   return placed;
 }

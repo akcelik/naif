@@ -233,6 +233,10 @@ describe('NaifMenu', () => {
     expect(sub.getAttribute('data-naif-side'), 'beside its item').toBe('after');
     key('ArrowDown');
     expect(active(), 'its disabled item is reachable').toBe(subItems[1]);
+    // jsdom lets a disabled button take the focus; a browser does not. The
+    // item written `disabled` must not carry the native attribute at all.
+    expect(subItems[1].hasAttribute('disabled'), 'never natively disabled').toBe(false);
+    expect(subItems[1].getAttribute('aria-disabled')).toBe('true');
     key('ArrowLeft');
     settle();
     expect(sub.hidden, 'submenu closed').toBe(true);

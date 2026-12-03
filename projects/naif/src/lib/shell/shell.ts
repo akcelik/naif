@@ -433,6 +433,22 @@ export class NaifShell implements OnInit {
     this.doc.addEventListener('keydown', onKey);
     this.destroyRef.onDestroy(() => this.doc.removeEventListener('keydown', onKey));
 
+    // F6 from outside the shell's element: from <body> — at page load, or
+    // when the focused element went away — and from a region that lives
+    // elsewhere (the toasts in <body>). Inside, the shell's own listener has it.
+    const onF6 = (event: KeyboardEvent) => {
+      if (event.key !== 'F6' || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (event.defaultPrevented || !(target instanceof Node) || this.host.contains(target)) return;
+      const nowhere = target === this.doc.body || target === this.doc.documentElement;
+      const regions = this.regions();
+      if (!nowhere && !ORDER.some((k) => regions[k]?.contains(target))) return;
+      event.preventDefault();
+      this.cycle(event.shiftKey);
+    };
+    this.doc.addEventListener('keydown', onF6);
+    this.destroyRef.onDestroy(() => this.doc.removeEventListener('keydown', onF6));
+
     // The tier follows the shell's own width.
     afterNextRender(() => {
       const view = this.doc.defaultView as (Window & typeof globalThis) | null;
@@ -468,6 +484,9 @@ export class NaifShell implements OnInit {
     const was = this.measured();
     const now = naifShellTier(width);
     if (was === now) return;
+    const nav = this.regions().nav;
+    const active = this.doc.activeElement;
+    const held = !!nav && active instanceof Node && nav.contains(active);
     this.measured.set(now);
     // Wide enough for the navigator beside the content: no drawer is open.
     const drawer = (t: NaifShellTier | null) => t === 'drawer' || t === 'narrow';
@@ -475,6 +494,9 @@ export class NaifShell implements OnInit {
       this.drawerOpen.set(false);
       this.opener = null;
     }
+    // The navigator went away under the focus (the window narrowed, 200%
+    // zoom): the focus goes to the content, never to <body>.
+    if (held && !this.navShown()) this.landAfterRender(['main']);
   }
 
   /** The measures of the navigator from the theme: default, min, max (px). */

@@ -41,6 +41,20 @@ class Host {
   clicks = 0;
 }
 
+@Component({
+  imports: [NaifButton],
+  template: `<button naif-button variant="ghost" icon="more" iconOnly>More actions</button>`,
+})
+class Worded {}
+
+@Component({
+  imports: [NaifButton],
+  // The misuse under test: a button with no name.
+  template: `<!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+    <button naif-button variant="ghost" icon="more" iconOnly></button>`,
+})
+class Nameless {}
+
 function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
@@ -156,8 +170,30 @@ describe('NaifButton', () => {
     const { el } = setup();
     const ghost = el.querySelectorAll('button')[1];
     expect(ghost.classList).toContain('naif-button--icon');
-    expect(ghost.querySelector('.naif-button__label')).toBeNull();
+    expect(ghost.querySelector('.naif-button__label')?.classList).toContain(
+      'naif-button__label--hidden',
+    );
     expect(ghost.getAttribute('aria-label')).toBe('More actions');
+  });
+
+  it('an icon-only button keeps its words as its name, for the ear only', () => {
+    const fixture = TestBed.createComponent(Worded);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    const label = button.querySelector('.naif-button__label')!;
+    expect(label.textContent?.trim(), 'the name is its words').toBe('More actions');
+    expect(label.classList).toContain('naif-button__label--hidden');
+  });
+
+  it('says so in development when an icon-only button has no name at all', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Nameless);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
+      /\[naif-button\].*icon-only.*no name/,
+    );
+    warn.mockRestore();
   });
 
   it('a split group is a group, with the split class', () => {
