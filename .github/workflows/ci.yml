@@ -1,0 +1,31 @@
+# Every push and pull request: the gates, the tests, and the package as it
+# will be published (review R-51) — not only the showcase built from source.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run gates
+      - run: npm run lint
+      - run: npm test
+      # The library through ng-packagr: entry, types, styles export, assets,
+      # declared peers, the theme's imports and faces.
+      - run: npm run check:package
+      - run: npx ng build showcase

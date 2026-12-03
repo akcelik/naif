@@ -25,8 +25,8 @@ https://akcelik.github.io/naif/
 npm install @akcelik/naif
 ```
 
-Angular 22 (`@angular/core`, `common`, `forms`, `platform-browser`, `router`)
-is a peer dependency.
+Angular 22 (`@angular/core`, `common`, `forms`, `router`) and RxJS 7, which
+Angular itself depends on, are peer dependencies.
 
 Add the theme to `angular.json` → `styles`:
 
