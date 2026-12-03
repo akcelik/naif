@@ -91,6 +91,24 @@ class Host {
   table = signal(false);
 }
 
+/** A page that gives no `now`, whose server's clock runs ahead of the browser's (review §6). */
+@Component({
+  imports: [NaifTimeSeries],
+  template: `<naif-time-series heading="CPU" [series]="series" />`,
+})
+class Ahead {
+  // Five-minute samples to 90 s past the browser's now; the last one is 44%.
+  series: NaifChartSeries[] = [
+    {
+      name: 'CPU',
+      points: Array.from({ length: 12 }, (_, i) => ({
+        t: Date.now() + 90_000 - (11 - i) * 5 * MIN,
+        v: i === 11 ? 44 : 20,
+      })),
+    },
+  ];
+}
+
 function setup(init: (h: Host) => void = () => undefined) {
   const fixture = TestBed.createComponent(Host);
   init(fixture.componentInstance);
@@ -412,6 +430,14 @@ describe('NaifTimeSeries', () => {
     )!;
     retry.click();
     expect(host.retried).toBe(1);
+  });
+
+  it('keeps the newest sample when the server’s clock runs ahead of the browser’s (§6)', () => {
+    const fixture = TestBed.createComponent(Ahead);
+    fixture.detectChanges();
+    TestBed.tick();
+    const label = (fixture.nativeElement as HTMLElement).querySelector('.naif-time-series__label');
+    expect(label?.textContent?.replace(/\s+/g, ' ')).toContain('44%');
   });
 
   it('draws at most four series, and warns', () => {

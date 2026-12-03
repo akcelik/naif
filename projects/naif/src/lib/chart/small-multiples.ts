@@ -37,6 +37,7 @@ import {
   naifChartInterval,
   naifChartJoin,
   naifChartNearest,
+  naifChartNewest,
   naifChartPath,
   naifChartPieces,
   naifChartRuns,
@@ -405,8 +406,9 @@ export class NaifSmallMultiples {
   private readonly samples = computed(() => chartSamples(this.series()));
   private readonly to = computed(() => {
     const t = naifChartTime(this.now());
-    this.series();
-    return Number.isFinite(t) ? t : Date.now();
+    if (Number.isFinite(t)) return t;
+    // The newest sample stays in, where the browser's clock is behind (§6).
+    return Math.max(Date.now(), naifChartNewest(this.samples()));
   });
   private readonly spec = computed(
     () => NAIF_CHART_RANGES[this.range()] ?? NAIF_CHART_RANGES['24h'],

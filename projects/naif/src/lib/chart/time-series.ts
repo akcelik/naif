@@ -48,6 +48,7 @@ import {
   naifChartLength,
   naifChartLinear,
   naifChartNearest,
+  naifChartNewest,
   naifChartPath,
   naifChartPieces,
   naifChartRuns,
@@ -665,9 +666,11 @@ export class NaifTimeSeries {
   private readonly samples = computed(() => chartSamples(this.shown()));
   private readonly to = computed(() => {
     const t = naifChartTime(this.now());
-    // Read again whenever the data changes: the right end is the time of the data.
-    this.series();
-    return Number.isFinite(t) ? t : Date.now();
+    if (Number.isFinite(t)) return t;
+    // Read again whenever the data changes: the right end is the time of the
+    // data — its newest sample too, where the browser's clock is behind the
+    // server's (review §6).
+    return Math.max(Date.now(), naifChartNewest(this.samples()));
   });
   private readonly spec = computed(
     () => NAIF_CHART_RANGES[this.range()] ?? NAIF_CHART_RANGES['24h'],

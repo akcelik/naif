@@ -78,6 +78,15 @@ export interface NaifChartSample {
   v: number | null;
 }
 
+/** The newest sample's time; -Infinity with none. */
+export function naifChartNewest(series: readonly (readonly NaifChartSample[])[]): number {
+  let newest = -Infinity;
+  for (const samples of series)
+    if (samples.length && samples[samples.length - 1].t > newest)
+      newest = samples[samples.length - 1].t;
+  return newest;
+}
+
 /**
  * When data went stale by §19's rule: its last observation (a sample with a
  * value), once that is more than three collection intervals before `now`.
@@ -413,7 +422,8 @@ export function naifChartAxis(
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const top = Number.isFinite(max) && max > 0 ? max : 1;
   const k = unit === 'duration' && top >= 1000 ? 1000 : 1;
-  const nice = naifChartNice(top / k);
+  // A count is whole: no line at 0.25 of an operation (review §6).
+  const nice = unit === 'count' ? wholeNice(top) : naifChartNice(top / k);
   return {
     max: nice.max * k,
     ticks: nice.ticks.map((t) => ({ value: t * k, label: format.format(t) })),
@@ -421,18 +431,34 @@ export function naifChartAxis(
   };
 }
 
+/** Round lines on whole numbers: four at least, never a fraction. */
+function wholeNice(top: number): NaifChartScale {
+  const nice = naifChartNice(Math.max(top, 4));
+  if (Number.isInteger(nice.step)) return nice;
+  const step = Math.ceil(nice.step);
+  const n = Math.ceil(Math.max(top, 4) / step - 1e-9);
+  return { max: n * step, step, ticks: Array.from({ length: n + 1 }, (_, i) => i * step) };
+}
+
 /**
  * A capacity axis from 0 (spec §9, §20): 1024-based like Windows, in the
  * unit of its largest value, with 4–5 round lines — 0 · 1 · 2 · 3 · 4 TB.
  */
 export function naifChartCapacity(maxBytes: number, locale?: string): NaifChartCapacityScale {
-  let n = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : 1;
+  // A byte has no fraction: the axis reaches 1 KB at least (review §6).
+  let n = Number.isFinite(maxBytes) && maxBytes > 1024 ? maxBytes : 1024;
   let u = 0;
   while (n >= 1024 && u < CAPACITY_UNITS.length - 1) {
     n /= 1024;
     u++;
   }
-  const nice = naifChartNice(n);
+  let nice = naifChartNice(n);
+  // A top that rounds past 1024 goes up a unit: 1,020 GB is a TB axis.
+  if (nice.max >= 1024 && u < CAPACITY_UNITS.length - 1) {
+    n /= 1024;
+    u++;
+    nice = naifChartNice(n);
+  }
   const factor = Math.pow(1024, u);
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   return {

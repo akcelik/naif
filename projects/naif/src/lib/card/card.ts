@@ -52,7 +52,7 @@ export type NaifCardVariant = 'default' | 'compact';
     <dd class="naif-card-measure__value">
       <span class="naif-card-measure__figure" dir="ltr"
         ><span class="naif-card-measure__number">{{ shown() }}</span>
-        @if (unit()) {
+        @if (unit() && shown() !== '—') {
           <span class="naif-card-measure__unit">{{ unitText() }}</span>
         }
       </span>
@@ -81,10 +81,16 @@ export class NaifCardMeasure {
   readonly toneLabel = input('');
 
   private readonly number = computed(() => new Intl.NumberFormat(this.locale));
+  /** A percentage has one place at most (K-21): 74.3%, never 74.256%. */
+  private readonly percent = computed(
+    () => new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 }),
+  );
   protected readonly shown = computed(() => {
     const value = this.value();
     if (value === null || value === undefined || value === '') return '—';
-    return typeof value === 'number' ? this.number().format(value) : value;
+    if (typeof value !== 'number') return value;
+    if (!Number.isFinite(value)) return '—';
+    return (this.unit() === '%' ? this.percent() : this.number()).format(value);
   });
   /** A percent sign sits on the number; a word unit keeps a space that does not break. */
   protected readonly unitText = computed(() => {

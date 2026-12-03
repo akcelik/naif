@@ -373,12 +373,17 @@ export class NaifStat {
       if (last && last.unit === unit) last.text += text;
       else parts.push({ text, unit });
     };
-    if (typeof value === 'number') {
+    if (typeof value === 'number' && Number.isFinite(value)) {
       const format = new Intl.NumberFormat(this.locale, this.format());
       for (const part of format.formatToParts(value))
         push(part.value, part.type === 'unit' || part.type === 'percentSign');
     } else if (typeof value === 'string' && value) {
       push(value, false);
+    } else if (value !== undefined) {
+      // No reading — null, NaN, '' — is a quiet dash, and no unit is left
+      // alone (§6). Undefined leaves the projected content as the value.
+      push('—', false);
+      return parts;
     }
     const unit = this.unit();
     if (unit) {

@@ -418,3 +418,28 @@ describe('naifChartAxis: the units an infrastructure chart draws (D-4)', () => {
     expect(s.max).toBe(4_000);
   });
 });
+
+describe('axes with nothing much to show (review §6)', () => {
+  it('a byte axis never counts fractions of a byte: zeros draw 0–1 KB', () => {
+    const a = naifChartAxis(0, 'bytes', 'en');
+    expect(a.unit).toBe('KB');
+    expect(a.ticks.at(-1)?.label).toBe('1');
+    expect(naifChartAxis(0, 'rate', 'en').unit).toBe('KB/s');
+  });
+
+  it('a top that rounds past 1024 goes up a unit: 1,020 GB is a TB axis', () => {
+    const a = naifChartAxis(1020 * 1024 ** 3, 'bytes', 'en');
+    expect(a.unit).toBe('TB');
+    expect(a.ticks.at(-1)?.label).toBe('1');
+  });
+
+  it('a count is whole: zeros draw 0–4', () => {
+    expect(naifChartAxis(0, 'count', 'en').ticks.map((t) => t.label)).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+      '4',
+    ]);
+  });
+});
