@@ -472,3 +472,22 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Stil kapısının 10. kuralı fiziksel kenarı yasaklar; `verify` her sayfayı sağdan sola da tarar (axe ve 320 px).
   - CLAUDE.md'ye kural olarak girdi.
 - **Kendi hatam:** R-47 commit'inde kapıların düştüğünü görmeden commit attım (`icons-lint` şablonu okuyordu); aynı commit'e düzeltme eklendi. Bundan sonra commit kapıların başarısına bağlı.
+
+**K-28 — UIStruct incelemesinin küçük bulguları (§6).** On beş küçük bulgu kapatıldı ya da karara bağlandı; her düzeltme bir testle tutuluyor. (kullanıcının "kendin karar ver" yetkisiyle)
+- **Datagrid:**
+  - İstemcide süzgecin gizlediği satırlar yenileme sırasında da "eşleşme yok" der, "Loading…" değil.
+  - Adı boş satır yeriyle adlandırılır ("Select row 2"; yeni söz `rowAt`).
+  - `aria-sort` sıranın izlendiği kolon için söylenir, kullanıcı sıralayabilsin ya da sıralayamasın: ledger'ın zaman kolonu "descending".
+  - Verilen `maxHeight` az satırda da başlığı tutar.
+- **Sayılar:**
+  - Okuma olmayan stat değeri (null, NaN) "—" olur ve birim bırakmaz.
+  - Kart ölçüsünde yüzde en çok bir ondalık alır (K-21).
+  - Bayt ve hız ekseni en az 1 KB'a uzanır; yuvarlanan tepe 1024'ü geçince bir üst birime çıkar (1,020 GB bir TB eksenidir). Sayı ekseni tam sayıdır.
+  - `now` verilmezse grafiğin sağ ucu en yeni örneğe uzanır: tarayıcı saati sunucudan geride olsa da son örnekler düşmez.
+- **Odak ve davranış:**
+  - Combobox odağı sayfayı kaydırmadan verir.
+  - Dialog odağı, görülemeyen bir açana (kapanmış menünün öğesi) değil, onu tutanı açan kontrole (`aria-controls`) geri verir.
+  - Devre dışı link-buton orta tıkla açılmaz.
+  - `naifShellMain` olmayan kabuk boş bir skip link çizmez, geliştirme kipinde uyarır.
+  - Ağaç, giden düğümlerin dom anahtarlarını unutur ve bir anahtarı iki kez vermez.
+- **Meter izi değişmedi (karar):** seçili satırda 1.13:1, hover'da 1.16:1. İz bir zemindir; değer hemen yanında yazıyla, dolgu yüksek kontrastla durur, okuma iz kenarına dayanmaz (WCAG 1.4.11'in "anlamak için gerekli" şartı yok). Seçili satırda izi koyulaştırmak satıra gürültü katardı; token değişmedi.

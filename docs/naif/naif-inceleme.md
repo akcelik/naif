@@ -319,7 +319,7 @@
 
 ## 4. Tema, paket, platform
 
-> **Durum (3 Aralık 2026):** R-46…R-52 ve RTL (R-48, D-3) kapandı (K-27; R-50 K-25'te). İncelemenin bütün bulguları ve kararları kapandı; §6'daki ufak bulgular açık.
+> **Durum (3 Aralık 2026):** R-46…R-52 ve RTL (R-48, D-3) kapandı (K-27; R-50 K-25'te). §6'daki ufak bulgular K-28'de kapandı: incelemenin tamamı kapandı.
 
 **R-46 · Tema ve yoğunluk ilk boyamadan önce uygulanmıyor; README nasıl yapılacağını söylemiyor.** boşluk · sınandı
 - Yer: `theme/theme.ts:6`, `:86` (depolama anahtarları dışa açılmamış).
@@ -388,6 +388,8 @@
   - Öneri: ikisi de ekleyici API olarak; tür-yaz ise spec'in klavye tablosuna.
 
 ## 6. Ufak bulgular
+
+> **Durum (3 Aralık 2026):** hepsi kapandı ya da karara bağlandı (K-28); meter izi bilerek değişmedi.
 
 - **Datagrid:**
   - Süzgeç hiç eşleşmezken yenileme "Loading things…" diyor (`datagrid.ts:1365`).
