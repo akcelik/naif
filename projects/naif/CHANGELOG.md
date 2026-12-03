@@ -5,7 +5,9 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.4.0 — 2026-12-03
+
+Glyphs for the segmented control, and a quieter hover on the buttons.
 
 ### Added
 
@@ -21,6 +23,8 @@ change what was there.
   as the pointer leaves, in the same `--nf-motion-hover` time, where it
   used to spread across the plate from its start. Pressing is still at
   once; under reduced motion the tone comes and goes at once.
+- **README:** opens with Naif's mark, the letter elif as the naskh pen
+  writes it.
 
 ## 0.3.0 — 2026-12-03
 
