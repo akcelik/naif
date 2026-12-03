@@ -15,7 +15,6 @@ import {
   effect,
   inject,
   input,
-  isDevMode,
   linkedSignal,
   model,
   output,
@@ -23,7 +22,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
+import { Subject } from 'rxjs';
 import { NaifButton } from '../button/button';
 import { NaifCheckbox } from '../checkbox/checkbox';
 import { NaifField, NaifInput } from '../field/field';
@@ -31,6 +32,7 @@ import { NaifLoadingLine, naifDelayed } from '../loading/loading-line';
 import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '../menu/menu';
 import { NaifMeter } from '../meter/meter';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
+import { naifWarn } from '../dev/warn';
 import { NaifState } from '../state/state';
 import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NaifDensityMode } from '../theme/theme';
@@ -1119,11 +1121,14 @@ export class NaifDatagrid<T = any> {
   /**
    * Where sorting, filtering and paging happen. `auto` hands them to the
    * server once there are more than 500 rows, and keeps them there: a
-   * filtered answer of nine rows is still the server's answer.
+   * filtered answer of nine rows is still the server's answer. It hands them
+   * over only when the page listens to `(query)`; with nobody to ask, the
+   * client keeps them, and says so in development (review R-28).
    */
   readonly mode = input<NaifDatagridMode>('auto');
+  private readonly asked = new Subject<NaifDatagridQuery>();
   /** On the server: what to fetch, whenever the sort, filter, search or page changes. */
-  readonly query = output<NaifDatagridQuery>();
+  readonly query = outputFromObservable(this.asked);
 
   // ── look ──
   /** Something is loading: the line after the delay; the rows stay. */
@@ -1197,17 +1202,17 @@ export class NaifDatagrid<T = any> {
    * In `auto` the first time the data runs past the limit decides it for
    * good (UIStruct e2ea5b5: a mode that turns back by itself stops asking).
    */
+  private readonly big = computed(
+    () =>
+      this.rows().length > NAIF_DATAGRID_CLIENT_LIMIT ||
+      (this.total() ?? 0) > NAIF_DATAGRID_CLIENT_LIMIT,
+  );
   private readonly server = linkedSignal<{ mode: NaifDatagridMode; big: boolean }, boolean>({
-    source: () => ({
-      mode: this.mode(),
-      big:
-        this.rows().length > NAIF_DATAGRID_CLIENT_LIMIT ||
-        (this.total() ?? 0) > NAIF_DATAGRID_CLIENT_LIMIT,
-    }),
+    source: () => ({ mode: this.mode(), big: this.big() }),
     computation: (src, prev) =>
       src.mode !== 'auto'
         ? src.mode === 'server'
-        : src.big || (prev?.source.mode === 'auto' && prev.value),
+        : (src.big && this.asked.observed) || (prev?.source.mode === 'auto' && prev.value),
   });
   readonly serverSide = this.server.asReadonly();
 
@@ -1493,7 +1498,7 @@ export class NaifDatagrid<T = any> {
       const key = JSON.stringify(q);
       if (key === this.lastQuery) return;
       this.lastQuery = key;
-      untracked(() => this.query.emit(q));
+      untracked(() => this.asked.next(q));
     });
 
     // Say the new order, the match and the page once they settle: a search
@@ -1536,18 +1541,45 @@ export class NaifDatagrid<T = any> {
       if (page !== last) untracked(() => this.page.set(last));
     });
 
-    if (isDevMode())
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
       effect(() => {
         const { missing, repeated } = this.identity();
         if (missing)
-          console.warn(
-            `[naif-datagrid] ${missing} rows have no id; each is kept apart by its object. ` +
+          naifWarn(
+            'naif-datagrid',
+            `${missing} rows have no id; each is kept apart by its object. ` +
               'Give the rows an id or [trackBy], or the selection cannot follow them.',
+            'no-id',
           );
         if (repeated.length)
-          console.warn(
-            `[naif-datagrid] Row ids must be unique; each repeat is kept apart by its object: ` +
+          naifWarn(
+            'naif-datagrid',
+            'Row ids must be unique; each repeat is kept apart by its object: ' +
               repeated.slice(0, 5).join(', '),
+            'repeated',
+          );
+      });
+
+    // Past the limit with nobody to ask, or a server page longer than a
+    // page: the grid does what it can, and says what it could not.
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+      effect(() => {
+        const n = this.rows().length;
+        if (this.mode() === 'auto' && this.big() && !this.serverSide())
+          naifWarn(
+            'naif-datagrid',
+            `${n} rows, and nobody listens to (query): sorting, filtering, searching and ` +
+              'paging stay on the client. Listen to (query) to hand them to the server, or ' +
+              'set mode="client" to keep them here.',
+            'unasked',
+          );
+        const size = this.pageSize();
+        if (this.serverSide() && size > 0 && n > size)
+          naifWarn(
+            'naif-datagrid',
+            `On the server a page of ${size} came with ${n} rows; the grid shows the rows it ` +
+              'is given. Answer (query) with the page it asks for.',
+            'long-page',
           );
       });
 

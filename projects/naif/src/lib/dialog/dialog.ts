@@ -3,10 +3,13 @@ import {
   Component,
   DOCUMENT,
   DestroyRef,
+  Directive,
   ElementRef,
+  TemplateRef,
   ViewEncapsulation,
   afterRenderEffect,
   booleanAttribute,
+  contentChild,
   inject,
   input,
   model,
@@ -14,6 +17,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { NaifButton } from '../button/button';
 import { NAIF_LAYER_STYLES } from '../overlay/layer';
 
@@ -98,6 +102,29 @@ function unlockScroll(doc: Document): void {
 }
 
 /**
+ * A dialog's body built only while it is open, and built afresh at each
+ * opening — a form starts empty, nothing inside runs while it is closed:
+ *
+ *   <naif-dialog heading="Add host" [(open)]="adding">
+ *     <ng-template naifDialogBody>
+ *       <form (ngSubmit)="add()">
+ *         …fields…
+ *         <naif-dialog-footer> …Cancel, Add host… </naif-dialog-footer>
+ *       </form>
+ *     </ng-template>
+ *   </naif-dialog>
+ *
+ * Content written straight inside the dialog is made with the page, open or
+ * not (Angular projects what the parent has already made). Prefer this to
+ * `@if` around the dialog: the dialog then outlives its close and says why
+ * (review R-30).
+ */
+@Directive({ selector: 'ng-template[naifDialogBody]' })
+export class NaifDialogBody {
+  readonly template = inject(TemplateRef);
+}
+
+/**
  * A dialog (spec §17, decision K-9): a sheet laid over the page with its
  * mat, no edge and no line, over a scrim with no blur. The native
  * `<dialog>` and `showModal()` put it in the browser's top layer and make the
@@ -122,7 +149,14 @@ function unlockScroll(doc: Document): void {
  * Opening and closing: `open` is a model — set it, or bind `[(open)]`.
  * Esc and the × close it; a press on the scrim closes only a `dismissable`
  * dialog (one that only informs), never a confirmation or a form, so half an
- * input is not lost. Every close ends in `closed`, with its reason.
+ * input is not lost. Every close ends in `closed`, with its reason — at
+ * once, so a dialog under `@if` on its own flag still says it. A dialog the
+ * page removes while open closes without a word: the page knows why.
+ *
+ * The footer is a `naif-dialog-footer` written straight inside the dialog, or
+ * anywhere in its body — inside a `<form>`, so its submit button submits.
+ * There it holds the foot of the body while the body scrolls, and looks the
+ * same (review R-31).
  *
  * Focus: on opening it goes to `initialFocus` (a selector inside the
  * dialog), else to the first field — a form — else to the footer's first
@@ -138,7 +172,7 @@ function unlockScroll(doc: Document): void {
   selector: 'naif-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton],
+  imports: [NaifButton, NgTemplateOutlet],
   template: `@if (!native && open() && !inline()) {
       <div class="naif-dialog__scrim" data-naif-scrim aria-hidden="true"></div>
     }
@@ -168,7 +202,14 @@ function unlockScroll(doc: Document): void {
           (click)="close('close-button')"
         ></button>
       </div>
-      <div #body class="naif-dialog__body"><ng-content /></div>
+      <div #body class="naif-dialog__body">
+        <ng-content />
+        @if (lazy(); as lazy) {
+          @if (open() || inline()) {
+            <ng-container [ngTemplateOutlet]="lazy.template" />
+          }
+        }
+      </div>
       <ng-content select="naif-dialog-footer" />
     </dialog>`,
   host: {
@@ -262,6 +303,16 @@ function unlockScroll(doc: Document): void {
       .naif-dialog__body > :last-child {
         margin-bottom: 0;
       }
+      /* A footer written in the body (in a form, so its submit button
+         submits) holds the body's foot while the body scrolls: across the
+         body's padding, flush with the sheet's lower edge, as the footer
+         written outside the body stands (review R-31). */
+      .naif-dialog__body .naif-dialog-footer {
+        position: sticky;
+        bottom: -18px;
+        z-index: 1;
+        margin: 18px -20px -18px;
+      }
 
       /* Footer: the band under a row line; a note on the left, the buttons
          on the right — Cancel, then the action. */
@@ -312,6 +363,8 @@ export class NaifDialog {
   /** Every close, with why. */
   readonly closed = output<NaifDialogCloseReason>();
 
+  /** A body built only while open, when one is given. */
+  protected readonly lazy = contentChild(NaifDialogBody);
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private shown = false;
@@ -330,11 +383,16 @@ export class NaifDialog {
     });
   }
 
-  /** Close it, saying why; `closed` follows with the reason. */
+  /**
+   * Close it, saying why; `closed` follows at once with the reason. At once:
+   * a page that writes the dialog under `@if` on the flag `[(open)]` clears
+   * removes it before the next render, and `closed` would be lost (R-30).
+   */
   close(reason: NaifDialogCloseReason = 'api'): void {
     if (!this.open() || this.inline()) return;
     this.reason = reason;
     this.open.set(false);
+    this.sync(false);
   }
 
   private sync(open: boolean): void {

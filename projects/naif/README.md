@@ -52,6 +52,10 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   another language with the `provideNaif…Text()` providers.
 - **Toasts:** place `<naif-toast-outlet />` in your shell to keep toasts in
   the app's theme and in its F6 cycle; otherwise one is made in `<body>`.
+- **Diagnostics:** in development, a component given something it accepts
+  but cannot honour says so once in the console, under its own name
+  (`[naif-datagrid] 600 rows, and nobody listens to (query)…`). Production
+  builds carry none of it.
 
 ## License
 

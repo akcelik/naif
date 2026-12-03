@@ -1,7 +1,19 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { naifForgetWarnings } from '../dev/warn';
 import { NaifField, NaifInput, NaifSelect } from './field';
+
+/** Spellings that look right and wire nothing (review R-44). */
+@Component({
+  imports: [NaifField, NaifInput],
+  template: `
+    <naif-field label="Plain"><input id="plain" /></naif-field>
+    <naif-field label="Select"><select><option>One</option></select></naif-field>
+    <naif-field label="Wired"><input naif-input /></naif-field>
+  `,
+})
+class Unwired {}
 
 @Component({
   imports: [NaifField, NaifInput, NaifSelect, ReactiveFormsModule],
@@ -54,6 +66,21 @@ const escape = () =>
   new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
 
 describe('NaifField', () => {
+  afterEach(() => naifForgetWarnings());
+
+  it('says so in development when it holds no Naif control: its label names nothing (R-44)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Unwired);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const said = warn.mock.calls.map((c) => String(c[0]));
+    expect(said.filter((w) => w.startsWith('[naif-field]'))).toHaveLength(2);
+    expect(said.join('\n')).toMatch(/\[naif-field\] The field "Plain" holds no Naif control/);
+    expect(said.join('\n')).toMatch(/"Select"/);
+    expect(said.join('\n'), 'a wired field says nothing').not.toMatch(/"Wired"/);
+    warn.mockRestore();
+  });
+
   it('keeps an id and a description the page binds, and follows them', () => {
     const { fixture, host, field, control } = setup();
     const input = control('bound');

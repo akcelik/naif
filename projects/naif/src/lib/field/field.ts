@@ -4,14 +4,15 @@ import {
   Directive,
   ElementRef,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
   forwardRef,
   inject,
   input,
-  isDevMode,
 } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { NaifIcon } from '../icon/icon';
 
 /** `null` and `undefined` read as "none", so `[error]="errors?.message"` just works. */
@@ -78,12 +79,12 @@ export abstract class NaifFieldControl {
   );
 
   constructor() {
-    if (!this.field && isDevMode()) {
-      console.warn(
-        '[naif] A naif-input, naif-select or naif-combobox outside <naif-field> has no plate ' +
+    if (typeof ngDevMode !== 'undefined' && ngDevMode && !this.field)
+      naifWarn(
+        'naif-field',
+        'A naif-input, naif-select or naif-combobox outside <naif-field> has no plate ' +
           'and no label. Put it in a <naif-field label="…">.',
       );
-    }
   }
 }
 
@@ -359,6 +360,22 @@ export class NaifField {
       this.error() ? this.errorId : '',
     ].filter(Boolean),
   );
+
+  constructor() {
+    // A plain <input>, or <select naif-input>, looks right and wires
+    // nothing: the label is for an id no control has (review R-44).
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+      afterNextRender(() => {
+        if (this.control()) return;
+        naifWarn(
+          'naif-field',
+          `The field "${this.label()}" holds no Naif control, so its label names nothing. ` +
+            'Write input naif-input, textarea naif-input, select naif-select or naif-combobox ' +
+            'inside it.',
+          `unwired\u0000${this.label()}`,
+        );
+      });
+  }
 
   /** A press on the plate around the control — its padding, icon or unit — focuses it. */
   protected focusControl(event: MouseEvent): void {

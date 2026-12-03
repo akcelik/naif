@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { naifForgetWarnings } from '../dev/warn';
 import { NAIF_ICONS, NAIF_ICON_NAMES, NAIF_SPEC_ICONS } from './glyphs';
 import { NaifIcon, naifIconWeight, registerNaifIcon } from './icon';
 
@@ -12,6 +13,8 @@ function render(name: string, inputs: Record<string, unknown> = {}) {
 }
 
 describe('NaifIcon', () => {
+  afterEach(() => naifForgetWarnings());
+
   it('draws on the 16 grid with square ends and mitred corners', () => {
     const { svg } = render('host');
     expect(svg.getAttribute('viewBox')).toBe('0 0 16 16');
@@ -51,6 +54,36 @@ describe('NaifIcon', () => {
   it('draws registered app icons too', () => {
     registerNaifIcon('app-only', '<path d="M3 3h10"/>');
     expect(render('app-only').svg.innerHTML).toContain('M3 3h10');
+  });
+
+  it('draws an icon registered after it was drawn (R-45)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { fixture, svg } = render('app-late');
+    expect(svg.innerHTML).toBe('');
+    registerNaifIcon('app-late', '<path d="M2 8h12"/>');
+    fixture.detectChanges();
+    expect(svg.innerHTML).toContain('M2 8h12');
+    warn.mockRestore();
+  });
+
+  it('keeps a built-in drawing and says so when an app registers over its name (R-45)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const before = render('host').svg.innerHTML;
+    registerNaifIcon('host', '<path d="M1 1h1"/>');
+    expect(render('host').svg.innerHTML).toBe(before);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/\[naif-icon\] "host" is a built-in icon/);
+    warn.mockRestore();
+  });
+
+  it('draws nothing for a name the object prototype has, and says it is unknown (R-45)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    for (const name of ['constructor', 'toString', '__proto__']) {
+      expect(render(name).svg.innerHTML, name).toBe('');
+    }
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
+      /Unknown icon "constructor"/,
+    );
+    warn.mockRestore();
   });
 
   it("has every name of the spec's reference set (§21)", () => {

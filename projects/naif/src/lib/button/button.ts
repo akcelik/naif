@@ -6,13 +6,13 @@ import {
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
-  isDevMode,
   computed,
   effect,
   inject,
   input,
   untracked,
 } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { NaifIcon } from '../icon/icon';
 import { NaifTooltips } from '../tooltip/tooltip';
 
@@ -394,7 +394,7 @@ export class NaifButton {
 
     // An icon-only button with no words and no label has no name: say so
     // rather than ship a silent button (UIStruct silent-misuse).
-    if (isDevMode())
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
       afterNextRender(() => {
         const el = this.host;
         if (
@@ -403,8 +403,9 @@ export class NaifButton {
           !el.getAttribute('aria-label') &&
           !el.getAttribute('aria-labelledby')
         )
-          console.warn(
-            `[naif-button] An icon-only button (icon "${this.icon() ?? ''}") has no name: ` +
+          naifWarn(
+            'naif-button',
+            `An icon-only button (icon "${this.icon() ?? ''}") has no name: ` +
               'write its words inside it, or give it an aria-label.',
           );
       });

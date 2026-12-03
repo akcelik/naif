@@ -386,3 +386,29 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Odak ondaysa en yeni toast'a geçer.
 - **Vitrin:** üst çubuk 520 px'ten kısa pencerede yapışkan değildir (%400 yakınlaştırmada ekranın yarısını örtüyordu).
 - **Kalan:** combobox paneli açıkken gelen seçeneklerle büyüyünce yeniden yerleşmiyor (okundu, görülmedi). Katmana `ResizeObserver` eklemek döngü riski taşıdığı için yapılmadı.
+
+**K-25 — UIStruct dersleriyle inceleme, üçüncü grup: sessiz yanlış kullanım.** `naif-inceleme.md`'deki R-28, R-30, R-31, R-44, R-45 ve R-50 kapatıldı (R-17 ikinci grupta kapanmıştı). Her biri önce başarısız olan bir testle başladı. R-31 jsdom'da ölçülemediği için ayrıca Chrome'da ölçüldü. (kullanıcının "kendin karar ver" yetkisiyle)
+- **Dev uyarıları tek yoldan geçer:**
+  - `naifWarn` (iç modül, public değil) her uyarıyı bileşenin kendi adıyla başlatır (`[naif-datagrid]`) ve sayfa başına bir kez söyler.
+  - Her çağrı yeri satır içinde `typeof ngDevMode !== 'undefined' && ngDevMode` ile korunur. Üretim derlemesi bloğu sözcükleriyle birlikte atar: vitrinin üretim paketinde on uyarı metninden hiçbiri yok.
+  - `isDevMode()` artık kullanılmıyor. `[naif]` ve `[naif-icon]` gibi farklı önekler de bitti.
+- **`npm run verify` konsolu dinler:** vitrin, kütüphanenin doğru kullanım örneğidir. Bir sayfada `[naif…` uyarısı ya da konsol hatası çıkarsa hata sayılır. Kasıtlı yanlış bir field ile sınandı: iki temada da yakaladı.
+- **Datagrid `auto` kipi (R-28):**
+  - Sunucuya yalnız sayfa `(query)`'yi dinliyorsa geçer.
+  - Dinleyen yoksa 500'ü aşan satırlarda sıralama, filtre, arama ve sayfa istemcide kalır; geliştirme kipinde bir kez uyarır. `mode="client"` aynı davranışı uyarısız seçer.
+  - `query` artık `outputFromObservable` ile kurulur; dinleyen olup olmadığını rxjs'in `observed`'ı söyler. Yan etkisi: `query` bir `OutputRef`'tir, `.emit` yoktur.
+  - Ayrıca sunucu kipinde bir sayfaya `pageSize`'dan fazla satır gelirse uyarı verir.
+- **Dialog (R-30):**
+  - `close()` kapatır ve `closed`'ı hemen söyler; render beklemez. Kendi bayrağıyla `@if` altına yazılmış dialog da, onun üstündeki `naif-confirm` de cevabını kaybetmez.
+  - Sayfanın açıkken kaldırdığı dialog söz söylemeden kapanır, belgede yazar. Çıktılar yok edilmiş olduğundan o anda söylenemez.
+  - Yeni: `<ng-template naifDialogBody>` yalnız açıkken kurulan, her açılışta yeniden kurulan gövde (UIStruct `strctModalContent`). Doğrudan yazılan içerik sayfayla birlikte kurulur; bu değişmedi.
+- **Dialog footer'ı gövdede de olabilir (R-31):**
+  - Formun içine yazılan `naif-dialog-footer` yerinde kalır, submit butonu formu gönderir.
+  - Gövde kayarken footer `position: sticky` ile gövdenin dibini tutar; gövdenin iç boşluğuna taşarak pencerenin alt kenarına ve tam genişliğe oturur.
+  - Chrome'da 1280×560 pencerede, iki temada ve üç kaydırma konumunda ölçüldü: footer 455–512 px'te, pencerenin alt kenarıyla aynı.
+  - Footer'ı gövdeden dışarı taşımak (DOM'da yer değiştirmek) reddedildi: formun submit'ini koparırdı.
+- **Field (R-44):** içinde Naif kontrolü (`input naif-input`, `textarea naif-input`, `select naif-select`, `naif-combobox`) olmayan field geliştirme kipinde uyarır: etiketi hiçbir şeyi adlandırmıyor.
+- **İkon kaydı (R-45):**
+  - Kayıt bir sinyaldir: kaydedilmeden çizilen ikon, adı kaydedildiği an çizilir.
+  - Yerleşik bir adın üzerine kayıt yok sayılır ve uyarır. "host"un anlamı her uygulamada aynı kalır.
+  - Nesne prototipinin adları (`constructor`, `toString`) bilinmeyen ikondur, boş çizilir.

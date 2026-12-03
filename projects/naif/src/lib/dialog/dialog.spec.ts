@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NaifButton } from '../button/button';
 import { NaifCombobox, NaifOption } from '../combobox/combobox';
 import { NaifField, NaifInput } from '../field/field';
-import { NaifDialog, NaifDialogCloseReason, NaifDialogFooter } from './dialog';
+import { NaifConfirmDialog, NaifConfirmOptions } from './confirm';
+import { NaifDialog, NaifDialogBody, NaifDialogCloseReason, NaifDialogFooter } from './dialog';
 
 @Component({
   imports: [NaifDialog, NaifDialogFooter, NaifButton, NaifField, NaifInput],
@@ -63,7 +64,73 @@ class ComboFirst {
   open = signal(false);
 }
 
-async function settle(fixture: ComponentFixture<Host>): Promise<void> {
+/** The natural way to build a dialog only while it is open (review R-30). */
+@Component({
+  imports: [NaifDialog, NaifDialogFooter, NaifButton, NaifConfirmDialog],
+  template: `
+    <button id="opener" type="button">Edit…</button>
+    @if (editing()) {
+      <naif-dialog
+        #dlg
+        heading="Edit SQL-PRD-01"
+        [(open)]="editing"
+        (closed)="reasons.push($event)"
+      >
+        <p>Changes apply at the next restart.</p>
+        <naif-dialog-footer>
+          <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
+            Cancel
+          </button>
+        </naif-dialog-footer>
+      </naif-dialog>
+    }
+    @if (asking()) {
+      <naif-confirm [options]="ask" [(open)]="asking" (answered)="answers.push($event)" />
+    }
+  `,
+})
+class Guarded {
+  editing = signal(false);
+  asking = signal(false);
+  reasons: NaifDialogCloseReason[] = [];
+  answers: boolean[] = [];
+  ask: NaifConfirmOptions = { title: 'Shut down SQL-PRD-01?', action: 'Shut down 1 VM' };
+}
+
+/** Counts its makings: a lazy body is made at each opening, not before. */
+@Component({ selector: 'naif-test-probe', template: 'probe' })
+class Probe {
+  static made = 0;
+  constructor() {
+    Probe.made++;
+  }
+}
+
+@Component({
+  imports: [NaifDialog, NaifDialogBody, NaifDialogFooter, NaifButton, NaifField, NaifInput, Probe],
+  template: `
+    <naif-dialog #dlg heading="Add host" [(open)]="open">
+      <ng-template naifDialogBody>
+        <p>The host joins HV-DC2 at once.</p>
+        <naif-test-probe />
+        <form id="form" (submit)="$event.preventDefault()">
+          <naif-field label="Name"><input naif-input id="host-name" /></naif-field>
+          <naif-dialog-footer>
+            <button naif-button variant="quiet" type="button" (click)="dlg.close('cancel')">
+              Cancel
+            </button>
+            <button naif-button id="add" variant="primary" type="submit">Add host</button>
+          </naif-dialog-footer>
+        </form>
+      </ng-template>
+    </naif-dialog>
+  `,
+})
+class Lazy {
+  open = signal(false);
+}
+
+async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
 }
@@ -293,6 +360,86 @@ describe('NaifDialog', () => {
     host.open.set(false);
     await settle(fixture);
     expect(host.reasons).toEqual(['api']);
+  });
+
+  describe('written under @if, closed by its own flag (R-30)', () => {
+    it('still says why it closed — Esc, or a footer button — and gives focus back', async () => {
+      const fixture = TestBed.createComponent(Guarded);
+      const host = fixture.componentInstance;
+      const el = fixture.nativeElement as HTMLElement;
+      const opener = el.querySelector<HTMLButtonElement>('#opener')!;
+      opener.focus();
+      host.editing.set(true);
+      await settle(fixture);
+      const dialog = el.querySelector('dialog')!;
+      expect(dialog.hasAttribute('open')).toBe(true);
+      dialog.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+      await settle(fixture);
+      expect(el.querySelector('naif-dialog'), 'gone with its flag').toBeNull();
+      expect(host.reasons).toEqual(['escape']);
+      expect(document.activeElement).toBe(opener);
+      expect(document.documentElement.style.overflow, 'page free').toBe('');
+
+      host.editing.set(true);
+      await settle(fixture);
+      el.querySelector<HTMLButtonElement>('#cancel')!.click();
+      await settle(fixture);
+      expect(host.reasons).toEqual(['escape', 'cancel']);
+    });
+
+    it('a confirmation still answers', async () => {
+      const fixture = TestBed.createComponent(Guarded);
+      const host = fixture.componentInstance;
+      const el = fixture.nativeElement as HTMLElement;
+      host.asking.set(true);
+      await settle(fixture);
+      el.querySelector<HTMLButtonElement>('[data-naif-confirm-action]')!.click();
+      await settle(fixture);
+      expect(el.querySelector('naif-confirm')).toBeNull();
+      expect(host.answers).toEqual([true]);
+    });
+  });
+
+  describe('a body built only while open (naifDialogBody)', () => {
+    it('is made at each opening and taken down at each close', async () => {
+      Probe.made = 0;
+      const fixture = TestBed.createComponent(Lazy);
+      const host = fixture.componentInstance;
+      const el = fixture.nativeElement as HTMLElement;
+      await settle(fixture);
+      expect(Probe.made, 'nothing made while closed').toBe(0);
+      expect(el.querySelector('#host-name')).toBeNull();
+      host.open.set(true);
+      await settle(fixture);
+      expect(Probe.made).toBe(1);
+      const dialog = el.querySelector('dialog')!;
+      expect(document.activeElement, 'focus on its first field').toBe(
+        el.querySelector('#host-name'),
+      );
+      expect(document.getElementById(dialog.getAttribute('aria-describedby')!)?.textContent).toBe(
+        'The host joins HV-DC2 at once.',
+      );
+      host.open.set(false);
+      await settle(fixture);
+      expect(el.querySelector('#host-name'), 'taken down').toBeNull();
+      host.open.set(true);
+      await settle(fixture);
+      expect(Probe.made, 'a fresh body').toBe(2);
+    });
+
+    it('a footer written inside a form stays at the foot of the body (R-31)', async () => {
+      const fixture = TestBed.createComponent(Lazy);
+      fixture.componentInstance.open.set(true);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      const footer = el.querySelector<HTMLElement>('.naif-dialog-footer')!;
+      expect(footer.closest('form'), 'where it was written: Add host submits').not.toBeNull();
+      expect(getComputedStyle(footer).position, 'holds the bottom while the body scrolls').toBe(
+        'sticky',
+      );
+    });
   });
 
   describe('with showModal', () => {

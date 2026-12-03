@@ -6,6 +6,7 @@ import {
   NaifConfirmObject,
   NaifConfirmOptions,
   NaifDialog,
+  NaifDialogBody,
   NaifDialogCloseReason,
   NaifDialogFooter,
   NaifField,
@@ -46,6 +47,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
     NaifButton,
     NaifConfirmDialog,
     NaifDialog,
+    NaifDialogBody,
     NaifDialogFooter,
     NaifField,
     NaifInput,
@@ -188,6 +190,67 @@ const shutDown = (count: number): NaifConfirmOptions => ({
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="E"
+        heading="Yalnız açıkken kurulan gövde"
+        description="Gövde naifDialogBody şablonudur: pencere kapalıyken hiçbir şey kurulmaz, her açılışta form boş başlar. Footer formun içinde yazıldı ki Add host formu göndersin; uzun formda gövde kayarken footer gövdenin dibinde durur."
+      >
+        <ng-template>
+          <div class="triggers">
+            <button naif-button icon="host" (click)="hostOpen.set(true)">Add host…</button>
+          </div>
+          <p class="said" lang="tr" aria-live="polite">{{ saidHost() }}</p>
+
+          <naif-dialog
+            #hostDialog
+            heading="Add host to HV-DC2"
+            [(open)]="hostOpen"
+            (closed)="hostClosed($event)"
+          >
+            <ng-template naifDialogBody>
+              <p>The host joins the cluster at once and takes workloads after validation.</p>
+              <form class="form" (submit)="addHost($event, hostDialog)">
+                <naif-field label="Host name" hint="As in DNS: HV-DC2-N05.">
+                  <input naif-input name="host" autocomplete="off" />
+                </naif-field>
+                <naif-field label="Management address">
+                  <input naif-input name="address" autocomplete="off" />
+                </naif-field>
+                <naif-field label="Cluster">
+                  <select naif-select name="cluster">
+                    <option>HV-DC2</option>
+                    <option>HV-DC1</option>
+                  </select>
+                </naif-field>
+                <naif-field label="Run as account">
+                  <input naif-input name="account" autocomplete="off" />
+                </naif-field>
+                <naif-field label="Live migration network">
+                  <select naif-select name="network">
+                    <option>LM-10G</option>
+                    <option>Management</option>
+                  </select>
+                </naif-field>
+                <naif-field label="Note" hint="Recorded with the change.">
+                  <textarea naif-input name="note" rows="3"></textarea>
+                </naif-field>
+                <naif-dialog-footer note="Recorded in the audit log">
+                  <button
+                    naif-button
+                    type="button"
+                    variant="quiet"
+                    (click)="hostDialog.close('cancel')"
+                  >
+                    Cancel
+                  </button>
+                  <button naif-button type="submit" variant="primary">Add host</button>
+                </naif-dialog-footer>
+              </form>
+            </ng-template>
+          </naif-dialog>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifDialog"
         [rows]="[
@@ -211,7 +274,18 @@ const shutDown = (count: number): NaifConfirmOptions => ({
             'escape · close-button · scrim · cancel · action · api',
           ],
           ['close(reason?)', 'method', 'api', 'Footer butonları nedenini vererek kapatır'],
-          ['naif-dialog-footer', 'note: string', '—', 'Band; solda not, sağda butonlar'],
+          [
+            'naif-dialog-footer',
+            'note: string',
+            '—',
+            'Band; solda not, sağda butonlar. Gövdede (formda) yazılırsa gövdenin dibinde durur',
+          ],
+          [
+            'ng-template naifDialogBody',
+            'şablon',
+            '—',
+            'Yalnız açıkken kurulan gövde; her açılışta yeniden',
+          ],
         ]"
       />
       <app-api-table
@@ -316,6 +390,8 @@ export class DialogSection {
   protected readonly saidForm = signal('');
   protected readonly formOpen = signal(false);
   protected readonly infoOpen = signal(false);
+  protected readonly hostOpen = signal(false);
+  protected readonly saidHost = signal('');
   protected checkpointName = 'Before patch 2026-12';
 
   protected async askShutDown(count: number): Promise<void> {
@@ -344,6 +420,17 @@ export class DialogSection {
 
   protected setName(event: Event): void {
     this.checkpointName = (event.target as HTMLInputElement).value;
+  }
+
+  protected addHost(event: Event, dialog: NaifDialog): void {
+    event.preventDefault();
+    const name = new FormData(event.target as HTMLFormElement).get('host');
+    this.saidHost.set(`Gönderildi: ${String(name || 'adsız host')}.`);
+    dialog.close('action');
+  }
+
+  protected hostClosed(reason: NaifDialogCloseReason): void {
+    if (reason !== 'action') this.saidHost.set(`Kapandı: ${reason}.`);
   }
 
   protected formClosed(reason: NaifDialogCloseReason): void {

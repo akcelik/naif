@@ -105,11 +105,25 @@ await new Promise((done) => (socket.onopen = done));
 let serial = 0;
 const pending = new Map();
 const waiting = new Map();
+/**
+ * What the page said in its console: a library diagnostic (`[naif-…]`) or an
+ * error. The showcase is the reference use of the library: it says nothing.
+ */
+let said = [];
+const words = (args) =>
+  args.map((a) => (a.type === 'string' ? a.value : (a.description ?? String(a.value)))).join(' ');
 socket.onmessage = (event) => {
   const m = JSON.parse(event.data);
   if (m.id && pending.has(m.id)) {
     pending.get(m.id)(m);
     pending.delete(m.id);
+  } else if (m.method === 'Runtime.consoleAPICalled') {
+    const text = words(m.params.args ?? []);
+    if (m.params.type === 'error' || (m.params.type === 'warning' && text.startsWith('[naif')))
+      said.push(text.split('\n')[0].slice(0, 200));
+  } else if (m.method === 'Runtime.exceptionThrown') {
+    const d = m.params.exceptionDetails;
+    said.push((d.exception?.description ?? d.text ?? 'exception').split('\n')[0].slice(0, 200));
   } else if (m.method && waiting.has(m.method)) {
     waiting.get(m.method)();
     waiting.delete(m.method);
@@ -142,6 +156,7 @@ async function open(route, theme, width) {
     source: `localStorage.setItem('naif-theme', ${JSON.stringify(theme)});`,
   });
   const load = loaded();
+  said = [];
   await send('Page.navigate', { url: base + route });
   await load;
   await evaluate(
@@ -187,6 +202,8 @@ try {
       failures += stranded.length;
       for (const s of stranded)
         console.log(`      ✗ aria-disabled and natively disabled, unreachable: ${s}`);
+      failures += said.length;
+      for (const s of said) console.log(`      ✗ console: ${s}`);
     }
   }
 

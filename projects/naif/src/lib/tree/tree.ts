@@ -14,7 +14,6 @@ import {
   effect,
   inject,
   input,
-  isDevMode,
   linkedSignal,
   model,
   output,
@@ -22,6 +21,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { NaifState } from '../state/state';
 import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NAIF_KINDS } from '../glyph/glyph';
@@ -739,12 +739,13 @@ export class NaifTree {
       onCleanup(() => this.resizer?.unobserve(el));
     });
 
-    if (isDevMode())
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
       effect(() => {
         const twice = this.index().duplicates;
         if (twice.length)
-          console.warn(
-            `[naif-tree] Node ids must be unique within a tree; drawn once only: ${twice.join(', ')}`,
+          naifWarn(
+            'naif-tree',
+            `Node ids must be unique within a tree; drawn once only: ${twice.join(', ')}`,
           );
       });
 

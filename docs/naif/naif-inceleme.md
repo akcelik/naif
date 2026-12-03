@@ -214,6 +214,8 @@
 
 ## 3. Sessizce bozulan kullanım ve API boşlukları
 
+> **Durum (3 Aralık 2026):** sessiz yanlış kullanım grubu (R-28, R-30, R-31, R-44, R-45; R-50 §4'te) kapandı (K-25). Bu bölümün API boşlukları (R-29, R-32…R-43) 4. gruba kaldı.
+
 **R-28 · `auto` kipte 500'den fazla istemci satırı: sıralama, sayfa ve arama sessizce duruyor.** boşluk · sınandı
 - Yer: `datagrid/datagrid.ts:1309-1320`.
 - Ders: `uistruct-silent-failures-2026-09.md`.

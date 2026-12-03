@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { naifForgetWarnings } from '../dev/warn';
 import { NaifMenu, NaifMenuItem } from '../menu/menu';
 import { NaifDatagrid } from './datagrid';
 import { provideNaifDatagridText } from './datagrid-text';
@@ -221,6 +222,22 @@ function setup(init: (host: Host) => void = () => undefined) {
   };
 }
 
+/** A grid of 600 rows whose page never listens to (query). */
+@Component({
+  imports: [NaifDatagrid],
+  template: `<naif-datagrid
+    label="Virtual machines"
+    noun="virtual machines"
+    [columns]="columns"
+    [rows]="rows"
+    [pageSize]="8"
+  />`,
+})
+class Unasked {
+  columns = COLUMNS;
+  rows = Array.from({ length: 600 }, (_, i) => make(600 - i));
+}
+
 const key = (target: Element, k: string) => {
   const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
   target.dispatchEvent(event);
@@ -263,6 +280,7 @@ function withLayout(size: { scrollWidth: number; scrollHeight: number }) {
 }
 
 describe('NaifDatagrid', () => {
+  afterEach(() => naifForgetWarnings());
   afterEach(() => vi.useRealTimers());
 
   describe('the scroll area', () => {
@@ -835,6 +853,38 @@ describe('NaifDatagrid', () => {
       expect(host.page()).toBe(4);
       expect(host.queries.at(-1)?.page).toBe(4);
     });
+
+    it('auto: with nobody listening to (query), 600 rows stay on the client — and it says so (R-28)', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const fixture = TestBed.createComponent(Unasked);
+      fixture.detectChanges();
+      TestBed.tick();
+      const grid = fixture.nativeElement as HTMLElement;
+      const shown = () => grid.querySelectorAll('tr.naif-datagrid__row');
+      const footer = () =>
+        grid.querySelector('.naif-datagrid__footer')?.textContent?.replace(/\s+/g, ' ') ?? '';
+      expect(shown(), 'one page, not 600 rows').toHaveLength(8);
+      expect(footer()).toContain('1–8 of 600');
+      const next = [...grid.querySelectorAll<HTMLButtonElement>('button')].find(
+        (b) => b.getAttribute('aria-label') === 'Next page',
+      )!;
+      next.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(footer(), 'never past the count').toContain('9–16 of 600');
+      grid.querySelector<HTMLButtonElement>('th button')!.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(
+        grid.querySelector('tr.naif-datagrid__row th[scope="row"] .naif-datagrid__value')
+          ?.textContent,
+        'sorted on the client: the second page of VM-01…VM-600 starts at VM-09',
+      ).toBe('VM-09');
+      expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
+        /\[naif-datagrid\] 600 rows.*nobody listens to \(query\)/,
+      );
+      warn.mockRestore();
+    }, 20_000);
 
     it('on the server: a page asked before the total is known is asked as given', () => {
       const { host } = setup((h) => {

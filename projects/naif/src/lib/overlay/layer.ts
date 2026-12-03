@@ -1,4 +1,4 @@
-import { isDevMode } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { NaifPlacement, NaifPlaced, naifPosition } from './position';
 
 /**
@@ -116,7 +116,7 @@ export class NaifLayer {
   open(): NaifPlaced | null {
     if (!this.shown) {
       this.shown = true;
-      if (isDevMode()) this.warnIfInert();
+      if (typeof ngDevMode !== 'undefined' && ngDevMode) this.warnIfInert();
       if (this.popover) {
         if (!this.panel.matches(':popover-open')) this.panel.showPopover();
       } else {
@@ -160,8 +160,10 @@ export class NaifLayer {
   private warnIfInert(): void {
     const dialog = this.options.anchor()?.closest('dialog[open]');
     if (!dialog || dialog.contains(this.panel) || !dialog.matches(':modal')) return;
-    console.warn(
-      '[naif] A menu or panel opened from inside a modal dialog is written outside it, ' +
+    const owner = this.panel.closest('naif-menu, naif-combobox')?.localName ?? 'naif-menu';
+    naifWarn(
+      owner as `naif-${string}`,
+      'A menu or panel opened from inside a modal dialog is written outside it, ' +
         'where the dialog makes it inert. Write it inside the <naif-dialog>.',
     );
   }

@@ -11,11 +11,11 @@ import {
   effect,
   inject,
   input,
-  isDevMode,
   model,
   signal,
   viewChild,
 } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { NaifState } from '../state/state';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
 import { NaifHeadingLevel } from '../sheet/sheet';
@@ -601,13 +601,15 @@ export class NaifTimeSeries {
   protected readonly rowTone = (r: ChartTableRow) => (r.stale ? 'muted' : null);
 
   constructor() {
-    if (isDevMode())
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
       effect(() => {
         const n = this.series().length;
         if (n > MAX_SERIES)
-          console.warn(
-            `[naif-time-series] At most ${MAX_SERIES} series share one chart (spec §20); ` +
+          naifWarn(
+            'naif-time-series',
+            `At most ${MAX_SERIES} series share one chart (spec §20); ` +
               `${n} given, the first ${MAX_SERIES} are drawn. Use naif-small-multiples.`,
+            'too-many',
           );
       });
 

@@ -5,9 +5,10 @@ import {
   computed,
   inject,
   input,
-  isDevMode,
+  signal,
 } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { naifWarn } from '../dev/warn';
 import { NAIF_GLYPH_ICONS, NAIF_ICONS, NaifIconName } from './glyphs';
 
 /**
@@ -17,8 +18,18 @@ import { NAIF_GLYPH_ICONS, NAIF_ICONS, NaifIconName } from './glyphs';
  */
 export type NaifIconWeight = 'glyph' | 'ui' | 'chevron';
 
-/** App icons, by name, drawn on the same 16 grid. */
-const registered: Record<string, string> = {};
+/**
+ * App icons, by name, drawn on the same 16 grid. A signal: an icon drawn
+ * before its name was registered is drawn when it is (review R-45).
+ */
+const registered = signal<ReadonlyMap<string, string>>(new Map());
+
+/** The drawing for a name: its own, never one the object prototype has ("constructor"). */
+function drawingOf(name: string): string | undefined {
+  return Object.hasOwn(NAIF_ICONS, name)
+    ? (NAIF_ICONS as Record<string, string>)[name]
+    : registered().get(name);
+}
 
 /**
  * Add an icon of your own, as the inner markup of a 0 0 16 16 drawing:
@@ -26,10 +37,22 @@ const registered: Record<string, string> = {};
  *   registerNaifIcon('rack-unit', '<rect x="2.5" y="6" width="11" height="4"/>');
  *
  * The markup is trusted and rendered as given — register only drawings you
- * ship, never strings from users or an API.
+ * ship, never strings from users or an API. A built-in name keeps its
+ * drawing: the library's meaning of "host" is the same in every app. An icon
+ * already on screen is drawn the moment its name is registered.
  */
 export function registerNaifIcon(name: string, markup: string): void {
-  registered[name] = markup;
+  if (Object.hasOwn(NAIF_ICONS, name)) {
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+      naifWarn(
+        'naif-icon',
+        `"${name}" is a built-in icon; the registration is ignored and the built-in drawn. ` +
+          'Register yours under a name of its own.',
+        `built-in\u0000${name}`,
+      );
+    return;
+  }
+  registered.update((icons) => new Map(icons).set(name, markup));
 }
 
 /** The weight a name is drawn with when the call site does not give one. */
@@ -37,8 +60,6 @@ export function naifIconWeight(name: string): NaifIconWeight {
   if (name.startsWith('chev-')) return 'chevron';
   return NAIF_GLYPH_ICONS.has(name) ? 'glyph' : 'ui';
 }
-
-const warned = new Set<string>();
 
 /**
  * A Naif icon:
@@ -121,14 +142,13 @@ export class NaifIcon {
 
   protected readonly markup = computed<SafeHtml>(() => {
     const name = this.name();
-    const drawing = (NAIF_ICONS as Record<string, string>)[name] ?? registered[name];
-    if (drawing === undefined && isDevMode() && !warned.has(name)) {
-      warned.add(name);
-      console.warn(
-        `[naif-icon] Unknown icon "${name}" — it renders empty. Built-in names are ` +
+    const drawing = drawingOf(name);
+    if (typeof ngDevMode !== 'undefined' && ngDevMode && drawing === undefined)
+      naifWarn(
+        'naif-icon',
+        `Unknown icon "${name}" — it renders empty. Built-in names are ` +
           `NAIF_ICON_NAMES (type NaifIconName); add your own with registerNaifIcon().`,
       );
-    }
     return this.sanitizer.bypassSecurityTrustHtml(drawing ?? '');
   });
 }
