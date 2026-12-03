@@ -130,6 +130,24 @@ class Reasoned {
   node = signal<string | null>('n01');
 }
 
+describe('NaifCombobox and the page’s scroll (§6)', () => {
+  it('gives the focus without scrolling the page', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.componentInstance.policy.set(null);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const trigger = el.querySelectorAll<HTMLButtonElement>('button[role="combobox"]')[1];
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    trigger.click();
+    fixture.detectChanges();
+    expect(focus.mock.calls.length).toBeGreaterThan(0);
+    expect(focus.mock.calls.every((c) => (c[0] as FocusOptions | undefined)?.preventScroll)).toBe(
+      true,
+    );
+    focus.mockRestore();
+  });
+});
+
 describe('NaifCombobox with reasons (R-37)', () => {
   it('a reason keeps the trigger focusable, says why and does not open', () => {
     const fixture = TestBed.createComponent(Reasoned);

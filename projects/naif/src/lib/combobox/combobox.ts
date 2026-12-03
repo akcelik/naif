@@ -608,7 +608,8 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
       for (const label of this.labels()) label.addEventListener('mousedown', this.holdFocus);
     }
     this.activate(this.startOption(start));
-    (this.filter()?.nativeElement ?? this.trigger().nativeElement).focus();
+    // The focus moves, the page does not (§6).
+    (this.filter()?.nativeElement ?? this.trigger().nativeElement).focus({ preventScroll: true });
   }
 
   /** Close the panel without choosing; `returnFocus` gives focus back to the trigger. */
@@ -637,7 +638,7 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
 
   protected toggle(): void {
     if (this.opened()) this.close(true);
-    else if (this.inline()) this.trigger().nativeElement.focus();
+    else if (this.inline()) this.trigger().nativeElement.focus({ preventScroll: true });
     else this.open();
   }
 

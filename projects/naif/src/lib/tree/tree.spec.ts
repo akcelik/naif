@@ -608,6 +608,19 @@ describe('NaifTree', () => {
     });
   });
 
+  it('forgets the dom ids of nodes that are gone, and never gives one twice (§6)', () => {
+    const { host, render, items } = setup();
+    const tree = host.tree() as unknown as { keyOf: Map<string, number> };
+    const before = tree.keyOf.size;
+    for (let round = 0; round < 5; round++) {
+      host.nodes.set(Array.from({ length: 20 }, (_, i) => N(`R${round}-${i}`, 'host')));
+      render();
+    }
+    expect(tree.keyOf.size, 'only the nodes there now').toBeLessThanOrEqual(Math.max(before, 20));
+    const ids = items().map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   describe('a row’s menu (D-5)', () => {
     it('Shift+F10 opens the active object’s menu; its item runs for that object; Esc comes back', () => {
       const fixture = TestBed.createComponent(WithMenu);

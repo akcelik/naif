@@ -381,16 +381,15 @@ export class NaifButton {
     // A click on a button that says it cannot act does nothing: captured at
     // the button itself, before any (click) the page bound, so the page never
     // has to check.
-    this.host.addEventListener(
-      'click',
-      (event) => {
-        if (this.ariaDisabled() || this.busy() !== false) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        }
-      },
-      true,
-    );
+    // A middle click too: a link that cannot act does not open in a new tab (§6).
+    const stop = (event: Event) => {
+      if (this.ariaDisabled() || this.busy() !== false) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+    this.host.addEventListener('click', stop, true);
+    this.host.addEventListener('auxclick', stop, true);
     // Why it cannot act is said in the tooltip, after any words of its own
     // (`naifTooltip` on the same button).
     const tip = inject(NaifTooltips).attach(this.host, () => this.disabledReason(), 1);

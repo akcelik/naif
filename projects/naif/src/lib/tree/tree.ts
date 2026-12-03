@@ -895,6 +895,8 @@ export class NaifTree {
 
   /** Stable element ids for the rows, by node id: `aria-activedescendant` points at them. */
   private readonly keyOf = new Map<NaifTreeId, number>();
+  /** The next dom key: never one given before, so a key forgotten is never reused. */
+  private nextKey = 0;
   private frame: number | ReturnType<typeof setTimeout> | null = null;
   private themeRead = false;
   private scrollWanted: 'nearest' | 'center' | null = null;
@@ -915,6 +917,19 @@ export class NaifTree {
       }
       const timer = setTimeout(() => this.applyQuery(raw), DEBOUNCE);
       onCleanup(() => clearTimeout(timer));
+    });
+
+    // The dom keys of nodes that are gone are forgotten: an inventory that
+    // changes does not grow the map for ever (§6). A waiting line keeps its
+    // key while its branch is there.
+    effect(() => {
+      const entries = this.index().entries;
+      untracked(() => {
+        for (const id of this.keyOf.keys()) {
+          const base = id.endsWith(NAIF_TREE_WAITING) ? id.slice(0, -NAIF_TREE_WAITING.length) : id;
+          if (!entries.has(base)) this.keyOf.delete(id);
+        }
+      });
     });
 
     // The objects' menu closed: the focus comes back to the tree, unless
@@ -1276,7 +1291,7 @@ export class NaifTree {
   private domId(id: NaifTreeId): string {
     let key = this.keyOf.get(id);
     if (key === undefined) {
-      key = this.keyOf.size;
+      key = this.nextKey++;
       this.keyOf.set(id, key);
     }
     return `${this.uid}-${key}`;

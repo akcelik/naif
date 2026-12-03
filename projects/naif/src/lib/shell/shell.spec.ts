@@ -108,8 +108,30 @@ function setup(before?: (host: Host) => void) {
   };
 }
 
+/** A shell with no naifShellMain (review §6). */
+@Component({
+  imports: [NaifShell, NaifShellBar],
+  template: `<naif-shell storageKey=""
+    ><header naif-shell-bar product="Console"></header>
+    <div>Page</div></naif-shell
+  >`,
+})
+class NoMain {}
+
 describe('NaifShell', () => {
   afterEach(() => localStorage.clear());
+
+  it('with no naifShellMain draws no skip link that goes nowhere, and says so (§6)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(NoMain);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.naif-shell__skip')).toBeNull();
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
+      /\[naif-shell\].*naifShellMain/,
+    );
+    warn.mockRestore();
+  });
 
   it('speaks in landmarks: header, two named navs, main, a footer named Tasks', () => {
     const { bar, rail, nav, main, taskbar } = setup();

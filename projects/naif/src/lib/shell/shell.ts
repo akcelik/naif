@@ -19,6 +19,7 @@ import {
   forwardRef,
   untracked,
 } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { NAIF_SHELL_TEXT } from './text';
 import { NAIF_SHELL_REGIONS } from './shell-regions';
 
@@ -121,12 +122,11 @@ interface ShellSearch {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [{ provide: NAIF_SHELL_REGIONS, useExisting: forwardRef(() => NaifShell) }],
-  template: `<a
-      class="naif-shell__skip"
-      [attr.href]="'#' + mainId()"
-      (click)="skipToContent($event)"
-      >{{ skipLabel() || shellText.skip }}</a
-    >
+  template: `@if (mainId()) {
+      <a class="naif-shell__skip" [attr.href]="'#' + mainId()" (click)="skipToContent($event)">{{
+        skipLabel() || shellText.skip
+      }}</a>
+    }
     <div class="naif-shell__grid">
       <ng-content />
       @if (drawerOpen()) {
@@ -450,6 +450,17 @@ export class NaifShell implements OnInit {
         }
       });
     });
+
+    // No content region: no skip link that goes nowhere, and a word why (§6).
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+      afterNextRender(() => {
+        if (!this.mainId())
+          naifWarn(
+            'naif-shell',
+            "The shell has no content region, so it draws no skip link. Mark the page's " +
+              'content with naifShellMain.',
+          );
+      });
 
     // Ctrl K, ⌘K: the search, from anywhere in the document.
     const onKey = (event: KeyboardEvent) => {

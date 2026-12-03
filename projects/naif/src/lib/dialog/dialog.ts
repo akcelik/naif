@@ -62,6 +62,32 @@ function drawn(el: HTMLElement): boolean {
   return typeof check === 'function' ? check.call(el) : true;
 }
 
+/** Seen: not hidden, not inert, drawn. */
+const seen = (el: HTMLElement) => !el.closest('[hidden], [inert]') && drawn(el);
+
+/**
+ * The focus goes back to `el`; one that can no longer be seen — an item of
+ * a menu that closed when the dialog opened — gives way to the control that
+ * opens what held it (`aria-controls`), so the focus does not fall to the
+ * page (review §6).
+ */
+function focusBack(el: HTMLElement | null | undefined, doc: Document): void {
+  if (!el?.isConnected) return;
+  if (seen(el)) {
+    el.focus();
+    return;
+  }
+  for (let up = el.parentElement; up; up = up.parentElement) {
+    if (!up.id) continue;
+    const id = up.id.replace(/["\\]/g, '\\$&');
+    const control = doc.querySelector<HTMLElement>(`[aria-controls~="${id}"]`);
+    if (control && seen(control)) {
+      control.focus();
+      return;
+    }
+  }
+}
+
 function tabbables(root: Element): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
     (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && drawn(el),
@@ -445,7 +471,7 @@ export class NaifDialog {
     unlockScroll(this.doc);
     const back = this.returnFocus() ?? this.opener;
     this.opener = null;
-    if (back?.isConnected) back.focus();
+    focusBack(back, this.doc);
   }
 
   private focusFirst(): void {

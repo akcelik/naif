@@ -63,6 +63,14 @@ function setup() {
   return { fixture, host: fixture.componentInstance, el, button };
 }
 
+@Component({
+  imports: [NaifButton],
+  template: `<a naif-button href="/vms/new" disabledReason="Requires Compute Operator role"
+    >New VM</a
+  >`,
+})
+class DisabledLink {}
+
 describe('NaifButton', () => {
   it('is a native button of type button, secondary and medium by default', () => {
     const { button } = setup();
@@ -194,6 +202,15 @@ describe('NaifButton', () => {
       /\[naif-button\].*icon-only.*no name/,
     );
     warn.mockRestore();
+  });
+
+  it('a link that cannot act does not open in a new tab on a middle click (§6)', () => {
+    const fixture = TestBed.createComponent(DisabledLink);
+    fixture.detectChanges();
+    const a = (fixture.nativeElement as HTMLElement).querySelector('a')!;
+    const middle = new MouseEvent('auxclick', { button: 1, bubbles: true, cancelable: true });
+    a.dispatchEvent(middle);
+    expect(middle.defaultPrevented).toBe(true);
   });
 
   it('a split group is a group, with the split class', () => {
