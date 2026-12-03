@@ -23,7 +23,7 @@ Açık kalan düzeltilecek bulgu yok. Bilinen açıklar aşağıda ayrıca yazı
 
 ## Görsel karşılaştırma
 
-### Düzeltilenler (commit `f56d89f`)
+### Düzeltilenler (commit `fac7e01`)
 
 | No | Ne vardı | Ne oldu |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Sayfa başı (breadcrumb, glif kutusu, başlık, sekmeler, stat strip, advisory 
 
 ## Erişilebilirlik kipleri ve klavye
 
-### Düzeltilenler (commit `fdee374`, A11Y-26 `2b15f63`)
+### Düzeltilenler (commit `3c1a755`, A11Y-26 `ef08973`)
 
 Her biri düzeltmeden önce yeniden üretildi; yüksek kontrast bulguları gerçek imleçle hover, gerçek basış ve klavye odağıyla, açık ve koyu sistem paletlerinde denendi.
 
