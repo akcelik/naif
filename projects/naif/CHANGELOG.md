@@ -5,12 +5,15 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.6.0 — 2026-12-03
 
 The public API is written down, ahead of 1.0: what is public, and which
 change needs which version, is in the README ("Versioning"). Helpers the
 documentation never named are no longer exported, so 1.0 does not freeze
 them.
+
+The versions before this one are withdrawn from npm; 0.6.0 carries
+everything they had. Their entries below stay, to say what changed when.
 
 ### Breaking changes
 
