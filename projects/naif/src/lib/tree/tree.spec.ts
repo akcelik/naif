@@ -1,8 +1,11 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifProblem } from '../state/state';
 import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifShellNav } from '../shell/navigator';
+import { NaifMenu, NaifMenuItem } from '../menu/menu';
 import { NaifTree } from './tree';
+import { NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
 import { NaifTreeId, NaifTreeNode } from './tree-model';
 import { NaifTreePanel } from './tree-panel';
 import { provideNaifTreeText } from './tree-text';
@@ -46,6 +49,9 @@ const TREE: NaifTreeNode[] = [
     [(selectedId)]="selected"
     [(filter)]="filter"
     [rowState]="rowState()"
+    [problem]="problem()"
+    (retry)="retried = retried + 1"
+    (loadChildren)="loads.push($event.id)"
     (selectionChange)="chosen.push($event.id)"
   />`,
 })
@@ -55,6 +61,9 @@ class Host {
   selected = signal<NaifTreeId | null>(null);
   filter = signal('');
   rowState = signal<((n: NaifTreeNode) => string | null) | null>(null);
+  problem = signal<NaifProblem | null>(null);
+  retried = 0;
+  loads: NaifTreeId[] = [];
   chosen: string[] = [];
   readonly tree = viewChild.required(NaifTree);
 }
@@ -98,6 +107,24 @@ function setup(init: (host: Host) => void = () => undefined) {
     key,
     active,
   };
+}
+
+/** A tree whose objects have a menu (D-5). */
+@Component({
+  imports: [NaifTree, NaifTreeRowAction, NaifTreeRowMenu, NaifMenu, NaifMenuItem],
+  template: `<button id="before">Before</button>
+    <naif-tree label="Hosts and clusters" [nodes]="nodes" [(expanded)]="expanded">
+      <ng-template naifTreeRowAction let-node>
+        <naif-menu naifTreeRowMenu [context]="node.name">
+          <button naif-menu-item (click)="ran.push('migrate ' + node.id)">Migrate</button>
+        </naif-menu>
+      </ng-template>
+    </naif-tree>`,
+})
+class WithMenu {
+  nodes = TREE;
+  expanded = signal<ReadonlySet<NaifTreeId>>(new Set(['DC2']));
+  ran: string[] = [];
 }
 
 const click = (target: Element, type: 'click' | 'dblclick' = 'click') => {
@@ -233,6 +260,41 @@ describe('NaifTree', () => {
       expect(item('HV-DC2-N05').querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
     });
 
+    it('a closed branch keeps its own state and still says what worse is under it (D-1)', () => {
+      const { item } = setup((h) =>
+        h.nodes.set([
+          {
+            id: 'N03',
+            kind: 'host',
+            name: 'HV-DC2-N03',
+            status: 'watch',
+            statusText: 'Memory 74%',
+            children: [{ id: 'SQL', kind: 'vm', name: 'SQL-PRD-01', status: 'critical' }],
+          },
+          {
+            id: 'N04',
+            kind: 'host',
+            name: 'HV-DC2-N04',
+            status: 'critical',
+            children: [{ id: 'WEB', kind: 'vm', name: 'WEB-01', status: 'watch' }],
+          },
+        ]),
+      );
+      const host = item('HV-DC2-N03');
+      const dots = [...host.querySelectorAll('.naif-tree__dot')];
+      expect(dots.map((d) => d.className)).toEqual([
+        'naif-tree__dot naif-tree__dot--watch',
+        'naif-tree__dot naif-tree__dot--critical naif-tree__dot--ring',
+      ]);
+      expect(host.querySelector('.naif-tree__sr')?.textContent).toBe(', Memory 74%, issue inside');
+      const worse = item('HV-DC2-N04');
+      expect(
+        worse.querySelectorAll('.naif-tree__dot'),
+        'nothing worse below: its own dot',
+      ).toHaveLength(1);
+      expect(worse.querySelector('.naif-tree__sr')?.textContent).toBe(', Critical');
+    });
+
     it('a closed branch whose objects are unknown says so: a dashed ring, never healthy', () => {
       const { item } = setup((h) =>
         h.nodes.set([
@@ -315,6 +377,37 @@ describe('NaifTree', () => {
   });
 
   describe('keyboard (spec §14)', () => {
+    it('a letter goes to the next row that begins with it; quick letters spell (R-35)', () => {
+      let now = 1_000_000;
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const { tree, key, active, render } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      expect(active()).toBe('DC1');
+      key('n');
+      expect(active()).toBe('Nodes');
+      key('n');
+      expect(active(), 'the same letter again goes round').toBe('Networks');
+      now += 600;
+      key('d');
+      key('c');
+      key('2');
+      key('.');
+      key('t');
+      expect(active(), 'quick letters spell a name').toBe('DC2.TnD.CL.01');
+      clock.mockRestore();
+    });
+
+    it('PageDown and PageUp move a page of rows, and stop at the ends (R-35)', () => {
+      const { tree, key, active, render } = setup();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      key('PageDown');
+      expect(active(), 'an unmeasured tree pages by ten: the last of seven').toBe('Networks');
+      key('PageUp');
+      expect(active()).toBe('DC1');
+    });
+
     it('↑ ↓ move between the visible rows, Home End to the ends', () => {
       const { tree, key, active, render } = setup();
       tree()!.dispatchEvent(new FocusEvent('focus'));
@@ -511,6 +604,126 @@ describe('NaifTree', () => {
       host.filter.set('');
       render();
       expect(names()).toContain('DC1');
+    });
+  });
+
+  describe('a row’s menu (D-5)', () => {
+    it('Shift+F10 opens the active object’s menu; its item runs for that object; Esc comes back', () => {
+      const fixture = TestBed.createComponent(WithMenu);
+      fixture.detectChanges();
+      TestBed.tick();
+      const el = fixture.nativeElement as HTMLElement;
+      const tree = el.querySelector<HTMLElement>('[role="tree"]')!;
+      const press = (key: string, init: KeyboardEventInit = {}) => {
+        (document.activeElement ?? tree).dispatchEvent(
+          new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+        );
+        fixture.detectChanges();
+        TestBed.tick();
+      };
+      tree.focus();
+      tree.dispatchEvent(new FocusEvent('focus'));
+      fixture.detectChanges();
+      press('ArrowDown');
+      const row = el.querySelector<HTMLElement>('[role="treeitem"][data-naif-id="DC2"]')!;
+      expect(row.getAttribute('aria-haspopup')).toBe('menu');
+      const more = row.querySelector<HTMLButtonElement>('.naif-tree__more')!;
+      expect(more.tabIndex, 'the pointer’s way in, never a tab stop').toBe(-1);
+      press('F10', { shiftKey: true });
+      const item = el.querySelector<HTMLElement>('[naif-menu-item]')!;
+      expect(document.activeElement, 'the menu took the focus').toBe(item);
+      expect(el.querySelector('naif-menu')?.textContent).toContain('DC2');
+      press('Escape');
+      expect(document.activeElement, 'back on the tree').toBe(tree);
+      press('ContextMenu');
+      (document.activeElement as HTMLElement).click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.ran).toEqual(['migrate DC2']);
+    });
+
+    it('the ⋯ of a row opens its menu, for the pointer', () => {
+      const fixture = TestBed.createComponent(WithMenu);
+      fixture.detectChanges();
+      TestBed.tick();
+      const el = fixture.nativeElement as HTMLElement;
+      const row = el.querySelector<HTMLElement>('[role="treeitem"][data-naif-id="DC1"]')!;
+      row.querySelector<HTMLButtonElement>('.naif-tree__more')!.click();
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(el.querySelector('naif-menu')?.textContent).toContain('DC1');
+      expect(
+        el.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant'),
+      ).toBe(row.id);
+    });
+  });
+
+  describe('a branch whose children come later (D-5)', () => {
+    const LAZY: NaifTreeNode[] = [
+      N('DC3', 'datacenter', {}, [N('DC3.Prd.CL.01', 'cluster', { lazy: true })]),
+    ];
+
+    it('is a branch; opening it asks for its children once, and says Loading… in their place', () => {
+      const { item, items, render, host, tree, key, active } = setup((h) => {
+        h.nodes.set(LAZY);
+        h.expanded.set(new Set(['DC3']));
+      });
+      const cluster = item('DC3.Prd.CL.01');
+      expect(cluster.getAttribute('aria-expanded'), 'a branch before it has children').toBe(
+        'false',
+      );
+      click(cluster.querySelector('.naif-tree__twist')!);
+      render();
+      expect(host.loads).toEqual(['DC3.Prd.CL.01']);
+      expect(item('DC3.Prd.CL.01').getAttribute('aria-busy')).toBe('true');
+      const waiting = items()[2];
+      expect(waiting.textContent).toContain('Loading…');
+      expect(waiting.getAttribute('aria-level')).toBe('3');
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      key('End');
+      key('Enter');
+      expect(host.selected(), 'the waiting line is never chosen').toBeNull();
+      expect(active()).toBe('Loading…');
+      render();
+      expect(host.loads, 'asked once').toHaveLength(1);
+
+      host.nodes.set([
+        N('DC3', 'datacenter', {}, [
+          N('DC3.Prd.CL.01', 'cluster', { lazy: true }, [N('HV-DC3-N01', 'host')]),
+        ]),
+      ]);
+      render();
+      expect(items().map((i) => i.textContent?.trim())).toContain('HV-DC3-N01');
+      expect(item('DC3.Prd.CL.01').getAttribute('aria-busy')).toBeNull();
+    });
+  });
+
+  describe('a read that failed (R-29, R-7)', () => {
+    it('with no objects, the error stands in the tree’s place', () => {
+      const { el, host } = setup((h) => {
+        h.nodes.set([]);
+        h.problem.set({ kind: 'error', source: 'VMM', errorKind: 'HTTP 503' });
+      });
+      const state = el.querySelector('naif-state')!;
+      expect(state.classList).toContain('naif-state--error');
+      [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
+      expect(host.retried).toBe(1);
+    });
+
+    it('a refresh that failed: the tree stays, every mark unknown, "as of" above it', () => {
+      const asOf = new Date();
+      asOf.setHours(11, 46, 0, 0);
+      const { el, item } = setup((h) => h.problem.set({ kind: 'error', source: 'VMM', asOf }));
+      const line = el.querySelector('.naif-tree__problem naif-state')!;
+      expect(line.classList).toContain('naif-state--stale');
+      expect(line.textContent).toContain('Data as of 11:46');
+      const cluster = item('DC2.TnD.CL.01');
+      expect(
+        cluster.querySelector('.naif-tree__dot')?.classList,
+        'never critical-red, never green',
+      ).toContain('naif-tree__dot--unknown');
+      expect(cluster.querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
+      expect(el.querySelector('.naif-tree__dot--critical, .naif-tree__dot--watch')).toBeNull();
     });
   });
 

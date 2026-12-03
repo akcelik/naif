@@ -11,6 +11,7 @@ import {
   ViewEncapsulation,
   afterNextRender,
   computed,
+  contentChild,
   effect,
   inject,
   input,
@@ -21,12 +22,15 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { naifWarn } from '../dev/warn';
-import { NaifState } from '../state/state';
+import { NaifMenu } from '../menu/menu';
+import { NaifProblem, NaifState } from '../state/state';
 import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NAIF_KINDS } from '../glyph/glyph';
 import { NaifIcon } from '../icon/icon';
 import { NaifTooltips } from '../tooltip/tooltip';
+import { NAIF_TREE_ROW_MENU, NaifTreeRowAction } from './tree-slots';
 import {
   NaifTreeId,
   NaifTreeIndex,
@@ -37,6 +41,7 @@ import {
   naifTreeRows,
   naifTreeSeverity,
   naifTreeWindow,
+  NAIF_TREE_WAITING,
 } from './tree-model';
 import { NAIF_TREE_TEXT, naifTreeStateText } from './tree-text';
 
@@ -48,6 +53,10 @@ const STEP = 4;
 const UNMEASURED = 40;
 /** The filter waits this long after the last keystroke (spec §14, mandatory). */
 const DEBOUNCE = 120;
+/** Quick letters spell a name; a pause this long starts a new one, as in the menu. */
+const TYPEAHEAD_RESET = 500;
+/** A page of rows where nothing measured the tree (jsdom, before the first layout). */
+const PAGE_UNMEASURED = 10;
 /** `--nf-tree-row` until the theme has been read. */
 const ROW = 30;
 
@@ -91,6 +100,12 @@ interface Drawn {
   /** The signal's mark: a filled dot, a ring (trouble inside), a dashed ring (unknown). */
   mark: 'watch' | 'critical' | 'unknown' | null;
   ring: boolean;
+  /** A closed branch with its own state and worse below it: that worse, as a ring beside (D-1). */
+  inside: 'watch' | 'critical' | null;
+  /** An open lazy branch whose children are asked for: `aria-busy`. */
+  busy: boolean;
+  /** The object has a menu (a row action is given; not a group, not a waiting line). */
+  menu: boolean;
   /** What a screen reader hears after the name: ", Degraded", ", issue inside". */
   said: string;
   count: string | null;
@@ -147,9 +162,25 @@ interface Drawn {
   selector: 'naif-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifState, NaifTreeName],
+  imports: [NaifIcon, NaifState, NaifTreeName, NgTemplateOutlet],
+  providers: [{ provide: NAIF_TREE_ROW_MENU, useFactory: () => signal<NaifMenu | null>(null) }],
   viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifTreeStateText }],
-  template: `@if (rows().length) {
+  template: `@if (problemLine(); as p) {
+      <div class="naif-tree__problem">
+        <naif-state
+          [state]="p.kind === 'partial' ? 'partial' : 'stale'"
+          noun="objects"
+          [source]="p.source ?? ''"
+          [since]="p.since ?? null"
+          [asOf]="p.asOf ?? null"
+          [sentence]="p.sentence ?? ''"
+          [retryable]="p.retryable ?? true"
+          [live]="false"
+          (retry)="retry.emit()"
+        />
+      </div>
+    }
+    @if (rows().length) {
       <div
         #scroll
         class="naif-tree__scroll"
@@ -164,6 +195,7 @@ interface Drawn {
         (focus)="onFocus()"
         (blur)="focused.set(false)"
         (pointerdown)="keys.set(false)"
+        (contextmenu)="onContextMenu($event)"
       >
         <div #sizer class="naif-tree__rows" [style.height.px]="rows().length * rowHeight()">
           @for (d of drawn(); track d.row.id) {
@@ -178,6 +210,10 @@ interface Drawn {
               [class.naif-tree__row--open]="d.row.open"
               [class.naif-tree__row--selected]="d.selected"
               [class.naif-tree__row--active]="d.active"
+              [class.naif-tree__row--waiting]="d.row.waiting"
+              [class.naif-tree__row--menu]="menuFor() === d.row.id"
+              [attr.aria-haspopup]="d.menu ? 'menu' : null"
+              [attr.aria-busy]="d.busy ? 'true' : null"
               [attr.data-naif-state]="d.state"
               [attr.aria-level]="d.row.depth + 1"
               [attr.aria-setsize]="d.row.setSize"
@@ -196,7 +232,7 @@ interface Drawn {
                   <naif-icon name="chev-r" [size]="12" />
                 }
               </span>
-              @if (!d.group) {
+              @if (!d.group && !d.row.waiting) {
                 <naif-icon class="naif-tree__glyph" [name]="d.icon" weight="glyph" />
               }
               @if (d.parts; as p) {
@@ -222,12 +258,17 @@ interface Drawn {
               @if (d.said) {
                 <span class="naif-tree__sr">{{ d.said }}</span>
               }
-              @if (d.mark || d.count || d.row.node.meta) {
+              @if (d.mark || d.inside || d.count || d.row.node.meta) {
                 <span class="naif-tree__signal" aria-hidden="true">
                   @if (d.mark) {
                     <span
                       class="naif-tree__dot naif-tree__dot--{{ d.mark }}"
                       [class.naif-tree__dot--ring]="d.ring"
+                    ></span>
+                  }
+                  @if (d.inside) {
+                    <span
+                      class="naif-tree__dot naif-tree__dot--{{ d.inside }} naif-tree__dot--ring"
                     ></span>
                   }
                   @if (d.row.node.meta) {
@@ -238,13 +279,49 @@ interface Drawn {
                   }
                 </span>
               }
+              @if (d.menu) {
+                <button
+                  type="button"
+                  class="naif-tree__more"
+                  tabindex="-1"
+                  aria-hidden="true"
+                  (click)="openMenuAt(d.row, $event)"
+                >
+                  <naif-icon name="more" [size]="14" />
+                </button>
+              }
             </div>
           }
         </div>
       </div>
     }
+    @if (rowAction(); as action) {
+      @if (menuNode(); as node) {
+        <ng-container
+          [ngTemplateOutlet]="action.template"
+          [ngTemplateOutletContext]="{
+            $implicit: node,
+            node,
+            label: text.actionsFor(node.name),
+          }"
+        />
+      }
+    }
     <div class="naif-tree__none" [attr.lang]="text.lang" aria-live="polite">
-      @if (!rows().length && queryText()) {
+      @if (!nodes().length && problem()?.kind === 'error') {
+        @let p = problem()!;
+        <naif-state
+          state="error"
+          noun="objects"
+          [sentence]="p.sentence ?? ''"
+          [source]="p.source ?? ''"
+          [errorKind]="p.errorKind ?? ''"
+          [requestId]="p.requestId ?? ''"
+          [retryable]="p.retryable ?? true"
+          [live]="false"
+          (retry)="retry.emit()"
+        />
+      } @else if (!rows().length && queryText()) {
         <naif-state
           state="no-match"
           noun="objects"
@@ -399,6 +476,10 @@ interface Drawn {
       .naif-tree__row--off .naif-tree__name {
         color: var(--nf-text-tertiary);
       }
+      /* A lazy branch's children asked for: one quiet line, no glyph (§19). */
+      .naif-tree__row--waiting .naif-tree__name {
+        color: var(--nf-text-tertiary);
+      }
       /* A group is a label, not an object: no glyph, the LABEL's type. */
       .naif-tree__row--group .naif-tree__name {
         margin-inline-start: 6px;
@@ -425,6 +506,38 @@ interface Drawn {
         align-items: center;
         gap: 8px;
         margin-inline-start: 10px;
+      }
+      /* The objects' menu, for the pointer (D-5): a quiet ⋯ at the row's end,
+         on the row under the pointer and on the active one; never a tab
+         stop — the tree is one, and Shift+F10 opens the menu there. Felt,
+         not drawn: a plate on hover, as a ghost button (K-7). */
+      .naif-tree__more {
+        display: none;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        margin-inline-start: 6px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--nf-text-secondary);
+        cursor: pointer;
+        transition: background-color var(--nf-motion-hover);
+      }
+      .naif-tree__row:is(
+          :hover,
+          [data-naif-state~='hover'],
+          .naif-tree__row--active,
+          .naif-tree__row--menu
+        )
+        .naif-tree__more {
+        display: inline-flex;
+      }
+      .naif-tree__more:hover,
+      .naif-tree__row--menu .naif-tree__more {
+        background: var(--nf-fill-plate-hover);
       }
       .naif-tree__dot {
         display: inline-block;
@@ -481,6 +594,9 @@ interface Drawn {
          highlight, the keyboard's row an inner line; the marks keep their
          shapes in the text colour; the match is the system's mark. */
       @media (forced-colors: active) {
+        .naif-tree__more {
+          border: 1px solid ButtonText;
+        }
         .naif-tree__row:is(:hover, [data-naif-state~='hover']) {
           outline: 1px solid CanvasText;
           outline-offset: -1px;
@@ -564,6 +680,38 @@ export class NaifTree {
   readonly rowState = input<((node: NaifTreeNode) => string | null | undefined) | null>(null);
   /** An object was chosen — a click, Enter or Space — even the one already selected. */
   readonly selectionChange = output<NaifTreeNode>();
+  /**
+   * `(loadChildren)`: a lazy branch was opened and has no children yet (D-5): fetch them and
+   * give them in `nodes`. Asked once per opening; "Loading…" stands in
+   * their place meanwhile.
+   */
+  readonly loadChildren = output<NaifTreeNode>();
+  private readonly asked = new Set<NaifTreeId>();
+
+  // ── the objects' menu (D-5) ──
+  protected readonly rowAction = contentChild(NaifTreeRowAction);
+  private readonly rowMenu = inject(NAIF_TREE_ROW_MENU, { self: true });
+  /** The object the menu is drawn for; the menu is made once it is asked for. */
+  protected readonly menuNode = signal<NaifTreeNode | null>(null);
+  /** The row whose menu is open. */
+  protected readonly menuFor = signal<NaifTreeId | null>(null);
+  /**
+   * A read that failed or answered in part (spec §19; review R-29, R-7):
+   * with no objects the error stands in the tree's place; with the tree on
+   * screen a failed refresh keeps it, every mark the dashed ring of the
+   * unknown, under a line with "as of" and Retry now; a partial answer
+   * warns above the live tree. `(retry)` asks again.
+   */
+  readonly problem = input<NaifProblem | null>(null);
+  readonly retry = output<void>();
+  /** A refresh failed with the tree on screen: every state is stale. */
+  protected readonly failed = computed(
+    () => this.problem()?.kind === 'error' && this.nodes().length > 0,
+  );
+  protected readonly problemLine = computed(() => {
+    const p = this.problem();
+    return p && (p.kind === 'partial' || this.nodes().length > 0) ? p : null;
+  });
 
   private readonly scrollRef = viewChild<ElementRef<HTMLElement>>('scroll');
   private readonly sizerRef = viewChild<ElementRef<HTMLElement>>('sizer');
@@ -600,8 +748,13 @@ export class NaifTree {
       const entries = src.index.entries;
       if (src.id !== null && !entries.has(src.id) && prev?.source.id === src.id) return prev.value;
       const chain: NaifTreeId[] = [];
-      for (let id = src.id; id !== null && entries.has(id); id = entries.get(id)!.parent)
+      let id = src.id;
+      // A waiting line belongs to its branch: its lineage goes on from there.
+      if (id !== null && !entries.has(id) && id.endsWith(NAIF_TREE_WAITING)) {
         chain.push(id);
+        id = id.slice(0, -NAIF_TREE_WAITING.length);
+      }
+      for (; id !== null && entries.has(id); id = entries.get(id)!.parent) chain.push(id);
       return chain;
     },
   });
@@ -661,16 +814,30 @@ export class NaifTree {
     const mono = this.mono();
     const state = this.rowState();
     const h = this.rowHeight();
+    const failed = this.failed();
+    const hasMenu = !!this.rowAction();
     const kinds = NAIF_KINDS as Readonly<Record<string, { icon: string }>>;
-    return this.shown().map((row) => {
+    return this.shown().map((shownRow) => {
+      // The waiting line says the tree's own word.
+      const row = shownRow.waiting
+        ? { ...shownRow, node: { ...shownRow.node, name: this.text.loading } }
+        : shownRow;
       const node = row.node;
       const group = node.kind === 'group';
       let mark: Drawn['mark'] = null;
       let ring = false;
+      let inside: Drawn['inside'] = null;
       let said = node.off ? this.text.off : '';
-      if (naifTreeSeverity(node.status)) {
+      const own = naifTreeSeverity(node.status);
+      if (own) {
         mark = node.status as 'watch' | 'critical' | 'unknown';
         said += this.text.state(node.statusText || this.text.stateWords[mark]);
+        // A closed node keeps its own state and still says what worse is
+        // under it (D-1; UIStruct d2f0515): the ring stands beside the dot.
+        if (row.branch && !row.open && row.worst > own && row.worst >= 2) {
+          inside = row.worst === 3 ? 'critical' : 'watch';
+          said += this.text.issueInside;
+        }
       } else if (row.branch && !row.open && row.worst === 1) {
         // Nothing worse below, but something not known: the dashed ring (K-23).
         mark = 'unknown';
@@ -679,6 +846,13 @@ export class NaifTree {
         mark = row.worst === 3 ? 'critical' : 'watch';
         ring = true;
         said += this.text.issueInside;
+      }
+      // Stale is never healthy, nor alarming: every mark the unknown's ring.
+      if (failed && mark) {
+        mark = 'unknown';
+        ring = false;
+        inside = null;
+        said = (node.off ? this.text.off : '') + this.text.state(this.text.stateWords.unknown);
       }
       const closed = row.branch && !row.open;
       const m = row.match;
@@ -694,6 +868,9 @@ export class NaifTree {
         state: state?.(node) || null,
         mark,
         ring,
+        inside,
+        busy: row.branch && row.open && !!node.lazy && !node.children?.length,
+        menu: hasMenu && !group && !row.waiting,
         said,
         count: closed && node.count !== undefined ? this.numbers.format(node.count) : null,
         parts: m
@@ -729,6 +906,41 @@ export class NaifTree {
       }
       const timer = setTimeout(() => this.applyQuery(raw), DEBOUNCE);
       onCleanup(() => clearTimeout(timer));
+    });
+
+    // The objects' menu closed: the focus comes back to the tree, unless
+    // the user took it elsewhere (a press outside the menu).
+    effect((onCleanup) => {
+      const menu = this.rowMenu();
+      if (!menu) return;
+      const sub = menu.closed.subscribe(() => {
+        this.menuFor.set(null);
+        const at = this.doc.activeElement;
+        const tree = this.scrollRef()?.nativeElement;
+        if (!tree || at === tree) return;
+        if (!at || at === this.doc.body || this.host.contains(at))
+          tree.focus({ preventScroll: true });
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
+
+    // A lazy branch opened with nothing in it yet: ask for its children,
+    // once per opening (D-5). Forget it when it closes or they come.
+    effect(() => {
+      const open = this.expanded();
+      const entries = this.index().entries;
+      untracked(() => {
+        for (const id of [...this.asked]) {
+          const node = entries.get(id)?.node;
+          if (!open.has(id) || !node || node.children?.length) this.asked.delete(id);
+        }
+        for (const id of open) {
+          const node = entries.get(id)?.node;
+          if (!node?.lazy || node.children?.length || this.asked.has(id)) continue;
+          this.asked.add(id);
+          this.loadChildren.emit(node);
+        }
+      });
     });
 
     // The scroll area comes and goes with the rows: watch its size.
@@ -833,6 +1045,12 @@ export class NaifTree {
     const rows = this.rows();
     if (!rows.length) return;
     const row = this.active();
+    // Shift+F10 or the Menu key: the active object's menu (D-5).
+    if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu') {
+      if (row) this.openMenu(row, null);
+      event.preventDefault();
+      return;
+    }
     const last = rows.length - 1;
     const rtl = this.doc.defaultView?.getComputedStyle(this.host).direction === 'rtl';
     const inward = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -849,6 +1067,12 @@ export class NaifTree {
         break;
       case 'End':
         this.go(last);
+        break;
+      case 'PageDown':
+        this.go(row ? Math.min(row.index + this.page(), last) : 0);
+        break;
+      case 'PageUp':
+        this.go(row ? Math.max(row.index - this.page(), 0) : 0);
         break;
       case inward:
         if (!row) this.go(0);
@@ -870,10 +1094,44 @@ export class NaifTree {
         else this.go(0);
         break;
       default:
-        return;
+        if (event.key.length !== 1 || event.key === ' ') return;
+        this.typeahead(event.key, row ? row.index : -1);
     }
     this.keys.set(true);
     event.preventDefault();
+  }
+
+  private typed = '';
+  private typedAt = 0;
+
+  /** A page of rows: what the tree shows, less one row of overlap. */
+  private page(): number {
+    const view = this.view();
+    if (!view || view.height <= 0) return PAGE_UNMEASURED;
+    return Math.max(1, Math.floor(view.height / this.rowHeight()) - 1);
+  }
+
+  /**
+   * A letter goes to the next row that begins with it; quick letters spell
+   * a name; the same letter again goes round (WAI-ARIA tree; review R-35).
+   */
+  private typeahead(key: string, at: number): void {
+    const now = Date.now();
+    if (now - this.typedAt > TYPEAHEAD_RESET) this.typed = '';
+    this.typedAt = now;
+    const lang = this.text.lang || undefined;
+    this.typed += key.toLocaleLowerCase(lang);
+    const same = [...this.typed].every((c) => c === this.typed[0]);
+    const word = same ? this.typed[0] : this.typed;
+    const rows = this.rows();
+    const start = same || at < 0 ? at + 1 : at;
+    for (let k = 0; k < rows.length; k++) {
+      const i = (start + k) % rows.length;
+      if (rows[i].node.name.toLocaleLowerCase(lang).startsWith(word)) {
+        this.go(i);
+        return;
+      }
+    }
   }
 
   protected onClick(event: MouseEvent): void {
@@ -885,6 +1143,38 @@ export class NaifTree {
       return;
     }
     this.choose(row);
+  }
+
+  /** The ⋯ of a row, for the pointer: the row's menu, beside it. */
+  protected openMenuAt(row: NaifTreeRow, event: MouseEvent): void {
+    // Not a press on the row: the row is not chosen.
+    event.stopPropagation();
+    this.openMenu(row, event.currentTarget as HTMLElement);
+  }
+
+  /** The right button on a row: its menu. */
+  protected onContextMenu(event: MouseEvent): void {
+    const row = this.rowOf(event.target);
+    if (!row || !this.rowAction() || row.waiting || row.node.kind === 'group') return;
+    event.preventDefault();
+    this.openMenu(row, null);
+  }
+
+  /**
+   * Open the objects' menu for a row, next to `anchor` (its ⋯) or the row
+   * itself. The row becomes the active one; the menu is made for its object
+   * and opened once drawn, the focus on its first item.
+   */
+  private openMenu(row: NaifTreeRow, anchor: HTMLElement | null): void {
+    if (!this.rowAction() || row.waiting || row.node.kind === 'group') return;
+    this.activeId.set(row.id);
+    this.menuNode.set(row.node);
+    this.menuFor.set(row.id);
+    const dom = this.domId(row.id);
+    this.afterRender(() => {
+      const at = anchor?.isConnected ? anchor : this.host.querySelector<HTMLElement>(`#${dom}`);
+      if (at) this.rowMenu()?.open(at, 'first');
+    });
   }
 
   /** A double click opens or closes an object's branch (a group opens on one click). */
@@ -965,6 +1255,7 @@ export class NaifTree {
   /** Choose a row: an object is selected; a group, a label, opens or closes. */
   private choose(row: NaifTreeRow): void {
     this.activeId.set(row.id);
+    if (row.waiting) return;
     if (row.node.kind === 'group') {
       this.toggle(row);
       return;

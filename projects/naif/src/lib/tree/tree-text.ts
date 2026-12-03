@@ -23,6 +23,10 @@ export interface NaifTreeText {
   unknownInside: string;
   /** Heard after the name of an object that is off (the name's tone says it to the eye). */
   off: string;
+  /** In place of a lazy branch's children while they are asked for. */
+  loading: string;
+  /** The name a row's menu is opened for: "Actions for HV-DC2-N03". */
+  actionsFor: (name: string) => string;
   /** The tree panel's band tools and filter. */
   reveal: string;
   collapseAll: string;
@@ -39,6 +43,8 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   issueInside: ', issue inside',
   unknownInside: ', unknown inside',
   off: ', Off',
+  loading: 'Loading…',
+  actionsFor: (name) => `Actions for ${name}`,
   reveal: 'Reveal selected object',
   collapseAll: 'Collapse all',
   filter: 'Filter inventory',

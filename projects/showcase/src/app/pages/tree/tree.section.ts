@@ -8,7 +8,12 @@ import {
   NaifTree,
   NaifTreeId,
   NaifTreeNode,
+  NaifMenu,
+  NaifMenuItem,
+  NaifProblem,
   NaifTreePanel,
+  NaifTreeRowAction,
+  NaifTreeRowMenu,
   naifTreePath,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -72,6 +77,9 @@ const SIGNALS: NaifTreeNode[] = [
     N('HV-DC2-N06', 'host', { count: 2 }, [
       N('CBS-APP-06', 'vm', { status: 'unknown' }),
       N('CBS-APP-07', 'vm', { status: 'unknown' }),
+    ]),
+    N('HV-DC2-N07', 'host', { status: 'watch', statusText: 'Memory 74%', count: 1 }, [
+      N('SQL-PRD-02', 'vm', { status: 'critical', statusText: 'Failed' }),
     ]),
   ]),
   N('Storage', 'group', { count: 1 }, [N('DC2.TnD.VG.01', 'vg')]),
@@ -146,7 +154,18 @@ const NORMAL: Record<string, string> = {
 @Component({
   selector: 'app-tree-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifTree, NaifTreePanel, NaifCard, NaifCardContext],
+  imports: [
+    Demo,
+    ApiTable,
+    NaifTree,
+    NaifTreePanel,
+    NaifTreeRowAction,
+    NaifTreeRowMenu,
+    NaifMenu,
+    NaifMenuItem,
+    NaifCard,
+    NaifCardContext,
+  ],
   template: `
     <section class="component" id="tree" aria-labelledby="tree-h">
       <div class="component__label nf-cetvel" lang="en">§14 · Tree</div>
@@ -338,6 +357,61 @@ if (d &gt; 0)
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="F"
+        heading="Menü ve sonradan gelen dal"
+        description="Nesnenin menüsü ağaç için bir kez yazılır (naifTreeRowAction): klavyede etkin satırda Shift+F10 ya da Menu tuşu, imleçte satırın sonundaki sessiz ⋯ ya da sağ tık açar; Esc odağı ağaca geri verir. ⋯ hiçbir zaman sekme durağı değildir. DC3'ün cluster'ları lazy: açılınca (loadChildren) bir kez çıkar, çocuklar gelene kadar yerlerinde sessiz bir Loading… satırı durur."
+      >
+        <ng-template>
+          <naif-tree-panel class="menu__panel" heading="DC3" summary="2 clusters" total="lazy">
+            <naif-tree
+              label="DC3"
+              [nodes]="lazyNodes()"
+              [(expanded)]="lazyOpen"
+              (loadChildren)="fetchChildren($event)"
+            >
+              <ng-template naifTreeRowAction let-node>
+                <naif-menu naifTreeRowMenu [context]="node.name">
+                  <button naif-menu-item icon="refresh" (click)="did('Refresh', node)">
+                    Refresh
+                  </button>
+                  <button naif-menu-item (click)="did('Put in maintenance', node)">
+                    Put in maintenance
+                  </button>
+                </naif-menu>
+              </ng-template>
+            </naif-tree>
+          </naif-tree-panel>
+          <p class="readout" lang="tr" aria-live="polite">{{ menuSaid() }}</p>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="G"
+        heading="Okunamadı"
+        description="Başarısız okuma boş değildir (§19). Yenileme düşerse ağaç yerinde kalır ama hiçbir işareti sağlıklı ya da alarmlı görünmez: hepsi bilinmeyenin kesik halkası, üstte as of ve Retry now. İlk okuma düşerse hata ağacın yerinde durur."
+      >
+        <ng-template>
+          <div class="failures">
+            <naif-tree-panel heading="Hosts & clusters" [summary]="summary" [total]="total">
+              <naif-tree
+                label="Hosts and clusters, refresh failed"
+                [nodes]="signals"
+                [expanded]="signalsOpen"
+                [problem]="failedRefresh"
+              />
+            </naif-tree-panel>
+            <naif-tree-panel heading="Hosts & clusters" summary="—" total="—">
+              <naif-tree
+                label="Hosts and clusters, first read failed"
+                [nodes]="[]"
+                [problem]="failedFirst"
+              />
+            </naif-tree-panel>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTree"
         [rows]="[
@@ -386,6 +460,12 @@ if (d &gt; 0)
           ['meta', 'string', '—', 'Sağda her zaman, mono: VLAN 210'],
           ['off', 'boolean', 'false', 'Ad text-tertiary; “Off” söylenir'],
           ['children', 'NaifTreeNode[]', '—', 'Alt düğümler'],
+          [
+            'lazy',
+            'boolean',
+            'false',
+            'Çocuklar sonra gelir: dal sayılır, açılınca (loadChildren)',
+          ],
         ]"
       />
       <app-api-table
@@ -540,7 +620,23 @@ if (d &gt; 0)
           padding-bottom: 12px;
         }
       }
-      .none__panel {
+      .none__panel,
+      .menu__panel {
+        width: 340px;
+        max-width: 100%;
+      }
+      .readout {
+        min-height: 1.4em;
+        margin: 12px 0 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
+      .failures {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+      .failures > naif-tree-panel {
         width: 340px;
         max-width: 100%;
       }
@@ -573,6 +669,43 @@ export class TreeSection {
     ['· · · ├', 'yaprak, ardından kardeşi var'],
     ['· · · └', 'son yaprak'],
   ];
+  // F · the objects' menu, and branches that come later
+  protected readonly lazyNodes = signal<NaifTreeNode[]>([
+    N('DC3', 'datacenter', {}, [
+      N('DC3.Prd.CL.01', 'cluster', { lazy: true }),
+      N('DC3.TnD.CL.01', 'cluster', { lazy: true }),
+    ]),
+  ]);
+  protected readonly lazyOpen = signal<ReadonlySet<NaifTreeId>>(new Set(['DC3']));
+  protected readonly menuSaid = signal('');
+  protected fetchChildren(node: NaifTreeNode): void {
+    const hosts = [1, 2, 3].map((k) => N(`${node.id.slice(0, 3)}-HV-N0${k}`, 'host'));
+    setTimeout(() => {
+      this.lazyNodes.update((roots) =>
+        roots.map((dc) => ({
+          ...dc,
+          children: dc.children?.map((c) => (c.id === node.id ? { ...c, children: hosts } : c)),
+        })),
+      );
+    }, 900);
+  }
+  protected did(action: string, node: NaifTreeNode): void {
+    this.menuSaid.set(`${action}: ${node.name}`);
+  }
+
+  // G · a read that failed
+  protected readonly failedRefresh: NaifProblem = {
+    kind: 'error',
+    source: 'VMM-DC2',
+    asOf: new Date(Date.UTC(2026, 11, 1, 10, 46)),
+  };
+  protected readonly failedFirst: NaifProblem = {
+    kind: 'error',
+    sentence: 'VMM-DC2 did not answer. The inventory of DC2 cannot be shown.',
+    source: 'VMM-DC2',
+    errorKind: 'HTTP 503',
+  };
+
   protected readonly signals = SIGNALS;
   protected readonly signalsOpen = SIGNALS_OPEN;
   protected readonly signalNotes = [
@@ -584,6 +717,7 @@ export class TreeSection {
     'Kapalı VM: ad geri çekilir',
     'Kendi durumu (critical); yaprakta sayaç yok',
     'İçeride bilinmeyen: kesik halka (K-23)',
+    'Kendi durumu ve içeride daha kötüsü: nokta ve halka (D-1)',
     'Kapalı grup: sayaç 1',
   ];
   protected readonly states = STATES.map((s) => ({

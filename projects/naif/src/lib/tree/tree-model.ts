@@ -29,6 +29,12 @@ export interface NaifTreeNode {
   readonly meta?: string;
   readonly off?: boolean;
   readonly children?: readonly NaifTreeNode[];
+  /**
+   * Its children are not loaded yet (D-5): it is a branch all the same, and
+   * opening it asks for them with the tree's `(loadChildren)`; "Loading…" stands in
+   * their place until `children` arrives.
+   */
+  readonly lazy?: boolean;
 }
 
 /**
@@ -147,7 +153,12 @@ export interface NaifTreeRow {
   readonly worst: NaifTreeSeverity;
   /** Where the filter matched the name, `[start, end)`: the part set in `<mark>`. */
   readonly match: readonly [number, number] | null;
+  /** The "Loading…" line under an open lazy branch whose children have not come. */
+  readonly waiting?: boolean;
 }
+
+/** The id of a lazy branch's waiting line: its branch's id and this. */
+export const NAIF_TREE_WAITING = '\u0000loading';
 
 /** The filter's form of a query: trimmed and lower-cased. */
 export function naifTreeQuery(filter: string | null | undefined): string {
@@ -188,8 +199,9 @@ export function naifTreeRows(
     shown.forEach((node, i) => {
       const entry = entries.get(node.id)!;
       const last = i === shown.length - 1;
-      const branch = !!node.children?.length;
-      const forced = !!q && branch && node.children!.some((c) => keep.has(c.id));
+      const pending = !!node.lazy && !node.children?.length;
+      const branch = !!node.children?.length || pending;
+      const forced = !!q && !pending && branch && node.children!.some((c) => keep.has(c.id));
       const open = q ? forced : branch && expanded.has(node.id);
       let match: [number, number] | null = null;
       if (q) {
@@ -214,7 +226,28 @@ export function naifTreeRows(
         worst: entry.worst,
         match,
       });
-      if (open) walk(node.children!, depth + 1, [...guides, !last]);
+      if (open && pending) {
+        // Its children are asked for: one quiet line in their place.
+        const at = depth + 1;
+        const under = [...guides, !last];
+        rows.push({
+          node: { id: node.id + NAIF_TREE_WAITING, kind: 'loading', name: '' },
+          id: node.id + NAIF_TREE_WAITING,
+          index: rows.length,
+          depth: at,
+          guides: under,
+          last: true,
+          cols: naifTreeGuides(at, under, true),
+          branch: false,
+          open: false,
+          forced: false,
+          setSize: 1,
+          posInSet: 1,
+          worst: 0,
+          match: null,
+          waiting: true,
+        });
+      } else if (open) walk(node.children!, depth + 1, [...guides, !last]);
     });
   };
   walk(index.roots, 0, []);
