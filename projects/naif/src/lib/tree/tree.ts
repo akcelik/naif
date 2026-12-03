@@ -646,11 +646,15 @@ export class NaifTree {
       let mark: Drawn['mark'] = null;
       let ring = false;
       let said = node.off ? this.text.off : '';
-      if (naifTreeSeverity(node.status) || node.status === 'unknown') {
+      if (naifTreeSeverity(node.status)) {
         mark = node.status as 'watch' | 'critical' | 'unknown';
         said += this.text.state(node.statusText || this.text.stateWords[mark]);
+      } else if (row.branch && !row.open && row.worst === 1) {
+        // Nothing worse below, but something not known: the dashed ring (K-23).
+        mark = 'unknown';
+        said += this.text.unknownInside;
       } else if (row.branch && !row.open && row.worst) {
-        mark = row.worst === 2 ? 'critical' : 'watch';
+        mark = row.worst === 3 ? 'critical' : 'watch';
         ring = true;
         said += this.text.issueInside;
       }

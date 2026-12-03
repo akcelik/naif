@@ -45,7 +45,7 @@ class Host {
   six = signal(true);
   tone = signal<NaifStatTone>('watch');
   stale = signal(false);
-  asOf = new Date(Date.UTC(2026, 11, 2, 8, 46, 0));
+  asOf: Date | null = new Date(Date.UTC(2026, 11, 2, 8, 46, 0));
   oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 }
 
@@ -137,6 +137,16 @@ describe('NaifStatStrip', () => {
     expect(time.getAttribute('datetime')).toBe('2026-12-02T08:46:00Z');
     expect(time.textContent, 'HH:mm in the user’s zone').toMatch(/^\d\d:\d\d$/);
     expect(asOf.textContent).toContain('as of');
+  });
+
+  it('stale with no time still draws the dashed ring and says "out of date"', () => {
+    const { fixture, host, stats } = setup();
+    host.stale.set(true);
+    host.asOf = null;
+    fixture.detectChanges();
+    const asOf = stats()[5].querySelector('.naif-stat__as-of');
+    expect(asOf?.querySelector('.naif-stat__ring')).not.toBeNull();
+    expect(asOf?.textContent?.trim()).toBe('out of date');
   });
 
   it('six cells: six across, three, then two; the first of each row starts flush', () => {

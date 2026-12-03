@@ -33,6 +33,8 @@
 
 ## 1. Ekran yanlış söylüyor
 
+> **Durum (3 Aralık 2026):** R-1…R-13 kapandı, D-2 ile birlikte (K-23). Ağacın bütün için stale / "as of" hâli (R-7'nin ikinci yarısı) 4. gruba, API boşluklarına kaldı.
+
 **R-1 · Datagrid: kimliği olmayan ya da tekrarlanan satırlar birleşiyor.** hata · sınandı
 - Yer: `datagrid/datagrid.ts:1068` (varsayılan `trackBy`, `row.id`), `:1486-1491`, `:1475`.
 - Ders: UIStruct 93ed0cc, `datagrid-rowid-undefined-merges-rows.md`.

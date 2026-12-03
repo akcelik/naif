@@ -123,6 +123,13 @@ describe('NaifStatus', () => {
     expect(status.querySelector('.naif-status__as-of')).toBeNull();
   });
 
+  it('stale with no time still says so, in words: never only "Running"', () => {
+    const { fixture, host, status } = setup();
+    host.stale.set(true);
+    fixture.detectChanges();
+    expect(status.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· out of date');
+  });
+
   it('srLabel adds the state word for a screen reader only', () => {
     const { fixture, host, status } = setup();
     expect(status.querySelector('.naif-status__sr')).toBeNull();

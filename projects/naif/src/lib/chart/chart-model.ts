@@ -17,6 +17,8 @@ export interface NaifChartPoint {
 /** A named series of observations (raw: the chart samples them itself). */
 export interface NaifChartSeries {
   name: string;
+  /** What the series is known by when names repeat (two hosts of one name); its name otherwise. */
+  id?: string;
   points: readonly NaifChartPoint[];
 }
 

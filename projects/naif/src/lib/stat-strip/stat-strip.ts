@@ -299,6 +299,10 @@ export class NaifStatStrip {
           ><span class="naif-stat__ring" aria-hidden="true"></span>as of
           <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time></span
         >
+      } @else if (stale()) {
+        <span class="naif-stat__as-of"
+          ><span class="naif-stat__ring" aria-hidden="true"></span>out of date</span
+        >
       }
     </dd>
     @if (sub()) {

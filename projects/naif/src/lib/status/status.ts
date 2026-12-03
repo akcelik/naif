@@ -30,7 +30,7 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
  * last state was, the mark turns to the dashed ring and the words go quiet.
  * Give `asOf` with it — the time of the last observation — and the status
  * reads "… · as of 11:46", in the user's time zone, with the ISO UTC instant
- * on hover.
+ * on hover; without it, "… · out of date", so the words never read as live.
  *
  * The mark is hidden from assistive technology; the words carry the state.
  * When they do not say it ("CPU 71%"), `srLabel` adds the state word for a
@@ -50,6 +50,8 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
       <span class="naif-status__as-of">
         · as of <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time>
       </span>
+    } @else if (stale()) {
+      <span class="naif-status__as-of">· out of date</span>
     }`,
   host: {
     class: 'naif-status',

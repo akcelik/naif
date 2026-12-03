@@ -74,6 +74,8 @@ export interface NaifChartText {
   eventAt: (label: string, time: string) => string;
   /** "Data is stale since 16:05." */
   staleSince: (time: string) => string;
+  /** "Data is stale." — when the time of the last good reading is not known. */
+  staleUnknown: string;
   /** How to read the values with the keyboard. */
   keys: string;
   /** "7 volumes, highest DC2.CSV.Prd.T01.L003 at 83.0%." */
@@ -130,6 +132,7 @@ export const NAIF_CHART_TEXT_EN: NaifChartText = {
   stays: (guardrail) => `No series crosses the ${guardrail} guardrail.`,
   eventAt: (label, time) => `${label} at ${time}.`,
   staleSince: (time) => `Data is stale since ${time}.`,
+  staleUnknown: 'Data is stale.',
   keys: 'The arrow keys read the values.',
   ranking: (heading, context, count, noun) =>
     `${heading}${context ? `, ${context}` : ''}: ${count} ${noun}.`,

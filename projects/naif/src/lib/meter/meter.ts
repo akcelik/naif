@@ -25,8 +25,12 @@ export type NaifMeterSurface = 'sheet' | 'ground';
  * 0.4% still shows. Thresholds are policy data: they come from the API, never
  * from a constant in the page.
  *
- * The value is a percentage, 0–100, written with `Intl.NumberFormat` to at
- * most one decimal (74%, 2.4%; K-21); the `%` is its own quieter span.
+ * The value is a percentage, written with `Intl.NumberFormat` to at most one
+ * decimal (74%, 2.4%; K-21); the `%` is its own quieter span. The track draws
+ * 0–100; a value past 100 (an overcommitted host) fills it and is said as it
+ * is. A value never read — `null`, or NaN — is no value: no fill, "—", and
+ * "Not read" to a screen reader, never a zero (UIStruct FR-84). A stale value
+ * is grey and is never said as an alarm.
  */
 @Component({
   selector: 'naif-meter',
@@ -37,7 +41,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
         <span class="naif-meter__label">{{ label() }}</span>
         @if (showValue()) {
           <span class="naif-meter__value"
-            >{{ formatted() }}<span class="naif-meter__unit">%</span></span
+            >{{ formatted() }}<span class="naif-meter__unit">{{ unread() ? '' : '%' }}</span></span
           >
         }
       </div>
@@ -57,13 +61,14 @@ export type NaifMeterSurface = 'sheet' | 'ground';
     role: 'meter',
     'aria-valuemin': '0',
     'aria-valuemax': '100',
-    '[attr.aria-valuenow]': 'percent()',
+    '[attr.aria-valuenow]': 'unread() ? null : percent()',
     '[attr.aria-valuetext]': 'valueText()',
     '[attr.aria-label]': 'label() || null',
     '[class.naif-meter--over]': 'over()',
     '[class.naif-meter--quiet]': 'quiet()',
     '[class.naif-meter--progress]': 'progress()',
     '[class.naif-meter--stale]': 'stale()',
+    '[class.naif-meter--unread]': 'unread()',
     '[class.naif-meter--ground]': "surface() === 'ground'",
   },
   styles: [
@@ -174,8 +179,8 @@ export type NaifMeterSurface = 'sheet' | 'ground';
 export class NaifMeter {
   private readonly locale = inject(LOCALE_ID);
 
-  /** The value, a percentage 0–100. */
-  readonly value = input(0);
+  /** The value, a percentage; `null` when it was never read. */
+  readonly value = input<number | null | undefined>(0);
   /** The threshold, 0–100: where the notch stands and the colour begins. */
   readonly threshold = input<number | null | undefined>(undefined);
   /** The measure's name, shown on the left and read as the meter's name. */
@@ -202,21 +207,35 @@ export class NaifMeter {
     () => new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 }),
   );
 
-  protected readonly percent = computed(() => clamp(this.value()));
-  protected readonly notch = computed(() => {
+  /** No reading: drawn as no value, never as zero. */
+  protected readonly unread = computed(() => !Number.isFinite(this.value()));
+  /** The value as read; 0 when there is none. */
+  private readonly read = computed(() => (this.unread() ? 0 : (this.value() as number)));
+  /** How far the fill goes: the track is 0–100. */
+  protected readonly percent = computed(() => clamp(this.read()));
+  private readonly limit = computed(() => {
     const threshold = this.threshold();
-    return threshold === null || threshold === undefined ? null : clamp(threshold);
+    return typeof threshold === 'number' && Number.isFinite(threshold) ? threshold : null;
   });
+  protected readonly notch = computed(() => {
+    const limit = this.limit();
+    return limit === null ? null : clamp(limit);
+  });
+  /** Past the threshold — as read, not as drawn; never when stale or not read. */
   protected readonly over = computed(() => {
-    const notch = this.notch();
-    return notch !== null && this.percent() > notch;
+    const limit = this.limit();
+    return !this.stale() && !this.unread() && limit !== null && this.read() > limit;
   });
-  protected readonly formatted = computed(() => this.number().format(this.percent()));
+  protected readonly formatted = computed(() =>
+    this.unread() ? '—' : this.number().format(this.read()),
+  );
   protected readonly valueText = computed(() => {
+    if (this.unread()) return 'Not read';
     const text = `${this.formatted()}%`;
-    const notch = this.notch();
-    if (notch === null) return text;
-    const at = `${this.number().format(notch)}%`;
+    if (this.stale()) return `${text}, out of date`;
+    const limit = this.limit();
+    if (limit === null) return text;
+    const at = `${this.number().format(limit)}%`;
     return this.over() ? `${text}, above the ${at} threshold` : `${text}, threshold ${at}`;
   });
 }

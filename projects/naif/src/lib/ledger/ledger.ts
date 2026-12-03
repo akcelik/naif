@@ -369,6 +369,7 @@ export class NaifLedger {
     maximumFractionDigits: 0,
   });
   private views = new WeakMap<NaifLedgerEntry, EntryView>();
+  private viewsOf: readonly NaifLedgerEntry[] | null = null;
 
   constructor() {
     // At the next local midnight Today becomes Yesterday.
@@ -398,8 +399,16 @@ export class NaifLedger {
     return state === 'running' ? 'info' : STATUS[state];
   }
 
-  /** What an entry's cells say, once per entry object. */
+  /**
+   * What an entry's cells say, once per entry object and entries array: a
+   * new array is a new reading, even of entries changed in place.
+   */
   protected view(e: NaifLedgerEntry): EntryView {
+    const entries = this.entries();
+    if (entries !== this.viewsOf) {
+      this.views = new WeakMap();
+      this.viewsOf = entries;
+    }
     const hit = this.views.get(e);
     if (hit) return hit;
     const at = naifLedgerDate(e.at);

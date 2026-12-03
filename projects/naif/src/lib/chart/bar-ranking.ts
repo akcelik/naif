@@ -76,6 +76,7 @@ interface Bar {
     [loading]="loading()"
     [hasData]="bars().length > 0"
     [asOf]="stale() ? asOf() : null"
+    [stale]="stale()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="noun()"
@@ -334,16 +335,19 @@ export class NaifBarRanking {
   protected readonly bars = computed<Bar[]>(() => {
     const limit = this.threshold();
     const stale = this.stale();
+    // A value that is not a number — null, or undefined and NaN from JSON —
+    // is no value before the sort, so it goes last and the order holds.
     return this.items()
-      .map((item, i) => ({ item, i }))
+      .map((item, i) => ({
+        item,
+        i,
+        v: typeof item.value === 'number' && Number.isFinite(item.value) ? item.value : null,
+      }))
       .sort((a, b) => {
-        const va = a.item.value;
-        const vb = b.item.value;
-        if (va === null || vb === null) return va === vb ? a.i - b.i : va === null ? 1 : -1;
-        return vb - va || a.i - b.i;
+        if (a.v === null || b.v === null) return a.v === b.v ? a.i - b.i : a.v === null ? 1 : -1;
+        return b.v - a.v || a.i - b.i;
       })
-      .map(({ item }) => {
-        const v = typeof item.value === 'number' && Number.isFinite(item.value) ? item.value : null;
+      .map(({ item, v }) => {
         return {
           key: item.id ?? item.name,
           name: item.name,
@@ -377,11 +381,13 @@ export class NaifBarRanking {
       const over = bars.filter((b) => b.over).length;
       words.push(t.overLimit(over, this.format.count(over), this.limitText()));
     }
-    const at = this.asOf();
-    if (this.stale() && at !== null) {
-      const d = new Date(at);
-      if (!Number.isNaN(d.getTime()))
-        words.push(t.staleSince(this.format.moment(d.getTime(), false)));
+    if (this.stale()) {
+      const d = new Date(this.asOf() ?? Number.NaN);
+      words.push(
+        Number.isNaN(d.getTime())
+          ? t.staleUnknown
+          : t.staleSince(this.format.moment(d.getTime(), false)),
+      );
     }
     words.push(t.keys);
     return words.join(' ');

@@ -14,6 +14,7 @@ import {
   effect,
   inject,
   input,
+  isDevMode,
   linkedSignal,
   model,
   output,
@@ -1113,7 +1114,11 @@ export class NaifDatagrid<T = any> {
   readonly pageSize = input(0);
   /** On the server, how many rows there are in all. */
   readonly total = input<number | null>(null);
-  /** Where sorting, filtering and paging happen; `auto` hands them to the server above 500 rows. */
+  /**
+   * Where sorting, filtering and paging happen. `auto` hands them to the
+   * server once there are more than 500 rows, and keeps them there: a
+   * filtered answer of nine rows is still the server's answer.
+   */
   readonly mode = input<NaifDatagridMode>('auto');
   /** On the server: what to fetch, whenever the sort, filter, search or page changes. */
   readonly query = output<NaifDatagridQuery>();
@@ -1185,15 +1190,24 @@ export class NaifDatagrid<T = any> {
   /** The page's density, read from the nearest `data-naif-density` above the grid. */
   private readonly inheritedCompact = signal(false);
 
-  /** On the server: the grid shows what it is given and asks for the rest. */
-  readonly serverSide = computed(() => {
-    const mode = this.mode();
-    if (mode !== 'auto') return mode === 'server';
-    return (
-      this.rows().length > NAIF_DATAGRID_CLIENT_LIMIT ||
-      (this.total() ?? 0) > NAIF_DATAGRID_CLIENT_LIMIT
-    );
+  /**
+   * On the server: the grid shows what it is given and asks for the rest.
+   * In `auto` the first time the data runs past the limit decides it for
+   * good (UIStruct e2ea5b5: a mode that turns back by itself stops asking).
+   */
+  private readonly server = linkedSignal<{ mode: NaifDatagridMode; big: boolean }, boolean>({
+    source: () => ({
+      mode: this.mode(),
+      big:
+        this.rows().length > NAIF_DATAGRID_CLIENT_LIMIT ||
+        (this.total() ?? 0) > NAIF_DATAGRID_CLIENT_LIMIT,
+    }),
+    computation: (src, prev) =>
+      src.mode !== 'auto'
+        ? src.mode === 'server'
+        : src.big || (prev?.source.mode === 'auto' && prev.value),
   });
+  readonly serverSide = this.server.asReadonly();
 
   protected readonly shownColumns = computed(() => {
     const hidden = new Set(this.hiddenColumns());
@@ -1288,9 +1302,7 @@ export class NaifDatagrid<T = any> {
         prev.source.sort?.key === src.sort?.key &&
         prev.source.sort?.dir === src.sort?.dir;
       if (!same) return sorted();
-      const id = this.trackBy();
-      const kept = naifDatagridKeepOrder(prev.value, src.rows, id);
-      return kept;
+      return naifDatagridKeepOrder(prev.value, src.rows, (row) => this.idOf(row));
     },
   });
 
@@ -1412,9 +1424,46 @@ export class NaifDatagrid<T = any> {
   /** The columns run past the sheet sideways. */
   private readonly overflowingX = signal(false);
 
-  /** Each row's cells, worked out once per row object and column list. */
+  /**
+   * Each row's identity: its `trackBy` id; a row with none, or with one an
+   * earlier row took, gets a key of its own, held by its object — rows never
+   * merge (UIStruct 93ed0cc: a set holds `undefined` once, so selecting one
+   * row selected every row without an id).
+   */
+  private readonly identity = computed(() => {
+    const by = this.trackBy();
+    const ids = new Map<T, NaifDatagridId>();
+    const taken = new Set<NaifDatagridId>();
+    let missing = 0;
+    const repeated: NaifDatagridId[] = [];
+    for (const row of this.rows()) {
+      let id: NaifDatagridId | null | undefined = by(row);
+      const none = id === null || id === undefined || (typeof id === 'number' && Number.isNaN(id));
+      if (none) missing++;
+      else if (taken.has(id!)) repeated.push(id!);
+      if (none || taken.has(id!)) id = this.ownKey(row, ids.size);
+      taken.add(id!);
+      ids.set(row, id!);
+    }
+    return { ids, missing, repeated };
+  });
+  private readonly ownKeys = new WeakMap<object, string>();
+  private ownNext = 0;
+  /** A key for a row with no id of its own: the same for the same object across updates. */
+  private ownKey(row: T, at: number): string {
+    if (row === null || typeof row !== 'object') return `naif-row-at-${at}`;
+    let key = this.ownKeys.get(row);
+    if (!key) this.ownKeys.set(row, (key = `naif-row-${++this.ownNext}`));
+    return key;
+  }
+
+  /**
+   * Each row's cells, worked out once per row object, column list and rows
+   * array: a new array is a new reading, even of objects changed in place.
+   */
   private cache = new WeakMap<object, Map<string, CellView>>();
   private cacheColumns: readonly NaifDatagridColumn<T>[] | null = null;
+  private cacheRows: readonly T[] | null = null;
   private lastQuery = '';
 
   constructor() {
@@ -1428,7 +1477,9 @@ export class NaifDatagrid<T = any> {
         sort: this.sort(),
         filter: this.activeFilter(),
         search: this.search(),
-        page: Math.max(1, Math.floor(this.page()) || 1),
+        // Once the total is known a page past the end is asked as the last one.
+        page:
+          this.total() === null ? Math.max(1, Math.floor(this.page()) || 1) : this.currentPage(),
         pageSize: this.pageSize(),
       };
       const key = JSON.stringify(q);
@@ -1436,6 +1487,30 @@ export class NaifDatagrid<T = any> {
       this.lastQuery = key;
       untracked(() => this.query.emit(q));
     });
+
+    // On the server a page that no longer exists (its last row was deleted)
+    // becomes the last one that does: `[(page)]` says where the grid is.
+    effect(() => {
+      if (!this.serverSide() || this.total() === null || !this.paged()) return;
+      const page = this.page();
+      const last = this.currentPage();
+      if (page !== last) untracked(() => this.page.set(last));
+    });
+
+    if (isDevMode())
+      effect(() => {
+        const { missing, repeated } = this.identity();
+        if (missing)
+          console.warn(
+            `[naif-datagrid] ${missing} rows have no id; each is kept apart by its object. ` +
+              'Give the rows an id or [trackBy], or the selection cannot follow them.',
+          );
+        if (repeated.length)
+          console.warn(
+            `[naif-datagrid] Row ids must be unique; each repeat is kept apart by its object: ` +
+              repeated.slice(0, 5).join(', '),
+          );
+      });
 
     // The line lies under the header band, wherever its lower edge is; a
     // held second header row stands under the group row.
@@ -1484,7 +1559,7 @@ export class NaifDatagrid<T = any> {
     return this.rowState()?.(row) || null;
   }
   protected idOf(row: T): NaifDatagridId {
-    return this.trackBy()(row);
+    return this.identity().ids.get(row) ?? this.trackBy()(row);
   }
   protected isSelected(id: NaifDatagridId): boolean {
     return this.selection().has(id);
@@ -1549,9 +1624,11 @@ export class NaifDatagrid<T = any> {
   /** What a cell says, worked out once per row object. */
   protected cell(row: T, c: NaifDatagridColumn<T>): CellView {
     const columns = this.columns();
-    if (columns !== this.cacheColumns) {
+    const rows = this.rows();
+    if (columns !== this.cacheColumns || rows !== this.cacheRows) {
       this.cache = new WeakMap();
       this.cacheColumns = columns;
+      this.cacheRows = rows;
     }
     const isObject = row !== null && typeof row === 'object';
     let byKey = isObject ? this.cache.get(row as object) : undefined;

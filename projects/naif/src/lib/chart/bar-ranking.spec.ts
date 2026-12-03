@@ -36,7 +36,7 @@ class Host {
   limit = signal<number | null>(80);
   level = signal<'watch' | 'critical'>('watch');
   stale = signal(false);
-  asOf = new Date(Date.UTC(2026, 11, 2, 11, 46));
+  asOf: Date | null = new Date(Date.UTC(2026, 11, 2, 11, 46));
   loading = signal(false);
   state = signal(false);
   active = signal<string | null>(null);
@@ -66,6 +66,37 @@ function setup(init: (h: Host) => void = () => undefined) {
 }
 
 describe('NaifBarRanking', () => {
+  it('stale with no time still says "Stale", in the band and in the summary', () => {
+    const { el, words, figure } = setup((h) => {
+      h.stale.set(true);
+      h.asOf = null;
+    });
+    expect(words(el.querySelector('.naif-chart__aside naif-status'))).toContain('Stale');
+    expect(figure().getAttribute('aria-label')).toContain('Data is stale.');
+  });
+
+  it('a value that is not a number goes last and does not scramble the rest', () => {
+    const { rows, words, figure } = setup((h) =>
+      h.items.set([
+        { name: 'A', value: 10 },
+        { name: 'B', value: undefined as unknown as number },
+        { name: 'C', value: 50 },
+        { name: 'D', value: Number.NaN },
+        { name: 'E', value: 90 },
+        { name: 'F', value: 30 },
+      ]),
+    );
+    expect(rows().map((r) => words(r.querySelector('.naif-bar-ranking__name')))).toEqual([
+      'E',
+      'C',
+      'F',
+      'A',
+      'B',
+      'D',
+    ]);
+    expect(figure().getAttribute('aria-label')).toContain('Highest E at 90');
+  });
+
   it('draws HTML rows — name, bar, value — highest first, no value last', () => {
     const { rows, words, el } = setup();
     expect(el.querySelector('svg'), 'not SVG').toBeNull();

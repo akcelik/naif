@@ -31,11 +31,14 @@ export interface NaifTreeNode {
   readonly children?: readonly NaifTreeNode[];
 }
 
-/** How bad a state is, for the rollup: critical > watch > the rest (spec §14). */
-export type NaifTreeSeverity = 0 | 1 | 2;
+/**
+ * How bad a state is, for the rollup: critical > watch > unknown > the rest
+ * (spec §14; K-23 — a branch whose objects are not known is never healthy).
+ */
+export type NaifTreeSeverity = 0 | 1 | 2 | 3;
 
 export function naifTreeSeverity(status: NaifStatusState | undefined): NaifTreeSeverity {
-  return status === 'critical' ? 2 : status === 'watch' ? 1 : 0;
+  return status === 'critical' ? 3 : status === 'watch' ? 2 : status === 'unknown' ? 1 : 0;
 }
 
 /** What the tree knows of a node once the data has arrived. */

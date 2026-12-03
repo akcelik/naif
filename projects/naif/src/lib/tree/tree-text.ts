@@ -19,6 +19,8 @@ export interface NaifTreeText {
   stateWords: { watch: string; critical: string; unknown: string };
   /** Heard after a closed branch's name when trouble is inside it. */
   issueInside: string;
+  /** Heard after a closed branch's name when nothing worse is inside but something is not known. */
+  unknownInside: string;
   /** Heard after the name of an object that is off (the name's tone says it to the eye). */
   off: string;
   /** The tree panel's band tools and filter. */
@@ -35,6 +37,7 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   state: (words) => `, ${words}`,
   stateWords: { watch: 'Watch', critical: 'Critical', unknown: 'Unknown' },
   issueInside: ', issue inside',
+  unknownInside: ', unknown inside',
   off: ', Off',
   reveal: 'Reveal selected object',
   collapseAll: 'Collapse all',

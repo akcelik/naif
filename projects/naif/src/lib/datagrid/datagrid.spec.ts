@@ -619,6 +619,33 @@ describe('NaifDatagrid', () => {
       expect(rows()[0].classList).toContain('naif-datagrid__row--selected');
     });
 
+    it('rows with no id, or an id already taken, never merge: one box picks one row', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const nameless = FIVE.slice(0, 3).map((r) => ({ ...r, id: undefined as unknown as string }));
+      const { rows, render, host, grid } = setup((h) => h.rows.set(nameless));
+      const boxes = () =>
+        rows().map((r) => r.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
+      boxes()[0].click();
+      render();
+      expect(boxes().map((b) => b.checked)).toEqual([true, false, false]);
+      expect(host.selection().size).toBe(1);
+      expect(grid.querySelector('.naif-datagrid__count-n')?.textContent).toBe('1');
+
+      host.selection.set(new Set());
+      host.rows.set([FIVE[0], { ...FIVE[1], id: 'vm-1' }, FIVE[2]]);
+      render();
+      boxes()[1].click();
+      render();
+      expect(
+        boxes().map((b) => b.checked),
+        'the repeat is a row of its own',
+      ).toEqual([false, true, false]);
+      expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
+        /\[naif-datagrid\].*3 rows have no id.*\n.*\[naif-datagrid\].*vm-1/,
+      );
+      warn.mockRestore();
+    });
+
     it('the header box selects the shown page and goes indeterminate for some', () => {
       const { grid, rows, render, host } = setup((h) => h.pageSize.set(2));
       const all = () => grid.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;
@@ -734,6 +761,56 @@ describe('NaifDatagrid', () => {
       expect(few.host.queries, 'up to 500 the client does it').toHaveLength(0);
       // Two grids of 500 rows each: generous time for a busy machine.
     }, 20_000);
+
+    it('auto: once on the server it stays there, though a filtered answer is small', () => {
+      const page = (from: number) => Array.from({ length: 8 }, (_, i) => make(from + i));
+      const { host, render } = setup((h) => {
+        h.pageSize.set(8);
+        h.total.set(2000);
+        h.rows.set(page(1));
+      });
+      expect(host.queries).toHaveLength(1);
+      host.filter.set('off');
+      render();
+      expect(host.queries.at(-1)?.filter).toBe('off');
+      // The server answers: nine stopped machines.
+      host.total.set(9);
+      host.rows.set(page(1));
+      render();
+      host.filter.set('all');
+      render();
+      expect(host.queries.at(-1)?.filter, 'still asks the server').toBe('all');
+      host.search.set('sql');
+      render();
+      expect(host.queries.at(-1)?.search).toBe('sql');
+    });
+
+    it('on the server: a last page that empties goes back one page and asks for it', () => {
+      const { host, render } = setup((h) => {
+        h.mode.set('server');
+        h.pageSize.set(8);
+        h.total.set(33);
+        h.page.set(5);
+        h.rows.set([make(33)]);
+      });
+      expect(host.queries.at(-1)?.page).toBe(5);
+      // The last row is deleted; the refetch of page 5 comes back empty.
+      host.total.set(32);
+      host.rows.set([]);
+      render();
+      expect(host.page()).toBe(4);
+      expect(host.queries.at(-1)?.page).toBe(4);
+    });
+
+    it('on the server: a page asked before the total is known is asked as given', () => {
+      const { host } = setup((h) => {
+        h.mode.set('server');
+        h.pageSize.set(8);
+        h.page.set(3);
+      });
+      expect(host.queries.at(-1)?.page).toBe(3);
+      expect(host.page()).toBe(3);
+    });
   });
 
   describe('live updates (mandatory)', () => {
@@ -763,6 +840,28 @@ describe('NaifDatagrid', () => {
       scroll.dispatchEvent(new Event('pointerleave'));
       render();
       expect(names(), 'sorted again').toEqual(['VM-05', 'VM-03', 'VM-01', 'VM-04', 'VM-02']);
+    });
+
+    it('a row changed in place says its new values, and the search finds them', () => {
+      const own = FIVE.map((r) => ({ ...r }));
+      const { grid, names, render, host } = setup((h) => {
+        h.rows.set(own);
+        h.sort.set({ key: 'cpu', dir: 'desc' });
+      });
+      const cpuOf = (name: string) =>
+        [...grid.querySelectorAll('tr.naif-datagrid__row')]
+          .find((tr) => tr.textContent?.includes(name))
+          ?.querySelector('.naif-datagrid__meter-value')?.textContent;
+      expect(cpuOf('VM-04')).toContain('12');
+      own[3].cpu = 99;
+      own[3].os = 'Ubuntu 24.04';
+      host.rows.set([...own]);
+      render();
+      expect(names()[0], 'sorted by the new value').toBe('VM-04');
+      expect(cpuOf('VM-04'), 'and it says it').toContain('99');
+      host.search.set('ubuntu');
+      render();
+      expect(names()).toEqual(['VM-04']);
     });
 
     it('a new sort while the pointer is in the table still sorts', () => {

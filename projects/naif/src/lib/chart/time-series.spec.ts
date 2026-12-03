@@ -415,6 +415,31 @@ describe('NaifTimeSeries', () => {
     expect(el.querySelector('.naif-time-series__plot')).not.toBeNull();
   });
 
+  it('stale from the last good sample: the value at the end is grey, never the guardrail colour', () => {
+    // Both series held until the last good poll an hour ago; nothing since.
+    const lastGood = NOW - HOUR;
+    const { labels } = setup((h) => {
+      h.series.set([
+        { name: 'Memory', points: day(5 * MIN, (t) => (t <= lastGood ? 91 : null)) },
+        { name: 'CPU', points: day(5 * MIN, (t) => (t <= lastGood ? 30 : null)) },
+      ]);
+      h.stale.set(lastGood);
+    });
+    expect(labels()[0].getAttribute('class')).toContain('naif-time-series__label--stale');
+    expect(labels()[0].getAttribute('class')).not.toContain('naif-time-series__label--watch');
+  });
+
+  it('a slower series stays one line beside a faster one: each joins at its own pace', () => {
+    const { paths } = setup((h) =>
+      h.series.set([
+        { name: 'Fast', points: day(MIN, () => 30) },
+        { name: 'Slow', points: day(15 * MIN, () => 50) },
+      ]),
+    );
+    expect(paths('--1').length).toBe(1);
+    expect(paths('--2').length, 'not 96 dashes').toBe(1);
+  });
+
   it('says a breach in the table in words, and greys stale rows', () => {
     const { el, words } = setup((h) => {
       h.events.set([]);

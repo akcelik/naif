@@ -147,13 +147,14 @@ export function naifDatagridValueOf<T>(column: NaifDatagridColumn<T>, row: T): u
     : undefined;
 }
 
-/** Nothing to say: null, undefined, NaN or an empty string. */
+/** Nothing to say: null, undefined, NaN, an empty string or a date that is not one. */
 export function naifDatagridIsEmpty(value: unknown): boolean {
   return (
     value === null ||
     value === undefined ||
     value === '' ||
-    (typeof value === 'number' && Number.isNaN(value))
+    (typeof value === 'number' && Number.isNaN(value)) ||
+    (value instanceof Date && Number.isNaN(value.getTime()))
   );
 }
 

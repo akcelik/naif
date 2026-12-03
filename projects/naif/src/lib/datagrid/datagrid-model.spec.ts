@@ -42,6 +42,32 @@ describe('datagrid model', () => {
     expect(naifDatagridCompare('', '', collator)).toBe(0);
   });
 
+  it('counts a date that is not one as empty, so one bad time cannot scramble a sort', () => {
+    const at = (s: string) => ({ id: s, at: new Date(s) });
+    const list = [
+      at('2026-12-01T10:00:00Z'),
+      at('garbage'),
+      at('2026-12-01T12:00:00Z'),
+      at('2026-12-01T08:00:00Z'),
+      at(''),
+      at('2026-12-01T11:00:00Z'),
+    ];
+    const sorted = naifDatagridSort(
+      list,
+      { key: 'at', dir: 'desc' },
+      [{ key: 'at', label: 'Time' }],
+      collator,
+    );
+    expect(sorted.map((r) => r.id)).toEqual([
+      '2026-12-01T12:00:00Z',
+      '2026-12-01T11:00:00Z',
+      '2026-12-01T10:00:00Z',
+      '2026-12-01T08:00:00Z',
+      'garbage',
+      '',
+    ]);
+  });
+
   it('sorts stably both ways, empty values last in either direction', () => {
     const sort = (dir: 'asc' | 'desc', key = 'cpu') =>
       ids(naifDatagridSort(rows, { key, dir }, columns, collator));

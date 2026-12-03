@@ -206,6 +206,8 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
         }}</span>
         @if (asOfDate(); as at) {
           <naif-status state="unknown" stale [asOf]="at">{{ text.stale }}</naif-status>
+        } @else if (stale()) {
+          <naif-status state="unknown">{{ text.stale }}</naif-status>
         }
         <ng-content select="[naifChartBand]" />
         <button
@@ -268,6 +270,8 @@ export class NaifChartFrame {
   readonly hasData = input(false, { transform: booleanAttribute });
   /** Set when the data is stale: the band says "Stale · as of …". */
   readonly asOf = input<NaifChartTime | null | undefined>(null);
+  /** The data is stale and its time is not known: the band says "Stale". */
+  readonly stale = input(false, { transform: booleanAttribute });
   /** Two-way: the data shown as a table. */
   readonly table = model(false);
   readonly tableLabel = input('');

@@ -325,3 +325,31 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Paket yayına hazır** (yayın kullanıcının işi): `npm pack --dry-run` 17 dosya, 942 kB. Tek giriş noktası, `styles/*` dışa açık, CSS yan etkili, font lisansları içinde. Pakete kendi README'si girer (`projects/naif/README.md`: kurulum, tema, yoğunluk, sözler, toast yığını; ng-packagr proje kökü dışından dosya almadığı için kök README'den ayrı). Açıklama K-7/K-8'e göre yeniden yazıldı (çizgi yapı için, plaka kontrol için); `homepage`, `repository`, `bugs` GitHub `akcelik/naif`'e bakar. Vitrin derlenmiş pakete (`dist/naif`) karşı derlendi: Angular linker'ı kısmi derlemeyi sorunsuz işledi.
 - **Öneri, sonraya: ikincil giriş noktaları.** Paket tek bir FESM dosyasıdır; esbuild bir modülü bölemediği için uygulama kütüphaneden ana parçada bir şey içe aktarınca kullandığı bütün Naif bileşenleri ilk yüklemeye girer. Vitrin pakete karşı derlenince ilk yükleme 751 kB (sıkıştırılmış 169 kB); kaynağa karşı 297 kB (79 kB). Angular Material gibi alan alan ikincil giriş noktaları (`@akcelik/naif/datagrid`, `/shell`, `/tree`, `/chart` …) tembel rotalardaki bileşenleri kendi parçalarına bırakır. Ana giriş hepsini yeniden dışa aktarmayı sürdürürse bu ekleme geriye dönük uyumludur; ilk yayını beklemesi gerekmez.
 
+
+## 3 Aralık 2026
+
+**K-23 — UIStruct dersleriyle inceleme, birinci grup: ekran yanlış söylüyordu.** `naif-inceleme.md`'deki R-1…R-13 kapatıldı. Her düzeltme önce başarısız olan bir testle başladı. (kullanıcının "kendin karar ver" yetkisiyle)
+- **Rollup'ta `unknown` (D-2):**
+  - Sıra critical > watch > unknown > sorunsuz. `NaifTreeSeverity` 0–3 oldu.
+  - Altında daha kötüsü olmayan ama bilinmeyen bir nesne taşıyan kapalı dal kesik halka çizer. Ekran okuyucu ", unknown inside" duyar.
+  - Kendi `unknown`'uyla aynı işarettir: spec §9'un sözlüğünde "bilinmiyor"un tek biçimi kesik halkadır, ayrımı söz yapar.
+  - Vitrin Şekil C'de gösterir.
+- **Satır kimliği:** id'si olmayan ya da başka satırın id'sini taşıyan satır kendi nesnesine bağlı bir anahtar alır (`naif-row-N`); satırlar birleşmez. Geliştirme kipinde uyarılır.
+- **`mode="auto"` bir kez sunucuya geçince orada kalır.** Süzülmüş küçük bir cevap da sunucunun cevabıdır. Kip yalnız `mode` girdisi değişince yeniden belirlenir.
+- **Sunucu kipinde sayfa:**
+  - Toplam biliniyorsa var olmayan sayfa son sayfa olarak istenir ve `[(page)]`'e yazılır.
+  - Toplam bilinmiyorsa (ilk yükleme) sayfa verildiği gibi istenir; derin bağlantı bozulmaz.
+- **Hücre önbelleği satır dizisine de bağlı:** yeni bir dizi yeni bir okumadır, nesneler yerinde değişmiş olsa da. Ledger'da da öyle. İstemci kipi 500 satırla sınırlı olduğu için maliyeti yok.
+- **Tarih olmayan tarih boş değerdir:** sona gider, sıralamayı bozmaz.
+- **Eski verinin son değeri hiçbir zaman canlı değildir.**
+  - Zaman serisi ve küçük çoklularda `staleFrom` verilmişse sağ uçtaki değer gridir ve aşım sayılmaz. Gezinilen bir an ise kendi zamanına göre okunur.
+  - Status ve stat, saat verilmese de "out of date" der; stat kesik halkayı da çizer.
+  - Grafik bandı saat yoksa yine "Stale" der; özet "Data is stale." der (`staleUnknown`, yeni söz).
+- **Meter:**
+  - 100'ün üstü çubuğu doldurur ve olduğu gibi söylenir ("140%"). Aşım çizilen değere değil okunan değere ve verilen eşiğe göredir.
+  - Okunmamış değer (`null`, NaN) "—"dır; `aria-valuenow` yok, "Not read" söylenir.
+  - Eski değer alarm gibi okunmaz ("84%, out of date").
+  - Sözler şimdilik İngilizce sabit; R-42 ile sağlayıcıya geçecek.
+- **Çubuk sıralaması** sayı olmayan değeri (`undefined`, NaN) sıralamadan önce boş sayar.
+- **Küçük çoklular hücreyi `id`'siyle tanır** (`NaifChartSeries.id`, isteğe bağlı). Yoksa adıyla tanır; tekrarlanan ad sırasıyla ayrılır. `[(active)]` bu anahtarı taşır.
+- **Her seri kendi hızında birleşir:** bağlantı mesafesi her serinin kendi örnekleme aralığından hesaplanır. `interval` verilmişse hepsine o uygulanır.

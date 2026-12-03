@@ -69,6 +69,10 @@ const SIGNALS: NaifTreeNode[] = [
       N('BATCH-NGT-07', 'vm', { off: true }),
     ]),
     N('HV-DC2-N05', 'host', { status: 'critical', statusText: 'Unreachable' }),
+    N('HV-DC2-N06', 'host', { count: 2 }, [
+      N('CBS-APP-06', 'vm', { status: 'unknown' }),
+      N('CBS-APP-07', 'vm', { status: 'unknown' }),
+    ]),
   ]),
   N('Storage', 'group', { count: 1 }, [N('DC2.TnD.VG.01', 'vg')]),
 ];
@@ -275,7 +279,7 @@ if (d &gt; 0)
       <app-demo
         letter="C"
         heading="Sinyal"
-        description="Kendi durumu olan nesne dolu bir noktadır (MQ-PRD-01, HV-DC2-N05). Kapalı bir dalda alt ağaçtaki en kötü durum halka olur: HV-DC2-N03 açılmadan sorunlu bir VM taşıdığını söyler; açılınca halka iner, satırlar söyler. Sayaç yalnız dal kapalıyken görünür (HV-DC2-N02 39, açık HV-DC2-N04'te yok). Kapalı VM'in adı geri çekilir; host adları mono."
+        description="Kendi durumu olan nesne dolu bir noktadır (MQ-PRD-01, HV-DC2-N05). Kapalı bir dalda alt ağaçtaki en kötü durum halka olur: HV-DC2-N03 açılmadan sorunlu bir VM taşıdığını söyler; açılınca halka iner, satırlar söyler. Altında yalnız bilinmeyen nesneler olan dal kesik halka taşır (HV-DC2-N06, K-23): kapalı dal hiçbir zaman sağlıklı görünmez. Sayaç yalnız dal kapalıyken görünür (HV-DC2-N02 39, açık HV-DC2-N04'te yok). Kapalı VM'in adı geri çekilir; host adları mono."
       >
         <ng-template>
           <div class="guides" inert aria-hidden="true">
@@ -579,6 +583,7 @@ export class TreeSection {
     'Kendi durumu: dolu nokta',
     'Kapalı VM: ad geri çekilir',
     'Kendi durumu (critical); yaprakta sayaç yok',
+    'İçeride bilinmeyen: kesik halka (K-23)',
     'Kapalı grup: sayaç 1',
   ];
   protected readonly states = STATES.map((s) => ({

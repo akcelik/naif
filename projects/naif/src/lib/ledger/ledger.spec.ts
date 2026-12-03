@@ -253,6 +253,19 @@ describe('NaifLedger', () => {
     expect(text(cells(before)[5])).toBe('2 m 29 s');
   });
 
+  it('says the new state of an entry changed in place', () => {
+    const own = HISTORY.map((e) => ({ ...e }));
+    const { fixture, settle, row, cells } = setup();
+    fixture.componentInstance.entries.set(own);
+    settle();
+    const migration = own.find((e) => e.id === 'migration')!;
+    migration.state = 'done';
+    migration.progress = undefined;
+    fixture.componentInstance.entries.set([...own]);
+    settle();
+    expect(text(cells(row('migration'))[4])).not.toContain('Running');
+  });
+
   it('keeps its header and says its own words when there is nothing', () => {
     const { fixture, settle, el, heads } = setup();
     fixture.componentInstance.entries.set([]);

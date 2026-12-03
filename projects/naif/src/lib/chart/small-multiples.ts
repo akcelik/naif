@@ -362,7 +362,7 @@ export class NaifSmallMultiples {
   readonly loading = input(false, { transform: booleanAttribute });
   /** Two-way: the moment being read in every cell (ms), or null. */
   readonly scrub = model<number | null>(null);
-  /** Two-way: the cell the keyboard is on (its series' name). */
+  /** Two-way: the cell the keyboard is on: its series' `id`, else its name. */
   readonly active = model<string | null>(null);
   /** Two-way: the data shown as a table. */
   readonly table = model(false);
@@ -402,6 +402,34 @@ export class NaifSmallMultiples {
     const given = this.interval();
     return given && given > 0 ? given : naifChartInterval(this.samples());
   });
+  /** Each series joins its buckets at its own pace (see the time series). */
+  private readonly joins = computed(() => {
+    const given = this.interval();
+    const bucket = this.spec().bucket;
+    return this.lines().map((l) =>
+      naifChartJoin(bucket, given && given > 0 ? given : naifChartInterval([l.samples])),
+    );
+  });
+  /**
+   * Each cell's key: the series' `id`, else its name; a name met again is
+   * kept apart by its place (UIStruct heatmap FR-43-01: a repeated label is
+   * real data, and both cells must be reachable).
+   */
+  protected readonly keys = computed(() => {
+    const seen = new Set<string>();
+    return this.series().map((s, i) => {
+      let key = s.id ?? s.name;
+      if (seen.has(key)) key = `${key} #${i + 1}`;
+      seen.add(key);
+      return key;
+    });
+  });
+  /** Whether a value at `t` (null: the latest) is past the last good poll. */
+  private oldAt(t: number | null): boolean {
+    const stale = this.stale();
+    if (stale === null) return false;
+    return this.scrubIndex() < 0 ? this.staleAt() !== null : t !== null && t > stale;
+  }
   private readonly sampled = computed(() => {
     const iv = this.rawInterval();
     return iv > 0
@@ -482,10 +510,11 @@ export class NaifSmallMultiples {
   protected readonly cells = computed<Cell[]>(() => {
     const thr = this.limit();
     const stale = this.stale();
-    const join = naifChartJoin(this.spec().bucket, this.rawInterval());
+    const joins = this.joins();
+    const keys = this.keys();
     return this.lines().map((l, i) => {
       const paths: Cell['paths'] = [];
-      naifChartRuns(l.buckets, join).forEach((run, r) =>
+      naifChartRuns(l.buckets, joins[i]).forEach((run, r) =>
         // Cut at the stale moment only: past the threshold the line stays ink (§20).
         naifChartPieces(
           run.map((b) => ({ t: b.t, v: naifChartDrawn(b, thr) })),
@@ -502,10 +531,10 @@ export class NaifSmallMultiples {
         }),
       );
       const { v, t } = this.valueOf(i);
-      const old = stale !== null && t !== null && t > stale;
+      const old = this.oldAt(t);
       const f = v === null ? null : this.format.value(v, this.unit());
       return {
-        key: l.name,
+        key: keys[i],
         name: l.name,
         paths,
         value: f ? f.value : '—',
@@ -530,13 +559,11 @@ export class NaifSmallMultiples {
       ),
     ];
     const thr = this.limit();
-    const stale = this.stale();
     if (thr !== null) {
+      // Stale values are no breach (§9): the last good poll is not now.
+      const old = this.staleAt() !== null;
       const over = lines
-        .filter(
-          (l) =>
-            l.last && l.last.v !== null && l.last.v > thr && !(stale !== null && l.last.t > stale),
-        )
+        .filter((l) => !old && l.last && l.last.v !== null && l.last.v > thr)
         .map((l) => `${l.name} ${this.format.said(l.last!.v!, this.unit())}`);
       words.push(t.overThreshold(over, this.format.limit(thr, this.unit())));
     }
@@ -579,8 +606,7 @@ export class NaifSmallMultiples {
     if (!l) return;
     const { v, t } = this.valueOf(i);
     const thr = this.limit();
-    const stale = this.stale();
-    const old = stale !== null && t !== null && t > stale;
+    const old = this.oldAt(t);
     const value =
       v === null
         ? this.text.noValue
@@ -603,7 +629,8 @@ export class NaifSmallMultiples {
     const lines = this.lines();
     const positions = this.positions();
     if (!lines.length) return;
-    let cell = lines.findIndex((l) => l.name === this.active());
+    const keys = this.keys();
+    let cell = keys.indexOf(this.active() ?? '');
     const at = this.scrubIndex();
     const lastT = positions.length - 1;
     switch (event.key) {
@@ -638,7 +665,7 @@ export class NaifSmallMultiples {
         return;
     }
     event.preventDefault();
-    this.active.set(lines[cell].name);
+    this.active.set(keys[cell]);
     this.sayCell(cell);
   }
 

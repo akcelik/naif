@@ -660,6 +660,18 @@ export class NaifTimeSeries {
     const given = this.interval();
     return given && given > 0 ? given : naifChartInterval(this.samples());
   });
+  /**
+   * How far apart two buckets of each series may be and still be one line:
+   * each series at its own pace, so a 15-minute series beside a 1-minute one
+   * is not cut into dashes (UIStruct FR-CHART-08: a gap must mean a gap).
+   */
+  private readonly joins = computed(() => {
+    const given = this.interval();
+    const bucket = this.spec().bucket;
+    return this.lines().map((l) =>
+      naifChartJoin(bucket, given && given > 0 ? given : naifChartInterval([l.samples])),
+    );
+  });
   /** The buckets hold several samples: what is drawn is thinned. */
   private readonly sampled = computed(() => {
     const iv = this.rawInterval();
@@ -790,9 +802,9 @@ export class NaifTimeSeries {
   private readonly pieces = computed(() => {
     const thr = this.threshold();
     const stale = this.stale();
-    const join = naifChartJoin(this.spec().bucket, this.rawInterval());
-    return this.lines().map((l) =>
-      naifChartRuns(l.buckets, join).map((run) =>
+    const joins = this.joins();
+    return this.lines().map((l, i) =>
+      naifChartRuns(l.buckets, joins[i]).map((run) =>
         naifChartPieces(
           run.map((b) => ({ t: b.t, v: naifChartDrawn(b, thr) })),
           thr,
@@ -838,13 +850,14 @@ export class NaifTimeSeries {
   /** The words at each series' right end: its name and latest value. */
   private readonly labelTexts = computed(() => {
     const thr = this.threshold();
-    const stale = this.stale();
+    // Stale data has no current value: whatever the line ends on is as of
+    // `staleFrom`, the last good poll — grey, never the guardrail's colour.
+    const old = this.staleAt() !== null;
     const level = this.guardrailLevel();
     return this.lines().map((l, i) => {
       const last = l.last;
       if (!last || last.v === null) return { text: l.name, unit: '', cls: `--${i + 1}`, v: null };
       const f = this.format.value(last.v, this.unit());
-      const old = stale !== null && last.t > stale;
       const over = !old && thr !== null && last.v > thr;
       return {
         text: `${l.name} ${f.value}`,

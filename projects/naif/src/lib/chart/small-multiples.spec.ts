@@ -192,6 +192,41 @@ describe('NaifSmallMultiples', () => {
     expect(label).toContain('HV-DC2-N06 78% above the 70% threshold.');
   });
 
+  it('stale from the last good sample: the value is grey and no breach, in words too', () => {
+    const lastGood = NOW - 30 * MIN;
+    const { value, figure } = setup((h) => {
+      h.series.set(
+        HOSTS.map((s) => ({ ...s, points: s.points.filter((p) => (p.t as number) <= lastGood) })),
+      );
+      h.stale.set(lastGood);
+    });
+    expect(value(5).classList).toContain('naif-small-multiples__value--stale');
+    expect(value(5).classList).not.toContain('naif-small-multiples__value--watch');
+    expect(figure().getAttribute('aria-label')).not.toContain('HV-DC2-N06 78% above');
+  });
+
+  it('two series of one name are two cells, each reached by the keyboard', () => {
+    const { key, host, live, cells } = setup((h) =>
+      h.series.set([HOSTS[0], { ...HOSTS[1], name: HOSTS[0].name }, HOSTS[2]]),
+    );
+    key('ArrowDown');
+    key('ArrowDown');
+    key('ArrowDown');
+    expect(live()).toContain('3 of 3');
+    expect(host.active()).toBe('HV-DC2-N03');
+    expect(
+      cells().filter((c) => c.classList.contains('naif-small-multiples__cell--active')),
+    ).toHaveLength(1);
+  });
+
+  it('knows a cell by its id when it has one', () => {
+    const { key, host } = setup((h) =>
+      h.series.set(HOSTS.slice(0, 2).map((s, i) => ({ ...s, id: `host-${i + 1}` }))),
+    );
+    key('ArrowDown');
+    expect(host.active()).toBe('host-1');
+  });
+
   it('draws stale data grey and dashed; the band says "as of"', () => {
     const { el, value, words } = setup((h) => h.stale.set(NOW - 2 * HOUR));
     expect(el.querySelectorAll('.naif-small-multiples__line--stale').length).toBe(6);

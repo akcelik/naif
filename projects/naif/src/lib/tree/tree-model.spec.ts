@@ -51,14 +51,29 @@ describe('naifTreeIndex', () => {
     expect(index.entries.get('DC1')?.parent).toBeNull();
   });
 
+  it('rolls unknown up too, below watch and critical: never healthy (K-23)', () => {
+    const blind = naifTreeIndex([
+      N('CL', 'cluster', {}, [
+        N('H1', 'host', { status: 'unknown' }),
+        N('H2', 'host', { status: 'unknown' }),
+      ]),
+      N('CL2', 'cluster', {}, [
+        N('H3', 'host', { status: 'unknown' }),
+        N('H4', 'host', { status: 'watch' }),
+      ]),
+    ]);
+    expect(blind.entries.get('CL')?.worst, 'nothing known below').toBe(1);
+    expect(blind.entries.get('CL2')?.worst, 'watch beats unknown').toBe(2);
+  });
+
   it('lower-cases each name once, when the data arrives (spec §14, mandatory)', () => {
     expect(index.entries.get('CBS-APP-02')?.lower).toBe('cbs-app-02');
   });
 
   it('rolls the worst state below each node up to it: critical over watch (mandatory)', () => {
-    expect(index.entries.get('HV-DC2-N03')?.worst, 'a watch VM below').toBe(1);
-    expect(index.entries.get('Nodes')?.worst, 'a critical host beats a watch VM').toBe(2);
-    expect(index.entries.get('DC2')?.worst).toBe(2);
+    expect(index.entries.get('HV-DC2-N03')?.worst, 'a watch VM below').toBe(2);
+    expect(index.entries.get('Nodes')?.worst, 'a critical host beats a watch VM').toBe(3);
+    expect(index.entries.get('DC2')?.worst).toBe(3);
     expect(index.entries.get('HV-DC2-N05')?.worst, 'its own state is not "below"').toBe(0);
     expect(index.entries.get('DC1')?.worst).toBe(0);
     expect(index.entries.get('Storage')?.worst).toBe(0);
@@ -129,7 +144,7 @@ describe('naifTreeRows', () => {
 
   it('carries the rollup for the ring of a closed branch', () => {
     const rows = naifTreeRows(index, new Set(['DC2', 'DC2.TnD.CL.01']));
-    expect(rows.find((r) => r.id === 'Nodes')?.worst).toBe(2);
+    expect(rows.find((r) => r.id === 'Nodes')?.worst).toBe(3);
     expect(rows.find((r) => r.id === 'Nodes')?.open).toBe(false);
   });
 

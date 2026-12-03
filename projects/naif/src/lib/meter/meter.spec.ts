@@ -12,16 +12,18 @@ import { NaifMeter, NaifMeterSurface } from './meter';
       [surface]="surface()"
       [quiet]="quiet()"
       [progress]="progress()"
+      [stale]="stale()"
     />
   `,
 })
 class Host {
   label = signal('CPU');
-  value = signal(42);
+  value = signal<number | null>(42);
   threshold = signal<number | undefined>(70);
   surface = signal<NaifMeterSurface>('sheet');
   quiet = signal(false);
   progress = signal(false);
+  stale = signal(false);
 }
 
 function setup() {
@@ -103,7 +105,7 @@ describe('NaifMeter', () => {
     expect(fill.classList.contains('naif-meter__fill--some'), 'zero is empty').toBe(false);
   });
 
-  it('clamps to 0–100', () => {
+  it('draws to 0–100, and says the value as it is', () => {
     const { fixture, host, meter, q } = setup();
     host.value.set(140);
     host.threshold.set(120);
@@ -111,6 +113,40 @@ describe('NaifMeter', () => {
     expect(meter.getAttribute('aria-valuenow')).toBe('100');
     expect(q('.naif-meter__fill').style.width).toBe('100%');
     expect(q('.naif-meter__notch').style.left).toBe('100%');
+    expect(q('.naif-meter__value').textContent, 'overcommitted: 140, not 100').toBe('140%');
+    expect(meter.getAttribute('aria-valuetext')).toContain('140%');
+  });
+
+  it('past a threshold of 100 is over', () => {
+    const { fixture, host, meter } = setup();
+    host.value.set(130);
+    host.threshold.set(100);
+    fixture.detectChanges();
+    expect(meter.classList).toContain('naif-meter--over');
+    expect(meter.getAttribute('aria-valuetext')).toBe('130%, above the 100% threshold');
+  });
+
+  it('a value never read is no value, not zero (UIStruct FR-84)', () => {
+    const { fixture, host, meter, q } = setup();
+    host.value.set(null);
+    fixture.detectChanges();
+    expect(q('.naif-meter__value').textContent).toBe('—');
+    expect(meter.getAttribute('aria-valuenow'), 'no number to say').toBeNull();
+    expect(meter.getAttribute('aria-valuetext')).toBe('Not read');
+    expect(q('.naif-meter__fill').style.width).toBe('0%');
+    expect(meter.classList).toContain('naif-meter--unread');
+    host.value.set(Number.NaN);
+    fixture.detectChanges();
+    expect(meter.getAttribute('aria-valuetext')).toBe('Not read');
+  });
+
+  it('a stale value is never read as an alarm', () => {
+    const { fixture, host, meter } = setup();
+    host.value.set(84);
+    host.stale.set(true);
+    fixture.detectChanges();
+    expect(meter.classList).not.toContain('naif-meter--over');
+    expect(meter.getAttribute('aria-valuetext')).toBe('84%, out of date');
   });
 
   it('marks the ground surface and the quiet fill with classes', () => {

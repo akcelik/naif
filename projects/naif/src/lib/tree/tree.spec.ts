@@ -233,6 +233,25 @@ describe('NaifTree', () => {
       expect(item('HV-DC2-N05').querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
     });
 
+    it('a closed branch whose objects are unknown says so: a dashed ring, never healthy', () => {
+      const { item } = setup((h) =>
+        h.nodes.set([
+          {
+            id: 'CL',
+            kind: 'cluster',
+            name: 'CL',
+            children: [
+              { id: 'H1', kind: 'host', name: 'H1', status: 'unknown' },
+              { id: 'H2', kind: 'host', name: 'H2', status: 'unknown' },
+            ],
+          },
+        ]),
+      );
+      const dot = item('CL').querySelector('.naif-tree__dot');
+      expect(dot?.classList).toContain('naif-tree__dot--unknown');
+      expect(item('CL').querySelector('.naif-tree__sr')?.textContent).toBe(', unknown inside');
+    });
+
     it('shows the count only while the branch is closed, as a number of the locale', () => {
       const { item, render, host } = setup();
       expect(item('DC1').querySelector('.naif-tree__count')?.textContent).toBe('573');
