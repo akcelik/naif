@@ -8,11 +8,13 @@ import {
   afterNextRender,
   computed,
   contentChild,
+  effect,
   inject,
   input,
   model,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { NaifButton } from '../button/button';
@@ -32,12 +34,17 @@ const STEP = 10;
  * the tree itself is Naif's §14 component), and a footer band with the
  * summary:
  *
- *   <nav naif-shell-nav heading="Hosts & clusters" [(filter)]="q"
- *        summary="6 clusters · 46 hosts" total="1,284 VMs"
- *        (reveal)="tree.reveal(selected(), { focus: true })">
- *     <naif-tree #tree label="Hosts and clusters" [nodes]="inventory" [(filter)]="q"
- *                [(selectedId)]="selected" (selectionChange)="open($event); shell.objectChosen()" />
+ *   <nav naif-shell-nav heading="Hosts & clusters"
+ *        summary="6 clusters · 46 hosts" total="1,284 VMs">
+ *     <naif-tree label="Hosts and clusters" [nodes]="inventory"
+ *                [(selectedId)]="selected" (selectionChange)="open($event)" />
  *   </nav>
+ *
+ * A `naif-tree` inside is worked by the navigator, as the tree panel works
+ * its own (review R-32): the field filters it, "reveal selected" opens it to
+ * its selected object and gives it the focus, "collapse all" closes it, and
+ * in the drawer an object chosen in it closes the drawer. `[(filter)]`,
+ * `(reveal)` and `(collapseAll)` remain for a tree of another kind.
  *
  * Its width is the shell's (`navWidth`, `navCollapsed`). The right edge is
  * a handle — `role="separator"`, `aria-valuenow` in px: drag it between 220
@@ -46,8 +53,9 @@ const STEP = 10;
  * navigator is gone (width 0) and the rail's views bring it back.
  *
  * Under 1080 px it is the shell's drawer. A link pressed in it closes the
- * drawer; a tree should call `shell.objectChosen()` when an object is
- * chosen. ↓ in the filter goes into the tree. A `naif-tree` scrolls itself
+ * drawer, and so does an object chosen in its `naif-tree`; another kind of
+ * tree calls `shell.objectChosen()`. ↓ in the filter goes into the tree;
+ * Esc in a filter with words clears it and leaves the drawer open. A `naif-tree` scrolls itself
  * (it draws only the rows in view), so the body gives it its whole place.
  *
  * `data-naif-state="hover|focus"` shows the handle's state without the
@@ -69,7 +77,7 @@ const STEP = 10;
           iconOnly
           [attr.aria-label]="text.reveal"
           [naifTooltip]="text.reveal"
-          (click)="reveal.emit()"
+          (click)="onReveal()"
         ></button>
         <button
           naif-button
@@ -287,7 +295,7 @@ export class NaifShellNav {
   readonly summary = input('');
   /** The footer's count on the right, in mono: "1,284 VMs". */
   readonly total = input('');
-  /** "Reveal selected" was pressed: open the tree to the current object. */
+  /** "Reveal selected" was pressed; a `naif-tree` inside is revealed by the navigator itself. */
   readonly reveal = output<void>();
   /**
    * "Collapse all" was pressed (spec §14's band). A `naif-tree` inside the
@@ -305,6 +313,24 @@ export class NaifShellNav {
   constructor() {
     this.shell?.attachRegion('nav', this.host);
     inject(DestroyRef).onDestroy(() => this.shell?.detachRegion('nav', this.host));
+
+    // The tree's own filter changed ("Clear filter" in it): the field says so.
+    effect(() => {
+      const tree = this.tree();
+      if (!tree) return;
+      const words = tree.filter();
+      untracked(() => {
+        if (this.filter() !== words) this.filter.set(words);
+      });
+    });
+
+    // An object chosen in the drawer's tree: the drawer gives way to it.
+    effect((onCleanup) => {
+      const tree = this.tree();
+      if (!tree) return;
+      const sub = tree.selectionChange.subscribe(() => this.shell?.objectChosen());
+      onCleanup(() => sub.unsubscribe());
+    });
     afterNextRender(() => {
       if (!this.shell) return;
       const { min, max } = this.shell.limits();
@@ -313,7 +339,17 @@ export class NaifShellNav {
   }
 
   protected onFilter(event: Event): void {
-    this.filter.set((event.target as HTMLInputElement).value);
+    const words = (event.target as HTMLInputElement).value;
+    this.filter.set(words);
+    this.tree()?.filter.set(words);
+  }
+
+  /** "Reveal selected": the tree inside opens to its object and takes the focus. */
+  protected onReveal(): void {
+    const tree = this.tree();
+    const id = tree?.selectedId();
+    if (tree && id !== null && id !== undefined) tree.reveal(id, { focus: true });
+    this.reveal.emit();
   }
 
   /** ↓ goes from the filter into the tree. */

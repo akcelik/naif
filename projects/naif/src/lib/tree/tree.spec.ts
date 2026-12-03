@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NaifProblem } from '../state/state';
 import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifShellNav } from '../shell/navigator';
+import { NaifShell, NaifShellMain } from '../shell/shell';
 import { NaifMenu, NaifMenuItem } from '../menu/menu';
 import { NaifTree } from './tree';
 import { NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
@@ -1004,6 +1005,97 @@ class NavHost {
   expanded = signal<ReadonlySet<NaifTreeId>>(new Set(['DC2', 'DC2.TnD.CL.01']));
   collapsed = 0;
 }
+
+/** The natural writing: a tree in the navigator, nothing bound between them (R-32). */
+@Component({
+  imports: [NaifShell, NaifShellNav, NaifShellMain, NaifTree],
+  template: `<naif-shell storageKey="">
+    <nav naif-shell-nav heading="Hosts & clusters">
+      <naif-tree label="Hosts and clusters" [nodes]="nodes" [(selectedId)]="selected" />
+    </nav>
+    <main naifShellMain id="page"><p>The page</p></main>
+  </naif-shell>`,
+})
+class Wired {
+  nodes = TREE;
+  selected = signal<NaifTreeId | null>('SQL-PRD-01');
+  readonly shell = viewChild.required(NaifShell);
+}
+
+describe('NaifTree in the shell navigator, nothing bound between them (R-32)', () => {
+  function wired() {
+    const fixture = TestBed.createComponent(Wired);
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    render();
+    const el = fixture.nativeElement as HTMLElement;
+    const names = () =>
+      [...el.querySelectorAll('[role="treeitem"] .naif-tree__name')].map((n) =>
+        n.textContent?.trim(),
+      );
+    const input = el.querySelector<HTMLInputElement>('input[type="search"]')!;
+    return { fixture, render, el, names, input, host: fixture.componentInstance };
+  }
+
+  it('the navigator’s filter filters its tree', () => {
+    vi.useFakeTimers();
+    try {
+      const { render, names, input } = wired();
+      input.value = 'sql';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      render();
+      vi.advanceTimersByTime(120);
+      render();
+      expect(names()).toContain('SQL-PRD-01');
+      expect(names()).not.toContain('DC1');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Reveal selected opens the tree to the object and gives it the focus', () => {
+    const { el, render, names } = wired();
+    expect(names()).not.toContain('SQL-PRD-01');
+    el.querySelector<HTMLButtonElement>('button[aria-label="Reveal selected"]')!.click();
+    render();
+    expect(names()).toContain('SQL-PRD-01');
+    expect(document.activeElement?.getAttribute('role')).toBe('tree');
+  });
+
+  it('in the drawer, choosing an object closes it; Esc in a full filter only clears it', () => {
+    const { el, render, input, host } = wired();
+    const shell = host.shell();
+    shell.measureTier(800);
+    shell.drawerOpen.set(true);
+    render();
+    input.focus();
+    input.value = 'dc2';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    render();
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    render();
+    expect(input.value, 'Esc clears the filter (§14)').toBe('');
+    expect(shell.drawerOpen(), '…and leaves the drawer open').toBe(true);
+    const tree = el.querySelector<HTMLElement>('[role="tree"]')!;
+    tree.focus();
+    tree.dispatchEvent(new FocusEvent('focus'));
+    render();
+    tree.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+    );
+    render();
+    tree.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+    render();
+    expect(host.selected()).toBe('DC2');
+    expect(shell.drawerOpen(), 'an object chosen: the drawer gives way to it').toBe(false);
+  });
+});
 
 describe('NaifTree in the shell navigator', () => {
   it('takes the focus when ↓ is pressed in the navigator’s filter', () => {

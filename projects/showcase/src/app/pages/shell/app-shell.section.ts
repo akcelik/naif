@@ -292,7 +292,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             (expandedChange)="setOpen($event)"
             [selectedId]="selected().id"
             [(filter)]="filter"
-            (selectionChange)="choose($event); shell.objectChosen()"
+            (selectionChange)="choose($event)"
           />
         </nav>
       }
@@ -806,9 +806,25 @@ export class TaskbarSample {
           ],
           ['nav[naif-shell-nav]', 'component', '—', 'Gezgin; label Navigator'],
           ['heading', 'string', '—', 'Bant başlığı: görünümün adı, LABEL'],
-          ['filter', 'model<string>', '“”', 'Filtre alanı; ↓ ağaca geçer'],
+          [
+            'filter',
+            'model<string>',
+            '“”',
+            'Filtre alanı; içindeki naif-tree’yi kendisi süzer; ↓ ağaca geçer, Esc temizler',
+          ],
           ['summary / total', 'string', '—', 'Alt bant: özet ve mono sayı'],
-          ['(reveal)', 'output', '—', 'Seçili nesneyi göster'],
+          [
+            '(reveal)',
+            'output',
+            '—',
+            'Seçili nesneyi göster; içindeki naif-tree’yi kendisi açar ve odaklar',
+          ],
+          [
+            'naif-tree içinde',
+            '—',
+            '—',
+            'Çekmecede bir nesne seçilince çekmece kapanır; objectChosen() gerekmez',
+          ],
           [
             '[naifShellMain]',
             'directive',
