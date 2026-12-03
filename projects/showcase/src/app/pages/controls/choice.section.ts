@@ -114,8 +114,15 @@ const REASON = 'Requires Compute Operator role';
             'Çubuk çizer, native indeterminate’i de kurar; bir tıklama temizler',
           ],
           ['disabled', 'boolean', 'false', 'Native disabled'],
-          ['disabledReason', 'string', '—', 'aria-disabled + title; odaklanabilir kalır, değişmez'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
+          ],
           ['aria-label', 'string', '—', 'Görünür etiket yokken (datagrid satırı)'],
+          ['description', 'string', '—', 'Sözün altında sessiz satır; adın ardından okunur'],
+          ['aria-describedby', 'string', '—', 'Sayfanın kendi açıklaması; native input’a geçer'],
         ]"
       />
     </section>
@@ -169,8 +176,12 @@ const REASON = 'Requires Compute Operator role';
       >
         <ng-template>
           <naif-radio-group label="Migration" [(value)]="migration">
-            <naif-radio value="live">Live migration</naif-radio>
-            <naif-radio value="quick">Quick migration</naif-radio>
+            <naif-radio value="live" description="The VM keeps running while it moves."
+              >Live migration</naif-radio
+            >
+            <naif-radio value="quick" description="The VM is saved, moved and resumed."
+              >Quick migration</naif-radio
+            >
             <naif-radio value="storage" disabledReason="Requires Hyper-V Administrator role"
               >Storage migration</naif-radio
             >
@@ -186,16 +197,27 @@ const REASON = 'Requires Compute Operator role';
         [rows]="[
           [
             'radio-group · value',
-            'string | null (model)',
+            'T | null (model)',
             'null',
             '[(value)], ngModel ya da formControl',
           ],
           ['radio-group · label', 'string', '—', 'Grubun adı; aria-label da olur'],
           ['radio-group · name', 'string', 'benzersiz', 'Radioların ortak native adı'],
           ['radio-group · disabled', 'boolean', 'false', 'Bütün radiolar native disabled'],
-          ['radio · value', 'string', '— (zorunlu)', 'Seçilince grubun değeri'],
+          [
+            'radio · value',
+            'T',
+            '— (zorunlu)',
+            'Seçilince grubun değeri, türüyle: [value]=“2” sayı verir; === ile eşleşir',
+          ],
+          ['radio · description', 'string', '—', 'Sözün altında sessiz satır'],
           ['radio · disabled', 'boolean', 'false', 'Native disabled'],
-          ['radio · disabledReason', 'string', '—', 'aria-disabled + title; seçim ona geçmez'],
+          [
+            'radio · disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; seçim ona geçmez',
+          ],
         ]"
       />
     </section>
@@ -243,11 +265,15 @@ const REASON = 'Requires Compute Operator role';
       <app-demo
         letter="B"
         heading="Ayarlar"
-        description="Etiket de tıklanır. Yetkisiz ayar yerinde durur ve nedenini söyler."
+        description="Etiket de tıklanır; açıklama satırı adın ardından okunur. Yetkisiz ayar yerinde durur ve nedenini söyler."
       >
         <ng-template>
           <div class="list">
-            <naif-switch [(checked)]="liveMigrate">Live migrate on maintenance</naif-switch>
+            <naif-switch
+              [(checked)]="liveMigrate"
+              description="Running VMs move before the host enters maintenance."
+              >Live migrate on maintenance</naif-switch
+            >
             <naif-switch [(checked)]="autoRemediate">Auto-remediate</naif-switch>
             <naif-switch [checked]="true" disabledReason="Requires Hyper-V Administrator role"
               >Maintenance window</naif-switch
@@ -265,8 +291,15 @@ const REASON = 'Requires Compute Operator role';
         [rows]="[
           ['checked', 'boolean (model)', 'false', '[(checked)], ngModel ya da formControl'],
           ['disabled', 'boolean', 'false', 'Native disabled'],
-          ['disabledReason', 'string', '—', 'aria-disabled + title; odaklanabilir kalır, değişmez'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
+          ],
           ['aria-label', 'string', '—', 'Görünür etiket yokken'],
+          ['description', 'string', '—', 'Sözün altında sessiz satır; adın ardından okunur'],
+          ['aria-describedby', 'string', '—', 'Sayfanın kendi açıklaması; native input’a geçer'],
         ]"
       />
     </section>
@@ -333,14 +366,44 @@ const REASON = 'Requires Compute Operator role';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Yetkisiz bölüm"
+        description="Bir bölüm ya da bütün kontrol yetki dışında kalabilir: yerinde durur, odak alır, nedenini Naif tooltip’inde söyler ve seçilmez. Ok tuşu ona varınca seçim geri döner."
+      >
+        <ng-template>
+          <div class="list list--gap">
+            <naif-segmented label="Scope" [options]="scopes" [(value)]="scope" />
+            <naif-segmented
+              label="Retention"
+              [options]="retentions"
+              value="30"
+              disabledReason="Requires Backup Admin role"
+            />
+          </div>
+          <p class="readout"><span class="readout__key">scope</span> {{ scope() }}</p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifSegmented"
         [rows]="[
-          ['options', '{ value, label, count? }[]', '— (zorunlu)', 'İki ila dört bölüm'],
-          ['value', 'string | null (model)', 'null', '[(value)], ngModel ya da formControl'],
+          [
+            'options',
+            '{ value, label, count?, tone?, disabledReason? }[]',
+            '— (zorunlu)',
+            'İki ila dört bölüm; değer türünü korur',
+          ],
+          ['value', 'T | null (model)', 'null', '[(value)], ngModel ya da formControl'],
           ['label', 'string', '—', 'Grubun adı; aria-label da olur'],
           ['name', 'string', 'benzersiz', 'Radioların ortak native adı'],
           ['disabled', 'boolean', 'false', 'Bütün bölümler native disabled'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'Bütün bölümler aria-disabled + Naif tooltip; değer kalır',
+          ],
         ]"
       />
     </section>
@@ -485,6 +548,17 @@ export class ChoiceSection {
     { value: 'critical', label: 'Critical', count: 1 },
   ];
   protected readonly filter = signal<string | null>('all');
+  protected readonly scopes: NaifSegmentedOption[] = [
+    { value: 'mine', label: 'My VMs' },
+    { value: 'team', label: 'Team' },
+    { value: 'all', label: 'All tenants', disabledReason: 'Requires Auditor role' },
+  ];
+  protected readonly scope = signal<string | null>('mine');
+  protected readonly retentions: NaifSegmentedOption[] = [
+    { value: '7', label: '7 days' },
+    { value: '30', label: '30 days' },
+    { value: '90', label: '90 days' },
+  ];
   protected readonly view = signal<string | null>('list');
   protected readonly range = signal<string | null>('week');
   protected readonly timeWindow = signal<string | null>('24h');

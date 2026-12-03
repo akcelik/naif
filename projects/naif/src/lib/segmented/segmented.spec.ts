@@ -1,7 +1,34 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { NaifSegmented, NaifSegmentedOption } from './segmented';
+
+/** Reasons, for the whole and for one segment (review R-37). */
+@Component({
+  imports: [NaifSegmented],
+  template: `
+    <naif-segmented
+      aria-label="Range"
+      [options]="ranges"
+      [(value)]="range"
+      disabledReason="Requires Reader role"
+    />
+    <naif-segmented aria-label="Scope" [options]="scopes" [(value)]="scope" />
+  `,
+})
+class Reasoned {
+  ranges: NaifSegmentedOption[] = [
+    { value: 'day', label: 'Day' },
+    { value: 'week', label: 'Week' },
+  ];
+  scopes: NaifSegmentedOption[] = [
+    { value: 'mine', label: 'Mine' },
+    { value: 'all', label: 'All', disabledReason: 'Requires Auditor role' },
+  ];
+  range = signal<string | null>('day');
+  scope = signal<string | null>('mine');
+}
 
 /** Values that are numbers (review R-38). */
 @Component({
@@ -91,6 +118,29 @@ describe('NaifSegmented', () => {
     expect(radios(1)[0].getAttribute('aria-label')).toBe('All 1,284');
     expect(groups[0].querySelector('.naif-segmented__count'), 'no count, no mono').toBeNull();
     expect(radios(0)[0].getAttribute('aria-label'), 'no count: the label names it').toBeNull();
+  });
+
+  it('a reason, for the whole or for one segment: focusable, said, never chosen (R-37)', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tip = TestBed.inject(NaifTooltips).id;
+    const [locked, one] = [...el.querySelectorAll<HTMLElement>('naif-segmented')];
+    const all = [...locked.querySelectorAll<HTMLInputElement>('input')];
+    expect(all.every((r) => !r.disabled && r.getAttribute('aria-disabled') === 'true')).toBe(true);
+    expect(all.every((r) => r.getAttribute('aria-describedby') === tip)).toBe(true);
+    all[1].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.range()).toBe('day');
+    expect(all.map((r) => r.checked)).toEqual([true, false]);
+
+    const radios = [...one.querySelectorAll<HTMLInputElement>('input')];
+    expect(radios.map((r) => r.getAttribute('aria-disabled'))).toEqual([null, 'true']);
+    expect(radios[1].getAttribute('aria-describedby')).toBe(tip);
+    radios[1].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.scope()).toBe('mine');
+    expect(radios.map((r) => r.checked)).toEqual([true, false]);
   });
 
   it('a troubled segment carries its status tone (spec §12 filter)', () => {

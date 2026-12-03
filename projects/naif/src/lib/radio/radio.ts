@@ -20,6 +20,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 let nextGroup = 0;
 
+let nextDescribed = 0;
+
 /**
  * A set of radios that hold one value (spec §8, as revised in
  * docs/naif/naif-kararlar.md, K-8). The group is the `radiogroup`, carries
@@ -139,27 +141,32 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `<label #row class="naif-radio__row">
-    <span class="naif-radio__box">
-      <input
-        #input
-        type="radio"
-        class="naif-radio__input"
-        [name]="group.name()"
-        [value]="nativeValue()"
-        [checked]="checked()"
-        [disabled]="nativeDisabled()"
-        [attr.aria-disabled]="disabledReason() ? 'true' : null"
-        [attr.aria-describedby]="disabledReason() ? tipId : null"
-        (click)="guard($event)"
-        (change)="pick()"
-        (blur)="group.onTouched()"
-      />
-      <span class="naif-radio__dot" aria-hidden="true"></span>
-    </span>
-    <span class="naif-radio__label"><ng-content /></span>
-  </label>`,
+      <span class="naif-radio__box">
+        <input
+          #input
+          type="radio"
+          class="naif-radio__input"
+          [name]="group.name()"
+          [value]="nativeValue()"
+          [checked]="checked()"
+          [disabled]="nativeDisabled()"
+          [attr.aria-disabled]="disabledReason() ? 'true' : null"
+          [attr.aria-describedby]="describedBy()"
+          (click)="guard($event)"
+          (change)="pick()"
+          (blur)="group.onTouched()"
+        />
+        <span class="naif-radio__dot" aria-hidden="true"></span>
+      </span>
+      <span class="naif-radio__label"><ng-content /></span>
+    </label>
+    @if (description()) {
+      <span class="naif-radio__description" [id]="descriptionId">{{ description() }}</span>
+    }`,
   host: {
     class: 'naif-radio',
+    // Descriptions belong to the input, not to this generic wrapper.
+    '[attr.aria-describedby]': 'null',
     '[class.naif-radio--checked]': 'checked()',
     '[class.naif-radio--off]': 'off()',
   },
@@ -169,7 +176,18 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
          the dot on it. Row, hover and focus as the checkbox. */
       .naif-radio {
         display: inline-flex;
+        flex-direction: column;
         vertical-align: middle;
+      }
+      /* The description: a quiet line under the words, set in from the
+         row's edge by the row's padding, the 16px control and the gap,
+         so it starts where the words start. Outside the label: it describes
+         the choice, it is not part of its name (review R-37). */
+      .naif-radio__description {
+        padding-block-end: 4px;
+        padding-inline: calc(8px + 16px + 8px) 8px;
+        font: var(--nf-type-small);
+        color: var(--nf-text-tertiary);
       }
       .naif-radio__row {
         display: flex;
@@ -277,12 +295,32 @@ export class NaifRadio<T = string> {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Unavailable and why: stays focusable, says so. */
   readonly disabledReason = input('');
+  /** A quiet line under the words: what the choice does. Said after its name. */
+  readonly description = input('');
+  /** Descriptions of the page's own, written or bound; they reach the native control. */
+  /* eslint-disable @angular-eslint/no-input-rename -- the native attribute's own name */
+  readonly ownDescribedBy = input<string | null | undefined>(undefined, {
+    alias: 'aria-describedby',
+  });
+  /* eslint-enable @angular-eslint/no-input-rename */
+  protected readonly descriptionId = `naif-radio-${nextDescribed++}-description`;
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
     () => this.row()?.nativeElement,
     () => this.disabledReason(),
     1,
+  );
+  /** The page's descriptions, the description line, then why it is unavailable. */
+  protected readonly describedBy = computed(
+    () =>
+      [
+        this.ownDescribedBy(),
+        this.description() ? this.descriptionId : '',
+        this.disabledReason() ? this.tipId : '',
+      ]
+        .filter(Boolean)
+        .join(' ') || null,
   );
 
   protected readonly checked = computed(() => this.group.value() === this.value());

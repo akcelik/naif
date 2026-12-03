@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '../tooltip/tooltip';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '../field/field';
 import { NaifCombobox, NaifOption } from './combobox';
@@ -102,6 +103,63 @@ function setup() {
     shown,
   };
 }
+
+/** A select the user may not change, and an option given only its reason (review R-37). */
+@Component({
+  imports: [NaifField, NaifCombobox, NaifOption],
+  template: `
+    <naif-field label="Storage policy">
+      <naif-combobox
+        [(value)]="policy"
+        disabledReason="Requires Storage Admin role"
+        placeholder="Choose a policy"
+      >
+        <naif-option value="gold">Gold</naif-option>
+      </naif-combobox>
+    </naif-field>
+    <naif-field label="Node">
+      <naif-combobox [(value)]="node">
+        <naif-option value="n01">HV-DC2-N01</naif-option>
+        <naif-option value="n04" disabledReason="In maintenance">HV-DC2-N04</naif-option>
+      </naif-combobox>
+    </naif-field>
+  `,
+})
+class Reasoned {
+  policy = signal<string | null>('gold');
+  node = signal<string | null>('n01');
+}
+
+describe('NaifCombobox with reasons (R-37)', () => {
+  it('a reason keeps the trigger focusable, says why and does not open', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const trigger = el.querySelector<HTMLButtonElement>('button[role="combobox"]')!;
+    expect(trigger.disabled, 'never natively disabled: it keeps the focus and the tooltip').toBe(
+      false,
+    );
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    const tip = TestBed.inject(NaifTooltips).id;
+    expect(trigger.getAttribute('aria-describedby')?.split(' ')).toContain(tip);
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('an option given only its reason is unavailable, and says it', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const option = el.querySelectorAll<HTMLElement>('naif-option')[2];
+    expect(option.getAttribute('aria-disabled')).toBe('true');
+    expect(option.querySelector('.naif-option__reason')?.textContent).toBe('In maintenance');
+    option.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.node()).toBe('n01');
+  });
+});
 
 describe('NaifCombobox', () => {
   it('is wired by its field: the label is for the trigger, the hint and error describe it', () => {

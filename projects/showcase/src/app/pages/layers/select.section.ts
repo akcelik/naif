@@ -12,6 +12,7 @@ interface TriggerState {
   force: string | null;
   error?: string;
   disabled?: boolean;
+  reason?: string;
 }
 
 /** §17's select panel: Naif's own list under a field's plate — a combobox. */
@@ -95,6 +96,7 @@ interface TriggerState {
                   placeholder="Choose a policy"
                   [value]="s.value"
                   [disabled]="!!s.disabled"
+                  [disabledReason]="s.reason ?? ''"
                 >
                   @for (p of policies; track p.value) {
                     <naif-option [value]="p.value">{{ p.label }}</naif-option>
@@ -169,6 +171,12 @@ interface TriggerState {
           ['value', 'T | null', 'null', 'İki yönlü [(value)]; formControl ve ngModel de bağlanır'],
           ['placeholder', 'string', 'Select…', 'Seçim yokken; alanın sessiz mürekkebi'],
           ['disabled', 'boolean', 'false', 'Native disabled; formdan setDisabledState'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+          ],
           ['compareWith', '(a, b) => boolean', '===', 'Nesne değerlerinde kimlik karşılaştırması'],
           [
             'filterLabel',
@@ -184,7 +192,7 @@ interface TriggerState {
             'disabled · disabledReason',
             'boolean · string',
             'false · —',
-            'aria-disabled; neden sağda; oklarla okunur, seçilmez',
+            'aria-disabled; neden sağda; oklarla okunur, seçilmez. Neden tek başına yeter',
           ],
           ['data-naif-state', 'open | hover | active', '—', 'Yalnız belge ve görsel test'],
         ]"
@@ -250,6 +258,13 @@ export class SelectPanelSection {
       error: 'Choose where the role goes.',
     },
     { id: 'disabled', label: 'Failover · disabled', value: 'least', force: null, disabled: true },
+    {
+      id: 'reason',
+      label: 'Failover · unauthorised',
+      value: 'least',
+      force: null,
+      reason: 'Requires Cluster Admin role',
+    },
   ];
 
   protected readonly nodes: { name: string; reason?: string }[] = [

@@ -23,6 +23,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifFieldControl, NaifFieldElement } from '../field/field';
 import { NaifIcon } from '../icon/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '../overlay/layer';
+import { injectNaifTooltip } from '../tooltip/tooltip';
 
 let nextCombobox = 0;
 let nextOption = 0;
@@ -57,7 +58,7 @@ const TYPEAHEAD_MS = 500;
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon],
   template: `<span class="naif-option__label"><ng-content /></span>
-    @if (disabled() && disabledReason()) {
+    @if (disabledReason()) {
       <span class="naif-option__reason">{{ disabledReason() }}</span>
     }
     @if (selected()) {
@@ -68,7 +69,7 @@ const TYPEAHEAD_MS = 500;
     role: 'option',
     '[id]': 'id',
     '[attr.aria-selected]': 'selected() ? "true" : "false"',
-    '[attr.aria-disabled]': 'disabled() ? "true" : null',
+    '[attr.aria-disabled]': 'unavailable() ? "true" : null',
     '[class.naif-option--selected]': 'selected()',
     '[class.naif-option--active]': 'active()',
     '[hidden]': '!shown()',
@@ -88,8 +89,13 @@ export class NaifOption<T = unknown> {
   readonly label = input('');
   /** Unavailable: `aria-disabled`, reached by the arrows and read, never chosen. */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Why it is unavailable, shown on the right of a disabled option ("locked by policy"). */
+  /**
+   * Why it is unavailable, shown on the right ("locked by policy"). A reason
+   * makes the option unavailable by itself (review R-37).
+   */
   readonly disabledReason = input('');
+  /** Unavailable: disabled, or given a reason. */
+  readonly unavailable = computed(() => this.disabled() || !!this.disabledReason());
 
   protected readonly selected = computed(() => this.combobox.isSelected(this));
   protected readonly active = computed(() => this.combobox.activeOption() === this);
@@ -167,14 +173,15 @@ export class NaifOption<T = unknown> {
       class="naif-combobox__trigger"
       aria-haspopup="listbox"
       [attr.id]="id() || null"
-      [attr.aria-describedby]="describedBy()"
+      [attr.aria-describedby]="triggerDescribedBy()"
+      [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.error() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="listId"
       [attr.aria-activedescendant]="
         expanded() && !filterable() ? (activeOption()?.id ?? null) : null
       "
-      [disabled]="off()"
+      [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onTriggerKeydown($event)"
       (keyup.space)="$event.preventDefault()"
@@ -270,7 +277,7 @@ export class NaifOption<T = unknown> {
         outline: none;
         box-shadow: none;
       }
-      .naif-combobox__trigger:disabled {
+      .naif-combobox__trigger:is(:disabled, [aria-disabled='true']) {
         cursor: default;
       }
       .naif-combobox__value {
@@ -479,6 +486,12 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   readonly placeholder = input('Select…');
   /** Unavailable: the trigger is natively disabled. Forms set it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable and why ("Requires Storage Admin role"): the trigger stays
+   * focusable and `aria-disabled`, the Naif tooltip says why, it does not
+   * open (review R-37).
+   */
+  readonly disabledReason = input('');
   /** How a value is matched to an option's; `===` by default (objects: compare ids). */
   readonly compareWith = input<(option: T, value: T) => boolean>((a, b) => a === b);
   /** The filter's accessible name and placeholder. */
@@ -503,7 +516,23 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   /** What is typed in the filter. */
   protected readonly query = signal('');
 
-  protected readonly off = computed(() => this.disabled() || this.formDisabled());
+  protected readonly off = computed(
+    () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
+  );
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
+  );
+  /** The reason is said in the Naif tooltip of the trigger. */
+  private readonly tipId = injectNaifTooltip(
+    () => this.trigger().nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
+  protected readonly triggerDescribedBy = computed(
+    () =>
+      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
+      null,
+  );
   /** The panel is showing: open, or drawn inline. */
   protected readonly expanded = computed(() => this.inline() || this.opened());
   /** More than eight options: the panel gets a filter (spec §17). */
@@ -593,7 +622,7 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
 
   /** Choose an option, as a press or Enter does: set the value and close. */
   choose(option: NaifOption<T>): void {
-    if (option.disabled() || this.off()) return;
+    if (option.unavailable() || this.off()) return;
     const value = option.value();
     const current = this.value();
     if (current === null || current === undefined || !this.compareWith()(value, current)) {
@@ -736,7 +765,7 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   private chooseActive(): void {
     const active = this.activeOption();
     if (active && this.shows(active)) {
-      if (!active.disabled()) this.choose(active);
+      if (!active.unavailable()) this.choose(active);
     } else this.close(true);
   }
 

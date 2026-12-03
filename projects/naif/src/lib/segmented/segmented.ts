@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   LOCALE_ID,
   ViewEncapsulation,
   booleanAttribute,
@@ -12,6 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NaifTooltip, injectNaifTooltip } from '../tooltip/tooltip';
 
 /**
  * One segment: the value it stands for — of its own type, matched with `===`
@@ -27,6 +29,11 @@ export interface NaifSegmentedOption<T = string> {
    * ("Drift 9" in a datagrid's filter, spec §12).
    */
   tone?: 'watch' | 'critical';
+  /**
+   * Not open to this user, and why: the segment stays, focusable and
+   * `aria-disabled`, says why in the Naif tooltip, and is never chosen.
+   */
+  disabledReason?: string;
 }
 
 let nextSegmented = 0;
@@ -57,12 +64,15 @@ let nextSegmented = 0;
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifSegmented), multi: true },
   ],
+  imports: [NaifTooltip],
   template: `@for (option of options(); track option.value) {
     <label
       class="naif-segmented__segment"
       [class.naif-segmented__segment--checked]="option.value === value()"
       [class.naif-segmented__segment--watch]="option.tone === 'watch'"
       [class.naif-segmented__segment--critical]="option.tone === 'critical'"
+      [class.naif-segmented__segment--off]="!!option.disabledReason"
+      [naifTooltip]="disabledReason() ? null : option.disabledReason"
     >
       <input
         type="radio"
@@ -70,11 +80,14 @@ let nextSegmented = 0;
         [name]="name()"
         [value]="'' + option.value"
         [checked]="option.value === value()"
-        [disabled]="off()"
+        [disabled]="nativeOff()"
+        [attr.aria-disabled]="reasonOf(option) ? 'true' : null"
+        [attr.aria-describedby]="reasonOf(option) ? tipId : null"
         [attr.aria-label]="
           option.count === undefined ? null : option.label + ' ' + format(option.count)
         "
-        (change)="choose(option.value)"
+        (click)="guard($event, option)"
+        (change)="choose(option)"
         (blur)="onTouched()"
       />
       <span class="naif-segmented__text" [attr.data-text]="option.label">{{ option.label }}</span>
@@ -153,7 +166,10 @@ let nextSegmented = 0;
       }
 
       .naif-segmented:not(.naif-segmented--off)
-        .naif-segmented__segment:not(.naif-segmented__segment--checked):hover,
+        .naif-segmented__segment:not(
+          .naif-segmented__segment--checked,
+          .naif-segmented__segment--off
+        ):hover,
       .naif-segmented[data-naif-state~='hover']:not(.naif-segmented--off)
         .naif-segmented__segment--checked
         + .naif-segmented__segment {
@@ -213,7 +229,8 @@ let nextSegmented = 0;
 
       /* unavailable: quiet plates, the disabled ink; the chosen plate one
          tone deeper, so the value can still be read */
-      .naif-segmented--off .naif-segmented__segment {
+      .naif-segmented--off .naif-segmented__segment,
+      .naif-segmented__segment--off {
         background: var(--nf-fill-plate);
         color: var(--nf-text-disabled);
         cursor: default;
@@ -221,7 +238,8 @@ let nextSegmented = 0;
       .naif-segmented--off .naif-segmented__segment--checked {
         background: var(--nf-fill-plate-pressed);
       }
-      .naif-segmented--off .naif-segmented__count {
+      .naif-segmented--off .naif-segmented__count,
+      .naif-segmented__segment--off .naif-segmented__count {
         color: var(--nf-text-disabled);
       }
 
@@ -259,7 +277,9 @@ let nextSegmented = 0;
         .naif-segmented[data-naif-state~='focus'] .naif-segmented__segment--checked {
           outline-color: HighlightText;
         }
-        .naif-segmented--off .naif-segmented__segment {
+        .naif-segmented--off .naif-segmented__segment,
+        .naif-segmented__segment--off,
+        .naif-segmented__segment--off .naif-segmented__count {
           border-color: GrayText;
           color: GrayText;
         }
@@ -286,11 +306,34 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
   /** The radios' shared `name`; unique unless given. */
   readonly name = input(`naif-segmented-${nextSegmented++}`);
-  /** Every segment unavailable, with the native attribute. */
+  /** Every segment unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Every segment unavailable, and why ("Requires Reader role"): they stay
+   * focusable and `aria-disabled`, the Naif tooltip says why, the value
+   * stays (review R-37).
+   */
+  readonly disabledReason = input('');
 
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly formDisabled = signal(false);
-  protected readonly off = computed(() => this.disabled() || this.formDisabled());
+  protected readonly off = computed(
+    () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
+  );
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
+  );
+  /** The reason is said in the Naif tooltip of the whole group. */
+  protected readonly tipId = injectNaifTooltip(
+    () => this.host,
+    () => this.disabledReason(),
+    1,
+  );
+
+  /** Why a segment cannot be chosen: the group's reason, else its own. */
+  protected reasonOf(option: NaifSegmentedOption<T>): string {
+    return this.disabledReason() || option.disabledReason || '';
+  }
 
   private onChange: (value: T | null) => void = () => undefined;
   protected onTouched: () => void = () => undefined;
@@ -299,9 +342,31 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
     return this.numbers.format(count);
   }
 
-  protected choose(value: T): void {
-    this.value.set(value);
-    this.onChange(value);
+  /** A segment that says it cannot be chosen is not: the click is cancelled before it lands. */
+  protected guard(event: Event, option: NaifSegmentedOption<T>): void {
+    if (!this.reasonOf(option)) return;
+    event.preventDefault();
+    this.restore();
+  }
+
+  protected choose(option: NaifSegmentedOption<T>): void {
+    // An arrow key checks the next radio natively; one that cannot be
+    // chosen keeps the focus, for its reason, and the check goes back.
+    if (this.reasonOf(option)) {
+      this.restore();
+      return;
+    }
+    this.value.set(option.value);
+    this.onChange(option.value);
+  }
+
+  /** Put every native radio back to the value. */
+  private restore(): void {
+    const value = this.value();
+    const options = this.options();
+    this.host
+      .querySelectorAll<HTMLInputElement>('.naif-segmented__input')
+      .forEach((input, i) => (input.checked = options[i]?.value === value));
   }
 
   writeValue(value: unknown): void {

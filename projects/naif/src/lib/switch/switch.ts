@@ -14,6 +14,8 @@ import {
 import { injectNaifTooltip } from '../tooltip/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
+let nextDescribed = 0;
+
 /**
  * A switch (spec §8, as revised in docs/naif/naif-kararlar.md, K-8): a
  * setting that takes effect at once. A 30 × 16 track — a plate — and on it a
@@ -37,27 +39,32 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifSwitch), multi: true },
   ],
   template: `<label #row class="naif-switch__row">
-    <span class="naif-switch__track">
-      <input
-        type="checkbox"
-        role="switch"
-        class="naif-switch__input"
-        [checked]="checked()"
-        [disabled]="nativeDisabled()"
-        [attr.aria-checked]="checked() ? 'true' : 'false'"
-        [attr.aria-disabled]="disabledReason() ? 'true' : null"
-        [attr.aria-label]="ariaLabel()"
-        [attr.aria-describedby]="disabledReason() ? tipId : null"
-        (click)="guard($event)"
-        (change)="toggle($event)"
-        (blur)="onTouched()"
-      />
-      <span class="naif-switch__knob" aria-hidden="true"></span>
-    </span>
-    <span class="naif-switch__label"><ng-content /></span>
-  </label>`,
+      <span class="naif-switch__track">
+        <input
+          type="checkbox"
+          role="switch"
+          class="naif-switch__input"
+          [checked]="checked()"
+          [disabled]="nativeDisabled()"
+          [attr.aria-checked]="checked() ? 'true' : 'false'"
+          [attr.aria-disabled]="disabledReason() ? 'true' : null"
+          [attr.aria-label]="ariaLabel()"
+          [attr.aria-describedby]="describedBy()"
+          (click)="guard($event)"
+          (change)="toggle($event)"
+          (blur)="onTouched()"
+        />
+        <span class="naif-switch__knob" aria-hidden="true"></span>
+      </span>
+      <span class="naif-switch__label"><ng-content /></span>
+    </label>
+    @if (description()) {
+      <span class="naif-switch__description" [id]="descriptionId">{{ description() }}</span>
+    }`,
   host: {
     class: 'naif-switch',
+    // Descriptions belong to the input, not to this generic wrapper.
+    '[attr.aria-describedby]': 'null',
     '[class.naif-switch--checked]': 'checked()',
     '[class.naif-switch--off]': 'off()',
     '[attr.aria-label]': 'null',
@@ -68,7 +75,18 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
          square mark on it. Row, hover and focus as the checkbox. */
       .naif-switch {
         display: inline-flex;
+        flex-direction: column;
         vertical-align: middle;
+      }
+      /* The description: a quiet line under the words, set in from the
+         row's edge by the row's padding, the 30px control and the gap,
+         so it starts where the words start. Outside the label: it describes
+         the choice, it is not part of its name (review R-37). */
+      .naif-switch__description {
+        padding-block-end: 4px;
+        padding-inline: calc(8px + 30px + 8px) 8px;
+        font: var(--nf-type-small);
+        color: var(--nf-text-tertiary);
       }
       .naif-switch__row {
         display: flex;
@@ -179,12 +197,32 @@ export class NaifSwitch implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
   readonly disabledReason = input('');
+  /** A quiet line under the words: what the choice does. Said after its name. */
+  readonly description = input('');
+  /** Descriptions of the page's own, written or bound; they reach the native control. */
+  /* eslint-disable @angular-eslint/no-input-rename -- the native attribute's own name */
+  readonly ownDescribedBy = input<string | null | undefined>(undefined, {
+    alias: 'aria-describedby',
+  });
+  /* eslint-enable @angular-eslint/no-input-rename */
+  protected readonly descriptionId = `naif-switch-${nextDescribed++}-description`;
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
     () => this.row()?.nativeElement,
     () => this.disabledReason(),
     1,
+  );
+  /** The page's descriptions, the description line, then why it is unavailable. */
+  protected readonly describedBy = computed(
+    () =>
+      [
+        this.ownDescribedBy(),
+        this.description() ? this.descriptionId : '',
+        this.disabledReason() ? this.tipId : '',
+      ]
+        .filter(Boolean)
+        .join(' ') || null,
   );
   /** The name when there is no visible label. */
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });

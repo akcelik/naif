@@ -209,7 +209,12 @@ export abstract class NaifFieldControl {
       /* The control is the plate's child, or the native element of a
          component that is (a combobox's trigger) — never an option deeper
          in a panel, which may be aria-disabled while the control is not. */
-      .naif-field__plate:has(> :disabled, > [aria-disabled='true'], > * > :disabled) {
+      .naif-field__plate:has(
+        > :disabled,
+        > [aria-disabled='true'],
+        > * > :disabled,
+        > * > [aria-disabled='true']
+      ) {
         background: var(--nf-fill-plate);
         color: var(--nf-text-disabled);
         --naif-field-quiet: var(--nf-text-disabled);
@@ -315,7 +320,12 @@ export abstract class NaifFieldControl {
           outline: 1px solid Highlight;
           outline-offset: 2px;
         }
-        .naif-field__plate:has(> :disabled, > [aria-disabled='true'], > * > :disabled) {
+        .naif-field__plate:has(
+          > :disabled,
+          > [aria-disabled='true'],
+          > * > :disabled,
+          > * > [aria-disabled='true']
+        ) {
           border-color: GrayText;
         }
       }
