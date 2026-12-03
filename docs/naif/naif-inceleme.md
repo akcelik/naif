@@ -319,6 +319,8 @@
 
 ## 4. Tema, paket, platform
 
+> **Durum (3 Aralık 2026):** R-46…R-52 ve RTL (R-48, D-3) kapandı (K-27; R-50 K-25'te). İncelemenin bütün bulguları ve kararları kapandı; §6'daki ufak bulgular açık.
+
 **R-46 · Tema ve yoğunluk ilk boyamadan önce uygulanmıyor; README nasıl yapılacağını söylemiyor.** boşluk · sınandı
 - Yer: `theme/theme.ts:6`, `:86` (depolama anahtarları dışa açılmamış).
 - Ne oluyor:
@@ -365,7 +367,7 @@
 
 ## 5. Karar isteyenler
 
-> **Durum (3 Aralık 2026):** D-1, D-4 ve D-5 kararlaştırıldı ve uygulandı (K-26); D-2 K-23'te. D-3 (RTL) 5. grupta.
+> **Durum (3 Aralık 2026):** D-1, D-4 ve D-5 kararlaştırıldı ve uygulandı (K-26); D-2 K-23'te; D-3 (RTL) K-27'de.
 
 - **D-1 · Kapalı dalda kendi durumu, daha kötü rollup'ı gizliyor.**
   - Kural: spec §14 "kendi durumu varsa dolu nokta. Yoksa… halka" diyor.

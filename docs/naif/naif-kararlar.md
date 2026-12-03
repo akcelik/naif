@@ -450,3 +450,25 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **R-36 · süzgeç gidince bulunan kalır:** etkin satır görünür kalır, yolu açılır.
 - **R-43 · field boyları:** `size="s | m | l"`: control-s / m / l (28 / 32 / 40 px), butonla aynı çizgi.
 - **Yan bulgular:** status "Running· out of date" diyordu (nokta öncesi boşluk yoktu); R-39 örneğinin `.narrow` sınıfı bölümün kendi sınıfını ezmişti.
+
+**K-27 — UIStruct dersleriyle inceleme, beşinci grup: tema, paket, platform; D-3 kararı.** `naif-inceleme.md`'deki R-46…R-52 ve RTL (R-48, D-3) kapatıldı. Her biri bir testle ya da bir kapıyla tutuluyor; tarayıcıya bağlı olanlar Chrome'da düzeltmeli ve düzeltmesiz sınandı. (kullanıcının "kendin karar ver" yetkisiyle)
+- **R-46 · ilk boyamadan önce:** `NAIF_BOOT_SCRIPT`, kayıtlı temayı ve yoğunluğu Angular çalışmadan `<html>`'e yazar; `NAIF_THEME_KEY` ve `NAIF_DENSITY_KEY` dışa açık. README betiği ve CSP hash'ini verir; vitrin aynı betiği kullanır. `scripts/boot-check.mjs` (gates) üç kopyanın aynı kalmasını tutar.
+- **R-47 · ikonlar DOM ile kurulur:** `innerHTML` ve `bypassSecurityTrustHtml` yok.
+  - Çizim bir kez şekillere ayrıştırılır; yalnız şekil öğeleri ve geometri öznitelikleri geçer (`icon/shapes.ts`).
+  - `svg`, `Renderer2` ile SVG ad alanında kurulur.
+  - Katı Trusted Types altında 397 ikonun hepsi çizilir; önceden ilk ikon hata atıp sayfayı durduruyordu.
+  - `icons-lint` artık bir işaretleme yolunun geri gelmesini de yakalar.
+- **R-49 · eski tarayıcıda yüksek kontrast:** `light-dark()` bloğu `@supports` içinde. Okuyamayan tarayıcı için aynı adımları açık temada atan ayrı bir blok var; kontrast kapısı ikincisini birincinin açık yanına bağlar.
+- **R-51 · paket:**
+  - `scripts/package-check.mjs` (`npm run check:package`) derlenmiş paketi okur: giriş, tipler, stil dışa açımı, bildirilen ve kullanılan peer'lar, temanın içe aktarımları ve yazı yüzleri, yanlış yol.
+  - Bulduğu üç şey düzeldi: `rxjs` peer oldu (^7.4.0); kullanılmayan `@angular/platform-browser` peer'ı kalktı; `naif.css` artık `@akcelik/naif` yolunu söyler.
+  - `.github/workflows/ci.yml` her push ve PR'da kapıları, testleri, paket denetimini ve vitrin derlemesini koşar.
+  - `SECURITY.md` eklendi.
+- **R-52 · kontrast:** durum mürekkebinin oturduğu beş ton çifti kapıda. En zayıf metin artık açık temada sorunlu segmentin watch mürekkebi, 4.64:1. Hover plakalarında mürekkep ikincile döndüğü için o çiftler çizilmez.
+- **D-3 · sağdan sola tamamlandı:**
+  - Kenarlar mantıksal.
+  - Hareket eden işaretler `var(--naif-ltr)` ile yönle döner; `clip-path` `:dir(rtl)` altında ters kesilir; yön gösteren ikonlar döner.
+  - Sayı ile birimi, aralık ve sayfa her dilde soldan sağa okunur (`dir="ltr"`). Zaman serisinin zamanı her dilde soldan sağa akar. Ağaç adları veridir: `dir="auto"`.
+  - Stil kapısının 10. kuralı fiziksel kenarı yasaklar; `verify` her sayfayı sağdan sola da tarar (axe ve 320 px).
+  - CLAUDE.md'ye kural olarak girdi.
+- **Kendi hatam:** R-47 commit'inde kapıların düştüğünü görmeden commit attım (`icons-lint` şablonu okuyordu); aynı commit'e düzeltme eklendi. Bundan sonra commit kapıların başarısına bağlı.

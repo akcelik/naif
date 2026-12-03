@@ -58,6 +58,10 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   Under a strict CSP allow it by its hash:
   `script-src 'sha256-AbNSMYPSndfVHEevAJXfHQG7e6AH/xX+yS2J9rU2iwg='`.
   The keys are `NAIF_THEME_KEY` and `NAIF_DENSITY_KEY`.
+- **Right to left:** `dir="rtl"` on `<html>` (or any region) mirrors every
+  component: sides are logical, what moves turns, directional icons turn.
+  A number with its unit and a time axis read left to right in every
+  language; names take their own direction.
 - **Density:** comfortable by default; `data-naif-density="compact"` on any
   element makes that region compact. `NaifDensity` sets it for the page.
 - **Words:** every built-in word (labels, states, counts) can be given in
