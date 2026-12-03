@@ -46,6 +46,18 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
 
 - **Theme:** follows `<html data-theme="light|dark">`; without the attribute
   it follows the operating system. `NaifTheme` writes the attribute.
+- **Before the first paint:** `NaifTheme` and `NaifDensity` act once
+  Angular runs. So that a dark choice on a light system does not paint light
+  first, and a compact page does not jump, put `NAIF_BOOT_SCRIPT` as it is in
+  an inline script in `<head>`:
+
+  ```html
+  <script>try{var s=localStorage,r=document.documentElement,t=s.getItem('naif-theme'),d=s.getItem('naif-density');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(d==='compact')r.setAttribute('data-naif-density',d)}catch(e){}</script>
+  ```
+
+  Under a strict CSP allow it by its hash:
+  `script-src 'sha256-AbNSMYPSndfVHEevAJXfHQG7e6AH/xX+yS2J9rU2iwg='`.
+  The keys are `NAIF_THEME_KEY` and `NAIF_DENSITY_KEY`.
 - **Density:** comfortable by default; `data-naif-density="compact"` on any
   element makes that region compact. `NaifDensity` sets it for the page.
 - **Words:** every built-in word (labels, states, counts) can be given in

@@ -7,13 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <script>
-      // The stored theme, before the first paint: no flash of the other one.
-      try {
-        var t = localStorage.getItem('naif-theme');
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
-    </script>
+    <!-- The stored theme and density before the first paint: NAIF_BOOT_SCRIPT, as it is. -->
+    <script>try{var s=localStorage,r=document.documentElement,t=s.getItem('naif-theme'),d=s.getItem('naif-density');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(d==='compact')r.setAttribute('data-naif-density',d)}catch(e){}</script>
   </head>
   <body>
     <app-root></app-root>

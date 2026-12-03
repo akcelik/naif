@@ -3,7 +3,29 @@ import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 /** `system` follows the operating system (spec §3: no attribute = OS preference). */
 export type NaifThemeMode = 'light' | 'dark' | 'system';
 
-const KEY = 'naif-theme';
+/** Where `NaifTheme` keeps the choice in `localStorage`. */
+export const NAIF_THEME_KEY = 'naif-theme';
+/** Where `NaifDensity` keeps the choice in `localStorage`. */
+export const NAIF_DENSITY_KEY = 'naif-density';
+
+/**
+ * The stored theme and density, applied before the first paint (review
+ * R-46). `NaifTheme` and `NaifDensity` act once Angular runs; until then a
+ * dark choice on a light system would paint light first, and a compact page
+ * would jump. Put this, as it is, in an inline `<script>` in `<head>`:
+ *
+ *   <script>try{var s=localStorage,…}catch(e){}</script>
+ *
+ * Under a strict CSP allow it by its hash (the README gives it). It sets
+ * only what differs from the defaults — `system`, `comfortable` — and does
+ * nothing where storage is unavailable.
+ */
+export const NAIF_BOOT_SCRIPT =
+  "try{var s=localStorage,r=document.documentElement,t=s.getItem('naif-theme'),d=s.getItem('naif-density');" +
+  "if(t==='light'||t==='dark')r.setAttribute('data-theme',t);" +
+  "if(d==='compact')r.setAttribute('data-naif-density',d)}catch(e){}";
+
+const KEY = NAIF_THEME_KEY;
 
 /**
  * The light / dark choice, written as `data-theme` on `<html>` — the only
@@ -83,7 +105,7 @@ export class NaifTheme {
 /** Row heights and cell padding: comfortable (default) or compact. */
 export type NaifDensityMode = 'comfortable' | 'compact';
 
-const DENSITY_KEY = 'naif-density';
+const DENSITY_KEY = NAIF_DENSITY_KEY;
 
 /**
  * The density choice for the whole page, written as `data-naif-density` on
