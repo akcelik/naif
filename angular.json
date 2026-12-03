@@ -49,6 +49,8 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/showcase/src/main.ts",
+            "server": "projects/showcase/src/main.server.ts",
+            "outputMode": "static",
             "tsConfig": "projects/showcase/tsconfig.app.json",
             "assets": [{ "glob": "**/*", "input": "projects/showcase/public" }],
             "styles": ["projects/naif/src/styles/naif.css", "projects/showcase/src/styles.css"]

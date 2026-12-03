@@ -1,6 +1,7 @@
 /**
  * The Phase 6 checks that need a browser, again: every page of the showcase,
- * in both themes, through axe-core, and at 320 px for reflow.
+ * in both themes, through axe-core, at 320 px for reflow, and hydrated from
+ * the server's drawing.
  *
  *   npm start                                    # the showcase, on :4200
  *   AXE_CORE=/path/to/axe.min.js npm run verify  # every page
@@ -10,6 +11,12 @@
  *   violation fails.
  * - Reflow (WCAG 1.4.10): at 320 CSS px no page is wider than the window;
  *   wide tables scroll in their own named regions.
+ * - Server rendering (1.0 path, step 5): the showcase is drawn on the server
+ *   and hydrated in the browser. On a development build Angular says how
+ *   much it hydrated; every page must say it, with no component skipped and
+ *   no NG0 warning — a component that draws itself by hand, or differs
+ *   between server and browser, shows here. On a production build (Pages) a
+ *   mismatch is a console error, which fails anyway.
  * - What jsdom cannot see: nothing that says it is unavailable with a
  *   reason (`aria-disabled`) is natively disabled too — a browser gives such
  *   an element no focus, so the keys and the reason's tooltip cannot reach
@@ -110,6 +117,12 @@ const waiting = new Map();
  * error. The showcase is the reference use of the library: it says nothing.
  */
 let said = [];
+/** What Angular said of hydration on this load: development mode, and the count. */
+let hydration = { dev: false, components: -1, skipped: -1 };
+const HYDRATED =
+  /Angular hydrated (\d+) component\(s\) and \d+ node\(s\), (\d+) component\(s\) were skipped/;
+// NG0751 is the development server's own note: under HMR, @defer loads eagerly.
+const NG_NOTE = /\bNG0(?!751)\d{3}\b/;
 const words = (args) =>
   args.map((a) => (a.type === 'string' ? a.value : (a.description ?? String(a.value)))).join(' ');
 socket.onmessage = (event) => {
@@ -119,7 +132,13 @@ socket.onmessage = (event) => {
     pending.delete(m.id);
   } else if (m.method === 'Runtime.consoleAPICalled') {
     const text = words(m.params.args ?? []);
-    if (m.params.type === 'error' || (m.params.type === 'warning' && text.startsWith('[naif')))
+    if (text.startsWith('Angular is running in development mode')) hydration.dev = true;
+    const h = HYDRATED.exec(text);
+    if (h) hydration = { ...hydration, components: +h[1], skipped: +h[2] };
+    if (
+      m.params.type === 'error' ||
+      (m.params.type === 'warning' && (text.startsWith('[naif') || NG_NOTE.test(text)))
+    )
       said.push(text.split('\n')[0].slice(0, 200));
   } else if (m.method === 'Runtime.exceptionThrown') {
     const d = m.params.exceptionDetails;
@@ -157,6 +176,7 @@ async function open(route, theme, width) {
   });
   const load = loaded();
   said = [];
+  hydration = { dev: false, components: -1, skipped: -1 };
   await send('Page.navigate', { url: base + route });
   await load;
   await evaluate(
@@ -194,8 +214,18 @@ try {
       await evaluate(`${axe}; true`);
       const found = await evaluate(AXE_RUN);
       failures += found.length;
-      const mark = found.length ? '✗' : '✓';
-      console.log(`  ${mark} ${theme.padEnd(5)} ${route.padEnd(12)} ${found.length} violation(s)`);
+      // Drawn on the server, taken over in the browser (development builds say so).
+      const dry = hydration.dev && (hydration.components < 0 || hydration.skipped > 0);
+      if (dry) failures++;
+      const hydrated = !hydration.dev
+        ? ''
+        : hydration.components < 0
+          ? ', not hydrated'
+          : `, ${hydration.components} hydrated${hydration.skipped ? `, ${hydration.skipped} skipped` : ''}`;
+      const mark = found.length || dry ? '✗' : '✓';
+      console.log(
+        `  ${mark} ${theme.padEnd(5)} ${route.padEnd(12)} ${found.length} violation(s)${hydrated}`,
+      );
       for (const v of found)
         console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
       const stranded = await evaluate(STRANDED);
@@ -255,5 +285,5 @@ if (failures) {
   process.exit(1);
 }
 console.log(
-  `✓ verify: ${routes.length} page(s), ${THEMES.length} themes and right to left, axe and reflow clean`,
+  `✓ verify: ${routes.length} page(s), ${THEMES.length} themes and right to left — axe, reflow and hydration clean`,
 );

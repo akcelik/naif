@@ -6,15 +6,19 @@
  *
  * A project site lives under the repository's name, so the showcase is built
  * with that base href; links, fonts and the fihrist's anchors resolve under
- * it. Pages has no fallback for an app's own routes: a link straight to
- * /naif/kontroller would be Pages' 404. So the built index.html is also the
- * site's 404.html — the app starts there and the router shows the page asked
- * for. `.nojekyll` keeps Pages from treating the files as a Jekyll site.
+ * it. Every chapter is prerendered (main.server.ts) into a folder of its own,
+ * so /naif/kontroller is a page Pages serves as it is, drawn before any
+ * script runs, then hydrated. An address that is no chapter falls to Pages'
+ * 404: that is the app's empty shell (index.csr.html), which the router
+ * sends home — never a prerendered page, whose drawing would be hydrated
+ * against another route. `.nojekyll` keeps Pages from treating the files as
+ * a Jekyll site.
  *
- * No dependency: Angular's own build, then two files written by Node.
+ * No dependency: Angular's own build and prerender, then two files written
+ * by Node.
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const base = process.env.BASE_HREF || '/naif/';
@@ -26,11 +30,16 @@ if (!/^\/([\w.-]+\/)*$/.test(base)) {
 const out = resolve('dist/showcase/browser');
 execFileSync('npx', ['ng', 'build', 'showcase', '--base-href', base], { stdio: 'inherit' });
 
-const index = resolve(out, 'index.html');
-if (!existsSync(index)) {
-  console.error(`✗ pages: ${index} was not built`);
+const shell = resolve(out, 'index.csr.html');
+const routes = JSON.parse(readFileSync(resolve('dist/showcase/prerendered-routes.json'), 'utf8'));
+const pages = Object.keys(routes.routes ?? routes);
+const missing = ['index.html', shell].filter((f) => !existsSync(resolve(out, f)));
+if (missing.length) {
+  console.error(`✗ pages: ${missing.join(', ')} was not built`);
   process.exit(1);
 }
-copyFileSync(index, resolve(out, '404.html'));
+copyFileSync(shell, resolve(out, '404.html'));
 writeFileSync(resolve(out, '.nojekyll'), '');
-console.log(`✓ pages: dist/showcase/browser, base ${base}, with 404.html and .nojekyll`);
+console.log(
+  `✓ pages: dist/showcase/browser, base ${base}, ${pages.length} prerendered pages, 404.html and .nojekyll`,
+);

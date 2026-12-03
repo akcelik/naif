@@ -46,6 +46,9 @@ them.
 
 ### Added
 
+- **Server rendering, checked:** every component renders on the server and
+  hydrates with nothing skipped. The showcase is now prerendered and
+  hydrated, and every chapter is checked in both themes for a mismatch.
 - **Icons:** `NaifIconKey`, the type of every input that takes an icon:
   the built-in names autocomplete, and any registered name is accepted.
   An input that took a `string` takes the same strings.

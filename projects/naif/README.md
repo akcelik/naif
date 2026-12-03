@@ -84,6 +84,12 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   `provideNaifStateText()`, `provideNaifStateCompareText()`, `provideNaifLedgerText()` and
   `provideNaifChartText()` for the rest. A component's own input (`label`,
   `closeLabel`…) still wins for that one element.
+- **Server rendering:** every component renders on the server and hydrates
+  in the browser with nothing skipped — no `ngSkipHydration` needed. What
+  needs a window (measuring, storage, the system's theme) waits for the
+  browser; put `NAIF_BOOT_SCRIPT` in the page so a stored theme is applied
+  before the server's drawing is shown. The showcase is prerendered this
+  way, every chapter checked for a hydration mismatch.
 - **Toasts:** place `<naif-toast-outlet />` in your shell to keep toasts in
   the app's theme and in its F6 cycle; otherwise one is made in `<body>`.
 - **Diagnostics:** in development, a component given something it accepts

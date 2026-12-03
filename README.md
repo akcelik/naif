@@ -44,7 +44,7 @@ follows the operating system. `NaifTheme` writes the attribute for you.
 
 ```bash
 npm install
-npm start          # the showcase, http://localhost:4200
+npm start          # the showcase, drawn on the server, http://localhost:4200
 npm test
 npm run lint
 npm run gates      # tokens, style, contrast, icons
@@ -60,8 +60,9 @@ say it in the CHANGELOG. What counts as public is in the package README
 ("Versioning") and decision K-35.
 
 With the showcase running (`npm start`), `npm run verify` checks every page in
-both themes with axe-core (WCAG 2.0/2.1 A and AA, and 2.2's target size) and at
-320 px for reflow. It is not a gate: it drives a local Chrome over its DevTools
+both themes with axe-core (WCAG 2.0/2.1 A and AA, and 2.2's target size), at
+320 px for reflow, and hydrated from the server's drawing with no component
+skipped. It is not a gate: it drives a local Chrome over its DevTools
 protocol and needs an axe-core Naif does not depend on, given by path:
 
 ```sh
@@ -77,8 +78,9 @@ The design is specified in `docs/naif/`:
 ## The showcase on GitHub Pages
 
 `npm run build:pages` builds the showcase for a project site under `/naif/`
-(`BASE_HREF=/other/` for another path) into `dist/showcase/browser`, with a
-`404.html` so a link straight to a chapter opens it. The workflow
+(`BASE_HREF=/other/` for another path) into `dist/showcase/browser`: every
+chapter prerendered into a page of its own, and the app's empty shell as
+`404.html` for any other address. The workflow
 `.github/workflows/pages.yml` runs the gates, lint and tests on every push to
 `main`, then publishes that folder. Once, in the repository: Settings → Pages →
 Source: "GitHub Actions".

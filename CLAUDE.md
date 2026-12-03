@@ -74,7 +74,7 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 
 ## Her değişiklikten sonra
 
-- `npm run gates` (token, stil, kontrast, ikon, açılış betiği), `npm run lint`, `npm test`, `npm run check:package` (yayınlanacak paket), açık/koyu ekran görüntüsü, axe-core taraması, 320 px yeniden akış ve sağdan sola geçiş (`AXE_CORE=… npm run verify`, vitrin açıkken).
+- `npm run gates` (token, stil, kontrast, ikon, açılış betiği), `npm run lint`, `npm test`, `npm run check:package` (yayınlanacak paket), açık/koyu ekran görüntüsü, axe-core taraması, 320 px yeniden akış, sağdan sola geçiş ve sunucudan hydration (`AXE_CORE=… npm run verify`, vitrin açıkken; vitrin sunucuda çizilir, K-36).
 - `naif-reference.html` ilgili sekmesiyle karşılaştır; farkları "bilerek farklı" ve "düzeltilecek" diye ayır.
 
 ## Yapma
