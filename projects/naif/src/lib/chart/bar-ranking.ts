@@ -152,7 +152,10 @@ interface Bar {
                   [style.width.%]="b.width"
                 ></span>
                 @if (limitAt() !== null) {
-                  <span class="naif-bar-ranking__limit" [style.left.%]="limitAt()"></span>
+                  <span
+                    class="naif-bar-ranking__limit"
+                    [style.inset-inline-start.%]="limitAt()"
+                  ></span>
                 }
               </span>
               <span
@@ -160,6 +163,7 @@ interface Bar {
                 [class.naif-bar-ranking__value--watch]="b.over && limitLevel() === 'watch'"
                 [class.naif-bar-ranking__value--critical]="b.over && limitLevel() === 'critical'"
                 [class.naif-bar-ranking__value--stale]="old()"
+                dir="ltr"
                 >{{ b.text }}<span class="naif-chart__unit">{{ b.unit }}</span></span
               >
             </div>
@@ -240,12 +244,12 @@ interface Bar {
         top: -12px;
         bottom: -12px;
         width: 0;
-        border-left: 1px dashed var(--nf-text-tertiary);
+        border-inline-start: 1px dashed var(--nf-text-tertiary);
       }
       .naif-bar-ranking__value {
         font: var(--nf-type-control);
         font-weight: 600;
-        text-align: right;
+        text-align: end;
         white-space: nowrap;
         color: var(--nf-text-primary);
       }
@@ -290,7 +294,7 @@ interface Bar {
           background: Canvas;
         }
         .naif-bar-ranking__limit {
-          border-left-color: CanvasText;
+          border-inline-start-color: CanvasText;
         }
         .naif-bar-ranking__row--active {
           outline: 1px solid Highlight;

@@ -82,7 +82,7 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
         box-sizing: border-box;
         width: var(--nf-dot);
         height: var(--nf-dot);
-        margin-right: 7px;
+        margin-inline-end: 7px;
         border-radius: 50%;
         background: var(--naif-status-mark);
         vertical-align: 1px;

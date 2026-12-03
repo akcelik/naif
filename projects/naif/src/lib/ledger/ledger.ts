@@ -177,14 +177,16 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
       }
     </ng-template>
     <ng-template naifDatagridCell="duration" let-e>
-      @for (part of view(e).duration; track $index; let first = $first) {
-        <span class="naif-ledger__value">{{ (first ? '' : ' ') + part.value }}</span><span
-          class="naif-ledger__unit"
-          >{{ ' ' + part.unit }}</span
-        >
-      } @empty {
-        <span class="naif-ledger__none">—</span>
-      }
+      <span dir="ltr">
+        @for (part of view(e).duration; track $index; let first = $first) {
+          <span class="naif-ledger__value">{{ (first ? '' : ' ') + part.value }}</span><span
+            class="naif-ledger__unit"
+            >{{ ' ' + part.unit }}</span
+          >
+        } @empty {
+          <span class="naif-ledger__none">—</span>
+        }
+      </span>
     </ng-template>
     <ng-template naifDatagridEmpty>
       <naif-state

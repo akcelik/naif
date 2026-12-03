@@ -49,7 +49,7 @@ import { NaifShell } from './shell';
         gap: 4px;
         min-height: 0;
         padding: 8px 0;
-        border-right: 1px solid var(--nf-line-frame);
+        border-inline-end: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-sheet);
       }
 
@@ -110,7 +110,7 @@ import { NaifShell } from './shell';
          canvas's ink, where the halo was. */
       @media (forced-colors: active) {
         .naif-shell-rail {
-          border-right-color: CanvasText;
+          border-inline-end-color: CanvasText;
         }
         .naif-shell-view {
           border: 1px solid transparent;

@@ -161,7 +161,9 @@ interface Mark {
         (valueChange)="setRange($event)"
       />
     }
-    <div class="naif-time-series__figure" [style.height.px]="height()">
+    <!-- Time runs left to right in every language, as numbers are written;
+         the band around it follows the page's direction (D-3). -->
+    <div class="naif-time-series__figure" dir="ltr" [style.height.px]="height()">
       @let g = geo();
       <div
         #plot

@@ -217,6 +217,32 @@ try {
     if (wide) failures++;
     console.log(`  ${wide ? '✗' : '✓'} ${route.padEnd(12)} ${scroll} / ${client} px`);
   }
+
+  // Right to left (D-3): every page with dir="rtl" on <html> — axe in the
+  // light theme, and no page wider than the window at 320 CSS px.
+  const RTL = `document.documentElement.setAttribute('dir', 'rtl');
+    new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`;
+  console.log('rtl — right to left: axe, and no page wider than the window at 320 CSS px');
+  for (const route of routes) {
+    await open(route, 'light', 1280);
+    await evaluate(RTL);
+    await evaluate(`${axe}; true`);
+    const found = await evaluate(AXE_RUN);
+    failures += found.length;
+    await open(route, 'light', 320);
+    await evaluate(RTL);
+    const { client, scroll } = await evaluate(
+      '({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth })',
+    );
+    const wide = scroll > client;
+    if (wide) failures++;
+    const mark = found.length || wide ? '✗' : '✓';
+    console.log(
+      `  ${mark} ${route.padEnd(12)} ${found.length} violation(s), ${scroll} / ${client} px`,
+    );
+    for (const v of found)
+      console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
+  }
 } finally {
   socket.close();
   chrome.kill();
@@ -228,4 +254,6 @@ if (failures) {
   console.error(`✗ verify: ${failures} problem(s)`);
   process.exit(1);
 }
-console.log(`✓ verify: ${routes.length} page(s), ${THEMES.length} themes, axe and reflow clean`);
+console.log(
+  `✓ verify: ${routes.length} page(s), ${THEMES.length} themes and right to left, axe and reflow clean`,
+);

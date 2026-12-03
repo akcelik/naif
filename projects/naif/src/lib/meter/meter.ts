@@ -42,7 +42,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
       <div class="naif-meter__head">
         <span class="naif-meter__label">{{ label() }}</span>
         @if (showValue()) {
-          <span class="naif-meter__value"
+          <span class="naif-meter__value" dir="ltr"
             >{{ formatted() }}<span class="naif-meter__unit">{{ unread() ? '' : '%' }}</span></span
           >
         }
@@ -55,7 +55,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
         [style.width.%]="percent()"
       ></div>
       @if (notch() !== null) {
-        <div class="naif-meter__notch" [style.left.%]="notch()"></div>
+        <div class="naif-meter__notch" [style.inset-inline-start.%]="notch()"></div>
       }
     </div>`,
   host: {

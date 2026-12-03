@@ -295,7 +295,7 @@ export abstract class NaifFieldControl {
       .naif-field__chevron {
         position: absolute;
         top: 0;
-        right: 10px;
+        inset-inline-end: 10px;
         bottom: 0;
         margin: auto 0;
         color: var(--naif-field-quiet);

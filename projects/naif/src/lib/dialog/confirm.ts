@@ -176,7 +176,7 @@ export interface NaifConfirmOptions {
       white-space: nowrap;
     }
     .naif-confirm__context {
-      margin-left: auto;
+      margin-inline-start: auto;
       font: var(--nf-type-mono);
       color: var(--nf-text-tertiary);
       white-space: nowrap;
@@ -199,7 +199,7 @@ export interface NaifConfirmOptions {
       display: inline-block;
       width: var(--nf-dot);
       height: var(--nf-dot);
-      margin-right: 7px;
+      margin-inline-end: 7px;
       border-radius: 50%;
       background: var(--nf-status-watch);
       vertical-align: 1px;

@@ -238,6 +238,7 @@ interface Drawn {
               @if (d.parts; as p) {
                 <span
                   class="naif-tree__name"
+                  dir="auto"
                   [class.naif-tree__name--mono]="d.mono"
                   [attr.lang]="d.group ? text.lang : null"
                   [naifTreeName]="d.row.node.name"
@@ -248,6 +249,7 @@ interface Drawn {
               } @else {
                 <span
                   class="naif-tree__name"
+                  dir="auto"
                   [class.naif-tree__name--mono]="d.mono"
                   [attr.lang]="d.group ? text.lang : null"
                   [naifTreeName]="d.row.node.name"
@@ -468,6 +470,13 @@ interface Drawn {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      /* A name is data and reads in its own direction (dir="auto"), so a
+         cut Latin name keeps its start in an RTL tree; it still stands at
+         the row's start, by its glyph — the right, whatever its own
+         direction (D-3). */
+      .naif-tree:dir(rtl) .naif-tree__name {
+        text-align: right;
       }
       .naif-tree__name--mono {
         font: var(--nf-type-mono);

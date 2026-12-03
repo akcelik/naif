@@ -179,6 +179,7 @@ interface Cell {
                       c.over && thresholdLevel() === 'critical'
                     "
                     [class.naif-small-multiples__value--stale]="c.stale"
+                    dir="ltr"
                     >{{ c.value }}<span class="naif-chart__unit">{{ c.unit }}</span></span
                   >
                 </div>
@@ -261,7 +262,7 @@ interface Cell {
       .naif-small-multiples__cell {
         min-width: 0;
         padding: 12px 16px 10px;
-        border-right: 1px solid var(--nf-line-row);
+        border-inline-end: 1px solid var(--nf-line-row);
         border-bottom: 1px solid var(--nf-line-row);
       }
       .naif-small-multiples__cell--active {

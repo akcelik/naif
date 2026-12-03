@@ -75,7 +75,7 @@ import { NaifTooltips } from '../tooltip/tooltip';
          far enough from the words that its focus ring clears them. */
       .naif-tag--removable {
         gap: 6px;
-        padding-right: 2px;
+        padding-inline-end: 2px;
       }
       .naif-tag__remove {
         display: inline-flex;

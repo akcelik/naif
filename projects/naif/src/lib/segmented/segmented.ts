@@ -159,7 +159,7 @@ let nextSegmented = 0;
         font-weight: 500;
       }
       .naif-segmented__count {
-        margin-left: 6px;
+        margin-inline-start: 6px;
         font: var(--nf-type-mono);
         letter-spacing: var(--nf-type-mono-tracking);
         color: var(--nf-text-tertiary);

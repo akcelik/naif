@@ -10,6 +10,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { naifLinkParts } from '../link/link';
 import { naifMoment } from '../text/moment';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -292,13 +293,26 @@ function firstLine(value: string): string {
           <div class="naif-state__actions">
             @if (state() === 'not-found' && parent(); as p) {
               @if (p.link !== undefined) {
-                <a naif-button variant="quiet" icon="arrow-l" [routerLink]="p.link">{{
-                  text.backTo(p.label)
-                }}</a>
+                @let to = parentLink()!;
+                <a
+                  naif-button
+                  class="naif-state__back"
+                  variant="quiet"
+                  icon="arrow-l"
+                  [routerLink]="to.commands"
+                  [queryParams]="to.queryParams"
+                  [fragment]="to.fragment"
+                  >{{ text.backTo(p.label) }}</a
+                >
               } @else if (p.href !== undefined) {
-                <a naif-button variant="quiet" icon="arrow-l" [attr.href]="p.href">{{
-                  text.backTo(p.label)
-                }}</a>
+                <a
+                  naif-button
+                  class="naif-state__back"
+                  variant="quiet"
+                  icon="arrow-l"
+                  [attr.href]="p.href"
+                  >{{ text.backTo(p.label) }}</a
+                >
               }
             }
             <ng-container [ngTemplateOutlet]="projectedTpl" />
@@ -388,6 +402,10 @@ function firstLine(value: string): string {
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
+      }
+      /* Right to left, the way back points right. */
+      .naif-state__back .naif-icon:dir(rtl) {
+        transform: scaleX(-1);
       }
       .naif-state__actions:empty {
         display: none;
@@ -602,6 +620,11 @@ export class NaifState {
   readonly lastKnown = input('');
   /** Not found: the parent to go back to — a router link or an href. */
   readonly parent = input<NaifCrumb | null>(null);
+  /** The parent's router link split for `routerLink`: its query and fragment kept (R-34). */
+  protected readonly parentLink = computed(() => {
+    const p = this.parent();
+    return p?.link === undefined ? null : naifLinkParts(p.link, p.queryParams, p.fragment);
+  });
   /** Empty, when the user may not act: who can, said in place of the buttons. */
   readonly whoCan = input('');
 

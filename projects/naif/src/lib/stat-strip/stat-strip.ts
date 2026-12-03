@@ -100,18 +100,18 @@ interface Place {
         grid-column: span var(--naif-stat-span-l, 1);
       }
       .naif-stat--first-l {
-        padding-left: 0;
+        padding-inline-start: 0;
       }
       @container naif-stat-strip (max-width: 1080px) {
         .naif-stat-strip__grid {
           grid-template-columns: repeat(var(--naif-stat-cols-m, 3), minmax(0, 1fr));
         }
         .naif-stat {
-          padding-left: 22px;
+          padding-inline-start: 22px;
           grid-column: span var(--naif-stat-span-m, 1);
         }
         .naif-stat--first-m {
-          padding-left: 0;
+          padding-inline-start: 0;
         }
       }
       @container naif-stat-strip (max-width: 620px) {
@@ -119,11 +119,11 @@ interface Place {
           grid-template-columns: repeat(var(--naif-stat-cols-s, 2), minmax(0, 1fr));
         }
         .naif-stat {
-          padding-left: 22px;
+          padding-inline-start: 22px;
           grid-column: span var(--naif-stat-span-s, 1);
         }
         .naif-stat--first-s {
-          padding-left: 0;
+          padding-inline-start: 0;
         }
       }
 
@@ -164,7 +164,7 @@ interface Place {
         color: var(--nf-text-tertiary);
       }
       .naif-stat__as-of {
-        margin-left: 8px;
+        margin-inline-start: 8px;
         font: var(--nf-type-meta);
         letter-spacing: var(--nf-type-meta-tracking);
         white-space: nowrap;
@@ -175,7 +175,7 @@ interface Place {
         box-sizing: border-box;
         width: var(--nf-dot);
         height: var(--nf-dot);
-        margin-right: 7px;
+        margin-inline-end: 7px;
         border: 1px dashed var(--nf-text-tertiary);
         border-radius: 50%;
         vertical-align: 1px;
@@ -293,9 +293,11 @@ export class NaifStatStrip {
       @if (srLabel()) {
         <span class="naif-stat__sr">{{ srLabel() }}: </span>
       }
-      @for (part of parts(); track $index) {
-        <span [class]="part.unit ? 'naif-stat__unit' : 'naif-stat__number'">{{ part.text }}</span>
-      }
+      <span class="naif-stat__figure" dir="ltr">
+        @for (part of parts(); track $index) {
+          <span [class]="part.unit ? 'naif-stat__unit' : 'naif-stat__number'">{{ part.text }}</span>
+        }
+      </span>
       <ng-content />
       @if (time(); as t) {
         <span class="naif-stat__as-of"

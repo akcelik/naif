@@ -119,17 +119,21 @@ export function naifDelayed(
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 0;
+        inset-inline-start: 0;
         width: 30%;
         background: var(--nf-accent);
         animation: naif-loading-line var(--nf-motion-loading) infinite;
       }
+      /* Right to left, the stroke runs from the right. */
+      .naif-loading-line__stroke:dir(rtl) {
+        --naif-ltr: -1;
+      }
       @keyframes naif-loading-line {
         from {
-          transform: translateX(-100%);
+          transform: translateX(calc(-100% * var(--naif-ltr, 1)));
         }
         to {
-          transform: translateX(334%);
+          transform: translateX(calc(334% * var(--naif-ltr, 1)));
         }
       }
       /* Stillness: the stroke stops across the whole width, faint. */

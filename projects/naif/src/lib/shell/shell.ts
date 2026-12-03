@@ -239,7 +239,7 @@ interface ShellSearch {
         position: absolute;
         z-index: 5;
         top: 8px;
-        left: 8px;
+        inset-inline-start: 8px;
         display: inline-flex;
         align-items: center;
         height: var(--nf-control-m);
@@ -284,12 +284,12 @@ interface ShellSearch {
           grid-area: 2 / 1 / 3 / 4;
           top: var(--nf-overlay-mat);
           bottom: var(--nf-overlay-mat);
-          left: calc(var(--naif-shell-rail-w) + var(--nf-overlay-mat));
+          inset-inline-start: calc(var(--naif-shell-rail-w) + var(--nf-overlay-mat));
           width: min(
             var(--nf-nav-width, var(--nf-shell-nav)),
             100% - var(--naif-shell-rail-w) - 2 * var(--nf-overlay-mat)
           );
-          border-right: 0;
+          border-inline-end: 0;
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
         }
         .naif-shell--drawer > .naif-shell__grid > .naif-shell-nav {
@@ -300,7 +300,8 @@ interface ShellSearch {
           position: absolute;
           z-index: 1;
           grid-area: 2 / 1 / 3 / 4;
-          inset: 0 0 0 var(--naif-shell-rail-w);
+          inset-block: 0;
+          inset-inline: var(--naif-shell-rail-w) 0;
           background: var(--nf-overlay-scrim);
         }
       }
@@ -318,7 +319,7 @@ interface ShellSearch {
           grid-area: 2 / 1 / 3 / 4;
           top: var(--nf-overlay-mat);
           bottom: var(--nf-overlay-mat);
-          left: var(--nf-overlay-mat);
+          inset-inline-start: var(--nf-overlay-mat);
           width: var(--nf-shell-rail);
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
           clip-path: inset(
@@ -330,7 +331,7 @@ interface ShellSearch {
           display: flex;
         }
         .naif-shell__grid > .naif-shell-nav {
-          left: calc(var(--nf-overlay-mat) + var(--nf-shell-rail));
+          inset-inline-start: calc(var(--nf-overlay-mat) + var(--nf-shell-rail));
           width: min(
             var(--nf-nav-width, var(--nf-shell-nav)),
             100% - var(--nf-shell-rail) - 2 * var(--nf-overlay-mat)
@@ -338,6 +339,20 @@ interface ShellSearch {
           clip-path: inset(
             calc(-1 * var(--nf-overlay-mat)) calc(-1 * var(--nf-overlay-mat))
               calc(-1 * var(--nf-overlay-mat)) 0
+          );
+        }
+        /* Right to left the two sheets meet on the other side: each mat is
+           cut where they meet (clip-path has no logical sides). */
+        .naif-shell__grid > .naif-shell-rail:dir(rtl) {
+          clip-path: inset(
+            calc(-1 * var(--nf-overlay-mat)) calc(-1 * var(--nf-overlay-mat))
+              calc(-1 * var(--nf-overlay-mat)) 0
+          );
+        }
+        .naif-shell__grid > .naif-shell-nav:dir(rtl) {
+          clip-path: inset(
+            calc(-1 * var(--nf-overlay-mat)) 0 calc(-1 * var(--nf-overlay-mat))
+              calc(-1 * var(--nf-overlay-mat))
           );
         }
       }

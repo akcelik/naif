@@ -321,10 +321,14 @@ const ACTION = 'naif-state-compare__act';
       @if (v.text === null) {
         <span class="naif-state-compare__empty">—</span>
       } @else {
-        <span [class.naif-state-compare__mono]="v.mono">{{ v.text }}</span>
-        @if (v.unit) {
-          <span class="naif-state-compare__unit">{{ v.unit === '%' ? '' : ' ' }}{{ v.unit }}</span>
-        }
+        <span [attr.dir]="v.unit ? 'ltr' : null"
+          ><span [class.naif-state-compare__mono]="v.mono">{{ v.text }}</span>
+          @if (v.unit) {
+            <span class="naif-state-compare__unit"
+              >{{ v.unit === '%' ? '' : ' ' }}{{ v.unit }}</span
+            >
+          }
+        </span>
       }
     </ng-template>`,
   host: {

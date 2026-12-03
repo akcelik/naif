@@ -22,7 +22,12 @@
  *      `font-size` is not written at all; weight and family may change;
  *   8. `user-select: none` only on a drag handle;
  *   9. a file that draws a mark with an inset box-shadow says what it is
- *      under `@media (forced-colors: active)`.
+ *      under `@media (forced-colors: active)`;
+ *  10. in the library, sides are logical, so right to left mirrors (D-3):
+ *      no margin/padding/border-left|right, no text-align: left|right, no
+ *      left: or right: alone (both together, a symmetric inset, are fine),
+ *      and a translateX() or a transform-origin: left|right turns with
+ *      the direction (var(--naif-ltr) or a :dir(rtl) rule in the file).
  *
  * Usage: node scripts/style-lint.mjs
  */
@@ -89,8 +94,8 @@ function cssOf(path, text) {
   return out.join('\n');
 }
 
-/** Problems in one stylesheet, as sentences. */
-function lintCss(css) {
+/** Problems in one stylesheet, as sentences; `library` adds the direction rule. */
+function lintCss(css, library = false) {
   const found = [];
   const say = (what) => found.push(what);
   // Top-level @media (forced-colors) blocks may use system colours freely.
@@ -151,6 +156,31 @@ function lintCss(css) {
       say(`font: ${value} — type comes from a --nf-type-* role`);
     if (prop === 'font-size' && lower !== 'inherit')
       say(`font-size: ${value} — size comes from a type role`);
+    if (library) {
+      const open = css.lastIndexOf('{', m.index);
+      const block = css.slice(open, css.indexOf('}', m.index));
+      if (/^(margin|padding|border)-(left|right)(-(color|width|style))?$/.test(prop))
+        say(
+          `${prop}: ${value} — a physical side; use ${prop.replace(/left|right/, (w) => (w === 'left' ? 'inline-start' : 'inline-end'))} (D-3)`,
+        );
+      const selector = css.slice(css.lastIndexOf('}', open) + 1, open);
+      if (prop === 'text-align' && /^(left|right)$/.test(lower) && !/:dir\(/.test(selector))
+        say(`text-align: ${value} — use start or end (D-3)`);
+      if (
+        (prop === 'left' || prop === 'right') &&
+        !/(^|[\s;{])left\s*:/.test(block.replace(/^\{/, ' ')) !==
+          !/(^|[\s;{])right\s*:/.test(block.replace(/^\{/, ' '))
+      )
+        say(
+          `${prop}: ${value} — one side alone; use inset-inline-${prop === 'left' ? 'start' : 'end'} (D-3)`,
+        );
+      if (/translateX\(/.test(value) && !/var\(--naif-ltr/.test(value))
+        say(
+          `${prop}: ${value} — a move that does not turn with the direction (var(--naif-ltr), D-3)`,
+        );
+      if (prop === 'transform-origin' && /\b(left|right)\b/.test(lower) && !/:dir\(rtl\)/.test(css))
+        say(`transform-origin: ${value} — no :dir(rtl) rule turns it (D-3)`);
+    }
     if (prop === 'user-select' && lower === 'none') {
       const before = css.slice(Math.max(0, m.index - 300), m.index);
       const selector = before.slice(before.lastIndexOf('}') + 1);
@@ -173,15 +203,18 @@ for (const root of ROOTS) {
     if (!css.trim()) continue;
     sheets++;
     const where = relative(process.cwd(), path);
-    for (const p of lintCss(css)) problems.push(`${where}: ${p}`);
+    for (const p of lintCss(css, root === ROOTS[0])) problems.push(`${where}: ${p}`);
   }
 }
 
 // The rules must be able to fail: a sheet that breaks each one is caught.
-const canary =
-  lintCss(`.x { color: #fff; border: 2px solid var(--nf-line-frame); border-radius: 4px;
+const canary = lintCss(
+  `.x { color: #fff; border: 2px solid var(--nf-line-frame); border-radius: 4px;
   box-shadow: 0 2px 4px var(--nf-line-frame); transition: color 0.2s; font-size: 13px;
-  background: var(--nf-gray-50); filter: blur(2px); }`);
+  background: var(--nf-gray-50); filter: blur(2px); margin-left: 4px; right: 0;
+  transform: translateX(10%); text-align: left; }`,
+  true,
+);
 for (const rule of [
   'hex',
   'a line is 1px',
@@ -191,6 +224,10 @@ for (const rule of [
   'font-size',
   'primitive',
   'filter',
+  'a physical side',
+  'one side alone',
+  'does not turn with the direction',
+  'use start or end',
 ])
   if (!canary.some((p) => p.includes(rule)))
     problems.push(`self-test: a sheet breaking "${rule}" was not caught`);

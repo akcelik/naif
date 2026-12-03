@@ -55,7 +55,10 @@ describe('NaifMeter', () => {
   it('fills to the value and stands the notch at the threshold', () => {
     const { q } = setup();
     expect(q('.naif-meter__fill').style.width).toBe('42%');
-    expect(q('.naif-meter__notch').style.left, 'notch at the threshold').toBe('70%');
+    expect(
+      q('.naif-meter__notch').style.getPropertyValue('inset-inline-start'),
+      'notch at the threshold',
+    ).toBe('70%');
   });
 
   it('work under way is a progress meter: the class that draws the accent fill', () => {
@@ -112,7 +115,7 @@ describe('NaifMeter', () => {
     fixture.detectChanges();
     expect(meter.getAttribute('aria-valuenow')).toBe('100');
     expect(q('.naif-meter__fill').style.width).toBe('100%');
-    expect(q('.naif-meter__notch').style.left).toBe('100%');
+    expect(q('.naif-meter__notch').style.getPropertyValue('inset-inline-start')).toBe('100%');
     expect(q('.naif-meter__value').textContent, 'overcommitted: 140, not 100').toBe('140%');
     expect(meter.getAttribute('aria-valuetext')).toContain('140%');
   });

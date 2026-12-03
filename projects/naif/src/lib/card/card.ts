@@ -50,10 +50,12 @@ export type NaifCardVariant = 'default' | 'compact';
   encapsulation: ViewEncapsulation.None,
   template: `<dt class="naif-card-measure__label">{{ label() }}</dt>
     <dd class="naif-card-measure__value">
-      <span class="naif-card-measure__number">{{ shown() }}</span>
-      @if (unit()) {
-        <span class="naif-card-measure__unit">{{ unitText() }}</span>
-      }
+      <span class="naif-card-measure__figure" dir="ltr"
+        ><span class="naif-card-measure__number">{{ shown() }}</span>
+        @if (unit()) {
+          <span class="naif-card-measure__unit">{{ unitText() }}</span>
+        }
+      </span>
       @if (toneWord()) {
         <span class="naif-card-measure__sr">, {{ toneWord() }}</span>
       }
@@ -364,8 +366,8 @@ export class NaifCardActions {}
         min-width: 0;
       }
       .naif-card-measure + .naif-card-measure {
-        padding-left: 14px;
-        border-left: 1px solid var(--nf-line-divider);
+        padding-inline-start: 14px;
+        border-inline-start: 1px solid var(--nf-line-divider);
       }
       .naif-card-measure__label {
         font: var(--nf-type-label);
@@ -461,7 +463,7 @@ export class NaifCardActions {}
         flex: none;
         gap: 14px;
         padding: 0;
-        text-align: right;
+        text-align: end;
       }
       .naif-card--compact .naif-card-measure__value {
         font: var(--nf-type-body);

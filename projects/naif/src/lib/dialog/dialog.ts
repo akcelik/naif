@@ -286,7 +286,7 @@ export class NaifDialogBody {
       .naif-button.naif-dialog__close {
         position: absolute;
         top: 14px;
-        right: 14px;
+        inset-inline-end: 14px;
       }
 
       /* Body: 14/400 in the second ink; the one part that scrolls. */

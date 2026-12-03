@@ -86,7 +86,7 @@ export type NaifAdvisoryTone = 'watch' | 'critical';
       }
       .naif-advisory__action {
         display: inline-flex;
-        margin-left: auto;
+        margin-inline-start: auto;
       }
       .naif-advisory__action:empty {
         display: none;

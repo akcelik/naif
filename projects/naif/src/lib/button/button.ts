@@ -246,9 +246,17 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 0;
+        inset-inline-start: 0;
         z-index: -1;
         background: var(--naif-button-wash);
+      }
+      /* Right to left, the tone soaks in from the right and the busy tone
+         drifts that way. */
+      .naif-button:dir(rtl)::before {
+        transform-origin: right;
+      }
+      .naif-button__busy:dir(rtl) {
+        --naif-ltr: -1;
       }
       .naif-button__busy--indeterminate {
         width: 40%;
@@ -256,10 +264,10 @@ export type NaifButtonSize = 's' | 'm' | 'l';
       }
       @keyframes naif-button-busy {
         from {
-          transform: translateX(-100%);
+          transform: translateX(calc(-100% * var(--naif-ltr, 1)));
         }
         to {
-          transform: translateX(250%);
+          transform: translateX(calc(250% * var(--naif-ltr, 1)));
         }
       }
       @media (prefers-reduced-motion: reduce) {

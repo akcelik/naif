@@ -234,7 +234,7 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
         display: none;
         position: absolute;
         top: 5px;
-        left: 5px;
+        inset-inline-start: 5px;
         width: 6px;
         height: 6px;
         border-radius: 50%;

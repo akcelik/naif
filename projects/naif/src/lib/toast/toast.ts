@@ -284,16 +284,20 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
         height: 100%;
         background: var(--nf-accent);
       }
+      /* Right to left, the line runs the other way. */
+      .naif-toast__line:dir(rtl) {
+        --naif-ltr: -1;
+      }
       .naif-toast__line--indeterminate {
         width: 30%;
         animation: naif-toast-line var(--nf-motion-loading) infinite;
       }
       @keyframes naif-toast-line {
         from {
-          transform: translateX(-100%);
+          transform: translateX(calc(-100% * var(--naif-ltr, 1)));
         }
         to {
-          transform: translateX(340%);
+          transform: translateX(calc(340% * var(--naif-ltr, 1)));
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -629,7 +633,8 @@ export class NaifToasts {
          undone — it is a place, not a sheet; each toast is the sheet. */
       .naif-toasts {
         position: fixed;
-        inset: auto 20px var(--naif-toasts-bottom, 20px) auto;
+        inset-block: auto var(--naif-toasts-bottom, 20px);
+        inset-inline: auto 20px;
         z-index: var(--nf-z-toast);
         width: min(var(--nf-toast-w), calc(100vw - 40px));
         height: auto;

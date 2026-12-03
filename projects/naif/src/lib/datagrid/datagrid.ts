@@ -598,7 +598,7 @@ interface ColumnRun<T> {
         <div class="naif-datagrid__footer-words">
           @if (paged() && !(loading() && firstLoad())) {
             <span
-              ><span class="naif-datagrid__range">{{ range() }}</span
+              ><span class="naif-datagrid__range" dir="ltr">{{ range() }}</span
               >{{ text.rangeOf(number(count())) }}</span
             >
           }
@@ -619,7 +619,7 @@ interface ColumnRun<T> {
               (click)="goTo(currentPage() - 1)"
             ></button>
             <span class="naif-datagrid__page"
-              ><span aria-hidden="true">{{ currentPage() }} / {{ pageCount() }}</span
+              ><span aria-hidden="true" dir="ltr">{{ currentPage() }} / {{ pageCount() }}</span
               ><span class="naif-datagrid__sr">{{
                 text.pageOf(number(currentPage()), number(pageCount()))
               }}</span></span
@@ -662,17 +662,20 @@ interface ColumnRun<T> {
             [threshold]="v.threshold"
             [label]="c.label"
           />
-          <span class="naif-datagrid__meter-value" aria-hidden="true"
+          <span class="naif-datagrid__meter-value" dir="ltr" aria-hidden="true"
             >{{ v.text }}<span class="naif-datagrid__unit">%</span></span
           >
         </span>
       } @else if (v.text === null) {
         <span class="naif-datagrid__empty">—</span>
       } @else {
-        <span class="naif-datagrid__value">{{ v.text }}</span>
-        @if (v.unit) {
-          <span class="naif-datagrid__unit">{{ v.unit === '%' ? '' : ' ' }}{{ v.unit }}</span>
-        }
+        <!-- A number and its unit read left to right in every language (D-3). -->
+        <span class="naif-datagrid__figure" [attr.dir]="v.unit ? 'ltr' : null"
+          ><span class="naif-datagrid__value">{{ v.text }}</span>
+          @if (v.unit) {
+            <span class="naif-datagrid__unit">{{ v.unit === '%' ? '' : ' ' }}{{ v.unit }}</span>
+          }
+        </span>
         @if (v.over) {
           <span class="naif-datagrid__sr">{{ text.aboveThreshold(number(v.threshold!)) }}</span>
         }
@@ -907,7 +910,7 @@ interface ColumnRun<T> {
         border-bottom: 0;
       }
       .naif-datagrid__table .naif-datagrid__start {
-        border-left: 1px solid var(--nf-line-row);
+        border-inline-start: 1px solid var(--nf-line-row);
       }
       .naif-datagrid__table .naif-datagrid__check {
         width: 16px;
@@ -937,7 +940,7 @@ interface ColumnRun<T> {
         background: var(--nf-surface-selected);
       }
       .naif-datagrid__table .naif-datagrid__row--selected > .naif-datagrid__start {
-        border-left-color: var(--nf-line-selected);
+        border-inline-start-color: var(--nf-line-selected);
       }
       /* A row that takes the focus turns the halo inward (K-14). */
       .naif-datagrid--activatable .naif-datagrid__row {
@@ -965,7 +968,7 @@ interface ColumnRun<T> {
         contain: inline-size;
         min-width: 24ch;
       }
-      .naif-datagrid__strong > .naif-datagrid__value {
+      .naif-datagrid__strong .naif-datagrid__value {
         font-weight: 500;
       }
       .naif-datagrid__unit,
@@ -1077,6 +1080,10 @@ interface ColumnRun<T> {
         display: flex;
         align-items: center;
         gap: 4px;
+      }
+      /* Right to left, previous points right and next left. */
+      .naif-datagrid__pager .naif-icon:dir(rtl) {
+        transform: scaleX(-1);
       }
       .naif-datagrid__page {
         padding: 0 8px;

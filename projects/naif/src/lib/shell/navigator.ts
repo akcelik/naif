@@ -150,7 +150,7 @@ const STEP = 10;
         flex-direction: column;
         min-width: 0;
         min-height: 0;
-        border-right: 1px solid var(--nf-line-frame);
+        border-inline-end: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-sheet);
       }
       /* The band head: the view's name, the two ghost tools. */
@@ -229,7 +229,7 @@ const STEP = 10;
         position: absolute;
         z-index: 3;
         top: 0;
-        right: -4px;
+        inset-inline-end: -4px;
         bottom: 0;
         width: 7px;
         cursor: col-resize;
@@ -241,13 +241,13 @@ const STEP = 10;
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 3px;
-        border-left: 1px solid transparent;
+        inset-inline-start: 3px;
+        border-inline-start: 1px solid transparent;
       }
       .naif-shell-nav__handle:hover::after,
       .naif-shell-nav__handle--drag::after,
       .naif-shell-nav[data-naif-state~='hover'] > .naif-shell-nav__handle::after {
-        border-left-color: var(--nf-line-frame-hover);
+        border-inline-start-color: var(--nf-line-frame-hover);
       }
       .naif-shell-nav__handle:focus-visible,
       .naif-shell-nav[data-naif-state~='focus'] > .naif-shell-nav__handle {
@@ -257,7 +257,7 @@ const STEP = 10;
 
       @media (forced-colors: active) {
         .naif-shell-nav {
-          border-right-color: CanvasText;
+          border-inline-end-color: CanvasText;
         }
         .naif-shell-nav__handle:focus-visible,
         .naif-shell-nav[data-naif-state~='focus'] > .naif-shell-nav__handle {
@@ -266,7 +266,7 @@ const STEP = 10;
         .naif-shell-nav__handle:hover::after,
         .naif-shell-nav__handle--drag::after,
         .naif-shell-nav[data-naif-state~='hover'] > .naif-shell-nav__handle::after {
-          border-left-color: Highlight;
+          border-inline-start-color: Highlight;
         }
       }
     `,

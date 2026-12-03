@@ -140,7 +140,9 @@ describe('NaifBarRanking', () => {
     );
     const limits = [...el.querySelectorAll<HTMLElement>('.naif-bar-ranking__limit')];
     expect(limits.length, 'a stretch in every row').toBe(5);
-    expect(limits.every((l) => l.style.left === '80%')).toBe(true);
+    expect(limits.every((l) => l.style.getPropertyValue('inset-inline-start') === '80%')).toBe(
+      true,
+    );
     expect(words(el.querySelector('.naif-chart__band [naifchartband]'))).toBe('limit 80%');
     host.level.set('critical');
     render();

@@ -292,16 +292,20 @@ let nextId = 0;
         height: 100%;
         background: var(--nf-accent);
       }
+      /* Right to left, the drift runs the other way. */
+      .naif-taskbar__fill:dir(rtl) {
+        --naif-ltr: -1;
+      }
       .naif-taskbar__fill--drift {
         width: 30%;
         animation: naif-taskbar-drift var(--nf-motion-loading) infinite;
       }
       @keyframes naif-taskbar-drift {
         from {
-          transform: translateX(-100%);
+          transform: translateX(calc(-100% * var(--naif-ltr, 1)));
         }
         to {
-          transform: translateX(340%);
+          transform: translateX(calc(340% * var(--naif-ltr, 1)));
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -339,9 +343,9 @@ let nextId = 0;
       .naif-layer.naif-taskbar__panel {
         position: absolute;
         z-index: 3;
-        right: var(--nf-overlay-mat);
+        inset-inline-end: var(--nf-overlay-mat);
         bottom: calc(100% + var(--nf-overlay-mat));
-        left: calc(var(--naif-shell-start, 0px) + var(--nf-overlay-mat));
+        inset-inline-start: calc(var(--naif-shell-start, 0px) + var(--nf-overlay-mat));
         display: flex;
         flex-direction: column;
         height: var(--nf-shell-task-panel);

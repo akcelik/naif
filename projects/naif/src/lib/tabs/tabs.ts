@@ -302,7 +302,7 @@ const HALO_ROOM = 10;
       /* The count: mono 12, 8 px after the word; a state's colour when what
          it counts wants a look. */
       .naif-tab__count {
-        margin-left: 8px;
+        margin-inline-start: 8px;
         font: var(--nf-type-small);
         font-family: var(--nf-font-mono);
         letter-spacing: var(--nf-type-small-tracking);
