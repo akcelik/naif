@@ -31,7 +31,7 @@ Naif'in özü tek cümle: her kenar 1 px'tir; bir çizginin anlamı kalınlığ�
 4. **Nesne kendini tanıtır.** Her kart ve her sayfa başlığı aynı kimlikle açılır: tür glifi, TÜR · BAĞLAM etiketi, nesne adı, durum. Kartlar arasında 16 px boşluk vardır; ortak kenar yasaktır.
 5. **Renk = durum.** Normal durum sessizdir (nötr ton). Renk yalnızca bir eşik aşıldığında ya da etkileşim olduğunda görünür: mavi etkileşim, yeşil sağlıklı, kehribar izle, kırmızı kritik.
 6. **Durum çerçevede taşınır.** Hover, seçim ve klavye odağı yalnızca çerçeve, çizgi ya da zemin tonunu değiştirir; içerik yerinden oynamaz.
-7. **Gölge yok, köşe yok, süs yok.** Butonlar çizilmez, hissedilir: zeminden bir ton ayrı bir plakadır; hover'da daha koyu bir ton, mürekkebin âhere işlemesi gibi plakaya yayılır. Butonda çizgi ve çerçeve yoktur (§7, karar K-7). `border-radius` 0'dır; yalnızca durum noktası ve radio daire olabilir. Gölge ve gradyan kullanılmaz; tek istisna, açılan katmanları ayıran bulanıklıksız paspartudur (§17).
+7. **Gölge yok, köşe yok, süs yok.** Butonlar çizilmez, hissedilir: zeminden bir ton ayrı bir plakadır; hover'da daha koyu bir ton plakanın bütününde belirir. Butonda çizgi ve çerçeve yoktur (§7, kararlar K-7, K-30). `border-radius` 0'dır; yalnızca durum noktası ve radio daire olabilir. Gölge ve gradyan kullanılmaz; tek istisna, açılan katmanları ayıran bulanıklıksız paspartudur (§17).
 
 **Hiyerarşi kuralı (zorunlu):** nesne içindeki boşluk, nesneler arası boşluktan her zaman küçüktür. Kart içi kenar boşluğu 16–18 px, kartlar arası 16 px boşluk + çerçeve, bölümler arası 56–64 px.
 
@@ -177,7 +177,7 @@ Bir içeriğin hangi yüzeye ve hangi çizgiye oturacağını içeriğin sahibi 
 
 ## 7. Button
 
-Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plakadır: zeminden bir ton ayrı (`fill-plate`). Primary ağırlıkla değil tonla ayrılır: aynı plaka, accent'in soluk bir tonunda (`fill-accent-plate`), yazı `accent` ve 600 ağırlıkta; kalabalık bir ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Hover'da buton kendini bir hareketle söyler: daha koyu bir ton plakaya baştan sona yayılır, mürekkebin aharlı kâğıda işlemesi gibi (`transform: scaleX`, `--nf-motion-hover`); basılıyken ton bir kademe daha koyulaşır. Butonda çizgi, kenar ve çerçeve yoktur; etiket yerinden oynamaz. Busy'de ilerleme de bir tondur: plaka yüzde kadar dolar, bilinmiyorsa ton kayar. Dört varyant, üç boyut ve altı durum vardır.
+Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plakadır: zeminden bir ton ayrı (`fill-plate`). Primary ağırlıkla değil tonla ayrılır: aynı plaka, accent'in soluk bir tonunda (`fill-accent-plate`), yazı `accent` ve 600 ağırlıkta; kalabalık bir ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Hover'da buton kendini bir hareketle söyler: daha koyu bir ton plakanın bütününde belirir, imleç gidince söner (`opacity`, `--nf-motion-hover`; karar K-30); basılıyken ton bir kademe daha koyulaşır, anında. Butonda çizgi, kenar ve çerçeve yoktur; etiket yerinden oynamaz. Busy'de ilerleme de bir tondur: plaka yüzde kadar dolar, bilinmiyorsa ton kayar. Dört varyant, üç boyut ve altı durum vardır.
 
 **Ortak ölçüler:** `box-sizing: border-box`, kenar yok (forced colors altında 1 px `ButtonText`), `border-radius: 0`, `gap: 8px`, `font: 500 13px`, `white-space: nowrap`, ikon 14 px.
 
@@ -190,11 +190,11 @@ Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plak
 
 | Varyant | Rest | Hover | Pressed | Disabled |
 | --- | --- | --- | --- | --- |
-| primary | zemin `fill-accent-plate`, metin `accent` 600 | `fill-accent-plate-hover` tonu yayılır | `fill-accent-plate-pressed`, metin `accent-hover` | plaka `fill-plate`, metin `text-disabled` |
-| secondary | zemin `fill-plate`, metin `text-primary` | `fill-plate-hover` tonu yayılır | `fill-plate-pressed` | aynı |
-| quiet | plaka yok, metin `accent`, yatay iç boşluk 6 px | `fill-plate` tonu yayılır | `fill-plate-hover`, metin `accent-hover` | metin `text-disabled` |
-| danger | zemin `fill-plate`, metin `status-critical` | `fill-critical-quiet` tonu yayılır | `fill-critical-pressed`, metin `status-critical-pressed` | aynı |
-| ghost icon | plaka yok, ikon `text-secondary` | `fill-plate` tonu yayılır, ikon `text-primary` | `fill-plate-hover` | — |
+| primary | zemin `fill-accent-plate`, metin `accent` 600 | `fill-accent-plate-hover` tonu belirir | `fill-accent-plate-pressed`, metin `accent-hover` | plaka `fill-plate`, metin `text-disabled` |
+| secondary | zemin `fill-plate`, metin `text-primary` | `fill-plate-hover` tonu belirir | `fill-plate-pressed` | aynı |
+| quiet | plaka yok, metin `accent`, yatay iç boşluk 6 px | `fill-plate` tonu belirir | `fill-plate-hover`, metin `accent-hover` | metin `text-disabled` |
+| danger | zemin `fill-plate`, metin `status-critical` | `fill-critical-quiet` tonu belirir | `fill-critical-pressed`, metin `status-critical-pressed` | aynı |
+| ghost icon | plaka yok, ikon `text-secondary` | `fill-plate` tonu belirir, ikon `text-primary` | `fill-plate-hover` | — |
 
 **Focus (tüm varyantlar, karar K-10):** çizgi değil gölge. `:focus-visible { box-shadow: var(--nf-focus-halo); outline: 1px solid transparent; }` — plakanın çevresinde soluk accent tonunda yumuşak bir hâle (`0 0 8px 2px fill-accent-plate-pressed`). `prefers-contrast: more` altında hâle accent'in kendisine döner (kenarı ≥3:1); forced colors altında şeffaf outline sistem rengiyle çizilir. Fare tıklamasında görünmez.
 

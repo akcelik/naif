@@ -16,15 +16,18 @@ import { SECTION_STYLES } from '../../ui/section.css';
         Butonlar çizilmez, hissedilir: kenarsız, çizgisiz bir plaka, zeminden bir ton ayrı. Primary
         ağırlıkla değil tonla ayrılır: aynı plaka, çini mavisinin soluk bir tonunda; kalabalık bir
         ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Üzerine gelindiğinde buton kendini
-        söyler: daha koyu bir ton, mürekkebin aharlı kâğıda işlemesi gibi plakaya yayılır. Etiket
-        yerinden oynamaz. Yetkisiz bir eylem gizlenmez: pasif görünür ve nedenini söyler.
+        söyler: daha koyu bir ton plakanın bütününde yavaşça belirir, imleç gidince yine yavaşça
+        söner. Etiket yerinden oynamaz. Yetkisiz bir eylem gizlenmez: pasif görünür ve nedenini
+        söyler.
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>Ölçü</b>28 · 32 · 40 px; iç boşluk 10 · 14 · 18</p>
         <p class="nf-note">
           <b>Plaka</b><code>fill-plate</code>; primary <code>fill-accent-plate</code>
         </p>
-        <p class="nf-note"><b>Hareket</b>ton plakaya yayılır, 320 ms; azaltılmış harekette durur</p>
+        <p class="nf-note">
+          <b>Hareket</b>ton belirir ve söner, 320 ms; basış anidir; azaltılmış harekette durur
+        </p>
         <p class="nf-note"><b>Odak</b>soluk hâle, <code>focus-halo</code> (K-10)</p>
       </div>
       <app-demo

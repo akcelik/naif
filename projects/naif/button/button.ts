@@ -81,10 +81,10 @@ export type NaifButtonSize = 's' | 'm' | 'l';
   styles: [
     `
       /* Felt, not outlined (decision K-7). At rest a button is a plate one
-         tone off the surface — no edge, no line. Hovered, it says "I am a
-         button" the way ink soaks into prepared paper: a deeper tone spreads
-         across the plate from its start, in the time of --nf-motion-hover.
-         Pressed, the tone deepens once more. The label never moves. */
+         tone off the surface — no edge, no line. Hovered, a deeper tone
+         fades in over the whole plate, in the time of --nf-motion-hover, and
+         fades out as the pointer leaves (K-30). Pressed, the tone deepens
+         once more, at once. The label never moves. */
       .naif-button {
         position: relative;
         isolation: isolate;
@@ -116,16 +116,15 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         inset: 0;
         z-index: -1;
         background: var(--naif-button-wash);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform var(--nf-motion-hover);
+        opacity: 0;
+        transition: opacity var(--nf-motion-hover);
         pointer-events: none;
       }
       .naif-button:not(.naif-button--off):is(:hover, [data-naif-state~='hover'])::before {
-        transform: scaleX(1);
+        opacity: 1;
       }
       .naif-button:not(.naif-button--off):is(:active, [data-naif-state~='active'])::before {
-        transform: scaleX(1);
+        opacity: 1;
         background: var(--naif-button-press);
         transition: none;
       }
@@ -250,11 +249,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         z-index: -1;
         background: var(--naif-button-wash);
       }
-      /* Right to left, the tone soaks in from the right and the busy tone
-         drifts that way. */
-      .naif-button:dir(rtl)::before {
-        transform-origin: right;
-      }
+      /* Right to left, the busy tone drifts that way. */
       .naif-button__busy:dir(rtl) {
         --naif-ltr: -1;
       }

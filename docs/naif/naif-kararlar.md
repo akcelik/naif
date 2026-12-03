@@ -516,3 +516,18 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - tiplerin katı bir tüketicide `package.json` exports üzerinden derlendiğini denetler.
 
   Üç denetim de bozuk bir pakette düştü.
+
+**K-30 — Butonun hover tonu yayılmaz, belirir (fade).** (kullanıcının isteğiyle: "butonlarda fade effect kullanman daha zarif olur")
+- **Önce:** K-7'den beri daha koyu ton plakaya baştan sona yayılıyordu: `transform: scaleX(0 → 1)`; sağdan sola yazılan sayfada sağdan başlayarak. "Mürekkebin aharlı kâğıda işlemesi" imgesi buydu.
+- **Şimdi:** aynı ton plakanın bütününde yerinde belirir, imleç gidince yine yavaşça söner: `opacity: 0 → 1`.
+- **Değişmeyenler:**
+  - Süre ve eğri aynı token'dan: `--nf-motion-hover`, 320 ms.
+  - Basış anidir (`transition: none`), basılı ton bir kademe koyu.
+  - `prefers-reduced-motion` altında ton anında gelip gider.
+  - Forced colors'ta ton `Highlight` olur.
+  - Etiket yerinden oynamaz; busy'deki ilerleme tonu ayrı öğedir ve olduğu gibi kalır.
+- **Neden daha uygun:**
+  - Kontrol plakalarının (K-8) ton geçişiyle aynı dili konuşur. Artık iki ayrı hover hareketi yok, tek hareket var: ton geçişi.
+  - Yönü yoktur. Sağdan sola için ayrı başlangıç noktası gerekmez; `:dir(rtl)` kuralı kalktı.
+  - İmleç çıkarken ton bir anda kesilmez, söner.
+- **Ölçüm** (vitrin, Chrome, fareyle): hover'dan 90 ms sonra ton %74, sonra tam. Çıkıştan 90 ms sonra %19, sonra sıfır. Azaltılmış harekette 90 ms'de %100 ve %0.

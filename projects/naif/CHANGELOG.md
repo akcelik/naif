@@ -5,6 +5,15 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Changed
+
+- **Buttons:** the hover tone fades in over the whole plate and fades out
+  as the pointer leaves, in the same `--nf-motion-hover` time, where it
+  used to spread across the plate from its start. Pressing is still at
+  once; under reduced motion the tone comes and goes at once.
+
 ## 0.3.0 — 2026-12-03
 
 The package is split along its families, so an app loads what a route

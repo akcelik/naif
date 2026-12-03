@@ -148,7 +148,10 @@ for (const file of texts)
 for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md'])
   if (!existsSync(join(dist, file))) problems.push(`${file} is not in the package`);
 if (existsSync(join(dist, 'CHANGELOG.md'))) {
-  const newest = /^## (\S+)/m.exec(readFileSync(join(dist, 'CHANGELOG.md'), 'utf8'))?.[1];
+  // The newest released entry; an "Unreleased" section above it is what comes next.
+  const newest = /^## (?!Unreleased\b)(\S+)/m.exec(
+    readFileSync(join(dist, 'CHANGELOG.md'), 'utf8'),
+  )?.[1];
   if (newest !== pkg.version)
     problems.push(`CHANGELOG.md's newest entry is ${newest}; the package is ${pkg.version}`);
 }

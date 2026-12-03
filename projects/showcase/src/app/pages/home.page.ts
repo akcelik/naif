@@ -443,7 +443,7 @@ export class HomePage {
       id: 'sukun',
       name: 'Sükûn',
       rule: 'hareket',
-      text: 'Ağacın açılma oku, yükleme çizgisi ve butona yayılan ton: yalnız bu üçü hareket eder. Seçim anidir; katman kaymaz, solmaz. Azaltılmış hareket istendiğinde üçü de durur.',
+      text: 'Ağacın açılma oku, yükleme çizgisi ve butonda belirip sönen ton: yalnız bu üçü hareket eder. Seçim anidir; katman kaymaz, solmaz. Azaltılmış hareket istendiğinde üçü de durur.',
     },
     {
       id: 'kundekari',
