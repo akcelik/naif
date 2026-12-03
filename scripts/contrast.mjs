@@ -162,6 +162,16 @@ for (const [i, mode] of ['light', 'dark'].entries()) {
     ['text-secondary', 'fill-plate-hover'],
     ['text-secondary', 'fill-accent-plate-hover'],
     ['accent', 'fill-accent-plate'],
+    // A state's ink where it sits on a tone (review R-52): a troubled
+    // segment's word and count on its plate, the chosen segment's count on
+    // the accent plate, a breached cell or a danger menu item under the
+    // pointer. On the hover plates the ink steps back to text-secondary
+    // (K-8), so status ink on fill-plate-hover is never drawn.
+    ['status-watch', 'fill-plate'],
+    ['status-watch', 'fill-accent-plate'],
+    ['status-critical', 'fill-accent-plate'],
+    ['status-watch', 'surface-hover'],
+    ['status-critical', 'surface-hover'],
   ]) {
     const r = ratio(s.get(ink), s.get(ground));
     readings++;
