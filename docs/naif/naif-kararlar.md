@@ -531,3 +531,15 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Yönü yoktur. Sağdan sola için ayrı başlangıç noktası gerekmez; `:dir(rtl)` kuralı kalktı.
   - İmleç çıkarken ton bir anda kesilmez, söner.
 - **Ölçüm** (vitrin, Chrome, fareyle): hover'dan 90 ms sonra ton %74, sonra tam. Çıkıştan 90 ms sonra %19, sonra sıfır. Azaltılmış harekette 90 ms'de %100 ve %0.
+
+**K-31 — Naif'in işareti Arapça elif harfidir.** (kullanıcının isteğiyle: "naif'in logosu arapça elif harfi olmalı")
+- **Önce:** K-6'daki "Elif: tek çizgi" kavramı işarette düz bir çubuk olarak çiziliyordu: başlıkta 1 × 20 px, favicon'da 2 px'lik çizgi. Bir "l" ya da "I"dan ayırt edilmiyordu.
+- **Şimdi:** işaret, nesih kalemiyle yazılmış elif harfidir: kalemin üstte döndüğü baş ve aşağı indikçe incelen gövde. Kendi çizimimiz; bir yazı tipinden alınmadı. Makinedeki Noto Naskh ve Nastaliq elifleri yalnızca okunuş referansı olarak kullanıldı.
+- **İki çizim (optik boy):**
+  - **Büyük** (48 px ve üstü, `naif-logo.svg`, README'ler): başı tam nesih elifi.
+  - **Küçük** (favicon ve vitrin başlığı, 16–24 px): baş yumuşatıldı. Tam baş bu boyda Latin "1" rakamı gibi okunuyordu ("1 Naif"); başsız kesik ise harfi yine çubuğa döndürüyordu. Elifin "1"e benzerliği büsbütün silinmedi, çünkü harfin kendinden: ebced değeri birdir.
+- **Bilerek dolu:** işaret bir UI ikonu değil, bir harftir; harfi kalemin kalınlık farkı yazar. "Dolu ikon yok" kuralı ikon setine aittir ve değişmedi.
+- **Renk:**
+  - Başlıkta `currentColor`; tema ve forced colors yazının rengini taşır (forced colors'ta LinkText).
+  - Favicon ve logo dosyası `text-primary`'nin iki temadaki değerlerini kullanır: gray-950 ve gray-60, favicon zemini gray-50 ve gray-975.
+- **Değişmeyen:** ana sayfadaki "Elif" kavram işareti 1 px çizgi olarak kaldı; o, çizgi kuralını gösterir.

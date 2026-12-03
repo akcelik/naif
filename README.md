@@ -1,3 +1,5 @@
+<p><img src="projects/showcase/public/naif-logo.svg" alt="" height="72"></p>
+
 # Naif
 
 A line-language Angular component library for infrastructure consoles.

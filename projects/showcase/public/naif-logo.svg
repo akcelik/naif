@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 100" width="30" height="100">
+  <!-- Naif's mark: the letter elif as the naskh pen writes it (K-31) — the
+       head the pen turns at the top, the stem thinning as it comes down.
+       Its large drawing, for 48 px and up; text-primary in either theme
+       (gray-950, gray-60), on whatever ground it is set. -->
+  <title>Naif</title>
+  <style>
+    path { fill: #15171A; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #E7E9EC; }
+    }
+  </style>
+  <path d="M23 0C21.4 3.2 17.4 5.6 13 6.6L9.2 10.2C11.2 11 12.6 12.8 13 17C13.4 46 13.2 75 11.6 100L18.6 98.2C20 72 21.6 38 23 0Z" />
+</svg>

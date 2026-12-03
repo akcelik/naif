@@ -21,7 +21,11 @@ import { PHASES, TABS, Tab } from './catalog';
     <header class="bar">
       <div class="bar__in">
         <a class="mark" routerLink="/">
-          <span class="mark__elif" aria-hidden="true"></span>
+          <svg class="mark__elif" viewBox="6.2 1 4.6 14" aria-hidden="true" focusable="false">
+            <path
+              d="M10.3 1.5C9.8 2.3 8.7 2.8 7.5 3L6.7 3.9C7.1 4.2 7.3 4.7 7.3 5.6C7.4 8.8 7.3 11.9 7.1 14.5L9.1 14.1C9.4 10.6 9.8 6.2 10.3 1.5Z"
+            />
+          </svg>
           <span>Naif</span>
         </a>
         <nav class="nav" aria-label="Bölümler">
@@ -125,12 +129,14 @@ import { PHASES, TABS, Tab } from './catalog';
       white-space: nowrap;
       margin-inline-end: auto;
     }
-    /* The mark is an elif: the first letter, the line every other is
-       measured against. */
+    /* The mark is the letter elif, as the naskh pen writes it: the head the
+       pen turns at the top, the stem thinning as it comes down (K-31). Drawn
+       in the text's own colour, so the theme and forced colours carry it. */
     .mark__elif {
-      width: 1px;
+      display: block;
       height: 20px;
-      background: var(--nf-text-primary);
+      width: auto;
+      fill: currentColor;
     }
     .nav {
       display: flex;
@@ -223,8 +229,7 @@ import { PHASES, TABS, Tab } from './catalog';
       }
       .is-here .nokta,
       .is-on .nokta,
-      .ketebe__nokta,
-      .mark__elif {
+      .ketebe__nokta {
         forced-color-adjust: none;
         background: CanvasText;
       }

@@ -1,3 +1,5 @@
+<p><img src="https://akcelik.github.io/naif/naif-logo.svg" alt="" height="72"></p>
+
 # @akcelik/naif
 
 An Angular component library for infrastructure consoles.
