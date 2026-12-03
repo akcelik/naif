@@ -5,7 +5,9 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.5.0 — 2026-12-03
+
+Round glyph choices, and two icons for density.
 
 ### Added
 
