@@ -138,3 +138,17 @@ Raporun ilk hâlinde bilinen açık olarak yazılanlardan kapatılabilenler:
 - Metin yakınlaştırması (yalnız yazının büyütülmesi) başsız Chrome'da öykünülemediği için denenmedi; sayfa yakınlaştırması denendi. Yazı boyutları px token'larıdır; WCAG 1.4.4'ü sayfa yakınlaştırması karşılar.
 - Gerçek Windows Yüksek Karşıtlık ve ekran okuyucularla (NVDA, JAWS, VoiceOver) el ile deneme yapılmadı; denetim öykünme ve ARIA ağacı üzerindendir.
 - Yüksek kontrast ve klavye yürüyüşü `npm run verify`'a girmez; göz işidir.
+
+## 1.0 yolu (K-36, K-37)
+
+3 Aralık 2026. `npm run verify` artık iki tarayıcıda ve sunucudan çizilmiş sayfalarda koşar.
+
+| Denetim | Chrome | Firefox 161 |
+| --- | --- | --- |
+| axe, 12 sayfa × 2 tema | 0 ihlal | 0 ihlal |
+| Hydration (dev derlemesi, her sayfa) | atlanan bileşen yok, NG0 uyarısı yok | atlanan bileşen yok, NG0 uyarısı yok |
+| 320 px yeniden akış | 12 / 12 | 11 / 12, düzeltildi: `/kabuk` 327 px, stat'ın "as of" etiketi |
+| Sağdan sola: axe ve 320 px | 12 / 12 | 12 / 12 |
+
+- Üretim derlemesi (Pages) Pages gibi davranan statik bir sunucuda da denendi: konsolda hata yok, bilinmeyen adres boş kabuktan ana sayfaya düşüyor, sonda eğik çizgili adres açılıyor.
+- Safari, gerçek ekran okuyucular ve Windows Yüksek Karşıtlık hâlâ göz işidir (yukarıdaki "Bilinen açıklar").

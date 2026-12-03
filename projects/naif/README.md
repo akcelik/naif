@@ -16,7 +16,8 @@ to tell; everything else is still.
   `output()`; two-way values are `model()`.
 - **Fonts embedded:** Inter and IBM Plex Mono as woff2, under the OFL. No CDN.
 - **Accessible:** WCAG 2.1 AA and 2.2's target size, forced colours, reduced
-  motion, keyboard first; checked with axe-core in both themes.
+  motion, keyboard first; checked with axe-core in both themes, in Chrome
+  and Firefox.
 
 The showcase draws every component in every state:
 https://akcelik.github.io/naif/

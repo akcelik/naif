@@ -59,11 +59,13 @@ or a removal or change (a major one). When the change is meant,
 say it in the CHANGELOG. What counts as public is in the package README
 ("Versioning") and decision K-35.
 
-With the showcase running (`npm start`), `npm run verify` checks every page in
-both themes with axe-core (WCAG 2.0/2.1 A and AA, and 2.2's target size), at
+With the showcase running (`npm start`), `npm run verify` checks every page,
+in Chrome and in Firefox, in both themes with axe-core (WCAG 2.0/2.1 A and AA, and 2.2's target size), at
 320 px for reflow, and hydrated from the server's drawing with no component
 skipped. It is not a gate: it drives a local Chrome over its DevTools
-protocol and needs an axe-core Naif does not depend on, given by path:
+protocol and a local Firefox over WebDriver BiDi, with no dependency
+(`BROWSERS=chrome` for one), and needs an axe-core Naif does not depend on,
+given by path:
 
 ```sh
 AXE_CORE=/path/to/axe.min.js npm run verify

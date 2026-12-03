@@ -301,6 +301,9 @@ export class NaifStatStrip {
         }
       </span>
       <ng-content />
+      <!-- Where "as of" may go to its own line: Chrome breaks before its ring by
+           itself, Firefox needs to be told (at 320 px it ran past the window). -->
+      <wbr />
       @if (time(); as t) {
         <span class="naif-stat__as-of"
           ><span class="naif-stat__ring" aria-hidden="true"></span>{{ words.asOf.head

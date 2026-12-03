@@ -626,3 +626,13 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Pages:** bölümler artık klasör başına önceden çizilmiş sayfalardır; betik çalışmadan okunur. `404.html` uygulamanın boş kabuğudur (`index.csr.html`); önceden çizilmiş bir sayfa değil, çünkü o sayfanın çizimi başka bir rotaya hydrate edilmeye çalışılırdı.
 - **Tema:** önceden çizilen sayfada `data-theme` yoktur; kullanıcının seçimini çizimden önce açılış betiği uygular. Sunucu sistem temasını bilemez: tema ve yoğunluk seçicisi sunucuda varsayılanı gösterir, tarayıcıda ilk değişiklik algılamada düzelir. Bu bir uyuşmazlık değildir, bağlama değeridir.
 - **Bağımlılık:** `@angular/platform-server` ve `@angular/ssr` geliştirme bağımlılığıdır; ikisi de Angular'ın kendi paketidir, kütüphanenin bağımlılığı değildir. Eş sürüm için Angular çerçeve paketleri 22.3.0'dan 22.3.2'ye yükseltildi.
+
+**K-37 — Doğrulama Firefox'ta da koşar.** (1.0 yolunun üçüncü adımı)
+- **Yol:** `scripts/browsers.mjs` iki tarayıcıyı bağımlılıksız sürer, ikisi de Node'un kendi WebSocket'iyle: Chrome DevTools protokolüyle, Firefox WebDriver BiDi ile. `verify.mjs` iki tarayıcıda aynı denetimleri koşar: axe iki temada, 320 px yeniden akış, sağdan sola, hydration ve konsol. `BROWSERS=chrome` ya da `firefox` ile tek tarayıcı seçilir.
+  - Firefox her koşuda yeni bir örnek ve taze bir profille açılır (`--new-instance`); kullanıcının açık Firefox'una dokunulmaz.
+  - Snap Firefox kendi `/tmp`'sini görür; profili onun okuyabildiği `~/snap/firefox/common` altına açılır.
+  - Sürücüler tam sayfa ve pencere ekran görüntüsü de alır; adım 6'daki görsel regresyon bunu kullanır.
+- **Sonuç (Firefox 161):** 12 sayfada axe, hydration ve sağdan sola temiz. Tek bulgu: `/kabuk`'ta 320 px'te sayfa 327 px'e taşıyordu.
+  - Neden: stat'ın "as of 11:46" etiketi `nowrap`'tır ve değerle arasında boşluk yoktur. Chrome halkanın (inline-block) önünden kendiliğinden kırar; Firefox kırmaz.
+  - Düzeltme: etiketten önce `<wbr>`. İki tarayıcı aynı yerde kırar, etiket alt satıra Chrome'daki gibi 8 px içeriden iner. Chrome'da görünüş değişmedi.
+- **Bilinmeyen:** Safari (WebKit) bu makinede yok; kullanıcının denemesine kalır.

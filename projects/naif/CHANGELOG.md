@@ -52,10 +52,17 @@ them.
 - **Icons:** `NaifIconKey`, the type of every input that takes an icon:
   the built-in names autocomplete, and any registered name is accepted.
   An input that took a `string` takes the same strings.
+- **Checked in Firefox too:** every showcase page, in both themes, right to
+  left and at 320 px, with axe and for hydration, in Chrome and Firefox.
 - **The API record** (in the repository, not the package):
   `api/naif.api.md`, written from the published declarations;
   `npm run check:package` fails while the package differs from it and says
   whether the difference is only an addition or a removal.
+
+### Fixed
+
+- **Stat strip:** in Firefox an "as of" time no longer runs past a narrow
+  window; it goes to its own line, as it did in Chrome.
 
 ## 0.5.0 — 2026-12-03
 
