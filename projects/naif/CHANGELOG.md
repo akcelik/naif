@@ -5,6 +5,29 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Added
+
+- **Wizard** (`@akcelik/naif/wizard`): `naif-wizard`, `naif-wizard-step`
+  and `[naifWizardSummary]` — a task done in steps, most often as the body
+  of a wide dialog (`size="l"`). The steps are listed at the start, the
+  open one marked and the passed ones checked; a step already reached opens
+  again with a press. Next is unavailable, with its reason, until a step
+  can go on; on the last step it is the action, named by `finishLabel`.
+  `submitting` holds Back and the list while the page sends. Every step's
+  content is made once and kept, so going back finds what was typed. Focus
+  goes to the new step's heading on each move. Decision K-38.
+- **Words:** `NaifText` has `steps`, `stepOf`, `stepDone`, `incomplete`,
+  `back`, `next` and `submitting`, for the wizard.
+
+### Changed
+
+- **Dialog footer:** carries its own styles, so it is the same band outside
+  a dialog. Narrower than 400 px its note takes a line of its own, and
+  buttons that do not fit go to the next line, still at the end. An empty
+  note is no longer drawn.
+
 ## 0.6.0 — 2026-12-03
 
 The public API is written down, ahead of 1.0: what is public, and which

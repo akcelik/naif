@@ -341,24 +341,6 @@ export class NaifDialogBody {
         z-index: 1;
         margin: 18px -20px -18px;
       }
-
-      /* Footer: the band under a row line; a note on the left, the buttons
-         on the right — Cancel, then the action. */
-      .naif-dialog-footer {
-        display: flex;
-        flex: none;
-        align-items: center;
-        gap: 8px;
-        padding: 12px 20px;
-        border-top: 1px solid var(--nf-line-row);
-        background: var(--nf-surface-band);
-      }
-      .naif-dialog-footer__note {
-        flex: 1;
-        min-width: 0;
-        font: var(--nf-type-small);
-        color: var(--nf-text-tertiary);
-      }
     `,
   ],
 })
@@ -587,14 +569,49 @@ export class NaifDialog {
  * ink, the buttons on the right — Cancel first, then the action.
  *
  *   <naif-dialog-footer note="Recorded in the audit log"> …buttons… </naif-dialog-footer>
+ *
+ * Its look is its own, so it is the same band wherever it stands: in a
+ * dialog, or under a wizard on a page. Narrower than 400 px the note takes
+ * a line of its own over the buttons; buttons that do not fit on one line
+ * go to the next, still on the right.
  */
 @Component({
   selector: 'naif-dialog-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  template: `<span class="naif-dialog-footer__note">{{ note() }}</span
-    ><ng-content />`,
+  template: `@if (note()) {
+      <span class="naif-dialog-footer__note">{{ note() }}</span>
+    }
+    <ng-content />`,
   host: { class: 'naif-dialog-footer' },
+  styles: `
+    /* The band under a row line; a note on the left, the buttons on the
+       right — Cancel, then the action. */
+    .naif-dialog-footer {
+      container: naif-dialog-footer / inline-size;
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--nf-line-row);
+      background: var(--nf-surface-band);
+    }
+    .naif-dialog-footer__note {
+      flex: 1;
+      min-width: 0;
+      font: var(--nf-type-small);
+      color: var(--nf-text-tertiary);
+    }
+    /* Narrow, the note has a line of its own over the buttons. */
+    @container naif-dialog-footer (width < 400px) {
+      .naif-dialog-footer__note {
+        flex-basis: 100%;
+      }
+    }
+  `,
 })
 export class NaifDialogFooter {
   /** A short line on the left: "Recorded in the audit log". */

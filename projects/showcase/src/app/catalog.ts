@@ -111,6 +111,7 @@ export const COMPONENTS: Entry[] = [
   { name: 'Menu', section: '§17', phase: '2b', progress: 'done', path: '/katmanlar' },
   { name: 'Select panel', section: '§17', phase: '2b', progress: 'done', path: '/katmanlar' },
   { name: 'Dialog', section: '§17', phase: '2b', progress: 'done', path: '/katmanlar' },
+  { name: 'Wizard', section: '§17', phase: '2b', progress: 'done', path: '/katmanlar' },
   { name: 'Toast', section: '§17', phase: '2b', progress: 'done', path: '/katmanlar' },
   { name: 'Tooltip', section: '§17', phase: '2b', progress: 'done', path: '/katmanlar' },
   { name: 'App shell', section: '§18', phase: '3', progress: 'done', path: '/kabuk' },

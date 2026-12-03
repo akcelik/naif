@@ -25,6 +25,7 @@ export * from '@akcelik/naif/overlay';
 export * from '@akcelik/naif/menu';
 export * from '@akcelik/naif/combobox';
 export * from '@akcelik/naif/dialog';
+export * from '@akcelik/naif/wizard';
 export * from '@akcelik/naif/toast';
 export * from '@akcelik/naif/tooltip';
 export * from '@akcelik/naif/breadcrumb';

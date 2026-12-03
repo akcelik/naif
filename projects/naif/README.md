@@ -80,7 +80,7 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   element makes that region compact. `NaifDensity` sets it for the page.
 - **Words:** every built-in word (labels, states, counts) can be given in
   another language: `provideNaifText()` for the small components (tag,
-  copy, meter, status, dialog, breadcrumb…), and `provideNaifDatagridText()`,
+  copy, meter, status, dialog, wizard, breadcrumb…), and `provideNaifDatagridText()`,
   `provideNaifTreeText()`, `provideNaifShellText()`,
   `provideNaifStateText()`, `provideNaifStateCompareText()`, `provideNaifLedgerText()` and
   `provideNaifChartText()` for the rest. A component's own input (`label`,

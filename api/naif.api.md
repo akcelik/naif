@@ -25,6 +25,7 @@ export * from "@akcelik/naif/overlay";
 export * from "@akcelik/naif/menu";
 export * from "@akcelik/naif/combobox";
 export * from "@akcelik/naif/dialog";
+export * from "@akcelik/naif/wizard";
 export * from "@akcelik/naif/toast";
 export * from "@akcelik/naif/tooltip";
 export * from "@akcelik/naif/breadcrumb";
@@ -2437,6 +2438,13 @@ export interface NaifText {
     };
     more: (count: string) => string;
     advisory: string;
+    steps: string;
+    stepOf: (step: string, count: string) => string;
+    stepDone: (step: string) => string;
+    incomplete: (step: string) => string;
+    back: string;
+    next: string;
+    submitting: string;
     kinds: Record<NaifKind, string>;
 }
 export declare const NAIF_TEXT_EN: NaifText;
@@ -2727,5 +2735,46 @@ export declare class NaifTreePanel {
     readonly heading: import("@angular/core").InputSignal<string>;
     readonly summary: import("@angular/core").InputSignal<string>;
     readonly total: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/wizard
+
+```ts
+@Component
+  selector: "naif-wizard-step"
+  input label required
+  input description
+  input canAdvance
+  input blockedReason
+  content *
+export declare class NaifWizardStep {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly canAdvance: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly blockedReason: import("@angular/core").InputSignal<string>;
+}
+@Directive
+  selector: "[naifWizardSummary]"
+export declare class NaifWizardSummary {
+}
+@Component
+  selector: "naif-wizard"
+  input current
+  input finishLabel required
+  input submitting
+  input note
+  input headingLevel
+  output currentChange (current)
+  output finished
+  content naif-wizard-step
+  content [naifWizardSummary]
+export declare class NaifWizard {
+    readonly current: import("@angular/core").ModelSignal<number>;
+    readonly finishLabel: import("@angular/core").InputSignal<string>;
+    readonly submitting: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly note: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly finished: import("@angular/core").OutputEmitterRef<void>;
 }
 ```

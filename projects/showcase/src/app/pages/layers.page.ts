@@ -6,6 +6,7 @@ import { LayerFoundationSection } from './layers/foundation.section';
 import { MenuSection } from './layers/menu.section';
 import { SelectPanelSection } from './layers/select.section';
 import { DialogSection } from './layers/dialog.section';
+import { WizardSection } from './layers/wizard.section';
 import { ToastSection } from './layers/toast.section';
 import { TooltipSection } from './layers/tooltip.section';
 
@@ -24,6 +25,7 @@ import { TooltipSection } from './layers/tooltip.section';
     MenuSection,
     SelectPanelSection,
     DialogSection,
+    WizardSection,
     ToastSection,
     TooltipSection,
   ],
@@ -41,10 +43,12 @@ import { TooltipSection } from './layers/tooltip.section';
       </div>
       <app-fihrist route="katmanlar" [entries]="layers" />
       <app-layer-foundation-section />
-      <!-- Phase 2b sections, in spec order: menu, select panel, dialog, toast, tooltip. -->
+      <!-- Phase 2b sections, in spec order: menu, select panel, dialog (and the
+           wizard, its wide form), toast, tooltip. -->
       <app-menu-section />
       <app-select-panel-section />
       <app-dialog-section />
+      <app-wizard-section />
       <app-toast-section />
       <app-tooltip-section />
     </app-page>

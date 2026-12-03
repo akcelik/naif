@@ -636,3 +636,42 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Neden: stat'ın "as of 11:46" etiketi `nowrap`'tır ve değerle arasında boşluk yoktur. Chrome halkanın (inline-block) önünden kendiliğinden kırar; Firefox kırmaz.
   - Düzeltme: etiketten önce `<wbr>`. İki tarayıcı aynı yerde kırar, etiket alt satıra Chrome'daki gibi 8 px içeriden iner. Chrome'da görünüş değişmedi.
 - **Bilinmeyen:** Safari (WebKit) bu makinede yok; kullanıcının denemesine kalır.
+
+**K-38 — Sihirbaz: adım adım yapılan iş, çoğu zaman geniş pencerenin kendisi.** (1.0'dan önceki eksiklerden: bir altyapı konsolunda nesne oluşturmak, bir host'u kümeye katmak, bir ağı kurmak çok adımlı bir formdur. Spec §17 pencerenin 880 px genişliğini sihirbaza ayırmıştı, sihirbazın kendisi yoktu.)
+- **Yapı:** `@akcelik/naif/wizard` girişi: `naif-wizard`, `naif-wizard-step` ve `[naifWizardSummary]`.
+  - Sihirbaz pencerenin gövdesine yazılır (`size="l"`). Başlık ve × pencerenindir; sihirbazın ayrı bir başlığı yoktur.
+  - Girdiler: `current` (model), `finishLabel` (zorunlu), `submitting`, `note`, `headingLevel`. Çıktı: `finished`. Adımın girdileri: `label` (zorunlu), `description`, `canAdvance`, `blockedReason`.
+- **Liste:** adımlar başta durur, 200 px genişlikte, `nav` + `ol` olarak.
+  - Açık adım `aria-current="step"` taşır, 500 ağırlıkla yazılır ve başında sekmedeki gibi accent'in 2 px işareti vardır. İşaret bir öğeyle çizilir; zorla renk kipinde Highlight olur.
+  - Geçilen adım onay işaretini taşır, ekran okuyucuya "General, done" der. İşaret nötrdür: tamamlanmış adım bir durum değildir, renk almaz.
+  - Numara mono yazılır, ekran okuyucudan gizlidir; liste konumu zaten söylenir.
+  - Ulaşılmış adım bir butondur: hover tonu alır, odakta içe dönük hâle gösterir. İlerideki adım düz yazıdır: bir eylem değildir, o yüzden pasiflik gerekçesi de taşımaz.
+  - "Ulaşılmış": o ana kadar durulmuş en uzak adım ve öncesi; şartı, öncesindeki her adımın hazır olması. Bir adım hazırlığını yitirirse ötesi listeden kapanır.
+  - 560 px'ten dar sihirbazda liste çekilir. Sayaç ("Step 2 of 4", LABEL) her genişlikte bölmenin üstündedir.
+  - Yatay adım çubuğu seçilmedi: 880 px'lik pencerede dikey liste adımın kısa satırını da taşır, dört adımı aşınca sıkışmaz.
+- **Bölme:** sayaç, adımın adı (16/600 başlık; düzeyi `headingLevel`, pencerede 3), kısa satırı ve adımın içeriği.
+  - Her adımın içeriği sihirbazla birlikte bir kez kurulur; açık olmayan adım `hidden` ile saklanır. Geri dönen yazdığını bulur.
+  - UIStruct'taki ders: adımın içeriği `@if` ile çizilince sonradan açılan adım boş geliyordu.
+  - Uygulanmayan adım `@if` ile bütünüyle çıkarılır; sayaç ve liste kendini düzeltir.
+- **Footer:** pencerenin bandıdır (`naif-dialog-footer`) ve gövde kayarken gövdenin dibinde durur.
+  - Sıra: Cancel (yalnız pencerede; pencereyi `cancel` nedeniyle kapatır), Back (ilk adımdan sonra), Next.
+  - Son adımda Next eylemin adını alır (`finishLabel`: "Create VM"). "Finish" ya da "OK" yazılmaz; §17'deki onay kuralıdır. Next ile eylem aynı öğedir.
+- **Hazır olmayan adım:** Next `aria-disabled` olur; gerekçe Naif tooltip'indedir (`blockedReason`, yoksa "Complete General first").
+  - Eylem her adımı bekler; gerekçesi bekleyen ilk adımın adını söyler.
+  - Bu §17'nin "ad tutana kadar buton pasif kalır ve nedenini söyler" kuralının aynısıdır.
+- **Gönderme:** eylem `finished` yayar; sayfa beklerken `submitting` bağlar.
+  - Gönderim sırasında eylem butonu belirsiz çizgisini yürütür, Back "Submitting" gerekçesiyle bekler, liste düz yazıya döner.
+  - Bitince sayfa pencereyi `close('action')` ile kapatır; sonuç bir toast'tur (kullanıcının başlattığı iş).
+  - Cancel, × ve Esc gönderim sırasında da kapatır; iş sürüyorsa sonucu yine toast olur.
+- **Odak:** Next, Back ya da liste ile geçişte odak yeni adımın başlığına gider (`tabindex="-1"`).
+  - Başlıkta hâle yoktur: denetim değil, bir varış yeridir. Ekran okuyucu nerede olduğunu duyar, Tab adımın içine girer.
+  - Sayfanın verdiği `current` odağı taşımaz.
+  - Pencere açılışta ilk adımın ilk alanına odaklanır (§17).
+- **Özet:** `[naifWizardSummary]` öğesi bölmenin yanında, 220 px genişlikte, words'teki "Summary" LABEL'ının altında durur. 780 px'ten darda bölmenin altına iner. İki durumda da ayırıcı `line-divider`'dır.
+- **Sayfada:** pencerenin dışında sihirbaz kendi çerçeveli kâğıdıdır (`line-frame`, `surface-sheet`). Cancel taşımaz: sayfadan sayfanın kendi yollarıyla çıkılır.
+- **Pencere footer'ı:**
+  - Stilleri `naif-dialog-footer`'ın kendisine taşındı; pencerenin dışında da aynı banttır.
+  - 400 px'ten dar footer'da not kendi satırına iner. Sığmayan butonlar alt satıra geçer, sağda kalır.
+  - Boş not artık çizilmez.
+- **Sözler:** `NaifText`'e `steps`, `stepOf`, `stepDone`, `incomplete`, `back`, `next` ve `submitting` eklendi (yalnız ekleme: minör).
+- **Bilerek dışarıda bırakılanlar:** atlanmış adım işareti (`skipped`), sihirbazın kendi başlığı, sayfada Cancel, yatay adım çubuğu ve ayrı bir adım göstergesi bileşeni. Gerekirse her biri ekleme olarak gelir.

@@ -64,6 +64,19 @@ export interface NaifText {
   more: (count: string) => string;
   /** An advisory's LABEL. */
   advisory: string;
+  /** A wizard's list of steps, its name. */
+  steps: string;
+  /** Where a wizard stands: "Step 2 of 4". */
+  stepOf: (step: string, count: string) => string;
+  /** A passed step in a wizard's list, to a screen reader: "General, done". */
+  stepDone: (step: string) => string;
+  /** Why a wizard cannot go on: "Complete General first". */
+  incomplete: (step: string) => string;
+  /** A wizard's way back, and its way on. */
+  back: string;
+  next: string;
+  /** Why a wizard's Back waits while its last step is sent. */
+  submitting: string;
   /** Each kind's word, as a card's or a page header's LABEL starts ("Cluster · DC2"). */
   kinds: Record<NaifKind, string>;
 }
@@ -97,6 +110,13 @@ export const NAIF_TEXT_EN: NaifText = {
   typeToConfirm: { head: 'Type ', tail: ' to confirm' },
   more: (count) => `+${count} more`,
   advisory: 'Advisory',
+  steps: 'Steps',
+  stepOf: (step, count) => `Step ${step} of ${count}`,
+  stepDone: (step) => `${step}, done`,
+  incomplete: (step) => `Complete ${step} first`,
+  back: 'Back',
+  next: 'Next',
+  submitting: 'Submitting',
   kinds: {
     cluster: 'Cluster',
     host: 'Host',
