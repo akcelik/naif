@@ -4,6 +4,17 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { naifForgetWarnings } from '../dev/warn';
 import { NaifField, NaifInput, NaifSelect } from './field';
 
+/** The three heights (review R-43). */
+@Component({
+  imports: [NaifField, NaifInput],
+  template: `
+    <naif-field label="Small" size="s"><input naif-input /></naif-field>
+    <naif-field label="Medium"><input naif-input /></naif-field>
+    <naif-field label="Large" size="l"><input naif-input /></naif-field>
+  `,
+})
+class Sized {}
+
 /** Spellings that look right and wire nothing (review R-44). */
 @Component({
   imports: [NaifField, NaifInput],
@@ -106,6 +117,13 @@ describe('NaifField', () => {
     host.error.set('Name is taken.');
     fixture.detectChanges();
     expect(field('name').querySelector('.naif-field__error')?.getAttribute('role')).toBe('alert');
+  });
+
+  it('comes in the buttons’ three heights, to stand in one line with them (R-43)', () => {
+    const fixture = TestBed.createComponent(Sized);
+    fixture.detectChanges();
+    const fields = [...(fixture.nativeElement as HTMLElement).querySelectorAll('naif-field')];
+    expect(fields.map((f) => f.getAttribute('data-naif-size'))).toEqual(['s', 'm', 'l']);
   });
 
   it('gives its control an id and a real label for it', () => {

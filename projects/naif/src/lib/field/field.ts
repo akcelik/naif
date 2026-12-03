@@ -146,6 +146,7 @@ export abstract class NaifFieldControl {
     }`,
   host: {
     class: 'naif-field',
+    '[attr.data-naif-size]': 'size()',
     '[class.naif-field--error]': '!!error()',
     '[class.naif-field--select]': "kind() === 'select'",
     '[class.naif-field--multiline]': "kind() === 'textarea'",
@@ -184,7 +185,7 @@ export abstract class NaifFieldControl {
         display: flex;
         align-items: center;
         gap: 8px;
-        height: var(--nf-control-m);
+        height: var(--naif-field-h, var(--nf-control-m));
         padding: 0 10px;
         border-radius: 0;
         background: var(--nf-fill-plate);
@@ -193,6 +194,12 @@ export abstract class NaifFieldControl {
         letter-spacing: var(--nf-type-body-tracking);
         transition: background-color var(--nf-motion-hover);
         --naif-field-quiet: var(--nf-text-tertiary);
+      }
+      .naif-field[data-naif-size='s'] {
+        --naif-field-h: var(--nf-control-s);
+      }
+      .naif-field[data-naif-size='l'] {
+        --naif-field-h: var(--nf-control-l);
       }
       .naif-field__plate:is(:hover, [data-naif-state~='hover'] > *) {
         background: var(--nf-fill-plate-hover);
@@ -221,7 +228,7 @@ export abstract class NaifFieldControl {
       }
       .naif-field--multiline > .naif-field__plate {
         height: auto;
-        min-height: var(--nf-control-m);
+        min-height: var(--naif-field-h, var(--nf-control-m));
       }
 
       /* The control: transparent and edgeless — the plate is the box. */
@@ -353,6 +360,12 @@ export class NaifField {
   readonly unit = input('');
   /** A Naif icon before the value, at 14px. A search gets `search` unless told otherwise. */
   readonly icon = input<string | undefined>(undefined);
+  /**
+   * The plate's height, the buttons' three (spec §6 `control-s / m / l`,
+   * review R-43): `s` 28 px beside a small button in a toolbar, `m` 32 px,
+   * `l` 40 px where the pointer is a finger (§15). The words keep their size.
+   */
+  readonly size = input<'s' | 'm' | 'l'>('m');
 
   protected readonly control = contentChild(NaifFieldControl);
   protected readonly kind = computed(() => this.control()?.kind ?? 'input');

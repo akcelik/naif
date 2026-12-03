@@ -179,6 +179,25 @@ interface FieldState {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="F"
+        heading="Üç boy"
+        description="Field butonun üç boyunu alır (control-s / m / l): araç çubuğunda küçük butonun yanında 28 px, formda 32 px, dokunmatikte 40 px. Plaka ile buton aynı çizgide durur; söz boyu değişmez."
+      >
+        <ng-template>
+          <div class="sizes">
+            @for (z of sizes; track z.size) {
+              <div class="sizes__row">
+                <naif-field [label]="z.label" labelHidden [size]="z.size">
+                  <input naif-input type="search" placeholder="Filter by name" />
+                </naif-field>
+                <button naif-button [size]="z.size" icon="refresh">Refresh</button>
+              </div>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifField"
         [rows]="[
@@ -188,6 +207,7 @@ interface FieldState {
           ['error', 'string', '—', 'Plaka fill-critical-quiet; aria-invalid + aria-describedby'],
           ['unit', 'string', '—', 'Plakanın içinde, değerden sonra; aria-describedby'],
           ['icon', 'ikon adı', '— (search: search)', '14 px, 8 px aralık'],
+          ['size', 's | m | l', 'm', 'Plaka 28 · 32 · 40 px; butonun boylarıyla aynı çizgi'],
           ['data-naif-state', 'hover | focus', '—', 'Yalnız belge ve görsel test'],
           [
             'input[naif-input]',
@@ -212,6 +232,19 @@ interface FieldState {
   styles: [
     SECTION_STYLES,
     `
+      .sizes {
+        display: grid;
+        gap: 16px;
+      }
+      .sizes__row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        max-width: 420px;
+      }
+      .sizes__row naif-field {
+        flex: 1;
+      }
       .grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -274,6 +307,11 @@ interface FieldState {
   ],
 })
 export class FieldSection {
+  protected readonly sizes = [
+    { size: 's', label: 'Filter, small' },
+    { size: 'm', label: 'Filter, medium' },
+    { size: 'l', label: 'Filter, large' },
+  ] as const;
   protected readonly states: FieldState[] = [
     { id: 'rest', label: 'Name · rest', value: '', force: null },
     { id: 'hover', label: 'Name · hover', value: '', force: 'hover' },
