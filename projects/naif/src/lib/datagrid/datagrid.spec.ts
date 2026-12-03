@@ -224,6 +224,21 @@ function setup(init: (host: Host) => void = () => undefined) {
   };
 }
 
+/** A short grid given a height of its own (review §6). */
+@Component({
+  imports: [NaifDatagrid],
+  template: `<naif-datagrid
+    label="Virtual machines"
+    [columns]="columns"
+    [rows]="rows"
+    maxHeight="120px"
+  />`,
+})
+class Short {
+  columns = COLUMNS;
+  rows = FIVE;
+}
+
 /** A grid whose read fails, or answers in part (review R-29). */
 @Component({
   imports: [NaifDatagrid, NaifDatagridCell, NaifStatus],
@@ -919,6 +934,41 @@ describe('NaifDatagrid', () => {
       });
       expect(host.queries.at(-1)?.page).toBe(3);
       expect(host.page()).toBe(3);
+    });
+  });
+
+  describe('small findings (review §6)', () => {
+    it('a filter that matches nothing says so while a refresh runs — never “Loading…”', () => {
+      const { grid, render, host } = setup();
+      host.search.set('zzz');
+      host.loading.set(true);
+      render();
+      const state = grid.querySelector('.naif-datagrid__message naif-state')!;
+      expect(state.classList).toContain('naif-state--no-match');
+      expect(grid.querySelector('.naif-datagrid__message')?.textContent).not.toContain('Loading');
+    });
+
+    it('a row with nothing in its first column is named by its place: “Select row 2”', () => {
+      const { rows } = setup((h) => h.rows.set([FIVE[0], { ...FIVE[1], name: '' }, FIVE[2]]));
+      const box = rows()[1].querySelector('input[type="checkbox"]')!;
+      expect(box.getAttribute('aria-label')).toBe('Select row 2');
+    });
+
+    it('says how the rows are ordered, by a column the user may not sort', () => {
+      const { th, render, host } = setup();
+      host.sort.set({ key: 'state', dir: 'desc' });
+      render();
+      expect(th('State').getAttribute('aria-sort')).toBe('descending');
+    });
+
+    it('a height given holds the header, however few the rows', () => {
+      const fixture = TestBed.createComponent(Short);
+      fixture.detectChanges();
+      const scroll = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+        '.naif-datagrid__scroll',
+      )!;
+      expect(scroll.classList).toContain('naif-datagrid__scroll--fixed');
+      expect(scroll.style.maxHeight).toBe('120px');
     });
   });
 

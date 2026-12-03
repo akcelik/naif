@@ -1440,7 +1440,10 @@ export class NaifDatagrid<T = any> {
   );
   protected readonly fixed = computed(() => {
     const fixed = this.fixedHeader();
-    return fixed === 'auto' ? this.shownRows().length > FIXED_HEADER_ROWS : fixed;
+    // A height given is a height to scroll in, however few the rows.
+    return fixed === 'auto'
+      ? this.shownRows().length > FIXED_HEADER_ROWS || !!this.maxHeight()
+      : fixed;
   });
 
   // ── selection ──
@@ -1488,9 +1491,10 @@ export class NaifDatagrid<T = any> {
       if (this.shownRows().length) return null;
       if (this.problem()?.kind === 'error' && !this.rows().length && !this.loading())
         return 'error';
+      // Rows the client's filter hides: no match, refresh or not (§6).
+      if (!this.serverSide() && this.rows().length) return 'no-match';
       if (this.loading()) return this.loadingShown() ? 'loading' : null;
       const searching = !!this.search().trim() || this.filterName() !== null;
-      if (!this.serverSide() && this.rows().length) return 'no-match';
       return searching ? 'no-match' : 'empty';
     },
   );
@@ -1781,7 +1785,9 @@ export class NaifDatagrid<T = any> {
   }
   protected ariaSort(c: NaifDatagridColumn<T>): string | null {
     const sort = this.sort();
-    if (!c.sortable || sort?.key !== c.key) return null;
+    // The order is said for the column it follows, sortable by the user or
+    // not: a ledger is newest first by its time (K-18).
+    if (sort?.key !== c.key) return null;
     return sort.dir === 'asc' ? 'ascending' : 'descending';
   }
   protected arrow(c: NaifDatagridColumn<T>): string {
@@ -1793,10 +1799,13 @@ export class NaifDatagrid<T = any> {
   /** The row's name: `rowName`, else the first column's words. */
   protected nameOf(row: T): string {
     const named = this.rowName();
-    if (named) return named(row);
     const first = this.columns()[0];
-    return first ? (this.cell(row, first).text ?? '') : '';
+    const name = named ? named(row) : first ? (this.cell(row, first).text ?? '') : '';
+    // A row with no name is named by its place: "Select row 2" (§6).
+    return name.trim() || this.text.rowAt(this.number((this.places().get(row) ?? 0) + 1));
   }
+  /** Each row's place in the whole order, from 0, for a row with no name. */
+  private readonly places = computed(() => new Map(this.ordered().map((r, i) => [r, i])));
 
   private searchText(row: T): string {
     const words: string[] = [];

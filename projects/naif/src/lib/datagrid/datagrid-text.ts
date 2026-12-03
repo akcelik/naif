@@ -20,6 +20,8 @@ export interface NaifDatagridText {
   selected: (count: string) => string;
   clearSelection: string;
   select: (name: string) => string;
+  /** A row with nothing to be called by, named by its place: "row 2". */
+  rowAt: (place: string) => string;
   selectAll: (noun: string) => string;
   selectAllOnPage: (noun: string) => string;
   actionsFor: (name: string) => string;
@@ -70,6 +72,7 @@ export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
   selected: (n) => `${n} selected`,
   clearSelection: 'Clear selection',
   select: (name) => `Select ${name}`,
+  rowAt: (place) => `row ${place}`,
   selectAll: (noun) => `Select all ${noun}`,
   selectAllOnPage: (noun) => `Select all ${noun} on this page`,
   actionsFor: (name) => `Actions for ${name}`,

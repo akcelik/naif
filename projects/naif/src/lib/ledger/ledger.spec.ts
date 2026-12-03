@@ -123,6 +123,14 @@ describe('NaifLedger', () => {
     expect(el.querySelector('.naif-datagrid__footer'), 'no footer').toBeNull();
   });
 
+  it('says its order: the time column is newest first (aria-sort, §6)', () => {
+    const { el } = setup();
+    const time = [...el.querySelectorAll('thead th[scope="col"]')].find((th) =>
+      /time/i.test(th.textContent ?? ''),
+    )!;
+    expect(time.getAttribute('aria-sort')).toBe('descending');
+  });
+
   it('reads down from now, cut into days in the user’s time zone', () => {
     const { el, rows } = setup();
     expect(rows().map((r) => r.getAttribute('data-naif-id'))).toEqual([
