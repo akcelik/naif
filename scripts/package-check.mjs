@@ -2,19 +2,33 @@
 // `ng build naif`, then this reads dist/naif and fails on what a consumer
 // would trip over. CI runs both (`npm run check:package`).
 //
-//   1. package.json: the name, the entry, the types, the styles export;
-//   2. every bare import of the bundle is a declared peer or dependency,
-//      and every declared peer is imported (no dependency beyond Angular,
-//      and none claimed that is not used);
+//   1. package.json: the name, the styles export, and every entry point —
+//      the primary and each folder of projects/naif with an ng-package.json
+//      — exported with its types and its bundle;
+//   2. every bare import of the bundles is a declared peer or dependency,
+//      or one of the package's own entry points, and every declared peer is
+//      imported (no dependency beyond Angular, and none claimed that is not
+//      used); the shell reaches the datagrid only once its task panel opens
+//      (K-29: an app with a taskbar does not load a datagrid up front);
 //   3. the theme: naif.css's @imports and fonts.css's url()s resolve inside
 //      the package, each face with its licence;
 //   4. no path that is not this package's (node_modules/naif/…);
 //   5. README, LICENSE and CHANGELOG are in it, the changelog's newest entry
 //      this version;
 //   6. the types compile as a strict consumer reads them — `strict` and
-//      `skipLibCheck: false` — which the library's own build never does.
+//      `skipLibCheck: false`, every entry point through the package's own
+//      exports — which the library's own build never does.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -27,28 +41,72 @@ if (!existsSync(dist)) {
 
 const pkg = JSON.parse(readFileSync(join(dist, 'package.json'), 'utf8'));
 if (pkg.name !== '@akcelik/naif') problems.push(`package.json: name is ${pkg.name}`);
-const root = pkg.exports?.['.'];
-for (const key of ['types', 'default']) {
-  const file = root?.[key];
-  if (!file || !existsSync(join(dist, file)))
-    problems.push(`exports["."].${key} is missing: ${file}`);
+const NAME = '@akcelik/naif';
+
+// 1. every entry point, exported with its types and its bundle.
+const sources = resolve('projects/naif');
+const entries = readdirSync(sources)
+  .filter((name) => name !== 'src' && existsSync(join(sources, name, 'ng-package.json')))
+  .sort();
+if (!entries.length) problems.push('projects/naif has no secondary entry point');
+const bundleOf = new Map(); // module id → bundle file
+for (const id of [NAME, ...entries.map((e) => `${NAME}/${e}`)]) {
+  const key = id === NAME ? '.' : `./${id.slice(NAME.length + 1)}`;
+  const entry = pkg.exports?.[key];
+  for (const field of ['types', 'default']) {
+    const file = entry?.[field];
+    if (!file || !existsSync(join(dist, file)))
+      problems.push(`exports["${key}"].${field} is missing: ${file}`);
+  }
+  if (entry?.default) bundleOf.set(id, join(dist, entry.default));
 }
+const exported = Object.keys(pkg.exports ?? {}).filter(
+  (k) => k !== './package.json' && k !== './styles/*',
+);
+if (exported.length !== entries.length + 1)
+  problems.push(
+    `exports has ${exported.length} entry points; the sources have ${entries.length + 1}`,
+  );
 if (pkg.exports?.['./styles/*'] !== './styles/*') problems.push('exports has no "./styles/*"');
 
-// 2. imports against peers.
+// 2. imports against peers, and the package's own entry points.
 const bundles = readdirSync(join(dist, 'fesm2022')).filter((f) => f.endsWith('.mjs'));
 const imported = new Set();
+const staticOwn = new Map(); // module id → the own entry points it imports statically
 for (const file of bundles) {
   const code = readFileSync(join(dist, 'fesm2022', file), 'utf8');
+  const id = [...bundleOf].find(([, path]) => path === join(dist, 'fesm2022', file))?.[0];
+  if (!id) problems.push(`fesm2022/${file} is no exported entry point's bundle`);
+  const own = new Set();
   // Import statements only, at the start of a line; never a word in a string.
-  for (const [, a, b] of code.matchAll(
-    /^import\s(?:[^;'"]*?\sfrom\s*)?["']([^"'./][^"']*)["']|^export\s[^;'"]*?\sfrom\s*["']([^"'./][^"']*)["']/gm,
+  // A dynamic import() is the package's own deferred part, also checked.
+  for (const [, a, b, c] of code.matchAll(
+    /^import\s(?:[^;'"]*?\sfrom\s*)?["']([^"'./][^"']*)["']|^export\s[^;'"]*?\sfrom\s*["']([^"'./][^"']*)["']|\bimport\(\s*["']([^"'./][^"']*)["']\s*\)/gm,
   )) {
-    const spec = a ?? b;
+    const spec = a ?? b ?? c;
+    if (spec === NAME || spec.startsWith(`${NAME}/`)) {
+      if (!bundleOf.has(spec)) problems.push(`fesm2022/${file} imports ${spec}, no entry point`);
+      if (!c) own.add(spec);
+      continue;
+    }
     const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
     imported.add(name);
   }
+  if (id) staticOwn.set(id, own);
 }
+/** What loading an entry point loads with it: its static imports, all the way down. */
+function closure(id, seen = new Set()) {
+  for (const next of staticOwn.get(id) ?? [])
+    if (!seen.has(next)) {
+      seen.add(next);
+      closure(next, seen);
+    }
+  return seen;
+}
+if (closure(`${NAME}/shell`).has(`${NAME}/datagrid`))
+  problems.push(
+    `${NAME}/shell loads ${NAME}/datagrid up front; the taskbar's ledger is to be deferred (K-29)`,
+  );
 const declared = { ...pkg.peerDependencies, ...pkg.dependencies };
 for (const name of imported)
   if (!declared[name])
@@ -98,9 +156,17 @@ if (existsSync(join(dist, 'CHANGELOG.md'))) {
 // 6. the types, as a strict consumer compiles them (a fresh Angular app with
 // skipLibCheck off found a field widened to string; the library's own build
 // reads its sources, never its emitted declarations).
-const types = root?.types ? join(dist, root.types) : null;
-if (types && existsSync(types)) {
+// A consumer's folder: the package under node_modules, a file importing
+// every entry point by its name, resolved through package.json's exports.
+if (!problems.some((p) => p.startsWith('exports['))) {
   const dir = mkdtempSync(join(tmpdir(), 'naif-types-'));
+  mkdirSync(join(dir, 'node_modules', '@akcelik'), { recursive: true });
+  symlinkSync(dist, join(dir, 'node_modules', '@akcelik', 'naif'), 'dir');
+  const consumer = join(dir, 'consumer.ts');
+  writeFileSync(
+    consumer,
+    [...bundleOf.keys()].map((id, i) => `export * as e${i} from '${id}';`).join('\n') + '\n',
+  );
   const config = join(dir, 'tsconfig.json');
   writeFileSync(
     config,
@@ -115,7 +181,7 @@ if (types && existsSync(types)) {
         moduleResolution: 'bundler',
         types: [],
       },
-      files: [types],
+      files: [consumer],
     }),
   );
   const tsc = spawnSync(
@@ -144,6 +210,7 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `✓ package: @akcelik/naif ${pkg.version} — imports ${[...imported].sort().join(', ')}; ` +
+  `✓ package: @akcelik/naif ${pkg.version} — ${entries.length + 1} entry points; ` +
+    `imports ${[...imported].sort().join(', ')}; the shell defers the datagrid; ` +
     `theme and ${faces.length} faces resolve; README, LICENSE, CHANGELOG in it; the types compile strictly`,
 );

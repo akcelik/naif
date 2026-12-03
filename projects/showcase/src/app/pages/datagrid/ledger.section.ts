@@ -314,6 +314,12 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
           ],
           ['minWidth', 'string', '980px', 'Altında sheet içinde yana kayar; olay sıkışmaz'],
           ['rowState', '(entry) => hover', '—', 'Belge için sabit hâl'],
+          [
+            'words',
+            'NaifLedgerTextOverrides | null',
+            'null',
+            'Yalnız bu ledger’ın sözleri; verilmeyen sağlanandan gelir (görev paneli)',
+          ],
           ['scrollElement', 'HTMLElement', '—', 'Grid’in kendi kaydırması (odak, konum)'],
           [
             'provideNaifLedgerText(text)',

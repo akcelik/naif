@@ -1,0 +1,77 @@
+import { InjectionToken, Provider, inject } from '@angular/core';
+import { NAIF_STATE_TEXT, NaifStateText } from '@akcelik/naif/state';
+
+/**
+ * The tree's own words — the line in place of the rows when the filter finds
+ * nothing, the words a screen reader hears after a name, and the tree
+ * panel's tools. English by default; an app in another language gives its
+ * own with `provideNaifTreeText()`. The names in the tree are the app's data.
+ */
+export interface NaifTreeText {
+  /** The language the words are in, for `lang` (a group's LABEL is uppercase). */
+  lang: string;
+  /** "No objects match “x”." — the query set apart between head and tail; it is text, never markup. */
+  noMatch: (query: string) => { head: string; query: string; tail: string };
+  clearFilter: string;
+  /** Heard after a node's name for its own state: ", Degraded". */
+  state: (words: string) => string;
+  /** A state's word when the node gives none (`statusText`). */
+  stateWords: { watch: string; critical: string; unknown: string };
+  /** Heard after a closed branch's name when trouble is inside it. */
+  issueInside: string;
+  /** Heard after a closed branch's name when nothing worse is inside but something is not known. */
+  unknownInside: string;
+  /** Heard after the name of an object that is off (the name's tone says it to the eye). */
+  off: string;
+  /** In place of a lazy branch's children while they are asked for. */
+  loading: string;
+  /** The name a row's menu is opened for: "Actions for HV-DC2-N03". */
+  actionsFor: (name: string) => string;
+  /** The tree panel's band tools and filter. */
+  reveal: string;
+  collapseAll: string;
+  filter: string;
+  filterPlaceholder: string;
+}
+
+export const NAIF_TREE_TEXT_EN: NaifTreeText = {
+  lang: 'en',
+  noMatch: (query) => ({ head: 'No objects match ', query: `“${query}”`, tail: '.' }),
+  clearFilter: 'Clear filter',
+  state: (words) => `, ${words}`,
+  stateWords: { watch: 'Watch', critical: 'Critical', unknown: 'Unknown' },
+  issueInside: ', issue inside',
+  unknownInside: ', unknown inside',
+  off: ', Off',
+  loading: 'Loading…',
+  actionsFor: (name) => `Actions for ${name}`,
+  reveal: 'Reveal selected object',
+  collapseAll: 'Collapse all',
+  filter: 'Filter inventory',
+  filterPlaceholder: 'Filter by name',
+};
+
+export const NAIF_TREE_TEXT = new InjectionToken<NaifTreeText>('NAIF_TREE_TEXT', {
+  providedIn: 'root',
+  factory: () => NAIF_TREE_TEXT_EN,
+});
+
+/** The tree's words in the app's language; what is not given stays English. */
+export function provideNaifTreeText(text: Partial<NaifTreeText>): Provider {
+  return { provide: NAIF_TREE_TEXT, useValue: { ...NAIF_TREE_TEXT_EN, ...text } };
+}
+
+/**
+ * The tree's words, handed to the state component that says "nothing
+ * matched" in its rows' place (spec §19): an app that gives the tree its
+ * words gives them to that line too. The tree's view provider.
+ */
+export function naifTreeStateText(): NaifStateText {
+  const tree = inject(NAIF_TREE_TEXT);
+  const base = inject(NAIF_STATE_TEXT, { skipSelf: true });
+  return {
+    ...base,
+    noMatch: (_noun, query) => tree.noMatch(query),
+    clearFilter: tree.clearFilter,
+  };
+}

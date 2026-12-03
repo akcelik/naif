@@ -11,7 +11,8 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "paths": {
-      "@akcelik/naif": ["./projects/naif/src/public-api.ts"]
+      "@akcelik/naif": ["./projects/naif/src/public-api.ts"],
+      "@akcelik/naif/*": ["./projects/naif/*/public-api.ts"]
     },
     "target": "ES2022",
     "module": "preserve"

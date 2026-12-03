@@ -31,8 +31,8 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
-const SET_FILE = resolve('projects/naif/src/lib/icon/glyphs.ts');
-const ICON_FILE = resolve('projects/naif/src/lib/icon/icon.ts');
+const SET_FILE = resolve('projects/naif/icon/glyphs.ts');
+const ICON_FILE = resolve('projects/naif/icon/icon.ts');
 const MIN = 1.5;
 const MAX = 14.5;
 const EPS = 1e-6;

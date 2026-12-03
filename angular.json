@@ -10,7 +10,7 @@
     "naif": {
       "projectType": "library",
       "root": "projects/naif",
-      "sourceRoot": "projects/naif/src",
+      "sourceRoot": "projects/naif",
       "prefix": "naif",
       "architect": {
         "build": {

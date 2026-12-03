@@ -4,6 +4,12 @@ Naif bağımsız bir Angular bileşen kütüphanesidir (depo `naif`, npm paketi 
 
 **Yapı:** `projects/naif` kütüphane, `projects/showcase` örnek sitesi, `scripts/` bağımlılıksız kapılar. Bileşen öneki `naif` (`naif-icon`, `button[naif-button]`, `NaifIcon`), token öneki `--nf-`.
 
+**Giriş noktaları (K-29):**
+- `projects/naif/<aile>/` klasörlerinin her biri bir ikincil giriş noktasıdır: `ng-package.json` + `public-api.ts`, adı `@akcelik/naif/<aile>`. `projects/naif/src/` birincil girişi (hepsini yeniden dışa açar) ve stilleri tutar.
+- Klasörler arası içe aktarma paket adıyla yapılır (`@akcelik/naif/tooltip`), göreli yolla değil. Giriş noktaları arasında döngü olmaz.
+- Birden çok girişin paylaştığı iç yardımcılar `core`'da `ɵ` adıyla dışa açılır. Yeni bir aile yeni bir klasör, `ng-package.json` ve birincil `public-api.ts`'te bir satırdır.
+- Paketleyici dosya düzeyinde böler: kök bileşenlerin (kabuk) ağır bir aileyi yalnızca değer olarak tuttuğu yerde onu `@defer` ile ertele. `npm run check:package` kabuğun datagrid'i baştan yüklemediğini denetler.
+
 ## Kaynaklar
 
 Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:

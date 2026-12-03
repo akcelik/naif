@@ -1,6 +1,6 @@
 {
   "name": "@akcelik/naif",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Naif — an Angular component library for infrastructure consoles: 1px lines for structure, borderless plates for controls, colour only for state; no shadow, no rounded corner, no dependency beyond Angular.",
   "license": "MIT",
   "homepage": "https://akcelik.github.io/naif/",

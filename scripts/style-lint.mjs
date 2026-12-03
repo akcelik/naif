@@ -3,7 +3,7 @@
  * §16 "Lint kuralları").
  *
  * Reads the CSS of the library's components — the `styles` of each component
- * in projects/naif/src/lib and any .css beside them — and the showcase's own
+ * entry point under projects/naif and any .css beside them — and the showcase's own
  * styles, which speak the same language. For each declaration:
  *
  *   1. colour comes from tokens: no hex, rgb()/hsl(), or named colour
@@ -31,10 +31,16 @@
  *
  * Usage: node scripts/style-lint.mjs
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
-const ROOTS = [resolve('projects/naif/src/lib'), resolve('projects/showcase/src')];
+// The library's entry points: every folder of projects/naif with its own ng-package.json.
+const LIB = resolve('projects/naif');
+const LIBRARY = readdirSync(LIB)
+  .filter((name) => name !== 'src' && existsSync(join(LIB, name, 'ng-package.json')))
+  .map((name) => join(LIB, name));
+if (LIBRARY.length === 0) throw new Error('style-lint: no entry point found under projects/naif');
+const ROOTS = [...LIBRARY, resolve('projects/showcase/src')];
 const ALLOWED_WORDS = new Set([
   'transparent',
   'currentcolor',
@@ -203,7 +209,7 @@ for (const root of ROOTS) {
     if (!css.trim()) continue;
     sheets++;
     const where = relative(process.cwd(), path);
-    for (const p of lintCss(css, root === ROOTS[0])) problems.push(`${where}: ${p}`);
+    for (const p of lintCss(css, LIBRARY.includes(root))) problems.push(`${where}: ${p}`);
   }
 }
 

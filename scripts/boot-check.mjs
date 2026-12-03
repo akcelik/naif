@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-const source = readFileSync('projects/naif/src/lib/theme/theme.ts', 'utf8');
+const source = readFileSync('projects/naif/theme/theme.ts', 'utf8');
 const block = /export const NAIF_BOOT_SCRIPT =\s*([\s\S]*?);\n/.exec(source);
 if (!block) {
   console.error('✗ boot: NAIF_BOOT_SCRIPT not found in theme.ts');

@@ -1,0 +1,13 @@
+/*
+ * Public API of @akcelik/naif/core: what more than one entry point shares.
+ * Names with ɵ are the library's own; they may change in any version.
+ */
+export type { NaifRouterLink } from './link';
+export type { NaifShellRegion } from './shell-regions';
+
+export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
+export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';
+export {
+  NAIF_SHELL_REGIONS as ɵNAIF_SHELL_REGIONS,
+  type NaifShellRegions as ɵNaifShellRegions,
+} from './shell-regions';

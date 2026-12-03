@@ -5,6 +5,38 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## 0.3.0 — 2026-12-03
+
+The package is split along its families, so an app loads what a route
+draws: a datagrid or a chart used only on a lazy route comes with that
+route. In a fresh app with the shell, the navigator's tree and the
+taskbar at its root, and a datagrid, a chart, a form and a dialog on its
+first lazy route, the first load went from 663 kB to 454 kB (156 kB to
+114 kB compressed), under Angular's default 500 kB budget.
+
+### Added
+
+- **Entry points:** `@akcelik/naif/<family>` for every family —
+  `advisory`, `breadcrumb`, `button`, `card`, `chart`, `checkbox`,
+  `combobox`, `core`, `datagrid`, `dialog`, `field`, `glyph`, `icon`,
+  `ledger`, `loading`, `menu`, `meter`, `overlay`, `page-header`,
+  `property-sheet`, `radio`, `segmented`, `sheet`, `shell`, `stat-strip`,
+  `state`, `state-compare`, `status`, `switch`, `tabs`, `tag`, `text`,
+  `theme`, `toast`, `tooltip`, `tree`. `@akcelik/naif` still exports
+  every name it exported, so no import has to change.
+- **Ledger:** `words`, words for one ledger over the provided ones.
+
+### Changed
+
+- **Taskbar:** the task panel's ledger is drawn when the panel first opens,
+  and fetched while the browser is idle before that. An app whose shell has
+  a taskbar no longer loads a datagrid and `@angular/forms` up front. The
+  first time the panel opens on a request for focus ("+N more"), the
+  focus goes to the list's region if the ledger has not arrived yet.
+- **Internal:** the development warnings, the link helper and the shell's
+  region token are shared from `@akcelik/naif/core` under `ɵ` names. They
+  are not part of the API.
+
 ## 0.2.0 — 2026-12-03
 
 A review of the library against the bugs another component library's users

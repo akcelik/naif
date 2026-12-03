@@ -13,7 +13,7 @@
 - Her ders Naif'in koduna karşı sınandı.
 - Bulguların çoğu depo dışında çalıştırılan geçici testlerle görüldü: vitest, jsdom ve CDP üzerinden başsız Chrome. Hiçbiri depoya eklenmedi.
 - Naif'in bilerek farklı olduğu görsel kararlar (K-1…K-22) bulgu sayılmadı.
-- Yollar `projects/naif/src/lib/` altına göredir.
+- Yollar `projects/naif/src/lib/` altına göredir. K-29'dan beri aynı klasörler `projects/naif/` altında, her biri bir giriş noktası.
 
 **Okuma:**
 - **Tür:**

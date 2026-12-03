@@ -491,3 +491,28 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - `naifShellMain` olmayan kabuk boş bir skip link çizmez, geliştirme kipinde uyarır.
   - Ağaç, giden düğümlerin dom anahtarlarını unutur ve bir anahtarı iki kez vermez.
 - **Meter izi değişmedi (karar):** seçili satırda 1.13:1, hover'da 1.16:1. İz bir zemindir; değer hemen yanında yazıyla, dolgu yüksek kontrastla durur, okuma iz kenarına dayanmaz (WCAG 1.4.11'in "anlamak için gerekli" şartı yok). Seçili satırda izi koyulaştırmak satıra gürültü katardı; token değişmedi.
+
+**K-29 — Giriş noktaları: paket ailelerine bölünür.** (kullanıcının "devam" onayıyla, ayrıntılar "kendin karar ver" yetkisiyle)
+- **Sorun:** temiz bir uygulamada (kökte kabuk, gezgin ağacı ve görev çubuğu; ilk lazy route'ta datagrid, grafik, form, dialog) ilk yük 662.8 kB'tı (sıkıştırılmış 156 kB). Angular'ın 500 kB bütçe uyarısı düşüyordu. Tek giriş noktası tek bir FESM dosyası demekti; esbuild dosya düzeyinde böldüğü için kökün kullandığı tek bir bileşen, Naif'in lazy sayfaların kullandığı her şeyini ilk yüke çekiyordu.
+- **Karar:**
+  - Her klasör bir ikincil giriş noktası: `@akcelik/naif/<aile>`, 36 aile.
+  - `dev`, `link` ve kabuğun bölge belirteci (`NAIF_SHELL_REGIONS`, `NaifShellRegion` tipiyle) `core`'da toplandı. Kabuk ↔ toast döngüsü böyle kırıldı.
+  - Paylaşılan iç yardımcılar `ɵ` adıyla dışa açılır (`ɵnaifWarn`, `ɵnaifLinkParts`, `ɵNAIF_SHELL_REGIONS`…). Birincil giriş bunları açmaz.
+  - `@akcelik/naif` her girişi `export *` ile yeniden açar. Ad listesi öncekiyle aynı (298 ad, değer/tip türleri aynı), içe aktarma yolları değişmez. Bölünme iki yolla da aynı çalışır: esbuild `export *` zincirini izler, kullanılmayan girişi almaz (`sideEffects` yalnız CSS).
+- **Görev çubuğunun ledger'ı ertelendi:**
+  - Kabuk her uygulamanın kökündedir. Görev çubuğu ledger'ı, ledger de datagrid'i (onunla checkbox, segmented, meter ve `@angular/forms`) tuttuğu için ~150 kB her ilk yüke giriyordu.
+  - Ledger artık `@defer (when open(); prefetch on idle)` içinde: panel ilk açıldığında çizilir, tarayıcı boşta kalınca önceden indirilir.
+  - Bunun için görev çubuğu ledger'ın sözlerini sağlayıcıyla değil düz nesneyle veriyor. Ledger'a eklenen `words` girdisi, yalnız o ledger'ın sözlerini sağlananların üstüne koyar. Ledger'ın kaydırma öğesi sınıfla değil şablon adıyla okunur.
+  - Panel ilk kez odak isteğiyle açılırsa ("+N more") ve ledger henüz gelmemişse odak listenin bölgesine gider.
+- **Sonuç** (aynı uygulama, `@akcelik/naif`'ten içe aktararak):
+  - İlk yük 453.7 kB (114.5 kB sıkıştırılmış), bütçe uyarısı yok.
+  - `main`'de Angular ~330 kB, gerisi kökün çizdiği Naif: kabuk, ağaç, ikonlar, durum, toast, menü.
+  - Envanter sayfası 103 kB'lık kendi parçası. Datagrid, forms ve kardeşleri sayfa ile ledger arasında paylaşılan 112 kB'lık parça. Ledger 10 kB.
+- **Bedel:** kütüphane derlemesi 11 sn'den 21 sn'ye çıktı.
+- **Denetim:** `check:package`:
+  - her giriş noktasının dışa açıldığını;
+  - paketin kendi içe aktarmalarının (dinamik olanlar dahil) var olan bir girişe gittiğini;
+  - kabuğun statik kapanışının datagrid'e ulaşmadığını;
+  - tiplerin katı bir tüketicide `package.json` exports üzerinden derlendiğini denetler.
+
+  Üç denetim de bozuk bir pakette düştü.

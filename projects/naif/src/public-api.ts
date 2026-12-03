@@ -1,71 +1,45 @@
 /*
- * Public API of @akcelik/naif.
+ * Public API of @akcelik/naif: every entry point, so one import path keeps
+ * working. Each family is also its own entry point — `@akcelik/naif/datagrid`,
+ * `@akcelik/naif/chart` … — and a bundler splits them along the app's lazy
+ * routes either way.
  *
  * Styles are not imported from here: add the theme once, in angular.json,
  *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
-export * from './lib/text/text';
-export * from './lib/text/moment';
-export * from './lib/icon/glyphs';
-export * from './lib/icon/icon';
-export * from './lib/theme/theme';
-export * from './lib/glyph/glyph';
-export * from './lib/button/button';
-export * from './lib/field/field';
-export * from './lib/field/readonly';
-export * from './lib/field/copy';
-export * from './lib/checkbox/checkbox';
-export * from './lib/radio/radio';
-export * from './lib/switch/switch';
-export * from './lib/segmented/segmented';
-export * from './lib/tag/tag';
-export * from './lib/status/status';
-export * from './lib/status/stale';
-export * from './lib/meter/meter';
-export * from './lib/overlay/position';
-export * from './lib/overlay/layer';
-export * from './lib/menu/menu';
-export * from './lib/combobox/combobox';
-export * from './lib/dialog/dialog';
-export * from './lib/dialog/confirm';
-export * from './lib/toast/toast';
-export * from './lib/tooltip/tooltip';
-export type { NaifRouterLink } from './lib/link/link';
-export * from './lib/breadcrumb/breadcrumb';
-export * from './lib/page-header/page-header';
-export * from './lib/tabs/tabs';
-export * from './lib/stat-strip/stat-strip';
-export * from './lib/advisory/advisory';
-export * from './lib/sheet/sheet';
-export * from './lib/card/card';
-export * from './lib/property-sheet/property-sheet';
-export * from './lib/shell/text';
-export * from './lib/shell/tasks';
-export * from './lib/shell/shell';
-export * from './lib/shell/shell-bar';
-export * from './lib/shell/rail';
-export * from './lib/shell/navigator';
-export * from './lib/shell/taskbar';
-export * from './lib/loading/loading-line';
-export * from './lib/datagrid/datagrid-model';
-export * from './lib/datagrid/datagrid-text';
-export * from './lib/datagrid/datagrid-slots';
-export * from './lib/datagrid/datagrid';
-export * from './lib/state-compare/state-compare-model';
-export * from './lib/state-compare/state-compare-text';
-export * from './lib/state-compare/state-compare';
-export * from './lib/ledger/ledger-model';
-export * from './lib/ledger/ledger';
-export * from './lib/tree/tree-model';
-export * from './lib/tree/tree-text';
-export * from './lib/tree/tree';
-export * from './lib/tree/tree-slots';
-export * from './lib/tree/tree-panel';
-export * from './lib/state/state-text';
-export * from './lib/state/state';
-export * from './lib/chart/chart-model';
-export * from './lib/chart/chart-text';
-export * from './lib/chart/chart-state';
-export * from './lib/chart/time-series';
-export * from './lib/chart/bar-ranking';
-export * from './lib/chart/small-multiples';
+export type { NaifRouterLink } from '@akcelik/naif/core';
+export * from '@akcelik/naif/text';
+export * from '@akcelik/naif/icon';
+export * from '@akcelik/naif/theme';
+export * from '@akcelik/naif/glyph';
+export * from '@akcelik/naif/button';
+export * from '@akcelik/naif/field';
+export * from '@akcelik/naif/checkbox';
+export * from '@akcelik/naif/radio';
+export * from '@akcelik/naif/switch';
+export * from '@akcelik/naif/segmented';
+export * from '@akcelik/naif/tag';
+export * from '@akcelik/naif/status';
+export * from '@akcelik/naif/meter';
+export * from '@akcelik/naif/overlay';
+export * from '@akcelik/naif/menu';
+export * from '@akcelik/naif/combobox';
+export * from '@akcelik/naif/dialog';
+export * from '@akcelik/naif/toast';
+export * from '@akcelik/naif/tooltip';
+export * from '@akcelik/naif/breadcrumb';
+export * from '@akcelik/naif/page-header';
+export * from '@akcelik/naif/tabs';
+export * from '@akcelik/naif/stat-strip';
+export * from '@akcelik/naif/advisory';
+export * from '@akcelik/naif/sheet';
+export * from '@akcelik/naif/card';
+export * from '@akcelik/naif/property-sheet';
+export * from '@akcelik/naif/shell';
+export * from '@akcelik/naif/loading';
+export * from '@akcelik/naif/datagrid';
+export * from '@akcelik/naif/state-compare';
+export * from '@akcelik/naif/ledger';
+export * from '@akcelik/naif/tree';
+export * from '@akcelik/naif/state';
+export * from '@akcelik/naif/chart';

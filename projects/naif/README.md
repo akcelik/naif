@@ -44,6 +44,15 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
 <button naif-button variant="primary" icon="plus">Add CSV</button> <naif-icon name="host" />
 ```
 
+- **Entry points:** each family is its own entry point —
+  `@akcelik/naif/datagrid`, `/chart`, `/tree`, `/shell`, `/dialog`,
+  `/button`… one per folder — and `@akcelik/naif` exports them all. Either
+  import path splits the same way: a component used only on a lazy route
+  is loaded with that route, not up front. The shell's task panel loads
+  its ledger (and the datagrid under it) only when it opens, fetched ahead
+  while the browser is idle. Names with `ɵ` in `@akcelik/naif/core` are the
+  library's own and may change in any version.
+
 - **Theme:** follows `<html data-theme="light|dark">`; without the attribute
   it follows the operating system. `NaifTheme` writes the attribute.
 - **Before the first paint:** `NaifTheme` and `NaifDensity` act once
