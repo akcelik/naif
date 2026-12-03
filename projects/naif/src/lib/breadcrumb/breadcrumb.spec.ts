@@ -118,11 +118,35 @@ describe('NaifBreadcrumb', () => {
     host.items.set(LONG);
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     const item = el.querySelector('naif-menu [naif-menu-item]') as HTMLButtonElement;
     item.click();
     expect(navigate).toHaveBeenCalledTimes(1);
-    expect(navigate.mock.calls[0][0]).toEqual(['/cl/01']);
+    expect(router.serializeUrl(navigate.mock.calls[0][0] as never)).toBe('/cl/01');
+  });
+
+  it('a link keeps its query and fragment, drawn and folded (R-34)', () => {
+    const { fixture, host, el } = setup();
+    host.items.set([
+      { label: 'DC2', link: '/dc/dc2?view=map#rack-4' },
+      ...LONG.slice(1, 4),
+      { label: 'DC2.TnD.VG.01', link: ['/vg', '01'], queryParams: { tab: 'csvs' } },
+      { label: 'Volume1', link: '/csv/volume1?tab=io' },
+    ]);
+    fixture.detectChanges();
+    const hrefs = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/dc/dc2?view=map#rack-4');
+    expect(hrefs).toContain('/csv/volume1?tab=io');
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    host.items.set([
+      { label: 'DC2', link: '/dc/dc2' },
+      { label: 'DC2.TnD.CL.01', link: '/cl/01?tab=hosts#n04' },
+      ...LONG.slice(2),
+    ]);
+    fixture.detectChanges();
+    (el.querySelector('naif-menu [naif-menu-item]') as HTMLButtonElement).click();
+    expect(router.serializeUrl(navigate.mock.calls[0][0] as never)).toBe('/cl/01?tab=hosts#n04');
   });
 
   it('max 0 never folds; one more slot folds less', () => {

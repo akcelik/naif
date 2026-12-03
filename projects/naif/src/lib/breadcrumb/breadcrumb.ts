@@ -8,7 +8,8 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterLink, UrlTree } from '@angular/router';
+import { NaifLinkParts, NaifRouterLink, naifLinkParts } from '../link/link';
 import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '../menu/menu';
 
 /**
@@ -20,8 +21,15 @@ export interface NaifCrumb {
   label: string;
   /** A plain URL. */
   href?: string;
-  /** Router commands or a URL, as `routerLink` takes them; wins over `href`. */
-  link?: string | readonly unknown[];
+  /**
+   * Router commands, a URL or a `UrlTree`; wins over `href`. A URL keeps its
+   * query and fragment: `'/dc/dc2?view=map'`.
+   */
+  link?: NaifRouterLink;
+  /** The query of a `link`, as `routerLink` takes it; wins over one in the URL. */
+  queryParams?: Params;
+  /** The fragment of a `link`, without `#`. */
+  fragment?: string;
 }
 
 /** A slot of the drawn trail: a level, or the fold that holds the middle. */
@@ -82,9 +90,13 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
               }
             </naif-menu>
           } @else if (slot.crumb.link !== undefined) {
-            <a class="naif-breadcrumb__link" [routerLink]="slot.crumb.link">{{
-              slot.crumb.label
-            }}</a>
+            <a
+              class="naif-breadcrumb__link"
+              [routerLink]="routes().get(slot.crumb)!.commands"
+              [queryParams]="routes().get(slot.crumb)!.queryParams"
+              [fragment]="routes().get(slot.crumb)!.fragment"
+              >{{ slot.crumb.label }}</a
+            >
           } @else if (slot.crumb.href !== undefined) {
             <a class="naif-breadcrumb__link" [attr.href]="slot.crumb.href">{{
               slot.crumb.label
@@ -197,6 +209,14 @@ export class NaifBreadcrumb {
   /** The fold's accessible name. */
   readonly foldLabel = input('More levels');
 
+  /** Each router link split for `routerLink`, made once per items array. */
+  protected readonly routes = computed(() => {
+    const out = new Map<NaifCrumb, NaifLinkParts>();
+    for (const c of this.items())
+      if (c.link !== undefined) out.set(c, naifLinkParts(c.link, c.queryParams, c.fragment));
+    return out;
+  });
+
   /** The trail as drawn: the first level, the fold, the last ones. */
   protected readonly slots = computed<Slot[]>(() => {
     const items = this.items();
@@ -216,8 +236,20 @@ export class NaifBreadcrumb {
     if (crumb.link !== undefined) {
       const router = this.injector.get(Router, null);
       if (!router) return;
-      const commands = typeof crumb.link === 'string' ? [crumb.link] : crumb.link;
-      void router.navigate(commands, this.route ? { relativeTo: this.route } : {});
+      // The same place the drawn link goes, query and fragment with it.
+      const to = naifLinkParts(crumb.link, crumb.queryParams, crumb.fragment);
+      const tree =
+        to.commands instanceof UrlTree
+          ? to.commands
+          : router.createUrlTree(
+              typeof to.commands === 'string' ? [to.commands] : [...to.commands],
+              {
+                relativeTo: this.route ?? undefined,
+                queryParams: to.queryParams,
+                fragment: to.fragment,
+              },
+            );
+      void router.navigateByUrl(tree);
     } else if (crumb.href !== undefined) {
       this.doc.defaultView?.location.assign(crumb.href);
     }

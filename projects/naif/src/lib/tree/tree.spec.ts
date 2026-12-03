@@ -483,6 +483,28 @@ describe('NaifTree', () => {
       expect(names()).toContain('DC1');
     });
 
+    it('clearing the filter keeps the node it found in view and active (R-36)', () => {
+      const { names, render, host, tree, key, active } = setup((h) => h.expanded.set(new Set()));
+      host.filter.set('sql');
+      render();
+      vi.advanceTimersByTime(120);
+      render();
+      tree()!.dispatchEvent(new FocusEvent('focus'));
+      render();
+      key('End');
+      key('Enter');
+      expect(host.selected()).toBe('SQL-PRD-01');
+      host.filter.set('');
+      render();
+      expect(names(), 'its way is open').toContain('SQL-PRD-01');
+      expect([...host.expanded()].sort()).toEqual(
+        ['DC2', 'DC2.TnD.CL.01', 'HV-DC2-N03', 'Nodes'].sort(),
+      );
+      expect(active(), 'the keyboard stays on it').toBe('SQL-PRD-01');
+      key('ArrowUp');
+      expect(active()).toBe('HV-DC2-N03');
+    });
+
     it('clears at once when emptied from outside (Esc in the field)', () => {
       const { names, render, host } = setup((h) => h.filter.set('zzz'));
       render();

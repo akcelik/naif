@@ -379,7 +379,11 @@ export class NaifShell implements OnInit {
   readonly navCollapsed = model(false);
   /** Under 1080 px: the navigator's drawer is open. */
   readonly drawerOpen = model(false);
-  /** Where width and collapse are remembered in `localStorage`; `''` remembers nothing. */
+  /**
+   * Where width and collapse are remembered in `localStorage`; `''`
+   * remembers nothing. A key that changes — the user's own, known after
+   * sign-in — is read before anything is written under it (review R-33).
+   */
   readonly storageKey = input('naif-shell');
   /** Ctrl K and ⌘K focus the search; off where several shells share a page. */
   readonly searchShortcut = input(true, { transform: booleanAttribute });
@@ -404,15 +408,23 @@ export class NaifShell implements OnInit {
   protected readonly mainId = computed(() => this.regions().main?.id ?? '');
   private readonly lastFocus = new Map<NaifShellRegion, HTMLElement>();
   private readonly restored = signal(false);
+  /** The key whose remembered state the shell has read. */
+  private readKey: string | null = null;
   private search: ShellSearch | null = null;
   private opener: HTMLElement | null = null;
 
   constructor() {
-    // Remember width and collapse, once the remembered ones are read.
+    // Remember width and collapse, once the remembered ones are read — and
+    // under a new key, once that key's own are read.
     effect(() => {
       const key = this.storageKey();
       const state = { width: this.navWidth(), collapsed: this.navCollapsed() };
-      if (!key || !this.restored()) return;
+      if (!this.restored()) return;
+      if (key !== this.readKey) {
+        untracked(() => this.restore(key));
+        return;
+      }
+      if (!key) return;
       untracked(() => {
         try {
           this.doc.defaultView?.localStorage.setItem(key, JSON.stringify(state));
@@ -464,19 +476,23 @@ export class NaifShell implements OnInit {
   }
 
   ngOnInit(): void {
-    const key = this.storageKey();
-    if (key) {
-      try {
-        const raw = this.doc.defaultView?.localStorage.getItem(key);
-        const saved = raw ? (JSON.parse(raw) as { width?: unknown; collapsed?: unknown }) : null;
-        if (saved && typeof saved.width === 'number') this.navWidth.set(this.clamp(saved.width));
-        if (saved && saved.width === null) this.navWidth.set(null);
-        if (saved && typeof saved.collapsed === 'boolean') this.navCollapsed.set(saved.collapsed);
-      } catch {
-        // Nothing remembered, or nothing readable: the defaults hold.
-      }
-    }
+    this.restore(this.storageKey());
     this.restored.set(true);
+  }
+
+  /** Read what a key remembers; with nothing there, what is on screen stays. */
+  private restore(key: string): void {
+    this.readKey = key;
+    if (!key) return;
+    try {
+      const raw = this.doc.defaultView?.localStorage.getItem(key);
+      const saved = raw ? (JSON.parse(raw) as { width?: unknown; collapsed?: unknown }) : null;
+      if (saved && typeof saved.width === 'number') this.navWidth.set(this.clamp(saved.width));
+      if (saved && saved.width === null) this.navWidth.set(null);
+      if (saved && typeof saved.collapsed === 'boolean') this.navCollapsed.set(saved.collapsed);
+    } catch {
+      // Nothing remembered, or nothing readable: the defaults hold.
+    }
   }
 
   /** Set the tier for a width (px). The shell measures itself; call it only to test. */

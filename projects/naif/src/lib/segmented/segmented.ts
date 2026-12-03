@@ -13,9 +13,12 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
-/** One segment: the value it stands for, its word, and an optional count. */
-export interface NaifSegmentedOption {
-  value: string;
+/**
+ * One segment: the value it stands for — of its own type, matched with `===`
+ * and given to a form as it is (review R-38) — its word, and an optional count.
+ */
+export interface NaifSegmentedOption<T = string> {
+  value: T;
   label: string;
   /** Drawn after the word in mono, formatted for the locale ("1,284"). */
   count?: number;
@@ -65,7 +68,7 @@ let nextSegmented = 0;
         type="radio"
         class="naif-segmented__input"
         [name]="name()"
-        [value]="option.value"
+        [value]="'' + option.value"
         [checked]="option.value === value()"
         [disabled]="off()"
         [attr.aria-label]="
@@ -271,13 +274,13 @@ let nextSegmented = 0;
     `,
   ],
 })
-export class NaifSegmented implements ControlValueAccessor {
+export class NaifSegmented<T = string> implements ControlValueAccessor {
   private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID));
 
   /** The segments, two to four. */
-  readonly options = input.required<NaifSegmentedOption[]>();
+  readonly options = input.required<readonly NaifSegmentedOption<T>[]>();
   /** Two-way: `[(value)]`; the chosen option's value. */
-  readonly value = model<string | null>(null);
+  readonly value = model<T | null>(null);
   /** The group's accessible name ("Range"). `aria-label` on the element works too. */
   readonly label = input('');
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
@@ -289,22 +292,22 @@ export class NaifSegmented implements ControlValueAccessor {
   private readonly formDisabled = signal(false);
   protected readonly off = computed(() => this.disabled() || this.formDisabled());
 
-  private onChange: (value: string | null) => void = () => undefined;
+  private onChange: (value: T | null) => void = () => undefined;
   protected onTouched: () => void = () => undefined;
 
   protected format(count: number): string {
     return this.numbers.format(count);
   }
 
-  protected choose(value: string): void {
+  protected choose(value: T): void {
     this.value.set(value);
     this.onChange(value);
   }
 
   writeValue(value: unknown): void {
-    this.value.set(value == null ? null : String(value));
+    this.value.set((value ?? null) as T | null);
   }
-  registerOnChange(fn: (value: string | null) => void): void {
+  registerOnChange(fn: (value: T | null) => void): void {
     this.onChange = fn;
   }
   registerOnTouched(fn: () => void): void {

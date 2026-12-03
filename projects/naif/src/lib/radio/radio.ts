@@ -6,6 +6,7 @@ import {
   booleanAttribute,
   computed,
   contentChildren,
+  effect,
   forwardRef,
   inject,
   input,
@@ -13,6 +14,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { naifWarn } from '../dev/warn';
 import { injectNaifTooltip } from '../tooltip/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -31,6 +33,10 @@ let nextGroup = 0;
  *
  * The radios are native and share one `name`, so the arrow keys move and
  * choose as the platform does, and Tab stops once.
+ *
+ * A value keeps its type: `<naif-radio [value]="2">` gives the form the
+ * number 2, `value="2"` the string "2" (review R-38). A value is matched
+ * with `===`, never through `String()`.
  */
 @Component({
   selector: 'naif-radio-group',
@@ -55,9 +61,9 @@ let nextGroup = 0;
     `,
   ],
 })
-export class NaifRadioGroup implements ControlValueAccessor {
+export class NaifRadioGroup<T = string> implements ControlValueAccessor {
   /** Two-way: `[(value)]`; the chosen radio's value, `null` when none is chosen. */
-  readonly value = model<string | null>(null);
+  readonly value = model<T | null>(null);
   /** The group's accessible name ("Migration"). `aria-label` on the element works too. */
   readonly label = input('');
   readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
@@ -66,17 +72,36 @@ export class NaifRadioGroup implements ControlValueAccessor {
   /** Every radio unavailable, with the native attribute. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  private readonly radios = contentChildren(NaifRadio, { descendants: true });
+  private readonly radios = contentChildren<NaifRadio<unknown>>(NaifRadio, { descendants: true });
   private readonly formDisabled = signal(false);
   /** @internal */
   readonly off = computed(() => this.disabled() || this.formDisabled());
 
-  private onChange: (value: string | null) => void = () => undefined;
+  private onChange: (value: T | null) => void = () => undefined;
   /** @internal */
   onTouched: () => void = () => undefined;
 
+  constructor() {
+    // 2 and "2" look alike and never match: say which to write.
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+      effect(() => {
+        const value = this.value();
+        const values = this.radios().map((r) => r.value());
+        if (value == null || values.some((v) => v === value)) return;
+        const near = values.find((v) => String(v) === String(value));
+        if (near === undefined) return;
+        naifWarn(
+          'naif-radio-group',
+          `The value ${JSON.stringify(value)} (${typeof value}) matches no radio; a radio's ` +
+            `value is ${JSON.stringify(near)} (${typeof near}). Values match by ===: write ` +
+            `[value]="${String(value)}" for a number.`,
+          `${typeof value}\u0000${String(value)}`,
+        );
+      });
+  }
+
   /** @internal A radio was chosen. */
-  choose(value: string): void {
+  choose(value: T): void {
     this.value.set(value);
     this.onChange(value);
   }
@@ -87,9 +112,9 @@ export class NaifRadioGroup implements ControlValueAccessor {
   }
 
   writeValue(value: unknown): void {
-    this.value.set(value == null ? null : String(value));
+    this.value.set((value ?? null) as T | null);
   }
-  registerOnChange(fn: (value: string | null) => void): void {
+  registerOnChange(fn: (value: T | null) => void): void {
     this.onChange = fn;
   }
   registerOnTouched(fn: () => void): void {
@@ -120,7 +145,7 @@ export class NaifRadioGroup implements ControlValueAccessor {
         type="radio"
         class="naif-radio__input"
         [name]="group.name()"
-        [value]="value()"
+        [value]="nativeValue()"
         [checked]="checked()"
         [disabled]="nativeDisabled()"
         [attr.aria-disabled]="disabledReason() ? 'true' : null"
@@ -240,12 +265,14 @@ export class NaifRadioGroup implements ControlValueAccessor {
     `,
   ],
 })
-export class NaifRadio {
-  protected readonly group = inject(NaifRadioGroup);
+export class NaifRadio<T = string> {
+  protected readonly group = inject<NaifRadioGroup<T>>(NaifRadioGroup);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
-  /** What the group's value becomes when this radio is chosen. */
-  readonly value = input.required<string>();
+  /** What the group's value becomes when this radio is chosen, of its own type. */
+  readonly value = input.required<T>();
+  /** The native radio's value: the same, as text. */
+  protected readonly nativeValue = computed(() => String(this.value()));
   /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /** Unavailable and why: stays focusable, says so. */

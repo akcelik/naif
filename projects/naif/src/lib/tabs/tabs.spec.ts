@@ -114,6 +114,29 @@ describe('NaifTabs — links', () => {
     expect(csvs.getAttribute('type')).toBe('button');
   });
 
+  it('a link keeps its query and fragment; a UrlTree and queryParams work too (R-34)', () => {
+    const { fixture, host, tabs } = setup();
+    const router = TestBed.inject(Router);
+    host.tabs.set([
+      { id: 'configure', label: 'Configure', link: '/objects/host-3?tab=configure#disks' },
+      { id: 'monitor', label: 'Monitor', link: router.parseUrl('/objects/host-3?tab=monitor') },
+      {
+        id: 'perms',
+        label: 'Permissions',
+        link: ['/objects', 'host-3'],
+        queryParams: { tab: 'perms' },
+      },
+      { id: 'here', label: 'Here', link: 'events?since=1h' },
+    ]);
+    fixture.detectChanges();
+    expect(tabs().map((t) => t.getAttribute('href'))).toEqual([
+      '/objects/host-3?tab=configure#disks',
+      '/objects/host-3?tab=monitor',
+      '/objects/host-3?tab=perms',
+      '/events?since=1h',
+    ]);
+  });
+
   it('a click opens the tab: activeId follows, two-way', () => {
     const { fixture, host, tabs } = setup();
     tabs()[2].click();

@@ -2,7 +2,27 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '../tooltip/tooltip';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { naifForgetWarnings } from '../dev/warn';
 import { NaifRadio, NaifRadioGroup } from './radio';
+
+/** Values that are numbers, in a form that holds numbers (review R-38). */
+@Component({
+  imports: [NaifRadio, NaifRadioGroup, ReactiveFormsModule],
+  template: `
+    <naif-radio-group aria-label="Copies" [formControl]="copies">
+      <naif-radio [value]="1">One copy</naif-radio>
+      <naif-radio [value]="2">Two copies</naif-radio>
+    </naif-radio-group>
+    <naif-radio-group aria-label="Written" [formControl]="written">
+      <naif-radio value="1">One copy</naif-radio>
+      <naif-radio value="2">Two copies</naif-radio>
+    </naif-radio-group>
+  `,
+})
+class Typed {
+  copies = new FormControl<number | null>(2);
+  written = new FormControl<number | null>(2);
+}
 
 @Component({
   imports: [NaifRadio, NaifRadioGroup, ReactiveFormsModule],
@@ -36,6 +56,27 @@ function setup() {
 }
 
 describe('NaifRadioGroup and NaifRadio', () => {
+  afterEach(() => naifForgetWarnings());
+
+  it('keeps the type of its values: a number in, a number out (R-38)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Typed);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const radios = [
+      ...el.querySelectorAll<HTMLInputElement>('naif-radio-group')[0].querySelectorAll('input'),
+    ];
+    expect(radios.map((r) => r.checked)).toEqual([false, true]);
+    radios[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.copies.value).toBe(1);
+    expect(
+      warn.mock.calls.map((c) => String(c[0])).join('\n'),
+      'a string radio never matches a number: it says so',
+    ).toMatch(/\[naif-radio-group\] The value 2 \(number\) matches no radio.*\[value\]="2"/);
+    warn.mockRestore();
+  });
+
   it('the group is a named radiogroup; its radios are native and share one name', () => {
     const { groups, radios } = setup();
     expect(groups[0].getAttribute('role')).toBe('radiogroup');

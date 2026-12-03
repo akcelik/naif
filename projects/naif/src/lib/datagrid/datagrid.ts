@@ -423,27 +423,55 @@ interface ColumnRun<T> {
                         [class]="cellClass(c, v)"
                         [class.naif-datagrid__start]="starts(c)"
                       >
-                        <ng-container
-                          [ngTemplateOutlet]="content"
-                          [ngTemplateOutletContext]="{
-                            $implicit: row,
-                            column: c,
-                            view: v,
-                            selected: picked,
-                          }"
-                        />
+                        @if (c.wrap) {
+                          <div class="naif-datagrid__wrapbox">
+                            <ng-container
+                              [ngTemplateOutlet]="content"
+                              [ngTemplateOutletContext]="{
+                                $implicit: row,
+                                column: c,
+                                view: v,
+                                selected: picked,
+                              }"
+                            />
+                          </div>
+                        } @else {
+                          <ng-container
+                            [ngTemplateOutlet]="content"
+                            [ngTemplateOutletContext]="{
+                              $implicit: row,
+                              column: c,
+                              view: v,
+                              selected: picked,
+                            }"
+                          />
+                        }
                       </th>
                     } @else {
                       <td [class]="cellClass(c, v)" [class.naif-datagrid__start]="starts(c)">
-                        <ng-container
-                          [ngTemplateOutlet]="content"
-                          [ngTemplateOutletContext]="{
-                            $implicit: row,
-                            column: c,
-                            view: v,
-                            selected: picked,
-                          }"
-                        />
+                        @if (c.wrap) {
+                          <div class="naif-datagrid__wrapbox">
+                            <ng-container
+                              [ngTemplateOutlet]="content"
+                              [ngTemplateOutletContext]="{
+                                $implicit: row,
+                                column: c,
+                                view: v,
+                                selected: picked,
+                              }"
+                            />
+                          </div>
+                        } @else {
+                          <ng-container
+                            [ngTemplateOutlet]="content"
+                            [ngTemplateOutletContext]="{
+                              $implicit: row,
+                              column: c,
+                              view: v,
+                              selected: picked,
+                            }"
+                          />
+                        }
                       </td>
                     }
                   }
@@ -891,6 +919,14 @@ interface ColumnRun<T> {
       }
       .naif-datagrid__table .naif-datagrid__wrap {
         white-space: normal;
+      }
+      /* A column that wraps lends the table 24 characters, not its words'
+         one long line: size containment keeps that line out of the
+         table's max-content, so the table fits its sheet and the words
+         wrap in the room the other columns leave (review R-39). */
+      .naif-datagrid__wrapbox {
+        contain: inline-size;
+        min-width: 24ch;
       }
       .naif-datagrid__strong > .naif-datagrid__value {
         font-weight: 500;

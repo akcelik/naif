@@ -1005,6 +1005,23 @@ describe('NaifDatagrid', () => {
   });
 
   describe('density, columns and layout', () => {
+    it('a wrapping column lends the table no long line: its content sits in a contained box (R-39)', () => {
+      const { grid, rows, render, host } = setup();
+      host.columns.set([
+        ...COLUMNS.slice(0, 2),
+        { key: 'os', label: 'Note', wrap: true },
+        ...COLUMNS.slice(2),
+      ]);
+      render();
+      const cells = rows().map((r) => r.querySelector('td.naif-datagrid__wrap')!);
+      expect(cells.every(Boolean)).toBe(true);
+      expect(
+        cells.every((c) => c.firstElementChild?.classList.contains('naif-datagrid__wrapbox')),
+        'measured in Chrome: a 598 px sheet holds the table, the note wraps',
+      ).toBe(true);
+      expect(grid.querySelectorAll('.naif-datagrid__wrapbox')).toHaveLength(rows().length);
+    });
+
     it('writes its density on itself, and the density button switches it', () => {
       const { grid, render, host, button } = setup((h) => h.density.set('compact'));
       expect(grid.getAttribute('data-naif-density')).toBe('compact');

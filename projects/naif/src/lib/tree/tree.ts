@@ -783,19 +783,9 @@ export class NaifTree {
    * when the tree does not hold the node.
    */
   reveal(id: NaifTreeId, options: { focus?: boolean } = {}): boolean {
-    const index = this.index();
-    const entry = index.entries.get(id);
-    if (!entry) return false;
+    if (!this.index().entries.has(id)) return false;
     if (this.query() && !this.at().has(id)) this.clearFilter(false);
-    const open = new Set(this.expanded());
-    let changed = false;
-    for (let p = entry.parent; p !== null; p = index.entries.get(p)?.parent ?? null) {
-      if (!open.has(p)) {
-        open.add(p);
-        changed = true;
-      }
-    }
-    if (changed) this.expanded.set(open);
+    this.openWay(id);
     this.activeId.set(id);
     this.scrollToActive('center');
     if (options.focus) this.afterRender(() => this.focus());
@@ -918,9 +908,36 @@ export class NaifTree {
     this.queryText.set(raw.trim());
     const q = naifTreeQuery(raw);
     if (q === this.query()) return;
+    // The filter goes: what it found — the keyboard's row, else the chosen
+    // one it showed — stays in view, its way open (review R-36).
+    let found: NaifTreeId | null = null;
+    if (this.query() && !q) {
+      const selected = this.selectedId();
+      found = this.active()?.id ?? (selected !== null && this.at().has(selected) ? selected : null);
+    }
     this.query.set(q);
+    if (found !== null) {
+      this.openWay(found);
+      this.activeId.set(found);
+      this.scrollToActive('center');
+      return;
+    }
     // A new filter: the keyboard starts again at the first match.
     this.activeId.set(null);
+  }
+
+  /** Open a node's ancestors. */
+  private openWay(id: NaifTreeId): void {
+    const entries = this.index().entries;
+    const open = new Set(this.expanded());
+    let changed = false;
+    for (let p = entries.get(id)?.parent ?? null; p !== null; p = entries.get(p)?.parent ?? null) {
+      if (!open.has(p)) {
+        open.add(p);
+        changed = true;
+      }
+    }
+    if (changed) this.expanded.set(open);
   }
 
   private rowOf(target: EventTarget | null): NaifTreeRow | null {

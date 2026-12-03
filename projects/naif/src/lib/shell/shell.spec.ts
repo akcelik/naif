@@ -22,7 +22,7 @@ import { NaifTaskbar } from './taskbar';
     NaifInput,
   ],
   template: `
-    <naif-shell [storageKey]="key" [searchShortcut]="shortcut()">
+    <naif-shell [storageKey]="key()" [searchShortcut]="shortcut()">
       <header naif-shell-bar product="Console">
         <naif-field naifShellSearch label="Search" labelHidden>
           <input naif-input type="search" id="search" />
@@ -50,7 +50,7 @@ import { NaifTaskbar } from './taskbar';
   `,
 })
 class Host {
-  key = '';
+  readonly key = signal('');
   readonly shortcut = signal(true);
   view = 'storage';
   filter = '';
@@ -363,7 +363,7 @@ describe('NaifShell', () => {
 
   it('remembers the width and the collapse under its key, and nothing without one', () => {
     localStorage.setItem('ops.shell', JSON.stringify({ width: 999, collapsed: true }));
-    const { shell, settle } = setup((h) => (h.key = 'ops.shell'));
+    const { shell, settle } = setup((h) => h.key.set('ops.shell'));
     expect(shell.navWidth(), 'read back, held at the maximum').toBe(420);
     expect(shell.navCollapsed()).toBe(true);
     shell.resizeNav(300);
@@ -378,6 +378,28 @@ describe('NaifShell', () => {
     other.shell.resizeNav(250);
     other.settle();
     expect(localStorage.length, "storageKey '' keeps nothing").toBe(0);
+  });
+
+  it('a key that comes late — the user, after sign-in — reads its own width first (R-33)', () => {
+    localStorage.setItem('shell-u42', JSON.stringify({ width: 400, collapsed: false }));
+    const { host, shell, settle } = setup((h) => h.key.set('naif-shell'));
+    shell.resizeNav(260);
+    settle();
+    host.key.set('shell-u42');
+    settle();
+    expect(shell.storageKey(), 'the key arrived').toBe('shell-u42');
+    expect(shell.navWidth(), "the user's own width").toBe(400);
+    expect(JSON.parse(localStorage.getItem('shell-u42')!), 'not written over').toEqual({
+      width: 400,
+      collapsed: false,
+    });
+    shell.resizeNav(380);
+    settle();
+    expect(JSON.parse(localStorage.getItem('shell-u42')!).width).toBe(380);
+    expect(
+      JSON.parse(localStorage.getItem('naif-shell')!).width,
+      'the first key keeps its own',
+    ).toBe(260);
   });
 
   it('names its tiers by its own width', () => {

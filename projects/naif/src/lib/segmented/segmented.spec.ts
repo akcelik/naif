@@ -3,6 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifSegmented, NaifSegmentedOption } from './segmented';
 
+/** Values that are numbers (review R-38). */
+@Component({
+  imports: [NaifSegmented, ReactiveFormsModule],
+  template: `<naif-segmented aria-label="Hours" [options]="hours" [formControl]="control" />`,
+})
+class Typed {
+  hours: NaifSegmentedOption<number>[] = [
+    { value: 1, label: '1 h' },
+    { value: 24, label: '24 h' },
+  ];
+  control = new FormControl<number | null>(24);
+}
+
 @Component({
   imports: [NaifSegmented, ReactiveFormsModule],
   template: `
@@ -93,6 +106,18 @@ describe('NaifSegmented', () => {
     fixture.detectChanges();
     expect(radios(0).every((r) => r.disabled)).toBe(true);
     expect(groups[0].classList).toContain('naif-segmented--off');
+  });
+
+  it('keeps the type of its values: a number in, a number out (R-38)', () => {
+    const fixture = TestBed.createComponent(Typed);
+    fixture.detectChanges();
+    const radios = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input'),
+    ];
+    expect(radios.map((r) => r.checked)).toEqual([false, true]);
+    radios[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.control.value).toBe(1);
   });
 
   it('works with a FormControl: reads, writes and disables', () => {

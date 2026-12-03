@@ -9,7 +9,11 @@ import { NaifField, NaifInput, NaifSelect } from './field';
   imports: [NaifField, NaifInput],
   template: `
     <naif-field label="Plain"><input id="plain" /></naif-field>
-    <naif-field label="Select"><select><option>One</option></select></naif-field>
+    <naif-field label="Select"
+      ><select>
+        <option>One</option>
+      </select></naif-field
+    >
     <naif-field label="Wired"><input naif-input /></naif-field>
   `,
 })

@@ -34,6 +34,14 @@ import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
 
 /** A virtual machine as the examples have it. */
+interface Task {
+  id: string;
+  task: string;
+  target: string;
+  result: string;
+  at: string;
+}
+
 interface Vm {
   id: string;
   name: string;
@@ -568,6 +576,26 @@ const nameOf = (r: Vm) => r.name;
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="J"
+        heading="Sarılan kolon"
+        description="Son görevler, 600 px'lik bir kâğıtta. Sonucun açıklaması wrap kolonudur: genişlik verilmeden kâğıda sığar ve satır satır sarar; tablo yana taşmaz. Öbür kolonlar tek satırda kalır."
+      >
+        <ng-template>
+          <div class="narrow">
+            <naif-datagrid
+              label="Recent tasks"
+              noun="tasks"
+              density="compact"
+              verticalAlign="top"
+              [columns]="taskColumns"
+              [rows]="tasks"
+              [tools]="false"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifDatagrid"
         [rows]="[
@@ -737,6 +765,9 @@ const nameOf = (r: Vm) => r.name;
         text-transform: uppercase;
         color: var(--nf-text-tertiary);
       }
+      .narrow {
+        max-width: 600px;
+      }
       .queries {
         margin: 14px 0 0;
         padding: 0;
@@ -806,6 +837,39 @@ export class DatagridSection {
   // D · the held header
   protected readonly tallRows = FLEET.slice(0, 40);
   protected readonly tallSort = signal<NaifDatagridSort | null>(null);
+
+  // J · the wrapped column
+  protected readonly taskColumns: NaifDatagridColumn<Task>[] = [
+    { key: 'task', label: 'Task', strong: true },
+    { key: 'target', label: 'Target', mono: true },
+    { key: 'result', label: 'Result', wrap: true },
+    { key: 'at', label: 'Ended', mono: true, numeric: true },
+  ];
+  protected readonly tasks: Task[] = [
+    {
+      id: 't-1',
+      task: 'Live migration',
+      target: 'SQL-PRD-01',
+      result:
+        'Failed: the destination node HV-DC2-N04 does not have enough memory for the virtual machine (needs 64 GB, 41 GB free).',
+      at: '14:02',
+    },
+    {
+      id: 't-2',
+      task: 'Create checkpoint',
+      target: 'CBS-APP-01',
+      result: 'Completed.',
+      at: '13:58',
+    },
+    {
+      id: 't-3',
+      task: 'Rescan storage',
+      target: 'DC2.TnD.VG.01',
+      result:
+        'Completed with a warning: CSV DC2.CSV.Prd.Int.T01.L004 answered after 12 s and is marked for a second look.',
+      at: '13:41',
+    },
+  ];
 
   // E · loading
   protected readonly smallColumns: NaifDatagridColumn<Vm>[] = [

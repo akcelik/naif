@@ -22,10 +22,12 @@ import {
   NavigationEnd,
   NavigationError,
   NavigationSkipped,
+  Params,
   Router,
   RouterLink,
 } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { NaifLinkParts, NaifRouterLink, naifLinkParts } from '../link/link';
 import { NaifTooltip } from '../tooltip/tooltip';
 
 /** How a tab's count reads: quiet, or in the colour of a state that wants a look. */
@@ -47,8 +49,15 @@ export interface NaifTab {
   countLabel?: string;
   /** A plain URL. */
   href?: string;
-  /** Router commands or a URL, as `routerLink` takes them; wins over `href`. */
-  link?: string | readonly unknown[];
+  /**
+   * Router commands, a URL or a `UrlTree`; wins over `href`. A URL keeps its
+   * query and fragment: `'/objects/host-3?tab=configure'`.
+   */
+  link?: NaifRouterLink;
+  /** The query of a `link`, as `routerLink` takes it; wins over one in the URL. */
+  queryParams?: Params;
+  /** The fragment of a `link`, without `#`. */
+  fragment?: string;
   /** Not open to this user, and why: stays in the bar, says so in the tooltip. */
   disabledReason?: string;
 }
@@ -142,7 +151,9 @@ const HALO_ROOM = 10;
                 class="naif-tab"
                 [class.naif-tab--active]="tab.id === activeId()"
                 [attr.data-naif-tab]="tab.id"
-                [routerLink]="tab.link"
+                [routerLink]="routes().get(tab)!.commands"
+                [queryParams]="routes().get(tab)!.queryParams"
+                [fragment]="routes().get(tab)!.fragment"
                 [attr.aria-current]="tab.id === activeId() ? 'page' : null"
                 (click)="pick(tab, $event)"
                 ><ng-container *ngTemplateOutlet="inner; context: { $implicit: tab }"
@@ -351,6 +362,13 @@ export class NaifTabs {
 
   /** The sections, in order. */
   readonly tabs = input.required<readonly NaifTab[]>();
+  /** Each router link split for `routerLink`, made once per tabs array. */
+  protected readonly routes = computed(() => {
+    const out = new Map<NaifTab, NaifLinkParts>();
+    for (const t of this.tabs())
+      if (t.link !== undefined) out.set(t, naifLinkParts(t.link, t.queryParams, t.fragment));
+    return out;
+  });
   /** The open tab's id. Set by the page; a click (or ← → in a tablist) sets it too. */
   readonly activeId = model<string | null>(null);
   /** `links`: a nav of links, `aria-current`. `tablist`: tabs and panels, ← → between them. */
