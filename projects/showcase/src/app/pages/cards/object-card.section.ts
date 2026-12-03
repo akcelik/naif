@@ -272,7 +272,7 @@ interface Compact {
       <app-demo
         letter="B"
         heading="Hâller"
-        description="Dinlenen, imlecin altındaki, seçili, klavyenin odakladığı, sorunlu ve eski veriyle çizilen kart. Hâl çerçevededir; hiçbir hâlde içerik yerinden oynamaz. Sorunlu nesnenin çerçevesi aynı kalır: noktası ve rengi söyler. Eski veri asla sağlıklı görünmez: kesik halka, gri değer, as of saati. Hover ve odak burada data-naif-state ile sabitlendi."
+        description="Dinlenen, imlecin altındaki, seçili, klavyenin odakladığı, sorunlu ve eski veriyle çizilen kart. Hâl çerçevededir; hiçbir hâlde içerik yerinden oynamaz. Sorunlu nesnenin çerçevesi aynı kalır: noktası ve rengi söyler. Eski veri asla sağlıklı görünmez: kesik halka, gri değer, as of saati; bağlamdaki meter de grileşir, eşiği aşsa da amber olmaz. Hover ve odak burada data-naif-state ile sabitlendi."
       >
         <ng-template>
           <naif-card-grid class="states">
@@ -291,7 +291,14 @@ interface Compact {
                   [attr.data-naif-state]="s.force"
                   (opened)="stay($event)"
                 >
-                  <p naifCardContext class="line">{{ s.line }}</p>
+                  @if (s.stale) {
+                    <div naifCardContext class="meters">
+                      <p class="line">{{ s.line }}</p>
+                      <naif-meter label="CPU at last poll" [value]="82" [threshold]="70" />
+                    </div>
+                  } @else {
+                    <p naifCardContext class="line">{{ s.line }}</p>
+                  }
                 </naif-card>
                 <p class="nf-label state__name" lang="tr">{{ s.label }}</p>
               </div>

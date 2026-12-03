@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { naifForgetWarnings } from '../dev/warn';
 import { NaifMenu, NaifMenuItem } from '../menu/menu';
+import { NaifProblem } from '../state/state';
+import { NaifStatus } from '../status/status';
 import { NaifDatagrid } from './datagrid';
 import { provideNaifDatagridText } from './datagrid-text';
 import {
@@ -220,6 +222,29 @@ function setup(init: (host: Host) => void = () => undefined) {
     th,
     button,
   };
+}
+
+/** A grid whose read fails, or answers in part (review R-29). */
+@Component({
+  imports: [NaifDatagrid, NaifDatagridCell, NaifStatus],
+  template: `<naif-datagrid
+    label="Virtual machines"
+    noun="virtual machines"
+    [columns]="columns"
+    [rows]="rows()"
+    [problem]="problem()"
+    (retry)="retried = retried + 1"
+  >
+    <ng-template naifDatagridCell="state" let-vm>
+      <naif-status [state]="vm.state === 'Off' ? 'off' : 'ok'">{{ vm.state }}</naif-status>
+    </ng-template>
+  </naif-datagrid>`,
+})
+class Failing {
+  columns = COLUMNS;
+  rows = signal<Vm[]>([]);
+  problem = signal<NaifProblem | null>(null);
+  retried = 0;
 }
 
 /** A grid of 600 rows whose page never listens to (query). */
@@ -894,6 +919,67 @@ describe('NaifDatagrid', () => {
       });
       expect(host.queries.at(-1)?.page).toBe(3);
       expect(host.page()).toBe(3);
+    });
+  });
+
+  describe('a read that failed (R-29)', () => {
+    function failing(init: (h: Failing) => void) {
+      const fixture = TestBed.createComponent(Failing);
+      init(fixture.componentInstance);
+      fixture.detectChanges();
+      TestBed.tick();
+      return { fixture, el: fixture.nativeElement as HTMLElement, host: fixture.componentInstance };
+    }
+
+    it('with no rows, the error stands in their place — never "No virtual machines yet"', () => {
+      const { el, host } = failing((h) =>
+        h.problem.set({
+          kind: 'error',
+          sentence: 'HV-DC2-N05 did not answer within 30 s.',
+          source: 'HV-DC2-N05',
+          errorKind: 'WinRM timeout',
+        }),
+      );
+      const state = el.querySelector('naif-state')!;
+      expect(state.classList).toContain('naif-state--error');
+      expect(el.textContent).not.toContain('No virtual machines yet');
+      expect(state.textContent).toContain('Couldn’t load virtual machines');
+      [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
+      expect(host.retried).toBe(1);
+    });
+
+    it('with rows on screen, a failed refresh keeps them, grey, under a stale line with Retry now', () => {
+      const asOf = new Date();
+      asOf.setHours(11, 46, 0, 0);
+      const { el, host } = failing((h) => {
+        h.rows.set(FIVE);
+        h.problem.set({ kind: 'error', source: 'HV-DC2-N05', asOf });
+      });
+      const rows = el.querySelectorAll('tr.naif-datagrid__row');
+      expect(rows).toHaveLength(5);
+      expect([...rows].every((r) => r.classList.contains('naif-datagrid__tone--muted'))).toBe(true);
+      expect(
+        el.querySelector('tr.naif-datagrid__row naif-status')?.classList,
+        'a status in a stale row is unknown, never green',
+      ).toContain('naif-status--unknown');
+      const band = el.querySelector('.naif-datagrid__problem naif-state')!;
+      expect(band.classList).toContain('naif-state--stale');
+      expect(band.textContent).toContain('Data as of 11:46 — HV-DC2-N05 has not reported since.');
+      [...band.querySelectorAll('button')]
+        .find((b) => b.textContent?.includes('Retry now'))!
+        .click();
+      expect(host.retried).toBe(1);
+    });
+
+    it('a partial answer warns above the rows that came, which stay live', () => {
+      const { el } = failing((h) => {
+        h.rows.set(FIVE);
+        h.problem.set({ kind: 'partial', source: 'HV-DC2-N05' });
+      });
+      const band = el.querySelector('.naif-datagrid__problem naif-state')!;
+      expect(band.classList).toContain('naif-state--partial');
+      expect(band.textContent).toContain('HV-DC2-N05 has not answered');
+      expect(el.querySelector('tr.naif-datagrid__tone--muted')).toBeNull();
     });
   });
 

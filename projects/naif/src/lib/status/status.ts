@@ -8,6 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_STALE } from './stale';
 import { NAIF_TEXT } from '../text/text';
 import { naifMoment } from '../text/moment';
 import { NaifTooltip } from '../tooltip/tooltip';
@@ -54,8 +55,8 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
         }}<time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time
         >{{ words.asOf.tail }}</span
       >
-    } @else if (stale()) {
-      <span class="naif-status__as-of">· {{ words.outOfDate }}</span>
+    } @else if (old()) {
+      <span class="naif-status__as-of"> · {{ words.outOfDate }}</span>
     }`,
   host: {
     class: 'naif-status',
@@ -67,7 +68,7 @@ export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'cri
     '[class.naif-status--critical]': "shown() === 'critical'",
     '[class.naif-status--unknown]': "shown() === 'unknown'",
     '[class.naif-status--rollup]': 'rollup()',
-    '[class.naif-status--stale]': 'stale()',
+    '[class.naif-status--stale]': 'old()',
   },
   styles: [
     `
@@ -191,9 +192,12 @@ export class NaifStatus {
   /** The state word for a screen reader, when the projected words do not say it. */
   readonly srLabel = input('');
 
+  /** Stale: given, or inherited — a stale card's context, a grid whose refresh failed. */
+  private readonly around = inject(NAIF_STALE, { optional: true });
+  protected readonly old = computed(() => this.stale() || !!this.around?.());
   /** The state as drawn: stale data is never shown as it was. */
   protected readonly shown = computed<NaifStatusState>(() =>
-    this.stale() ? 'unknown' : this.state(),
+    this.old() ? 'unknown' : this.state(),
   );
 
   protected readonly words = inject(NAIF_TEXT);

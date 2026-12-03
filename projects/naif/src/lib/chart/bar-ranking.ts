@@ -9,10 +9,11 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
 } from '@angular/core';
 import { NaifDatagridColumn } from '../datagrid/datagrid-model';
-import { NaifState } from '../state/state';
+import { NaifProblem, NaifState } from '../state/state';
 import { NaifHeadingLevel } from '../sheet/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
@@ -75,8 +76,10 @@ interface Bar {
     [framed]="framed()"
     [loading]="loading()"
     [hasData]="bars().length > 0"
-    [asOf]="stale() ? asOf() : null"
-    [stale]="stale()"
+    [asOf]="old() ? (asOf() ?? problem()?.asOf ?? null) : null"
+    [stale]="old()"
+    [retryable]="failed() && (problem()?.retryable ?? true)"
+    (retry)="retry.emit()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="noun()"
@@ -93,6 +96,20 @@ interface Bar {
         <div class="naif-bar-ranking__instead">
           @if (why === 'state') {
             <ng-content select="[naifChartState]" />
+          } @else if (why === 'error') {
+            @let p = problem()!;
+            <naif-state
+              class="naif-chart__state"
+              state="error"
+              [noun]="noun()"
+              [sentence]="p.sentence ?? ''"
+              [source]="p.source ?? ''"
+              [errorKind]="p.errorKind ?? ''"
+              [requestId]="p.requestId ?? ''"
+              [retryable]="p.retryable ?? true"
+              [live]="false"
+              (retry)="retry.emit()"
+            />
           } @else if (why === 'empty') {
             <naif-state
               class="naif-chart__state"
@@ -131,7 +148,7 @@ interface Bar {
                   [class.naif-bar-ranking__fill--some]="b.width > 0"
                   [class.naif-bar-ranking__fill--watch]="b.over && limitLevel() === 'watch'"
                   [class.naif-bar-ranking__fill--critical]="b.over && limitLevel() === 'critical'"
-                  [class.naif-bar-ranking__fill--stale]="stale()"
+                  [class.naif-bar-ranking__fill--stale]="old()"
                   [style.width.%]="b.width"
                 ></span>
                 @if (limitAt() !== null) {
@@ -142,7 +159,7 @@ interface Bar {
                 class="naif-bar-ranking__value"
                 [class.naif-bar-ranking__value--watch]="b.over && limitLevel() === 'watch'"
                 [class.naif-bar-ranking__value--critical]="b.over && limitLevel() === 'critical'"
-                [class.naif-bar-ranking__value--stale]="stale()"
+                [class.naif-bar-ranking__value--stale]="old()"
                 >{{ b.text }}<span class="naif-chart__unit">{{ b.unit }}</span></span
               >
             </div>
@@ -313,10 +330,23 @@ export class NaifBarRanking {
   /** Two-way: the data shown as a table. */
   readonly table = model(false);
 
+  /**
+   * A read that failed (spec §19, review R-29): with nothing to draw the
+   * error stands in the plot's place; with data on screen it is drawn
+   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks again.
+   */
+  readonly problem = input<NaifProblem | null>(null);
+  readonly retry = output<void>();
+  /** A refresh failed with data on screen. */
+  protected readonly failed = computed(
+    () => this.problem()?.kind === 'error' && this.items().length > 0,
+  );
+  /** Stale: said so, or a refresh failed. */
+  protected readonly old = computed(() => this.stale() || this.failed());
   private readonly stateSlot = contentChild(NaifChartState);
   protected readonly said = signal('');
   protected readonly rowId = (b: Bar) => b.key;
-  protected readonly rowTone = () => (this.stale() ? 'muted' : null);
+  protected readonly rowTone = () => (this.old() ? 'muted' : null);
 
   private readonly threshold = computed(() => {
     const l = this.limit();
@@ -334,7 +364,7 @@ export class NaifBarRanking {
   /** Highest first; equal values keep the order they came in, no value goes last. */
   protected readonly bars = computed<Bar[]>(() => {
     const limit = this.threshold();
-    const stale = this.stale();
+    const stale = this.old();
     // A value that is not a number — null, or undefined and NaN from JSON —
     // is no value before the sort, so it goes last and the order holds.
     return this.items()
@@ -360,8 +390,10 @@ export class NaifBarRanking {
       });
   });
 
-  protected readonly instead = computed<'state' | 'loading' | 'empty' | null>(() => {
+  protected readonly instead = computed<'state' | 'error' | 'loading' | 'empty' | null>(() => {
     if (this.stateSlot()) return 'state';
+    if (this.problem()?.kind === 'error' && !(this.bars().length > 0) && !this.loading())
+      return 'error';
     if (this.bars().length) return null;
     return this.loading() ? 'loading' : 'empty';
   });
@@ -377,12 +409,12 @@ export class NaifBarRanking {
     const top = bars[0];
     if (top && top.value !== null)
       words.push(t.highest(top.name, this.format.said(top.value, 'percent')));
-    if (this.threshold() !== null && !this.stale()) {
+    if (this.threshold() !== null && !this.old()) {
       const over = bars.filter((b) => b.over).length;
       words.push(t.overLimit(over, this.format.count(over), this.limitText()));
     }
-    if (this.stale()) {
-      const d = new Date(this.asOf() ?? Number.NaN);
+    if (this.old()) {
+      const d = new Date(this.asOf() ?? this.problem()?.asOf ?? Number.NaN);
       words.push(
         Number.isNaN(d.getTime())
           ? t.staleUnknown
@@ -451,7 +483,7 @@ export class NaifBarRanking {
       b.value === null
         ? this.text.noValue
         : this.format.said(b.value, 'percent') +
-          (b.over ? ` ${this.text.aboveLimit}` : this.stale() ? ` ${this.text.staleValue}` : '');
+          (b.over ? ` ${this.text.aboveLimit}` : this.old() ? ` ${this.text.staleValue}` : '');
     const place = this.text.position(this.format.count(i + 1), this.format.count(bars.length));
     this.said.set(this.text.point(b.name, `${value}, ${place}`));
   }

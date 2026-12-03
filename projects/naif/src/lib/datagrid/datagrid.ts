@@ -33,7 +33,8 @@ import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '../menu/menu';
 import { NaifMeter } from '../meter/meter';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
 import { naifWarn } from '../dev/warn';
-import { NaifState } from '../state/state';
+import { NaifProblem, NaifState } from '../state/state';
+import { NAIF_STALE } from '../status/stale';
 import { NAIF_STATE_TEXT } from '../state/state-text';
 import { NaifDensityMode } from '../theme/theme';
 import { NaifTooltip } from '../tooltip/tooltip';
@@ -145,6 +146,9 @@ interface ColumnRun<T> {
 @Component({
   selector: 'naif-datagrid',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // A refresh that failed leaves stale rows: what draws a value in them —
+  // a meter, a status — draws it stale (review R-29).
+  providers: [{ provide: NAIF_STALE, useFactory: () => inject(NaifDatagrid).failed }],
   encapsulation: ViewEncapsulation.None,
   imports: [
     NgTemplateOutlet,
@@ -265,6 +269,21 @@ interface ColumnRun<T> {
         <button naif-button variant="quiet" class="naif-datagrid__clear" (click)="clearSelection()">
           {{ text.clearSelection }}
         </button>
+      </div>
+    }
+    @if (problemLine(); as p) {
+      <div class="naif-datagrid__problem">
+        <naif-state
+          [state]="p.kind === 'partial' ? 'partial' : 'stale'"
+          [noun]="noun()"
+          [source]="p.source ?? ''"
+          [since]="p.since ?? null"
+          [asOf]="p.asOf ?? null"
+          [sentence]="p.sentence ?? ''"
+          [retryable]="p.retryable ?? true"
+          [live]="false"
+          (retry)="retry.emit()"
+        />
       </div>
     }
     <div class="naif-datagrid__body">
@@ -402,7 +421,7 @@ interface ColumnRun<T> {
                 <tr
                   class="naif-datagrid__row"
                   [class.naif-datagrid__row--selected]="picked"
-                  [class.naif-datagrid__tone--muted]="tone === 'muted'"
+                  [class.naif-datagrid__tone--muted]="tone === 'muted' || failed()"
                   [class.naif-datagrid__tone--accent]="tone === 'accent'"
                   [class.naif-datagrid__tone--watch]="tone === 'watch'"
                   [class.naif-datagrid__tone--critical]="tone === 'critical'"
@@ -528,6 +547,20 @@ interface ColumnRun<T> {
     <span class="naif-datagrid__sr naif-datagrid__said" aria-live="polite">{{ said() }}</span>
     <div class="naif-datagrid__message" aria-live="polite">
       @switch (message()) {
+        @case ('error') {
+          @let p = problem()!;
+          <naif-state
+            state="error"
+            [noun]="noun()"
+            [sentence]="p.sentence ?? ''"
+            [source]="p.source ?? ''"
+            [errorKind]="p.errorKind ?? ''"
+            [requestId]="p.requestId ?? ''"
+            [retryable]="p.retryable ?? true"
+            [live]="false"
+            (retry)="retry.emit()"
+          />
+        }
         @case ('loading') {
           <naif-state
             state="loading"
@@ -1175,6 +1208,22 @@ export class NaifDatagrid<T = any> {
   // ── look ──
   /** Something is loading: the line after the delay; the rows stay. */
   readonly loading = input(false, { transform: booleanAttribute });
+  /**
+   * A read that failed or answered in part (spec §19, review R-29): with no
+   * rows the error stands in their place; with rows on screen they stay,
+   * grey and stale under a line with Retry now; a partial answer warns
+   * above the rows that came. `(retry)` asks again.
+   */
+  readonly problem = input<NaifProblem | null>(null);
+  /** Retry, from the error or the line above the rows. */
+  readonly retry = output<void>();
+  /** A refresh failed with rows on screen: they are stale. */
+  readonly failed = computed(() => this.problem()?.kind === 'error' && this.rows().length > 0);
+  /** The line above the rows: a partial answer, or a failed refresh. */
+  protected readonly problemLine = computed(() => {
+    const p = this.problem();
+    return p && (p.kind === 'partial' || this.rows().length > 0) ? p : null;
+  });
   /** Hold the header and scroll the rows: `auto` over 20 rows. */
   readonly fixedHeader = input<boolean | 'auto'>('auto');
   /** The rows' height when the header is held; 20 rows by default. */
@@ -1427,13 +1476,17 @@ export class NaifDatagrid<T = any> {
   protected readonly note = computed(() =>
     this.loadingShown() && !this.firstLoad() ? this.text.refreshing : '',
   );
-  protected readonly message = computed<'loading' | NaifDatagridEmptyReason | null>(() => {
-    if (this.shownRows().length) return null;
-    if (this.loading()) return this.loadingShown() ? 'loading' : null;
-    const searching = !!this.search().trim() || this.filterName() !== null;
-    if (!this.serverSide() && this.rows().length) return 'no-match';
-    return searching ? 'no-match' : 'empty';
-  });
+  protected readonly message = computed<'loading' | 'error' | NaifDatagridEmptyReason | null>(
+    () => {
+      if (this.shownRows().length) return null;
+      if (this.problem()?.kind === 'error' && !this.rows().length && !this.loading())
+        return 'error';
+      if (this.loading()) return this.loadingShown() ? 'loading' : null;
+      const searching = !!this.search().trim() || this.filterName() !== null;
+      if (!this.serverSide() && this.rows().length) return 'no-match';
+      return searching ? 'no-match' : 'empty';
+    },
+  );
   protected readonly emptyContext = computed<NaifDatagridEmptyContext>(() => {
     const reason = this.message() === 'no-match' ? 'no-match' : 'empty';
     return {
@@ -1754,7 +1807,8 @@ export class NaifDatagrid<T = any> {
     if (c.mono) cls += ' naif-datagrid__mono';
     if (c.strong) cls += ' naif-datagrid__strong';
     if (c.wrap) cls += ' naif-datagrid__wrap';
-    if (v.tone) cls += ` naif-datagrid__tone--${v.tone}`;
+    // A stale cell is never past its threshold: no breach colour (§9).
+    if (v.tone && !this.failed()) cls += ` naif-datagrid__tone--${v.tone}`;
     return cls.trim();
   }
 

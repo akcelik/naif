@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifProblem } from '../state/state';
 import { NaifChartState } from './chart-state';
 import {
   NaifChartEvent,
@@ -58,6 +59,8 @@ const LOST = NOW - 2 * HOUR - 20 * MIN;
     [staleFrom]="stale()"
     [interval]="interval()"
     [loading]="loading()"
+    [problem]="problem()"
+    (retry)="retried = retried + 1"
     [(range)]="range"
     [(scrub)]="scrub"
     [(table)]="table"
@@ -80,6 +83,8 @@ class Host {
   stale = signal<number | null>(null);
   interval = signal<number | null>(null);
   loading = signal(false);
+  problem = signal<NaifProblem | null>(null);
+  retried = 0;
   state = signal(false);
   range = signal<NaifChartRange>('24h');
   scrub = signal<number | null>(null);
@@ -359,6 +364,54 @@ describe('NaifTimeSeries', () => {
     expect(plot().getAttribute('aria-label')).toContain(
       `Data is stale since ${clock.format(NOW - 30 * MIN)}.`,
     );
+  });
+
+  it('applies §19 itself: three intervals with no reading and the data is stale (R-40)', () => {
+    const lastGood = NOW - 30 * MIN;
+    const { el, words, plot } = setup((h) =>
+      h.series.set([
+        { name: 'Memory', points: MEMORY.filter((p) => (p.t as number) <= lastGood) },
+        { name: 'CPU', points: CPU.filter((p) => (p.t as number) <= lastGood) },
+      ]),
+    );
+    expect(words(el.querySelector('naif-status')), 'five-minute data, silent for thirty').toContain(
+      'Stale · as of',
+    );
+    expect(plot().getAttribute('aria-label')).toContain(
+      `Data is stale since ${clock.format(lastGood)}.`,
+    );
+  });
+
+  it('two intervals late is late, not yet stale', () => {
+    const lastGood = NOW - 10 * MIN;
+    const { el } = setup((h) =>
+      h.series.set([{ name: 'Memory', points: MEMORY.filter((p) => (p.t as number) <= lastGood) }]),
+    );
+    expect(el.querySelector('naif-status')).toBeNull();
+  });
+
+  it('a read that failed: the error in the plot’s place, and Retry asks again (R-29)', () => {
+    const { el, host, words } = setup((h) => {
+      h.series.set([]);
+      h.problem.set({ kind: 'error', source: 'HV-DC2-N05', errorKind: 'WinRM timeout' });
+    });
+    const state = el.querySelector('naif-state')!;
+    expect(state.classList).toContain('naif-state--error');
+    expect(words(el), 'never "No data"').not.toContain('No data');
+    [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
+    expect(host.retried).toBe(1);
+  });
+
+  it('a refresh that failed: the lines drawn stale, the band offers Retry', () => {
+    const { el, host, words } = setup((h) =>
+      h.problem.set({ kind: 'error', asOf: NOW - 30 * MIN }),
+    );
+    expect(words(el.querySelector('naif-status'))).toContain('Stale · as of');
+    const retry = [...el.querySelectorAll<HTMLButtonElement>('.naif-chart__aside button')].find(
+      (b) => b.textContent?.trim() === 'Retry',
+    )!;
+    retry.click();
+    expect(host.retried).toBe(1);
   });
 
   it('draws at most four series, and warns', () => {

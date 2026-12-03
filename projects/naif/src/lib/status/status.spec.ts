@@ -130,6 +130,10 @@ describe('NaifStatus', () => {
     host.stale.set(true);
     fixture.detectChanges();
     expect(status.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· out of date');
+    expect(
+      status.textContent?.replace(/\s+/g, ' ').trim(),
+      'a space before the dot: never "Running· out of date"',
+    ).toMatch(/\S · out of date$/);
   });
 
   it('srLabel adds the state word for a screen reader only', () => {

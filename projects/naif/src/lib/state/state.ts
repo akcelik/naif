@@ -33,6 +33,33 @@ export type NaifStateKind =
   | 'forbidden'
   | 'not-found';
 
+/**
+ * A read that failed, or answered only in part (spec §19): what a holder of
+ * data — a datagrid, a chart — says in the data's own place (review R-29).
+ *
+ * - `error`, nothing on screen: the error state stands where the data would,
+ *   with Retry. Data on screen (a refresh failed): it stays, drawn stale —
+ *   grey, "as of" `asOf`, never green — under a line with Retry now.
+ * - `partial`: some sources did not answer; what came stays live under a
+ *   watch line naming the source and since when.
+ */
+export interface NaifProblem {
+  kind: 'error' | 'partial';
+  /** What happened and what it affects, in the app's words. */
+  sentence?: string;
+  /** The source that failed: "HV-DC2-N05". */
+  source?: string;
+  /** For the code box: the kind of error, the request id. */
+  errorKind?: string;
+  requestId?: string;
+  /** Retry can help; false hides it. True by default. */
+  retryable?: boolean;
+  /** `partial`: since when the source has not answered. */
+  since?: Date | string | number | null;
+  /** `error` with data on screen: when the data shown was last good. */
+  asOf?: Date | string | number | null;
+}
+
 /** The level of the state's heading; `null` writes it as a paragraph. */
 export type NaifStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -556,9 +583,9 @@ export class NaifState {
   /** The source that did not answer ("HV-DC2-N05"). */
   readonly source = input('');
   /** Partial: since when it has not answered (a Date or an ISO 8601 string). */
-  readonly since = input<Date | string | null>(null);
+  readonly since = input<Date | string | number | null>(null);
   /** Stale: when the data was last observed (a Date or an ISO 8601 string). */
-  readonly asOf = input<Date | string | null>(null);
+  readonly asOf = input<Date | string | number | null>(null);
   /** Error: what kind of failure ("WinRM timeout"), for the code box. */
   readonly errorKind = input('');
   /** Error: the request's id, for the code box. */

@@ -10,6 +10,7 @@ import {
   inject,
   input,
   model,
+  output,
 } from '@angular/core';
 import { NaifButton } from '../button/button';
 import { NaifDatagrid } from '../datagrid/datagrid';
@@ -209,6 +210,11 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
         } @else if (stale()) {
           <naif-status state="unknown">{{ text.stale }}</naif-status>
         }
+        @if (retryable()) {
+          <button naif-button variant="quiet" size="s" icon="refresh" (click)="retry.emit()">
+            {{ text.retry }}
+          </button>
+        }
         <ng-content select="[naifChartBand]" />
         <button
           naif-button
@@ -274,6 +280,9 @@ export class NaifChartFrame {
   readonly stale = input(false, { transform: booleanAttribute });
   /** Two-way: the data shown as a table. */
   readonly table = model(false);
+  /** A refresh failed with data on screen: a quiet Retry in the band. */
+  readonly retryable = input(false, { transform: booleanAttribute });
+  readonly retry = output<void>();
   readonly tableLabel = input('');
   readonly noun = input('points');
   // The rows are the chart's own; their type is not the frame's concern.

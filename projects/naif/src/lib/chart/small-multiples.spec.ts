@@ -205,6 +205,35 @@ describe('NaifSmallMultiples', () => {
     expect(figure().getAttribute('aria-label')).not.toContain('HV-DC2-N06 78% above');
   });
 
+  it('one host alone can be stale — by its own staleFrom, or by its own silence (R-40)', () => {
+    const lastGood = NOW - 30 * MIN;
+    const { value, figure, el, words } = setup((h) =>
+      h.series.set(
+        HOSTS.map((s, k) =>
+          k === 5
+            ? { ...s, points: s.points.filter((p) => (p.t as number) <= lastGood) }
+            : k === 4
+              ? { ...s, staleFrom: NOW - HOUR }
+              : s,
+        ),
+      ),
+    );
+    expect(value(5).classList, 'silent for thirty one-minute intervals').toContain(
+      'naif-small-multiples__value--stale',
+    );
+    expect(value(4).classList, 'its own staleFrom').toContain('naif-small-multiples__value--stale');
+    expect(value(0).classList).not.toContain('naif-small-multiples__value--stale');
+    expect(
+      el
+        .querySelectorAll('.naif-small-multiples__cell')[4]
+        .querySelector('.naif-small-multiples__line--stale'),
+    ).not.toBeNull();
+    expect(words(el.querySelector('naif-status')), 'the others are fresh: no band mark').toBe('');
+    const said = figure().getAttribute('aria-label')!;
+    expect(said).toContain('Stale: HV-DC2-N05, HV-DC2-N06.');
+    expect(said, 'a stale value is no breach').not.toContain('HV-DC2-N06 78%');
+  });
+
   it('two series of one name are two cells, each reached by the keyboard', () => {
     const { key, host, live, cells } = setup((h) =>
       h.series.set([HOSTS[0], { ...HOSTS[1], name: HOSTS[0].name }, HOSTS[2]]),

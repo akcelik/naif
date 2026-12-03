@@ -147,6 +147,12 @@ const HOSTS: NaifBarItem[] = [
             'false / null',
             'Eski veri: kesik çubuk, gri değer, as of',
           ],
+          [
+            'problem · (retry)',
+            'NaifProblem | null',
+            'null',
+            'Okuma düştü (§19): veri yoksa yerinde hata ve Retry; varsa eski çizilir, bantta Retry',
+          ],
           ['summary', 'string', 'üretilir', 'role=img özet cümlesi'],
           ['framed', 'boolean', 'true', 'Kendi çerçevesi'],
           ['loading', 'boolean', 'false', 'İlk yükleme ya da yenileme (§19)'],

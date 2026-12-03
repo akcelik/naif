@@ -161,6 +161,23 @@ function volumes(): NaifChartSeries[] {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Tek host eski"
+        description="N04 kırk dakikadır okunmuyor: dakikalık verinin üç aralığı çoktan geçti, grafik onu kendisi eski sayar (§19). Yalnız onun hücresi gri ve kesik; öbürleri canlı kalır, bant bir şey demez, özet “Stale: HV-DC2-N04” der."
+      >
+        <ng-template>
+          <naif-small-multiples
+            heading="Host CPU"
+            context="DC2.TnD.CL.01"
+            noun="hosts"
+            [series]="silentHost"
+            [threshold]="70"
+            [now]="now"
+          />
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifSmallMultiples"
         [rows]="[
@@ -175,7 +192,19 @@ function volumes(): NaifChartSeries[] {
           ['threshold', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
           ['thresholdLevel', 'watch | critical', 'watch', 'Aşan değerin rengi'],
           ['range', '24h | 7d | 30d', '24h', 'Aralık; örnekleme zaman serisiyle aynı'],
-          ['now / interval / staleFrom', 'zaman / ms / zaman', '—', 'Zaman serisindeki gibi'],
+          [
+            'now / interval / staleFrom',
+            'zaman / ms / zaman',
+            '—',
+            'Zaman serisindeki gibi; staleFrom yoksa üç aralık kuralı (§19) her seriye ayrı',
+          ],
+          ['series[i].staleFrom', 'zaman', '—', 'Yalnız o seri eski: hücresi gri ve kesik'],
+          [
+            'problem · (retry)',
+            'NaifProblem | null',
+            'null',
+            'Okuma düştü (§19): veri yoksa yerinde hata ve Retry; varsa eski çizilir, bantta Retry',
+          ],
           ['noun', 'string', 'series', 'Özet için çoğul ad (hosts)'],
           ['summary', 'string', 'üretilir', 'role=img özet cümlesi'],
           ['framed / loading', 'boolean', 'true / false', 'Çerçeve; yükleme (§19)'],
@@ -198,6 +227,12 @@ function volumes(): NaifChartSeries[] {
 })
 export class SmallMultiplesSection {
   protected readonly hosts = hosts();
+  /** Six hosts; HV-DC2-N04 has not been read for the last forty minutes. */
+  protected readonly silentHost: NaifChartSeries[] = this.hosts
+    .slice(0, 6)
+    .map((s, k) =>
+      k === 3 ? { ...s, points: s.points.filter((p) => (p.t as number) <= NOW - 40 * MIN) } : s,
+    );
   protected readonly volumes = volumes();
   protected readonly now = NOW;
   protected readonly stale = NOW - 2 * HOUR;

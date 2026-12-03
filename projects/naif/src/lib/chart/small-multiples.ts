@@ -9,9 +9,10 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
 } from '@angular/core';
-import { NaifState } from '../state/state';
+import { NaifProblem, NaifState } from '../state/state';
 import { NaifHeadingLevel } from '../sheet/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
@@ -38,6 +39,7 @@ import {
   naifChartPath,
   naifChartPieces,
   naifChartRuns,
+  naifChartStaleFrom,
   naifChartTime,
 } from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';
@@ -95,6 +97,9 @@ interface Cell {
     [loading]="loading()"
     [hasData]="hasData()"
     [asOf]="staleAt()"
+    [stale]="failed()"
+    [retryable]="failed() && (problem()?.retryable ?? true)"
+    (retry)="retry.emit()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="text.points"
@@ -114,6 +119,20 @@ interface Cell {
         <div class="naif-small-multiples__instead">
           @if (why === 'state') {
             <ng-content select="[naifChartState]" />
+          } @else if (why === 'error') {
+            @let p = problem()!;
+            <naif-state
+              class="naif-chart__state"
+              state="error"
+              [noun]="noun()"
+              [sentence]="p.sentence ?? ''"
+              [source]="p.source ?? ''"
+              [errorKind]="p.errorKind ?? ''"
+              [requestId]="p.requestId ?? ''"
+              [retryable]="p.retryable ?? true"
+              [live]="false"
+              (retry)="retry.emit()"
+            />
           } @else if (why === 'empty') {
             <naif-state
               class="naif-chart__state"
@@ -367,6 +386,15 @@ export class NaifSmallMultiples {
   /** Two-way: the data shown as a table. */
   readonly table = model(false);
 
+  /**
+   * A read that failed (spec §19, review R-29): with nothing to draw the
+   * error stands in the plot's place; with data on screen it is drawn
+   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks again.
+   */
+  readonly problem = input<NaifProblem | null>(null);
+  readonly retry = output<void>();
+  /** A refresh failed with data on screen. */
+  protected readonly failed = computed(() => this.problem()?.kind === 'error' && this.hasData());
   private readonly stateSlot = contentChild(NaifChartState);
   protected readonly said = signal('');
   protected readonly rowId = (r: ChartTableRow) => r.id;
@@ -393,7 +421,11 @@ export class NaifSmallMultiples {
   });
   private readonly stale = computed(() => {
     const t = naifChartTime(this.staleFrom());
-    return Number.isFinite(t) ? t : null;
+    if (Number.isFinite(t)) return t;
+    // A refresh that failed: every cell is as of the last good read.
+    const p = this.problem();
+    const at = p?.kind === 'error' ? naifChartTime(p.asOf ?? null) : Number.NaN;
+    return Number.isFinite(at) && this.hasData() ? at : null;
   });
   private readonly lines = computed(() =>
     chartLines(this.series(), this.samples(), this.from(), this.to(), this.spec().bucket),
@@ -424,11 +456,30 @@ export class NaifSmallMultiples {
       return key;
     });
   });
-  /** Whether a value at `t` (null: the latest) is past the last good poll. */
-  private oldAt(t: number | null): boolean {
-    const stale = this.stale();
-    if (stale === null) return false;
-    return this.scrubIndex() < 0 ? this.staleAt() !== null : t !== null && t > stale;
+  /**
+   * From when each series is stale: its own `staleFrom`, else the chart's,
+   * else §19's rule on its own samples — its last observation, once three
+   * of its collection intervals have passed with none (review R-40). One
+   * host can go grey while the others stay live.
+   */
+  private readonly staleOf = computed(() => {
+    const all = this.stale();
+    const given = this.interval();
+    const to = this.to();
+    const samples = this.samples();
+    return this.series().map((s, i) => {
+      const own = naifChartTime(s.staleFrom ?? null);
+      if (Number.isFinite(own)) return own;
+      if (all !== null) return all;
+      const iv = given && given > 0 ? given : naifChartInterval([samples[i]]);
+      return naifChartStaleFrom([samples[i]], iv, to);
+    });
+  });
+  /** Whether series `i`'s value at `t` (null: the latest) is past its last good poll. */
+  private oldAt(i: number, t: number | null): boolean {
+    const stale = this.staleOf()[i];
+    if (stale === null || stale > this.to()) return false;
+    return this.scrubIndex() < 0 ? true : t !== null && t > stale;
   }
   private readonly sampled = computed(() => {
     const iv = this.rawInterval();
@@ -438,13 +489,23 @@ export class NaifSmallMultiples {
   });
   protected readonly hasData = computed(() => this.lines().some((l) => l.buckets.length > 0));
   private readonly positions = computed(() => chartPositions(this.lines()));
+  /**
+   * The band's "Stale · as of": the chart's own moment, or — when every
+   * series with data has gone stale by itself — the newest of their last
+   * observations. While one stays live the band says nothing; the cells do.
+   */
   protected readonly staleAt = computed(() => {
     const s = this.stale();
-    return s !== null && s <= this.to() ? s : null;
+    if (s !== null) return s <= this.to() ? s : null;
+    const lines = this.lines();
+    const each = this.staleOf().filter((_, i) => lines[i]?.last);
+    if (!each.length || each.some((t) => t === null || t > this.to())) return null;
+    return Math.max(...(each as number[]));
   });
 
-  protected readonly instead = computed<'state' | 'loading' | 'empty' | null>(() => {
+  protected readonly instead = computed<'state' | 'error' | 'loading' | 'empty' | null>(() => {
     if (this.stateSlot()) return 'state';
+    if (this.problem()?.kind === 'error' && !this.hasData() && !this.loading()) return 'error';
     if (this.hasData()) return null;
     return this.loading() ? 'loading' : 'empty';
   });
@@ -509,7 +570,7 @@ export class NaifSmallMultiples {
 
   protected readonly cells = computed<Cell[]>(() => {
     const thr = this.limit();
-    const stale = this.stale();
+    const staleOf = this.staleOf();
     const joins = this.joins();
     const keys = this.keys();
     return this.lines().map((l, i) => {
@@ -519,7 +580,7 @@ export class NaifSmallMultiples {
         naifChartPieces(
           run.map((b) => ({ t: b.t, v: naifChartDrawn(b, thr) })),
           null,
-          stale,
+          staleOf[i],
         ).forEach((p, k) => {
           let pts = p.points.map((q) => ({ x: this.x(q.t), y: this.y(q.v) }));
           if (pts.length === 1)
@@ -531,7 +592,7 @@ export class NaifSmallMultiples {
         }),
       );
       const { v, t } = this.valueOf(i);
-      const old = this.oldAt(t);
+      const old = this.oldAt(i, t);
       const f = v === null ? null : this.format.value(v, this.unit());
       return {
         key: keys[i],
@@ -559,16 +620,25 @@ export class NaifSmallMultiples {
       ),
     ];
     const thr = this.limit();
+    // Stale values are no breach (§9): the last good poll is not now.
+    const old = lines.map((l, i) => this.oldAt(i, null) && !!l.last);
     if (thr !== null) {
-      // Stale values are no breach (§9): the last good poll is not now.
-      const old = this.staleAt() !== null;
       const over = lines
-        .filter((l) => !old && l.last && l.last.v !== null && l.last.v > thr)
+        .filter((l, i) => !old[i] && l.last && l.last.v !== null && l.last.v > thr)
         .map((l) => `${l.name} ${this.format.said(l.last!.v!, this.unit())}`);
       words.push(t.overThreshold(over, this.format.limit(thr, this.unit())));
     }
     const s = this.staleAt();
     if (s !== null) words.push(t.staleSince(this.format.moment(s, this.long())));
+    else if (old.some(Boolean))
+      words.push(
+        t.staleSeries(
+          lines
+            .filter((_, i) => old[i])
+            .map((l) => l.name)
+            .join(', '),
+        ),
+      );
     words.push(t.keys);
     return words.join(' ');
   });
@@ -606,7 +676,7 @@ export class NaifSmallMultiples {
     if (!l) return;
     const { v, t } = this.valueOf(i);
     const thr = this.limit();
-    const old = this.oldAt(t);
+    const old = this.oldAt(i, t);
     const value =
       v === null
         ? this.text.noValue

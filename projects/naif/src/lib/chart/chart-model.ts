@@ -20,6 +20,11 @@ export interface NaifChartSeries {
   /** What the series is known by when names repeat (two hosts of one name); its name otherwise. */
   id?: string;
   points: readonly NaifChartPoint[];
+  /**
+   * From this moment this series alone is stale (its last good observation):
+   * one host's cell in small multiples greys while the others stay live.
+   */
+  staleFrom?: NaifChartTime | null;
 }
 
 /** Something that happened at a moment: drawn as a 1px `status-critical` line with its words on top. */
@@ -64,6 +69,28 @@ export function naifChartTime(t: NaifChartTime | null | undefined): number {
 export interface NaifChartSample {
   t: number;
   v: number | null;
+}
+
+/**
+ * When data went stale by §19's rule: its last observation (a sample with a
+ * value), once that is more than three collection intervals before `now`.
+ * `null` while it is fresh, with nothing observed, or when the interval
+ * cannot be told (review R-40).
+ */
+export function naifChartStaleFrom(
+  series: readonly (readonly NaifChartSample[])[],
+  interval: number,
+  now: number,
+): number | null {
+  if (!(interval > 0)) return null;
+  let last = -Infinity;
+  for (const samples of series)
+    for (let i = samples.length - 1; i >= 0; i--)
+      if (samples[i].v !== null) {
+        if (samples[i].t > last) last = samples[i].t;
+        break;
+      }
+  return Number.isFinite(last) && now - last > 3 * interval ? last : null;
 }
 
 /** A series' points as numbers, in time order, unreadable times left out. */

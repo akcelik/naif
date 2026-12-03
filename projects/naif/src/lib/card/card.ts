@@ -16,6 +16,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { NAIF_STALE } from '../status/stale';
 import { NAIF_TEXT } from '../text/text';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifGlyph, NaifKind } from '../glyph/glyph';
@@ -147,7 +148,9 @@ export class NaifCardActions {}
  * line 3px out, the glyph tile and the LABEL in ink. Keyboard focus: the
  * soft halo (K-14). Trouble does not touch the frame: the status and the
  * measure's colour say it. Stale data is never healthy: the status turns
- * to the dashed ring with "as of", the values go grey.
+ * to the dashed ring with "as of", the values go grey — the context's too: a
+ * Naif meter there reads the card's staleness itself (`NAIF_STALE`) and
+ * loses its amber; what the page draws there follows `.naif-card--stale`.
  *
  * `variant="compact"`: one line — tile, name over a status line ("8 hosts
  * · 214 VMs"), two small measures on the right. In the normal state the
@@ -162,6 +165,7 @@ export class NaifCardActions {}
  */
 @Component({
   selector: 'naif-card',
+  providers: [{ provide: NAIF_STALE, useFactory: () => inject(NaifCard).stale }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NgTemplateOutlet, NaifGlyph, NaifStatus],
@@ -387,8 +391,12 @@ export class NaifCardActions {}
       .naif-card-measure--critical .naif-card-measure__value {
         color: var(--nf-status-critical);
       }
-      /* Stale data is never healthy, nor alarming: grey. */
-      .naif-card--stale .naif-card-measure__value {
+      /* Stale data is never healthy, nor alarming: grey — the measures, and
+         the words of the context. A Naif meter there reads the card's
+         staleness itself (NAIF_STALE); what the page draws there follows
+         .naif-card--stale (review R-41). */
+      .naif-card--stale .naif-card-measure__value,
+      .naif-card--stale .naif-card__context {
         color: var(--nf-text-tertiary);
       }
       .naif-card-measure__sr {

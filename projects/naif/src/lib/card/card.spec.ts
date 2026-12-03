@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifMeter } from '../meter/meter';
 import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasure } from './card';
 
 @Component({
@@ -251,6 +252,38 @@ describe('NaifCard', () => {
     expect(status.classList).toContain('naif-status--unknown');
     expect(status.classList).not.toContain('naif-status--ok');
     expect(status.querySelector('.naif-status__as-of')?.textContent).toContain('as of');
+  });
+});
+
+/** A stale host card with meters in its context (review R-41). */
+@Component({
+  imports: [NaifCard, NaifCardContext, NaifMeter],
+  template: `
+    <naif-card kind="host" name="HV-DC2-N05" status="watch" [stale]="stale()">
+      <div naifCardContext>
+        <naif-meter label="CPU" [value]="82" [threshold]="70" />
+        <p class="note">Memory pressure since 11:40</p>
+      </div>
+    </naif-card>
+  `,
+})
+class StaleContext {
+  stale = signal(true);
+}
+
+describe('NaifCard context (R-41)', () => {
+  it('a stale card greys its context: meters read stale, no amber, and say so', () => {
+    const fixture = TestBed.createComponent(StaleContext);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const meter = el.querySelector('naif-meter')!;
+    expect(meter.classList).toContain('naif-meter--stale');
+    expect(meter.classList, 'a stale value is no breach').not.toContain('naif-meter--over');
+    expect(meter.getAttribute('aria-valuetext')).toBe('82%, out of date');
+    fixture.componentInstance.stale.set(false);
+    fixture.detectChanges();
+    expect(meter.classList, 'live again').not.toContain('naif-meter--stale');
+    expect(meter.getAttribute('aria-valuetext')).toContain('above the 70% threshold');
   });
 });
 

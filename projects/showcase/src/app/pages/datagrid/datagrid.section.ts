@@ -24,6 +24,7 @@ import {
   NaifMenuDivider,
   NaifMenuItem,
   NaifPlacement,
+  NaifProblem,
   NaifStatus,
   NaifStatusState,
   naifCapacity,
@@ -582,7 +583,7 @@ const nameOf = (r: Vm) => r.name;
         description="Son görevler, 600 px'lik bir kâğıtta. Sonucun açıklaması wrap kolonudur: genişlik verilmeden kâğıda sığar ve satır satır sarar; tablo yana taşmaz. Öbür kolonlar tek satırda kalır."
       >
         <ng-template>
-          <div class="narrow">
+          <div class="tasks">
             <naif-datagrid
               label="Recent tasks"
               noun="tasks"
@@ -592,6 +593,48 @@ const nameOf = (r: Vm) => r.name;
               [rows]="tasks"
               [tools]="false"
             />
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="K"
+        heading="Okunamadı"
+        description="Başarısız okuma boş değildir (§19). İlk okuma düşerse hata satırların yerinde durur, “henüz yok” demez. Satırlar ekrandayken yenileme düşerse satırlar kalır ama gri ve eskidir: durum kesik halka, eşik rengi yok, üstte “as of” ve Retry now. Kısmi cevapta gelen satırlar canlıdır; üstteki satır hangi kaynağın, ne zamandan beri cevap vermediğini söyler."
+      >
+        <ng-template>
+          <div class="failures">
+            <naif-datagrid
+              label="Virtual machines, first read failed"
+              noun="virtual machines"
+              [columns]="smallColumns"
+              [rows]="[]"
+              [problem]="failedFirst"
+            />
+            <naif-datagrid
+              label="Virtual machines, refresh failed"
+              noun="virtual machines"
+              [columns]="smallColumns"
+              [rows]="problemRows"
+              [trackBy]="byId"
+              [problem]="failedRefresh"
+            >
+              <ng-template naifDatagridCell="state" let-r>
+                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              </ng-template>
+            </naif-datagrid>
+            <naif-datagrid
+              label="Virtual machines, partial answer"
+              noun="virtual machines"
+              [columns]="smallColumns"
+              [rows]="problemRows"
+              [trackBy]="byId"
+              [problem]="partial"
+            >
+              <ng-template naifDatagridCell="state" let-r>
+                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              </ng-template>
+            </naif-datagrid>
           </div>
         </ng-template>
       </app-demo>
@@ -660,6 +703,12 @@ const nameOf = (r: Vm) => r.name;
             'boolean',
             'false',
             '400 ms sonra çizgi; ilk yüklemede Loading…, sonra Refreshing…',
+          ],
+          [
+            'problem · (retry)',
+            'NaifProblem | null',
+            'null',
+            'error: satır yoksa yerinde hata; varsa gri satırlar + as of + Retry now. partial: uyarı satırı',
           ],
           [
             'fixedHeader / maxHeight',
@@ -765,8 +814,12 @@ const nameOf = (r: Vm) => r.name;
         text-transform: uppercase;
         color: var(--nf-text-tertiary);
       }
-      .narrow {
+      .tasks {
         max-width: 600px;
+      }
+      .failures {
+        display: grid;
+        gap: 24px;
       }
       .queries {
         margin: 14px 0 0;
@@ -949,6 +1002,27 @@ export class DatagridSection {
 
   // H · the states of a row
   protected readonly asOf = new Date(Date.UTC(2026, 11, 1, 10, 46));
+
+  // K · a read that failed
+  protected readonly problemRows = EXEMPLARS.slice(1, 5);
+  protected readonly failedFirst: NaifProblem = {
+    kind: 'error',
+    sentence:
+      'HV-DC2-N05 did not answer within 30 s. The virtual machines of DC2.TnD.CL.01 cannot be listed.',
+    source: 'HV-DC2-N05',
+    errorKind: 'WinRM timeout',
+    requestId: '01JE2XQ7M4R9',
+  };
+  protected readonly failedRefresh: NaifProblem = {
+    kind: 'error',
+    source: 'HV-DC2-N05',
+    asOf: new Date(Date.UTC(2026, 11, 1, 10, 46)),
+  };
+  protected readonly partial: NaifProblem = {
+    kind: 'partial',
+    source: 'HV-DC2-N05',
+    since: new Date(Date.UTC(2026, 11, 1, 10, 40)),
+  };
   protected readonly stateColumns: NaifDatagridColumn<Vm>[] = [
     { key: 'name', label: 'Name', strong: true, sub: (r) => r.shown ?? null },
     { key: 'state', label: 'State' },

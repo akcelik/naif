@@ -8,6 +8,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { NAIF_STALE } from '../status/stale';
 import { NAIF_TEXT } from '../text/text';
 
 /** The surface a meter sits on; it chooses the tone of the track. */
@@ -68,7 +69,7 @@ export type NaifMeterSurface = 'sheet' | 'ground';
     '[class.naif-meter--over]': 'over()',
     '[class.naif-meter--quiet]': 'quiet()',
     '[class.naif-meter--progress]': 'progress()',
-    '[class.naif-meter--stale]': 'stale()',
+    '[class.naif-meter--stale]': 'old()',
     '[class.naif-meter--unread]': 'unread()',
     '[class.naif-meter--ground]': "surface() === 'ground'",
   },
@@ -203,6 +204,9 @@ export class NaifMeter {
    * looks live, healthy or alarming.
    */
   readonly stale = input(false, { transform: booleanAttribute });
+  /** Stale: given, or inherited from around it — a stale card's context (R-41). */
+  private readonly around = inject(NAIF_STALE, { optional: true });
+  protected readonly old = computed(() => this.stale() || !!this.around?.());
 
   private readonly number = computed(
     () => new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 }),
@@ -225,7 +229,7 @@ export class NaifMeter {
   /** Past the threshold — as read, not as drawn; never when stale or not read. */
   protected readonly over = computed(() => {
     const limit = this.limit();
-    return !this.stale() && !this.unread() && limit !== null && this.read() > limit;
+    return !this.old() && !this.unread() && limit !== null && this.read() > limit;
   });
   protected readonly formatted = computed(() =>
     this.unread() ? '—' : this.number().format(this.read()),
@@ -234,7 +238,7 @@ export class NaifMeter {
   protected readonly valueText = computed(() => {
     if (this.unread()) return this.words.notRead;
     const text = `${this.formatted()}%`;
-    if (this.stale()) return this.words.staleValue(text);
+    if (this.old()) return this.words.staleValue(text);
     const limit = this.limit();
     if (limit === null) return text;
     return this.words.threshold(text, `${this.number().format(limit)}%`, this.over());

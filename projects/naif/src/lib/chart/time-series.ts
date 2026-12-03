@@ -12,11 +12,12 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
 import { naifWarn } from '../dev/warn';
-import { NaifState } from '../state/state';
+import { NaifProblem, NaifState } from '../state/state';
 import { NaifSegmented, NaifSegmentedOption } from '../segmented/segmented';
 import { NaifHeadingLevel } from '../sheet/sheet';
 import { NaifChartFrame } from './chart-frame';
@@ -40,6 +41,7 @@ import {
   naifChartCapacity,
   naifChartDrawn,
   naifChartInterval,
+  naifChartStaleFrom,
   naifChartJoin,
   naifChartLabelLayout,
   naifChartLength,
@@ -137,6 +139,9 @@ interface Mark {
     [loading]="loading()"
     [hasData]="hasData()"
     [asOf]="staleAt()"
+    [stale]="failed()"
+    [retryable]="failed() && (problem()?.retryable ?? true)"
+    (retry)="retry.emit()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="text.points"
@@ -295,6 +300,20 @@ interface Mark {
         >
           @if (why === 'state') {
             <ng-content select="[naifChartState]" />
+          } @else if (why === 'error') {
+            @let p = problem()!;
+            <naif-state
+              class="naif-chart__state"
+              state="error"
+              [noun]="'points'"
+              [sentence]="p.sentence ?? ''"
+              [source]="p.source ?? ''"
+              [errorKind]="p.errorKind ?? ''"
+              [requestId]="p.requestId ?? ''"
+              [retryable]="p.retryable ?? true"
+              [live]="false"
+              (retry)="retry.emit()"
+            />
           } @else if (why === 'empty') {
             <naif-state
               class="naif-chart__state"
@@ -590,6 +609,15 @@ export class NaifTimeSeries {
   readonly table = model(false);
 
   private readonly plotRef = viewChild<ElementRef<HTMLElement>>('plot');
+  /**
+   * A read that failed (spec §19, review R-29): with nothing to draw the
+   * error stands in the plot's place; with data on screen it is drawn
+   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks again.
+   */
+  readonly problem = input<NaifProblem | null>(null);
+  readonly retry = output<void>();
+  /** A refresh failed with data on screen. */
+  protected readonly failed = computed(() => this.problem()?.kind === 'error' && this.hasData());
   private readonly stateSlot = contentChild(NaifChartState);
 
   /** The drawing's measured width; 640 until a layout has measured it. */
@@ -651,9 +679,19 @@ export class NaifTimeSeries {
     const g = this.guardrail();
     return typeof g === 'number' && Number.isFinite(g) ? g : null;
   });
+  /**
+   * From when the data is stale: the page's `staleFrom`, else §19's rule —
+   * the last observation, once three collection intervals have passed with
+   * none (review R-40).
+   */
   private readonly stale = computed(() => {
     const t = naifChartTime(this.staleFrom());
-    return Number.isFinite(t) ? t : null;
+    if (Number.isFinite(t)) return t;
+    // A refresh that failed: the data is as of its last good read.
+    const p = this.problem();
+    const at = p?.kind === 'error' ? naifChartTime(p.asOf ?? null) : Number.NaN;
+    if (Number.isFinite(at) && this.hasData()) return at;
+    return naifChartStaleFrom(this.samples(), this.rawInterval(), this.to());
   });
   private readonly lines = computed(() =>
     chartLines(this.shown(), this.samples(), this.from(), this.to(), this.spec().bucket),
@@ -685,8 +723,9 @@ export class NaifTimeSeries {
   private readonly positions = computed(() => chartPositions(this.lines()));
 
   /** What stands where the lines would: the page's state, loading, or nothing to draw. */
-  protected readonly instead = computed<'state' | 'loading' | 'empty' | null>(() => {
+  protected readonly instead = computed<'state' | 'error' | 'loading' | 'empty' | null>(() => {
     if (this.stateSlot()) return 'state';
+    if (this.problem()?.kind === 'error' && !this.hasData() && !this.loading()) return 'error';
     if (this.hasData()) return null;
     return this.loading() ? 'loading' : 'empty';
   });

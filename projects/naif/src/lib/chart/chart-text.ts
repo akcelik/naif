@@ -52,6 +52,8 @@ export interface NaifChartText {
   loadingLine: string;
   /** The band's word while new data is on its way. */
   refreshing: string;
+  /** The band's quiet button after a refresh failed. */
+  retry: string;
   refreshingLine: string;
   /** The sentence in place of the plot when there is nothing to draw. */
   noData: string;
@@ -76,6 +78,8 @@ export interface NaifChartText {
   staleSince: (time: string) => string;
   /** "Data is stale." — when the time of the last good reading is not known. */
   staleUnknown: string;
+  /** Small multiples: the series that alone are stale, "Stale: HV-DC2-N05, HV-DC2-N06." */
+  staleSeries: (names: string) => string;
   /** How to read the values with the keyboard. */
   keys: string;
   /** "7 volumes, highest DC2.CSV.Prd.T01.L003 at 83.0%." */
@@ -117,6 +121,7 @@ export const NAIF_CHART_TEXT_EN: NaifChartText = {
   loading: 'Loading…',
   loadingLine: 'Loading',
   refreshing: 'Refreshing…',
+  retry: 'Retry',
   refreshingLine: 'Refreshing',
   noData: 'No data in this range.',
   time: 'Time',
@@ -133,6 +138,7 @@ export const NAIF_CHART_TEXT_EN: NaifChartText = {
   eventAt: (label, time) => `${label} at ${time}.`,
   staleSince: (time) => `Data is stale since ${time}.`,
   staleUnknown: 'Data is stale.',
+  staleSeries: (names) => `Stale: ${names}.`,
   keys: 'The arrow keys read the values.',
   ranking: (heading, context, count, noun) =>
     `${heading}${context ? `, ${context}` : ''}: ${count} ${noun}.`,
