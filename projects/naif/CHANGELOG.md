@@ -132,6 +132,8 @@ app's language; and the whole library reads right to left.
   theme's comment names the right package path.
 - **Buttons:** a link that cannot act does not open in a new tab on a middle
   click.
+- **Types:** the declarations compile for an app with `strict` and
+  `skipLibCheck: false` (a field control's `kind` was emitted as `string`).
 
 ### Security
 

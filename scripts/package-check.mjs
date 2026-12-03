@@ -10,8 +10,12 @@
 //      the package, each face with its licence;
 //   4. no path that is not this package's (node_modules/naif/…);
 //   5. README, LICENSE and CHANGELOG are in it, the changelog's newest entry
-//      this version.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+//      this version;
+//   6. the types compile as a strict consumer reads them — `strict` and
+//      `skipLibCheck: false` — which the library's own build never does.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const dist = resolve('dist/naif');
@@ -91,6 +95,49 @@ if (existsSync(join(dist, 'CHANGELOG.md'))) {
     problems.push(`CHANGELOG.md's newest entry is ${newest}; the package is ${pkg.version}`);
 }
 
+// 6. the types, as a strict consumer compiles them (a fresh Angular app with
+// skipLibCheck off found a field widened to string; the library's own build
+// reads its sources, never its emitted declarations).
+const types = root?.types ? join(dist, root.types) : null;
+if (types && existsSync(types)) {
+  const dir = mkdtempSync(join(tmpdir(), 'naif-types-'));
+  const config = join(dir, 'tsconfig.json');
+  writeFileSync(
+    config,
+    JSON.stringify({
+      compilerOptions: {
+        strict: true,
+        skipLibCheck: false,
+        noEmit: true,
+        target: 'es2022',
+        lib: ['es2022', 'dom', 'dom.iterable'],
+        module: 'preserve',
+        moduleResolution: 'bundler',
+        types: [],
+      },
+      files: [types],
+    }),
+  );
+  const tsc = spawnSync(
+    process.execPath,
+    [resolve('node_modules/typescript/bin/tsc'), '-p', config],
+    {
+      encoding: 'utf8',
+    },
+  );
+  rmSync(dir, { recursive: true, force: true });
+  if (tsc.status !== 0)
+    problems.push(
+      `the types do not compile for a strict consumer (skipLibCheck: false):\n${(
+        tsc.stdout || tsc.stderr
+      )
+        .trim()
+        .split('\n')
+        .map((l) => `      ${l}`)
+        .join('\n')}`,
+    );
+}
+
 if (problems.length) {
   console.error(`✗ package: ${problems.length} problem(s)`);
   for (const p of problems) console.error(`  ✗ ${p}`);
@@ -98,5 +145,5 @@ if (problems.length) {
 }
 console.log(
   `✓ package: @akcelik/naif ${pkg.version} — imports ${[...imported].sort().join(', ')}; ` +
-    `theme and ${faces.length} faces resolve; README, LICENSE, CHANGELOG in it`,
+    `theme and ${faces.length} faces resolve; README, LICENSE, CHANGELOG in it; the types compile strictly`,
 );

@@ -429,7 +429,9 @@ export class NaifField {
   providers: [{ provide: NaifFieldControl, useExisting: forwardRef(() => NaifInput) }],
 })
 export class NaifInput extends NaifFieldControl {
-  readonly kind = this.element.tagName === 'TEXTAREA' ? 'textarea' : 'input';
+  // Written out: an inferred type is widened to string in the emitted
+  // declarations, which a strict consumer then rejects (a fresh app found it).
+  readonly kind: 'input' | 'textarea' = this.element.tagName === 'TEXTAREA' ? 'textarea' : 'input';
 
   protected clearSearch(event: Event): void {
     const input = this.element as HTMLInputElement;
