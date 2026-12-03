@@ -31,7 +31,8 @@ import {
   NaifChartSeries,
   NaifChartTime,
   NaifChartUnit,
-  naifChartCapacity,
+  naifChartAxis,
+  naifChartUnitText,
   naifChartDrawn,
   naifChartInterval,
   naifChartJoin,
@@ -516,11 +517,10 @@ export class NaifSmallMultiples {
    * threshold together.
    */
   protected readonly scale = computed(() => {
-    if (this.unit() === 'percent') return { max: 100, top: '100%' };
     let top = this.limit() ?? 0;
     for (const l of this.lines()) for (const b of l.buckets) if (b.max > top) top = b.max;
-    const s = naifChartCapacity(top, this.format.locale);
-    return { max: s.max, top: `${s.ticks[s.ticks.length - 1].label} ${s.unit}` };
+    const s = naifChartAxis(top, this.unit(), this.format.locale);
+    return { max: s.max, top: `${s.ticks[s.ticks.length - 1].label}${naifChartUnitText(s.unit)}` };
   });
 
   private y(v: number): number {
@@ -599,7 +599,7 @@ export class NaifSmallMultiples {
         name: l.name,
         paths,
         value: f ? f.value : '—',
-        unit: f ? (f.unit === '%' ? '%' : ` ${f.unit ?? ''}`) : '',
+        unit: f ? naifChartUnitText(f.unit) : '',
         over: !old && v !== null && thr !== null && v > thr,
         stale: old,
       };

@@ -38,7 +38,8 @@ import {
   NaifChartSeries,
   NaifChartTime,
   NaifChartUnit,
-  naifChartCapacity,
+  naifChartAxis,
+  naifChartUnitText,
   naifChartDrawn,
   naifChartInterval,
   naifChartStaleFrom,
@@ -737,15 +738,9 @@ export class NaifTimeSeries {
 
   // ── geometry ──
   private readonly yScale = computed(() => {
-    if (this.unit() === 'percent')
-      return {
-        max: 100,
-        ticks: [0, 25, 50, 75, 100].map((v) => ({ value: v, label: String(v) })),
-        unit: '%',
-      };
     let top = this.threshold() ?? 0;
     for (const l of this.lines()) for (const b of l.buckets) if (b.max > top) top = b.max;
-    return naifChartCapacity(top, this.format.locale);
+    return naifChartAxis(top, this.unit(), this.format.locale);
   });
 
   protected readonly geo = computed(() => {
@@ -779,7 +774,7 @@ export class NaifTimeSeries {
     const scale = this.yScale();
     const g = this.geo();
     // With no bytes to scale there are no values to write; the base stays.
-    const quiet = this.unit() === 'bytes' && !this.hasData();
+    const quiet = this.unit() !== 'percent' && !this.hasData();
     return scale.ticks
       .filter((t) => !quiet || t.value === 0)
       .map((t, i, all) => ({
@@ -787,7 +782,7 @@ export class NaifTimeSeries {
         y: Math.round(g.y(t.value)) + 0.5,
         base: t.value === 0,
         text: quiet ? '' : t.label,
-        unit: i === all.length - 1 && !quiet ? (scale.unit === '%' ? '%' : ` ${scale.unit}`) : '',
+        unit: i === all.length - 1 && !quiet ? naifChartUnitText(scale.unit) : '',
       }));
   });
 
@@ -902,7 +897,7 @@ export class NaifTimeSeries {
       const over = !old && thr !== null && last.v > thr;
       return {
         text: `${l.name} ${f.value}`,
-        unit: f.unit === '%' ? '%' : ` ${f.unit ?? ''}`,
+        unit: naifChartUnitText(f.unit),
         cls: old ? '--stale' : over ? `--${level}` : `--${i + 1}`,
         v: last.v,
       };
@@ -967,7 +962,7 @@ export class NaifTimeSeries {
         x: Math.round(k.x * 10) / 10,
         y: Math.max(11, Math.round((k.y - 6) * 10) / 10),
         text: f.value,
-        unit: f.unit === '%' ? '%' : ` ${f.unit ?? ''}`,
+        unit: naifChartUnitText(f.unit),
         cls: `naif-time-series__peak naif-time-series__peak--${level}`,
         end: false,
       };
@@ -1005,7 +1000,7 @@ export class NaifTimeSeries {
       const f = this.format.value(b.max, this.unit());
       const over = !old && thr !== null && b.max > thr;
       const note = old ? this.text.staleValue : over ? above : '';
-      const unit = f.unit === '%' ? '%' : ` ${f.unit ?? ''}`;
+      const unit = naifChartUnitText(f.unit);
       return {
         name: l.name,
         value: f.value,

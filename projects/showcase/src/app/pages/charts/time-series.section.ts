@@ -316,6 +316,37 @@ const CLUSTER = cluster();
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="F"
+        heading="Ağ, gecikme"
+        description="Aynı çizim, başka birimler (D-4). Ağ trafiği saniyede bayttır, kapasite gibi 1024 tabanında: eksen MB/s. Depolama gecikmesi milisaniyedir; binin üstünde saniyeye geçer. Eşik gecikmenin biriminde yazılır: 20 ms’yi geçen parça kırmızıdır. Sayı birimi (IOPS gibi) yalnız sayıdır; adını başlık söyler."
+      >
+        <ng-template>
+          <div class="stack">
+            <naif-time-series
+              heading="Network"
+              context="HV-DC2-N03 · Team 25G"
+              unit="rate"
+              [height]="200"
+              [series]="network"
+              [now]="now"
+              [interval]="fiveMinutes"
+            />
+            <naif-time-series
+              heading="Read latency"
+              context="CSV DC2.CSV.Prd.Int.T01.L001"
+              unit="duration"
+              [height]="200"
+              [series]="latency"
+              [guardrail]="20"
+              guardrailLevel="critical"
+              [now]="now"
+              [interval]="fiveMinutes"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTimeSeries"
         [rows]="[
@@ -331,7 +362,12 @@ const CLUSTER = cluster();
             '[]',
             'Ham örnekler { name, points: { t, v }[] }; en çok 4',
           ],
-          ['unit', 'percent | bytes', 'percent', 'Yüzde 0–100 sabit; bayt 0’dan, 1024 tabanı'],
+          [
+            'unit',
+            'percent | bytes | rate | count | duration',
+            'percent',
+            'Yüzde 0–100 sabit; bayt ve bayt/s 0’dan, 1024 tabanı; sayı; ms (binden s)',
+          ],
           ['guardrail', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
           ['guardrailLevel', 'watch | critical', 'watch', 'Aşımın rengi'],
           ['events', 'NaifChartEvent[]', '[]', '{ t, label }: dikey çizgi ve etiket'],
@@ -401,6 +437,28 @@ const CLUSTER = cluster();
   ],
 })
 export class TimeSeriesSection {
+  // F · other units (D-4): network in and out, bytes a second; read latency, ms.
+  protected readonly fiveMinutes = 5 * MIN;
+  protected readonly network = (['In', 'Out'] as const).map((name, k) => ({
+    name,
+    points: Array.from({ length: 288 }, (_, i) => {
+      const t = NOW - (287 - i) * 5 * MIN;
+      const h = new Date(t).getHours() + new Date(t).getMinutes() / 60;
+      const mb = (k ? 9 : 22) * (0.25 + office(h)) + wobble(i, 60 + k) * (k ? 3 : 6);
+      return { t, v: mb * 1024 ** 2 };
+    }),
+  }));
+  protected readonly latency = [
+    {
+      name: 'Read',
+      points: Array.from({ length: 288 }, (_, i) => {
+        const t = NOW - (287 - i) * 5 * MIN;
+        const spike = t >= LOST && t < LOST + 25 * MIN ? 22 : 0;
+        return { t, v: 3.2 + wobble(i, 71) * 2.4 + spike };
+      }),
+    },
+  ];
+
   protected readonly cluster: NaifChartSeries[] = [
     { name: 'Memory', points: CLUSTER.memory },
     { name: 'CPU', points: CLUSTER.cpu },

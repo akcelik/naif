@@ -36,8 +36,15 @@ export interface NaifChartEvent {
 /** The three ranges of the range control (spec §20). */
 export type NaifChartRange = '24h' | '7d' | '30d';
 
-/** What the values are: percentages on a fixed 0–100 axis, or bytes on a 1024-based one from 0. */
-export type NaifChartUnit = 'percent' | 'bytes';
+/**
+ * What the values are (spec §20, decision D-4):
+ * - `percent` — on a fixed 0–100 axis;
+ * - `bytes` — capacity, 1024-based, from 0 (GB, TB);
+ * - `rate` — bytes a second, 1024-based: network in and out, disk throughput (MB/s);
+ * - `count` — a plain number on round lines: IOPS, sessions (the heading names it);
+ * - `duration` — milliseconds, written in seconds from a thousand: latency.
+ */
+export type NaifChartUnit = 'percent' | 'bytes' | 'rate' | 'count' | 'duration';
 
 /** How serious a threshold is: past a `watch` one the line is amber, past a `critical` one red. */
 export type NaifChartLevel = 'watch' | 'critical';
@@ -374,6 +381,44 @@ export interface NaifChartCapacityScale {
   ticks: { value: number; label: string }[];
   /** "TB": written once, apart, on the top line. */
   unit: string;
+}
+
+/** A unit as written after its value: "%" close, any other a space away, none for nothing. */
+export function naifChartUnitText(unit: string | null | undefined): string {
+  return unit === '%' ? '%' : unit ? ` ${unit}` : '';
+}
+
+/**
+ * The y axis for a unit, from 0 (spec §20, D-4): percent 0–100; bytes and
+ * rates 1024-based in the unit of the largest value ("MB/s"); counts on
+ * round lines; durations in ms, in s from a thousand. The unit is written
+ * once, apart, on the top line ("" for a count).
+ */
+export function naifChartAxis(
+  max: number,
+  unit: NaifChartUnit,
+  locale?: string,
+): NaifChartCapacityScale {
+  if (unit === 'percent')
+    return {
+      max: 100,
+      ticks: [0, 25, 50, 75, 100].map((v) => ({ value: v, label: String(v) })),
+      unit: '%',
+    };
+  if (unit === 'bytes') return naifChartCapacity(max, locale);
+  if (unit === 'rate') {
+    const scale = naifChartCapacity(max, locale);
+    return { ...scale, unit: `${scale.unit}/s` };
+  }
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const top = Number.isFinite(max) && max > 0 ? max : 1;
+  const k = unit === 'duration' && top >= 1000 ? 1000 : 1;
+  const nice = naifChartNice(top / k);
+  return {
+    max: nice.max * k,
+    ticks: nice.ticks.map((t) => ({ value: t * k, label: format.format(t) })),
+    unit: unit === 'duration' ? (k === 1000 ? 's' : 'ms') : '',
+  };
 }
 
 /**

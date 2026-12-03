@@ -31,9 +31,12 @@ export class ChartFormat {
   private readonly date: Intl.DateTimeFormat;
 
   private readonly limits: Intl.NumberFormat;
+  /** Seconds of a duration: three figures (2.35 s, 12.4 s). */
+  private readonly seconds: Intl.NumberFormat;
 
   constructor(readonly locale: string) {
     this.limits = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+    this.seconds = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3 });
     // At most one decimal (§9, K-21): 74%, 2.4% — as the grid, the stat strip and the meter.
     this.percents = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
     this.counts = new Intl.NumberFormat(locale);
@@ -56,21 +59,38 @@ export class ChartFormat {
     });
   }
 
-  /** A value and its unit apart: "74.2" "%", "147" "GB" (three figures, 1024-based). */
+  /**
+   * A value and its unit apart: "74.2" "%", "147" "GB" (three figures,
+   * 1024-based), "1.50" "MB/s", "8,734" with none, "12.3" "ms", "2.35" "s".
+   */
   value(v: number, unit: NaifChartUnit): NaifDatagridValue {
-    if (unit === 'bytes') return naifCapacity(v, this.locale);
-    return { value: this.percents.format(v), unit: '%' };
+    switch (unit) {
+      case 'bytes':
+        return naifCapacity(v, this.locale);
+      case 'rate': {
+        const c = naifCapacity(v, this.locale);
+        return { value: c.value, unit: c.unit ? `${c.unit}/s` : null };
+      }
+      case 'count':
+        return { value: this.limits.format(v), unit: null };
+      case 'duration':
+        return Math.abs(v) >= 1000
+          ? { value: this.seconds.format(v / 1000), unit: 's' }
+          : { value: this.limits.format(v), unit: 'ms' };
+      default:
+        return { value: this.percents.format(v), unit: '%' };
+    }
   }
 
   /** A value in one string, for words: "74.2%", "147 GB". */
   said(v: number, unit: NaifChartUnit): string {
     const f = this.value(v, unit);
-    return f.unit === '%' ? `${f.value}%` : `${f.value} ${f.unit ?? ''}`.trim();
+    return f.unit === '%' ? `${f.value}%` : f.unit ? `${f.value} ${f.unit}` : f.value;
   }
 
   /** A threshold as policy writes it: "70%", "72.5%", "4.00 TB". */
   limit(v: number, unit: NaifChartUnit): string {
-    return unit === 'bytes' ? this.said(v, unit) : `${this.limits.format(v)}%`;
+    return unit === 'percent' ? `${this.limits.format(v)}%` : this.said(v, unit);
   }
 
   count(n: number): string {

@@ -2,6 +2,7 @@ import {
   NAIF_CHART_RANGES,
   NaifChartRange,
   NaifChartSample,
+  naifChartAxis,
   naifChartCapacity,
   naifChartCut,
   naifChartDrawn,
@@ -380,5 +381,40 @@ describe('paths, scales and labels', () => {
     expect(naifChartNearest(times, 16)).toBe(2);
     expect(naifChartNearest(times, 99)).toBe(3);
     expect(naifChartNearest([], 5)).toBe(-1);
+  });
+});
+
+describe('naifChartAxis: the units an infrastructure chart draws (D-4)', () => {
+  it('percent stays 0–100; bytes stay 1024-based', () => {
+    expect(naifChartAxis(37, 'percent', 'en').ticks.map((t) => t.label)).toEqual([
+      '0',
+      '25',
+      '50',
+      '75',
+      '100',
+    ]);
+    expect(naifChartAxis(3.4 * 1024 ** 4, 'bytes', 'en').unit).toBe('TB');
+  });
+
+  it('a rate is bytes a second, 1024-based: network in and out', () => {
+    const a = naifChartAxis(1.4 * 1024 ** 2, 'rate', 'en');
+    expect(a.unit).toBe('MB/s');
+    expect(a.ticks.map((t) => t.label)).toEqual(['0', '0.5', '1', '1.5']);
+  });
+
+  it('a count is a plain number on round lines: IOPS', () => {
+    const a = naifChartAxis(8_700, 'count', 'en');
+    expect(a.unit).toBe('');
+    expect(a.ticks.map((t) => t.label)).toEqual(['0', '2,500', '5,000', '7,500', '10,000']);
+  });
+
+  it('a duration is milliseconds, seconds from a thousand: latency', () => {
+    const ms = naifChartAxis(14, 'duration', 'en');
+    expect(ms.unit).toBe('ms');
+    expect(ms.ticks.at(-1)?.label).toBe('15');
+    const s = naifChartAxis(3_400, 'duration', 'en');
+    expect(s.unit).toBe('s');
+    expect(s.ticks.map((t) => t.label)).toEqual(['0', '1', '2', '3', '4']);
+    expect(s.max).toBe(4_000);
   });
 });
