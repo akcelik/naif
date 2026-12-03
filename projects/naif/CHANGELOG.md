@@ -1,0 +1,148 @@
+# Changelog
+
+All notable changes to `@akcelik/naif`. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
+change what was there.
+
+## 0.2.0 — 2026-12-03
+
+A review of the library against the bugs another component library's users
+reported. Natural markup that looked right and did nothing now works or says
+why; data that failed, came late or is old says so; every word can be in the
+app's language; and the whole library reads right to left.
+
+### Breaking changes
+
+- **Peer dependencies:** `rxjs` (`^7.4.0`, as Angular's own) is now declared;
+  `@angular/platform-browser` is no longer a peer — nothing imports it.
+- **Datagrid `auto` mode** hands sorting, filtering and paging to the server
+  past 500 rows only when the page listens to `(query)`; with no listener the
+  client keeps them and a development warning says so. `query` is now an
+  `OutputRef` (no `.emit()`); `(query)="…"` in a template is unchanged.
+- **Field controls:** a control's `id` is a signal, `id()`. A bound
+  `[attr.aria-describedby]` is no longer kept on a control — bind
+  `[aria-describedby]` (or write the attribute) instead.
+- **Radio group and segmented keep the type of their values:** `[value]="2"`
+  gives a form `2`, not `"2"`; values match with `===`. A form holding `2`
+  beside radios written `value="2"` no longer matches them (a development
+  warning names the fix). `NaifRadioGroup<T>`, `NaifRadio<T>`,
+  `NaifSegmented<T>` and `NaifSegmentedOption<T>` take the value's type.
+- **A combobox option given only `disabledReason`** is unavailable, as one
+  given `disabled` is.
+- **Label inputs default to `''`** and fall back to the words providers:
+  `label` / `copiedLabel` (copy, read-only), `editLabel` / `saveLabel` /
+  `cancelLabel` / `editingNote` (property sheet), `ariaLabel` (stat strip,
+  tabs, breadcrumb), `foldLabel`, `placeholder` / `filterLabel` /
+  `noMatchText` (combobox), `label` (loading line, rail, navigator, taskbar),
+  `closeLabel` (toast, dialog), `searchLabel` / `filterLabel` /
+  `actionsLabel` (datagrid), `skipLabel` (shell), `menuLabel` (shell bar),
+  `filterLabel` / `filterPlaceholder` (navigator). What is drawn is the same
+  English; code that read these inputs now reads `''`.
+- **`NaifChartUnit`** gains `rate`, `count` and `duration`: a `switch` over it
+  in your code may need the new cases.
+- **Icons:** `registerNaifIcon()` over a built-in name is ignored (with a
+  development warning); a registered drawing keeps only shape elements and
+  their geometry.
+- **Behaviour you may notice:** `naif-dialog`'s `closed` is emitted at once
+  by `close()`; charts call data stale by themselves past three collection
+  intervals with no reading (give `staleFrom` to decide it yourself); "as of"
+  times carry their day when not today; a column the rows are ordered by says
+  `aria-sort` even when the user cannot sort it.
+
+### Added
+
+- **A read that failed:** `NaifProblem` (`kind: 'error' | 'partial'`, with
+  `sentence`, `source`, `errorKind`, `requestId`, `since`, `asOf`) and
+  `(retry)` on the datagrid, the tree, the time series, small multiples and
+  the bar ranking. With nothing on screen the error stands in place; a failed
+  refresh keeps the data, drawn stale under "as of" and Retry now; a partial
+  answer warns above the live data.
+- **Staleness that spreads:** `NAIF_STALE` — a stale card's context and a
+  datagrid whose refresh failed make their meters and statuses stale; provide
+  it (a `Signal<boolean>`) on a container of your own to do the same.
+- **Small multiples:** a per-series `staleFrom`; one host can go grey alone.
+- **Chart units:** `rate` (bytes a second, 1024-based: network, throughput),
+  `count` (IOPS) and `duration` (ms, s from a thousand: latency);
+  `naifChartAxis`, `naifChartUnitText`, `naifChartStaleFrom`,
+  `naifChartNewest`.
+- **Dialog:** `<ng-template naifDialogBody>`, a body built only while open
+  and afresh each time; a `naif-dialog-footer` written inside the body (in a
+  form, so its submit button submits) holds the body's foot.
+- **Tree:** `NaifTreeNode.lazy` with `(loadChildren)` and a quiet
+  "Loading…" in place; an objects' menu (`naifTreeRowAction` with a
+  `naif-menu[naifTreeRowMenu]`) opened by Shift+F10, the Menu key, the right
+  button or a quiet ⋯; type-ahead and PageUp / PageDown; a closed node's own
+  state keeps its dot and the worse state below stands beside it.
+- **Words:** `provideNaifText()` / `NAIF_TEXT` for the small components (tag,
+  copy, meter, status, stat, property sheet, combobox, loading line, toast,
+  dialog, confirmation, breadcrumb, tabs, advisory, kinds); new words in the
+  datagrid, shell, tree and chart providers.
+- **Time:** `naifMoment()` — HH:mm in the user's zone, with the day when not
+  today and the year when not this year.
+- **Links:** tabs and breadcrumb take a URL with its query and fragment, a
+  `UrlTree`, `queryParams` and `fragment` (`NaifRouterLink`).
+- **Controls:** `description` on checkbox, switch and radio, and the page's
+  own `aria-describedby` reaches the native input; `disabledReason` on the
+  combobox and on segmented (whole, and per option); `size="s | m | l"` on
+  `naif-field`, the buttons' three heights.
+- **Before the first paint:** `NAIF_BOOT_SCRIPT` with `NAIF_THEME_KEY` and
+  `NAIF_DENSITY_KEY` — the stored theme and density applied before Angular
+  runs (the README gives the script and its CSP hash).
+- **Right to left:** `dir="rtl"` mirrors every component; a number with its
+  unit and a time axis read left to right in every language.
+- **Development diagnostics** for combinations a component cannot honour,
+  once each, under the component's name (`[naif-datagrid] …`); none of it
+  ships in a production build.
+
+### Fixed
+
+- **Datagrid:** rows with no id or a repeated one never merge; a server page
+  past the end becomes the last one; a new rows array is a new reading; an
+  invalid date is an empty value; the focused row deleted hands the focus to
+  the row in its place; the new order, the match and the page are said once
+  settled; a wrapping column wraps inside its sheet; a filter that hides every
+  row says so during a refresh; a nameless row is named by its place; a
+  `maxHeight` holds the header however few the rows.
+- **Charts:** a stale last value is never live nor a breach; series join at
+  their own pace; repeated names stay reachable; values that are not numbers
+  go last; byte axes never count fractions of a byte and go up a unit past
+  1024; count axes are whole; the newest samples stay when the browser's
+  clock is behind.
+- **Tree:** unknown rolls up (a dashed ring, "unknown inside"); a deleted
+  active row hands over to its ancestor; clearing the filter keeps the found
+  node in view; dom ids of nodes that are gone are forgotten.
+- **Meter, status, stat, card:** a value never read is "—" and "Not read",
+  not 0; stale without a time still says so; NaN and null never write
+  "NaN%" or an orphan unit; a percentage has one place at most.
+- **Keyboard and assistive technology:** a menu item written `disabled` stays
+  reachable; under a modal dialog the tooltip can be hovered, a toast press is
+  no scrim press, and a layer written outside warns; Esc is left to a search
+  and an IME; the dialog opens on its first drawn field; an icon-only button
+  keeps its words as its name; a field keeps a bound id and says its error as
+  it appears; a tab gives its mark back when the router refuses; F6 works from
+  `<body>`; the dialog gives the focus back to the control that opened a
+  closed menu; the combobox focuses without scrolling the page.
+- **Shell:** a `storageKey` that changes is read before it is written; the
+  navigator filters, reveals and closes the drawer for its tree; no skip link
+  to `#` without `naifShellMain`.
+- **Layers and toasts:** a layer that fits on neither side is cut to its room
+  and scrolls; a held toast pushed behind "+N more" lets go of its time.
+- **Styles:** more contrast works in browsers without `light-dark()`; the
+  theme's comment names the right package path.
+- **Buttons:** a link that cannot act does not open in a new tab on a middle
+  click.
+
+### Security
+
+- Icons are built element by element, with no `innerHTML` and no
+  `bypassSecurityTrustHtml`: Trusted Types can be enforced. See `SECURITY.md`
+  in the repository for reporting a vulnerability.
+
+## 0.1.0 — 2026-12-02
+
+The first build ready to publish: tokens and themes, buttons and controls,
+layers, the shell, cards and sheets, the datagrid, state comparison and the
+ledger, the tree, the state component, and the charts (time series, small
+multiples, bar ranking) — standalone, signals, OnPush, with Inter and IBM
+Plex Mono embedded.

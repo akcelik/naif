@@ -9,7 +9,8 @@
 //   3. the theme: naif.css's @imports and fonts.css's url()s resolve inside
 //      the package, each face with its licence;
 //   4. no path that is not this package's (node_modules/naif/…);
-//   5. README and LICENSE are in it.
+//   5. README, LICENSE and CHANGELOG are in it, the changelog's newest entry
+//      this version.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -81,9 +82,14 @@ for (const file of texts)
   if (/node_modules\/naif\//.test(readFileSync(join(dist, file), 'utf8')))
     problems.push(`${file} names node_modules/naif/…; the package is @akcelik/naif`);
 
-// 5. what goes with it.
-for (const file of ['README.md', 'LICENSE'])
+// 5. what goes with it — and the changelog's newest entry is this version.
+for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md'])
   if (!existsSync(join(dist, file))) problems.push(`${file} is not in the package`);
+if (existsSync(join(dist, 'CHANGELOG.md'))) {
+  const newest = /^## (\S+)/m.exec(readFileSync(join(dist, 'CHANGELOG.md'), 'utf8'))?.[1];
+  if (newest !== pkg.version)
+    problems.push(`CHANGELOG.md's newest entry is ${newest}; the package is ${pkg.version}`);
+}
 
 if (problems.length) {
   console.error(`✗ package: ${problems.length} problem(s)`);
@@ -92,5 +98,5 @@ if (problems.length) {
 }
 console.log(
   `✓ package: @akcelik/naif ${pkg.version} — imports ${[...imported].sort().join(', ')}; ` +
-    `theme and ${faces.length} faces resolve; README, LICENSE in it`,
+    `theme and ${faces.length} faces resolve; README, LICENSE, CHANGELOG in it`,
 );

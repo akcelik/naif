@@ -51,6 +51,7 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   first, and a compact page does not jump, put `NAIF_BOOT_SCRIPT` as it is in
   an inline script in `<head>`:
 
+  <!-- prettier-ignore -->
   ```html
   <script>try{var s=localStorage,r=document.documentElement,t=s.getItem('naif-theme'),d=s.getItem('naif-density');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(d==='compact')r.setAttribute('data-naif-density',d)}catch(e){}</script>
   ```
@@ -58,6 +59,7 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   Under a strict CSP allow it by its hash:
   `script-src 'sha256-AbNSMYPSndfVHEevAJXfHQG7e6AH/xX+yS2J9rU2iwg='`.
   The keys are `NAIF_THEME_KEY` and `NAIF_DENSITY_KEY`.
+
 - **Right to left:** `dir="rtl"` on `<html>` (or any region) mirrors every
   component: sides are logical, what moves turns, directional icons turn.
   A number with its unit and a time axis read left to right in every
@@ -77,6 +79,11 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   but cannot honour says so once in the console, under its own name
   (`[naif-datagrid] 600 rows, and nobody listens to (query)…`). Production
   builds carry none of it.
+
+## Changes
+
+What each version changed, and what to do about it, is in
+[CHANGELOG.md](./CHANGELOG.md).
 
 ## License
 

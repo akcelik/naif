@@ -20,6 +20,7 @@ export * from './lib/switch/switch';
 export * from './lib/segmented/segmented';
 export * from './lib/tag/tag';
 export * from './lib/status/status';
+export * from './lib/status/stale';
 export * from './lib/meter/meter';
 export * from './lib/overlay/position';
 export * from './lib/overlay/layer';

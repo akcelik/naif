@@ -6,7 +6,8 @@
     { "input": "src/styles/fonts", "glob": "*.woff2", "output": "styles/fonts" },
     { "input": "src/styles/fonts", "glob": "LICENSE-*.txt", "output": "styles/fonts" },
     "LICENSE",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "lib": {
     "entryFile": "src/public-api.ts"
