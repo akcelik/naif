@@ -36,6 +36,7 @@ export * from "@akcelik/naif/advisory";
 export * from "@akcelik/naif/sheet";
 export * from "@akcelik/naif/card";
 export * from "@akcelik/naif/property-sheet";
+export * from "@akcelik/naif/list";
 export * from "@akcelik/naif/shell";
 export * from "@akcelik/naif/loading";
 export * from "@akcelik/naif/datagrid";
@@ -1395,6 +1396,51 @@ export declare class NaifLedger {
     readonly rowState: import("@angular/core").InputSignal<((entry: NaifLedgerEntry) => string | null | undefined) | null>;
     readonly words: import("@angular/core").InputSignal<NaifLedgerTextOverrides | null>;
     constructor();
+}
+```
+
+## @akcelik/naif/list
+
+```ts
+@Directive
+  selector: "[naifListLead]"
+export declare class NaifListLead {
+}
+@Directive
+  selector: "[naifListDetail]"
+  input mono
+export declare class NaifListDetail {
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+@Directive
+  selector: "[naifListMeta]"
+export declare class NaifListMeta {
+}
+@Directive
+  selector: "[naifListAction]"
+export declare class NaifListAction {
+}
+@Directive
+  selector: "a[naifListLink], button[naifListLink]"
+  input current
+export declare class NaifListLink {
+    readonly current: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+@Component
+  selector: "li[naif-list-item]"
+  input mono
+  content [naifListLead]
+  content *
+  content [naifListDetail]
+  content [naifListMeta]
+  content [naifListAction]
+export declare class NaifListItem {
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+@Component
+  selector: "ul[naif-list], ol[naif-list]"
+  content *
+export declare class NaifList {
 }
 ```
 

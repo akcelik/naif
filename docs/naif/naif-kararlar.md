@@ -737,3 +737,41 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Varış:** sayfa bölüme kayar, odak bölümün başlığına (çapası bir şekilse şekle) gider; ekran okuyucu ve klavye oradan başlar. Varılan yer bir denetim değildir, hâle taşımaz (K-38'deki adım başlığı gibi).
 - **Eşleşme yok:** tek durum bileşeniyle (`no-match`), Türkçe cümle ve "Aramayı temizle".
 - **Denendi:** Chrome ve Firefox'ta açma, yazma, oklar, Enter ile varış, eşleşme yok; axe açık dialog'da fihristte, sonuçta ve eşleşme yokta temiz; 320 px'te taşma yok; sağdan sola yansıyor. Gerçek tuşlarla Escape, Ctrl+K ve sayfadaki bir alanda `/` denendi.
+
+**K-42 — Liste: birkaç şeyin kısa dökümü.** (1.0'dan önceki eksiklerden: bir altyapı konsolunda etkin alarmlar, bir denetimin bulguları, bir grubun üyeleri, bir eylemin dokunacağı nesneler kısa bir döküm olarak okunur. Tablo, satırlarını hak etmek için kolonlar ve bir başlık satırı ister; durumu olan kısa bir döküm ikisini de istemez. Bileşen olmayınca her ekran kendi satırını icat ediyordu: vitrindeki "Recent operations" bile kendi ızgarasını yazıyordu.)
+- **Yapı:** `@akcelik/naif/list` girişi. Native liste: `ul[naif-list]` ya da `ol[naif-list]`, satır `li[naif-list-item]`.
+  - Parçalar: `[naifListLead]` (başta durum, tür ya da saat), başlık (satırın kendi içeriği), `[naifListDetail]` (başlığın altında sessiz satır), `[naifListMeta]` (sonda saat, sayı, boyut), `[naifListAction]` (eylem).
+  - Girdiler: satırda `mono` (başlık bir tanımlayıcı), ayrıntıda `mono`, başlık bağlantısında `current`. Çıktı yok: yol native `a` ya da `button`'dır, olayı onundur.
+  - Liste `role="list"` taşır: Safari, işaretleri kaldırılan listeyi liste diye okumayı bırakıyor.
+- **Tek ızgara:** liste dört kolonlu bir ızgaradır, satırlar onun alt ızgarası (`subgrid`; Chrome 117, Firefox 71, Safari 16 — tarayıcı tabanının içinde).
+  - Başlıklar, satırda ne olursa olsun tek hizadan başlar; bilgiler tek hizada biter. Kolonlar içeriğin genişliğindedir, yazılmış bir ölçü yoktur.
+  - Başın ardından 12, bilgiden önce 16, eylemden önce 12 px. Boş parça yer tutmaz.
+  - Başlık ve ayrıntı sarar; hiçbir şey üç noktayla bitmez, metin seçilebilir kalır.
+- **Satır:** datagrid'in satırı. İç boşluk `--nf-grid-cell-y` (11, sıkta 8), yazı `--nf-type-cell` (14, sıkta 13). Yoğunluk sayfadan ya da bölgeden gelir; listenin ayrı bir `dense` girdisi yoktur.
+  - 28 px buton satırı uzatmaz: eylem kolonu satırın iç boşluğunu kullanır, datagrid'in eylem hücresi gibi.
+  - Ayrıntı 12 `text-tertiary` (mono'da 12.5), bilgi 12.5 `text-tertiary` ve sona yaslı.
+- **Çizgi yerden gelir (spec §6):** listenin girdisi değil, durduğu yerdir.
+  - Doğrudan bir sheet'te: `line-row`, satırlar kenardan kenara, 16 px içeriden. Üstü band, altı çerçeve kapatır.
+  - Kartta: `line-divider`, kartın yazısından başlar, çerçeveye değmez; yalnız satırlar arasında.
+  - Pencerede ve sihirbazda: `line-row`, listenin üstünde ve altında da (onay penceresinin nesneleri gibi).
+  - Sayfada: `line-rule`, üstte ve altta da.
+  - Karttan açılan bir pencere katmandır: pencerenin kuralı sonra gelir, kazanır.
+- **Satır hedef (yalnız doğrudan sheet'te):** başlık `a[naifListLink]` ya da `button[naifListLink]` ise satır ağacın satırı gibidir.
+  - Hover'da `surface-hover`; gösterilen satır (`current`, `aria-current="true"`) `surface-selected` ve başlık 500.
+  - Satırın boş bir yerine basış başlığa gider. Eylemin, bağlantının, alanın ve seçilmekte olan metnin basışı kendinindir. Klavye yalnız başlığa ve eylemlere uğrar.
+  - Odak başlıktadır, hâle satırda içe döner (K-14). Zorla renk kipinde hover `CanvasText`, gösterilen `Highlight`, odak 3 px içeride `CanvasText` çizgisidir.
+  - Başka yerde (kart, pencere, sayfa) yalnız ad bağlantıdır: accent, 500, alt çizgisiz (property sheet'teki bağlı nesne gibi); gösterilen ad `text-primary`.
+  - Satırın tamamı yalnız sheet'te hedeftir; çünkü hover tonunun kenardan kenara bir satırı vardır. Kartta yazıdan başlayan bir satırın zemini metnin kenarına yapışırdı.
+  - Başlık butonu form içinde gönderme yapmaz (`type="button"`, verilmişse verilen kalır).
+- **Dar:** 400 px'ten dar listede (dialog footer'ının eşiği) bilgi ve eylem başlığın altına iner, baş iki satırın ortasında durur. 320 px'te taşma yok.
+- **Yön:** bilgi kendi yönünü alır (`dir="auto"`): sayı ve birimi her dilde soldan sağa okunur, sağdan sola bir dildeki söz kendi yönünde. Liste sağdan sola düzende aynalanır.
+- **Boş:** boş liste çizilmez. Yerinde durum bileşeni durur (§19); sheet'in bandı yerinde kalır.
+- **Bilerek dışarıda bırakılanlar:**
+  - Satırın başında renkli şerit (UIStruct'taki `status`): durum baştaki `naif-status` ile, sözüyle söylenir; renk bir şeridin süsü olmaz.
+  - `wrap` / üç nokta seçimi: her zaman sarar.
+  - `dense`, `dividers`, `flush`: yoğunluk bölgeden, çizgi yerden, kenar yerden gelir.
+  - `emptyText`: durum bileşeni.
+  - Pasif satır: pasif olan eylemdir, gerekçesini butonun kendisi söyler (`disabledReason`).
+  - Onay penceresinin nesne listesi kendi 36 px satırlarıyla kaldı (bilerek farklı): sabit yükseklikte bir özet; liste bileşenine taşınması görsel bir değişiklik olur, gerekirse ayrıca.
+- **Vitrin:** Kabuk ve kartlar sayfasında "Liste" bölümü: sheet'te alarmlar, ana ve ayrıntı (dinlenen, hover, gösterilen, odak), kartta ve pencerede, sayfada ve boşken.
+- **Denendi:** 12 birim testi. Chrome ve Firefox'ta açık ve koyu, rahat ve sık, 320 px ve sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.

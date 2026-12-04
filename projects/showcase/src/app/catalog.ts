@@ -318,6 +318,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifPropertySheet NaifProperty NaifPropertyGrid NaifPropertyAction naif-property-sheet key value description list özellik',
   },
   {
+    name: 'List',
+    section: '§6',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifList NaifListItem NaifListLink NaifListLead NaifListDetail NaifListMeta NaifListAction ul[naif-list] li[naif-list-item] list item alarms liste döküm',
+  },
+  {
     name: 'Datagrid',
     section: '§12',
     phase: '4',

@@ -1,0 +1,362 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  NaifButton,
+  NaifCard,
+  NaifCardContext,
+  NaifCardMeasure,
+  NaifDialog,
+  NaifDialogFooter,
+  NaifIcon,
+  NaifList,
+  NaifListAction,
+  NaifListDetail,
+  NaifListItem,
+  NaifListLead,
+  NaifListLink,
+  NaifListMeta,
+  NaifSheet,
+  NaifSheetActions,
+  NaifSheetFooter,
+  NaifState,
+  NaifStatus,
+  NaifStatusState,
+} from '@akcelik/naif';
+import { Demo } from '../../ui/demo';
+import { ApiTable } from '../../ui/api-table';
+import { SECTION_STYLES } from '../../ui/section.css';
+import { ForceState } from '../shell/tabs.section';
+
+interface Alarm {
+  state: NaifStatusState;
+  said: string;
+  what: string;
+  object: string;
+  at: string;
+  acked?: string;
+}
+
+interface Run {
+  id: number;
+  state: NaifStatusState;
+  said: string;
+  scope: string;
+  took: string;
+}
+
+/** Decision K-42: a short list of things, its lines taken from where it stands. */
+@Component({
+  selector: 'app-list-section',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    Demo,
+    ApiTable,
+    ForceState,
+    NaifButton,
+    NaifCard,
+    NaifCardContext,
+    NaifCardMeasure,
+    NaifDialog,
+    NaifDialogFooter,
+    NaifIcon,
+    NaifList,
+    NaifListAction,
+    NaifListDetail,
+    NaifListItem,
+    NaifListLead,
+    NaifListLink,
+    NaifListMeta,
+    NaifSheet,
+    NaifSheetActions,
+    NaifSheetFooter,
+    NaifState,
+    NaifStatus,
+  ],
+  template: `
+    <section class="component" id="list" aria-labelledby="list-h">
+      <div class="component__label nf-cetvel" lang="en">§6 · List</div>
+      <h2 id="list-h" class="component__title">Liste</h2>
+      <p class="component__lead">
+        Birkaç şeyin kısa dökümü: etkin alarmlar, bulgular, bir grubun üyeleri, bir eylemin
+        dokunacağı nesneler. Tablo, satırlarını hak etmek için kolonlar ve bir başlık satırı ister;
+        durumu olan kısa bir döküm ikisini de istemez. Her satır aynı dört kolonu paylaşır: başta
+        durum, tür ya da saat; ortada başlık ve altında sessiz bir satır; sonda saat ya da sayı; en
+        sonda eylem. Satırda ne olursa olsun başlıklar tek bir hizadan başlar. Liste çizgisini
+        durduğu yerden alır: sheet'te kenardan kenara en silik çizgi, kartta çerçeveye değmeyen
+        ayırıcı, pencerede satır çizgisi, sayfada cetvel. Sheet'te başlığı bir yol olan satırın
+        tamamı hedeftir, ağacın satırı gibi; başka yerde yalnız ad bağlantıdır.
+      </p>
+      <div class="component__notes">
+        <p class="nf-note">
+          <b>Satır</b>datagrid'inki: iç boşluk <code>grid-cell-y</code> (11, sıkta 8), yazı
+          <code>type-cell</code> (14, sıkta 13); 28 px buton satırı uzatmaz
+        </p>
+        <p class="nf-note">
+          <b>Kolonlar</b>baş · başlık ve ayrıntı · bilgi · eylem; başın ardından 12, bilgiden önce
+          16, eylemden önce 12 px. Ayrıntı 12 <code>text-tertiary</code>, bilgi 12.5
+          <code>text-tertiary</code> ve sona yaslı
+        </p>
+        <p class="nf-note">
+          <b>Çizgi</b>sheet'te <code>line-row</code>, 16 px içeriden kenardan kenara; kartta
+          <code>line-divider</code>; pencerede <code>line-row</code>, sayfada
+          <code>line-rule</code>, ikisinde listenin üstünde ve altında da
+        </p>
+        <p class="nf-note">
+          <b>Hedef</b>sheet'te satır: <code>surface-hover</code>; gösterilen
+          <code>surface-selected</code> ve başlık 500; odak içe dönük hâle. Başka yerde ad: accent,
+          500
+        </p>
+        <p class="nf-note"><b>Dar</b>400 px'ten dar listede bilgi ve eylem başlığın altına iner</p>
+        <p class="nf-note"><b>Boş</b>boş liste çizilmez; yerinde durum bileşeni (§19)</p>
+        <p class="nf-note"><b>Kaynak</b>spec §6, §12, §17; K-42</p>
+      </div>
+
+      <app-demo
+        letter="A"
+        heading="Sheet'te: etkin alarmlar"
+        description="Bir veri listesi sheet'e çıkar. Başta durum, sözüyle; ortada ne olduğu ve hangi nesnede; sonda ne zamandan beri; en sonda eylem. Onaylanmış alarmın butonu gerekçesini söyler, gizlenmez. Satırların başlıkları, baştaki sözün uzunluğu ne olursa olsun tek hizadadır."
+      >
+        <ng-template>
+          <naif-sheet class="wide" heading="Active alarms">
+            <a naif-button variant="quiet" size="s" naifSheetActions href="#list">View all</a>
+            <ul naif-list>
+              @for (a of alarms; track a.what) {
+                <li naif-list-item>
+                  <naif-status naifListLead [state]="a.state">{{ a.said }}</naif-status>
+                  {{ a.what }}
+                  <span naifListDetail mono>{{ a.object }}</span>
+                  <span naifListMeta>{{ a.at }}</span>
+                  <button
+                    naif-button
+                    size="s"
+                    naifListAction
+                    [disabledReason]="a.acked ? 'Acknowledged by ' + a.acked : ''"
+                  >
+                    Acknowledge
+                  </button>
+                </li>
+              }
+            </ul>
+            <naif-sheet-footer><span>3 of 12 alarms</span></naif-sheet-footer>
+          </naif-sheet>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Satır hedeftir: hangisi gösterilsin"
+        description="Ana ve ayrıntı: başlık bir buton, ayrıntı yanda açılır. Satırın neresine basılsa başlığa gider; eylem butonu ve seçilen metin kendinindir. Dinlenen, imlecin altındaki, gösterilen ve klavyenin odakladığı (içe dönük hâle, K-14) satır; imleç ve odak data-naif-state ile sabitlendi."
+      >
+        <ng-template>
+          <naif-sheet
+            class="narrow"
+            heading="Backup runs"
+            [appForceState]="{ '.run-411': 'hover', '.run-409': 'focus' }"
+          >
+            <ol naif-list>
+              @for (r of runs; track r.id) {
+                <li naif-list-item [class]="'run-' + r.id">
+                  <naif-status naifListLead [state]="r.state">{{ r.said }}</naif-status>
+                  <button naifListLink [current]="r.id === shown()" (click)="shown.set(r.id)">
+                    Run {{ r.id }}
+                  </button>
+                  <span naifListDetail>{{ r.scope }}</span>
+                  <span naifListMeta>{{ r.took }}</span>
+                </li>
+              }
+            </ol>
+          </naif-sheet>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="C"
+        heading="Kartta ve pencerede"
+        description="Kartta liste kartın yazısından başlar, satırlarını çerçeveye değmeyen ayırıcı böler. 400 px'ten dar bir listede bilgi ve eylem başlığın altına iner. Pencerede liste gövdenin metniyle aynı kenardan başlar ve üstünden altından satır çizgisiyle kapanır, onay penceresinin nesneleri gibi. Ad bir bağlantıysa accent ve 500'dür."
+      >
+        <ng-template>
+          <div class="pair">
+            <naif-card kind="cluster" name="DC2.TnD.CL.01" context="DC2" statusText="Up">
+              <div naif-card-measure label="Hosts" [value]="3"></div>
+              <div naif-card-measure label="VMs" [value]="64"></div>
+              <div naifCardContext>
+                <ul naif-list aria-label="Nodes">
+                  @for (n of nodes; track n[0]) {
+                    <li naif-list-item>
+                      <naif-status naifListLead [state]="n[1] === 'Up' ? 'ok' : 'info'">{{
+                        n[1]
+                      }}</naif-status>
+                      <a naifListLink href="#list">{{ n[0] }}</a>
+                      <span naifListMeta>{{ n[2] }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </naif-card>
+            <naif-dialog inline heading="Move 3 VMs to HV-DC2-N04?" size="s">
+              <p class="ask">Each keeps running; memory is copied while the guest works.</p>
+              <ul naif-list>
+                @for (v of vms; track v[0]) {
+                  <li naif-list-item mono>
+                    <naif-icon naifListLead name="vm" />
+                    {{ v[0] }}
+                    <span naifListDetail mono>{{ v[1] }}</span>
+                    <span naifListMeta>{{ v[2] }} <span class="unit">GB</span></span>
+                  </li>
+                }
+              </ul>
+              <naif-dialog-footer>
+                <button naif-button variant="quiet">Cancel</button>
+                <button naif-button variant="primary">Move 3 VMs</button>
+              </naif-dialog-footer>
+            </naif-dialog>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Sayfada ve boşken"
+        description="Sayfanın kendi bilgisi zeminde kalır: liste metnin arasında, üstünden altından cetvelle kapanır. Gösterecek bir şey yoksa boş liste çizilmez; yerinde durum bileşeni durur, sheet'in bandı yerinde kalır (§19)."
+      >
+        <ng-template>
+          <div class="pair">
+            <div class="page">
+              <p class="say">Before the cluster is upgraded:</p>
+              <ul naif-list aria-label="Checks">
+                @for (c of checks; track c[1]) {
+                  <li naif-list-item>
+                    <naif-status naifListLead [state]="c[0]">{{ c[2] }}</naif-status>
+                    {{ c[1] }}
+                  </li>
+                }
+              </ul>
+            </div>
+            <naif-sheet heading="Active alarms">
+              <naif-state state="empty" noun="alarms" heading="No active alarms" />
+            </naif-sheet>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        of="NaifList"
+        [rows]="[
+          [
+            'ul[naif-list], ol[naif-list]',
+            'component',
+            '—',
+            'Liste: satırlar tek ızgarada; çizgisi yerinden',
+          ],
+          [
+            'li[naif-list-item]',
+            'component',
+            '—',
+            'Satır: baş · başlık ve ayrıntı · bilgi · eylem',
+          ],
+          ['mono', 'boolean', 'false', 'Başlık bir tanımlayıcı: mono'],
+          ['[naifListLead]', 'directive', '—', 'Baştaki durum, tür ya da saat; ortak kolon'],
+          ['[naifListDetail]', 'directive', '—', 'Başlığın altındaki sessiz satır; mono girdisi'],
+          ['[naifListMeta]', 'directive', '—', 'Sondaki sessiz söz: saat, sayı; sona yaslı'],
+          ['[naifListAction]', 'directive', '—', 'Eylem; kendi sekme durağı, satırı uzatmaz'],
+          [
+            'a|button[naifListLink]',
+            'directive',
+            '—',
+            'Başlık bir yol; sheet içinde satırın tamamı',
+          ],
+          ['current', 'boolean', 'false', 'Şimdi gösterilen: aria-current, seçim tonu'],
+        ]"
+      />
+    </section>
+  `,
+  styles: [
+    SECTION_STYLES,
+    `
+      .wide {
+        max-width: 760px;
+      }
+      .narrow {
+        max-width: 520px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      .ask,
+      .say {
+        margin: 0 0 12px;
+      }
+      .say {
+        font: var(--nf-type-body);
+        color: var(--nf-text-secondary);
+      }
+      .unit {
+        color: var(--nf-text-tertiary);
+      }
+      code {
+        font: var(--nf-type-mono);
+      }
+      @media (max-width: 720px) {
+        .pair {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    `,
+  ],
+})
+export class ListSection {
+  protected readonly alarms: Alarm[] = [
+    {
+      state: 'critical',
+      said: 'Critical',
+      what: 'Node unreachable',
+      object: 'HV-DC2-N05',
+      at: '14:20',
+    },
+    {
+      state: 'watch',
+      said: 'Watch',
+      what: 'Datastore latency above 40 ms for 10 minutes',
+      object: 'DC2.CSV.Prd.Int.T01.L001',
+      at: '11:46',
+    },
+    {
+      state: 'watch',
+      said: 'Watch',
+      what: 'Checkpoint older than 30 days',
+      object: 'SQL-PRD-01',
+      at: 'Nov 30',
+      acked: 'ops-storage',
+    },
+  ];
+  protected readonly runs: Run[] = [
+    { id: 412, state: 'ok', said: 'Done', scope: 'nightly · 2.4 TB', took: '42 min' },
+    {
+      id: 411,
+      state: 'critical',
+      said: 'Failed',
+      scope: 'nightly · stopped at 61%',
+      took: '18 min',
+    },
+    { id: 410, state: 'ok', said: 'Done', scope: 'weekly full · 9.1 TB', took: '3 h 05 min' },
+    { id: 409, state: 'ok', said: 'Done', scope: 'nightly · 2.3 TB', took: '40 min' },
+  ];
+  protected readonly shown = signal(412);
+  protected readonly nodes = [
+    ['HV-DC2-N01', 'Up', '24 VMs'],
+    ['HV-DC2-N02', 'Paused', '0 VMs'],
+    ['HV-DC2-N03', 'Up', '40 VMs'],
+  ];
+  protected readonly vms = [
+    ['SQL-PRD-01', 'HV-DC2-N01', '128'],
+    ['MQ-PRD-01', 'HV-DC2-N01', '32'],
+    ['JUMP-ADM-02', 'HV-DC2-N03', '8'],
+  ];
+  protected readonly checks: [NaifStatusState, string, string][] = [
+    ['ok', 'Quorum holds with one node down', 'Ready'],
+    ['watch', 'HV-DC2-N02 is paused and drained', 'Watch'],
+    ['ok', 'Every CSV is reachable from every node', 'Ready'],
+  ];
+}

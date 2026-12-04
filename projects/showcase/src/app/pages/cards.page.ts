@@ -5,16 +5,17 @@ import { Page } from '../ui/page';
 import { SheetSection } from './cards/sheet.section';
 import { ObjectCardSection } from './cards/object-card.section';
 import { PropertySheetSection } from './cards/property-sheet.section';
+import { ListSection } from './cards/list.section';
 
 /**
  * Phase 3, the objects (spec §6, §11, §13): the sheet a data surface is laid
- * on, the card that stands for another object, and the property sheet that
- * holds an object's configuration.
+ * on, the card that stands for another object, the property sheet that
+ * holds an object's configuration, and the list of a few things (K-42).
  */
 @Component({
   selector: 'app-cards-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Fihrist, SheetSection, ObjectCardSection, PropertySheetSection],
+  imports: [Page, Fihrist, SheetSection, ObjectCardSection, PropertySheetSection, ListSection],
   template: `
     <app-page
       label="Faz 3 · §6, §11, §13"
@@ -25,12 +26,13 @@ import { PropertySheetSection } from './cards/property-sheet.section';
         <p class="nf-note">
           <b>Ortak dil</b>sheet zemin · line-frame çerçeve · band şerit · line-row satır
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §6, §11, §13</p>
+        <p class="nf-note"><b>Kaynak</b>spec §6, §11, §13; K-42</p>
       </div>
       <app-fihrist route="kartlar" [entries]="entries" />
       <app-sheet-section />
       <app-object-card-section />
       <app-property-sheet-section />
+      <app-list-section />
     </app-page>
   `,
 })

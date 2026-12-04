@@ -20,6 +20,18 @@ change what was there.
   goes to the new step's heading on each move. Decision K-38.
 - **Words:** `NaifText` has `steps`, `stepOf`, `stepDone`, `incomplete`,
   `back`, `next` and `submitting`, for the wizard.
+- **List** (`@akcelik/naif/list`): `ul[naif-list]` / `ol[naif-list]` and
+  `li[naif-list-item]`, with `[naifListLead]`, `[naifListDetail]`,
+  `[naifListMeta]`, `[naifListAction]` and `a|button[naifListLink]` — a short
+  list of things with a state: alarms, findings, the members of a group, the
+  objects an action will touch. The rows share one grid, so every title
+  starts on one line whatever the row holds. The list takes its lines from
+  where it stands: edge to edge on `line-row` straight in a sheet,
+  `line-divider` in a card, `line-row` in a dialog, `line-rule` on the page.
+  Straight in a sheet, a row whose title is a `naifListLink` is a target as
+  a tree's row is; `current` marks the one shown. A row is the datagrid's
+  height in either density; under 400 px its meta and action go under the
+  title. Decision K-42.
 - **Checked on every push** (in the repository, not the package): every
   showcase page in Chrome and Firefox, with axe and for hydration; and every
   figure, in light, dark and compact, compared pixel for pixel with the
