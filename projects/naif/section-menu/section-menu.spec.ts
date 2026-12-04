@@ -129,8 +129,9 @@ describe('NaifSectionMenu', () => {
         c.classList.contains(`naif-section-menu__${p}`),
       );
     expect([...cpu.children].map(part)).toEqual(['label', 'value', 'trailing', 'badge']);
-    expect(cpu.getAttribute('aria-label'), 'its name, with the pauses').toBe(
-      'Processor, 8 vCPU, 2',
+    expect(cpu.hasAttribute('aria-label'), 'named by what it shows').toBe(false);
+    expect(cpu.textContent!.replace(/\s+/g, ' ').trim(), 'its words read apart').toBe(
+      'Processor 8 vCPU 2',
     );
     expect(mem.querySelector('.naif-section-menu__dot')!.classList).toContain(
       'naif-section-menu--warning',

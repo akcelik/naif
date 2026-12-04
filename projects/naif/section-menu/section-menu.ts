@@ -107,14 +107,15 @@ export interface NaifMenuSection {
         <naif-icon class="naif-section-menu__icon" [name]="item.icon" [size]="16" />
       }
       <span class="naif-section-menu__label">{{ item.label }}</span>
+      <!-- Kept spaces: the row's name is its words, read apart ("Memory 64 GiB"). -->
       @if (item.value) {
-        <span class="naif-section-menu__value">{{ item.value }}</span>
+        &ngsp;<span class="naif-section-menu__value">{{ item.value }}</span>
       }
       @if (item.trailingIcon) {
         <naif-icon class="naif-section-menu__trailing" [name]="item.trailingIcon" [size]="14" />
       }
       @if (hasBadge(item)) {
-        <span
+        &ngsp;<span
           class="naif-section-menu__badge naif-section-menu--{{ item.badgeStatus ?? 'accent' }}"
         >
           {{ item.badge }}
@@ -132,7 +133,6 @@ export interface NaifMenuSection {
           type="button"
           class="naif-section-menu__item naif-section-menu__item--off"
           aria-disabled="true"
-          [attr.aria-label]="itemName(item)"
           [naifTooltip]="item.disabledReason ?? ''"
           (click)="pick(item, $event)"
         >
@@ -141,7 +141,6 @@ export interface NaifMenuSection {
       } @else if (item.routerLink !== undefined) {
         <a
           class="naif-section-menu__item"
-          [attr.aria-label]="itemName(item)"
           [routerLink]="routes().get(item)!.commands"
           [queryParams]="routes().get(item)!.queryParams"
           [fragment]="routes().get(item)!.fragment"
@@ -154,7 +153,6 @@ export interface NaifMenuSection {
       } @else if (item.href) {
         <a
           class="naif-section-menu__item"
-          [attr.aria-label]="itemName(item)"
           [attr.href]="item.href"
           [class.naif-section-menu__item--active]="item.id === activeId()"
           [attr.aria-current]="item.id === activeId() ? 'page' : null"
@@ -166,7 +164,6 @@ export interface NaifMenuSection {
         <button
           type="button"
           class="naif-section-menu__item"
-          [attr.aria-label]="itemName(item)"
           [class.naif-section-menu__item--active]="item.id === activeId()"
           [attr.aria-current]="item.id === activeId() ? 'page' : null"
           (click)="pick(item)"
@@ -508,11 +505,6 @@ export class NaifSectionMenu {
    * The name a line with a value is read by, with the pauses in it:
    * "Processor, 8 vCPU, 2". A line without one keeps its own.
    */
-  protected itemName(item: NaifMenuLink): string | null {
-    if (!item.value) return null;
-    const badge = this.hasBadge(item) ? `${item.badge}` : '';
-    return [item.label, item.value, badge].filter(Boolean).join(', ');
-  }
 
   /**
    * The current line: `activeId` when it is set, else whether the router is

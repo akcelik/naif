@@ -271,7 +271,9 @@ export class NaifWindows {
         box-sizing: border-box;
         min-height: 40px;
         padding-block: 0;
-        padding-inline: 16px 6px;
+        /* The controls stand clear of the corner grip: 24 px round its
+           centre touch nothing else (WCAG 2.5.8). */
+        padding-inline: 16px 20px;
         border-bottom: 1px solid var(--nf-line-row);
         background: var(--nf-surface-band);
         cursor: move;
