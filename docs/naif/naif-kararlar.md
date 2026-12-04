@@ -764,7 +764,9 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Satırın tamamı yalnız sheet'te hedeftir; çünkü hover tonunun kenardan kenara bir satırı vardır. Kartta yazıdan başlayan bir satırın zemini metnin kenarına yapışırdı.
   - Başlık butonu form içinde gönderme yapmaz (`type="button"`, verilmişse verilen kalır).
 - **Dar:** 400 px'ten dar listede (dialog footer'ının eşiği) bilgi ve eylem başlığın altına iner, baş iki satırın ortasında durur. 320 px'te taşma yok.
-- **Yön:** bilgi kendi yönünü alır (`dir="auto"`): sayı ve birimi her dilde soldan sağa okunur, sağdan sola bir dildeki söz kendi yönünde. Liste sağdan sola düzende aynalanır.
+- **Yön:** bilginin sözleri kendi yönünü alır (`unicode-bidi: plaintext`): sayı ve birimi her dilde soldan sağa okunur, sağdan sola bir dildeki söz kendi yönünde. Yerleşim sayfanın yönündedir. Liste sağdan sola düzende aynalanır.
+  - İlk yazılışta `dir="auto"` idi. Güçlü harfi olmayan bir içerik (satır içi ilerleme, K-43) onunla soldan sağa yerleşiyor, çizgi sağdan sola sayfada soldan doluyordu. `plaintext` yalnız metnin yönünü belirler.
+  - `plaintext` yalnız düz sözlere uygulanır. Bilgideki bir Naif bileşeni (durum, ilerleme) sayfanın yönünde yerleşir; yoksa İngilizce bir durumun noktası sağdan sola sayfada sözcüğe yapışıyordu (metin soldan sağa, kenar boşluğu sağdan sola).
 - **Boş:** boş liste çizilmez. Yerinde durum bileşeni durur (§19); sheet'in bandı yerinde kalır.
 - **Bilerek dışarıda bırakılanlar:**
   - Satırın başında renkli şerit (UIStruct'taki `status`): durum baştaki `naif-status` ile, sözüyle söylenir; renk bir şeridin süsü olmaz.
@@ -774,4 +776,26 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Pasif satır: pasif olan eylemdir, gerekçesini butonun kendisi söyler (`disabledReason`).
   - Onay penceresinin nesne listesi kendi 36 px satırlarıyla kaldı (bilerek farklı): sabit yükseklikte bir özet; liste bileşenine taşınması görsel bir değişiklik olur, gerekirse ayrıca.
 - **Vitrin:** Kabuk ve kartlar sayfasında "Liste" bölümü: sheet'te alarmlar, ana ve ayrıntı (dinlenen, hover, gösterilen, odak), kartta ve pencerede, sayfada ve boşken.
-- **Denendi:** 12 birim testi. Chrome ve Firefox'ta açık ve koyu, rahat ve sık, 320 px ve sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.
+- **Denendi:** 11 birim testi. Chrome ve Firefox'ta açık ve koyu, rahat ve sık, 320 px ve sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.
+
+**K-43 — İlerleme: süren bir işin ne kadarının bittiği.** (1.0'dan önceki eksiklerden: bir altyapı konsolunda yükleme, indirme, kopya ve geri yükleme sürerken sayfanın kendisinde gösterilir. Naif'te belirli ilerleme yalnız toast'ın, görev çubuğunun ve meşgul butonun içindeydi; sayfaya konacak bir ilerleme çubuğu yoktu. Meter'ın `progress` girdisi dolguyu accent yapar ama `role="meter"` kalır: ekran okuyucu için bir ölçüdür, süren iş değil.)
+- **Yer:** `naif-progress`, `@akcelik/naif/meter` girişinde, meter'ın yanında: ikisi de 2 px çizgiyle çizilen ölçülerdir. Yeni bir giriş noktası açılmadı.
+- **Girdiler:** `label` (zorunlu; adı), `value` (0–100, `null` bilinmiyor), `valueText` ("1.2 GB of 4.0 GB"), `note` (altta sessiz satır), `inline`, `surface` (meter'ınki gibi `sheet | ground`).
+- **Çizim:** meter'ın başı ve çizgisi.
+  - Ad 12.5 `text-tertiary` solda; sağda söz `text-secondary` ve pay 600, % ayrı ve sessiz; çizgiden 7 px yukarıda.
+  - 2 px iz: sheet'te `line-divider`, zeminde `line-rule`. Dolgu `accent`, en az 2 px: elde süren işin rengi (toast, görev çubuğu, meşgul buton).
+  - Not 12.5 `text-tertiary`, çizginin 7 px altında: süren adım, kalan süre.
+- **Pay bilinmiyor:** dolgu yükleme çizgisinin vuruşudur, genişliğin üçte biri, `--nf-motion-loading` ile kayar (spec §19). Azaltılmış harekette tam genişlikte, %40 opaklıkta durur. Yeni bir hareket eklenmedi; üç hareketten biri.
+- **Bitince:** çizgi gider, sonucu bir söz söyler (durum, toast). İlerleme yeşile ya da kırmızıya dönmez: renk bir durumdur; iş bitti diye çizgi durum rengi almaz. Toast'taki, görev çubuğundaki ve ledger'daki kural budur. UIStruct'taki `status` girdisi bu yüzden yok.
+- **Satırda (`inline`):** 56 px çizgi ve 10 px sonra pay (ledger'ın süren hücresi). Ad gösterilmez, söylenir; not çizilmez.
+  - Pay, o dilde yazılmış "100%"ün yerini baştan tutar (görünmez bir eşi aynı hücrede durur). Böylece bir kolonun çizgileri payları ne olursa olsun aynı yerde durur. Yazılmış bir genişlik yoktur.
+- **Erişilebilirlik:** `role="progressbar"`, `label` adıdır. Pay `aria-valuenow`, `valueText` onunla birlikte `aria-valuetext` olur ("30%, 1.2 GB of 4.0 GB"). Pay bilinmiyorsa değer öznitelikleri yoktur. Not `aria-describedby` ile tanımlar.
+  - İlerlerken hiçbir şey duyurulmaz (spec §18: ilerleme yüzdeleri duyurulmaz). Ekran okuyucu payı oraya geldiğinde duyar.
+  - Zorla renk kipinde iz `GrayText`, dolgu `Highlight`.
+- **Yön:** sağdan sola sayfada çizgi sağdan dolar, kayış sağdan başlar. Pay `dir="ltr"`, söz kendi yönünde (`dir="auto"`).
+- **Sayı:** `LOCALE_ID` ile, en çok bir ondalık (meter'ınki gibi; K-21).
+- **Liste düzeltmesi (K-42):** listenin bilgi kolonu `dir="auto"` taşıyordu. Satır içi ilerleme onunla soldan sağa yerleşiyordu. Artık yalnız düz sözler `unicode-bidi: plaintext` alır; bileşenler sayfanın yönünde yerleşir (K-42'deki not).
+- **Meter'ın `progress` girdisi** kaldı. Ledger onu `aria-hidden` bir çizgi olarak kullanır, anlamı hücrenin sözleri taşır. Belgesi artık tek başına duran işin `naif-progress` olduğunu söylüyor.
+- **Bilerek dışarıda bırakılanlar:** durum rengi (`status`), parçalı çubuk (`segments`) ve işaretler (`markers`). Parçalı ve işaretli çubuklar süren iş değil bir dağılımın ölçüsüdür, meter ailesinin ayrı bir işidir. Görünür ad ya da değer anahtarları (`visibleLabel`, `showValue`) da yok: ad ve pay hep görünür, satırda ad söylenir.
+- **Vitrin:** Temel kontroller sayfasında "İlerleme" bölümü, meter'dan sonra: pay belli (en küçük pay dahil), pay bilinmiyor (zeminde ve sheet'te), satırda ve bitince.
+- **Denendi:** 11 birim testi. Chrome'da açık ve koyu, rahat ve sık, 320 px ve sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.

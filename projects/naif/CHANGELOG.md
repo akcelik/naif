@@ -32,6 +32,14 @@ change what was there.
   a tree's row is; `current` marks the one shown. A row is the datagrid's
   height in either density; under 400 px its meta and action go under the
   title. Decision K-42.
+- **Progress** (`naif-progress`, in `@akcelik/naif/meter`): work under way —
+  an upload, a copy, a restore — and how much of it is done. The meter's
+  2px line in the accent, the name above it, the share (and `valueText`,
+  "1.2 GB of 4.0 GB") on the right, a quiet `note` under it. A share not
+  known drifts as the loading line does. `inline` is a 56px line and the
+  share after it, for a row; the lines of a column stand in one place. It
+  is a `progressbar`, and says nothing as it moves. When the work ends, it
+  goes and a word says how it ended. Decision K-43.
 - **Checked on every push** (in the repository, not the package): every
   showcase page in Chrome and Firefox, with axe and for hydration; and every
   figure, in light, dark and compact, compared pixel for pixel with the

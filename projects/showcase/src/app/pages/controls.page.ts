@@ -6,6 +6,7 @@ import { ButtonSection } from './controls/button.section';
 import { ChoiceSection } from './controls/choice.section';
 import { DisplaySection } from './controls/display.section';
 import { FieldSection } from './controls/field.section';
+import { ProgressSection } from './controls/progress.section';
 
 /**
  * Phase 2, the basic controls (spec §7–§9): a chapter of the book, one bâb
@@ -15,7 +16,15 @@ import { FieldSection } from './controls/field.section';
 @Component({
   selector: 'app-controls-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Fihrist, ButtonSection, FieldSection, ChoiceSection, DisplaySection],
+  imports: [
+    Page,
+    Fihrist,
+    ButtonSection,
+    FieldSection,
+    ChoiceSection,
+    DisplaySection,
+    ProgressSection,
+  ],
   template: `
     <app-page
       label="Faz 2 · §7–§9"
@@ -27,13 +36,14 @@ import { FieldSection } from './controls/field.section';
           <b>Ortak dil</b>dinlenme plaka · hover bir ton koyu · etkileşim soluk çini mavisi · hata
           soluk kırmızı
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §7–§9; kararlar K-7, K-8, K-10</p>
+        <p class="nf-note"><b>Kaynak</b>spec §7–§9; kararlar K-7, K-8, K-10, K-43</p>
       </div>
       <app-fihrist route="kontroller" [entries]="controls" [anchor]="anchor" />
       <app-button-section />
       <app-field-section />
       <app-choice-section />
       <app-display-section />
+      <app-progress-section />
     </app-page>
   `,
 })

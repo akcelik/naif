@@ -1543,6 +1543,22 @@ export declare class NaifMeter {
     readonly progress: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
+@Component
+  selector: "naif-progress"
+  input label required
+  input value
+  input valueText
+  input note
+  input inline
+  input surface
+export declare class NaifProgress {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly value: import("@angular/core").InputSignal<number | null | undefined>;
+    readonly valueText: import("@angular/core").InputSignal<string>;
+    readonly note: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly surface: import("@angular/core").InputSignal<NaifMeterSurface>;
+}
 ```
 
 ## @akcelik/naif/overlay

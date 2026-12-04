@@ -195,7 +195,9 @@ export class NaifMeter {
   readonly quiet = input(false, { transform: booleanAttribute });
   /**
    * Work under way, not a measure: the fill is the accent (spec §12 ledger,
-   * "a 56px accent meter"), the colour of interaction, not of a state.
+   * "a 56px accent meter"), the colour of interaction, not of a state. It
+   * stays a meter to assistive technology; work shown on its own is a
+   * `naif-progress`.
    */
   readonly progress = input(false, { transform: booleanAttribute });
   /**

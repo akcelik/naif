@@ -190,6 +190,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifMeter naif-meter progress usage capacity kapasite doluluk',
   },
   {
+    name: 'Progress',
+    section: '§9',
+    phase: '2',
+    progress: 'done',
+    path: '/kontroller',
+    keys: 'NaifProgress naif-progress progressbar upload download percent ilerleme yükleme yüzde',
+  },
+  {
     name: 'Overlay',
     section: '§17',
     phase: '2b',

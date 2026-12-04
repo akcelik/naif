@@ -40,8 +40,9 @@ export class NaifListDetail {
 /**
  * Quiet words at the end of a row — a time, a count, a size — standing
  * at the end of their column: `<span naifListMeta>2 min ago</span>`.
- * They take their own direction: a number with its unit reads left to
- * right in every language, words in a right-to-left one read in theirs.
+ * Plain words take their own direction: a number with its unit reads left
+ * to right in every language, words in a right-to-left one read in theirs.
+ * A status or a progress there is laid out the page's way.
  */
 @Directive({ selector: '[naifListMeta]' })
 export class NaifListMeta {}
@@ -118,7 +119,7 @@ const OWN = 'a, button, input, select, textarea, label, summary, [tabindex], [co
       <span class="naif-list-item__title"><ng-content /></span
       ><ng-content select="[naifListDetail]" />
     </div>
-    <div class="naif-list-item__meta" dir="auto"><ng-content select="[naifListMeta]" /></div>
+    <div class="naif-list-item__meta"><ng-content select="[naifListMeta]" /></div>
     <div class="naif-list-item__action"><ng-content select="[naifListAction]" /></div>`,
   host: {
     class: 'naif-list-item',
@@ -277,6 +278,13 @@ export class NaifListItem {
         letter-spacing: var(--nf-type-mono-tracking);
       }
       /* A time, a count: quiet, at the end of its column. */
+      /* Plain words take their own direction — a number with its unit
+         reads left to right in every language. A component there (a
+         status, an inline progress) is laid out the page's way, as in the
+         lead: its dot before its word, its line filling from the start. */
+      .naif-list-item__meta > :not([class*='naif-']) {
+        unicode-bidi: plaintext;
+      }
       .naif-list-item__meta {
         grid-column: 3;
         justify-self: end;

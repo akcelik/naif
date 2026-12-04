@@ -100,11 +100,6 @@ describe('NaifList', () => {
     ]);
   });
 
-  it('lets the meta take its own direction: a number and its unit read left to right', () => {
-    const { q } = setup();
-    expect(q('li.full .naif-list-item__meta').getAttribute('dir')).toBe('auto');
-  });
-
   it('leaves the parts a row does not have empty, so that they take no room', () => {
     const { q } = setup();
     const row = q('li.bare');
