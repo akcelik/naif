@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { NAIF_ICONS, NAIF_ICON_NAMES, NAIF_SPEC_ICONS } from './glyphs';
+import { NAIF_ICONS, NAIF_ICON_ALIASES, NAIF_ICON_NAMES, NAIF_SPEC_ICONS } from './glyphs';
 import { NaifIcon, naifIconWeight, registerNaifIcon } from './icon';
 
 function render(name: string, inputs: Record<string, unknown> = {}) {
@@ -126,5 +126,15 @@ describe('NaifIcon', () => {
     expect(NAIF_SPEC_ICONS.length).toBe(46);
     for (const name of NAIF_SPEC_ICONS) expect(NAIF_ICONS[name], name).toBeTruthy();
     expect(NAIF_ICON_NAMES.length).toBe(Object.keys(NAIF_ICONS).length);
+  });
+
+  it("draws UIStruct's names as Naif's, with Naif's pen", () => {
+    expect(NAIF_ICON_ALIASES['unlink']).toBe('link-off');
+    for (const [from, to] of Object.entries(NAIF_ICON_ALIASES)) {
+      expect(NAIF_ICONS[to], `${from} → ${to}`).toBeTruthy();
+      expect(NAIF_ICONS[from as keyof typeof NAIF_ICONS], from).toBeUndefined();
+    }
+    expect(render('unlink').svg.innerHTML).toBe(render('link-off').svg.innerHTML);
+    expect(naifIconWeight('unlink')).toBe(naifIconWeight('link-off'));
   });
 });

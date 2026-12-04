@@ -47,6 +47,38 @@ change what was there.
   the danger plate. Under 720 px it is one column and the picture goes.
   Decision K-48.
 - **Words:** `NaifText` has `environment`, the sign-in band's name.
+- **Form fields** from UIStruct, each sitting in `naif-field` as an input
+  does and taking its label, hint, error and size from it (decision K-50):
+  - **Password** (`@akcelik/naif/password`): `naif-password` — an eye that
+    shows what was typed while pressed (`aria-pressed`, one name), a Caps
+    Lock note read from a key, and with `meter` a new password's strength:
+    a word and a 2 px line along the plate's foot. `naifPasswordScore`.
+  - **Number** (`@akcelik/naif/number`): `naif-number` — a spinbutton with
+    `min`, `max` and `step`; arrows, Page Up and Down, Home and End; − and +
+    after the unit, out of the tab order. Typing is free; leaving the field
+    holds the value to its bounds.
+  - **Input mask** (`@akcelik/naif/input-mask`): `naif-input-mask` — a value
+    that keeps a shape (`9` digit, `A` letter, `H` hex, `*` either), left to
+    right in every language. `naifMask`, `NAIF_MASKS` (phone, national ID,
+    card, MAC, WWPN).
+  - **One-time code** (`@akcelik/naif/input-otp`): `naif-input-otp` — one
+    cell a character, a group named by the field; a pasted or filled-in
+    code spreads over the cells; `groupSize`, `masked`, `autofocus`.
+  - **File** (`@akcelik/naif/file`): `naif-file` — files dragged onto a
+    plate or chosen through the native picker, listed with their size and
+    a button that takes each away; dropped files are held to `accept`.
+    `naifFileAccepted`.
+  - **Range** (`@akcelik/naif/range`): `naif-range` — a slider on the native
+    range input: a 2 px track, the accent up to the value, a square knob;
+    `valueFormat` writes the value shown and read.
+- **Field:** a control can draw its own plates (`NaifFieldControl.ownsPlate`,
+  internal); the field then draws none. While its control is off, the
+  plate says `aria-disabled="true"`, so its unit is read as an inactive
+  control's text (the combobox and the new fields tell it).
+- **Icons:** `droplet` and `hexagon`; `NAIF_ICON_ALIASES` maps UIStruct's
+  icon names to Naif's, and `naif-icon` draws either.
+- **Words:** `NaifText` has `showPassword`, `capsLock`, `strength`,
+  `increment`, `decrement`, `character`, `dropFiles` and `browse`.
 
 ### Changed
 

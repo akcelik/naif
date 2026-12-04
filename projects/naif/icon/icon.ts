@@ -12,7 +12,7 @@ import {
   type InputSignal,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NAIF_GLYPH_ICONS, NAIF_ICONS, NaifIconKey } from './glyphs';
+import { NAIF_GLYPH_ICONS, NAIF_ICONS, NAIF_ICON_ALIASES, NaifIconKey } from './glyphs';
 import { NaifIconShape, naifIconShapes } from './shapes';
 
 /**
@@ -29,9 +29,15 @@ export type NaifIconWeight = 'glyph' | 'ui' | 'chevron';
 const registered = signal<ReadonlyMap<string, string>>(new Map());
 
 /** The drawing for a name: its own, never one the object prototype has ("constructor"). */
+/** A Naif name as it is; a UIStruct name as the Naif name it stands for. */
+function naifName(name: string): string {
+  return Object.hasOwn(NAIF_ICON_ALIASES, name) ? NAIF_ICON_ALIASES[name] : name;
+}
+
 function drawingOf(name: string): string | undefined {
-  return Object.hasOwn(NAIF_ICONS, name)
-    ? (NAIF_ICONS as Record<string, string>)[name]
+  const own = naifName(name);
+  return Object.hasOwn(NAIF_ICONS, own)
+    ? (NAIF_ICONS as Record<string, string>)[own]
     : registered().get(name);
 }
 
@@ -63,8 +69,9 @@ export function registerNaifIcon(name: string, markup: string): void {
 
 /** The weight a name is drawn with when the call site does not give one. */
 export function naifIconWeight(name: string): NaifIconWeight {
-  if (name.startsWith('chev-')) return 'chevron';
-  return NAIF_GLYPH_ICONS.has(name) ? 'glyph' : 'ui';
+  const own = naifName(name);
+  if (own.startsWith('chev-')) return 'chevron';
+  return NAIF_GLYPH_ICONS.has(own) ? 'glyph' : 'ui';
 }
 
 /**

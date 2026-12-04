@@ -5,6 +5,7 @@ import { Page } from '../ui/page';
 import { ButtonSection } from './controls/button.section';
 import { ChoiceSection } from './controls/choice.section';
 import { DisplaySection } from './controls/display.section';
+import { EntrySection } from './controls/entry.section';
 import { FieldSection } from './controls/field.section';
 import { ProgressSection } from './controls/progress.section';
 
@@ -21,6 +22,7 @@ import { ProgressSection } from './controls/progress.section';
     Fihrist,
     ButtonSection,
     FieldSection,
+    EntrySection,
     ChoiceSection,
     DisplaySection,
     ProgressSection,
@@ -36,11 +38,12 @@ import { ProgressSection } from './controls/progress.section';
           <b>Ortak dil</b>dinlenme plaka · hover bir ton koyu · etkileşim soluk çini mavisi · hata
           soluk kırmızı
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §7–§9; kararlar K-7, K-8, K-10, K-43</p>
+        <p class="nf-note"><b>Kaynak</b>spec §7–§9; kararlar K-7, K-8, K-10, K-43, K-50</p>
       </div>
       <app-fihrist route="kontroller" [entries]="controls" [anchor]="anchor" />
       <app-button-section />
       <app-field-section />
+      <app-entry-section />
       <app-choice-section />
       <app-display-section />
       <app-progress-section />

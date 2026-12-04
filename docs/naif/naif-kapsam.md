@@ -48,16 +48,16 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | forms / checkbox | `naif-checkbox` | var | |
 | forms / radio | `naif-radio-group`, `naif-radio` | var | |
 | forms / toggle | `naif-switch` | var | |
-| forms / password | — | yapılacak | Caps Lock, göster/gizle |
-| forms / file | — | yapılacak | |
-| forms / range | — | yapılacak | |
+| forms / password | `naif-password` | var | K-50 |
+| forms / file | `naif-file` | var | K-50 |
+| forms / range | `naif-range` | var | K-50 |
 | heatmap | — | yapılacak | |
 | hero | — | yapılacak | |
 | hotkeys | — | yapılacak | |
-| icon | `naif-icon` | kısmen | 4 ikon eksik (aşağıda) |
+| icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
 | inline-edit | `div[naif-property] editable` | kısmen | |
-| input-mask | — | yapılacak | |
-| input-otp | — | yapılacak | |
+| input-mask | `naif-input-mask` | var | K-50 |
+| input-otp | `naif-input-otp` | var | K-50 |
 | kbd | — | yapılacak | |
 | knob | — | yapılacak | |
 | layout / shell, header, footer, rail, nav | `naif-shell`, `header[naif-shell-bar]`, `footer[naif-taskbar]`, `nav[naif-shell-rail]`, `nav[naif-shell-nav]` | var | |
@@ -73,7 +73,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | metric-tile | `naif-stat-strip`, `div[naif-stat]` | eşleme | tek başına kutu yok; şeritte bir stat |
 | modal | `naif-dialog` | var | |
 | notification-center | görev çubuğu (`naif-tasks`) | kısmen | |
-| number | — | yapılacak | − / + adımlı alan |
+| number | `naif-number` | var | K-50 |
 | overlay | `@akcelik/naif/overlay` | var | |
 | pagination | — | yapılacak | |
 | popover | — | yapılacak | |
@@ -118,11 +118,11 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 
 ## İkonlar
 
-UIStruct'ın 161 ikonundan 157'si Naif'te var (Naif'te 200). Eksik: `droplet`, `hexagon`, `label`, `unlink`.
+UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon` eklendi; `unlink` Naif'teki `link-off`'tur; önceki sayımdaki `label` bir ikon değildi. Adı farklı olan 63 ikon `NAIF_ICON_ALIASES` ile UIStruct adıyla da çizilir (K-50).
 
 ## Sıra
 
-1. Formlar: password, input-otp, number, file, range, input-mask; dört ikon.
+1. ~~Formlar: password, input-otp, number, file, range, input-mask; ikonlar.~~ Bitti (K-50).
 2. Seçiciler: datepicker, datetime-picker, time-range, tree-select, cascade-select.
 3. Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.
 4. Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff.

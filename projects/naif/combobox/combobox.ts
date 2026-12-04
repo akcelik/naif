@@ -543,6 +543,8 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   protected readonly off = computed(
     () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
   );
+  /** @internal */
+  override readonly inactive = computed(() => this.off());
   protected readonly nativeOff = computed(
     () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
   );

@@ -40,6 +40,12 @@ export * from "@akcelik/naif/list";
 export * from "@akcelik/naif/code";
 export * from "@akcelik/naif/accordion";
 export * from "@akcelik/naif/sign-in";
+export * from "@akcelik/naif/password";
+export * from "@akcelik/naif/number";
+export * from "@akcelik/naif/input-otp";
+export * from "@akcelik/naif/input-mask";
+export * from "@akcelik/naif/file";
+export * from "@akcelik/naif/range";
 export * from "@akcelik/naif/shell";
 export * from "@akcelik/naif/loading";
 export * from "@akcelik/naif/datagrid";
@@ -1060,7 +1066,7 @@ export type NaifFieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSele
 export declare abstract class NaifFieldControl {
     readonly ownId: InputSignal<string | null | undefined>;
     readonly ownDescribedBy: InputSignal<string | null | undefined>;
-    readonly id: import("@angular/core").Signal<string>;
+    readonly id: Signal<string>;
     constructor();
 }
 @Component
@@ -1117,6 +1123,35 @@ export declare class NaifCopy {
     readonly text: import("@angular/core").InputSignal<string | (() => string)>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly copiedLabel: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/file
+
+```ts
+export declare function naifFileAccepted(file: File, accept: string): boolean;
+@Component
+  selector: "naif-file"
+  input multiple
+  input accept
+  input disabled
+  input dropLabel
+  input browseLabel
+  input removeLabel
+export declare class NaifFile extends NaifFieldControl implements ControlValueAccessor {
+    readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly accept: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dropLabel: import("@angular/core").InputSignal<string>;
+    readonly browseLabel: import("@angular/core").InputSignal<string>;
+    readonly removeLabel: import("@angular/core").InputSignal<string>;
+    readonly files: import("@angular/core").WritableSignal<File[]>;
+    readonly dragging: import("@angular/core").WritableSignal<boolean>;
+    remove(file: File): void;
+    writeValue(value: File[] | null): void;
+    registerOnChange(fn: (value: File[]) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -1206,6 +1241,7 @@ export declare const NAIF_ICONS: {
     readonly download: "…";
     readonly 'drag-handle': "…";
     readonly 'dual-control': "…";
+    readonly droplet: "…";
     readonly ethernet: "…";
     readonly event: "…";
     readonly 'exit-fullscreen': "…";
@@ -1229,6 +1265,7 @@ export declare const NAIF_ICONS: {
     readonly hba: "…";
     readonly hearing: "…";
     readonly help: "…";
+    readonly hexagon: "…";
     readonly history: "…";
     readonly home: "…";
     readonly host: "…";
@@ -1350,6 +1387,7 @@ export type NaifIconKey = NaifIconName | (string & {});
 export declare const NAIF_ICON_NAMES: readonly NaifIconName[];
 export declare const NAIF_SPEC_ICONS: readonly NaifIconName[];
 export declare const NAIF_GLYPH_ICONS: ReadonlySet<string>;
+export declare const NAIF_ICON_ALIASES: Readonly<Record<string, NaifIconName>>;
 export type NaifIconWeight = 'glyph' | 'ui' | 'chevron';
 export declare function registerNaifIcon(name: string, markup: string): void;
 export declare function naifIconWeight(name: string): NaifIconWeight;
@@ -1365,6 +1403,66 @@ export declare class NaifIcon {
     readonly weight: InputSignal<NaifIconWeight | undefined>;
     readonly label: InputSignal<string>;
     constructor();
+}
+```
+
+## @akcelik/naif/input-mask
+
+```ts
+export declare const NAIF_MASKS: {
+    readonly phoneTr: "(999) 999 99 99";
+    readonly nationalIdTr: "99999999999";
+    readonly creditCard: "9999 9999 9999 9999";
+    readonly mac: "HH:HH:HH:HH:HH:HH";
+    readonly wwpn: "HH:HH:HH:HH:HH:HH:HH:HH";
+};
+export declare function naifMask(raw: string, mask: string, uppercase?: boolean): string;
+@Component
+  selector: "naif-input-mask"
+  input mask required
+  input placeholder
+  input uppercase
+  input disabled
+export declare class NaifInputMask extends NaifFieldControl implements ControlValueAccessor {
+    readonly mask: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly uppercase: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly display: import("@angular/core").WritableSignal<string>;
+    writeValue(value: string | null): void;
+    registerOnChange(fn: (value: string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/input-otp
+
+```ts
+@Component
+  selector: "naif-input-otp"
+  input length
+  input masked
+  input autofocus
+  input groupSize
+  input fill
+  input align
+  input disabled
+export declare class NaifInputOtp extends NaifFieldControl implements ControlValueAccessor {
+    readonly length: import("@angular/core").InputSignal<number>;
+    readonly masked: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly autofocus: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly groupSize: import("@angular/core").InputSignal<number>;
+    readonly fill: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly align: import("@angular/core").InputSignal<"start" | "center" | "end">;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly slots: import("@angular/core").WritableSignal<string[]>;
+    constructor();
+    focus(index?: number): void;
+    writeValue(value: string | null): void;
+    registerOnChange(fn: (value: string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -1626,6 +1724,36 @@ export declare class NaifProgress {
 }
 ```
 
+## @akcelik/naif/number
+
+```ts
+@Component
+  selector: "naif-number"
+  input min
+  input max
+  input step
+  input placeholder
+  input ariaLabel
+  input incrementLabel
+  input decrementLabel
+  input disabled
+export declare class NaifNumber extends NaifFieldControl implements ControlValueAccessor {
+    readonly min: import("@angular/core").InputSignal<number | null>;
+    readonly max: import("@angular/core").InputSignal<number | null>;
+    readonly step: import("@angular/core").InputSignal<number>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly incrementLabel: import("@angular/core").InputSignal<string>;
+    readonly decrementLabel: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").WritableSignal<number | null>;
+    writeValue(value: number | null): void;
+    registerOnChange(fn: (value: number | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
 ## @akcelik/naif/overlay
 
 ```ts
@@ -1701,6 +1829,40 @@ export declare class NaifPageHeader {
     readonly label: InputSignal<string>;
     readonly heading: InputSignal<string>;
     readonly level: InputSignal<1 | 2 | 3 | 4>;
+}
+```
+
+## @akcelik/naif/password
+
+```ts
+export declare function naifPasswordScore(value: string): number;
+@Component
+  selector: "naif-password"
+  input placeholder
+  input meter
+  input disabled
+  input strengthLabels
+  input showLabel
+  input hideLabel
+  input autocomplete
+  input capsLockText
+  output capsLock
+export declare class NaifPassword extends NaifFieldControl implements ControlValueAccessor {
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly meter: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly strengthLabels: import("@angular/core").InputSignal<readonly string[]>;
+    readonly showLabel: import("@angular/core").InputSignal<string>;
+    readonly hideLabel: import("@angular/core").InputSignal<string>;
+    readonly autocomplete: import("@angular/core").InputSignal<string>;
+    readonly capsLockText: import("@angular/core").InputSignal<string>;
+    readonly capsLock: import("@angular/core").OutputEmitterRef<boolean>;
+    readonly value: import("@angular/core").WritableSignal<string>;
+    readonly revealed: import("@angular/core").WritableSignal<boolean>;
+    writeValue(value: string | null): void;
+    registerOnChange(fn: (value: string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -1819,6 +1981,32 @@ export declare class NaifRadio<T = string> {
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
     readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
+}
+```
+
+## @akcelik/naif/range
+
+```ts
+@Component
+  selector: "naif-range"
+  input min
+  input max
+  input step
+  input showValue
+  input valueFormat
+  input disabled
+export declare class NaifRange extends NaifFieldControl implements ControlValueAccessor {
+    readonly min: import("@angular/core").InputSignal<number>;
+    readonly max: import("@angular/core").InputSignal<number>;
+    readonly step: import("@angular/core").InputSignal<number>;
+    readonly showValue: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly valueFormat: import("@angular/core").InputSignal<((value: number) => string) | null>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").WritableSignal<number>;
+    writeValue(value: number | null): void;
+    registerOnChange(fn: (value: number) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -2611,6 +2799,14 @@ export interface NaifText {
     more: (count: string) => string;
     advisory: string;
     environment: string;
+    showPassword: string;
+    capsLock: string;
+    strength: readonly string[];
+    increment: string;
+    decrement: string;
+    character: (index: number, count: number) => string;
+    dropFiles: string;
+    browse: string;
     steps: string;
     stepOf: (step: string, count: string) => string;
     stepDone: (step: string) => string;

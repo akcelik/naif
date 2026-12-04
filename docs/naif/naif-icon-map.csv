@@ -60,6 +60,7 @@ deployment,deployment,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 dns,dns,yeniden çiz,glyph,kare düğümlü hiyerarşi: network ile ayrışır
 download,download,yeniden çiz,ui,
 drag-handle,dragHandle,yeniden çiz,ui,
+droplet,droplet,UIStruct çizimi,ui,damla: sıvı soğutma, su
 dual-control,dualControl,yeniden çiz,ui,
 ethernet,ethernet,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 event,bolt,yeniden çiz,ui,anlam adı
@@ -84,6 +85,7 @@ grid,grid,yeniden çiz,ui,dört ayrı kare artık cluster çizimi; grid tek çer
 hba,hba,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 hearing,hearing,yeniden çiz,ui,
 help,help,yeniden çiz,ui,
+hexagon,hexagon,UIStruct çizimi,glyph,altıgen: bir ürünün markası
 history,history,yeniden çiz,ui,
 home,home,yeniden çiz,ui,
 host,host,yeniden çiz,glyph,yuvarlak köşe kaldırıldı

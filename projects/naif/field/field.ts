@@ -11,7 +11,9 @@ import {
   forwardRef,
   inject,
   input,
+  signal,
   type InputSignal,
+  type Signal,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
@@ -22,6 +24,8 @@ const text = (value: string | null | undefined): string => value ?? '';
 /** The native element a field wires: its label is for it, a press on the plate focuses it. */
 export type NaifFieldElement =
   HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement;
+
+const NEVER_OFF: Signal<boolean> = signal(false).asReadonly();
 
 /**
  * What a field holds: the native control a `naif-input` or `naif-select`
@@ -59,6 +63,20 @@ export abstract class NaifFieldControl {
   }
   /** False where the control binds the wiring on its `element` itself. */
   protected readonly wiresHost: boolean = true;
+  /**
+   * True where the control draws its own plates — a code's cells, a file's
+   * zone, a range's track: the field then draws none round it, and keeps
+   * its label, hint and error.
+   * @internal
+   */
+  readonly ownsPlate: boolean = false;
+  /**
+   * Whether the control is off, where the control knows it. The plate then
+   * says so (`aria-disabled`), so its unit and words are read as part of an
+   * inactive control, as a disabled input's own text is.
+   * @internal
+   */
+  readonly inactive: Signal<boolean> = NEVER_OFF;
   /** @internal */
   abstract readonly kind: 'input' | 'textarea' | 'select' | 'combobox';
   /**
@@ -134,7 +152,11 @@ export abstract class NaifFieldControl {
       [attr.for]="control()?.id() || controlId"
       >{{ label() }}</label
     >
-    <div class="naif-field__plate" (mousedown)="focusControl($event)">
+    <div
+      class="naif-field__plate"
+      [attr.aria-disabled]="control()?.inactive() ? 'true' : null"
+      (mousedown)="focusControl($event)"
+    >
       @if (shownIcon(); as name) {
         <naif-icon class="naif-field__icon" [name]="name" [size]="14" />
       }
@@ -158,6 +180,7 @@ export abstract class NaifFieldControl {
     '[class.naif-field--error]': '!!error()',
     '[class.naif-field--select]': "kind() === 'select'",
     '[class.naif-field--multiline]': "kind() === 'textarea'",
+    '[class.naif-field--bare]': '!!control()?.ownsPlate',
   },
   styles: [
     `
@@ -233,6 +256,14 @@ export abstract class NaifFieldControl {
         background: var(--nf-fill-plate);
         color: var(--nf-text-disabled);
         --naif-field-quiet: var(--nf-text-disabled);
+      }
+      /* A control with plates of its own: the field draws no plate round
+         it and leaves its tones to the control. */
+      .naif-field--bare > .naif-field__plate,
+      .naif-field--bare > .naif-field__plate:is(:hover, :focus-within, [data-naif-state] > *) {
+        height: auto;
+        padding: 0;
+        background: none;
       }
       .naif-field--multiline > .naif-field__plate {
         height: auto;
@@ -334,6 +365,11 @@ export abstract class NaifFieldControl {
         .naif-field__plate:is(:focus-within, [data-naif-state~='focus'] > *) {
           outline: 1px solid Highlight;
           outline-offset: 2px;
+        }
+        .naif-field--bare > .naif-field__plate,
+        .naif-field--bare > .naif-field__plate:is(:focus-within, [data-naif-state] > *) {
+          border: 0;
+          outline: 0;
         }
         .naif-field__plate:has(
           > :disabled,

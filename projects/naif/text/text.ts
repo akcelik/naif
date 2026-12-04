@@ -70,6 +70,20 @@ export interface NaifText {
   advisory: string;
   /** A sign-in page's band, to a screen reader: what kind of install this is. */
   environment: string;
+  /** A password's eye: shows what was typed while pressed. */
+  showPassword: string;
+  /** Said beside a password while Caps Lock is on. */
+  capsLock: string;
+  /** A new password's strength, weakest to strongest. */
+  strength: readonly string[];
+  /** A number's + and −. */
+  increment: string;
+  decrement: string;
+  /** One cell of a one-time code: "Character 2 of 6". */
+  character: (index: number, count: number) => string;
+  /** A file picker's zone: "Drag files here or" and the word that opens the picker. */
+  dropFiles: string;
+  browse: string;
   /** A wizard's list of steps, its name. */
   steps: string;
   /** Where a wizard stands: "Step 2 of 4". */
@@ -119,6 +133,14 @@ export const NAIF_TEXT_EN: NaifText = {
   more: (count) => `+${count} more`,
   advisory: 'Advisory',
   environment: 'Environment',
+  showPassword: 'Show password',
+  capsLock: 'Caps Lock is on',
+  strength: ['Weak', 'Fair', 'Good', 'Strong'],
+  increment: 'Increment',
+  decrement: 'Decrement',
+  character: (index, count) => `Character ${index} of ${count}`,
+  dropFiles: 'Drag files here or',
+  browse: 'browse',
   steps: 'Steps',
   stepOf: (step, count) => `Step ${step} of ${count}`,
   stepDone: (step) => `${step}, done`,
