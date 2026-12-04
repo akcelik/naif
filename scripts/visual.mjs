@@ -31,9 +31,11 @@
  * - A unit that differs or is gone fails; a new one is listed. The report
  *   (visual-artifacts/index.html) shows each as base, head and the
  *   difference (red: changed pixels; orange: where one is larger).
- * - A difference meant is said in a commit: a `Visual-change:` trailer on
- *   any commit between the base and HEAD ("Visual-change: the wizard is in
- *   the index of Katmanlar"). Then the run passes, and still reports.
+ * - A difference meant is said in a commit: a `Visual-change:` line in the
+ *   message of any commit between the base and HEAD ("Visual-change: the
+ *   wizard is in the index of Katmanlar"), at the start of a line, in any
+ *   paragraph — not only in git's trailer block, which is the last
+ *   paragraph alone. Then the run passes, and still reports.
  *
  * Exit: 0 the same, or the differences acknowledged; 1 differences not
  * acknowledged; 2 it could not run.
@@ -640,14 +642,11 @@ const differing = found.filter((f) => f.kind !== 'new');
 const fresh = found.filter((f) => f.kind === 'new');
 let acknowledged = [];
 if (differing.length) {
-  const said = git(
-    'log',
-    `--format=%(trailers:key=${TRAILER},valueonly,separator=%x0a)`,
-    `${base}..HEAD`,
-  );
-  acknowledged = said
-    .split('\n')
-    .map((s) => s.trim())
+  // Every message whole: a line set apart from Co-Authored-By by a blank
+  // line is no trailer to git, and it was meant all the same.
+  const said = git('log', '--format=%B', `${base}..HEAD`);
+  acknowledged = [...said.matchAll(new RegExp(`^${TRAILER}:[ \\t]*(.+)$`, 'gm'))]
+    .map((m) => m[1].trim())
     .filter(Boolean);
 }
 
@@ -708,6 +707,6 @@ if (acknowledged.length) {
 }
 console.error(
   `✗ visual: ${differing.length} unit(s) differ from ${base.slice(0, 8)}; ${where}\n` +
-    `  If meant, say what changed in a commit trailer: "${TRAILER}: …"`,
+    `  If meant, say what changed in a commit message line: "${TRAILER}: …"`,
 );
 process.exit(1);

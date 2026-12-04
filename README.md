@@ -83,7 +83,7 @@ figure: every page in light, dark and light compact, in Chrome
 the base is built again, in a worktree of its own, on the same machine. Each
 difference is shown in `visual-artifacts/index.html` as base, head and the
 difference. A difference that is meant is said in the commit that makes it,
-with a trailer:
+with a line of its message (at the start of a line, in any paragraph):
 
 ```text
 Visual-change: the wizard is in the index of Katmanlar

@@ -112,14 +112,18 @@ async function chrome({ reducedMotion = false, timezone, pictures = false } = {}
     'chrome',
     timezone,
   );
-  // Chrome writes the port it chose into the profile.
+  // Chrome writes the port it chose into the profile. A cold CI runner has
+  // taken more than ten seconds; the port may also be written before it
+  // answers.
   let url;
-  for (let i = 0; i < 100 && !url; i++) {
+  for (let i = 0; i < 300 && !url; i++) {
     const file = join(profile, 'DevToolsActivePort');
     if (existsSync(file)) {
       const [port] = readFileSync(file, 'utf8').split('\n');
       if (port) {
-        const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        const pages = await fetch(`http://127.0.0.1:${port}/json/list`)
+          .then((r) => r.json())
+          .catch(() => []);
         url = pages.find((t) => t.type === 'page')?.webSocketDebuggerUrl;
       }
     }
