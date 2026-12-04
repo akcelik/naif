@@ -67,7 +67,7 @@ export function naifPasswordScore(value: string): number {
       [disabled]="isDisabled()"
       [attr.autocomplete]="autocomplete()"
       [attr.aria-describedby]="inputDescribedBy()"
-      [attr.aria-invalid]="field?.error() ? 'true' : null"
+      [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       (input)="onInput($event)"
       (keydown)="onKey($event)"
       (keyup)="onKey($event)"

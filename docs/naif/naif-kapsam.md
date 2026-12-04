@@ -17,14 +17,14 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | breadcrumb | `naif-breadcrumb` | var | |
 | button | `button[naif-button]`, `naif-button-group` | var | |
 | card | `naif-card`, `naif-card-grid` | var | |
-| cascade-select | — | yapılacak | |
+| cascade-select | `naif-cascade-select` | var | K-51 |
 | change | — | yapılacak | eski → yeni değer |
 | charts / chart | `naif-time-series`, `naif-bar-ranking`, `naif-small-multiples` | kısmen | |
 | charts / donut | — | yapılacak | |
 | charts / gauge | `naif-meter` | kısmen | |
 | charts / sparkline | — | yapılacak | |
 | chat | — | yapılacak | |
-| chips | `naif-tag`, `button[naif-tag-add]` | kısmen | |
+| chips | `naif-chips` (alanda yazılan etiketler); `naif-tag`, `button[naif-tag-add]` | var | K-51 |
 | code | `naif-code` | var | K-45 |
 | color-picker | — | yapılacak | |
 | combobox | `naif-combobox` | var | |
@@ -33,8 +33,8 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | context-menu | `[naifContextMenu]` | var | K-46 |
 | copy | `naif-copy` | var | |
 | datagrid | `naif-datagrid` | var | |
-| datepicker | — | yapılacak | |
-| datetime-picker | — | yapılacak | |
+| datepicker | `naif-datepicker` | var | K-51 |
+| datetime-picker | `naif-datetime-picker` | var | K-51 |
 | description-list | `naif-property-sheet`, `div[naif-property]`, `naif-readonly` | eşleme | satır `strctDesc` → `div[naif-property]` (`mono` aynı); `inline` → `naif-stat-strip`; `align` ve `labelWidth` yok, ad sütunu sheet'in; formda `naif-readonly` |
 | diff | — | yapılacak | |
 | divider | — | yapılacak | |
@@ -55,7 +55,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | hero | — | yapılacak | |
 | hotkeys | — | yapılacak | |
 | icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
-| inline-edit | `div[naif-property] editable` | kısmen | |
+| inline-edit | `naif-inline-edit`; özellik sayfasında `div[naif-property] editable` | var | K-51 |
 | input-mask | `naif-input-mask` | var | K-50 |
 | input-otp | `naif-input-otp` | var | K-50 |
 | kbd | — | yapılacak | |
@@ -82,7 +82,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | qr | — | yapılacak | |
 | rating | — | yapılacak | |
 | reorder | — | yapılacak | |
-| searchbox | `naif-field` + `input type="search"` | kısmen | |
+| searchbox | `naif-searchbox` | var | K-51; `(search)` → `(searched)` |
 | section-header | `naif-sheet` başlığı, `naif-property-sheet` | eşleme | `appearance="overline"` → sheet'in band başlığı (LABEL); `level` → `headingLevel`; eylemler → `[naifSheetActions]`. Çerçevesiz bir bölüm başlığı yapılacak |
 | section-menu | — | yapılacak | |
 | segmented | `naif-segmented` | var | |
@@ -101,7 +101,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | tabs | `naif-tabs` | var | |
 | tag | `naif-tag` | var | |
 | theme | `NaifTheme`, `NaifDensity` | var | |
-| time-range | — | yapılacak | |
+| time-range | `naif-time-range` (`NaifTimeRangePicker`) | var | K-51 |
 | timeline | `naif-ledger` | kısmen | |
 | toast | `naif-toast` | var | |
 | toolbar | — | yapılacak | |
@@ -109,8 +109,8 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | tour | — | yapılacak | |
 | transfer | — | yapılacak | |
 | tree | `naif-tree` | var | |
-| tree-select | — | yapılacak | |
-| validation | alanın `error`'ı | kısmen | |
+| tree-select | `naif-tree-select` | var | K-51 |
+| validation | `naif-field` `validationState` ve `required`, `naif-cell-status` | var | K-51 |
 | watermark | — | yapılacak | |
 | window | — | yapılacak | |
 | wiring | — | yapılacak | |
@@ -123,7 +123,7 @@ UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon
 ## Sıra
 
 1. ~~Formlar: password, input-otp, number, file, range, input-mask; ikonlar.~~ Bitti (K-50).
-2. Seçiciler: datepicker, datetime-picker, time-range, tree-select, cascade-select.
+2. ~~Seçiciler: datepicker, datetime-picker, time-range, tree-select, cascade-select; formların kısmen kalanları: chips, searchbox, inline-edit, validation.~~ Bitti (K-51).
 3. Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.
 4. Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff.
 5. İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).

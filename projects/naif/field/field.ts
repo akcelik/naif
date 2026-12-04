@@ -17,6 +17,10 @@ import {
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
+import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifStatus } from '@akcelik/naif/status';
+import { NAIF_TEXT } from '@akcelik/naif/text';
+import { NaifValidationState, ɵnaifValidationMark } from '@akcelik/naif/validation';
 
 /** `null` and `undefined` read as "none", so `[error]="errors?.message"` just works. */
 const text = (value: string | null | undefined): string => value ?? '';
@@ -44,7 +48,8 @@ const NEVER_OFF: Signal<boolean> = signal(false).asReadonly();
   host: {
     '[attr.id]': 'wiresHost ? id() || null : null',
     '[attr.aria-describedby]': 'wiresHost ? describedBy() : null',
-    '[attr.aria-invalid]': 'wiresHost && field?.error() ? "true" : null',
+    '[attr.aria-invalid]': 'wiresHost && field?.invalid() ? "true" : null',
+    '[attr.aria-required]': 'wiresHost && field?.required() ? "true" : null',
   },
 })
 export abstract class NaifFieldControl {
@@ -145,13 +150,13 @@ export abstract class NaifFieldControl {
   selector: 'naif-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon],
-  template: `<label
+  imports: [NaifIcon, NaifLoadingLine, NaifStatus],
+  template: `<!-- prettier-ignore -->
+    <label
       class="naif-field__label"
       [class.naif-field__label--hidden]="labelHidden()"
       [attr.for]="control()?.id() || controlId"
-      >{{ label() }}</label
-    >
+    >{{ label() }}@if (required()) {<span class="naif-field__required" aria-hidden="true">*</span>}</label>
     <div
       class="naif-field__plate"
       [attr.aria-disabled]="control()?.inactive() ? 'true' : null"
@@ -167,8 +172,30 @@ export abstract class NaifFieldControl {
       @if (kind() === 'select') {
         <naif-icon class="naif-field__chevron" name="chev-d" [size]="12" />
       }
+      @if (stateStatus() === 'checking') {
+        <naif-loading-line
+          class="naif-field__checking"
+          active
+          [delayed]="false"
+          [label]="words.loading"
+          aria-hidden="true"
+        />
+      }
     </div>
-    @if (hint()) {
+    @if (stateMessage(); as message) {
+      <div
+        class="naif-field__hint naif-field__state naif-field__state--{{ stateStatus() }}"
+        aria-live="polite"
+        [attr.role]="stateStatus() === 'error' ? 'alert' : null"
+        [id]="hintId"
+      >
+        @if (stateMark(); as mark) {
+          <naif-status [state]="mark">{{ message }}</naif-status>
+        } @else {
+          {{ message }}
+        }
+      </div>
+    } @else if (hint()) {
       <div class="naif-field__hint" [id]="hintId">{{ hint() }}</div>
     }
     @if (error()) {
@@ -177,7 +204,8 @@ export abstract class NaifFieldControl {
   host: {
     class: 'naif-field',
     '[attr.data-naif-size]': 'size()',
-    '[class.naif-field--error]': '!!error()',
+    '[class.naif-field--error]': 'invalid()',
+    '[class.naif-field--checking]': "stateStatus() === 'checking'",
     '[class.naif-field--select]': "kind() === 'select'",
     '[class.naif-field--multiline]': "kind() === 'textarea'",
     '[class.naif-field--bare]': '!!control()?.ownsPlate',
@@ -201,6 +229,12 @@ export abstract class NaifFieldControl {
         letter-spacing: var(--nf-type-label-tracking);
         text-transform: uppercase;
         color: var(--nf-text-secondary);
+      }
+      /* Required: a mark after the label, in its own ink — colour is a
+         state (K-51), the asterisk is not one. For the eye; the control
+         says it to a screen reader (aria-required). */
+      .naif-field__required {
+        margin-inline-start: 3px;
       }
       .naif-field__label--hidden {
         position: absolute;
@@ -352,6 +386,22 @@ export abstract class NaifFieldControl {
       .naif-field__hint {
         color: var(--nf-text-tertiary);
       }
+      /* A check's verdict where the hint is (K-51): a status — mark and
+         words — wrapping as a hint does; under way, quiet words and the
+         2 px loading line along the plate's foot. */
+      .naif-field__state .naif-status {
+        white-space: normal;
+      }
+      .naif-field__state--ok,
+      .naif-field__state--accent,
+      .naif-field__state--info {
+        color: var(--nf-text-secondary);
+      }
+      .naif-field__checking.naif-loading-line {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+      }
       .naif-field__error {
         color: var(--nf-status-critical);
       }
@@ -413,6 +463,34 @@ export class NaifField {
    * `l` 40 px where the pointer is a finger (§15). The words keep their size.
    */
   readonly size = input<'s' | 'm' | 'l'>('m');
+  /**
+   * Required (UIStruct `strct-field`, K-51): a mark after the label, for the
+   * eye. A native control is told too (`aria-required`); give a component
+   * its own `required` where it has one.
+   */
+  readonly required = input(false, { transform: booleanAttribute });
+  /**
+   * A check and what it found (UIStruct `validationState`, K-51): while it
+   * runs, the 2 px loading line along the plate's foot; then its words in
+   * the hint's place, with the verdict's mark. `error` tints the plate as an
+   * error does; an `error` input of the field's own wins over it.
+   */
+  readonly validationState = input<NaifValidationState | null>(null);
+  protected readonly words = inject(NAIF_TEXT);
+
+  /** The check's status; `idle` with no state or while the field has an error of its own. */
+  protected readonly stateStatus = computed(() =>
+    this.error() ? 'idle' : (this.validationState()?.status ?? 'idle'),
+  );
+  protected readonly stateMessage = computed(() =>
+    this.stateStatus() === 'idle' ? '' : (this.validationState()?.message ?? ''),
+  );
+  protected readonly stateMark = computed(() => ɵnaifValidationMark(this.stateStatus()));
+  /**
+   * What is wrong is said: an error, or a check that found one.
+   * @internal
+   */
+  readonly invalid = computed(() => !!this.error() || this.stateStatus() === 'error');
 
   protected readonly control = contentChild(NaifFieldControl);
   protected readonly kind = computed(() => this.control()?.kind ?? 'input');
@@ -429,7 +507,7 @@ export class NaifField {
   readonly describedBy = computed(() =>
     [
       this.unit() ? this.unitId : '',
-      this.hint() ? this.hintId : '',
+      this.hint() || this.stateMessage() ? this.hintId : '',
       this.error() ? this.errorId : '',
     ].filter(Boolean),
   );

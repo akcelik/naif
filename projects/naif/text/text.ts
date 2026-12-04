@@ -99,6 +99,40 @@ export interface NaifText {
   submitting: string;
   /** Each kind's word, as a card's or a page header's LABEL starts ("Cluster · DC2"). */
   kinds: Record<NaifKind, string>;
+  // Batch 2, the pickers and the form gaps (K-51).
+  /** A date picker with nothing chosen. */
+  selectDate: string;
+  /** A date picker's calendar button. */
+  openCalendar: string;
+  /** A calendar's month buttons. */
+  previousMonth: string;
+  nextMonth: string;
+  /** A date and time picker's two time lists. */
+  hour: string;
+  minute: string;
+  /** A time range: its panel's name, its trigger with nothing chosen. */
+  timeRange: string;
+  selectTimeRange: string;
+  /** A time range's two groups, the absolute range's ends and its button. */
+  quickRanges: string;
+  absoluteRange: string;
+  from: string;
+  to: string;
+  apply: string;
+  /** A time range whose end comes before its start. */
+  rangeOrder: string;
+  /** A tree select or a cascade with nothing to choose from. */
+  noItems: string;
+  /** A tree select's ×. */
+  clearSelection: string;
+  /** A search box's placeholder, and its ×. */
+  search: string;
+  clearSearch: string;
+  /** An inline edit with no value. */
+  empty: string;
+  /** Said once an inline edit is saved: "Changed to SQL-PRD-02", or "Value cleared". */
+  changedTo: (value: string) => string;
+  valueCleared: string;
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -157,6 +191,28 @@ export const NAIF_TEXT_EN: NaifText = {
     datacenter: 'Datacenter',
     vswitch: 'Virtual switch',
   },
+  // Batch 2, the pickers and the form gaps (K-51).
+  selectDate: 'Select a date',
+  openCalendar: 'Open calendar',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  hour: 'Hour',
+  minute: 'Minute',
+  timeRange: 'Time range',
+  selectTimeRange: 'Select time range',
+  quickRanges: 'Quick ranges',
+  absoluteRange: 'Absolute range',
+  from: 'From',
+  to: 'To',
+  apply: 'Apply',
+  rangeOrder: '"From" must be before "To".',
+  noItems: 'No items',
+  clearSelection: 'Clear selection',
+  search: 'Search',
+  clearSearch: 'Clear search',
+  empty: 'Empty',
+  changedTo: (value) => `Changed to ${value}`,
+  valueCleared: 'Value cleared',
 };
 
 export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {

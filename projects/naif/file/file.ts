@@ -82,7 +82,7 @@ export function naifFileAccepted(file: File, accept: string): boolean {
         class="naif-file__native"
         [attr.id]="id() || null"
         [attr.aria-describedby]="inputDescribedBy()"
-        [attr.aria-invalid]="field?.error() ? 'true' : null"
+        [attr.aria-invalid]="field?.invalid() ? 'true' : null"
         [multiple]="multiple()"
         [accept]="accept()"
         [disabled]="isDisabled()"
