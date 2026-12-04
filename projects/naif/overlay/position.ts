@@ -137,6 +137,54 @@ export function naifPlace(
 }
 
 /**
+ * Place a layer of `size` at a point — a context menu, where the pointer
+ * pressed. The mat's corner meets the point (`offset`, 6 px by default):
+ * the layer opens below it and after it in the text direction, and turns
+ * to the other side on each axis at the edge of the screen. Too tall for
+ * either side, it is cut to the larger room.
+ */
+export function naifPlaceAt(
+  point: { x: number; y: number },
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+  placement: NaifPlacement = {},
+  rtl = false,
+): NaifPlaced {
+  const offset = placement.offset ?? 6;
+  const margin = placement.margin ?? 8;
+  const { width, height } = size;
+
+  const room = {
+    right: viewport.width - margin - (point.x + offset),
+    left: point.x - offset - margin,
+    below: viewport.height - margin - (point.y + offset),
+    above: point.y - offset - margin,
+  };
+  // After the point in the text direction; before it when only that fits.
+  const after = rtl ? 'left' : 'right';
+  const before = rtl ? 'right' : 'left';
+  const along = room[after] >= width || room[after] >= room[before] ? after : before;
+  const left = along === 'right' ? point.x + offset : point.x - offset - width;
+
+  let side: NaifSide = 'below';
+  if (room.below < height && room.above > room.below) side = 'above';
+  const fits = room[side];
+  const cut = height > fits ? Math.max(0, Math.floor(fits)) : null;
+  const tall = cut ?? height;
+  const top = side === 'below' ? point.y + offset : point.y - offset - tall;
+
+  const clamp = (v: number, size: number, span: number) =>
+    Math.max(margin, Math.min(v, span - margin - size));
+  const placed: NaifPlaced = {
+    top: Math.round(clamp(top, tall, viewport.height)),
+    left: Math.round(clamp(left, width, viewport.width)),
+    side,
+  };
+  if (cut !== null) placed.maxHeight = cut;
+  return placed;
+}
+
+/**
  * Place `panel` next to `anchor` now: it reads both boxes, writes the
  * panel's `top` and `left` (the panel is `position: fixed`, `.naif-layer`)
  * and its `data-naif-side`. With `matchWidth` the panel's `min-width` is the
@@ -146,6 +194,7 @@ export function naifPosition(
   anchor: Element,
   panel: HTMLElement,
   placement: NaifPlacement = {},
+  at?: { x: number; y: number } | null,
 ): NaifPlaced {
   const box = anchor.getBoundingClientRect();
   if (placement.matchWidth) panel.style.minWidth = `${Math.round(box.width)}px`;
@@ -154,16 +203,11 @@ export function naifPosition(
   panel.style.overflowY = '';
   const view = panel.ownerDocument.defaultView;
   const rtl = view ? view.getComputedStyle(anchor).direction === 'rtl' : false;
-  const placed = naifPlace(
-    box,
-    { width: panel.offsetWidth, height: panel.offsetHeight },
-    {
-      width: view?.innerWidth ?? 0,
-      height: view?.innerHeight ?? 0,
-    },
-    placement,
-    rtl,
-  );
+  const size = { width: panel.offsetWidth, height: panel.offsetHeight };
+  const viewport = { width: view?.innerWidth ?? 0, height: view?.innerHeight ?? 0 };
+  const placed = at
+    ? naifPlaceAt(at, size, viewport, placement, rtl)
+    : naifPlace(box, size, viewport, placement, rtl);
   panel.style.top = `${placed.top}px`;
   panel.style.left = `${placed.left}px`;
   if (placed.maxHeight !== undefined) {

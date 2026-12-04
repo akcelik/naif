@@ -21,6 +21,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { outputFromObservable } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
@@ -32,7 +33,12 @@ import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
 import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '@akcelik/naif/menu';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
-import { ɵnaifIsEmpty as naifIsEmpty, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import {
+  ɵnaifBrowserMenu as naifBrowserMenu,
+  ɵnaifIsEmpty as naifIsEmpty,
+  ɵnaifMenuKey as naifMenuKey,
+  ɵnaifWarn as naifWarn,
+} from '@akcelik/naif/core';
 import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_STALE } from '@akcelik/naif/status';
 import { NaifDensityMode } from '@akcelik/naif/theme';
@@ -689,6 +695,7 @@ interface ColumnRun<T> {
     '[class.naif-datagrid--activatable]': 'activatable()',
     '[attr.data-naif-density]': 'density() ?? null',
     '(click)': 'onClick($event)',
+    '(contextmenu)': 'onContextMenu($event)',
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocus($event, true)',
     '(focusout)': 'onFocus($event, false)',
@@ -1279,6 +1286,7 @@ export class NaifDatagrid<T = any> {
   });
 
   private readonly scrollEl = viewChild<ElementRef<HTMLElement>>('scroll');
+  private readonly actionCells = viewChildren(NaifDatagridActionCell);
   private readonly headEl = viewChild<ElementRef<HTMLElement>>('head');
   private readonly allBox = viewChild<NaifCheckbox, ElementRef<HTMLElement>>('all', {
     read: ElementRef,
@@ -2015,11 +2023,44 @@ export class NaifDatagrid<T = any> {
     if (row !== undefined) this.rowActivate.emit(row);
   }
 
+  /** A row's menu and the ⋯ that opens it, if the row has one. */
+  private rowMenuOf(tr: Element): { menu: NaifMenu; opener: HTMLElement } | null {
+    const slot = this.actionCells().find((s) => tr.contains(s.cell));
+    const menu = slot?.menu();
+    const opener = slot?.cell.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
+    return menu && opener ? { menu, opener } : null;
+  }
+
+  /**
+   * The right button on a row: the row's ⋯ menu, where the pointer pressed
+   * (K-46). The ⋯ is what opened it — its aria-expanded says so, and the
+   * focus goes back to it. A row with no menu, selected text, a field and
+   * Shift keep the browser's menu.
+   */
+  protected onContextMenu(event: MouseEvent): void {
+    const tr = this.rowOf(event.target);
+    if (!tr || naifBrowserMenu(event)) return;
+    if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
+    const found = this.rowMenuOf(tr);
+    if (!found) return;
+    event.preventDefault();
+    found.menu.openAt(found.opener, { x: event.clientX, y: event.clientY });
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
-    if (!this.activatable() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!this.activatable()) return;
     const tr = this.rowOf(event.target);
     // Keys on a control inside the row are the control's.
     if (!tr || event.target !== tr) return;
+    // Shift+F10 or the Menu key on the row: its ⋯ menu, beside the ⋯.
+    if (naifMenuKey(event)) {
+      const found = this.rowMenuOf(tr);
+      if (!found) return;
+      event.preventDefault();
+      found.menu.open(found.opener, 'first');
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rows = [...this.host.querySelectorAll<HTMLTableRowElement>('tr.naif-datagrid__row')];
     const at = rows.indexOf(tr);
     const row = this.rowById(tr.getAttribute('data-naif-id'));

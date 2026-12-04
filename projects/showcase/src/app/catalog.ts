@@ -211,7 +211,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifMenu NaifMenuItem NaifMenuTrigger naif-menu context menü',
+    keys: 'NaifMenu NaifMenuItem NaifMenuTrigger NaifContextMenu naif-menu naifContextMenu context menu right click sağ tık bağlam menüsü menü',
   },
   {
     name: 'Select panel',

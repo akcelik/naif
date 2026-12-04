@@ -802,6 +802,64 @@ describe('NaifDatagrid', () => {
       expect(host.ran).toEqual(['console VM-01']);
     });
 
+    it('the right button on a row opens its ⋯ menu where the pointer pressed (K-46)', () => {
+      const { rows, render } = setup();
+      const more = rows()[1].querySelector<HTMLButtonElement>('td.naif-datagrid__action > button')!;
+      const right = (target: Element, init: MouseEventInit = {}) => {
+        const event = new MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+          clientX: 200,
+          clientY: 100,
+          ...init,
+        });
+        target.dispatchEvent(event);
+        render();
+        return event;
+      };
+      expect(right(rows()[1].querySelector('td')!).defaultPrevented).toBe(true);
+      const menu = rows()[1].querySelector<HTMLElement>('naif-menu')!;
+      expect(menu.hidden).toBe(false);
+      expect(menu.style.left).toBe('206px');
+      expect(menu.style.top).toBe('106px');
+      // The ⋯ opened it: it says so, and the focus goes back to it.
+      expect(more.getAttribute('aria-expanded')).toBe('true');
+      expect(document.activeElement?.textContent?.trim()).toBe('Open console');
+      key(document.activeElement!, 'Escape');
+      render();
+      expect(menu.hidden).toBe(true);
+      expect(document.activeElement).toBe(more);
+      // Shift keeps the browser's menu.
+      expect(right(rows()[1].querySelector('td')!, { shiftKey: true }).defaultPrevented).toBe(false);
+      expect(menu.hidden).toBe(true);
+    });
+
+    it('a row with no menu keeps the browser’s', () => {
+      const { rows } = setup((h) => h.withActions.set(false));
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      rows()[0].querySelector('td')!.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('Shift+F10 on a row that takes the focus opens its menu beside the ⋯', () => {
+      const { rows, render } = setup((h) => h.activatable.set(true));
+      render();
+      rows()[0].focus();
+      const event = new KeyboardEvent('keydown', {
+        key: 'F10',
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      rows()[0].dispatchEvent(event);
+      render();
+      expect(event.defaultPrevented).toBe(true);
+      const menu = rows()[0].querySelector<HTMLElement>('naif-menu')!;
+      expect(menu.hidden).toBe(false);
+      expect(menu.getAttribute('data-naif-side')).toBe('below');
+      expect(document.activeElement?.textContent?.trim()).toBe('Open console');
+    });
+
     it('names the hidden header of the actions column', () => {
       const { grid } = setup();
       expect(grid.querySelector('thead th.naif-datagrid__action')?.textContent?.trim()).toBe(

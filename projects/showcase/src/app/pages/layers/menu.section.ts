@@ -1,11 +1,20 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   NaifButton,
+  NaifContextMenu,
   NaifIcon,
+  NaifList,
+  NaifListAction,
+  NaifListItem,
+  NaifListLead,
+  NaifListMeta,
   NaifMenu,
   NaifMenuDivider,
   NaifMenuItem,
   NaifMenuTrigger,
+  NaifSheet,
+  NaifStatus,
+  NaifStatusState,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -24,6 +33,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifMenuItem,
     NaifMenuDivider,
     NaifMenuTrigger,
+    NaifContextMenu,
+    NaifSheet,
+    NaifList,
+    NaifListItem,
+    NaifListLead,
+    NaifListMeta,
+    NaifListAction,
+    NaifStatus,
   ],
   template: `
     <section class="component" id="menu" aria-labelledby="menu-h">
@@ -51,6 +68,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <p class="nf-note">
           <b>Klavye</b>↑ ↓ döner · Home End · harf · Enter çalıştırır · Esc kapatır, odak
           tetikleyiciye · → alt menü, ← geri
+        </p>
+        <p class="nf-note">
+          <b>Sağ tık</b>aynı menü imleçte; paspartunun köşesi imlece değer, kenarda öbür yana döner.
+          Shift+F10, Menu tuşu odaktakinin yanında. Hep görünür bir tetikleyicinin kısayolu (K-46)
+        </p>
+        <p class="nf-note">
+          <b>Tarayıcının</b>seçili metinde, alanda ve Shift'le sağ tıkta tarayıcının menüsü kalır
         </p>
       </div>
 
@@ -198,6 +222,59 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Sağ tık: aynı menünün kısayolu"
+        description="Bir satıra sağ tıklayın: satırın ⋯ menüsü imlecin olduğu yerde açılır. Klavyede ⋯'ye gelip Shift+F10 ya da Menu tuşu da açar. Sağ tık görünmez ve dokunmatik ekranda bulunmaz; bu yüzden aynı menü hep görünür ⋯ ile de açılır. Bir adı seçip sağ tıklayan tarayıcının menüsünü bulur: seçili metin kopyalanabilsin. Shift'le sağ tık da tarayıcınındır."
+      >
+        <ng-template>
+          <naif-sheet class="vms" heading="Virtual machines">
+            <ul naif-list>
+              @for (vm of vms; track vm.name) {
+                <li
+                  naif-list-item
+                  mono
+                  [naifContextMenu]="vmMenu"
+                  (contextmenu)="vmShown.set(vm.name)"
+                >
+                  <naif-status naifListLead [state]="vm.state">{{ vm.said }}</naif-status>
+                  {{ vm.name }}
+                  <span naifListMeta>{{ vm.host }}</span>
+                  <button
+                    naif-button
+                    variant="ghost"
+                    size="s"
+                    icon="more"
+                    iconOnly
+                    naifListAction
+                    [attr.aria-label]="'Actions for ' + vm.name"
+                    [naifMenuTrigger]="vmMenu"
+                    (click)="vmShown.set(vm.name)"
+                    (keydown)="vmShown.set(vm.name)"
+                  ></button>
+                </li>
+              }
+            </ul>
+          </naif-sheet>
+          <p class="live__last vms__last" aria-live="polite">
+            <span class="live__key" lang="tr">Son eylem</span>
+            <span class="mono">{{ last() }}</span>
+          </p>
+          <naif-menu #vmMenu [context]="'VM · ' + vmShown()">
+            <button naif-menu-item icon="console" (click)="ran('Open console · ' + vmShown())">
+              Open console
+            </button>
+            <button naif-menu-item icon="ckpt" (click)="ran('Create checkpoint · ' + vmShown())">
+              Create checkpoint
+            </button>
+            <naif-menu-divider />
+            <button naif-menu-item icon="power" danger (click)="ran('Shut down… · ' + vmShown())">
+              Shut down…
+            </button>
+          </naif-menu>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifMenu"
         [rows]="[
@@ -215,6 +292,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['disabled', 'boolean', 'false', 'Gerekçesiz pasif; yine aria-disabled'],
           ['[naifSubmenu]', 'NaifMenu', '—', 'Yanında açılan alt menü; tek seviye'],
           ['naif-menu-divider', 'component', '—', 'role=separator; line-divider, 12 px içeride'],
+          [
+            '[naifContextMenu]',
+            'NaifMenu | null',
+            '—',
+            'Sağ tıkta imleçte, Shift+F10 ve Menu tuşunda yanında açar',
+          ],
+          ['openAt(opener, point)', 'method', '—', 'Bir noktada açar; odak kapanınca openera'],
         ]"
       />
     </section>
@@ -288,6 +372,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
         flex-wrap: wrap;
         align-items: center;
         gap: 12px;
+      }
+      .vms {
+        max-width: 560px;
+      }
+      .vms__last {
+        margin: 12px 0 0;
       }
       .live__last {
         display: flex;
@@ -434,6 +524,14 @@ export class MenuSection {
     { name: 'HV-DC2-N04', reason: 'drained', note: '' },
   ];
   protected readonly last = signal('—');
+  protected readonly vms: { name: string; state: NaifStatusState; said: string; host: string }[] =
+    [
+      { name: 'SQL-PRD-01', state: 'ok', said: 'Running', host: 'HV-DC2-N04' },
+      { name: 'WEB-03', state: 'ok', said: 'Running', host: 'HV-DC2-N02' },
+      { name: 'BUILD-11', state: 'info', said: 'Off', host: 'HV-DC2-N01' },
+    ];
+  /** The VM whose row opened the shared menu. */
+  protected readonly vmShown = signal('SQL-PRD-01');
 
   protected ran(action: string): void {
     this.last.set(action);

@@ -53,6 +53,11 @@ export type NaifDismissReason = 'outside' | 'scroll';
 export interface NaifLayerOptions {
   /** What opened the layer; it is placed next to this and counts as inside. */
   anchor: () => Element | null | undefined;
+  /**
+   * A point to open at in place of the anchor's side — a context menu, where
+   * the pointer pressed (viewport px). The anchor still counts as inside.
+   */
+  at?: () => { x: number; y: number } | null | undefined;
   placement?: NaifPlacement;
   /** The layer asks to close: a press outside it, a scroll of the page under it. */
   dismiss?: (reason: NaifDismissReason) => void;
@@ -133,7 +138,7 @@ export class NaifLayer {
   reposition(): NaifPlaced | null {
     const anchor = this.options.anchor();
     if (!this.shown || !anchor) return null;
-    return naifPosition(anchor, this.panel, this.options.placement);
+    return naifPosition(anchor, this.panel, this.options.placement, this.options.at?.());
   }
 
   /** Hide the panel. */

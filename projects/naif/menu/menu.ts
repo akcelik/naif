@@ -18,6 +18,7 @@ import {
   type InputSignal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
+import { ɵnaifBrowserMenu, ɵnaifInField, ɵnaifMenuKey } from '@akcelik/naif/core';
 import { NAIF_LAYER_STYLES, NaifLayer, NaifPlacement } from '@akcelik/naif/overlay';
 
 let nextId = 0;
@@ -82,6 +83,9 @@ const TYPEAHEAD_RESET = 500;
     '[attr.aria-labelledby]': 'labelledBy()',
     '(keydown)': 'onKeydown($event)',
     '(click)': 'onClick($event)',
+    // The right button in an open menu opens nothing over it; nor does the
+    // browser's contextmenu event that follows the Menu key (K-46).
+    '(contextmenu)': '$event.preventDefault()',
   },
   styles: [
     NAIF_LAYER_STYLES,
@@ -294,6 +298,8 @@ export class NaifMenu implements OnInit, OnDestroy {
   protected readonly isSub = signal(false);
   private layer: NaifLayer | null = null;
   private layerPlacement: NaifPlacement = {};
+  /** Where a context menu opened (`openAt`); null beside its opener. */
+  private point: { x: number; y: number } | null = null;
   private parent: NaifMenu | null = null;
   private child: NaifMenu | null = null;
   private typed = '';
@@ -305,6 +311,7 @@ export class NaifMenu implements OnInit, OnDestroy {
     const placement = () => this.layerPlacement;
     this.layer = new NaifLayer(this.host, {
       anchor: () => this.opener(),
+      at: () => this.point,
       get placement() {
         return placement();
       },
@@ -326,6 +333,24 @@ export class NaifMenu implements OnInit, OnDestroy {
    * this; `parent` is the menu a submenu opens from.
    */
   open(anchor: HTMLElement, focus: NaifMenuFocus = 'first', parent: NaifMenu | null = null): void {
+    this.show(anchor, focus, parent, null);
+  }
+
+  /**
+   * Open at a point — a context menu, where the pointer pressed (viewport
+   * px) — for `opener`, which focus goes back to when it closes. Opened
+   * again from the same opener, it moves to the new point.
+   */
+  openAt(opener: HTMLElement, point: { x: number; y: number }, focus: NaifMenuFocus = 'first'): void {
+    this.show(opener, focus, null, point);
+  }
+
+  private show(
+    anchor: HTMLElement,
+    focus: NaifMenuFocus,
+    parent: NaifMenu | null,
+    point: { x: number; y: number } | null,
+  ): void {
     const layer = this.layer;
     if (!layer) return;
     if (this.opener() && this.opener() !== anchor) this.close();
@@ -341,6 +366,7 @@ export class NaifMenu implements OnInit, OnDestroy {
       : this.placement();
     const wasOpen = this.isOpen();
     this.isSub.set(!!parent);
+    this.point = point;
     this.opener.set(anchor);
     layer.open();
     if (focus) this.focusAt(focus === 'first' ? 0 : this.ownItems().length - 1);
@@ -358,6 +384,7 @@ export class NaifMenu implements OnInit, OnDestroy {
     const active = this.doc.activeElement;
     const hadFocus = !!active && this.host.contains(active);
     this.layer?.close();
+    this.point = null;
     this.opener.set(null);
     if (this.parent?.child === this) this.parent.child = null;
     this.parent = null;
@@ -691,5 +718,69 @@ export class NaifMenuTrigger {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     this.menu().open(this.host, event.key === 'ArrowDown' ? 'first' : 'last');
+  }
+}
+
+/** What can take the focus back when the menu closes. */
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
+
+/**
+ * Opens a menu from the right button, or from the keyboard's Shift+F10 and
+ * Menu key, on any element (K-46):
+ *
+ *   <a [routerLink]="vm.link" [naifContextMenu]="actions">{{ vm.name }}</a>
+ *   <button naif-button icon="more" iconOnly aria-label="Actions for SQL-PRD-01"
+ *           [naifMenuTrigger]="actions"></button>
+ *   <naif-menu #actions context="VM · SQL-PRD-01"> … </naif-menu>
+ *
+ * The right button opens the menu where the pointer pressed; the keys open
+ * it beside the element that has the focus, on its first item. What
+ * opened it — the link or button pressed, or else this element — takes the
+ * focus back when it closes.
+ *
+ * A context menu is a shortcut, never the only way: it cannot be seen, and
+ * a touch screen or a keyboard does not find it unless told. The same menu
+ * opens from a visible trigger too — a ⋯, a button.
+ *
+ * The browser keeps its own menu where it is wanted: on selected text (to
+ * copy it), in a field (to paste), and with Shift held (to open a link in a
+ * new tab, to inspect). With `null` the menu is the browser's everywhere.
+ */
+@Directive({
+  selector: '[naifContextMenu]',
+  host: {
+    '(contextmenu)': 'onContextMenu($event)',
+    '(keydown)': 'onKeydown($event)',
+  },
+})
+export class NaifContextMenu {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** The menu it opens; null leaves the browser's own. */
+  readonly menu = input.required<NaifMenu | null | undefined>({ alias: 'naifContextMenu' });
+
+  protected onContextMenu(event: MouseEvent): void {
+    const menu = this.menu();
+    // In a menu written inside this element, the press is the menu's.
+    if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
+    if (!menu || ɵnaifBrowserMenu(event)) return;
+    event.preventDefault();
+    menu.openAt(this.openerOf(event.target), { x: event.clientX, y: event.clientY });
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const menu = this.menu();
+    if (!menu || !ɵnaifMenuKey(event) || ɵnaifInField(event.target)) return;
+    if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
+    // The browser's contextmenu event, if one still follows, finds the
+    // focus on the menu's first item, and the menu keeps it.
+    event.preventDefault();
+    menu.open(this.openerOf(event.target), 'first');
+  }
+
+  /** The link or button pressed, inside this element; else this element. */
+  private openerOf(target: EventTarget | null): HTMLElement {
+    const element = target instanceof Element ? target : null;
+    const focusable = element?.closest<HTMLElement>(FOCUSABLE);
+    return focusable && this.host.contains(focusable) ? focusable : this.host;
   }
 }

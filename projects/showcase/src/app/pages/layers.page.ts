@@ -39,7 +39,7 @@ import { TooltipSection } from './layers/tooltip.section';
         <p class="nf-note">
           <b>Ortak dil</b>sheet zemin · 6 px paspartu · kenar yok · gölge yok · hareket yok
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §17; kararlar K-9, K-10</p>
+        <p class="nf-note"><b>Kaynak</b>spec §17; kararlar K-9, K-10, K-46</p>
       </div>
       <app-fihrist route="katmanlar" [entries]="layers" />
       <app-layer-foundation-section />

@@ -9,6 +9,11 @@ export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } fr
 export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';
 export { naifBreakable as ɵnaifBreakable, naifIsEmpty as ɵnaifIsEmpty } from './text-parts';
 export {
+  naifBrowserMenu as ɵnaifBrowserMenu,
+  naifMenuKey as ɵnaifMenuKey,
+  naifInField as ɵnaifInField,
+} from './browser-menu';
+export {
   NAIF_SHELL_REGIONS as ɵNAIF_SHELL_REGIONS,
   type NaifShellRegions as ɵNaifShellRegions,
 } from './shell-regions';

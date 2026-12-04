@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifMenu, NaifMenuDivider, NaifMenuItem, NaifMenuTrigger } from './menu';
+import { NaifContextMenu, NaifMenu, NaifMenuDivider, NaifMenuItem, NaifMenuTrigger } from './menu';
 
 @Component({
   imports: [NaifMenu, NaifMenuItem, NaifMenuDivider, NaifMenuTrigger],
@@ -335,5 +335,142 @@ describe('NaifMenu', () => {
     const menu = (fixture.nativeElement as HTMLElement).querySelector('naif-menu')!;
     expect(button.id).toBeTruthy();
     expect(menu.getAttribute('aria-labelledby')).toBe(button.id);
+  });
+});
+
+@Component({
+  imports: [NaifMenu, NaifMenuItem, NaifMenuTrigger, NaifContextMenu],
+  template: `
+    <div id="row" [naifContextMenu]="on() ? vm : null">
+      <a id="link" href="#vm">SQL-PRD-01</a>
+      <span id="plain">Running on HV-DC2-N04</span>
+      <input id="field" aria-label="Note" />
+    </div>
+    <button id="more" aria-label="Actions for SQL-PRD-01" [naifMenuTrigger]="vm"></button>
+    <naif-menu #vm id="vm" context="VM · SQL-PRD-01">
+      <button naif-menu-item (click)="log.push('console')">Open console</button>
+      <button naif-menu-item (click)="log.push('checkpoint')">Create checkpoint</button>
+    </naif-menu>
+  `,
+})
+class ContextHost {
+  on = signal(true);
+  log: string[] = [];
+}
+
+describe('NaifContextMenu (K-46)', () => {
+  function context() {
+    const fixture = TestBed.createComponent(ContextHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector(s) as T;
+    const right = (target: Element, init: MouseEventInit = {}) => {
+      const event = new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 120,
+        clientY: 80,
+        ...init,
+      });
+      target.dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    };
+    const items = [...q('#vm').querySelectorAll<HTMLButtonElement>('[naif-menu-item]')];
+    return { fixture, host: fixture.componentInstance, q, right, items, menu: q('#vm') };
+  }
+  afterEach(() => document.getSelection()?.removeAllRanges());
+
+  it('the right button opens the menu where the pointer pressed, on its first item', () => {
+    const { q, right, menu, items, fixture } = context();
+    const event = right(q('#link'));
+    expect(event.defaultPrevented, 'not the browser’s menu').toBe(true);
+    expect(menu.hidden).toBe(false);
+    // The mat's corner on the pointer: 6 px below it and after it.
+    expect(menu.style.left).toBe('126px');
+    expect(menu.style.top).toBe('86px');
+    expect(active()).toBe(items[0]);
+    // Esc gives the focus to what was pressed: the link.
+    key('Escape');
+    fixture.detectChanges();
+    expect(menu.hidden).toBe(true);
+    expect(active()).toBe(q('#link'));
+  });
+
+  it('pressed again elsewhere, it moves to the new point', () => {
+    const { q, right, menu } = context();
+    right(q('#plain'));
+    right(q('#plain'), { clientX: 300, clientY: 200 });
+    expect(menu.hidden).toBe(false);
+    expect(menu.style.left).toBe('306px');
+    expect(menu.style.top).toBe('206px');
+  });
+
+  it('opened from the visible trigger, it opens beside it as before', () => {
+    const { q, right, menu, fixture } = context();
+    right(q('#plain'));
+    key('Escape');
+    q('#more').click();
+    fixture.detectChanges();
+    expect(menu.hidden).toBe(false);
+    expect(q('#more').getAttribute('aria-expanded')).toBe('true');
+    expect(menu.getAttribute('data-naif-side')).toBe('below');
+  });
+
+  it('leaves the browser its menu: with Shift, in a field, on selected text', () => {
+    const { q, right, menu } = context();
+    expect(right(q('#link'), { shiftKey: true }).defaultPrevented, 'Shift').toBe(false);
+    expect(right(q('#field')).defaultPrevented, 'a field').toBe(false);
+    const range = document.createRange();
+    range.selectNodeContents(q('#plain'));
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(range);
+    expect(right(q('#plain')).defaultPrevented, 'selected text').toBe(false);
+    expect(menu.hidden).toBe(true);
+  });
+
+  it('Shift+F10 and the Menu key open it beside the focused element, on its first item', () => {
+    const { q, menu, items, fixture } = context();
+    const link = q('#link');
+    link.focus();
+    const event = new KeyboardEvent('keydown', {
+      key: 'F10',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    link.dispatchEvent(event);
+    fixture.detectChanges();
+    expect(event.defaultPrevented).toBe(true);
+    expect(menu.hidden).toBe(false);
+    expect(menu.getAttribute('data-naif-side')).toBe('below');
+    expect(active()).toBe(items[0]);
+    key('Escape');
+    expect(active()).toBe(link);
+    key('ContextMenu', link);
+    fixture.detectChanges();
+    expect(menu.hidden).toBe(false);
+  });
+
+  it('keys in a field are the field’s', () => {
+    const { q, menu } = context();
+    expect(key('ContextMenu', q('#field')).defaultPrevented).toBe(false);
+    expect(menu.hidden).toBe(true);
+  });
+
+  it('the right button in the open menu opens nothing over it', () => {
+    const { q, right, items } = context();
+    right(q('#link'));
+    expect(right(items[1]).defaultPrevented).toBe(true);
+    expect(active()).toBe(items[0]);
+  });
+
+  it('with null, the browser’s menu everywhere', () => {
+    const { q, right, menu, host, fixture } = context();
+    host.on.set(false);
+    fixture.detectChanges();
+    expect(right(q('#link')).defaultPrevented).toBe(false);
+    expect(key('ContextMenu', q('#link')).defaultPrevented).toBe(false);
+    expect(menu.hidden).toBe(true);
   });
 });

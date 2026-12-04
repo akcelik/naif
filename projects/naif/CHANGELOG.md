@@ -18,6 +18,23 @@ change what was there.
   many lines. The code reads left to right in every language. No colours
   of a language: colour is state. Decision K-45.
 - **Words:** `NaifText` has `code` and `copyCode`, for the code block.
+- **Context menu** (`@akcelik/naif/menu`): `[naifContextMenu]` opens a
+  `naif-menu` from the right button, where the pointer pressed, and from
+  Shift+F10 or the Menu key, beside the focused element. It is a shortcut
+  to a menu that a visible trigger opens too. The browser keeps its own
+  menu on selected text, in a field and with Shift held. Decision K-46.
+- **Menu:** `NaifMenu.openAt(opener, point)` opens a menu at a point; an
+  open menu keeps the right button inside it from opening anything over
+  it. `NaifLayerOptions.at` places a layer at a point, turning on each axis
+  at the edge of the screen.
+- **Datagrid:** the right button on a row opens the row's ⋯ menu at the
+  pointer; Shift+F10 or the Menu key on a row that takes the focus opens it
+  beside the ⋯.
+
+### Changed
+
+- **Tree:** the right button opens a row's menu where the pointer pressed,
+  not at the row's start.
 
 ## 0.7.0 — 2026-12-04
 

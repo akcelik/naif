@@ -668,6 +668,28 @@ describe('NaifTree', () => {
         el.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant'),
       ).toBe(row.id);
     });
+
+    it('the right button opens the row’s menu where the pointer pressed (K-46)', () => {
+      const fixture = TestBed.createComponent(WithMenu);
+      fixture.detectChanges();
+      TestBed.tick();
+      const el = fixture.nativeElement as HTMLElement;
+      const row = el.querySelector<HTMLElement>('[role="treeitem"][data-naif-id="DC1"]')!;
+      const event = new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 140,
+        clientY: 90,
+      });
+      row.dispatchEvent(event);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(event.defaultPrevented).toBe(true);
+      const menu = el.querySelector<HTMLElement>('naif-menu')!;
+      expect(menu.textContent).toContain('DC1');
+      expect(menu.style.left).toBe('146px');
+      expect(menu.style.top).toBe('96px');
+    });
   });
 
   describe('a branch whose children come later (D-5)', () => {

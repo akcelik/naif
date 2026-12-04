@@ -1,4 +1,12 @@
-import { DestroyRef, Directive, TemplateRef, inject, input, signal } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  TemplateRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { NaifMenu } from '@akcelik/naif/menu';
 import {
   NaifDatagridColumn,
@@ -169,6 +177,11 @@ export class NaifDatagridActionCell {
    * @internal
    */
   readonly menu = signal<NaifMenu | null>(null);
+  /**
+   * The cell, where its ⋯ is: the right button on the row opens its menu.
+   * @internal
+   */
+  readonly cell = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 }
 
 /**

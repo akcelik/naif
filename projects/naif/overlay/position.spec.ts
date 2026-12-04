@@ -1,4 +1,4 @@
-import { naifPlace } from './position';
+import { naifPlace, naifPlaceAt } from './position';
 
 describe('naifPlace', () => {
   const view = { width: 1000, height: 800 };
@@ -82,5 +82,40 @@ describe('naifPlace', () => {
     const wide = { top: 300, left: 400, width: 320, height: 32 };
     // A 200 px panel under a 320 px trigger, end-aligned: measured as 320.
     expect(naifPlace(wide, size, view, { matchWidth: true, align: 'end' }).left).toBe(400);
+  });
+});
+
+describe('naifPlaceAt (a context menu, K-46)', () => {
+  const view = { width: 1000, height: 800 };
+  const size = { width: 200, height: 120 };
+
+  it("puts the mat's corner on the point: below it, after it", () => {
+    expect(naifPlaceAt({ x: 400, y: 300 }, size, view)).toEqual({
+      top: 306,
+      left: 406,
+      side: 'below',
+    });
+  });
+
+  it('opens before the point under RTL', () => {
+    expect(naifPlaceAt({ x: 400, y: 300 }, size, view, {}, true).left).toBe(194);
+  });
+
+  it('turns on each axis at the edge of the screen', () => {
+    // At the right edge it opens to the left of the point; at the bottom, above it.
+    expect(naifPlaceAt({ x: 900, y: 750 }, size, view)).toEqual({
+      top: 624,
+      left: 694,
+      side: 'above',
+    });
+    // Under RTL at the left edge, it opens to the right.
+    expect(naifPlaceAt({ x: 50, y: 300 }, size, view, {}, true).left).toBe(56);
+  });
+
+  it('too tall for either side: cut to the larger room, never over the point', () => {
+    const placed = naifPlaceAt({ x: 400, y: 300 }, { width: 200, height: 900 }, view);
+    expect(placed.side).toBe('below');
+    expect(placed.top).toBe(306);
+    expect(placed.maxHeight).toBe(800 - 8 - 306);
   });
 });

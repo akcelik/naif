@@ -1509,6 +1509,10 @@ export declare class NaifMenu implements OnInit, OnDestroy {
     ngOnInit(): void;
     ngOnDestroy(): void;
     open(anchor: HTMLElement, focus?: NaifMenuFocus, parent?: NaifMenu | null): void;
+    openAt(opener: HTMLElement, point: {
+        x: number;
+        y: number;
+    }, focus?: NaifMenuFocus): void;
     close(returnFocus?: boolean): void;
 }
 @Component
@@ -1541,6 +1545,12 @@ export declare class NaifMenuDivider {
 export declare class NaifMenuTrigger {
     readonly menu: InputSignal<NaifMenu>;
     constructor();
+}
+@Directive
+  selector: "[naifContextMenu]"
+  input naifContextMenu (menu) required
+export declare class NaifContextMenu {
+    readonly menu: InputSignal<NaifMenu | null | undefined>;
 }
 ```
 
@@ -1621,6 +1631,10 @@ export declare const NAIF_LAYER_STYLES: string;
 export type NaifDismissReason = 'outside' | 'scroll';
 export interface NaifLayerOptions {
     anchor: () => Element | null | undefined;
+    at?: () => {
+        x: number;
+        y: number;
+    } | null | undefined;
     placement?: NaifPlacement;
     dismiss?: (reason: NaifDismissReason) => void;
     inside?: () => readonly (Element | null | undefined)[];

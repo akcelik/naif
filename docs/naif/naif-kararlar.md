@@ -836,3 +836,19 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Bilerek dışarıda bırakılanlar:** katlanan kod (UIStruct'taki `collapsible`/`collapsed`): bir açılır/kapanır deseni tek yerde kurulur, o da akordeondur. `regionLabel`: ad `label`'dan gelir.
 - **Vitrin:** Kabuk ve kartlar sayfasında "Kod" bölümü: adı, dili ve numaralı bir dosya; pencerede başsız bir komut; altı satırdan sonra kayan, odaklı bir günlük ve kenarda kırılan bir anahtar.
 - **Denendi:** 12 birim testi. Chrome ve Firefox'ta seçimin kopyası (numarasız), yapışkan numaralar, odak hâlesi; 1280 ve 320 px'te kimin odak aldığı. Açık ve koyu, sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.
+
+**K-46 — Bağlam menüsü: sağ tık, aynı menünün kısayolu.** (UIStruct'ta `[strctContextMenu]` vardı: herhangi bir öğeye sağ tıklayınca imlecin yerinde bir menü. Naif'te sağ tık yalnız ağacın satırındaydı; datagrid'in satır menüsü yalnız ⋯ ile açılıyordu, sayfanın başka bir öğesine menü takılamıyordu.)
+- **`[naifContextMenu]`** (`@akcelik/naif/menu`): şablonda yazılmış bir `naif-menu`'yü açar, öteki menüler gibi. UIStruct'taki gibi bir öğe dizisi almaz; öğeler, gerekçeli pasif öğe, tehlikeli öğe ve alt menü menünün kendisinindir.
+  - İmleçte sağ tık: menü imlecin yerinde açılır; paspartusunun köşesi imlece değer, menü imlecin altında ve metnin yönünde açılır, ekranın kenarında öbür yana döner (iki eksende de).
+  - Klavyede odaktaki öğede Shift+F10 ya da Menu tuşu: menü odaktaki öğenin yanında açılır, odak ilk öğede. Esc odağı geri verir.
+  - Açan, sağ tıklanan yerdeki odaklanabilir öğedir (bağlantı, buton), yoksa direktifin öğesi: menü kapanınca odak ona döner.
+  - `null` verilirse tarayıcının kendi menüsü kalır.
+- **Tarayıcının menüsü şu üç yerde kalır:** seçili metnin üstünde (Kopyala), yazılabilir bir alanda (Yapıştır) ve Shift'le sağ tıkta (bağlantıyı yeni sekmede açmak, öğeyi incelemek). Metin seçilebilir kalır (CLAUDE.md); sağ tık onun kopyasını elinden almaz. Firefox Shift'le sağ tıkta zaten kendi menüsünü açar; Chrome'da da aynı olsun diye. Bu kurallar `core`'da tek yerdedir (`ɵnaifBrowserMenu`, `ɵnaifMenuKey`, `ɵnaifInField`); direktif ve datagrid ikisi de onları sorar.
+- **Açık menü kendi içindeki sağ tıkı yutar:** menünün üstünde tarayıcının menüsü açılmaz. Menu tuşundan sonra tarayıcının yine bir `contextmenu` olayı gönderdiği yerde olay odaktaki menü öğesine düşer ve menü onu yutar; bir zamanlayıcıya gerek kalmadı.
+- **Sağ tık hiçbir zaman tek yol değildir:** görünmez, dokunmatik ekranda ve klavyede kendiliğinden bulunmaz. Aynı menü görünür bir ⋯ ya da butonla da açılır (ağaçta D-5'in kuralı). Direktifin belgesi bunu söyler.
+- **Menü (`NaifMenu.openAt`):** bir noktada açılır. Katman (`NaifLayerOptions.at`) bir öğenin yanına değil bir noktaya yerleşir; sayfa kayınca kapanır, nokta izlenmez.
+- **Datagrid:** satıra sağ tıklayınca o satırın ⋯ menüsü imleçte açılır. Açan ⋯ butonudur: `aria-expanded` doğru kalır, kapanınca odak o satırın ⋯'üne döner. Odak alan satırda (`activatable`) Shift+F10 ya da Menu tuşu aynı menüyü ⋯'ün yanında açar, Enter'in ⋯'de yaptığı gibi. Satır menüsü olmayan satırda tarayıcının menüsü kalır.
+  - UIStruct'ta bağlam menüsü bir hücrenin içindeki ada takılıyordu. Naif'te satırın kendisi yeter: ayrı bir direktif gerekmez.
+- **Ağaç:** sağ tık artık satırın başında değil imleçte açar (klavye satırın yanında açmaya devam eder).
+- **Vitrin:** Katmanlar sayfasında menü bölümüne "Şekil D · Sağ tık": sheet'te VM satırları, her satırda ⋯ ve satırın tamamında aynı menü; hâşiyede sağ tık ve tarayıcının menüsü.
+- **Denendi:** 4 yerleşim, 8 direktif, 3 datagrid ve 1 ağaç testi. Chrome ve Firefox'ta gerçek bir sağ tıkla (CDP, WebDriver BiDi): menü imleçten 6 px sonra açılıyor, sağdan sola sayfada imlecin solunda; bağlam satırı tıklanan satırın adını taşıyor, odak ilk öğede. Açık ve koyu ekran görüntüleri; axe ve hydration `npm run verify` ile.

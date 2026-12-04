@@ -1175,20 +1175,25 @@ export class NaifTree {
     this.openMenu(row, event.currentTarget as HTMLElement);
   }
 
-  /** The right button on a row: its menu. */
+  /** The right button on a row: its menu, where the pointer pressed (K-46). */
   protected onContextMenu(event: MouseEvent): void {
     const row = this.rowOf(event.target);
     if (!row || !this.rowAction() || row.waiting || row.node.kind === 'group') return;
     event.preventDefault();
-    this.openMenu(row, null);
+    this.openMenu(row, null, { x: event.clientX, y: event.clientY });
   }
 
   /**
    * Open the objects' menu for a row, next to `anchor` (its ⋯) or the row
-   * itself. The row becomes the active one; the menu is made for its object
-   * and opened once drawn, the focus on its first item.
+   * itself, or at the pointer's `point`. The row becomes the active one;
+   * the menu is made for its object and opened once drawn, the focus on
+   * its first item.
    */
-  private openMenu(row: NaifTreeRow, anchor: HTMLElement | null): void {
+  private openMenu(
+    row: NaifTreeRow,
+    anchor: HTMLElement | null,
+    point: { x: number; y: number } | null = null,
+  ): void {
     if (!this.rowAction() || row.waiting || row.node.kind === 'group') return;
     this.activeId.set(row.id);
     this.menuNode.set(row.node);
@@ -1196,7 +1201,9 @@ export class NaifTree {
     const dom = this.domId(row.id);
     this.afterRender(() => {
       const at = anchor?.isConnected ? anchor : this.host.querySelector<HTMLElement>(`#${dom}`);
-      if (at) this.rowMenu()?.open(at, 'first');
+      if (!at) return;
+      if (point) this.rowMenu()?.openAt(at, point);
+      else this.rowMenu()?.open(at, 'first');
     });
   }
 
