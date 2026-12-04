@@ -161,7 +161,8 @@ const STEP = 10;
         justify-content: space-between;
         gap: 8px;
         min-height: 40px;
-        padding: 0 6px 0 14px;
+        padding-block: 0;
+        padding-inline: 14px 6px;
         border-bottom: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-band);
       }

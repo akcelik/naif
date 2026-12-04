@@ -219,7 +219,9 @@ export class NaifDialogBody {
       .naif-dialog__head {
         position: relative;
         flex: none;
-        padding: 18px 56px 18px 20px;
+        /* The × room is at the inline end, in either direction. */
+        padding-block: 18px;
+        padding-inline: 20px 56px;
       }
       .naif-dialog__heading {
         margin: 0;

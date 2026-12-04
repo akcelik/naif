@@ -212,7 +212,8 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
         gap: 12px;
         width: var(--nf-toast-w);
         max-width: 100%;
-        padding: 12px 8px 12px 14px;
+        padding-block: 12px;
+        padding-inline: 14px 8px;
       }
       /* The tone's ink: the dot, and the title past the threshold. */
       .naif-toast {

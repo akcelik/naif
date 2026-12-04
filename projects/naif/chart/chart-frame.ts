@@ -65,7 +65,8 @@ const NAIF_CHART_STYLES = `
     align-items: center;
     gap: 4px 12px;
     min-height: 40px;
-    padding: 4px 12px 4px 16px;
+    padding-block: 4px;
+    padding-inline: 16px 12px;
     border-bottom: 1px solid var(--nf-line-frame);
     background: var(--nf-surface-band);
   }

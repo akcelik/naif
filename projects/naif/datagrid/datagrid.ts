@@ -1066,7 +1066,8 @@ interface ColumnRun<T> {
         align-items: center;
         justify-content: space-between;
         gap: 6px 24px;
-        padding: 8px 12px 8px 16px;
+        padding-block: 8px;
+        padding-inline: 16px 12px;
         border-top: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-band);
         font: var(--nf-type-meta);

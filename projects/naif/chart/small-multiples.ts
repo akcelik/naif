@@ -258,7 +258,8 @@ interface Cell {
       .naif-small-multiples__grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        margin: 0 -1px -1px 0;
+        margin-block: 0 -1px;
+        margin-inline: 0 -1px;
       }
       .naif-small-multiples__cell {
         min-width: 0;

@@ -39,6 +39,15 @@ change what was there.
   `noMatchesFor`, `searching`, `skip`, `done`, `keyboardShortcuts`,
   `noShortcuts`, `showShortcuts` and `generalShortcuts`.
 
+### Fixed
+
+- **Right to left:** the dialog's head, the select, the toast and the band
+  heads and footers of the sheet, the datagrid, the tree panel, the
+  navigator, the taskbar and the chart kept their wider side on the left;
+  it is now at the start, as the × or the tools are at the end. The style
+  gate catches a four-value `margin`, `padding` or `inset` whose sides
+  differ.
+
 ## 0.8.0 — 2026-12-04
 
 The first of the parts UIStruct has and Naif lacked: a code block, a context

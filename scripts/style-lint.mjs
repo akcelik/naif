@@ -26,6 +26,7 @@
  *  10. in the library, sides are logical, so right to left mirrors (D-3):
  *      no margin/padding/border-left|right, no text-align: left|right, no
  *      left: or right: alone (both together, a symmetric inset, are fine),
+ *      no four-value margin, padding or inset whose right and left differ,
  *      and a translateX() or a transform-origin: left|right turns with
  *      the direction (var(--naif-ltr) or a :dir(rtl) rule in the file).
  *
@@ -101,6 +102,23 @@ function cssOf(path, text) {
 }
 
 /** Problems in one stylesheet, as sentences; `library` adds the direction rule. */
+/** A value's words, a function's parentheses kept whole: `calc(1px + 2px) 0` → 2 words. */
+function topLevelWords(value) {
+  const words = [];
+  let depth = 0;
+  let word = '';
+  for (const ch of value.trim()) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (/\s/.test(ch) && depth === 0) {
+      if (word) words.push(word);
+      word = '';
+    } else word += ch;
+  }
+  if (word) words.push(word);
+  return words;
+}
+
 function lintCss(css, library = false) {
   const found = [];
   const say = (what) => found.push(what);
@@ -169,6 +187,13 @@ function lintCss(css, library = false) {
         say(
           `${prop}: ${value} — a physical side; use ${prop.replace(/left|right/, (w) => (w === 'left' ? 'inline-start' : 'inline-end'))} (D-3)`,
         );
+      if (/^(margin|padding|inset)$/.test(prop)) {
+        const sides = topLevelWords(value);
+        if (sides.length === 4 && sides[1] !== sides[3])
+          say(
+            `${prop}: ${value} — its right and left sides differ, so they do not mirror; use ${prop}-block and ${prop}-inline (D-3)`,
+          );
+      }
       const selector = css.slice(css.lastIndexOf('}', open) + 1, open);
       if (prop === 'text-align' && /^(left|right)$/.test(lower) && !/:dir\(/.test(selector))
         say(`text-align: ${value} — use start or end (D-3)`);
@@ -218,7 +243,7 @@ const canary = lintCss(
   `.x { color: #fff; border: 2px solid var(--nf-line-frame); border-radius: 4px;
   box-shadow: 0 2px 4px var(--nf-line-frame); transition: color 0.2s; font-size: 13px;
   background: var(--nf-gray-50); filter: blur(2px); margin-left: 4px; right: 0;
-  transform: translateX(10%); text-align: left; }`,
+  transform: translateX(10%); text-align: left; padding: 0 8px 0 16px; }`,
   true,
 );
 for (const rule of [
@@ -234,6 +259,7 @@ for (const rule of [
   'one side alone',
   'does not turn with the direction',
   'use start or end',
+  'right and left sides differ',
 ])
   if (!canary.some((p) => p.includes(rule)))
     problems.push(`self-test: a sheet breaking "${rule}" was not caught`);

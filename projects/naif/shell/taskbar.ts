@@ -216,7 +216,8 @@ let nextId = 0;
         gap: 20px;
         min-width: 0;
         height: var(--nf-shell-taskbar);
-        padding: 0 8px 0 16px;
+        padding-block: 0;
+        padding-inline: 16px 8px;
         border-top: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-secondary);
@@ -360,7 +361,8 @@ let nextId = 0;
         align-items: center;
         gap: 10px;
         min-height: 40px;
-        padding: 0 8px 0 16px;
+        padding-block: 0;
+        padding-inline: 16px 8px;
         border-bottom: 1px solid var(--nf-line-row);
       }
       .naif-taskbar__panel-head > .naif-taskbar__label {

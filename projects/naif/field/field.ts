@@ -316,7 +316,8 @@ export abstract class NaifFieldControl {
          chevron is drawn over it and lets the pointer through. */
       .naif-select {
         margin: 0 -10px;
-        padding: 0 30px 0 10px;
+        padding-block: 0;
+        padding-inline: 10px 30px;
       }
       .naif-select option {
         background: var(--nf-surface-sheet);
