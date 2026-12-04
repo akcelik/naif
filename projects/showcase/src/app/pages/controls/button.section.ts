@@ -191,6 +191,20 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="G"
+        heading="Tam genişlik"
+        description="block butonu tutucusunun bütün genişliğine yayar: dar bir formun tek butonu, dar bir pencerenin dibi. Plaka ve hâller aynıdır; hover burada data-naif-state ile sabitlendi."
+      >
+        <ng-template>
+          <div class="narrow">
+            <button naif-button variant="primary" block>Sign in</button>
+            <button naif-button block data-naif-state="hover">Use a recovery code</button>
+            <button naif-button block [busy]="true">Checking…</button>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifButton"
         [rows]="[
@@ -207,6 +221,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['disabled', 'boolean', 'false', 'Native disabled'],
           ['disabledReason', 'string', '—', 'aria-disabled + gerekçe; odaklanabilir kalır'],
           ['type', 'button | submit | reset', 'button', ''],
+          ['block', 'boolean', 'false', 'Tutucunun bütün genişliği (K-54)'],
         ]"
       />
     </section>
@@ -245,6 +260,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
       }
       .row + .row {
         margin-top: 14px;
+      }
+      .narrow {
+        display: grid;
+        gap: 12px;
+        max-width: 320px;
       }
       .crowd {
         display: flex;

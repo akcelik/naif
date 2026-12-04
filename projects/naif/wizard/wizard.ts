@@ -24,6 +24,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifDialog, NaifDialogFooter } from '@akcelik/naif/dialog';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
+import { ɵNAIF_STEP_STYLES as NAIF_STEP_STYLES } from '@akcelik/naif/core';
 
 /**
  * One step of a wizard: its name in the list and over the pane, a short line
@@ -125,17 +126,20 @@ export class NaifWizardSummary {}
               @if (i !== current() && i <= reach() && !submitting()) {
                 <button
                   type="button"
-                  class="naif-wizard__step"
+                  class="naif-wizard__step naif-step"
                   [class.naif-wizard__step--done]="i < reach()"
+                  [class.naif-step--done]="i < reach()"
                   (click)="go(i)"
                 >
                   <ng-container *ngTemplateOutlet="face; context: { $implicit: step, index: i }" />
                 </button>
               } @else {
                 <span
-                  class="naif-wizard__step"
+                  class="naif-wizard__step naif-step"
                   [class.naif-wizard__step--current]="i === current()"
+                  [class.naif-step--current]="i === current()"
                   [class.naif-wizard__step--done]="i !== current() && i < reach()"
+                  [class.naif-step--done]="i !== current() && i < reach()"
                   [attr.aria-current]="i === current() ? 'step' : null"
                 >
                   <ng-container *ngTemplateOutlet="face; context: { $implicit: step, index: i }" />
@@ -147,17 +151,21 @@ export class NaifWizardSummary {}
       </nav>
       <ng-template #face let-step let-i="index">
         @if (i !== current() && i < reach()) {
-          <naif-icon class="naif-wizard__mark" name="check" [size]="14" />
-          <span class="naif-wizard__name" aria-hidden="true">{{ step.label() }}</span>
+          <naif-icon class="naif-wizard__mark naif-step__mark" name="check" [size]="14" />
+          <span class="naif-wizard__name naif-step__name" aria-hidden="true">{{
+            step.label()
+          }}</span>
           <span class="naif-wizard__sr">{{ words.stepDone(step.label()) }}</span>
         } @else {
-          <span class="naif-wizard__mark naif-wizard__num" aria-hidden="true">{{
-            number(i + 1)
-          }}</span>
-          <span class="naif-wizard__name">{{ step.label() }}</span>
+          <span
+            class="naif-wizard__mark naif-wizard__num naif-step__mark naif-step__num"
+            aria-hidden="true"
+            >{{ number(i + 1) }}</span
+          >
+          <span class="naif-wizard__name naif-step__name">{{ step.label() }}</span>
         }
         @if (step.description()) {
-          <span class="naif-wizard__line">{{ step.description() }}</span>
+          <span class="naif-wizard__line naif-step__line">{{ step.description() }}</span>
         }
       </ng-template>
 
@@ -223,228 +231,170 @@ export class NaifWizardSummary {}
     </naif-dialog-footer>
   `,
   host: { class: 'naif-wizard', '[class.naif-wizard--page]': '!dialog' },
-  styles: `
-    /* The wizard is its own container: the list stands beside the pane
+  styles: [
+    NAIF_STEP_STYLES,
+    `
+      /* The wizard is its own container: the list stands beside the pane
        only where there is room for both. */
-    .naif-wizard {
-      display: block;
-      container: naif-wizard / inline-size;
-    }
-    .naif-wizard__frame {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-      margin-bottom: 18px;
-    }
-    /* On a page the wizard is a sheet of its own, framed, the footer's band
-       at its foot; in a dialog the dialog is the sheet. */
-    .naif-wizard--page {
-      border: 1px solid var(--nf-line-frame);
-      background: var(--nf-surface-sheet);
-    }
-    .naif-wizard--page > .naif-wizard__frame {
-      padding: 18px 20px 0;
-    }
-
-    /* The list: hidden where it would crowd the pane; the count says it. */
-    .naif-wizard__rail {
-      display: none;
-    }
-    .naif-wizard__steps {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    /* A step: its mark (number or check), its name, its line. */
-    .naif-wizard__step {
-      position: relative;
-      display: grid;
-      grid-template-columns: 20px minmax(0, 1fr);
-      column-gap: 8px;
-      width: 100%;
-      margin: 0;
-      padding-block: 8px;
-      padding-inline: 14px 12px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: var(--nf-text-secondary);
-      font: var(--nf-type-body);
-      letter-spacing: var(--nf-type-body-tracking);
-      text-align: start;
-    }
-    [data-naif-density='compact'] .naif-wizard__step {
-      padding-block: 6px;
-    }
-    button.naif-wizard__step {
-      cursor: pointer;
-    }
-    .naif-wizard__mark {
-      grid-row: 1;
-      align-self: center;
-      color: var(--nf-text-tertiary);
-    }
-    .naif-wizard__num {
-      font: var(--nf-type-mono);
-      letter-spacing: var(--nf-type-mono-tracking);
-    }
-    .naif-wizard__step--done .naif-wizard__mark {
-      color: var(--nf-text-secondary);
-    }
-    .naif-wizard__name {
-      grid-column: 2;
-      grid-row: 1;
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .naif-wizard__line {
-      grid-column: 2;
-      min-width: 0;
-      font: var(--nf-type-meta);
-      letter-spacing: var(--nf-type-meta-tracking);
-      color: var(--nf-text-tertiary);
-    }
-    /* The open step: the first ink at 500, and the accent's 2 px mark at
-       its start, drawn by an element so a focus halo and the mark show
-       together (as the open tab's). */
-    .naif-wizard__step--current {
-      color: var(--nf-text-primary);
-      font-weight: 500;
-    }
-    .naif-wizard__step--current::before {
-      content: '';
-      position: absolute;
-      inset-block: 0;
-      inset-inline-start: 0;
-      width: var(--nf-mark);
-      background: var(--nf-accent);
-    }
-    .naif-wizard__step--current .naif-wizard__num {
-      color: var(--nf-text-primary);
-    }
-    /* A step that opens: the hover tone, at once; the focus halo turned in,
-       as every item inside a sheet (K-14). */
-    button.naif-wizard__step:is(:hover, [data-naif-state~='hover']) {
-      background: var(--nf-surface-hover);
-      color: var(--nf-text-primary);
-    }
-    button.naif-wizard__step:is(:focus-visible, [data-naif-state~='focus']) {
-      outline: 1px solid transparent;
-      outline-offset: -1px;
-      box-shadow: var(--nf-focus-halo-inset);
-    }
-    .naif-wizard__sr {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    /* The pane: the count as a LABEL, the step's name, its line, the step. */
-    .naif-wizard__pane {
-      min-width: 0;
-    }
-    .naif-wizard__count {
-      margin-bottom: 6px;
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
-      color: var(--nf-text-tertiary);
-    }
-    .naif-wizard__heading {
-      margin: 0;
-      font: var(--nf-type-heading);
-      letter-spacing: var(--nf-type-heading-tracking);
-      color: var(--nf-text-primary);
-    }
-    /* A place the focus is taken to, not a control: no halo. */
-    .naif-wizard__heading:focus {
-      outline: 1px solid transparent;
-      box-shadow: none;
-    }
-    .naif-wizard__lede {
-      margin-top: 4px;
-      font: var(--nf-type-body);
-      letter-spacing: var(--nf-type-body-tracking);
-      color: var(--nf-text-secondary);
-    }
-    .naif-wizard-step {
-      display: block;
-      margin-top: 18px;
-    }
-    .naif-wizard-step[hidden] {
-      display: none;
-    }
-
-    /* The summary: under the pane, past a divider; beside it where there is
-       room. */
-    .naif-wizard__summary {
-      min-width: 0;
-      margin-top: 18px;
-      padding-top: 18px;
-      border-top: 1px solid var(--nf-line-divider);
-    }
-    .naif-wizard__summary-label {
-      margin-bottom: 10px;
-      font: var(--nf-type-label);
-      letter-spacing: var(--nf-type-label-tracking);
-      text-transform: uppercase;
-      color: var(--nf-text-tertiary);
-    }
-
-    @container naif-wizard (width >= 560px) {
-      .naif-wizard__frame {
-        grid-template-columns: 200px minmax(0, 1fr);
-        column-gap: 24px;
-      }
-      /* The list runs the frame's height with its divider; its steps stay
-         in view while a long step scrolls. */
-      .naif-wizard__rail {
+      .naif-wizard {
         display: block;
-        grid-row: span 2;
-        align-self: stretch;
-        border-inline-end: 1px solid var(--nf-line-divider);
+        container: naif-wizard / inline-size;
+      }
+      .naif-wizard__frame {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        margin-bottom: 18px;
+      }
+      /* On a page the wizard is a sheet of its own, framed, the footer's band
+       at its foot; in a dialog the dialog is the sheet. */
+      .naif-wizard--page {
+        border: 1px solid var(--nf-line-frame);
+        background: var(--nf-surface-sheet);
+      }
+      .naif-wizard--page > .naif-wizard__frame {
+        padding: 18px 20px 0;
+      }
+
+      /* The list: hidden where it would crowd the pane; the count says it. */
+      .naif-wizard__rail {
+        display: none;
       }
       .naif-wizard__steps {
-        position: sticky;
-        top: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
       }
-      .naif-wizard__summary {
-        grid-column: 2;
+      /* A step: the face every list of steps shares (core's NAIF_STEP_STYLES:
+       mark, name, line; the open one's 2 px mark), as a full-width item. */
+      .naif-wizard__step {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
       }
-    }
-    @container naif-wizard (width >= 780px) {
-      .naif-wizard__frame--summary {
-        grid-template-columns: 200px minmax(0, 1fr) 220px;
+      button.naif-wizard__step {
+        cursor: pointer;
       }
-      .naif-wizard__frame--summary .naif-wizard__rail {
-        grid-row: auto;
-      }
-      .naif-wizard__summary {
-        grid-column: 3;
-        align-self: stretch;
-        margin-top: 0;
-        padding-top: 0;
-        padding-inline-start: 20px;
-        border-top: 0;
-        border-inline-start: 1px solid var(--nf-line-divider);
-      }
-    }
-
-    /* Forced colours paint the mark's element the canvas: it takes the
-       highlight, as the open tab's does. */
-    @media (forced-colors: active) {
-      .naif-wizard__step--current::before {
-        forced-color-adjust: none;
-        background: Highlight;
+      /* A step that opens: the hover tone, at once; the focus halo turned in,
+       as every item inside a sheet (K-14). */
+      button.naif-wizard__step:is(:hover, [data-naif-state~='hover']) {
+        background: var(--nf-surface-hover);
+        color: var(--nf-text-primary);
       }
       button.naif-wizard__step:is(:focus-visible, [data-naif-state~='focus']) {
-        outline: 1px solid Highlight;
+        outline: 1px solid transparent;
+        outline-offset: -1px;
+        box-shadow: var(--nf-focus-halo-inset);
       }
-    }
-  `,
+      .naif-wizard__sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      /* The pane: the count as a LABEL, the step's name, its line, the step. */
+      .naif-wizard__pane {
+        min-width: 0;
+      }
+      .naif-wizard__count {
+        margin-bottom: 6px;
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        color: var(--nf-text-tertiary);
+      }
+      .naif-wizard__heading {
+        margin: 0;
+        font: var(--nf-type-heading);
+        letter-spacing: var(--nf-type-heading-tracking);
+        color: var(--nf-text-primary);
+      }
+      /* A place the focus is taken to, not a control: no halo. */
+      .naif-wizard__heading:focus {
+        outline: 1px solid transparent;
+        box-shadow: none;
+      }
+      .naif-wizard__lede {
+        margin-top: 4px;
+        font: var(--nf-type-body);
+        letter-spacing: var(--nf-type-body-tracking);
+        color: var(--nf-text-secondary);
+      }
+      .naif-wizard-step {
+        display: block;
+        margin-top: 18px;
+      }
+      .naif-wizard-step[hidden] {
+        display: none;
+      }
+
+      /* The summary: under the pane, past a divider; beside it where there is
+       room. */
+      .naif-wizard__summary {
+        min-width: 0;
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--nf-line-divider);
+      }
+      .naif-wizard__summary-label {
+        margin-bottom: 10px;
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        color: var(--nf-text-tertiary);
+      }
+
+      @container naif-wizard (width >= 560px) {
+        .naif-wizard__frame {
+          grid-template-columns: 200px minmax(0, 1fr);
+          column-gap: 24px;
+        }
+        /* The list runs the frame's height with its divider; its steps stay
+         in view while a long step scrolls. */
+        .naif-wizard__rail {
+          display: block;
+          grid-row: span 2;
+          align-self: stretch;
+          border-inline-end: 1px solid var(--nf-line-divider);
+        }
+        .naif-wizard__steps {
+          position: sticky;
+          top: 0;
+        }
+        .naif-wizard__summary {
+          grid-column: 2;
+        }
+      }
+      @container naif-wizard (width >= 780px) {
+        .naif-wizard__frame--summary {
+          grid-template-columns: 200px minmax(0, 1fr) 220px;
+        }
+        .naif-wizard__frame--summary .naif-wizard__rail {
+          grid-row: auto;
+        }
+        .naif-wizard__summary {
+          grid-column: 3;
+          align-self: stretch;
+          margin-top: 0;
+          padding-top: 0;
+          padding-inline-start: 20px;
+          border-top: 0;
+          border-inline-start: 1px solid var(--nf-line-divider);
+        }
+      }
+
+      @media (forced-colors: active) {
+        button.naif-wizard__step:is(:focus-visible, [data-naif-state~='focus']) {
+          outline: 1px solid Highlight;
+        }
+      }
+    `,
+  ],
 })
 export class NaifWizard {
   private static next = 0;

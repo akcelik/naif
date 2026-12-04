@@ -54,6 +54,19 @@ export * from "@akcelik/naif/ledger";
 export * from "@akcelik/naif/tree";
 export * from "@akcelik/naif/state";
 export * from "@akcelik/naif/chart";
+export * from "@akcelik/naif/avatar";
+export * from "@akcelik/naif/kbd";
+export * from "@akcelik/naif/divider";
+export * from "@akcelik/naif/section-header";
+export * from "@akcelik/naif/markdown";
+export * from "@akcelik/naif/qr";
+export * from "@akcelik/naif/media-frame";
+export * from "@akcelik/naif/live-indicator";
+export * from "@akcelik/naif/hero";
+export * from "@akcelik/naif/watermark";
+export * from "@akcelik/naif/state-ribbon";
+export * from "@akcelik/naif/steps";
+export * from "@akcelik/naif/log-viewer";
 export type { NaifRouterLink };
 ```
 
@@ -98,6 +111,30 @@ export type NaifAdvisoryTone = 'watch' | 'critical';
 export declare class NaifAdvisory {
     readonly tone: import("@angular/core").InputSignal<NaifAdvisoryTone>;
     readonly label: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/avatar
+
+```ts
+export type NaifAvatarSize = 'sm' | 'md' | 'lg';
+export type NaifAvatarStatus = 'none' | 'online' | 'busy' | 'offline';
+export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
+@Component
+  selector: "naif-avatar"
+  input src
+  input icon
+  input name
+  input size
+  input status
+  input tone
+export declare class NaifAvatar {
+    readonly src: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly name: InputSignal<string>;
+    readonly size: InputSignal<NaifAvatarSize>;
+    readonly status: InputSignal<NaifAvatarStatus>;
+    readonly tone: InputSignal<NaifAvatarTone>;
 }
 ```
 
@@ -150,6 +187,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
   input disabled
   input disabledReason
   input type
+  input block
   content *
 export declare class NaifButton {
     readonly variant: InputSignal<NaifButtonVariant>;
@@ -161,6 +199,7 @@ export declare class NaifButton {
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: InputSignal<string>;
     readonly type: InputSignal<"button" | "submit" | "reset">;
+    readonly block: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
 }
 @Component
@@ -1055,6 +1094,18 @@ export declare class NaifConfirm {
 }
 ```
 
+## @akcelik/naif/divider
+
+```ts
+@Component
+  selector: "naif-divider"
+  input vertical
+  content *
+export declare class NaifDivider {
+    readonly vertical: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+```
+
 ## @akcelik/naif/field
 
 ```ts
@@ -1172,6 +1223,37 @@ export declare class NaifGlyph {
     readonly kind: InputSignal<NaifKind | null>;
     readonly icon: InputSignal<NaifIconKey | null>;
     readonly size: InputSignal<"m" | "l">;
+}
+```
+
+## @akcelik/naif/hero
+
+```ts
+export type NaifHeroStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+@Directive
+  selector: "[naifHeroMeta]"
+export declare class NaifHeroMeta {
+}
+@Directive
+  selector: "[naifHeroActions]"
+export declare class NaifHeroActions {
+}
+@Component
+  selector: "naif-hero"
+  input status
+  input icon
+  input heading required
+  input dense
+  input live
+  content *
+  content [naifHeroMeta]
+  content [naifHeroActions]
+export declare class NaifHero {
+    readonly status: InputSignal<NaifHeroStatus>;
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly heading: InputSignal<string>;
+    readonly dense: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly live: import("@angular/core").InputSignalWithTransform<boolean | "assertive" | "polite", unknown>;
 }
 ```
 
@@ -1466,6 +1548,16 @@ export declare class NaifInputOtp extends NaifFieldControl implements ControlVal
 }
 ```
 
+## @akcelik/naif/kbd
+
+```ts
+@Component
+  selector: "naif-kbd"
+  content *
+export declare class NaifKbd {
+}
+```
+
 ## @akcelik/naif/ledger
 
 ```ts
@@ -1597,6 +1689,36 @@ export declare class NaifList {
 }
 ```
 
+## @akcelik/naif/live-indicator
+
+```ts
+export type NaifLiveState = 'live' | 'connecting' | 'reconnecting' | 'paused' | 'stale';
+export type NaifLiveLabels = NaifText['live'];
+@Component
+  selector: "naif-live-indicator"
+  input state
+  input interval
+  input updatedAt
+  input labels
+export declare class NaifLiveIndicator {
+    readonly state: import("@angular/core").InputSignal<NaifLiveState>;
+    readonly interval: import("@angular/core").InputSignal<number | null>;
+    readonly updatedAt: import("@angular/core").InputSignal<number | Date | null>;
+    readonly labels: import("@angular/core").InputSignal<Partial<{
+        live: string;
+        liveEvery: (seconds: number) => string;
+        connecting: string;
+        reconnecting: string;
+        paused: string;
+        stale: (relative: string) => string;
+        justNow: string;
+        minutesAgo: (n: number) => string;
+        hoursAgo: (n: number) => string;
+    }>>;
+    constructor();
+}
+```
+
 ## @akcelik/naif/loading
 
 ```ts
@@ -1610,6 +1732,195 @@ export declare class NaifLoadingLine {
     readonly active: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly delayed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+```
+
+## @akcelik/naif/log-viewer
+
+```ts
+export interface NaifLogLine {
+    text: string;
+    level?: 'error' | 'warn' | 'info' | 'debug';
+}
+interface LogSegment {
+    text: string;
+    cls: string;
+}
+interface RenderLine {
+    index: number;
+    level: string;
+    segments: LogSegment[];
+}
+@Component
+  selector: "naif-log-viewer"
+  input lines
+  input height
+  input follow
+  input wrapMode
+  input live
+  input autoLevel
+  input label
+  input followLabel
+  input wrapLabel
+  input wrapLimitNote
+  input linesLabel
+  input emptyLabel
+  output followChange (follow)
+  output wrapModeChange (wrapMode)
+export declare class NaifLogViewer {
+    readonly lines: import("@angular/core").InputSignal<(string | NaifLogLine)[]>;
+    readonly height: import("@angular/core").InputSignal<number>;
+    readonly follow: import("@angular/core").ModelSignal<boolean>;
+    readonly wrapMode: import("@angular/core").ModelSignal<boolean>;
+    readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly autoLevel: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly followLabel: import("@angular/core").InputSignal<string>;
+    readonly wrapLabel: import("@angular/core").InputSignal<string>;
+    readonly wrapLimitNote: import("@angular/core").InputSignal<string>;
+    readonly linesLabel: import("@angular/core").InputSignal<string>;
+    readonly emptyLabel: import("@angular/core").InputSignal<string>;
+    constructor();
+}
+```
+
+## @akcelik/naif/markdown
+
+```ts
+export declare const NAIF_MD_LIMITS: {
+    readonly source: number;
+    readonly lines: 20000;
+    readonly depth: 8;
+    readonly delimiters: 2000;
+    readonly scan: 4096;
+};
+export type NaifMdAlign = 'start' | 'center' | 'end' | null;
+export type NaifMdInline = {
+    kind: 'text';
+    text: string;
+} | {
+    kind: 'code';
+    text: string;
+} | {
+    kind: 'strong';
+    children: NaifMdInline[];
+} | {
+    kind: 'em';
+    children: NaifMdInline[];
+} | {
+    kind: 'del';
+    children: NaifMdInline[];
+} | {
+    kind: 'link';
+    href: string;
+    children: NaifMdInline[];
+} | {
+    kind: 'break';
+} | {
+    kind: 'token';
+    token: string;
+    text: string;
+    data?: unknown;
+};
+export type NaifMdBlock = {
+    kind: 'p';
+    inlines: NaifMdInline[];
+} | {
+    kind: 'heading';
+    level: number;
+    inlines: NaifMdInline[];
+} | {
+    kind: 'code';
+    text: string;
+    lang: string;
+    closed: boolean;
+} | {
+    kind: 'list';
+    ordered: boolean;
+    start: number;
+    items: NaifMdBlock[][];
+} | {
+    kind: 'quote';
+    blocks: NaifMdBlock[];
+} | {
+    kind: 'rule';
+} | {
+    kind: 'table';
+    head: NaifMdInline[][];
+    rows: NaifMdInline[][][];
+    align: NaifMdAlign[];
+};
+export interface NaifMdToken {
+    start: number;
+    length: number;
+    token: string;
+    data?: unknown;
+}
+export type NaifMdTokenizer = (text: string) => NaifMdToken[];
+export declare function naifParseMarkdown(source: string, options?: {
+    streaming?: boolean;
+    tokenize?: NaifMdTokenizer;
+    breaks?: boolean;
+}): NaifMdBlock[];
+export declare function naifClassifyHref(href: string, options?: {
+    mailto?: boolean;
+}): 'external' | 'internal' | null;
+@Directive
+  selector: "ng-template[naifMarkdownToken]"
+  input naifMarkdownToken
+export declare class NaifMarkdownToken {
+    readonly naifMarkdownToken: import("@angular/core").InputSignal<string>;
+    readonly template: TemplateRef<any>;
+}
+@Component
+  selector: "naif-markdown"
+  input source
+  input tree
+  input streaming
+  input headingOffset
+  input linkPolicy
+  input tokens
+  input breaks
+  input newTabLabel
+  input inheritedTokens
+  output navigate
+export declare class NaifMarkdown {
+    readonly source: import("@angular/core").InputSignal<string>;
+    readonly tree: import("@angular/core").InputSignal<NaifMdBlock[] | null>;
+    readonly streaming: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly headingOffset: import("@angular/core").InputSignal<number>;
+    readonly linkPolicy: import("@angular/core").InputSignal<((href: string) => "external" | "internal" | null) | null>;
+    readonly tokens: import("@angular/core").InputSignal<NaifMdTokenizer | null>;
+    readonly breaks: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly newTabLabel: import("@angular/core").InputSignal<string>;
+    readonly navigate: import("@angular/core").OutputEmitterRef<string>;
+}
+```
+
+## @akcelik/naif/media-frame
+
+```ts
+export type NaifMediaState = 'content' | 'loading' | 'empty' | 'off' | 'error';
+@Component
+  selector: "naif-media-frame"
+  input ratio
+  input fit
+  input state
+  input message
+  input icon
+  input interactive
+  input activateLabel
+  output activated
+  content *
+export declare class NaifMediaFrame {
+    readonly ratio: InputSignal<string>;
+    readonly fit: InputSignal<"cover" | "contain">;
+    readonly state: InputSignal<NaifMediaState>;
+    readonly message: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly activateLabel: InputSignal<string>;
+    readonly activated: import("@angular/core").OutputEmitterRef<void>;
 }
 ```
 
@@ -1943,6 +2254,27 @@ export declare class NaifPropertyGrid {
 }
 ```
 
+## @akcelik/naif/qr
+
+```ts
+export type NaifQrEcc = 'L' | 'M' | 'Q' | 'H';
+export declare function naifQrMatrix(value: string, ecc?: NaifQrEcc): boolean[][];
+@Component
+  selector: "naif-qr"
+  input value required
+  input size
+  input label
+  input errorCorrection
+  input quietZone
+export declare class NaifQr {
+    readonly value: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<number>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly errorCorrection: import("@angular/core").InputSignal<NaifQrEcc>;
+    readonly quietZone: import("@angular/core").InputSignal<number>;
+}
+```
+
 ## @akcelik/naif/radio
 
 ```ts
@@ -2007,6 +2339,36 @@ export declare class NaifRange extends NaifFieldControl implements ControlValueA
     registerOnChange(fn: (value: number) => void): void;
     registerOnTouched(fn: () => void): void;
     setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/section-header
+
+```ts
+@Directive
+  selector: "[naifSectionHeaderMeta]"
+export declare class NaifSectionHeaderMeta {
+}
+@Directive
+  selector: "[naifSectionHeaderActions]"
+export declare class NaifSectionHeaderActions {
+}
+@Component
+  selector: "naif-section-header"
+  input heading required
+  input description
+  input headingLevel
+  input appearance
+  input divider
+  content [naifSectionHeaderMeta]
+  content [naifSectionHeaderActions]
+  content *
+export declare class NaifSectionHeader {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly appearance: import("@angular/core").InputSignal<"title" | "overline">;
+    readonly divider: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
 ```
 
@@ -2537,6 +2899,36 @@ export declare class NaifStateCompare<V = unknown> {
 }
 ```
 
+## @akcelik/naif/state-ribbon
+
+```ts
+@Directive
+  selector: "[naifRibbonActions]"
+export declare class NaifStateRibbonActions {
+}
+export type NaifStateRibbonAlign = 'content' | 'full';
+export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+@Component
+  selector: "naif-state-ribbon"
+  input tone
+  input state
+  input pulse
+  input align
+  input label
+  input announce
+  content *
+  content [naifRibbonActions]
+export declare class NaifStateRibbon {
+    readonly tone: import("@angular/core").InputSignal<NaifStateRibbonTone>;
+    readonly state: import("@angular/core").InputSignal<string>;
+    readonly pulse: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly align: import("@angular/core").InputSignal<NaifStateRibbonAlign>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly announce: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+}
+```
+
 ## @akcelik/naif/state
 
 ```ts
@@ -2664,6 +3056,53 @@ export declare class NaifStatus {
     readonly srLabel: import("@angular/core").InputSignal<string>;
 }
 export declare const NAIF_STALE: InjectionToken<Signal<boolean>>;
+```
+
+## @akcelik/naif/steps
+
+```ts
+export type NaifStepPhase = 'planned' | 'pending' | 'active' | 'done' | 'failed' | 'skipped' | 'blocked';
+export interface NaifStepState {
+    id: string;
+    label: string;
+    state: NaifStepPhase;
+    description?: string;
+}
+export type NaifStepsLabels = NaifText['stepState'];
+@Directive
+  selector: "ng-template[naifStepAction]"
+export declare class NaifStepAction {
+}
+@Component
+  selector: "naif-steps"
+  input steps required
+  input appearance
+  input names
+  input orientation
+  input numbered
+  input dense
+  input label
+  input wrap
+  input labels
+export declare class NaifSteps {
+    readonly steps: import("@angular/core").InputSignal<NaifStepState[]>;
+    readonly appearance: import("@angular/core").InputSignal<"pills" | "dots" | "cards" | "rail">;
+    readonly names: import("@angular/core").InputSignal<"under" | "none" | "only">;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly numbered: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dense: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly labels: import("@angular/core").InputSignal<Partial<{
+        planned: string;
+        pending: string;
+        active: string;
+        done: string;
+        failed: string;
+        skipped: string;
+        blocked: string;
+    }>>;
+}
 ```
 
 ## @akcelik/naif/switch
@@ -2815,6 +3254,43 @@ export interface NaifText {
     next: string;
     submitting: string;
     kinds: Record<NaifKind, string>;
+    presence: (name: string, state: string) => string;
+    presenceState: {
+        online: string;
+        busy: string;
+        offline: string;
+    };
+    stepState: {
+        planned: string;
+        pending: string;
+        active: string;
+        done: string;
+        failed: string;
+        skipped: string;
+        blocked: string;
+    };
+    live: {
+        live: string;
+        liveEvery: (seconds: number) => string;
+        connecting: string;
+        reconnecting: string;
+        paused: string;
+        stale: (relative: string) => string;
+        justNow: string;
+        minutesAgo: (n: number) => string;
+        hoursAgo: (n: number) => string;
+    };
+    systemState: string;
+    qrCode: string;
+    newTab: string;
+    log: {
+        title: string;
+        follow: string;
+        wrap: string;
+        wrapLimit: string;
+        lines: (count: string) => string;
+        empty: string;
+    };
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -3104,6 +3580,24 @@ export declare class NaifTreePanel {
     readonly heading: import("@angular/core").InputSignal<string>;
     readonly summary: import("@angular/core").InputSignal<string>;
     readonly total: import("@angular/core").InputSignal<string>;
+}
+```
+
+## @akcelik/naif/watermark
+
+```ts
+@Component
+  selector: "naif-watermark"
+  input text required
+  input opacity
+  input angle
+  input gap
+  content *
+export declare class NaifWatermark {
+    readonly text: import("@angular/core").InputSignal<string>;
+    readonly opacity: import("@angular/core").InputSignal<number>;
+    readonly angle: import("@angular/core").InputSignal<number>;
+    readonly gap: import("@angular/core").InputSignal<number>;
 }
 ```
 

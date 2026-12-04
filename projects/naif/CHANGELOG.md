@@ -79,6 +79,62 @@ change what was there.
   icon names to Naif's, and `naif-icon` draws either.
 - **Words:** `NaifText` has `showPassword`, `capsLock`, `strength`,
   `increment`, `decrement`, `character`, `dropFiles` and `browse`.
+- **Content** from UIStruct, each its own entry point (decision K-54):
+  - **Avatar** (`@akcelik/naif/avatar`): `naif-avatar` — a picture, an
+    icon or a name's initials in a square closed by the frame; the whole
+    name in a Naif tooltip; `status` a 6 px presence dot in the corner;
+    `tone` for an avatar that stands for a state.
+  - **Kbd** (`@akcelik/naif/kbd`): `naif-kbd` — a key in running text, a
+    framed cap in mono.
+  - **Divider** (`@akcelik/naif/divider`): `naif-divider` — a line between
+    two runs of content, `vertical` between inline things; a projected word
+    ("or") stands in its middle. The line comes from where it stands.
+  - **Section header** (`@akcelik/naif/section-header`):
+    `naif-section-header` — the heading of a part of a page, on the ground
+    with no frame: `heading`, `description`, `headingLevel` (UIStruct's
+    `level`), `appearance` title or overline, `divider`, meta and actions.
+  - **Markdown** (`@akcelik/naif/markdown`): `naif-markdown` — Markdown as a
+    tree of elements, never HTML: every word a text node, raw HTML shown as
+    written, no image loaded, a link followed only when it is plainly
+    http(s) (a new tab) or an in-app path (`navigate`). Fences are
+    `naif-code`; `streaming` keeps an unclosed fence code and stands a
+    still caret at the end; `tokens` and `naifMarkdownToken` draw claimed
+    runs. `naifParseMarkdown`, `naifClassifyHref`, `NAIF_MD_LIMITS`.
+  - **QR code** (`@akcelik/naif/qr`): `naif-qr` — a QR code drawn by the
+    library's own encoder (byte mode, versions 1–10, L · M · Q · H), dark on
+    a light quiet zone in either theme. `naifQrMatrix`.
+  - **Media frame** (`@akcelik/naif/media-frame`): `naif-media-frame` — a
+    live picture in a frame of fixed ratio, and in its place why there is
+    none: loading (the 2 px loading line), empty, off (dark in either
+    theme), error; `interactive` makes the frame one button.
+  - **Live indicator** (`@akcelik/naif/live-indicator`):
+    `naif-live-indicator` — what a live view is doing: live, connecting,
+    reconnecting, paused, stale, as a status mark and words; stale is the
+    unknown's dashed ring with the time it was read. It does not pulse.
+  - **Hero** (`@akcelik/naif/hero`): `naif-hero` — a page's verdict on a
+    framed sheet: an icon in its tile in the state's colour, a heading,
+    a sentence, meta and actions; critical on the danger's quiet plate.
+  - **Watermark** (`@akcelik/naif/watermark`): `naif-watermark` — a word
+    repeated across what it covers, on a slant, as an inline SVG pattern in
+    the page's ink; the pointer passes through.
+  - **State ribbon** (`@akcelik/naif/state-ribbon`): `naif-state-ribbon` —
+    a condition the whole frame is in, one strip under the bar: a status
+    mark and its word, the detail, actions; `pulse` runs the loading line
+    along its foot; a change is said once, politely.
+  - **Steps** (`@akcelik/naif/steps`): `naif-steps` — a process the user
+    watches: pills, dots, cards or a rail, each state said by a shape and a
+    word (done, failed, blocked, skipped, active, pending, planned); the
+    vertical list and the cards wear the wizard's step face.
+  - **Log viewer** (`@akcelik/naif/log-viewer`): `naif-log-viewer` — a log's
+    tail: windowed lines, two-way `follow` and `wrapMode`, ANSI colours
+    read into spans, a line's level from its own word; `role="log"`.
+- **Button:** `block` takes the holder's whole width.
+- **Shell:** a `naif-state-ribbon` in `naif-shell` is the row under the bar,
+  across every column, its words on the content's column.
+- **Wizard:** its step face is shared with `naif-steps`; the wizard's API
+  and look are unchanged.
+- **Words:** `NaifText` has `presence`, `presenceState`, `stepState`,
+  `live`, `systemState`, `qrCode`, `newTab` and `log`.
 
 ### Changed
 

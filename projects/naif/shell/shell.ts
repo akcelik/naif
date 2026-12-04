@@ -85,6 +85,7 @@ interface ShellSearch {
  *
  *   <naif-shell>
  *     <header naif-shell-bar product="Console"> search · jobs · notifications · user </header>
+ *     <naif-state-ribbon tone="critical" state="Read-only"> … </naif-state-ribbon>   optional
  *     <nav naif-shell-rail [(view)]="view"> <button naif-shell-view …> … </nav>
  *     <nav naif-shell-nav [heading]="viewName()"> tree </nav>
  *     <main naifShellMain> … the page … </main>
@@ -181,10 +182,11 @@ interface ShellSearch {
         --naif-shell-start: calc(var(--naif-shell-rail-w) + var(--naif-shell-col));
         position: relative;
         display: grid;
-        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
         grid-template-columns: var(--naif-shell-rail-w) var(--naif-shell-col) minmax(0, 1fr);
         grid-template-areas:
           'bar bar bar'
+          'ribbon ribbon ribbon'
           'rail nav main'
           'tasks tasks tasks';
         height: 100%;
@@ -199,6 +201,11 @@ interface ShellSearch {
       }
       .naif-shell__grid > .naif-shell-bar {
         grid-area: bar;
+      }
+      /* A state ribbon (K-54) runs under the bar, across every column; its
+         row is empty, and takes no height, while there is none. */
+      .naif-shell__grid > .naif-state-ribbon {
+        grid-area: ribbon;
       }
       .naif-shell__grid > .naif-shell-rail {
         grid-area: rail;
@@ -281,7 +288,7 @@ interface ShellSearch {
           display: none;
           position: absolute;
           z-index: 2;
-          grid-area: 2 / 1 / 3 / 4;
+          grid-area: main-start / rail-start / main-end / main-end;
           top: var(--nf-overlay-mat);
           bottom: var(--nf-overlay-mat);
           inset-inline-start: calc(var(--naif-shell-rail-w) + var(--nf-overlay-mat));
@@ -299,7 +306,7 @@ interface ShellSearch {
           display: block;
           position: absolute;
           z-index: 1;
-          grid-area: 2 / 1 / 3 / 4;
+          grid-area: main-start / rail-start / main-end / main-end;
           inset-block: 0;
           inset-inline: var(--naif-shell-rail-w) 0;
           background: var(--nf-overlay-scrim);
@@ -316,7 +323,7 @@ interface ShellSearch {
           display: none;
           position: absolute;
           z-index: 2;
-          grid-area: 2 / 1 / 3 / 4;
+          grid-area: main-start / rail-start / main-end / main-end;
           top: var(--nf-overlay-mat);
           bottom: var(--nf-overlay-mat);
           inset-inline-start: var(--nf-overlay-mat);

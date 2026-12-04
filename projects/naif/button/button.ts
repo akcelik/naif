@@ -74,6 +74,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
     '[class.naif-button--l]': "size() === 'l'",
     '[class.naif-button--icon]': 'iconOnly()',
     '[class.naif-button--off]': 'off()',
+    '[class.naif-button--block]': 'block()',
     '[attr.disabled]': 'nativeDisabled() ? "" : null',
     '[attr.aria-disabled]': 'ariaDisabled() ? "true" : null',
     '[attr.aria-busy]': 'busy() !== false ? "true" : null',
@@ -151,6 +152,12 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         padding: 0 18px;
         font: var(--nf-type-body);
         font-weight: 500;
+      }
+      /* block: the holder's whole width — a sign-in form's one button, a
+         narrow dialog's foot (K-54). */
+      .naif-button--block {
+        display: flex;
+        width: 100%;
       }
       /* Icon only: the words stay the button's name, for the ear alone. */
       .naif-button__label--hidden {
@@ -360,6 +367,8 @@ export class NaifButton {
   readonly disabledReason = input('');
   /** The button's `type`; `button` unless it submits a form. */
   readonly type = input<'button' | 'submit' | 'reset'>('button');
+  /** The holder's whole width: a narrow form's one button. */
+  readonly block = input(false, { transform: booleanAttribute });
 
   protected readonly off = computed(() => this.disabled() || !!this.disabledReason());
   protected readonly nativeDisabled = computed(
