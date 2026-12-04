@@ -1,0 +1,203 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifField } from '@akcelik/naif/field';
+import { NaifDatepicker } from './datepicker';
+import { NaifDatetimePicker } from './datetime-picker';
+
+@Component({
+  imports: [NaifField, NaifDatepicker, ReactiveFormsModule],
+  template: `<naif-field label="Maintenance starts" required>
+    <naif-datepicker [formControl]="day" [weekStart]="1" />
+  </naif-field>`,
+})
+class Host {
+  day = new FormControl<string>('2026-03-04');
+}
+
+function setup() {
+  const fixture = TestBed.createComponent(Host);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const input = el.querySelector('naif-datepicker input') as HTMLInputElement;
+  const button = el.querySelector('.naif-datepicker__open') as HTMLButtonElement;
+  const panel = el.querySelector('.naif-datepicker__panel') as HTMLElement;
+  const day = (iso: string) =>
+    el.querySelector(`.naif-calendar__day[data-iso="${iso}"]`) as HTMLButtonElement;
+  const key = (target: HTMLElement, k: string, init: KeyboardEventInit = {}) => {
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }),
+    );
+    fixture.detectChanges();
+  };
+  return { fixture, el, input, button, panel, day, key, host: fixture.componentInstance };
+}
+
+describe('NaifDatepicker', () => {
+  it('a read-only input named by the field, the day in words, required said', () => {
+    const { el, input } = setup();
+    expect(el.querySelector('label')?.getAttribute('for')).toBe(input.id);
+    expect(input.readOnly).toBe(true);
+    expect(input.value).toBe('Mar 4, 2026');
+    expect(input.getAttribute('aria-required')).toBe('true');
+    expect(el.querySelector('.naif-field__required')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('the button opens a dialog named by its month; the chosen day is selected', () => {
+    const { fixture, button, panel, day } = setup();
+    expect(button.getAttribute('aria-label')).toBe('Open calendar');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.getAttribute('role')).toBe('dialog');
+    const title = panel.querySelector(`#${panel.getAttribute('aria-labelledby')}`);
+    expect(title?.textContent?.trim()).toBe('March 2026');
+    const chosen = day('2026-03-04');
+    expect(chosen.getAttribute('role')).toBe('gridcell');
+    expect(chosen.getAttribute('aria-selected')).toBe('true');
+    expect(chosen.getAttribute('tabindex')).toBe('0');
+    expect(chosen.getAttribute('aria-label')).toBe('Wednesday, March 4, 2026');
+    expect(panel.querySelector('[role="grid"]')).not.toBeNull();
+  });
+
+  it('the week starts where it is told; a column head says the full name', () => {
+    const { el } = setup();
+    const heads = Array.from(el.querySelectorAll('[role="columnheader"]'));
+    expect(heads[0].getAttribute('aria-label')).toBe('Monday');
+    expect(heads[6].getAttribute('aria-label')).toBe('Sunday');
+  });
+
+  it('the keys move the day; Enter chooses and gives the focus back', async () => {
+    const { fixture, input, day, key, host } = setup();
+    key(input, 'ArrowDown');
+    await fixture.whenStable();
+    key(day('2026-03-04'), 'ArrowRight');
+    expect(day('2026-03-05').getAttribute('tabindex')).toBe('0');
+    key(day('2026-03-05'), 'ArrowDown');
+    expect(day('2026-03-12').getAttribute('tabindex')).toBe('0');
+    key(day('2026-03-12'), 'Home');
+    expect(day('2026-03-09').getAttribute('tabindex')).toBe('0');
+    key(day('2026-03-09'), 'End');
+    expect(day('2026-03-15').getAttribute('tabindex')).toBe('0');
+    key(day('2026-03-15'), 'PageDown');
+    expect(day('2026-04-15').getAttribute('tabindex')).toBe('0');
+    key(day('2026-04-15'), 'PageUp', { shiftKey: true });
+    expect(day('2025-04-15').getAttribute('tabindex')).toBe('0');
+    key(day('2025-04-15'), 'Enter');
+    expect(host.day.value).toBe('2025-04-15');
+    expect(document.activeElement === input || !input.isConnected).toBe(true);
+  });
+
+  it('a month on keeps the day, cut to the month’s end', () => {
+    const { fixture, button, day, host } = setup();
+    host.day.setValue('2026-01-31');
+    button.click();
+    fixture.detectChanges();
+    const next = fixture.nativeElement.querySelector(
+      '.naif-calendar__head button:last-child',
+    ) as HTMLButtonElement;
+    expect(next.getAttribute('aria-label')).toBe('Next month');
+    next.click();
+    fixture.detectChanges();
+    expect(day('2026-02-28').getAttribute('tabindex')).toBe('0');
+  });
+
+  it('Esc closes without a change and is not passed on', () => {
+    const { fixture, button, day, key, host } = setup();
+    button.click();
+    fixture.detectChanges();
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    key(day('2026-03-04'), 'Escape');
+    document.removeEventListener('keydown', outer);
+    expect(outer).not.toHaveBeenCalled();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(host.day.value).toBe('2026-03-04');
+  });
+
+  it('a press on a day chooses it', () => {
+    const { fixture, button, day, host } = setup();
+    button.click();
+    fixture.detectChanges();
+    day('2026-03-20').click();
+    fixture.detectChanges();
+    expect(host.day.value).toBe('2026-03-20');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('off: the input and the button are disabled, the plate says so', () => {
+    const { fixture, el, input, button, host } = setup();
+    host.day.disable();
+    fixture.detectChanges();
+    expect(input.disabled).toBe(true);
+    expect(button.disabled).toBe(true);
+    expect(el.querySelector('.naif-field__plate')?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('a value that is not a date reads as none', () => {
+    const { fixture, input, host } = setup();
+    host.day.setValue('2026-02-30');
+    fixture.detectChanges();
+    expect(input.value).toBe('');
+    expect(input.placeholder).toBe('Select a date');
+  });
+});
+
+@Component({
+  imports: [NaifField, NaifDatetimePicker, ReactiveFormsModule],
+  template: `<naif-field label="Run the backup at">
+    <naif-datetime-picker [formControl]="at" [minuteStep]="15" />
+  </naif-field>`,
+})
+class TimeHost {
+  at = new FormControl<string>('2026-03-04T09:07');
+}
+
+describe('NaifDatetimePicker', () => {
+  function make() {
+    const fixture = TestBed.createComponent(TimeHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const [hour, minute] = Array.from(el.querySelectorAll('select')) as HTMLSelectElement[];
+    return { fixture, el, hour, minute, host: fixture.componentInstance };
+  }
+
+  it('the date, the hour and the minute, each named; an off-step minute stays', () => {
+    const { el, hour, minute } = make();
+    expect((el.querySelector('input') as HTMLInputElement).value).toBe('Mar 4, 2026');
+    expect(hour.getAttribute('aria-label')).toBe('Hour');
+    expect(minute.getAttribute('aria-label')).toBe('Minute');
+    expect(hour.value).toBe('09');
+    expect(Array.from(minute.options).map((o) => o.value)).toEqual(['00', '07', '15', '30', '45']);
+    expect(minute.value).toBe('07');
+  });
+
+  it('a change of the time makes one value', () => {
+    const { fixture, hour, minute, host } = make();
+    hour.value = '14';
+    hour.dispatchEvent(new Event('change'));
+    minute.value = '30';
+    minute.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(host.at.value).toBe('2026-03-04T14:30');
+  });
+
+  it('a day chosen keeps the time', () => {
+    const { fixture, el, host } = make();
+    (el.querySelector('.naif-datepicker__open') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (el.querySelector('.naif-calendar__day[data-iso="2026-03-10"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.at.value).toBe('2026-03-10T09:07');
+  });
+
+  it('with no day, a time keeps the value empty', () => {
+    const { fixture, hour, host } = make();
+    host.at.setValue('');
+    fixture.detectChanges();
+    hour.value = '10';
+    hour.dispatchEvent(new Event('change'));
+    expect(host.at.value).toBe('');
+  });
+});

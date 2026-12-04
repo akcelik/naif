@@ -73,8 +73,10 @@ const PLACES = [
  * What a query finds, best first: the name itself, the name starting with
  * it, a word of the name, anywhere in the name; then a key starting with
  * it, then anywhere in a key — the command palette's ranking
- * (`naifCommandMatch`, K-52). Ties keep the book's order. An empty query
- * finds nothing: the dialog shows the whole index instead.
+ * (`naifCommandMatch`, K-52). Among names found alike the shorter comes
+ * first ("Tree" before "Tree select", K-51); other ties keep the book's
+ * order. An empty query finds nothing: the dialog shows the whole index
+ * instead.
  */
 export function findPlaces(query: string): Found[] {
   const q = query.trim();
@@ -84,7 +86,11 @@ export function findPlaces(query: string): Found[] {
     const match = naifCommandMatch(q, place.found.name, place.keys);
     if (match) scored.push({ found: { ...place.found, by: match.by }, score: match.score, order });
   });
-  return scored.sort((a, b) => a.score - b.score || a.order - b.order).map((s) => s.found);
+  const shorter = (a: Found, b: Found, score: number): number =>
+    score < 4 ? a.name.length - b.name.length : 0;
+  return scored
+    .sort((a, b) => a.score - b.score || shorter(a.found, b.found, a.score) || a.order - b.order)
+    .map((s) => s.found);
 }
 
 /** The whole book, chapter by chapter, each with its components. */

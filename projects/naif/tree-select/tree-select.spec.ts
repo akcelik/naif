@@ -1,0 +1,161 @@
+import { Component, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifField } from '@akcelik/naif/field';
+import { NaifTreeId, NaifTreeNode } from '@akcelik/naif/tree';
+import { NaifTreeSelect } from './tree-select';
+
+const N = (id: string, kind: string, children?: NaifTreeNode[]): NaifTreeNode => ({
+  id,
+  kind,
+  name: id,
+  ...(children ? { children } : {}),
+});
+
+const INVENTORY: NaifTreeNode[] = [
+  N('DC1', 'datacenter', [N('CL-01', 'cluster')]),
+  N('DC2', 'datacenter', [
+    N('CL-02', 'cluster', [N('Nodes', 'group', [N('HV-N02', 'host'), N('HV-N03', 'host')])]),
+  ]),
+];
+
+@Component({
+  imports: [NaifField, NaifTreeSelect, ReactiveFormsModule],
+  template: `<naif-field label="Place in" hint="The VM moves there.">
+    <naif-tree-select [nodes]="nodes" [formControl]="place" clearable />
+  </naif-field>`,
+})
+class Host {
+  nodes = INVENTORY;
+  place = new FormControl<NaifTreeId | null>('HV-N02');
+  readonly select = viewChild.required(NaifTreeSelect);
+}
+
+function setup(init: (host: Host) => void = () => undefined) {
+  const fixture = TestBed.createComponent(Host);
+  init(fixture.componentInstance);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const render = async () => {
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+  };
+  const trigger = el.querySelector('.naif-tree-select__trigger') as HTMLButtonElement;
+  const panel = el.querySelector('.naif-tree-select__panel') as HTMLElement;
+  const tree = () => panel.querySelector<HTMLElement>('[role="tree"]');
+  const item = (name: string) =>
+    [...panel.querySelectorAll<HTMLElement>('[role="treeitem"]')].find(
+      (i) => i.querySelector('.naif-tree__name')?.textContent?.trim() === name,
+    );
+  const click = (target: Element) =>
+    target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  const key = (target: Element, k: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', {
+      key: k,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    target.dispatchEvent(event);
+    fixture.detectChanges();
+    return event;
+  };
+  return {
+    fixture,
+    el,
+    host: fixture.componentInstance,
+    render,
+    trigger,
+    panel,
+    tree,
+    item,
+    click,
+    key,
+  };
+}
+
+describe('NaifTreeSelect', () => {
+  it('a combobox named by the field whose popup is a tree; the value is the path', () => {
+    const { el, trigger, panel } = setup();
+    expect(el.querySelector('label')?.getAttribute('for')).toBe(trigger.id);
+    expect(trigger.getAttribute('role')).toBe('combobox');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('tree');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.getAttribute('aria-controls')).toBe(panel.id);
+    expect(trigger.getAttribute('aria-describedby')).toBeTruthy();
+    expect(trigger.textContent?.trim()).toBe('DC2 / CL-02 / Nodes / HV-N02');
+  });
+
+  it('opens with the chosen branch open and the focus on the chosen row', async () => {
+    const { host, render, trigger, tree, item, key } = setup();
+    key(trigger, 'ArrowDown');
+    await render();
+    expect(host.select().open()).toBe(true);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(tree()?.getAttribute('aria-label')).toBe('Place in');
+    expect(item('HV-N02')?.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tree());
+    expect(tree()?.getAttribute('aria-activedescendant')).toBe(item('HV-N02')?.id);
+  });
+
+  it('a press on an object chooses it and closes; a group only opens', async () => {
+    const { host, render, trigger, item, click } = setup();
+    trigger.click();
+    await render();
+    click(item('HV-N03')!.querySelector('.naif-tree__name')!);
+    await render();
+    expect(host.place.value).toBe('HV-N03');
+    expect(host.select().open()).toBe(false);
+    expect(trigger.textContent?.trim()).toBe('DC2 / CL-02 / Nodes / HV-N03');
+    expect(document.activeElement).toBe(trigger);
+
+    trigger.click();
+    await render();
+    click(item('Nodes')!.querySelector('.naif-tree__name')!);
+    await render();
+    expect(host.place.value, 'a group is not chosen').toBe('HV-N03');
+    expect(host.select().open()).toBe(true);
+  });
+
+  it('Esc closes, gives the focus back and stops there', async () => {
+    const { host, render, trigger, panel, key } = setup();
+    const outer = vi.fn();
+    document.addEventListener('keydown', outer);
+    trigger.click();
+    await render();
+    key(panel.querySelector('[role="tree"]')!, 'Escape');
+    await render();
+    document.removeEventListener('keydown', outer);
+    expect(host.select().open()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    expect(outer).not.toHaveBeenCalled();
+  });
+
+  it('the × empties the value and is gone with it', async () => {
+    const { el, host, render, trigger } = setup();
+    const clear = el.querySelector('.naif-tree-select__clear') as HTMLButtonElement;
+    expect(clear.getAttribute('aria-label')).toBe('Clear selection');
+    clear.click();
+    await render();
+    expect(host.place.value).toBeNull();
+    expect(trigger.textContent?.trim()).toBe('Select…');
+    expect(el.querySelector('.naif-tree-select__clear')).toBeNull();
+  });
+
+  it('a form turns it off: the trigger is disabled and does not open', async () => {
+    const { el, host, render, trigger } = setup();
+    host.place.disable();
+    await render();
+    expect(trigger.disabled).toBe(true);
+    expect(el.querySelector('.naif-tree-select__clear')).toBeNull();
+    host.select().toggle();
+    expect(host.select().open()).toBe(false);
+  });
+
+  it('with no nodes the panel says so', async () => {
+    const { el, render } = setup((h) => (h.nodes = []));
+    await render();
+    expect(el.querySelector('.naif-tree-select__empty')?.textContent?.trim()).toBe('No items');
+  });
+});

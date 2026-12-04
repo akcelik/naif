@@ -5,6 +5,56 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Added
+
+- **Pickers and the rest of the form** from UIStruct, each a field control
+  where it holds a value (decision K-51):
+  - **Datepicker** (`@akcelik/naif/datepicker`): `naif-datepicker` — an ISO
+    date (`yyyy-mm-dd`) on a read-only input, written in the app's
+    language; the calendar is a layer under the plate, a non-modal dialog
+    named by its month holding an ARIA grid (arrows, Home and End, Page Up
+    and Down, Shift for a year). Month and day names from `Intl`, the
+    week's first day from the locale or `weekStart`.
+    `naif-datetime-picker` adds an hour and a minute select
+    (`yyyy-mm-ddTHH:mm`, the user's clock, `minuteStep`).
+  - **Time range** (`@akcelik/naif/time-range`): `naif-time-range`
+    (`NaifTimeRangePicker`) — the window a chart hangs from: a button that
+    says it, with its UTC in the tooltip, and a dialog of quick ranges and
+    an absolute from and to. `NaifTimeRange`, `NaifTimeRangePreset`,
+    `NAIF_TIME_RANGE_PRESETS`, `refresh()`.
+  - **Tree select** (`@akcelik/naif/tree-select`): `naif-tree-select` — a
+    combobox whose popup is Naif's tree; the value is a node's id, the
+    trigger shows its path. `clearable`.
+  - **Cascade select** (`@akcelik/naif/cascade-select`):
+    `naif-cascade-select` — a leaf from nested groups, each group opening a
+    menu beside it. `NaifCascadeOption`, `compareWith`.
+  - **Chips** (`@akcelik/naif/chips`): `naif-chips` — words typed into
+    tags on a field's plate; Enter or a comma adds one, Backspace takes
+    the last one back. The value is `string[]`.
+  - **Searchbox** (`@akcelik/naif/searchbox`): `naif-searchbox` — the
+    field's search with an × that clears, a key hint, `(searched)` on Enter
+    (UIStruct's `(search)`), and a button form that only opens something
+    else (`trigger`, `(activated)`).
+  - **Inline edit** (`@akcelik/naif/inline-edit`): `naif-inline-edit` —
+    words edited where they stand: Enter or leaving saves, Esc puts back,
+    the saved value is announced.
+  - **Validation** (`@akcelik/naif/validation`): `NaifValidationState`
+    (`idle`, `checking`, `ok`, `warning`, `error`, `accent`, `info` and a
+    message) and `naif-cell-status`, a check's state in a cell: the
+    loading line while it runs, a status mark and the reason after.
+- **Field:** `required` puts a quiet `*` after the label and
+  `aria-required` on the control; `validationState` draws a check's state
+  where the hint is — the loading line along the plate's foot while it
+  runs, then the verdict's mark and words; `error` makes the control
+  invalid. Controls set `aria-invalid` for either error.
+- **Words:** `NaifText` has `selectDate`, `openCalendar`, `previousMonth`,
+  `nextMonth`, `hour`, `minute`, `timeRange`, `selectTimeRange`,
+  `quickRanges`, `absoluteRange`, `from`, `to`, `apply`, `rangeOrder`,
+  `noItems`, `clearSelection`, `search`, `clearSearch`, `empty`,
+  `changedTo` and `valueCleared`.
+
 ## 0.9.0 — 2026-12-04
 
 The layers UIStruct has and Naif lacked: a drawer at an edge of the

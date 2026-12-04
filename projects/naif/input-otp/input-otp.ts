@@ -58,7 +58,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         [attr.id]="i === 0 ? id() || null : null"
         [attr.aria-label]="words.character(i + 1, length())"
         [attr.aria-describedby]="describedBy()"
-        [attr.aria-invalid]="field?.error() ? 'true' : null"
+        [attr.aria-invalid]="field?.invalid() ? 'true' : null"
         [type]="masked() ? 'password' : 'text'"
         [value]="slots()[i] || ''"
         [disabled]="isDisabled()"

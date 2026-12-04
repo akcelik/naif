@@ -43,7 +43,7 @@ import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
         class="naif-range__input"
         [attr.id]="id() || null"
         [attr.aria-describedby]="describedBy()"
-        [attr.aria-invalid]="field?.error() ? 'true' : null"
+        [attr.aria-invalid]="field?.invalid() ? 'true' : null"
         [attr.aria-valuetext]="valueFormat() ? valueText() : null"
         [min]="min()"
         [max]="max()"
