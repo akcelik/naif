@@ -38,21 +38,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { launch } from './browsers.mjs';
-
-const ROUTES = [
-  '/',
-  '/durum',
-  '/temel',
-  '/ikonlar',
-  '/kontroller',
-  '/katmanlar',
-  '/kabuk',
-  '/kartlar',
-  '/datagrid',
-  '/agac',
-  '/durumlar',
-  '/grafikler',
-];
+import { ROUTES } from './routes.mjs';
 const THEMES = ['light', 'dark'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 

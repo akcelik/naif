@@ -675,3 +675,27 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Boş not artık çizilmez.
 - **Sözler:** `NaifText`'e `steps`, `stepOf`, `stepDone`, `incomplete`, `back`, `next` ve `submitting` eklendi (yalnız ekleme: minör).
 - **Bilerek dışarıda bırakılanlar:** atlanmış adım işareti (`skipped`), sihirbazın kendi başlığı, sayfada Cancel, yatay adım çubuğu ve ayrı bir adım göstergesi bileşeni. Gerekirse her biri ekleme olarak gelir.
+
+**K-39 — Her push'ta iki tarayıcı ve görsel karşılaştırma.** (1.0 yolunun altıncı adımı: doğrulama CI'da, görsel gerileme makinede)
+- **Soru:** `npm run verify` yalnız yerelde koşuyordu. Görsel bir gerilemeyi ancak göz yakalıyordu: bir token, bir çizgi ya da bir yuvarlama bir bölümü bozsa, o bölüme bakılana kadar fark edilmezdi.
+- **CI (`ci.yml`), üç iş:**
+  - `check`: gates, lint, test, `check:package` ve vitrin derlemesi (değişmedi).
+  - `browsers`: vitrin `ng serve` ile sunucuda çizilir; `npm run verify` runner'daki Chrome ve Firefox'ta koşar (K-36, K-37).
+  - axe-core bağımlılık olmadı (K-1). Sürümü (4.14.0) ve npm'deki tarball'ın sha512 bütünlük özeti iş akışına yazılıdır; indirilen dosya tutmazsa iş düşer.
+  - `visual`: bu commit'in vitrinini push'tan önceki commit'inkiyle, pull request'te tabanınkiyle karşılaştırır. Taban yoksa (yeni dal, zorla push ile yeniden yazılmış geçmiş) karşılaştırma atlanır, iş özeti bunu söyler.
+- **Depoda resim yok:** kayıtlı bir resim tek bir makinenin fontlarının ve tek bir tarayıcı sürümünün resmidir. Chrome güncellenince bütün resimler "değişirdi". Taban her koşuda aynı makinede yeniden derlenir, ayrı bir git worktree'sinde. `package-lock.json` aynıysa `node_modules` paylaşılır, değilse tabanın kendi paketleri kurulur.
+- **Ne karşılaştırılır (`npm run visual`, `scripts/visual.mjs`):**
+  - İki üretim derlemesi tarayıcının kendi çizdiği hâliyle sunulur: her adres `index.csr.html`'dir. Karşılaştırılan sunucunun çizimi değil, kütüphanenin çizimidir. Hydration'ı `browsers` işi denetler.
+  - 12 sayfa, üç değişke (açık, koyu, açık ve sık), 1280 px, Chrome. `BROWSERS=chrome,firefox` Firefox'u da koşar.
+  - Sayfa tam boy çekilir ve birimlere kesilir: üst çubuk, sayfanın kendi parçaları, her bölümde etiket, başlık, giriş, hâşiye, her şekil ("Şekil A") ve künye, ketebe. Birim adıyla eşlenir: üste eklenen bir şekil alttakini farklı göstermez.
+  - Kıyas pikselin kendisidir. Değişen, boyutu değişen ya da kaybolan birim düşürür; yeni birim listelenir.
+- **Kararlılık:** her biri bir koşuda yakalanan bir oynamanın karşılığıdır.
+  - Saat tek bir anda durur (2026-12-03 11:46 UTC), saat dilimi UTC'dir, `Math.random` tohumludur, hareket azaltılmıştır.
+  - Sayfa durduğunda çekilir: 5 s'den kısa bekleyen zamanlayıcı kalmamış ve 800 ms hiçbir şey değişmemiş olmalı. Yalnız "800 ms sessiz" yetmedi: datagrid'in 2,6 s süren yükleme örneği kimi koşuda yüklenirken çekildi.
+  - Her birim, yukarıdan aşağı, tam piksele indirilir: eksik kesri kadar `margin` alır, düzenin içinde. Üste eklenen kesirli yükseklikte bir bölüm alttakilerin hepsini başka bir alt piksele kaydırıyordu; etiketin çizgisi bir satır iniyordu. `position: relative` ile kaydırmak yetmedi: Chrome kaydırılan öğeyi ayrı katman olarak çizer ve bir kez daha yuvarlar.
+  - Metin gri antialiasing ile çizilir (`--disable-lcd-text`); renkler sRGB'dir. Chrome LCD (renkli) ya da gri antialiasing'i sayfayı nasıl katmanladığına göre seçer: sihirbaz bölümü eklenince sayfanın aşağısındaki toast butonlarının yazısı renkliden griye döndü.
+  - Rasterleştirme gürültüsü: en çok 8 piksel, kanal başına en çok 8 düzey fark "aynı" sayılır. Aynı SVG çizgisi 2500 px aşağıda, Skia'nın float hesabıyla, bir iki pikselde 2–3 düzey başka örtülür. Bir token değişikliği binlerce pikseli, kayan bir çizgi ya da başka çizilen bir harf 8 düzeyden çoğunu değiştirir.
+- **İstenen fark:** taban ile HEAD arasındaki herhangi bir commit'te `Visual-change:` trailer'ı ile söylenir ("Visual-change: the wizard is in the index of Katmanlar"). O zaman koşu geçer ve yine raporlar.
+- **Rapor:** `visual-artifacts/index.html` her farkı taban, head ve fark resmiyle gösterir (kırmızı: değişen piksel, turuncu: boyut farkı). CI'da artifact olarak yüklenir; özet iş özetine yazılır. Çıkış kodu: 0 aynı ya da onaylı, 1 onaysız fark, 2 koşamadı.
+- **Sonuç:** 12 sayfa × 3 değişke = 975 birim. Sihirbaz commit'i tabanına karşı Chrome'da yalnız istenen farkları verdi: Katmanlar'ın fihristi ve sihirbazın 8 yeni birimi, Durum'un bileşen sayacı ve katalog tablosu. Kalan 966 birim piksel piksel aynı. Firefox'ta aynı kod iki ayrı derlemede 975 / 975 aynı, gürültüsüz.
+- **Bilinmeyen:** runner'ın Chrome ve Firefox sürümleri ilk push'ta görülecek. Görsel karşılaştırma CI'da yalnız Chrome'da koşar; Firefox'unki yereldir.

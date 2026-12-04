@@ -152,3 +152,16 @@ Raporun ilk hâlinde bilinen açık olarak yazılanlardan kapatılabilenler:
 
 - Üretim derlemesi (Pages) Pages gibi davranan statik bir sunucuda da denendi: konsolda hata yok, bilinmeyen adres boş kabuktan ana sayfaya düşüyor, sonda eğik çizgili adres açılıyor.
 - Safari, gerçek ekran okuyucular ve Windows Yüksek Karşıtlık hâlâ göz işidir (yukarıdaki "Bilinen açıklar").
+
+## Görsel karşılaştırma ve CI (K-39)
+
+4 Aralık 2026. `npm run visual` vitrini başka bir commit'in vitriniyle şekil şekil, piksel piksel karşılaştırır. CI her push'ta bunu ve `verify`'ı koşar.
+
+| Koşu | Birim | Sonuç |
+| --- | --- | --- |
+| Chrome, sihirbaz (081f014) tabanına (c4a48fe) karşı | 975 | 9 fark, hepsi istenen: Katmanlar fihristi, Durum'un bileşen sayacı ve katalog tablosu (üç değişkede); 24 yeni birim (sihirbaz) |
+| Firefox, aynı kod iki ayrı derlemede | 975 | 975 aynı, gürültü yok |
+
+- Kararlılık dört koşuda kuruldu. Her biri ilk koşuda bir yanlış fark veriyordu: datagrid'in yükleme örneği, sihirbazın altında kalan bölümlerin alt piksel kayması, toast butonlarında LCD ile gri antialiasing arasında geçiş, × ikonunda iki pikselde 2–3 düzeylik rasterleştirme farkı. Çözümleri K-39'da.
+- CI'daki axe adımı denendi: sabitlenen bütünlük özeti doğru tarball'ı geçirir, yanlış özet işi durdurur.
+- Görsel karşılaştırma yüksek kontrastı, hover'ı ve klavye yürüyüşünü kapsamaz; bunlar vitrinde iğnelenmiş durumlar (`data-naif-state`) olarak çizildiği kadarıyla girer.

@@ -29,3 +29,83 @@ jobs:
       # declared peers, the theme's imports and faces.
       - run: npm run check:package
       - run: npx ng build showcase
+
+  # Every page in Chrome and Firefox (K-37): axe in both themes, reflow at
+  # 320 px, right to left, and hydration from the server's drawing — the
+  # showcase as `npm start` serves it.
+  browsers:
+    runs-on: ubuntu-latest
+    env:
+      # axe-core is not a dependency (K-1): this version, this tarball.
+      AXE_VERSION: 4.14.0
+      AXE_INTEGRITY: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: axe-core, in a folder of its own
+        run: |
+          mkdir -p "$RUNNER_TEMP/axe"
+          cd "$RUNNER_TEMP/axe"
+          npm pack "axe-core@$AXE_VERSION" --silent > /dev/null
+          node -e "
+            const tgz = require('fs').readFileSync('axe-core-' + process.env.AXE_VERSION + '.tgz');
+            const got = 'sha512-' + require('crypto').createHash('sha512').update(tgz).digest('base64');
+            if (got !== process.env.AXE_INTEGRITY) { console.error('axe-core: not the tarball pinned, ' + got); process.exit(1); }
+          "
+          tar -xzf "axe-core-$AXE_VERSION.tgz"
+          echo "AXE_CORE=$RUNNER_TEMP/axe/package/axe.min.js" >> "$GITHUB_ENV"
+      - name: The showcase, drawn on the server
+        run: |
+          npx ng serve showcase --port 4200 --host 127.0.0.1 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://127.0.0.1:4200/ && exit 0
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/serve.log"
+          exit 1
+      - run: google-chrome --version && firefox --version
+      - run: npm run verify
+
+  # Visual regression (K-39): this commit's showcase against its base's —
+  # the commit before the push, or the pull request's base — built and drawn
+  # here, on the same machine, compared figure by figure. A difference meant
+  # is said by a "Visual-change:" trailer on a commit in between.
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: The base
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$BEFORE"
+          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"; fi
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "sha=$base" >> "$GITHUB_OUTPUT"
+          else
+            echo "No base to compare with (a new branch, or a rewritten history): nothing compared." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.base.outputs.sha != ''
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node scripts/visual.mjs --base "$BASE"
+      - if: always() && steps.base.outputs.sha != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: visual-artifacts
+          if-no-files-found: ignore

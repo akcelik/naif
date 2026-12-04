@@ -10,6 +10,7 @@
     "check:package": "ng build naif && node scripts/package-check.mjs && node scripts/api-report.mjs",
     "api:update": "ng build naif && node scripts/api-report.mjs --write",
     "verify": "node scripts/verify.mjs",
+    "visual": "node scripts/visual.mjs",
     "test": "ng test naif --watch=false && ng test showcase --watch=false",
     "lint": "ng lint naif && ng lint showcase",
     "tokens:build": "node scripts/tokens-build.mjs",

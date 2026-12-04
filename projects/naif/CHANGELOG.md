@@ -20,6 +20,11 @@ change what was there.
   goes to the new step's heading on each move. Decision K-38.
 - **Words:** `NaifText` has `steps`, `stepOf`, `stepDone`, `incomplete`,
   `back`, `next` and `submitting`, for the wizard.
+- **Checked on every push** (in the repository, not the package): every
+  showcase page in Chrome and Firefox, with axe and for hydration; and every
+  figure, in light, dark and compact, compared pixel for pixel with the
+  commit before. A visual difference passes only when a commit says it is
+  meant. Decision K-39.
 
 ### Changed
 

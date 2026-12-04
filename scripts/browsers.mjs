@@ -3,11 +3,20 @@
  * Chrome over its DevTools protocol, Firefox over WebDriver BiDi. Each gives
  * verify.mjs the same small driver:
  *
- *   await driver.open(url, { theme, width })  load it, fonts in, drawn
+ *   const driver = await launch('chrome', { reducedMotion, timezone, pictures })
+ *   await driver.open(url, { theme, width, density, script })
+ *                                             load it, fonts in, drawn
  *   await driver.evaluate(source)             run a script; its value as data
  *   driver.lines                              what the page said since open()
  *   await driver.screenshot({ whole })        a PNG Buffer: the page, or the window
  *   await driver.close()
+ *
+ * `open` stores the theme (and a density) where the boot script reads them,
+ * and runs `script` before the page's own scripts. `launch` can ask for
+ * reduced motion and a time zone (IANA name), and for `pictures`: text in
+ * grey antialiasing and colours in sRGB, in Chrome. Chrome draws a line in
+ * colour (LCD) antialiasing or in grey by how it layers the page, so a
+ * figure could change because something far above it did.
  *
  * A line is `{ level, text }`, level one of log, info, debug, warning, error
  * or exception. `CHROME` and `FIREFOX` name the binaries when they are not
@@ -16,7 +25,7 @@
  * has open is never touched.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -35,6 +44,13 @@ const SETTLED =
   'document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))).then(() => true)';
 const storeTheme = (theme) =>
   `try { localStorage.setItem('naif-theme', ${JSON.stringify(theme)}); } catch (e) {}`;
+const storeDensity = (density) =>
+  density
+    ? `try { localStorage.setItem('naif-density', ${JSON.stringify(density)}); } catch (e) {}`
+    : '';
+/** What runs before the page's own scripts on each load. */
+const preload = ({ theme, density, script = '' }) =>
+  `${storeTheme(theme)}\n${storeDensity(density)}\n${script}`;
 
 /** A request–answer channel over a WebSocket; events go to `onEvent`. */
 async function channel(url, onEvent) {
@@ -65,8 +81,9 @@ async function channel(url, onEvent) {
   return { send, close: () => socket.close() };
 }
 
-function start(binary, args, name) {
-  const child = spawn(binary, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+function start(binary, args, name, timezone) {
+  const env = timezone ? { ...process.env, TZ: timezone } : process.env;
+  const child = spawn(binary, args, { stdio: ['ignore', 'ignore', 'pipe'], env });
   const exited = new Promise((done) => child.on('exit', done));
   child.on('error', (e) => {
     console.error(`✗ verify: cannot start ${name} (${e.message}); set ${name.toUpperCase()}`);
@@ -75,7 +92,7 @@ function start(binary, args, name) {
   return { child, exited };
 }
 
-async function chrome() {
+async function chrome({ reducedMotion = false, timezone, pictures = false } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'naif-verify-'));
   const { child, exited } = start(
     process.env.CHROME || 'google-chrome',
@@ -84,11 +101,16 @@ async function chrome() {
       '--disable-gpu',
       '--no-first-run',
       '--hide-scrollbars',
+      // A CI runner (Ubuntu 24.04) gives Chrome no user namespaces for its
+      // sandbox; there it runs only the showcase, which is ours.
+      ...(process.env.CI ? ['--no-sandbox'] : []),
+      ...(pictures ? ['--disable-lcd-text', '--force-color-profile=srgb'] : []),
       `--user-data-dir=${profile}`,
       '--remote-debugging-port=0',
       'about:blank',
     ],
     'chrome',
+    timezone,
   );
   // Chrome writes the port it chose into the profile.
   let url;
@@ -122,6 +144,11 @@ async function chrome() {
   });
   await send('Page.enable');
   await send('Runtime.enable');
+  if (reducedMotion)
+    await send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+  if (timezone) await send('Emulation.setTimezoneOverride', { timezoneId: timezone });
 
   driver.evaluate = async (expression) => {
     const r = await send('Runtime.evaluate', {
@@ -133,15 +160,15 @@ async function chrome() {
       throw new Error(r.exceptionDetails.exception?.description ?? 'evaluate');
     return r.result.value;
   };
-  driver.open = async (target, { theme, width }) => {
+  driver.open = async (target, { theme, width, density, script }) => {
     await send('Emulation.setDeviceMetricsOverride', {
       width,
       height: HEIGHT,
       deviceScaleFactor: 1,
       mobile: false,
     });
-    const script = await send('Page.addScriptToEvaluateOnNewDocument', {
-      source: storeTheme(theme),
+    const added = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: preload({ theme, density, script }),
     });
     const load = new Promise((done) => waiting.set('Page.loadEventFired', done));
     driver.lines = [];
@@ -149,7 +176,7 @@ async function chrome() {
     await load;
     await driver.evaluate(SETTLED);
     await sleep(600);
-    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script.identifier });
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: added.identifier });
   };
   driver.screenshot = async ({ whole = true } = {}) => {
     const { cssContentSize: size } = await send('Page.getLayoutMetrics');
@@ -200,10 +227,12 @@ function plain(v) {
   }
 }
 
-async function firefox() {
+async function firefox({ reducedMotion = false, timezone } = {}) {
   // A snap's Firefox sees its own /tmp; its profile goes where it can read it.
   const snap = join(homedir(), 'snap', 'firefox', 'common');
   const profile = mkdtempSync(join(existsSync(snap) ? snap : tmpdir(), 'naif-verify-'));
+  if (reducedMotion)
+    writeFileSync(join(profile, 'user.js'), 'user_pref("ui.prefersReducedMotion", 1);\n');
   const { child, exited } = start(
     process.env.FIREFOX || 'firefox',
     [
@@ -216,6 +245,7 @@ async function firefox() {
       'about:blank',
     ],
     'firefox',
+    timezone,
   );
   let err = '';
   const url = await new Promise((done, fail) => {
@@ -256,20 +286,20 @@ async function firefox() {
     if (r.type === 'exception') throw new Error(r.exceptionDetails?.text ?? 'evaluate');
     return plain(r.result);
   };
-  driver.open = async (target, { theme, width }) => {
+  driver.open = async (target, { theme, width, density, script }) => {
     await send('browsingContext.setViewport', {
       context,
       viewport: { width, height: HEIGHT },
       devicePixelRatio: 1,
     });
-    const { script } = await send('script.addPreloadScript', {
-      functionDeclaration: `() => { ${storeTheme(theme)} }`,
+    const added = await send('script.addPreloadScript', {
+      functionDeclaration: `() => { ${preload({ theme, density, script })} }`,
     });
     driver.lines = [];
     await send('browsingContext.navigate', { context, url: target, wait: 'complete' });
     await driver.evaluate(SETTLED);
     await sleep(600);
-    await send('script.removePreloadScript', { script });
+    await send('script.removePreloadScript', { script: added.script });
   };
   driver.screenshot = async ({ whole = true } = {}) => {
     const { data } = await send('browsingContext.captureScreenshot', {
@@ -292,9 +322,9 @@ async function firefox() {
   return driver;
 }
 
-/** Start a browser by name: chrome or firefox. */
-export async function launch(name) {
-  if (name === 'chrome') return chrome();
-  if (name === 'firefox') return firefox();
+/** Start a browser by name: chrome or firefox; options as above. */
+export async function launch(name, options = {}) {
+  if (name === 'chrome') return chrome(options);
+  if (name === 'firefox') return firefox(options);
   throw new Error(`no driver for "${name}" (chrome, firefox)`);
 }

@@ -71,6 +71,25 @@ given by path:
 AXE_CORE=/path/to/axe.min.js npm run verify
 ```
 
+`npm run visual` compares the showcase as it is with the showcase of another
+commit (`--base main~3`; HEAD when none is given), pixel for pixel, figure by
+figure: every page in light, dark and light compact, in Chrome
+(`BROWSERS=chrome,firefox` for both). No picture is kept in the repository;
+the base is built again, in a worktree of its own, on the same machine. Each
+difference is shown in `visual-artifacts/index.html` as base, head and the
+difference. A difference that is meant is said in the commit that makes it,
+with a trailer:
+
+```text
+Visual-change: the wizard is in the index of Katmanlar
+```
+
+CI (`.github/workflows/ci.yml`) runs the gates, lint, tests and package on
+every push and pull request; `verify` in Chrome and Firefox, with a pinned
+axe-core; and `visual` against the commit before the push (or the pull
+request's base). Decision K-39 says how a page is kept still enough to be
+compared.
+
 The design is specified in `docs/naif/`:
 
 - `naif-spec.md`: the specification.
