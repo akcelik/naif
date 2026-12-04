@@ -62,7 +62,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <dt>Host</dt>
                   <dd class="mono">HV-DC2-N03</dd>
                   <dt>Memory</dt>
-                  <dd><span dir="ltr">32</span>&nbsp;<span class="unit">GB</span></dd>
+                  <dd>
+                    <span dir="ltr"><span>32</span>&nbsp;<span class="unit">GB</span></span>
+                  </dd>
                   <dt>Network</dt>
                   <dd>LM-10G</dd>
                   <dt>Checkpoint</dt>
@@ -141,9 +143,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <dt>Model</dt>
               <dd>PowerEdge R760</dd>
               <dt>Memory</dt>
-              <dd><span dir="ltr">768</span>&nbsp;<span class="unit">GB</span></dd>
+              <dd>
+                <span dir="ltr"><span>768</span>&nbsp;<span class="unit">GB</span></span>
+              </dd>
               <dt>Uptime</dt>
-              <dd><span dir="ltr">41</span>&nbsp;<span class="unit">days</span></dd>
+              <dd>
+                <span dir="ltr"><span>41</span>&nbsp;<span class="unit">days</span></span>
+              </dd>
             </dl>
             <ng-container naifDrawerFooter>
               @if (dismissable()) {
