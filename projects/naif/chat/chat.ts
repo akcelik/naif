@@ -453,10 +453,12 @@ let composerCounter = 0;
         background: var(--nf-fill-plate);
         transition: background-color var(--nf-motion-hover);
       }
-      .naif-chat-composer__plate:is(:hover, [data-naif-state~='hover']) {
+      .naif-chat-composer__plate:hover,
+      .naif-chat-composer[data-naif-state~='hover'] > .naif-chat-composer__plate {
         background: var(--nf-fill-plate-hover);
       }
-      .naif-chat-composer__plate:is(:focus-within, [data-naif-state~='focus']) {
+      .naif-chat-composer__plate:focus-within,
+      .naif-chat-composer[data-naif-state~='focus'] > .naif-chat-composer__plate {
         background: var(--nf-fill-accent-plate-hover);
       }
       .naif-chat-composer__plate:has(> textarea:disabled) {

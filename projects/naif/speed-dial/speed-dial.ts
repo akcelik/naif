@@ -5,6 +5,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -74,6 +75,7 @@ let nextId = 0;
     <div
       #panel
       class="naif-layer naif-speed-dial__actions naif-speed-dial__actions--{{ direction() }}"
+      [class.naif-layer--inline]="inline()"
       role="group"
       hidden
       [id]="panelId"
@@ -84,6 +86,8 @@ let nextId = 0;
     </div>`,
   host: {
     class: 'naif-speed-dial',
+    '[class.naif-speed-dial--inline]': 'inline()',
+    '[attr.data-direction]': 'direction()',
     '[attr.aria-label]': 'null',
     '(keydown)': 'onKeydown($event)',
   },
@@ -93,13 +97,31 @@ let nextId = 0;
       .naif-speed-dial {
         display: inline-flex;
       }
+      /* Drawn open in the page, for documentation: the actions on their
+         side of the button, their mat meeting it. */
+      .naif-speed-dial--inline {
+        align-items: center;
+        gap: var(--nf-overlay-offset);
+      }
+      .naif-speed-dial--inline[data-direction='up'] {
+        flex-direction: column-reverse;
+      }
+      .naif-speed-dial--inline[data-direction='down'] {
+        flex-direction: column;
+      }
+      .naif-speed-dial--inline[data-direction='left'] {
+        flex-direction: row-reverse;
+      }
       /* The actions: a column (up, down) or a row (left, right) of the
          page's buttons on the layer's sheet. */
       .naif-layer.naif-speed-dial__actions {
-        display: flex;
         flex-direction: column;
         gap: 4px;
         padding: 4px;
+      }
+      /* Flex only while shown: a closed popover is the browser's to hide. */
+      .naif-layer.naif-speed-dial__actions:is(:popover-open, :not([popover])) {
+        display: flex;
       }
       .naif-layer.naif-speed-dial__actions--left,
       .naif-layer.naif-speed-dial__actions--right {
@@ -123,6 +145,8 @@ export class NaifSpeedDial {
   readonly ariaLabel = input('', { alias: 'aria-label' });
   /** Where the actions open. */
   readonly direction = input<NaifSpeedDialDirection>('up');
+  /** The actions drawn open in the flow of the page, not over it — for documentation and tests. */
+  readonly inline = input(false, { transform: booleanAttribute });
   /** The actions are open. */
   readonly open = signal(false);
 
@@ -131,6 +155,11 @@ export class NaifSpeedDial {
 
   constructor() {
     afterNextRender(() => {
+      if (this.inline()) {
+        this.open.set(true);
+        this.panel().nativeElement.hidden = false;
+        return;
+      }
       const placement = () => this.placement();
       this.layer = new NaifLayer(this.panel().nativeElement, {
         anchor: () => this.fab().nativeElement,
@@ -147,7 +176,10 @@ export class NaifSpeedDial {
   /** Open the actions, or close them. */
   toggle(): void {
     if (this.open()) this.close(false);
-    else if (this.layer) {
+    else if (this.inline()) {
+      this.open.set(true);
+      this.panel().nativeElement.hidden = false;
+    } else if (this.layer) {
       this.open.set(true);
       this.layer.open();
     }
@@ -157,7 +189,8 @@ export class NaifSpeedDial {
   close(returnFocus = false): void {
     if (!this.open()) return;
     this.open.set(false);
-    this.layer?.close();
+    if (this.inline()) this.panel().nativeElement.hidden = true;
+    else this.layer?.close();
     if (returnFocus) (this.fab().nativeElement as HTMLElement).focus();
   }
 

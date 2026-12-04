@@ -73,6 +73,13 @@ export class NaifStack {}
         color: var(--nf-text-primary);
         overflow-wrap: anywhere;
       }
+      /* A narrow window: the name over its value. */
+      @media (max-width: 480px) {
+        .naif-stack__item {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 2px;
+        }
+      }
     `,
   ],
 })

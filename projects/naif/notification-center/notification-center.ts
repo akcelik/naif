@@ -7,6 +7,7 @@ import {
   LOCALE_ID,
   ViewEncapsulation,
   afterNextRender,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -83,6 +84,7 @@ let nextId = 0;
       #panel
       class="naif-layer naif-notification-center__panel"
       role="dialog"
+      [class.naif-layer--inline]="inline()"
       tabindex="-1"
       hidden
       [id]="panelId"
@@ -149,12 +151,24 @@ let nextId = 0;
         />
       }
     </div>`,
-  host: { class: 'naif-notification-center', '[attr.title]': 'null' },
+  host: {
+    class: 'naif-notification-center',
+    '[class.naif-notification-center--inline]': 'inline()',
+    '[attr.title]': 'null',
+  },
   styles: [
     NAIF_LAYER_STYLES,
     `
       .naif-notification-center {
         display: inline-flex;
+      }
+      /* Drawn open in the page, for documentation: the panel under the
+         bell, its mat meeting it. */
+      .naif-notification-center--inline {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: var(--nf-overlay-offset);
+        max-width: 100%;
       }
       /* The count beside the bell: mono, the first ink; the critical one
          when a failure is among the unread. */
@@ -169,11 +183,13 @@ let nextId = 0;
       }
 
       /* The panel: the layer's sheet, as wide as a toast. */
+      /* No display of its own: a closed popover is the browser's to hide. */
       .naif-layer.naif-notification-center__panel {
-        display: flex;
-        flex-direction: column;
         width: var(--nf-toast-w);
         max-width: calc(100% - 24px);
+      }
+      .naif-layer.naif-layer--inline.naif-notification-center__panel {
+        max-width: 100%;
       }
       .naif-layer.naif-notification-center__panel[hidden] {
         display: none;
@@ -330,6 +346,8 @@ export class NaifNotificationCenter {
   readonly bellLabelFormat = input<((unread: number) => string) | null>(null);
   /** A result's time, written your way. Unset: the time in the user's time zone. */
   readonly timeFormat = input<((timestamp: number) => string) | null>(null);
+  /** The panel drawn open in the flow of the page, not over it — for documentation and tests. */
+  readonly inline = input(false, { transform: booleanAttribute });
 
   /** A result was pressed (and marked read); the panel closed. */
   readonly activated = output<NaifTask>();
@@ -363,6 +381,11 @@ export class NaifNotificationCenter {
 
   constructor() {
     afterNextRender(() => {
+      if (this.inline()) {
+        this.open.set(true);
+        this.panel().nativeElement.hidden = false;
+        return;
+      }
       this.layer = new NaifLayer(this.panel().nativeElement, {
         anchor: () => this.bell().nativeElement,
         placement: { side: 'below', align: 'end' },
@@ -380,9 +403,10 @@ export class NaifNotificationCenter {
   }
 
   private show(): void {
-    if (!this.layer) return;
+    if (this.inline()) this.panel().nativeElement.hidden = false;
+    else if (this.layer) this.layer.open();
+    else return;
     this.open.set(true);
-    this.layer.open();
     this.focusIn();
   }
 
@@ -396,8 +420,10 @@ export class NaifNotificationCenter {
   close(returnFocus = false): void {
     if (!this.open()) return;
     this.open.set(false);
-    const hadFocus = this.panel().nativeElement.contains(this.doc.activeElement);
-    this.layer?.close();
+    const panel = this.panel().nativeElement;
+    const hadFocus = panel.contains(this.doc.activeElement);
+    if (this.inline()) panel.hidden = true;
+    else this.layer?.close();
     if (returnFocus || hadFocus) (this.bell().nativeElement as HTMLElement).focus();
   }
 

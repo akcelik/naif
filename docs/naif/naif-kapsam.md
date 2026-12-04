@@ -23,7 +23,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | charts / donut | — | yapılacak | |
 | charts / gauge | `naif-meter` | kısmen | |
 | charts / sparkline | — | yapılacak | |
-| chat | — | yapılacak | |
+| chat | `naif-chat-thread`, `naif-chat-message`, `naif-chat-composer` | var | K-55 |
 | chips | `naif-tag`, `button[naif-tag-add]` | kısmen | |
 | code | `naif-code` | var | K-45 |
 | color-picker | — | yapılacak | |
@@ -69,30 +69,30 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | log-viewer | `naif-code` (`maxLines`) | kısmen | |
 | markdown | — | yapılacak | |
 | media-frame | — | yapılacak | |
-| menubar | — | yapılacak | |
+| menubar | `naif-menubar` | var | menüleri `naif-menu`; K-55 |
 | metric-tile | `naif-stat-strip`, `div[naif-stat]` | eşleme | tek başına kutu yok; şeritte bir stat |
 | modal | `naif-dialog` | var | |
-| notification-center | görev çubuğu (`naif-tasks`) | kısmen | |
+| notification-center | `naif-notification-center` | var | toast geçmişi yerine `NaifTasks`'ın biten işleri; alarmlar bildirim değil; K-55 |
 | number | `naif-number` | var | K-50 |
 | overlay | `@akcelik/naif/overlay` | var | |
 | pagination | — | yapılacak | |
 | popover | — | yapılacak | |
-| product-switcher | — | yapılacak | |
+| product-switcher | `naif-product-switcher` | var | ürünün rengi çizilmez; K-55 |
 | progress | `naif-progress` | var | K-43 |
 | qr | — | yapılacak | |
 | rating | — | yapılacak | |
 | reorder | — | yapılacak | |
 | searchbox | `naif-field` + `input type="search"` | kısmen | |
 | section-header | `naif-sheet` başlığı, `naif-property-sheet` | eşleme | `appearance="overline"` → sheet'in band başlığı (LABEL); `level` → `headingLevel`; eylemler → `[naifSheetActions]`. Çerçevesiz bir bölüm başlığı yapılacak |
-| section-menu | — | yapılacak | |
+| section-menu | `naif-section-menu` | var | `select` → `itemSelect`; K-55 |
 | segmented | `naif-segmented` | var | |
 | select | `select[naif-select]`, `naif-combobox` | var | |
 | signpost | — | yapılacak | |
 | skeleton | — | bilerek yok | spec §19: içeriğin yerinde durum bileşeni; kullanıcı kararı 2026-12-04: eklenmez |
-| speed-dial | — | yapılacak | |
+| speed-dial | `naif-speed-dial` | var | K-55 |
 | spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi; kullanıcı kararı 2026-12-04: eklenmez |
-| splitter | — | yapılacak | kabuğun gezgin kenarı içte var |
-| stack | — | yapılacak | |
+| splitter | `naif-splitter`, `[naifResizeHandle]` | var | kabuğun gezgin kenarı aynı tutamak; K-55 |
+| stack | `naif-stack`, `div[naif-stack-item]` | var | K-55 |
 | state-ribbon | — | yapılacak | |
 | status-dot | `naif-status` | var | |
 | status-matrix | — | yapılacak | |
@@ -104,7 +104,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | time-range | — | yapılacak | |
 | timeline | `naif-ledger` | kısmen | |
 | toast | `naif-toast` | var | |
-| toolbar | — | yapılacak | |
+| toolbar | `naif-toolbar` | var | K-55 |
 | tooltip | `[naifTooltip]` | var | |
 | tour | — | yapılacak | |
 | transfer | — | yapılacak | |
@@ -112,7 +112,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | tree-select | — | yapılacak | |
 | validation | alanın `error`'ı | kısmen | |
 | watermark | — | yapılacak | |
-| window | — | yapılacak | |
+| window | `naif-window`, `naif-window-dock` | var | K-55 |
 | wiring | — | yapılacak | |
 | wizard | `naif-wizard` | var | K-38 |
 
@@ -127,4 +127,4 @@ UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon
 3. Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.
 4. Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff.
 5. İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).
-6. Yerleşim ve kalanlar: toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat, flow, wiring, knob, rating, color-picker, sparkline, donut.
+6. Yerleşim ve kalanlar: ~~toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat~~ (K-55), flow, wiring, knob, rating, color-picker, sparkline, donut.

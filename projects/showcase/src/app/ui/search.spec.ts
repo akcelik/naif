@@ -29,7 +29,7 @@ describe('showcase search', () => {
 
   it('finds by another word for it, in English or Turkish, marks or not', () => {
     expect(names('modal')).toEqual(['Dialog']);
-    expect(names('pencere')).toEqual(['Dialog']);
+    expect(names('pencere')).toEqual(['Dialog', 'Window']);
     expect(names('sihirbaz')).toEqual(['Wizard']);
     expect(names('AĞAÇ')).toContain('Tree');
     expect(names('agac')).toContain('Tree');

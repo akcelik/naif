@@ -154,7 +154,6 @@ export class NaifWindows {
       [class.naif-layer--inline]="inline()"
       [class.naif-window__frame--max]="maximized()"
       [attr.aria-labelledby]="titleId"
-      [style.color-scheme]="palette() === 'inherit' ? null : palette()"
       [style.z-index]="inline() ? null : zIndex()"
       [style.left.px]="inline() || maximized() ? null : rect().x"
       [style.top.px]="inline() || maximized() ? null : rect().y"
@@ -163,60 +162,67 @@ export class NaifWindows {
       (pointerdown)="raise()"
       (keydown)="onFrameKey($event)"
     >
-      <!-- The title bar moves the window: by the pointer, or Alt+arrows. -->
+      <!-- What the window holds, in its own scheme: the frame and its mat
+           keep the page's. -->
       <div
-        class="naif-window__title"
-        tabindex="0"
-        [attr.aria-label]="heading()"
-        (pointerdown)="onDragStart($event)"
-        (keydown)="onTitleKey($event)"
-        (dblclick)="onTitleDblclick()"
+        class="naif-window__scheme"
+        [style.color-scheme]="palette() === 'inherit' ? null : palette()"
       >
-        @if (icon()) {
-          <naif-icon class="naif-window__icon" [name]="icon()!" [size]="14" />
-        }
-        <span class="naif-window__heading" [id]="titleId">{{ heading() }}</span>
-        <span class="naif-window__meta"><ng-content select="[naifWindowTitleMeta]" /></span>
-        <span class="naif-window__actions"><ng-content select="[naifWindowActions]" /></span>
-        <span class="naif-window__controls">
-          <button
-            naif-button
-            variant="ghost"
-            size="s"
-            iconOnly
-            icon="minus"
-            [attr.aria-label]="words().minimize"
-            [naifTooltip]="words().minimizeHint || words().minimize"
-            (click)="minimize()"
-          ></button>
-          <button
-            naif-button
-            variant="ghost"
-            size="s"
-            iconOnly
-            [icon]="maximized() ? 'exit-fullscreen' : 'fullscreen'"
-            [attr.aria-label]="maximized() ? words().restore : words().maximize"
-            [naifTooltip]="
-              maximized()
-                ? words().restoreHint || words().restore
-                : words().maximizeHint || words().maximize
-            "
-            (click)="toggleMaximized()"
-          ></button>
-          <button
-            naif-button
-            variant="ghost"
-            size="s"
-            iconOnly
-            icon="close"
-            [attr.aria-label]="words().close"
-            [naifTooltip]="words().closeHint || words().close"
-            (click)="close()"
-          ></button>
-        </span>
+        <!-- The title bar moves the window: by the pointer, or Alt+arrows. -->
+        <div
+          class="naif-window__title"
+          tabindex="0"
+          [attr.aria-label]="heading()"
+          (pointerdown)="onDragStart($event)"
+          (keydown)="onTitleKey($event)"
+          (dblclick)="onTitleDblclick()"
+        >
+          @if (icon()) {
+            <naif-icon class="naif-window__icon" [name]="icon()!" [size]="14" />
+          }
+          <span class="naif-window__heading" [id]="titleId">{{ heading() }}</span>
+          <span class="naif-window__meta"><ng-content select="[naifWindowTitleMeta]" /></span>
+          <span class="naif-window__actions"><ng-content select="[naifWindowActions]" /></span>
+          <span class="naif-window__controls">
+            <button
+              naif-button
+              variant="ghost"
+              size="s"
+              iconOnly
+              icon="minus"
+              [attr.aria-label]="words().minimize"
+              [naifTooltip]="words().minimizeHint || words().minimize"
+              (click)="minimize()"
+            ></button>
+            <button
+              naif-button
+              variant="ghost"
+              size="s"
+              iconOnly
+              [icon]="maximized() ? 'exit-fullscreen' : 'fullscreen'"
+              [attr.aria-label]="maximized() ? words().restore : words().maximize"
+              [naifTooltip]="
+                maximized()
+                  ? words().restoreHint || words().restore
+                  : words().maximizeHint || words().maximize
+              "
+              (click)="toggleMaximized()"
+            ></button>
+            <button
+              naif-button
+              variant="ghost"
+              size="s"
+              iconOnly
+              icon="close"
+              [attr.aria-label]="words().close"
+              [naifTooltip]="words().closeHint || words().close"
+              (click)="close()"
+            ></button>
+          </span>
+        </div>
+        <div class="naif-window__body"><ng-content /></div>
+        <div class="naif-window__status"><ng-content select="[naifWindowStatus]" /></div>
       </div>
-      <div class="naif-window__body"><ng-content /></div>
-      <div class="naif-window__status"><ng-content select="[naifWindowStatus]" /></div>
       @if (resizable() && !maximized()) {
         <!-- Buttons, so a window resizes without a pointer too. -->
         @for (corner of corners; track corner) {
@@ -309,8 +315,13 @@ export class NaifWindows {
         align-items: center;
         gap: 2px;
       }
+      .naif-window__scheme {
+        display: contents;
+        color: var(--nf-text-primary);
+      }
       .naif-window__body {
         flex: 1 1 auto;
+        background: var(--nf-surface-sheet);
         min-height: 0;
         overflow: auto;
       }
@@ -478,7 +489,9 @@ export class NaifWindow {
         if (!this.restoreTo && active instanceof HTMLElement && !this.host.contains(active))
           this.restoreTo = active;
         this.service.raise(this);
-        afterNextRender(() => this.title()?.focus(), { injector: this.injector });
+        // Drawn in the page (documentation), it leaves the focus where it is.
+        if (!this.inline())
+          afterNextRender(() => this.title()?.focus(), { injector: this.injector });
       });
     });
 

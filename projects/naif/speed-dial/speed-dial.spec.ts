@@ -145,4 +145,37 @@ describe('NaifSpeedDial', () => {
     settle();
     expect(panel().classList).toContain('naif-speed-dial__actions--left');
   });
+
+  it('draws its actions open in the page with inline, on their side', async () => {
+    @Component({
+      imports: [NaifSpeedDial, NaifButton],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `<naif-speed-dial inline direction="left">
+        <button
+          naif-button
+          variant="ghost"
+          icon="vm"
+          iconOnly
+          aria-label="Virtual machine"
+        ></button>
+      </naif-speed-dial>`,
+    })
+    class Inline {}
+    const fixture = TestBed.createComponent(Inline);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const dial = el.querySelector('naif-speed-dial')!;
+    const panel = el.querySelector<HTMLElement>('.naif-speed-dial__actions')!;
+    expect(panel.hidden).toBe(false);
+    expect(panel.classList).toContain('naif-layer--inline');
+    expect(dial.classList).toContain('naif-speed-dial--inline');
+    expect(dial.getAttribute('data-direction')).toBe('left');
+    const fab = el.querySelector<HTMLButtonElement>('.naif-speed-dial__fab')!;
+    fab.click();
+    fixture.detectChanges();
+    expect(panel.hidden).toBe(true);
+  });
 });

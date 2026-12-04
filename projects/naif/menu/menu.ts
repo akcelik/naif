@@ -11,6 +11,7 @@ import {
   booleanAttribute,
   computed,
   contentChildren,
+  effect,
   inject,
   input,
   output,
@@ -629,11 +630,11 @@ export class NaifMenu implements OnInit, OnDestroy {
   host: {
     class: 'naif-menu-item',
     tabindex: '-1',
-    // A link goes somewhere and opens in a new tab; one of a set is a radio
-    // item, checked on the chosen one (K-55).
+    role: 'menuitem',
+    // A link goes somewhere and opens in a new tab (K-55). One of a set is
+    // a radio item, its role and check written by `selected` itself, so a
+    // page's own role (a checkbox item) is never undone.
     '[attr.type]': 'isButton ? "button" : null',
-    '[attr.role]': 'selected() === null ? "menuitem" : "menuitemradio"',
-    '[attr.aria-checked]': 'selected() === null ? null : selected() ? "true" : "false"',
     '[class.naif-menu-item--selected]': 'selected() === true',
     // Written `disabled`, the item is still never natively disabled: a
     // disabled button takes no focus and strands the arrow keys (UIStruct
@@ -693,6 +694,22 @@ export class NaifMenuItem {
   protected readonly expanded = computed(() => this.naifSubmenu()?.openedFrom() === this.host);
 
   constructor() {
+    // One of a set: a radio item, checked on the chosen one. Unbound, the
+    // item keeps whatever role and check its page gave it.
+    let wrote = false;
+    effect(() => {
+      const chosen = this.selected();
+      if (chosen === null) {
+        if (!wrote) return;
+        wrote = false;
+        this.host.setAttribute('role', 'menuitem');
+        this.host.removeAttribute('aria-checked');
+        return;
+      }
+      wrote = true;
+      this.host.setAttribute('role', 'menuitemradio');
+      this.host.setAttribute('aria-checked', chosen ? 'true' : 'false');
+    });
     // A click on an item that cannot run does nothing: caught at the item,
     // before any (click) the page bound and before the menu closes. A
     // middle click too: a link that cannot run opens no tab (K-55).

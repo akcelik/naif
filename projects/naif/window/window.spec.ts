@@ -269,10 +269,12 @@ describe('NaifWindow', () => {
   it('holds a colour scheme inside when asked', () => {
     const { frame, openIt, host, settle } = build();
     openIt();
-    expect(frame()!.style.colorScheme).toBe('');
+    const inside = () => frame()!.querySelector<HTMLElement>('.naif-window__scheme')!;
+    expect(inside().style.colorScheme).toBe('');
     host.palette.set('dark');
     settle();
-    expect(frame()!.style.colorScheme).toBe('dark');
+    expect(inside().style.colorScheme).toBe('dark');
+    expect(frame()!.style.colorScheme, 'the frame and its mat keep the page’s').toBe('');
   });
 
   it('minimizes on a press outside when asked, not inside it or in a layer, and can be vetoed', async () => {

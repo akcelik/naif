@@ -154,4 +154,26 @@ describe('NaifNotificationCenter', () => {
     settle();
     expect(bell().getAttribute('aria-expanded')).toBe('false');
   });
+
+  it('draws its panel open in the page with inline, leaving the focus alone', async () => {
+    @Component({
+      imports: [NaifNotificationCenter],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `<naif-notification-center inline />`,
+    })
+    class Inline {}
+    const fixture = TestBed.createComponent(Inline);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const panel = el.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(panel.hidden).toBe(false);
+    expect(panel.classList).toContain('naif-layer--inline');
+    expect(el.querySelector('.naif-notification-center__bell')!.getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    expect(panel.contains(document.activeElement)).toBe(false);
+  });
 });
