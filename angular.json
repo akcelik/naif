@@ -28,7 +28,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/naif/tsconfig.spec.json"
+            "tsConfig": "projects/naif/tsconfig.spec.json",
+            "isolate": true
           }
         },
         "lint": {
@@ -82,7 +83,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/showcase/tsconfig.spec.json"
+            "tsConfig": "projects/showcase/tsconfig.spec.json",
+            "isolate": true
           }
         },
         "lint": {
