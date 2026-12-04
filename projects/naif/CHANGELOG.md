@@ -5,7 +5,14 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.7.0 — 2026-12-04
+
+Three things a console needs, ahead of 1.0: a task done in steps (the
+wizard), a short list of things, and work under way (the progress bar).
+Nothing is removed or renamed: everything 0.6 exports is still there.
+
+This is the first version published by the repository's release workflow,
+as npm's trusted publisher: it carries its provenance.
 
 ### Added
 
