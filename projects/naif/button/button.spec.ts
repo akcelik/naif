@@ -89,6 +89,16 @@ describe('NaifButton', () => {
     expect(button.classList).toContain('naif-button--l');
   });
 
+  it("block takes the holder's whole width, and only when asked", () => {
+    const fixture = TestBed.createComponent(NaifButton);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.classList).not.toContain('naif-button--block');
+    fixture.componentRef.setInput('block', true);
+    fixture.detectChanges();
+    expect(el.classList).toContain('naif-button--block');
+  });
+
   it('plain disabled is the native attribute', () => {
     const { fixture, host, button } = setup();
     host.disabled.set(true);

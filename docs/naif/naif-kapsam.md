@@ -12,7 +12,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | --- | --- | --- | --- |
 | accordion | `naif-accordion`, `naif-accordion-panel` | var | K-47 |
 | alert | `naif-advisory`, `naif-state`, alan hatası, `naif-toast` | eşleme | `warning` → advisory `watch`; `critical` bir koşulsa advisory `critical`, bir isteğin hatası içeriğin yerindeyse `naif-state state="error"`, formdaysa alanın `error`'ı; `success` bir işin sonucuysa toast; `info` bir paragraf ya da alanın `hint`'i. Bilgi ve başarı tonu yok: renk durumdur |
-| avatar | — | yapılacak | |
+| avatar | `naif-avatar` | var | K-54 |
 | badge | `naif-tag`, `naif-status` | eşleme | `neutral` ve `accent` → tag; `success` / `warning` / `critical` → status `ok` / `watch` / `critical`; `solid` yok |
 | breadcrumb | `naif-breadcrumb` | var | |
 | button | `button[naif-button]`, `naif-button-group` | var | |
@@ -37,7 +37,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | datetime-picker | `naif-datetime-picker` | var | K-51 |
 | description-list | `naif-property-sheet`, `div[naif-property]`, `naif-readonly` | eşleme | satır `strctDesc` → `div[naif-property]` (`mono` aynı); `inline` → `naif-stat-strip`; `align` ve `labelWidth` yok, ad sütunu sheet'in; formda `naif-readonly` |
 | diff | — | yapılacak | |
-| divider | — | yapılacak | |
+| divider | `naif-divider` | var | K-54 |
 | drawer | `naif-drawer` | var | K-52; kabuğun gezgin çekmecesi kabuğun kendi bölgesi olarak kalır |
 | dropdown | `naif-menu`, `[naifMenuTrigger]` | var | |
 | empty-state | `naif-state` | var | |
@@ -52,23 +52,23 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | forms / file | `naif-file` | var | K-50 |
 | forms / range | `naif-range` | var | K-50 |
 | heatmap | — | yapılacak | |
-| hero | — | yapılacak | |
+| hero | `naif-hero` | var | K-54 |
 | hotkeys | `NaifHotkeys`, `naif-hotkeys-help` | var | K-52; tuşlar şimdilik iç `.naif-key` plakası, `naif-kbd` gelince ona geçer |
 | icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
 | inline-edit | `naif-inline-edit`; özellik sayfasında `div[naif-property] editable` | var | K-51 |
 | input-mask | `naif-input-mask` | var | K-50 |
 | input-otp | `naif-input-otp` | var | K-50 |
-| kbd | — | yapılacak | |
+| kbd | `naif-kbd` | var | K-54 |
 | knob | — | yapılacak | |
 | layout / shell, header, footer, rail, nav | `naif-shell`, `header[naif-shell-bar]`, `footer[naif-taskbar]`, `nav[naif-shell-rail]`, `nav[naif-shell-nav]` | var | |
 | layout / page-header | `naif-page-header` | var | |
 | layout / login | `naif-sign-in` | var | K-48 |
 | legend | grafiklerin kendi lejantı | kısmen | |
 | list | `ul[naif-list]` | var | K-42 |
-| live-indicator | — | yapılacak | |
-| log-viewer | `naif-code` (`maxLines`) | kısmen | |
-| markdown | — | yapılacak | |
-| media-frame | — | yapılacak | |
+| live-indicator | `naif-live-indicator` | var | K-54 |
+| log-viewer | `naif-log-viewer` | var | K-54; `title` → `label`. Okunan bütün bir metin için `naif-code` (`maxLines`) |
+| markdown | `naif-markdown` | var | K-54 |
+| media-frame | `naif-media-frame` | var | K-54 |
 | menubar | — | yapılacak | |
 | metric-tile | `naif-stat-strip`, `div[naif-stat]` | eşleme | tek başına kutu yok; şeritte bir stat |
 | modal | `naif-dialog` | var | |
@@ -79,11 +79,11 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | popover | `naif-popover`, `[naifPopoverTrigger]` | var | K-52 |
 | product-switcher | — | yapılacak | |
 | progress | `naif-progress` | var | K-43 |
-| qr | — | yapılacak | |
+| qr | `naif-qr` | var | K-54 |
 | rating | — | yapılacak | |
 | reorder | — | yapılacak | |
 | searchbox | `naif-searchbox` | var | K-51; `(search)` → `(searched)` |
-| section-header | `naif-sheet` başlığı, `naif-property-sheet` | eşleme | `appearance="overline"` → sheet'in band başlığı (LABEL); `level` → `headingLevel`; eylemler → `[naifSheetActions]`. Çerçevesiz bir bölüm başlığı yapılacak |
+| section-header | `naif-section-header` | var | K-54; `level` → `headingLevel`. Bir sheet'in başlığı sheet'in band şerididir |
 | section-menu | — | yapılacak | |
 | segmented | `naif-segmented` | var | |
 | select | `select[naif-select]`, `naif-combobox` | var | |
@@ -93,10 +93,10 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi; kullanıcı kararı 2026-12-04: eklenmez |
 | splitter | — | yapılacak | kabuğun gezgin kenarı içte var |
 | stack | — | yapılacak | |
-| state-ribbon | — | yapılacak | |
+| state-ribbon | `naif-state-ribbon` | var | K-54 |
 | status-dot | `naif-status` | var | |
 | status-matrix | — | yapılacak | |
-| steps | `naif-wizard` adımları | kısmen | tek başına adım listesi yapılacak |
+| steps | `naif-steps` | var | K-54; yüzü `naif-wizard` adımlarıyla ortak |
 | table | — | yapılacak | basit, sanallaştırmasız tablo |
 | tabs | `naif-tabs` | var | |
 | tag | `naif-tag` | var | |
@@ -111,7 +111,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | tree | `naif-tree` | var | |
 | tree-select | `naif-tree-select` | var | K-51 |
 | validation | `naif-field` `validationState` ve `required`, `naif-cell-status` | var | K-51 |
-| watermark | — | yapılacak | |
+| watermark | `naif-watermark` | var | K-54 |
 | window | — | yapılacak | |
 | wiring | — | yapılacak | |
 | wizard | `naif-wizard` | var | K-38 |
@@ -126,5 +126,5 @@ UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon
 2. ~~Seçiciler: datepicker, datetime-picker, time-range, tree-select, cascade-select; formların kısmen kalanları: chips, searchbox, inline-edit, validation.~~ Bitti (K-51).
 3. ~~Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.~~ Bitti (K-52).
 4. Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff.
-5. İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).
+5. ~~İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).~~ Bitti (K-54).
 6. Yerleşim ve kalanlar: toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat, flow, wiring, knob, rating, color-picker, sparkline, donut.

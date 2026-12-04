@@ -10,7 +10,8 @@ describe('showcase search', () => {
 
   it('puts a name that starts with the query first', () => {
     expect(names('tr')[0]).toBe('Tree');
-    expect(names('state').slice(0, 2)).toEqual(['State', 'State comparison']);
+    expect(names('state')[0]).toBe('State');
+    expect(names('state').slice(1, 3).sort()).toEqual(['State comparison', 'State ribbon']);
   });
 
   it('finds a word inside a name', () => {

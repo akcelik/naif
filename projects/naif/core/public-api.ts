@@ -27,3 +27,4 @@ export {
   naifOnScrim as ɵnaifOnScrim,
 } from './focus';
 export { NAIF_KEY_STYLES as ɵNAIF_KEY_STYLES } from './keys';
+export { NAIF_STEP_STYLES as ɵNAIF_STEP_STYLES } from './step-face';

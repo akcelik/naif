@@ -152,6 +152,51 @@ export interface NaifText {
   /** Said once an inline edit is saved: "Changed to SQL-PRD-02", or "Value cleared". */
   changedTo: (value: string) => string;
   valueCleared: string;
+  // Batch 5, content (K-54).
+  /** An avatar's name with its presence: "Ada Lovelace, online". */
+  presence: (name: string, state: string) => string;
+  /** The presence an avatar's dot says. */
+  presenceState: { online: string; busy: string; offline: string };
+  /** The word a step's state is read with, after its name ("Install, in progress"). */
+  stepState: {
+    planned: string;
+    pending: string;
+    active: string;
+    done: string;
+    failed: string;
+    skipped: string;
+    blocked: string;
+  };
+  /** What a live view says it is doing. */
+  live: {
+    live: string;
+    /** With an interval: "Live · updates every 5 s". */
+    liveEvery: (seconds: number) => string;
+    connecting: string;
+    reconnecting: string;
+    paused: string;
+    /** With a time: "Last updated 3 min ago". */
+    stale: (relative: string) => string;
+    justNow: string;
+    minutesAgo: (n: number) => string;
+    hoursAgo: (n: number) => string;
+  };
+  /** A state ribbon's name: "System state". */
+  systemState: string;
+  /** A QR code's name, when the page gives none. */
+  qrCode: string;
+  /** Read after a Markdown link that opens a new tab: "(opens in a new tab)". */
+  newTab: string;
+  /** A log viewer's words: its name, its two toggles, its count and its empty line. */
+  log: {
+    title: string;
+    follow: string;
+    wrap: string;
+    /** Why wrap does not wrap: too many lines. */
+    wrapLimit: string;
+    lines: (count: string) => string;
+    empty: string;
+  };
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -244,6 +289,40 @@ export const NAIF_TEXT_EN: NaifText = {
   empty: 'Empty',
   changedTo: (value) => `Changed to ${value}`,
   valueCleared: 'Value cleared',
+  // Batch 5, content (K-54).
+  presence: (name, state) => `${name}, ${state}`,
+  presenceState: { online: 'online', busy: 'busy', offline: 'offline' },
+  stepState: {
+    planned: 'planned',
+    pending: 'pending',
+    active: 'in progress',
+    done: 'done',
+    failed: 'failed',
+    skipped: 'skipped',
+    blocked: 'blocked',
+  },
+  live: {
+    live: 'Live',
+    liveEvery: (s) => `Live · updates every ${s} s`,
+    connecting: 'Connecting…',
+    reconnecting: 'Reconnecting…',
+    paused: 'Paused',
+    stale: (relative) => (relative ? `Last updated ${relative}` : 'Last updated'),
+    justNow: 'just now',
+    minutesAgo: (n) => `${n} min ago`,
+    hoursAgo: (n) => `${n} h ago`,
+  },
+  systemState: 'System state',
+  qrCode: 'QR code',
+  newTab: '(opens in a new tab)',
+  log: {
+    title: 'Logs',
+    follow: 'Follow',
+    wrap: 'Wrap',
+    wrapLimit: 'Line limit reached — wrapping disabled',
+    lines: (count) => `${count} lines`,
+    empty: 'No log lines.',
+  },
 };
 
 export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {
