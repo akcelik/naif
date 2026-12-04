@@ -189,6 +189,7 @@ export class NaifOption<T = unknown> {
       [attr.aria-describedby]="triggerDescribedBy()"
       [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
+      [attr.aria-required]="field?.required() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="listId"
       [attr.aria-activedescendant]="

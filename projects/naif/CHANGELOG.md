@@ -45,7 +45,9 @@ change what was there.
     message) and `naif-cell-status`, a check's state in a cell: the
     loading line while it runs, a status mark and the reason after.
 - **Field:** `required` puts a quiet `*` after the label and
-  `aria-required` on the control; `validationState` draws a check's state
+  `aria-required` on the control (the combobox, password, number, input
+  mask and one-time code say it too; ARIA has no such word for a range or
+  a file); `validationState` draws a check's state
   where the hint is — the loading line along the plate's foot while it
   runs, then the verdict's mark and words; `error` makes the control
   invalid. Controls set `aria-invalid` for either error.

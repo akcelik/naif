@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
@@ -6,12 +6,13 @@ import { NaifNumber } from './number';
 
 @Component({
   imports: [NaifField, NaifNumber, ReactiveFormsModule],
-  template: `<naif-field label="Virtual processors" unit="vCPU">
+  template: `<naif-field label="Virtual processors" unit="vCPU" [required]="required()">
     <naif-number [min]="1" [max]="16" [step]="2" [formControl]="n" />
   </naif-field>`,
 })
 class Host {
   n = new FormControl<number | null>(4);
+  required = signal(false);
 }
 
 function setup() {
@@ -38,6 +39,15 @@ describe('NaifNumber', () => {
     expect(input.getAttribute('aria-valuemax')).toBe('16');
     expect(input.getAttribute('aria-valuenow')).toBe('4');
     expect(input.value).toBe('4');
+  });
+
+  it('says the field is required on the spinbutton itself', () => {
+    const { fixture, input, host } = setup();
+    expect(input.hasAttribute('aria-required')).toBe(false);
+    host.required.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.naif-field__required'), 'the mark').not.toBeNull();
+    expect(input.getAttribute('aria-required')).toBe('true');
   });
 
   it('steps by the keys, held to the bounds', () => {

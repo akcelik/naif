@@ -84,6 +84,7 @@ export function naifMask(raw: string, mask: string, uppercase = false): string {
     [attr.id]="id() || null"
     [attr.aria-describedby]="describedBy()"
     [attr.aria-invalid]="field?.invalid() ? 'true' : null"
+    [attr.aria-required]="field?.required() ? 'true' : null"
     [placeholder]="placeholder() || mask()"
     [value]="display()"
     [disabled]="isDisabled()"

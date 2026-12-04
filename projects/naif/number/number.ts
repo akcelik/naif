@@ -55,6 +55,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
       [attr.aria-valuenow]="value()"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
+      [attr.aria-required]="field?.required() ? 'true' : null"
       [placeholder]="placeholder()"
       [value]="typed()"
       [disabled]="isDisabled()"
