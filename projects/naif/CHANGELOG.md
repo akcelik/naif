@@ -224,6 +224,48 @@ change what was there.
 - **Words:** `NaifText` has the toolbar's, menubar's, splitter's, product
   switcher's, notification center's, speed dial's, window's and chat's
   words (`toolbarLabel` … `chatStop`).
+- **The rest of the controls and charts** from UIStruct (decision K-56):
+  - **Knob** (`@akcelik/naif/knob`): `naif-knob` — a number on a 270°
+    dial, drawn over a native range input that the field's label names;
+    drag, the wheel, the arrows, Page Up and Down, Home and End. `min`,
+    `max`, `step`, `size`, `label`.
+  - **Rating** (`@akcelik/naif/rating`): `naif-rating` — a score out of a
+    few stars, a radio group with one tab stop; the chosen star again
+    clears it. `max`, `size`, `readonly`, `ariaLabel`, `starAriaLabel`.
+  - **Color picker** (`@akcelik/naif/color-picker`): `naif-color-picker`
+    — a colour the user gives a thing: swatches in a layer and a hex
+    field; the value is `#rrggbb`. `swatches` (`NAIF_COLOR_SWATCHES`),
+    `placeholder`, `inline`.
+  - **Sparkline** (`@akcelik/naif/chart`): `naif-sparkline` — a 240 × 40
+    trend line in ink, coloured only by `status`; a threshold, events,
+    gaps at `null`, stale data grey and dashed; read as the latest, the
+    lowest and the highest value in the unit's words.
+  - **Donut** (`@akcelik/naif/chart`): `naif-donut` — weighted slices in a
+    state's colour or one of four inks (`NaifChartInk`), square ends, a
+    key with each share, and the slice under the pointer read in the
+    centre.
+  - **Legend** (`@akcelik/naif/chart`): `naif-legend` — the key of a
+    drawing that cannot name its parts on itself; `interactive` rows are
+    toggle buttons, `appearance="picker"` checks the picked ones, a row
+    that cannot be switched says why in a tooltip.
+  - **Gauge** (`@akcelik/naif/meter`): `naif-gauge` — the meter on a 270°
+    arc: a notch at each threshold, amber past `watch`, red past
+    `critical`, grey when stale, "—" when never read.
+  - **Flow** (`@akcelik/naif/flow`): `naif-flow` — a chain of ends with a
+    connector that `live` runs the loading line's stroke along, or a
+    fan-out (`layout="fan-out" | "tree"`) of boxes in columns with square
+    edges measured from the boxes, words on the edges, `navigable` with
+    one tab stop, and `selected` isolating a node's paths.
+    `ng-template[naifFlowNode]` draws a box's own content.
+  - **Wiring** (`@akcelik/naif/wiring`): `naif-wiring` — port-level
+    cabling between devices in columns, each cable a curve between two
+    ports in its state's colour with its word on it; picking one lifts it
+    and its two ports; a port's or a device's `detail` opens a card in a
+    layer on hover and focus.
+- **Words:** `NaifText` has `rating`, `ratingStar`, `pickColor`, `colors`,
+  `hexColor`, `gauge`, `noConnection`, `flow`, `flowAlone`, `noWiring`,
+  `notWired`, `wiring` and `linkState`; `NaifChartText` has `sparkline`,
+  `donut`, `share` and `slice`.
 
 ### Changed
 

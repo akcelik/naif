@@ -95,6 +95,15 @@ export interface NaifChartText {
   point: (time: string, values: string) => string;
   /** One item among several: "3 of 7". */
   position: (n: string, of: string) => string;
+  // Batch 6b (K-56): the sparkline, the donut and the legend.
+  /** A sparkline's summary: "Latest 62%, lowest 31%, highest 74%." */
+  sparkline: (latest: string, low: string, high: string) => string;
+  /** A donut's summary: "Donut chart: Running 36 (82%), Stopped 8 (18%)." */
+  donut: (parts: readonly string[]) => string;
+  /** One slice in a donut's summary and centre: "Running 36 (82%)". */
+  share: (label: string, value: string, percent: string) => string;
+  /** A slice with no label: "Slice 3". */
+  slice: (n: string) => string;
 }
 
 export const NAIF_CHART_TEXT_EN: NaifChartText = {
@@ -153,6 +162,11 @@ export const NAIF_CHART_TEXT_EN: NaifChartText = {
       : `None above the ${threshold} threshold.`,
   point: (time, values) => `${time}: ${values}.`,
   position: (n, of) => `${n} of ${of}`,
+  // Batch 6b (K-56)
+  sparkline: (latest, low, high) => `Latest ${latest}, lowest ${low}, highest ${high}.`,
+  donut: (parts) => `Donut chart: ${parts.join(', ')}.`,
+  share: (label, value, percent) => `${label} ${value} (${percent})`,
+  slice: (n) => `Slice ${n}`,
 };
 
 export const NAIF_CHART_TEXT = new InjectionToken<NaifChartText>('NAIF_CHART_TEXT', {
