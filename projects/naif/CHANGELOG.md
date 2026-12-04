@@ -39,6 +39,14 @@ change what was there.
   page (`hidden="until-found"`): find in page opens it. The arrow is the
   tree's twist. Panels open on their own; there is no "one at a time".
   Decision K-47.
+- **Sign in** (`@akcelik/naif/sign-in`): `naif-sign-in` — the sign-in
+  page. The product's side on the ground (the brand, a picture, a sentence
+  or two about the product) and the form on a column of sheet at the end,
+  as wide as a small dialog. An environment band (`[naifSignInBand]`) runs
+  across the top, named for a screen reader; `tone="critical"` lays it on
+  the danger plate. Under 720 px it is one column and the picture goes.
+  Decision K-48.
+- **Words:** `NaifText` has `environment`, the sign-in band's name.
 
 ### Changed
 

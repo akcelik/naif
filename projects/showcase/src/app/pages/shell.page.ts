@@ -8,6 +8,7 @@ import { PageHeaderSection } from './shell/page-header.section';
 import { TabsSection } from './shell/tabs.section';
 import { StatStripSection } from './shell/stat-strip.section';
 import { AdvisorySection } from './shell/advisory.section';
+import { SignInSection } from './shell/sign-in.section';
 
 /**
  * Phase 3, the shell (spec §18) and the object page's head (§10): the frame
@@ -25,6 +26,7 @@ import { AdvisorySection } from './shell/advisory.section';
     TabsSection,
     StatStripSection,
     AdvisorySection,
+    SignInSection,
   ],
   template: `
     <app-page
@@ -36,7 +38,7 @@ import { AdvisorySection } from './shell/advisory.section';
         <p class="nf-note">
           <b>Ortak dil</b>kabuk sheet · içerik ground · bölgeler arası 1 px line-frame
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §10, §18; karar K-14</p>
+        <p class="nf-note"><b>Kaynak</b>spec §10, §18; karar K-14, K-48</p>
       </div>
       <app-fihrist route="kabuk" [entries]="entries" />
       <app-app-shell-section />
@@ -45,6 +47,7 @@ import { AdvisorySection } from './shell/advisory.section';
       <app-tabs-section />
       <app-stat-strip-section />
       <app-advisory-section />
+      <app-sign-in-section />
     </app-page>
   `,
 })

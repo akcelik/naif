@@ -39,6 +39,7 @@ export * from "@akcelik/naif/property-sheet";
 export * from "@akcelik/naif/list";
 export * from "@akcelik/naif/code";
 export * from "@akcelik/naif/accordion";
+export * from "@akcelik/naif/sign-in";
 export * from "@akcelik/naif/shell";
 export * from "@akcelik/naif/loading";
 export * from "@akcelik/naif/datagrid";
@@ -2112,6 +2113,45 @@ export declare class NaifTaskbar {
 export type { NaifShellRegion };
 ```
 
+## @akcelik/naif/sign-in
+
+```ts
+@Directive
+  selector: "[naifSignInBand]"
+export declare class NaifSignInBand {
+}
+@Directive
+  selector: "[naifSignInMeta]"
+export declare class NaifSignInMeta {
+}
+@Directive
+  selector: "[naifSignInArt]"
+export declare class NaifSignInArt {
+}
+@Directive
+  selector: "[naifSignInAbout]"
+export declare class NaifSignInAbout {
+}
+export type NaifSignInTone = 'neutral' | 'critical';
+@Component
+  selector: "naif-sign-in"
+  input product required
+  input glyph
+  input tone
+  input bandLabel
+  content [naifSignInBand]
+  content [naifSignInMeta]
+  content [naifSignInArt]
+  content [naifSignInAbout]
+  content *
+export declare class NaifSignIn {
+    readonly product: InputSignal<string>;
+    readonly glyph: InputSignal<NaifIconKey>;
+    readonly tone: InputSignal<NaifSignInTone>;
+    readonly bandLabel: InputSignal<string>;
+}
+```
+
 ## @akcelik/naif/stat-strip
 
 ```ts
@@ -2570,6 +2610,7 @@ export interface NaifText {
     };
     more: (count: string) => string;
     advisory: string;
+    environment: string;
     steps: string;
     stepOf: (step: string, count: string) => string;
     stepDone: (step: string) => string;

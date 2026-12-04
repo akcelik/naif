@@ -302,6 +302,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifAdvisory naif-advisory alert banner notice uyarı',
   },
   {
+    name: 'Sign in',
+    section: '§18',
+    phase: '3',
+    progress: 'done',
+    path: '/kabuk',
+    keys: 'NaifSignIn NaifSignInBand NaifSignInMeta NaifSignInArt NaifSignInAbout naif-sign-in sign-in login logon authentication environment band giriş oturum aç kimlik ortam şerit',
+  },
+  {
     name: 'Sheet',
     section: '§6',
     phase: '3',

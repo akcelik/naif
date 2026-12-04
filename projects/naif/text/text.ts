@@ -68,6 +68,8 @@ export interface NaifText {
   more: (count: string) => string;
   /** An advisory's LABEL. */
   advisory: string;
+  /** A sign-in page's band, to a screen reader: what kind of install this is. */
+  environment: string;
   /** A wizard's list of steps, its name. */
   steps: string;
   /** Where a wizard stands: "Step 2 of 4". */
@@ -116,6 +118,7 @@ export const NAIF_TEXT_EN: NaifText = {
   typeToConfirm: { head: 'Type ', tail: ' to confirm' },
   more: (count) => `+${count} more`,
   advisory: 'Advisory',
+  environment: 'Environment',
   steps: 'Steps',
   stepOf: (step, count) => `Step ${step} of ${count}`,
   stepDone: (step) => `${step}, done`,
