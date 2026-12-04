@@ -112,6 +112,67 @@ change what was there.
   and look are unchanged.
 - **Words:** `NaifText` has `presence`, `presenceState`, `stepState`,
   `live`, `systemState`, `qrCode`, `newTab` and `log`.
+- **Data** from UIStruct, the table's neighbours (decision K-53):
+  - **Table** (`@akcelik/naif/table`): `naif-table` — a simple table: a few
+    columns, the rows as they come, no sorting, selection or paging. It
+    reads as the datagrid does (the same cells, head and row lines, which
+    follow the density); numbers through `Intl`, a column of numbers to the
+    end, the first cell the row's header, an empty value a quiet dash.
+    `[naifTableCell]` draws a column's own cell. `loading` and no rows say
+    so with `naif-state`; `striped` is kept and draws nothing.
+  - **Pagination** (`@akcelik/naif/pagination`): `naif-pagination` — pages
+    as 28 px ghost buttons, the current one on the accent's plate
+    (`aria-current="page"`), far pages behind an ellipsis; previous and next
+    stay at the ends, unavailable, saying why. `page` is two-way.
+  - **Filter bar** (`@akcelik/naif/filter-bar`): `naif-filter-bar` — a
+    search field, the filters in force as removable tags, "Clear filters",
+    the page's own controls and a polite count. A removed tag hands the
+    focus to the next one, else to the search.
+  - **Transfer** (`@akcelik/naif/transfer`): `naif-transfer` — two lists on
+    sheets, each with a search, and the moves between them; `assigned` is
+    two-way. A move without a pick stays, unavailable, saying why. Stacks
+    in a narrow container.
+  - **Reorder** (`@akcelik/naif/reorder`): `[naifReorder]`,
+    `[naifReorderItem]`, `[naifReorderHandle]` and `[naifReorderGroup]` —
+    the hand or Alt and the arrows move an item; the consumer owns the
+    array (`reordered`: `{ from, to }`; a group's `moved` between lists).
+    The item in the hand takes the selection's tone, where it lands a 2 px
+    accent mark; a finished move is said politely.
+  - **Status matrix** (`@akcelik/naif/status-matrix`):
+    `naif-status-matrix` — checks against subjects, each cell a judgement
+    with its own shape and its status colour; not judged on a plate, off
+    the subject an empty dashed box. Roll-ups, a legend, a caption, a
+    sentence per cell (shown when the columns no longer fit), and with
+    `navigable` a grid with one tab stop and a two-way `selected`.
+  - **Heatmap** (`@akcelik/naif/heatmap`): `naif-heatmap` — values by row
+    and column on four steps of a neutral, a state's colour only past a
+    threshold, a dashed box for no data; a Naif tooltip on each cell, a
+    summary as its name, the arrows walk it and say each cell.
+  - **Change** (`@akcelik/naif/change`): `naif-change` — "v10.27 → v10.28",
+    heard as "from v10.27 to v10.28"; "set to" and "removed" for one side.
+    Each value takes its own direction, so "16 GB" reads left to right in a
+    right-to-left page too.
+  - **Diff** (`@akcelik/naif/diff`): `naif-diff` — two texts line against
+    line, unified or `split`, in the code box: added lines on the accent's
+    faint plate, removed ones on the danger's faint tone, signs and numbers
+    drawn, unchanged runs folded. `naifComputeDiff` gives the rows.
+  - **Timeline** (`@akcelik/naif/timeline`): `ol[naif-timeline]` with
+    `li[naif-timeline-item]` — a few steps of one thing on a rail, each
+    `title` and `state`; the current one is `aria-current="step"`.
+  - **Format** (`@akcelik/naif/format`): `naifRate` (bits per second),
+    `naifSi` (k, M, G…) and `naifSaid` (parts as words); the pipes
+    `naifCapacity`, `naifRate`, `naifDuration` and `naifSi` write words for
+    a tooltip or a sentence.
+- **Tag:** `removeLabel` names the remove button whole ("Remove filter
+  state: running").
+- **Words:** `NaifText` has the batch's words: `table`, `pagination`,
+  `previousPage`, `nextPage`, `page`, `firstPage`, `lastPage`, `search`,
+  `results`, `clearFilters`, `removeFilter`, `available`, `assigned`,
+  `assignSelected`, `unassignSelected`, `selectFirst`, `noItems`,
+  `reorderHint`, `moved`, `movedTo`, `change`, `changeSet`,
+  `changeRemoved`, `diff`, `before`, `after`, `unchanged`, `copyAfter`,
+  `lineAdded`, `lineRemoved`, `timeline`, `matrix`, `heatmap`, `noData`,
+  `heatmapSummary` and `atOrAbove`.
 
 ## 0.9.0 — 2026-12-04
 
@@ -249,6 +310,9 @@ Nothing is removed or renamed: everything 0.7 exports is still there.
 
 - **Tree:** the right button opens a row's menu where the pointer pressed,
   not at the row's start.
+- **Datagrid:** its table's cell rules are written once, in `core`
+  (`ɵNAIF_TABLE_STYLES`), and shared with `naif-table`; nothing changes on
+  screen.
 
 ## 0.7.0 — 2026-12-04
 

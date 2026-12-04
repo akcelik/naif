@@ -140,11 +140,11 @@ export interface NaifText {
   apply: string;
   /** A time range whose end comes before its start. */
   rangeOrder: string;
-  /** A tree select or a cascade with nothing to choose from. */
+  /** A tree select, a cascade or a transfer's list with nothing in it. */
   noItems: string;
   /** A tree select's ×. */
   clearSelection: string;
-  /** A search box's placeholder, and its ×. */
+  /** A search box's placeholder and its ×; a search field's name (a filter bar, a transfer's list). */
   search: string;
   clearSearch: string;
   /** An inline edit with no value. */
@@ -197,6 +197,65 @@ export interface NaifText {
     lines: (count: string) => string;
     empty: string;
   };
+  // Batch 4, data (K-53): the table's neighbours from UIStruct.
+  /** A simple table's name when it has none of its own. */
+  table: string;
+  /** A pager's name; its previous and next; a page's name: "Page 3". */
+  pagination: string;
+  previousPage: string;
+  nextPage: string;
+  page: (n: string) => string;
+  /** Why a pager's previous or next does not go. */
+  firstPage: string;
+  lastPage: string;
+  /** A filter bar's count: "12 results". */
+  results: (count: string) => string;
+  /** A filter bar's way back to everything. */
+  clearFilters: string;
+  /** A filter's remove button: "Remove filter state: running". */
+  removeFilter: (what: string) => string;
+  /** A transfer's two lists, its two moves, why a move waits, a list with nothing in it. */
+  available: string;
+  assigned: string;
+  assignSelected: string;
+  unassignSelected: string;
+  selectFirst: string;
+  /** A reorderable item's keys, and what a move says. */
+  reorderHint: string;
+  moved: (item: string, position: string, total: string) => string;
+  movedTo: (item: string, list: string, position: string, total: string) => string;
+  /** A change, to a screen reader: "from v10.27 to v10.28", "set to 1.4.2", "1.4.1 removed". */
+  change: (from: string, to: string) => string;
+  changeSet: (to: string) => string;
+  changeRemoved: (from: string) => string;
+  /** A diff: its name, its two sides, a fold of unchanged lines, its copy button. */
+  diff: string;
+  before: string;
+  after: string;
+  unchanged: (count: string) => string;
+  copyAfter: string;
+  /** A diff's line, to a screen reader, before its words. */
+  lineAdded: string;
+  lineRemoved: string;
+  /** A timeline entry's state, to a screen reader. */
+  timeline: { success: string; warning: string; critical: string };
+  /** A status matrix: its states' words, its roll-up, its sentences. */
+  matrix: {
+    states: Record<
+      'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject',
+      string
+    >;
+    worst: string;
+    empty: string;
+    ofRow: (column: string) => string;
+    summary: string;
+    count: (checks: string, subjects: string) => string;
+  };
+  /** A heatmap: its name, a cell with nothing, its summary, how many cells pass a threshold. */
+  heatmap: string;
+  noData: string;
+  heatmapSummary: (name: string, rows: string, cols: string, min: string, max: string) => string;
+  atOrAbove: (count: string, at: string) => string;
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -323,6 +382,58 @@ export const NAIF_TEXT_EN: NaifText = {
     lines: (count) => `${count} lines`,
     empty: 'No log lines.',
   },
+  // Batch 4, data (K-53).
+  table: 'Table',
+  pagination: 'Pagination',
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
+  page: (n) => `Page ${n}`,
+  firstPage: 'Already on the first page',
+  lastPage: 'Already on the last page',
+  results: (count) => `${count} results`,
+  clearFilters: 'Clear filters',
+  removeFilter: (what) => `Remove filter ${what}`,
+  available: 'Available',
+  assigned: 'Assigned',
+  assignSelected: 'Assign selected',
+  unassignSelected: 'Unassign selected',
+  selectFirst: 'Select items first',
+  reorderHint: 'Press Alt+ArrowUp or Alt+ArrowDown to move this item',
+  moved: (item, position, total) => `Moved ${item} to position ${position} of ${total}`,
+  movedTo: (item, list, position, total) =>
+    `Moved ${item} to ${list}, position ${position} of ${total}`,
+  change: (from, to) => `from ${from} to ${to}`,
+  changeSet: (to) => `set to ${to}`,
+  changeRemoved: (from) => `${from} removed`,
+  diff: 'Diff',
+  before: 'Before',
+  after: 'After',
+  unchanged: (count) => `${count} unchanged lines`,
+  copyAfter: 'Copy new version',
+  lineAdded: 'added',
+  lineRemoved: 'removed',
+  timeline: { success: 'done', warning: 'warning', critical: 'failed' },
+  matrix: {
+    states: {
+      success: 'passed',
+      warning: 'warning',
+      critical: 'critical',
+      accent: 'note',
+      neutral: 'no finding',
+      unjudged: 'not judged',
+      'off-subject': 'not on this subject',
+    },
+    worst: 'Worst',
+    empty: 'No checks to show.',
+    ofRow: (column) => `${column} of the row`,
+    summary: 'summary',
+    count: (checks, subjects) => `${checks} checks across ${subjects} subjects`,
+  },
+  heatmap: 'Heatmap',
+  noData: 'No data',
+  heatmapSummary: (name, rows, cols, min, max) =>
+    `${name}, ${rows} rows by ${cols} columns. Min ${min}, max ${max}`,
+  atOrAbove: (count, at) => `${count} at or above ${at}`,
 };
 
 export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {

@@ -138,6 +138,8 @@ export class NaifTag {
   readonly removable = input(false, { transform: booleanAttribute });
   /** The tag's words for the remove button's name; unset, the projected text. */
   readonly label = input('');
+  /** The remove button's whole name ("Remove filter state: running"); unset, "Remove <words>". */
+  readonly removeLabel = input('');
   /** The remove button was pressed. */
   readonly removed = output<void>();
   private readonly words = inject(NAIF_TEXT);
@@ -151,7 +153,7 @@ export class NaifTag {
         const button = this.remove()?.nativeElement;
         if (!button) return;
         const words = this.label() || (this.text().nativeElement.textContent ?? '').trim();
-        const name = this.words.remove(words);
+        const name = this.removeLabel() || this.words.remove(words);
         if (button.getAttribute('aria-label') !== name) button.setAttribute('aria-label', name);
       },
     });

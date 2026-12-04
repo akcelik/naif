@@ -18,7 +18,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | button | `button[naif-button]`, `naif-button-group` | var | |
 | card | `naif-card`, `naif-card-grid` | var | |
 | cascade-select | `naif-cascade-select` | var | K-51 |
-| change | — | yapılacak | eski → yeni değer |
+| change | `naif-change` | var | K-53; ekran okuyucu cümleyi duyar |
 | charts / chart | `naif-time-series`, `naif-bar-ranking`, `naif-small-multiples` | kısmen | |
 | charts / donut | — | yapılacak | |
 | charts / gauge | `naif-meter` | kısmen | |
@@ -36,14 +36,14 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | datepicker | `naif-datepicker` | var | K-51 |
 | datetime-picker | `naif-datetime-picker` | var | K-51 |
 | description-list | `naif-property-sheet`, `div[naif-property]`, `naif-readonly` | eşleme | satır `strctDesc` → `div[naif-property]` (`mono` aynı); `inline` → `naif-stat-strip`; `align` ve `labelWidth` yok, ad sütunu sheet'in; formda `naif-readonly` |
-| diff | — | yapılacak | |
+| diff | `naif-diff`, `naifComputeDiff` | var | K-53; kod kutusu (K-45), eklenen `fill-accent-plate`, çıkan `fill-critical-quiet` |
 | divider | `naif-divider` | var | K-54 |
 | drawer | `naif-drawer` | var | K-52; kabuğun gezgin çekmecesi kabuğun kendi bölgesi olarak kalır |
 | dropdown | `naif-menu`, `[naifMenuTrigger]` | var | |
 | empty-state | `naif-state` | var | |
-| filter-bar | — | yapılacak | |
+| filter-bar | `naif-filter-bar` | var | K-53; süzgeçler `naif-tag` (`removeLabel`) |
 | flow | — | yapılacak | |
-| format | `core` biçimleyicileri | kısmen | |
+| format | `@akcelik/naif/format`: `naifRate`, `naifSi`, `naifSaid`, pipe'lar; `naifCapacity`, `naifDuration` | var | K-53; ondalık bayt yok (kapasite 1024, §9); pipe'lar sözler için |
 | forms / field, input | `naif-field`, `input[naif-input]` | var | |
 | forms / checkbox | `naif-checkbox` | var | |
 | forms / radio | `naif-radio-group`, `naif-radio` | var | |
@@ -51,7 +51,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | forms / password | `naif-password` | var | K-50 |
 | forms / file | `naif-file` | var | K-50 |
 | forms / range | `naif-range` | var | K-50 |
-| heatmap | — | yapılacak | |
+| heatmap | `naif-heatmap` | var | K-53; renk rampası yok: dört nötr basamak, eşikte durum rengi |
 | hero | `naif-hero` | var | K-54 |
 | hotkeys | `NaifHotkeys`, `naif-hotkeys-help` | var | K-52; tuşlar şimdilik iç `.naif-key` plakası, `naif-kbd` gelince ona geçer |
 | icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
@@ -75,13 +75,13 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | notification-center | görev çubuğu (`naif-tasks`) | kısmen | |
 | number | `naif-number` | var | K-50 |
 | overlay | `@akcelik/naif/overlay` | var | |
-| pagination | — | yapılacak | |
+| pagination | `naif-pagination` | var | K-53; uçlarda `disabledReason` |
 | popover | `naif-popover`, `[naifPopoverTrigger]` | var | K-52 |
 | product-switcher | — | yapılacak | |
 | progress | `naif-progress` | var | K-43 |
 | qr | `naif-qr` | var | K-54 |
 | rating | — | yapılacak | |
-| reorder | — | yapılacak | |
+| reorder | `[naifReorder]`, `naifReorderItem`, `naifReorderHandle`, `naifReorderGroup` | var | K-53 |
 | searchbox | `naif-searchbox` | var | K-51; `(search)` → `(searched)` |
 | section-header | `naif-section-header` | var | K-54; `level` → `headingLevel`. Bir sheet'in başlığı sheet'in band şerididir |
 | section-menu | — | yapılacak | |
@@ -95,19 +95,19 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | stack | — | yapılacak | |
 | state-ribbon | `naif-state-ribbon` | var | K-54 |
 | status-dot | `naif-status` | var | |
-| status-matrix | — | yapılacak | |
+| status-matrix | `naif-status-matrix` | var | K-53; tonlu plaka yok, şekil + durum rengi |
 | steps | `naif-steps` | var | K-54; yüzü `naif-wizard` adımlarıyla ortak |
-| table | — | yapılacak | basit, sanallaştırmasız tablo |
+| table | `naif-table` | var | K-53; datagrid'in hücre kuralları (`ɵNAIF_TABLE_STYLES`); `striped` çizmez |
 | tabs | `naif-tabs` | var | |
 | tag | `naif-tag` | var | |
 | theme | `NaifTheme`, `NaifDensity` | var | |
 | time-range | `naif-time-range` (`NaifTimeRangePicker`) | var | K-51 |
-| timeline | `naif-ledger` | kısmen | |
+| timeline | `ol[naif-timeline]`, `li[naif-timeline-item]` | var | K-53; defter ayrı kalır |
 | toast | `naif-toast` | var | |
 | toolbar | — | yapılacak | |
 | tooltip | `[naifTooltip]` | var | |
 | tour | `naif-tour` | var | K-52 |
-| transfer | — | yapılacak | |
+| transfer | `naif-transfer` | var | K-53; taşıma `disabledReason` |
 | tree | `naif-tree` | var | |
 | tree-select | `naif-tree-select` | var | K-51 |
 | validation | `naif-field` `validationState` ve `required`, `naif-cell-status` | var | K-51 |
@@ -125,6 +125,6 @@ UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon
 1. ~~Formlar: password, input-otp, number, file, range, input-mask; ikonlar.~~ Bitti (K-50).
 2. ~~Seçiciler: datepicker, datetime-picker, time-range, tree-select, cascade-select; formların kısmen kalanları: chips, searchbox, inline-edit, validation.~~ Bitti (K-51).
 3. ~~Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.~~ Bitti (K-52).
-4. Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff.
+4. ~~Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff; format.~~ Bitti (K-53).
 5. ~~İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).~~ Bitti (K-54).
 6. Yerleşim ve kalanlar: toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat, flow, wiring, knob, rating, color-picker, sparkline, donut.
