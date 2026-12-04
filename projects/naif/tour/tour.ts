@@ -140,6 +140,8 @@ let nextId = 0;
       }
       .naif-tour__card.naif-layer--inline {
         z-index: auto;
+        /* In the page, as wide as its box allows, not the window. */
+        width: min(var(--nf-menu-max-w), 100%);
       }
       .naif-tour__card--center.naif-layer {
         inset: 0;

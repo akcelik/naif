@@ -327,6 +327,8 @@ let nextId = 0;
         inset: auto;
         z-index: auto;
         width: min(var(--nf-dialog-w-m), 100%);
+        /* In a grid or a flex row it narrows with its box. */
+        min-width: 0;
         max-height: none;
         margin: 0;
       }

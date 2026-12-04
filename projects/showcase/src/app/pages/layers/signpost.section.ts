@@ -112,8 +112,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
     `
       .setting {
         display: inline-flex;
+        flex-wrap: wrap;
         align-items: flex-start;
         gap: 6px;
+        max-width: 100%;
+      }
+      .setting naif-signpost {
+        min-width: 0;
       }
       .setting__name {
         padding-top: 4px;

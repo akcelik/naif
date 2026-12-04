@@ -100,6 +100,7 @@ let nextId = 0;
       .naif-popover {
         position: relative;
         display: inline-block;
+        max-width: 100%;
       }
       .naif-popover__trigger {
         display: inline-flex;
@@ -118,6 +119,8 @@ let nextId = 0;
       /* Drawn in the page: under its trigger, the mats meeting it. */
       .naif-layer.naif-popover__panel.naif-layer--inline {
         display: block;
+        /* In the page, as wide as its box allows, not the window. */
+        max-width: min(var(--naif-popover-max-w, var(--nf-menu-max-w)), 100%);
         margin-block-start: var(--nf-overlay-offset);
       }
       .naif-popover__panel > :first-child {
