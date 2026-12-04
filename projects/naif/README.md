@@ -19,8 +19,8 @@ to tell; everything else is still.
   motion, keyboard first; checked with axe-core in both themes, in Chrome
   and Firefox.
 
-The showcase draws every component in every state:
-https://akcelik.github.io/naif/
+The showcase draws every component in every state, and finds one by its
+name, class or selector (press `/`): https://akcelik.github.io/naif/
 
 ## Install
 

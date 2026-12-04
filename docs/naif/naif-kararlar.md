@@ -699,6 +699,10 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Rapor:** `visual-artifacts/index.html` her farkı taban, head ve fark resmiyle gösterir (kırmızı: değişen piksel, turuncu: boyut farkı). CI'da artifact olarak yüklenir; özet iş özetine yazılır. Çıkış kodu: 0 aynı ya da onaylı, 1 onaysız fark, 2 koşamadı.
 - **Sonuç:** 12 sayfa × 3 değişke = 975 birim. Sihirbaz commit'i tabanına karşı Chrome'da yalnız istenen farkları verdi: Katmanlar'ın fihristi ve sihirbazın 8 yeni birimi, Durum'un bileşen sayacı ve katalog tablosu. Kalan 966 birim piksel piksel aynı. Firefox'ta aynı kod iki ayrı derlemede 975 / 975 aynı, gürültüsüz.
 - **Bilinmeyen:** runner'ın Chrome ve Firefox sürümleri ilk push'ta görülecek. Görsel karşılaştırma CI'da yalnız Chrome'da koşar; Firefox'unki yereldir.
+- **Ek (4 Aralık, K-41 ile):** vitrinin çubuğu 2 px uzayınca altındaki her şey 2 px indi ve ikon, grafik ve datagrid şekillerinde 6 ile 500 piksel arası, 62 düzeye varan farklar çıktı. Chrome bir SVG yolunu sayfanın başka bir yüksekliğinde biraz başka yumuşatıyor; tam bir piksel aşağıda da, 256 ya da 1024 aşağıda da. Aynı yükseklikte iki çizim birebir aynı.
+  - Bu yüzden iki çizim artık her bloğu aynı yükseklikte çizer. Bloklar makalenin çocuklarıdır (her bölüm, fihrist) ve ketebe. Önce taban çizilir, sonra head; her blok ikisinin alçak olanına indirilir (bölüm `padding-top` ile, öteki `margin-top` ile), yukarı çıkarılmaz.
+  - Head'de içerik uzadıysa taban yeniden açılıp indirilir. Değişmeyen bir sayfa yine iki kez açılır.
+  - Sonuç: çubuk 2 px uzunken 975 birimden yalnız çubuklar farklı kaldı. Bir bölümün içinde bir şekil uzarsa aynı bölümdeki alttaki şekillerde gürültü kalabilir; o bölüm zaten değişmiştir.
 
 **K-40 — 1.0 belgeleri: tarayıcı tabanı, kullanıcının accent'i, katı CSP.** (1.0 yolunun yedinci adımı: yazılı olmayanı yaz, yazmadan önce dene)
 - **Tarayıcı tabanı: Chrome ve Edge 120, Firefox 121, Safari 16.4.**
@@ -720,3 +724,16 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Karar: kütüphane öznitelikten kaçınacak biçimde değiştirilmedi. Dinamik bir değer için tek başka yol nonce'lu, üretilmiş bir stil sayfası olurdu; Angular'ın kendisi de bunu yapmaz. README sunucu çizimi için `style-src-attr 'unsafe-inline'` önerir; betikler katı kalır.
 - **Yükseltme:** 0.6'dan 1.0'a değişecek bir şey yok; 1.0 ekler. 0.6'dan önceki sürümler için 0.6.0 girdisi kaldırılan her adı ve yerine geleni sayar. Angular: yeni majör bir minörde yanına eklenir, eski majör ancak Naif majöründe bırakılır (K-35).
 - **Küçük düzeltme:** sihirbazın sayacı `words.lang` ile değil, öbür bileşenler gibi `LOCALE_ID` ile biçimlenir. Sözlerin dili ile sayıların yerel ayarı ayrı şeylerdir.
+
+**K-41 — Vitrinde arama.** (kullanıcının sorusu: "showcase'de bileşen arama imkânım yok mu?")
+- **Soru:** bir bileşene ancak bölümünü bilerek varılıyordu: üst çubuktaki bölümler, her bölümün fihristi ve Yol'daki katalog. "NaifCombobox hangi bölümde?" sorusunun cevabı sayfa sayfa gezmekti.
+- **Yer:** üst çubuğun ilk satırında, okurun araçları arasında, ayarlardan önce. Glifiyle bir sözcüktür ("⌕ Ara"); hayalet butondur, yani ne bir yer (nokta + sözcük) ne bir ayardır (glif dairesi) (K-32, K-33). Küçük boydadır (28 px), çubuğun yüksekliği değişmez. Dar çubukta yalnız glif görünür, adı "Ara" kalır. `/` ya da Ctrl+K her yerden açar; bir metin alanındayken açmaz.
+- **Biçim:** geniş bir Naif dialog'u (`m`, `dismissable`: yalnız yol gösterir, yarım bir girdi kaybettirmez). Üstte "Ad, sınıf ya da seçici" alanı, altında yerler bağlantı olarak.
+  - Boş sorguda bütün kitabın fihristi görünür: bölümler çubuktaki sırayla, her birinin altında bileşenleri.
+  - Sonuçlar alanın altında kendi içinde kayar, dialog yazarken boyunu değiştirmez; ilk denemede alan her tuşta yer değiştiriyordu.
+  - Bir combobox seçilmedi: değeri "nereye gidileceği" olan bir select hem garip hem de seçimle sayfa değiştirir. Bağlantılar orta tıkla yeni sekmede de açılır.
+- **Neyle bulunur:** bileşenin adı, sınıfları ve seçicileri, başka kütüphanelerin ve Türkçenin ona verdiği adlar (modal, dropdown, stepper; pencere, sihirbaz, ağaç). Sözcükler katalogdadır (`keys`), yeni bir bileşen kendi sözcükleriyle gelir. Sıra: adın kendisi, adın başı, adın bir sözcüğü, adın içi, sonra sözcüğün başı ve içi; eşitlikte kitabın sırası. Büyük-küçük harf ve işaretler sayılmaz ("AĞAÇ", "agac"). Başka bir adla bulunan sonuç o adı yanında gösterir ("Select NaifCombobox").
+- **Klavye:** alandan aşağı ok listeye iner, yukarı ok ilk sonuçtan alana döner; alanda Enter ilk sonuca gider. Escape önce alanı temizler, boş alanda dialog'u kapatır (arama alanının kendi davranışı).
+- **Varış:** sayfa bölüme kayar, odak bölümün başlığına (çapası bir şekilse şekle) gider; ekran okuyucu ve klavye oradan başlar. Varılan yer bir denetim değildir, hâle taşımaz (K-38'deki adım başlığı gibi).
+- **Eşleşme yok:** tek durum bileşeniyle (`no-match`), Türkçe cümle ve "Aramayı temizle".
+- **Denendi:** Chrome ve Firefox'ta açma, yazma, oklar, Enter ile varış, eşleşme yok; axe açık dialog'da fihristte, sonuçta ve eşleşme yokta temiz; 320 px'te taşma yok; sağdan sola yansıyor. Gerçek tuşlarla Escape, Ctrl+K ve sayfadaki bir alanda `/` denendi.

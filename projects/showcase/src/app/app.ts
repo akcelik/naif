@@ -11,6 +11,7 @@ import {
   NaifThemeMode,
 } from '@akcelik/naif';
 import { PHASES, TABS, Tab } from './catalog';
+import { AppSearch } from './ui/search';
 
 /**
  * The showcase is a book (decision K-12). One bar holds the mark, the
@@ -19,13 +20,15 @@ import { PHASES, TABS, Tab } from './catalog';
  * status dot, before the word, never a box or an underline; a setting is a
  * Naif segmented control of glyph circles, so a place and a setting never
  * look alike (K-32, K-33).
+ * The search opens from the far end too, before the settings: a word with
+ * its glyph, neither a place nor a setting; / or Ctrl+K from anywhere.
  * Chapters still to come are not listed: the Yol page says where the path
  * stands. Every page closes with a ketebe, the scribe's colophon.
  */
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, NaifSegmented],
+  imports: [RouterOutlet, RouterLink, NaifSegmented, AppSearch],
   template: `
     <a class="skip" href="#main">İçeriğe geç</a>
     <header class="bar">
@@ -41,11 +44,14 @@ import { PHASES, TABS, Tab } from './catalog';
             <circle cx="19.5" cy="1.4" r="0.8" />
             <g fill="none" stroke="currentColor" stroke-width="1">
               <circle cx="12.95" cy="6.75" r="2.75" />
-              <path d="M15.7 3.5V10M19.5 3.5V10M24.4 10V2.8A2.3 2.3 0 0 1 26.7 0.5H27.3M22.8 4H26.6" />
+              <path
+                d="M15.7 3.5V10M19.5 3.5V10M24.4 10V2.8A2.3 2.3 0 0 1 26.7 0.5H27.3M22.8 4H26.6"
+              />
             </g>
           </svg>
         </a>
         <div class="settings">
+          <app-search />
           <naif-segmented
             label="Tema"
             iconOnly
@@ -161,12 +167,14 @@ import { PHASES, TABS, Tab } from './catalog';
       fill: currentColor;
       overflow: visible;
     }
-    /* The settings: theme and density, two rows of circles at the far end
-       of the first line (K-33); their words are in the tooltips. Even at
-       320 px they fit beside the mark. */
+    /* The reader's tools at the far end of the first line: the search, then
+       the settings — theme and density, two rows of circles (K-33), their
+       words in the tooltips. In a narrow bar the search shows its glyph
+       alone, and the tools take one line under the mark. */
     .settings {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: flex-end;
       gap: 8px 16px;
       margin-inline-start: auto;

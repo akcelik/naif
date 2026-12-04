@@ -18,8 +18,11 @@
  * - Nothing may move between the two: the clock stands at one instant, in
  *   UTC; Math.random repeats itself; motion is reduced (every animation of
  *   the library stops there); each page is drawn when its short timeouts
- *   have run and it has stopped changing; text is antialiased in grey, and
- *   every unit starts on a whole pixel.
+ *   have run and it has stopped changing; text is antialiased in grey;
+ *   every unit starts on a whole pixel, and every block of the page (a
+ *   section, the fihrist, the ketebe) stands at the same height in both
+ *   drawings — an SVG path is antialiased a little otherwise at another
+ *   height of the page.
  * - Each page is taken whole, in three variants (light, dark; light
  *   compact), at 1280 CSS px, and cut into units: the bar, the page's own
  *   parts, and in every section each figure ("Şekil A") and each künye.
@@ -341,8 +344,109 @@ const UNITS = `(() => {
   return { units, height: document.documentElement.scrollHeight };
 })()`;
 
-/** One page drawn: the whole of it, decoded, and its units. */
-async function draw(driver, url, variant) {
+/**
+ * The page's blocks, in order: each child of the article (a section is
+ * taken by its content's top, under its own padding) and the ketebe. A
+ * block is where two drawings are brought to one height (see ALIGN).
+ */
+const BLOCKS = `(() => {
+  const blocks = [];
+  const count = new Map();
+  const add = (key, el, section) => {
+    const n = (count.get(key) || 0) + 1;
+    count.set(key, n);
+    const style = getComputedStyle(el);
+    if (style.display === 'contents' || style.display === 'none') return;
+    const top = el.getBoundingClientRect().top + scrollY + (section ? parseFloat(style.paddingTop) : 0);
+    blocks.push({ key: n > 1 ? key + ' #' + n : key, y: Math.round(top * 64) / 64, section });
+  };
+  const article = document.querySelector('main article');
+  for (const child of article ? article.children : []) {
+    const section = child.matches('section.component[id]')
+      ? child
+      : child.querySelector(':scope > section.component[id]');
+    if (section) add('#' + section.id, section, true);
+    else add(child.tagName.toLowerCase() + '.' + (child.classList[0] || ''), child, false);
+  }
+  const foot = document.querySelector('footer.ketebe');
+  if (foot) add('ketebe', foot, false);
+  return blocks;
+})()`;
+
+/**
+ * Brings each block down to its target height, from the top: a section by
+ * its padding, anything else by its margin. Chrome antialiases an SVG path
+ * a little otherwise at another height of the page — even a whole pixel
+ * lower, even 256 lower — so a figure is the same picture only where it is
+ * drawn at the same height. A block is never moved up; how many could not
+ * be brought down is returned.
+ */
+const align = (targets) => `((targets) => {
+  const blocks = ${BLOCKS};
+  const elements = [];
+  const article = document.querySelector('main article');
+  for (const child of article ? article.children : []) {
+    const section = child.matches('section.component[id]')
+      ? child
+      : child.querySelector(':scope > section.component[id]');
+    const el = section || child;
+    const style = getComputedStyle(el);
+    if (style.display === 'contents' || style.display === 'none') continue;
+    elements.push(el);
+  }
+  const foot = document.querySelector('footer.ketebe');
+  if (foot) elements.push(foot);
+  let missed = 0;
+  blocks.forEach((block, i) => {
+    const target = targets[block.key];
+    if (target === undefined) return;
+    const el = elements[i];
+    const style = getComputedStyle(el);
+    const now = el.getBoundingClientRect().top + scrollY + (block.section ? parseFloat(style.paddingTop) : 0);
+    const by = target - Math.round(now * 64) / 64;
+    if (by < -1 / 128) missed++;
+    if (by <= 1 / 128) return;
+    if (block.section) el.style.paddingTop = parseFloat(style.paddingTop) + by + 'px';
+    else el.style.marginTop = parseFloat(style.marginTop) + by + 'px';
+  });
+  return missed;
+})(${JSON.stringify(targets)})`;
+
+/**
+ * Where each block of both drawings is to stand: the lower of the two, from
+ * the top, the moves above it counted in. A block in one drawing only is not
+ * aligned; it moves with what is above it.
+ */
+function plan(before, after) {
+  const was = new Map(before.map((b) => [b.key, b.y]));
+  const targets = {};
+  let moveBefore = 0;
+  let moveAfter = 0;
+  let needsBefore = false;
+  let needsAfter = false;
+  // Blocks keep their order: walk the head's, and the base's moves come
+  // from the blocks they share.
+  const shared = after.filter((b) => was.has(b.key));
+  const order = new Map(before.map((b, i) => [b.key, i]));
+  let last = -1;
+  for (const b of shared) {
+    const i = order.get(b.key);
+    if (i < last) continue; // moved out of order: leave it be
+    last = i;
+    const yBefore = was.get(b.key) + moveBefore;
+    const yAfter = b.y + moveAfter;
+    const target = Math.max(yBefore, yAfter);
+    if (target > yBefore) needsBefore = true;
+    if (target > yAfter) needsAfter = true;
+    moveBefore += target - yBefore;
+    moveAfter += target - yAfter;
+    targets[b.key] = target;
+  }
+  return { targets, needsBefore, needsAfter };
+}
+
+/** Opens a page and waits for it to come to rest. */
+async function open(driver, url, variant) {
   await driver.open(url, {
     theme: variant.theme,
     width: WIDTH,
@@ -351,9 +455,36 @@ async function draw(driver, url, variant) {
   });
   const steady = await driver.evaluate(STEADY);
   if (!steady) console.warn(`    ! ${url} never stopped changing; drawn as it was after 15 s`);
+}
+
+/** The open page as it stands: the whole of it, decoded, and its units. */
+async function capture(driver) {
   const { units } = await driver.evaluate(UNITS);
   const image = decode(await driver.screenshot({ whole: true }));
   return { image, units };
+}
+
+/**
+ * A page drawn from both builds, each block at the same height in both: the
+ * base is taken first; the head is brought down where the base is lower;
+ * the base is drawn again, brought down, only where the head is lower.
+ */
+async function drawBoth(driver, beforeUrl, afterUrl, variant) {
+  await open(driver, beforeUrl, variant);
+  const blocksBefore = await driver.evaluate(BLOCKS);
+  let a = await capture(driver);
+  await open(driver, afterUrl, variant);
+  const blocksAfter = await driver.evaluate(BLOCKS);
+  const { targets, needsBefore, needsAfter } = plan(blocksBefore, blocksAfter);
+  let missed = needsAfter ? await driver.evaluate(align(targets)) : 0;
+  const b = await capture(driver);
+  if (needsBefore) {
+    await open(driver, beforeUrl, variant);
+    missed += await driver.evaluate(align(targets));
+    a = await capture(driver);
+  }
+  if (missed) console.warn(`    ! ${missed} block(s) could not be brought to one height`);
+  return { a, b };
 }
 
 // ── Compare ──────────────────────────────────────────────────────────────
@@ -441,8 +572,7 @@ try {
       for (const variant of VARIANTS) {
         console.log(`${name} · ${variant.id}`);
         for (const route of pages) {
-          const a = await draw(driver, before.url + route, variant);
-          const b = await draw(driver, after.url + route, variant);
+          const { a, b } = await drawBoth(driver, before.url + route, after.url + route, variant);
           const was = new Map(a.units.map((u) => [u.key, u]));
           const is = new Map(b.units.map((u) => [u.key, u]));
           const here = [];

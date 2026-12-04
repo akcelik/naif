@@ -73,3 +73,11 @@ body {
   font-size: inherit;
   color: var(--nf-text-secondary);
 }
+
+/* Where the search takes the reader — a title, or a figure — is a place to
+   arrive, not a control: focus rests there without a halo (as the wizard's
+   step title, K-38). */
+[data-arrival]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
