@@ -12,6 +12,7 @@ import {
 } from '@akcelik/naif';
 import { PHASES, TABS, Tab } from './catalog';
 import { AppSearch } from './ui/search';
+import { NAIF_NPM, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from './release';
 
 /**
  * The showcase is a book (decision K-12). One bar holds the mark, the
@@ -33,23 +34,33 @@ import { AppSearch } from './ui/search';
     <a class="skip" href="#main">İçeriğe geç</a>
     <header class="bar">
       <div class="bar__in">
-        <a class="mark" routerLink="/">
-          <svg class="mark__elif" viewBox="6.2 1 4.6 14" aria-hidden="true" focusable="false">
-            <path
-              d="M10.3 1.5C9.8 2.3 8.7 2.8 7.5 3L6.7 3.9C7.1 4.2 7.3 4.7 7.3 5.6C7.4 8.8 7.3 11.9 7.1 14.5L9.1 14.1C9.4 10.6 9.8 6.2 10.3 1.5Z"
-            />
-          </svg>
-          <svg class="mark__word" viewBox="0 0 27.3 11.1" role="img" aria-label="Naif">
-            <path d="M0 0H1.183L6.5 8.417V0H7.5V10H6.317L1 1.583V10H0Z" />
-            <circle cx="19.5" cy="1.4" r="0.8" />
-            <g fill="none" stroke="currentColor" stroke-width="1">
-              <circle cx="12.95" cy="6.75" r="2.75" />
+        <div class="brand">
+          <a class="mark" routerLink="/">
+            <svg class="mark__elif" viewBox="6.2 1 4.6 14" aria-hidden="true" focusable="false">
               <path
-                d="M15.7 3.5V10M19.5 3.5V10M24.4 10V2.8A2.3 2.3 0 0 1 26.7 0.5H27.3M22.8 4H26.6"
+                d="M10.3 1.5C9.8 2.3 8.7 2.8 7.5 3L6.7 3.9C7.1 4.2 7.3 4.7 7.3 5.6C7.4 8.8 7.3 11.9 7.1 14.5L9.1 14.1C9.4 10.6 9.8 6.2 10.3 1.5Z"
               />
-            </g>
-          </svg>
-        </a>
+            </svg>
+            <svg class="mark__word" viewBox="0 0 27.3 11.1" role="img" aria-label="Naif">
+              <path d="M0 0H1.183L6.5 8.417V0H7.5V10H6.317L1 1.583V10H0Z" />
+              <circle cx="19.5" cy="1.4" r="0.8" />
+              <g fill="none" stroke="currentColor" stroke-width="1">
+                <circle cx="12.95" cy="6.75" r="2.75" />
+                <path
+                  d="M15.7 3.5V10M19.5 3.5V10M24.4 10V2.8A2.3 2.3 0 0 1 26.7 0.5H27.3M22.8 4H26.6"
+                />
+              </g>
+            </svg>
+          </a>
+          <!-- The edition and the press, as a book's imprint: neither a place
+               nor a setting, so in the quiet ink of a note (K-49). -->
+          <p class="imprint" lang="en">
+            <a [href]="release" [attr.aria-label]="'Naif ' + version + ', release notes'">{{
+              version
+            }}</a>
+            <a [href]="repo">GitHub</a>
+          </p>
+        </div>
         <div class="settings">
           <app-search />
           <naif-segmented
@@ -88,7 +99,11 @@ import { AppSearch } from './ui/search';
     <footer class="ketebe">
       <span class="ketebe__nokta" aria-hidden="true"></span>
       <p class="nf-label">Ketebe</p>
-      <p class="ketebe__text">Naif, çizgi dili · {{ path }} · MIT lisansı</p>
+      <p class="ketebe__text">Naif {{ version }}, çizgi dili · {{ path }} · MIT lisansı</p>
+      <p class="ketebe__text">
+        <a [href]="repo">GitHub</a> · <a [href]="npm">npm</a> ·
+        <a [href]="release">{{ version }} sürüm notları</a>
+      </p>
     </footer>
   `,
   styles: `
@@ -138,13 +153,40 @@ import { AppSearch } from './ui/search';
       margin: 0 auto;
       padding: 16px clamp(24px, 6vw, 80px) 6px;
     }
+    .brand {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      margin-inline-end: auto;
+    }
     .mark {
       display: flex;
       align-items: flex-end;
       gap: 8px;
       color: var(--nf-text-primary);
       text-decoration: none;
-      margin-inline-end: auto;
+    }
+    /* The imprint: the version (to its release notes) and the press (the
+       repository), on the mark's baseline in a note's ink. */
+    .imprint {
+      display: flex;
+      gap: 12px;
+      margin: 0;
+      font: var(--nf-type-small);
+      line-height: 1;
+      color: var(--nf-text-tertiary);
+    }
+    .imprint a,
+    .ketebe a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .imprint a:first-child {
+      font-family: var(--nf-font-mono);
+    }
+    .imprint a:hover,
+    .ketebe a:hover {
+      color: var(--nf-text-primary);
     }
     /* The mark is the letter elif, as the naskh pen writes it: the head the
        pen turns at the top, the stem thinning as it comes down (K-31). Drawn
@@ -283,6 +325,10 @@ export class App {
     { value: 'comfortable', label: 'Rahat', icon: 'density-comfortable' },
     { value: 'compact', label: 'Sık', icon: 'density-compact' },
   ];
+  protected readonly version = NAIF_VERSION;
+  protected readonly release = NAIF_RELEASE;
+  protected readonly repo = NAIF_REPO;
+  protected readonly npm = NAIF_NPM;
   protected readonly path = (() => {
     const done = PHASES.filter((p) => p.progress === 'done').length;
     const active = PHASES.find((p) => p.progress === 'active');

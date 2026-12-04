@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NaifButton, NaifIcon, NaifStatus } from '@akcelik/naif';
+import { NAIF_BOOT_SCRIPT, NaifButton, NaifCode, NaifIcon, NaifStatus } from '@akcelik/naif';
+import { NAIF_NPM, NAIF_README, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from '../release';
 
 interface Concept {
   id: string;
@@ -19,7 +20,7 @@ interface Concept {
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NaifButton, NaifIcon, NaifStatus, RouterLink],
+  imports: [NaifButton, NaifCode, NaifIcon, NaifStatus, RouterLink],
   template: `
     <article class="home" lang="tr">
       <section class="serlevha leaf" aria-labelledby="naif-h">
@@ -32,6 +33,7 @@ interface Concept {
             olduğunda konuşur, geri kalan her şey sükûndadır. Naif ölçüsünü hattın ve tezhibin
             kâğıdından, ahlâkını o sanatların yanında yürüyen yolun kavramlarından alır.
           </p>
+          <a class="more" href="#kurulum">Kurulum</a>
         </div>
         <div class="hasiye">
           <p class="nf-note">
@@ -41,11 +43,67 @@ interface Concept {
             <b>hâşiye</b>Kitabın kenarına düşülen not. Bu kitapta ölçüler, token'lar ve kaynaklar
             kenarda durur; metin yalnız anlatır.
           </p>
+          <p class="nf-note">
+            <b>Sürüm</b><a class="note-link" [href]="release">{{ version }}</a> ·
+            <a class="note-link" [href]="repo">GitHub</a> ·
+            <a class="note-link" [href]="npm">npm</a>
+          </p>
           <div class="specimen" lang="en">
             <button naif-button variant="primary">Live migrate</button>
             <button naif-button>Rescan</button>
             <naif-status state="ok">Running</naif-status>
           </div>
+        </div>
+      </section>
+
+      <section class="kurulum leaf" id="kurulum" aria-labelledby="kurulum-h">
+        <div>
+          <p class="nf-label nf-cetvel">Kurulum</p>
+          <h2 id="kurulum-h" class="h2">Bir projeye koymak</h2>
+          <p class="body">
+            Naif bir Angular kütüphanesidir; Angular'dan başka bağımlılığı yoktur, yazı tipleri de
+            içindedir. Paketi kurun, temayı stillerin arasına koyun, bileşeni içe aktarıp kullanın.
+          </p>
+          <ol class="steps">
+            <li>
+              <p class="step">Paketi kurun.</p>
+              <naif-code [code]="install" language="sh" />
+            </li>
+            <li>
+              <p class="step">Temayı <code>angular.json</code>'daki stillere ekleyin.</p>
+              <naif-code [code]="themeCss" label="angular.json" language="json" />
+            </li>
+            <li>
+              <p class="step">Bileşeni içe aktarın ve şablonda kullanın.</p>
+              <naif-code [code]="use" label="toolbar.ts" language="ts" />
+            </li>
+            <li>
+              <p class="step">
+                İsteğe bağlı: kayıtlı tema ve yoğunluk ilk boyamadan önce gelsin diye bu betiği
+                <code>index.html</code>'in <code>&lt;head&gt;</code>'ine koyun.
+              </p>
+              <naif-code [code]="boot" label="index.html" language="html" wrap />
+            </li>
+          </ol>
+          <a class="more" [href]="readme">Kullanımın tamamı README'de</a>
+        </div>
+        <div class="hasiye">
+          <p class="nf-note">
+            <b>Sürüm</b><a class="note-link" [href]="release">{{ version }}</a
+            >, sürüm notları GitHub'da
+          </p>
+          <p class="nf-note"><b>Gerekenler</b>Angular 22 ve RxJS 7 (Angular'ın kendisi ister)</p>
+          <p class="nf-note">
+            <b>Tarayıcılar</b>Chrome ve Edge 120, Firefox 121, Safari 16.4 ve sonrası
+          </p>
+          <p class="nf-note">
+            <b>Giriş noktaları</b><code>&#64;akcelik/naif</code> hepsini açar; her aile kendi
+            yolundan da gelir: <code>&#64;akcelik/naif/datagrid</code>
+          </p>
+          <p class="nf-note">
+            <b>Bağlantılar</b><a class="note-link" [href]="repo">GitHub</a> ·
+            <a class="note-link" [href]="npm">npm</a>
+          </p>
         </div>
       </section>
 
@@ -61,7 +119,8 @@ interface Concept {
           </div>
           <div class="hasiye">
             <p class="nf-note">
-              <b>Kaynak</b>spec §2 ilkeler, §5 hareket, §9 durum, §21 ikon; kararlar K-6 … K-12, K-32
+              <b>Kaynak</b>spec §2 ilkeler, §5 hareket, §9 durum, §21 ikon; kararlar K-6 … K-12,
+              K-32
             </p>
           </div>
         </div>
@@ -213,8 +272,45 @@ interface Concept {
     }
 
     /* The lügat: a term, its rule, its sentence; its mark in the margin. */
-    .lugat {
+    /* Kurulum: four steps, each a sentence and the code to copy. */
+    .kurulum {
       padding-top: 40px;
+    }
+    .steps {
+      display: grid;
+      gap: 24px;
+      max-width: 72ch;
+      margin: 32px 0 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+    .steps > li {
+      display: grid;
+      gap: 10px;
+      counter-increment: step;
+    }
+    .step {
+      margin: 0;
+      color: var(--nf-text-secondary);
+    }
+    .step::before {
+      content: counter(step) '. ';
+      color: var(--nf-text-tertiary);
+    }
+    .step code {
+      font: var(--nf-type-mono);
+      color: var(--nf-text-primary);
+    }
+    .note-link {
+      color: inherit;
+      text-decoration: none;
+    }
+    .note-link:hover {
+      color: var(--nf-text-primary);
+    }
+    .lugat {
+      padding-top: 120px;
     }
     .entries {
       display: grid;
@@ -389,6 +485,25 @@ interface Concept {
   `,
 })
 export class HomePage {
+  protected readonly version = NAIF_VERSION;
+  protected readonly release = NAIF_RELEASE;
+  protected readonly repo = NAIF_REPO;
+  protected readonly npm = NAIF_NPM;
+  protected readonly readme = NAIF_README;
+  protected readonly install = 'npm install @akcelik/naif';
+  protected readonly themeCss = '"styles": ["node_modules/@akcelik/naif/styles/naif.css"]';
+  protected readonly use = [
+    "import { Component } from '@angular/core';",
+    "import { NaifButton } from '@akcelik/naif';",
+    '',
+    '@Component({',
+    "  selector: 'app-toolbar',",
+    '  imports: [NaifButton],',
+    '  template: `<button naif-button variant="primary" icon="plus">Add CSV</button>`,',
+    '})',
+    'export class Toolbar {}',
+  ].join('\n');
+  protected readonly boot = `<script>${NAIF_BOOT_SCRIPT}</script>`;
   protected readonly scale = [4, 8, 12, 16, 24, 32, 48, 64];
   protected readonly concepts: Concept[] = [
     {
