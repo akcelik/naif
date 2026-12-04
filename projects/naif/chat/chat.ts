@@ -17,6 +17,7 @@ import {
   signal,
   type InputSignal,
 } from '@angular/core';
+import { NaifAvatar } from '@akcelik/naif/avatar';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
@@ -166,7 +167,7 @@ export class NaifChatThread {
  * - The user's message stands at the end on the plate (K-8's tone); the
  *   assistant's is text on the sheet, at the start; a system line is small,
  *   quiet and centred, with no mark.
- * - The mark is a square plate: the author's initials, or an icon
+ * - The mark is the author's `naif-avatar` (sm): the initials, or an icon
  *   (`avatarIcon`; an assistant is an icon).
  * - The time is the user's time zone, its UTC instant in the tooltip.
  * - A streaming reply carries the loading line under it, in place of a
@@ -176,14 +177,10 @@ export class NaifChatThread {
   selector: 'naif-chat-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifLoadingLine, NaifTooltip],
+  imports: [NaifAvatar, NaifIcon, NaifLoadingLine, NaifTooltip],
   template: `@if (author() !== 'system') {
       <span class="naif-chat-message__avatar" aria-hidden="true">
-        @if (avatarIcon()) {
-          <naif-icon [name]="avatarIcon()!" [size]="14" />
-        } @else {
-          {{ initials() }}
-        }
+        <naif-avatar size="sm" [name]="displayName()" [icon]="avatarIcon()" />
       </span>
     }
     <div class="naif-chat-message__body">
@@ -234,19 +231,11 @@ export class NaifChatThread {
       .naif-chat-message[data-author='system'] {
         justify-content: center;
       }
-      /* The author's mark: a 24 px square plate, initials or an icon. */
+      /* The author's mark: the avatar, small (UIStruct's strct-avatar sm), for
+         the eye; the name beside it says who wrote. */
       .naif-chat-message__avatar {
         display: inline-flex;
         flex: none;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        background: var(--nf-fill-plate);
-        font: var(--nf-type-small);
-        font-weight: 600;
-        letter-spacing: var(--nf-type-small-tracking);
-        color: var(--nf-text-secondary);
       }
       .naif-chat-message__body {
         display: flex;
@@ -319,7 +308,6 @@ export class NaifChatThread {
         margin-block-start: 4px;
       }
       @media (forced-colors: active) {
-        .naif-chat-message__avatar,
         .naif-chat-message[data-author='user'] .naif-chat-message__bubble {
           border: 1px solid CanvasText;
         }
@@ -348,14 +336,6 @@ export class NaifChatMessage {
 
   protected readonly displayName = computed(
     () => this.name() || (this.authorNames() ?? this.text.chatAuthors)[this.author()],
-  );
-  protected readonly initials = computed(() =>
-    this.displayName()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]!.toUpperCase())
-      .join(''),
   );
   protected readonly moment = computed(() => {
     const at = this.time();

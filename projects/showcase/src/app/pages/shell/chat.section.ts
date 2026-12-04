@@ -52,8 +52,8 @@ interface Line {
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Mesaj</b>kullanıcınınki <code>fill-plate</code>, 8 · 12; işaret 24 px kare plaka, baş
-          harfler ya da simge; ad 12/600, saat mono
+          <b>Mesaj</b>kullanıcınınki <code>fill-plate</code>, 8 · 12; işaret küçük avatar (28 px),
+          baş harfler ya da simge; ad 12/600, saat mono
         </p>
         <p class="nf-note">
           <b>Yazma</b>alanla butonu tek plakada (K-8): imleçte koyulaşır, yazarken accent’in soluk
