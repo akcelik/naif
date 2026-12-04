@@ -25,6 +25,11 @@ change what was there.
   figure, in light, dark and compact, compared pixel for pixel with the
   commit before. A visual difference passes only when a commit says it is
   meant. Decision K-39.
+- **Documentation:** the package README says which browsers Naif draws for
+  (Chrome and Edge 120, Firefox 121, Safari 16.4), how to give it your own
+  accent, what a strict Content Security Policy needs (checked in Chrome and
+  Firefox, drawn in the browser and on the server), and how numbers and
+  times follow `LOCALE_ID` and the user's time zone. Decision K-40.
 
 ### Changed
 

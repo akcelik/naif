@@ -40,6 +40,11 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
 The theme follows `<html data-theme="light|dark">`. Without the attribute it
 follows the operating system. `NaifTheme` writes the attribute for you.
 
+The package README ([projects/naif/README.md](projects/naif/README.md))
+has the rest: the boot script, right to left, density, words in another
+language, server rendering, the browsers Naif draws for, your own accent,
+a strict Content Security Policy, and what each version may change.
+
 ## Work on it
 
 ```bash

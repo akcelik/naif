@@ -11,6 +11,7 @@ import {
   contentChild,
   contentChildren,
   inject,
+  LOCALE_ID,
   input,
   linkedSignal,
   model,
@@ -505,7 +506,7 @@ export class NaifWizard {
     return stop ? stop.blockedReason() || this.words.incomplete(stop.label()) : '';
   });
 
-  private readonly numbers = new Intl.NumberFormat(this.words.lang);
+  private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID));
   protected number(n: number): string {
     return this.numbers.format(n);
   }

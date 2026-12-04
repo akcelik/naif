@@ -68,9 +68,9 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   <script>try{var s=localStorage,r=document.documentElement,t=s.getItem('naif-theme'),d=s.getItem('naif-density');if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(d==='compact')r.setAttribute('data-naif-density',d)}catch(e){}</script>
   ```
 
-  Under a strict CSP allow it by its hash:
-  `script-src 'sha256-AbNSMYPSndfVHEevAJXfHQG7e6AH/xX+yS2J9rU2iwg='`.
-  The keys are `NAIF_THEME_KEY` and `NAIF_DENSITY_KEY`.
+  Under a strict CSP allow it by its hash (see
+  [Content Security Policy](#content-security-policy)). The keys are
+  `NAIF_THEME_KEY` and `NAIF_DENSITY_KEY`.
 
 - **Right to left:** `dir="rtl"` on `<html>` (or any region) mirrors every
   component: sides are logical, what moves turns, directional icons turn.
@@ -84,7 +84,12 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   `provideNaifTreeText()`, `provideNaifShellText()`,
   `provideNaifStateText()`, `provideNaifStateCompareText()`, `provideNaifLedgerText()` and
   `provideNaifChartText()` for the rest. A component's own input (`label`,
-  `closeLabel`…) still wins for that one element.
+  `closeLabel`…) still wins for that one element. Give your language too
+  (`provideNaifText({ lang: 'tr', … })`): Naif puts it on the labels it sets
+  in capitals, so that a Turkish "i" becomes "İ" and an English one "I".
+- **Numbers and time:** numbers follow Angular's `LOCALE_ID`, through
+  `Intl`; capacities count in 1024s; a time is shown in the user's time
+  zone, with its UTC in the tooltip.
 - **Server rendering:** every component renders on the server and hydrates
   in the browser with nothing skipped — no `ngSkipHydration` needed. What
   needs a window (measuring, storage, the system's theme) waits for the
@@ -97,6 +102,88 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   but cannot honour says so once in the console, under its own name
   (`[naif-datagrid] 600 rows, and nobody listens to (query)…`). Production
   builds carry none of it.
+
+## Browsers
+
+Chrome and Edge 120, Firefox 121, Safari 16.4, and every later version.
+What Naif needs — container queries, `:has()`, `:dir()`, logical
+properties, `<dialog>`, `inert` — is in each of them. What came later is
+used only where it is there: `light-dark()` (the themes have a fallback
+without it) and the popover API (which keeps toasts above an open dialog).
+
+On every push, every showcase page is checked in Chrome and Firefox — axe
+in both themes, reflow at 320 px, right to left, hydration — and every
+figure is compared, pixel for pixel, with the version before. Safari is
+not checked by machine.
+
+## Theming
+
+Every colour a component uses is a semantic token — `--nf-surface-*`,
+`--nf-line-*`, `--nf-text-*`, `--nf-fill-*`, `--nf-accent*`,
+`--nf-status-*` — and each holds its light and its dark value.
+
+**The accent is the colour meant to be yours.** It, and all that follows it
+(the selected row, the accent plates, the focus halo), comes from one
+scale, of which Naif uses eight steps. Give the scale your hue, keeping each
+step's lightness; both themes, and the fallback for older browsers, follow:
+
+```css
+:root {
+  --nf-blue-50: …; /* selection and accent plate, light */
+  --nf-blue-100: …; /* their hover, the selected line, light */
+  --nf-blue-300: …; /* pressed plate and focus halo, light; accent hover, dark */
+  --nf-blue-400: …; /* accent, dark */
+  --nf-blue-700: …; /* accent, light */
+  --nf-blue-800: …; /* accent hover, light; pressed plate and focus halo, dark */
+  --nf-blue-900: …; /* hover plate, the selected line, dark */
+  --nf-blue-950: …; /* selection and accent plate, dark */
+}
+```
+
+Naif's contrast is checked for its own values. With yours, keep the accent
+at 4.5:1 or more as text on `--nf-surface-ground`, `-sheet`, `-band`, on
+`--nf-fill-plate` and on `--nf-fill-accent-plate` and its hover, in both
+themes; the plates stay pale in light and deep in dark, so that text on
+them keeps its 4.5:1 too.
+
+A scale step works only on `:root`, where the semantic tokens are made from
+it. Every other `--nf-*` token can be set as well: a semantic or component
+token on `:root` or on a region (`--nf-dialog-w-l`, `--nf-menu-max-w`…).
+The status colours carry meaning — ok, watch, critical — and the greys carry
+the contrast table: change them knowing that Naif's checks no longer speak
+for them.
+
+## Content Security Policy
+
+Naif runs under a strict policy. It has no `eval` and no `innerHTML` (an
+icon is built element by element), makes no style sheet at run time, and
+works where Trusted Types are enforced. What it asks of the policy:
+
+```text
+script-src 'self' 'sha256-AbNSMYPSndfVHEevAJXfHQG7e6AH/xX+yS2J9rU2iwg='
+style-src 'self' 'nonce-…'
+style-src-attr 'unsafe-inline'
+font-src 'self'
+require-trusted-types-for 'script'; trusted-types angular angular#bundler
+```
+
+- **`script-src`:** the hash is `NAIF_BOOT_SCRIPT`'s, if you put it in the
+  page.
+- **`style-src`:** Angular writes component styles in `<style>` elements.
+  Give it the page's nonce — `ngCspNonce="…"` on the root element, or the
+  `CSP_NONCE` token — or allow `'unsafe-inline'`.
+- **`style-src-attr`:** only for pages drawn on the server. Naif sets sizes
+  and places (an icon's size, a meter's fill, a tree row's place) through the
+  CSSOM, which a policy does not govern; but in the server's HTML they are
+  `style` attributes. Refused, the page shows without them until it
+  hydrates, when Angular writes them again. Allowing style attributes keeps
+  the server's drawing whole and leaves scripts as strict as before.
+- **`font-src`:** the fonts are in the package, served from your origin.
+
+Checked under that policy (styles by nonce, Trusted Types enforced), in
+Chrome and Firefox: every showcase page drawn in the browser, without a
+violation; every page drawn on the server, without one once
+`style-src-attr` allows attributes.
 
 ## Versioning
 
@@ -150,6 +237,13 @@ repository has the reasoning.
 
 What each version changed, and what to do about it, is in
 [CHANGELOG.md](./CHANGELOG.md).
+
+- **From 0.6:** everything 0.6 exports stays in 1.0; 1.0 adds to it.
+- **From a version before 0.6** (withdrawn from npm): the 0.6.0 entry lists
+  every name that was removed, and what replaces it.
+- **Angular:** Naif 1.x is for Angular 22. The next Angular major comes
+  beside it in a minor version; an Angular major is dropped only in a Naif
+  major.
 
 ## License
 

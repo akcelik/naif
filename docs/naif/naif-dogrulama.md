@@ -165,3 +165,17 @@ Raporun ilk hâlinde bilinen açık olarak yazılanlardan kapatılabilenler:
 - Kararlılık dört koşuda kuruldu. Her biri ilk koşuda bir yanlış fark veriyordu: datagrid'in yükleme örneği, sihirbazın altında kalan bölümlerin alt piksel kayması, toast butonlarında LCD ile gri antialiasing arasında geçiş, × ikonunda iki pikselde 2–3 düzeylik rasterleştirme farkı. Çözümleri K-39'da.
 - CI'daki axe adımı denendi: sabitlenen bütünlük özeti doğru tarball'ı geçirir, yanlış özet işi durdurur.
 - Görsel karşılaştırma yüksek kontrastı, hover'ı ve klavye yürüyüşünü kapsamaz; bunlar vitrinde iğnelenmiş durumlar (`data-naif-state`) olarak çizildiği kadarıyla girer.
+
+## Katı CSP (K-40)
+
+4 Aralık 2026. Politika: `script-src` ve `style-src` nonce ile, Trusted Types zorunlu. Üretim derlemesi, 12 sayfa.
+
+| Çizim | Chrome | Firefox |
+| --- | --- | --- |
+| Tarayıcıda (CSR) | 0 ihlal | 0 ihlal |
+| Sunucuda (önceden çizilmiş) | 1 379 ihlal, hepsi `style-src-attr`; hydration'dan sonra hepsi CSSOM ile uygulanmış | — |
+| Sunucuda, `style-src-attr 'unsafe-inline'` ile | 0 ihlal | — |
+
+- Denemenin duyarlığı: stil nonce'u kaldırılınca iki tarayıcı da `style-src-elem` ihlallerini saydı.
+- Katmanlar (menü, select, dialog, tooltip, toast) açılarak denenmedi. Kaynakta stil yazan her yol CSSOM'dur; CSP onları yönetmez.
+- Tema tarifi: kökte verilen mor bir ölçek birincil butonu iki temada beklenen renge getirdi; bir bölgede verilen ölçek etkisiz kaldı.

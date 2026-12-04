@@ -699,3 +699,24 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Rapor:** `visual-artifacts/index.html` her farkı taban, head ve fark resmiyle gösterir (kırmızı: değişen piksel, turuncu: boyut farkı). CI'da artifact olarak yüklenir; özet iş özetine yazılır. Çıkış kodu: 0 aynı ya da onaylı, 1 onaysız fark, 2 koşamadı.
 - **Sonuç:** 12 sayfa × 3 değişke = 975 birim. Sihirbaz commit'i tabanına karşı Chrome'da yalnız istenen farkları verdi: Katmanlar'ın fihristi ve sihirbazın 8 yeni birimi, Durum'un bileşen sayacı ve katalog tablosu. Kalan 966 birim piksel piksel aynı. Firefox'ta aynı kod iki ayrı derlemede 975 / 975 aynı, gürültüsüz.
 - **Bilinmeyen:** runner'ın Chrome ve Firefox sürümleri ilk push'ta görülecek. Görsel karşılaştırma CI'da yalnız Chrome'da koşar; Firefox'unki yereldir.
+
+**K-40 — 1.0 belgeleri: tarayıcı tabanı, kullanıcının accent'i, katı CSP.** (1.0 yolunun yedinci adımı: yazılı olmayanı yaz, yazmadan önce dene)
+- **Tarayıcı tabanı: Chrome ve Edge 120, Firefox 121, Safari 16.4.**
+  - Taban, kütüphanenin vazgeçemediği en yeni özelliktir: kapsayıcı sorguları (Chrome 105, Firefox 110, Safari 16), `:has()` (Firefox 121), `:dir()` (Chrome 120, Safari 16.4), `inert`, `<dialog>` ve mantıksal özellikler. Bir seçiciyi tanımayan tarayıcı kuralın bütününü atar; yarım destek yoktur.
+  - Sonradan gelenler yalnız varsa kullanılır: `light-dark()` iki temanın yedeğiyle, popover özellik algılamasıyla (toast'ları açık bir pencerenin üstünde tutar).
+  - JS'te tabanı yükselten bir API yok: `Object.groupBy`, `Set` yöntemleri ve Iterator yardımcıları kullanılmıyor. Datagrid'deki `groupBy` bir girdidir. `checkVisibility` algılanarak kullanılır.
+  - Safari makinede denetlenmez; onun için taban bir çizim sözüdür, denetim değil.
+- **Tema sözleşmesi: kullanıcının rengi accent'tir.**
+  - Accent ailesinin yedi anlamsal token'ı mavi ölçeğin sekiz adımından türer: `accent`, `accent-hover`, `surface-selected`, `line-selected` ve üç `fill-accent-plate`. Odak hâlesi de bunlardan gelir. Ölçek kökte verilince iki tema da, `light-dark()`'sız tarayıcının yedeği de onu izler.
+  - Yedi token'ı tek tek vermek iki tema ve yedekle 21 değer olurdu; ölçek 8 değerdir. Yeni bir ad eklenmedi: ölçek zaten public'tir (K-35).
+  - Denendi: mor bir ölçekle birincil butonun yazısı ve plakası iki temada beklenen değeri aldı. Aynı ölçek bir bölgeye verildiğinde etkisiz kaldı, çünkü anlamsal token'lar kökte hesaplanır. README bunu söyler.
+  - Kontrast Naif'in kendi değerleri için denetlenir. Kendi ölçeğini veren için README accent'in 4.5:1 tutması gereken çiftleri sayar. Durum renkleri ve griler de verilebilir; anlamları ve kontrast tablosu Naif'in değerleri içindir.
+- **Katı CSP.**
+  - Kaynak tarandı: kütüphanede `eval`, `innerHTML`, `setAttribute('style')`, `cssText` ve çalışma anında yaratılan stil sayfası yok. Stil yazımı CSSOM ile (14 yer) ya da Angular bağlamalarıyla yapılır; ikon SVG'yi öğe öğe kurar.
+  - Deneme: üretim derlemesi şu politikayla sunuldu: `script-src` ve `style-src` nonce ile, Trusted Types zorunlu (`trusted-types angular angular#bundler`). Uygulamanın kendi satır içi etiketleri nonce aldı. Her sayfada `securitypolicyviolation` olayları sayıldı.
+  - Denemenin duyarlığı sınandı: stil nonce'u politikadan çıkınca Chrome da Firefox da ihlalleri saydı.
+  - Tarayıcıda çizilen 12 sayfa Chrome'da ve Firefox'ta 0 ihlal verdi.
+  - Sunucuda çizilen 12 sayfa 1 379 ihlal verdi, hepsi `style-src-attr`. Dinamik stil bağlamaları sunucunun HTML'inde öznitelik olur: ikon boyu, meter dolgusu ve çentiği, ağaç satırının yeri, stat genişliği, tablo genişliği. Hydration'da Angular hepsini CSSOM ile yeniden yazar (statik olanlar dahil); kayıp yalnız hydration'a kadardır. `style-src-attr 'unsafe-inline'` ile 0 ihlal.
+  - Karar: kütüphane öznitelikten kaçınacak biçimde değiştirilmedi. Dinamik bir değer için tek başka yol nonce'lu, üretilmiş bir stil sayfası olurdu; Angular'ın kendisi de bunu yapmaz. README sunucu çizimi için `style-src-attr 'unsafe-inline'` önerir; betikler katı kalır.
+- **Yükseltme:** 0.6'dan 1.0'a değişecek bir şey yok; 1.0 ekler. 0.6'dan önceki sürümler için 0.6.0 girdisi kaldırılan her adı ve yerine geleni sayar. Angular: yeni majör bir minörde yanına eklenir, eski majör ancak Naif majöründe bırakılır (K-35).
+- **Küçük düzeltme:** sihirbazın sayacı `words.lang` ile değil, öbür bileşenler gibi `LOCALE_ID` ile biçimlenir. Sözlerin dili ile sayıların yerel ayarı ayrı şeylerdir.
