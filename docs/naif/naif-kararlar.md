@@ -799,3 +799,15 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Bilerek dışarıda bırakılanlar:** durum rengi (`status`), parçalı çubuk (`segments`) ve işaretler (`markers`). Parçalı ve işaretli çubuklar süren iş değil bir dağılımın ölçüsüdür, meter ailesinin ayrı bir işidir. Görünür ad ya da değer anahtarları (`visibleLabel`, `showValue`) da yok: ad ve pay hep görünür, satırda ad söylenir.
 - **Vitrin:** Temel kontroller sayfasında "İlerleme" bölümü, meter'dan sonra: pay belli (en küçük pay dahil), pay bilinmiyor (zeminde ve sheet'te), satırda ve bitince.
 - **Denendi:** 11 birim testi. Chrome'da açık ve koyu, rahat ve sık, 320 px ve sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.
+
+**K-44 — Yayın: bir etiket ve güvenilir yayıncı.** (kullanıcının isteği: "yayınla" commit, push, release, GitHub Pages ve npm'in hepsidir; her yayında tarayıcıda bir bağlantı açılmasın.)
+- **Akış:** sürüm commit'i (`projects/naif/package.json`, CHANGELOG'da "Unreleased" sürüme ve tarihe döner). Ardından main push edilir; CI ve Pages koşar. Sonra `vX` etiketi tek başına push edilir.
+- **`release.yml` (etiketle koşar):**
+  - Etiket paketin sürümü değilse durur. CHANGELOG'da o sürümün girdisi yoksa da durur: söylemediği bir değişikliği yayınlamaz.
+  - Kapılar, lint, test ve `check:package` yeniden koşar: denetlenmemiş hiçbir şey yayınlanmaz.
+  - `npm publish`, `dist/naif`'ten. Ön sürüm (`1.0.0-rc.0`) npm'de `next` etiketine gider, öbürleri `latest`'e.
+  - GitHub release'in notları CHANGELOG'daki girdidir (`scripts/release-notes.mjs`, bağımlılıksız). Ön sürüm pre-release olarak işaretlenir.
+- **npm kimliği: güvenilir yayıncı (OpenID Connect).** Depoda, makinede ya da GitHub secret'larında token yoktur; npm iş akışını GitHub'ın imzalı kimliğiyle tanır ve sürüme provenance ekler.
+  - Bir kerelik, paketin sahibi: `npm trust github @akcelik/naif --file release.yml --repo akcelik/naif --allow-publish`.
+  - Neden token değil: web girişinin oturumu kısa sürer, her yayında bir bağlantı açtırır. Uzun ömürlü bir token en çok 90 gün yaşar ve sızarsa paketi başkası yayınlar.
+- **Pages** zaten main'e her push'ta yayınlanıyordu (`pages.yml`); release'in ayrı bir adımı değildir.

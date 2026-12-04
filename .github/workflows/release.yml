@@ -1,0 +1,67 @@
+# A version tag (v0.7.0, v1.0.0-rc.0) publishes the package and makes its
+# GitHub release. npm takes it from this workflow as a trusted publisher —
+# OpenID Connect, no token kept anywhere — with provenance. A pre-release
+# (a version with a hyphen) goes on npm's `next` tag, any other on `latest`.
+#
+# Once, by the package's owner (npm login, then):
+#   npm trust github @akcelik/naif --file release.yml --repo akcelik/naif --allow-publish --yes
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # the GitHub release
+  id-token: write # npm's trusted publishing
+
+# One release at a time, never cancelled half way.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - name: The tag is the package's version
+        run: |
+          version=$(node -p "require('./projects/naif/package.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, the package says $version"
+            exit 1
+          fi
+      - name: The CHANGELOG says what it changed
+        run: node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
+      # The same gates as every change: nothing unchecked is published.
+      - run: npm run gates
+      - run: npm run lint
+      - run: npm test
+      - name: The package as published, and its public API
+        run: npm run check:package
+      - name: Publish to npm
+        working-directory: dist/naif
+        run: |
+          tag=latest
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; esac
+          npm publish --access public --tag "$tag"
+      - name: The GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" $pre

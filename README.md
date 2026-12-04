@@ -111,6 +111,26 @@ chapter prerendered into a page of its own, and the app's empty shell as
 `main`, then publishes that folder. Once, in the repository: Settings → Pages →
 Source: "GitHub Actions".
 
+## Releasing
+
+A version tag publishes it. Bump `projects/naif/package.json`, turn the
+CHANGELOG's "Unreleased" into the version and its date, commit, push `main`,
+then push the tag (`git push origin refs/tags/v0.7.0`).
+`.github/workflows/release.yml` checks that the tag is the package's version
+and that the CHANGELOG says what it changed, runs the gates, lint, tests and
+the package check again, publishes `dist/naif` to npm, and makes the GitHub
+release from the CHANGELOG's entry. A pre-release (`1.0.0-rc.0`) goes on
+npm's `next` tag.
+
+npm takes the package from that workflow as a trusted publisher, through
+OpenID Connect: no token is kept in the repository, on a machine or in
+GitHub, and every version carries its provenance. Once, by the package's
+owner:
+
+```sh
+npm trust github @akcelik/naif --file release.yml --repo akcelik/naif --allow-publish
+```
+
 ## License
 
 MIT. The embedded fonts are under the SIL Open Font License; see
