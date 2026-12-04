@@ -54,6 +54,17 @@ export * from "@akcelik/naif/ledger";
 export * from "@akcelik/naif/tree";
 export * from "@akcelik/naif/state";
 export * from "@akcelik/naif/chart";
+export * from "@akcelik/naif/table";
+export * from "@akcelik/naif/pagination";
+export * from "@akcelik/naif/filter-bar";
+export * from "@akcelik/naif/transfer";
+export * from "@akcelik/naif/reorder";
+export * from "@akcelik/naif/status-matrix";
+export * from "@akcelik/naif/heatmap";
+export * from "@akcelik/naif/change";
+export * from "@akcelik/naif/diff";
+export * from "@akcelik/naif/timeline";
+export * from "@akcelik/naif/format";
 export type { NaifRouterLink };
 ```
 
@@ -241,6 +252,29 @@ export declare class NaifCard {
   content *
 export declare class NaifCardGrid {
     readonly columns: import("@angular/core").InputSignalWithTransform<number, unknown>;
+}
+```
+
+## @akcelik/naif/change
+
+```ts
+@Component
+  selector: "naif-change"
+  input from
+  input to
+  input mono
+  input label
+  input addedLabel
+  input removedLabel
+  input removedMark
+export declare class NaifChange {
+    readonly from: import("@angular/core").InputSignal<string>;
+    readonly to: import("@angular/core").InputSignal<string>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<((from: string, to: string) => string) | null>;
+    readonly addedLabel: import("@angular/core").InputSignal<((to: string) => string) | null>;
+    readonly removedLabel: import("@angular/core").InputSignal<((from: string) => string) | null>;
+    readonly removedMark: import("@angular/core").InputSignal<string>;
 }
 ```
 
@@ -1055,6 +1089,67 @@ export declare class NaifConfirm {
 }
 ```
 
+## @akcelik/naif/diff
+
+```ts
+export interface NaifDiffRow {
+    type: 'ctx' | 'add' | 'del';
+    oldNo: number | null;
+    newNo: number | null;
+    text: string;
+}
+interface ShownRow extends NaifDiffRow {
+    kind: 'row';
+}
+interface FoldRow {
+    kind: 'skip';
+    count: number;
+    startIndex: number;
+}
+type UnifiedRow = ShownRow | FoldRow;
+interface SplitCell {
+    type: 'ctx' | 'add' | 'del' | 'empty';
+    no: number | null;
+    text: string;
+}
+interface SplitPair {
+    kind: 'row';
+    left: SplitCell;
+    right: SplitCell;
+}
+type SplitRow = SplitPair | FoldRow;
+export declare function naifComputeDiff(before: string, after: string): NaifDiffRow[];
+@Component
+  selector: "naif-diff"
+  input before required
+  input after required
+  input mode
+  input context
+  input title
+  input language
+  input beforeLabel
+  input afterLabel
+  input copyable
+  input copyAfterLabel
+  input unchangedLabel
+  input maxHeight
+export declare class NaifDiff {
+    readonly before: import("@angular/core").InputSignal<string>;
+    readonly after: import("@angular/core").InputSignal<string>;
+    readonly mode: import("@angular/core").InputSignal<"unified" | "split">;
+    readonly context: import("@angular/core").InputSignal<number>;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly language: import("@angular/core").InputSignal<string>;
+    readonly beforeLabel: import("@angular/core").InputSignal<string>;
+    readonly afterLabel: import("@angular/core").InputSignal<string>;
+    readonly copyable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copyAfterLabel: import("@angular/core").InputSignal<string>;
+    readonly unchangedLabel: import("@angular/core").InputSignal<string>;
+    readonly maxHeight: import("@angular/core").InputSignal<number | null>;
+    constructor();
+}
+```
+
 ## @akcelik/naif/field
 
 ```ts
@@ -1155,6 +1250,66 @@ export declare class NaifFile extends NaifFieldControl implements ControlValueAc
 }
 ```
 
+## @akcelik/naif/filter-bar
+
+```ts
+export interface NaifFilterChip {
+    id: string;
+    label: string;
+    data?: unknown;
+}
+@Component
+  selector: "naif-filter-bar"
+  input query
+  input filters
+  input count
+  input placeholder
+  input countLabel
+  input clearLabel
+  input removeLabel
+  output queryChange (query)
+  output search
+  output removed
+  output cleared
+  content *
+export declare class NaifFilterBar {
+    readonly query: import("@angular/core").ModelSignal<string>;
+    readonly filters: import("@angular/core").InputSignal<NaifFilterChip[]>;
+    readonly count: import("@angular/core").InputSignal<number | null>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly countLabel: import("@angular/core").InputSignal<string>;
+    readonly clearLabel: import("@angular/core").InputSignal<string>;
+    readonly removeLabel: import("@angular/core").InputSignal<string>;
+    readonly search: import("@angular/core").OutputEmitterRef<string>;
+    readonly removed: import("@angular/core").OutputEmitterRef<NaifFilterChip>;
+    readonly cleared: import("@angular/core").OutputEmitterRef<void>;
+}
+```
+
+## @akcelik/naif/format
+
+```ts
+export declare function naifRate(bitsPerSecond: number, locale?: string): NaifDatagridValue;
+export declare function naifSi(value: number, locale?: string, unit?: string): NaifDatagridValue;
+export declare function naifSaid(parts: NaifDatagridValue | readonly NaifDatagridValue[]): string;
+@Pipe("naifCapacity")
+export declare class NaifCapacityPipe implements PipeTransform {
+    transform(bytes: number | null | undefined): string;
+}
+@Pipe("naifRate")
+export declare class NaifRatePipe implements PipeTransform {
+    transform(bitsPerSecond: number | null | undefined): string;
+}
+@Pipe("naifDuration")
+export declare class NaifDurationPipe implements PipeTransform {
+    transform(ms: number | null | undefined): string;
+}
+@Pipe("naifSi")
+export declare class NaifSiPipe implements PipeTransform {
+    transform(value: number | null | undefined, unit?: string): string;
+}
+```
+
 ## @akcelik/naif/glyph
 
 ```ts
@@ -1172,6 +1327,72 @@ export declare class NaifGlyph {
     readonly kind: InputSignal<NaifKind | null>;
     readonly icon: InputSignal<NaifIconKey | null>;
     readonly size: InputSignal<"m" | "l">;
+}
+```
+
+## @akcelik/naif/heatmap
+
+```ts
+export interface NaifHeatmapCell {
+    row: string;
+    col: string;
+    value: number;
+}
+export interface NaifHeatmapSummaryInfo {
+    rows: number;
+    cols: number;
+    min: number;
+    max: number;
+}
+export interface NaifHeatmapThresholds {
+    warning?: number;
+    critical?: number;
+}
+export type NaifHeatmapStatus = 'accent' | 'success' | 'warning' | 'critical';
+type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'ok' | 'watch' | 'critical';
+interface CellView {
+    key: string;
+    row: string;
+    col: string;
+    r: number;
+    c: number;
+    value: number | undefined;
+    tone: Tone;
+    tip: string;
+}
+@Component
+  selector: "naif-heatmap"
+  input data
+  input rows
+  input cols
+  input max
+  input colLabelEvery
+  input colLabel
+  input valueFormat
+  input thresholds
+  input status
+  input emptyText
+  input ariaLabel
+  input summaryFormat
+  input cellHeight
+  input gap
+  input rowLabelWidth
+export declare class NaifHeatmap {
+    readonly data: import("@angular/core").InputSignal<NaifHeatmapCell[]>;
+    readonly rows: import("@angular/core").InputSignal<string[] | null>;
+    readonly cols: import("@angular/core").InputSignal<string[] | null>;
+    readonly max: import("@angular/core").InputSignal<number | null>;
+    readonly colLabelEvery: import("@angular/core").InputSignal<number>;
+    readonly colLabel: import("@angular/core").InputSignal<((col: string, index: number) => string) | null>;
+    readonly valueFormat: import("@angular/core").InputSignal<((value: number, row: string, col: string) => string) | null>;
+    readonly thresholds: import("@angular/core").InputSignal<NaifHeatmapThresholds | null>;
+    readonly status: import("@angular/core").InputSignal<NaifHeatmapStatus>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly summaryFormat: import("@angular/core").InputSignal<((info: NaifHeatmapSummaryInfo) => string) | null>;
+    readonly cellHeight: import("@angular/core").InputSignal<number>;
+    readonly gap: import("@angular/core").InputSignal<number>;
+    readonly rowLabelWidth: import("@angular/core").InputSignal<number>;
 }
 ```
 
@@ -1832,6 +2053,34 @@ export declare class NaifPageHeader {
 }
 ```
 
+## @akcelik/naif/pagination
+
+```ts
+type PageToken = number | 'dots';
+@Component
+  selector: "naif-pagination"
+  input prevLabel
+  input nextLabel
+  input regionLabel
+  input pageLabel
+  input total required
+  input pageSize
+  input page
+  output pageChange (page)
+export declare class NaifPagination {
+    readonly prevLabel: import("@angular/core").InputSignal<string>;
+    readonly nextLabel: import("@angular/core").InputSignal<string>;
+    readonly regionLabel: import("@angular/core").InputSignal<string>;
+    readonly pageLabel: import("@angular/core").InputSignal<string>;
+    readonly total: import("@angular/core").InputSignal<number>;
+    readonly pageSize: import("@angular/core").InputSignal<number>;
+    readonly page: import("@angular/core").ModelSignal<number>;
+    readonly pageCount: import("@angular/core").Signal<number>;
+    constructor();
+    go(target: number): void;
+}
+```
+
 ## @akcelik/naif/password
 
 ```ts
@@ -2007,6 +2256,53 @@ export declare class NaifRange extends NaifFieldControl implements ControlValueA
     registerOnChange(fn: (value: number) => void): void;
     registerOnTouched(fn: () => void): void;
     setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/reorder
+
+```ts
+export interface NaifReorderEvent {
+    from: number;
+    to: number;
+}
+export interface NaifReorderMoveEvent {
+    item: HTMLElement;
+    fromList: string;
+    toList: string;
+    fromIndex: number;
+    toIndex: number;
+}
+@Directive
+  selector: "[naifReorderGroup]"
+  output moved
+export declare class NaifReorderGroup {
+    readonly moved: import("@angular/core").OutputEmitterRef<NaifReorderMoveEvent>;
+}
+@Directive
+  selector: "[naifReorder]"
+  input reorderDisabled
+  input instructions
+  input announcement
+  input listId
+  input moveAnnouncement
+  output reordered
+export declare class NaifReorder {
+    readonly reordered: import("@angular/core").OutputEmitterRef<NaifReorderEvent>;
+    readonly reorderDisabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly instructions: import("@angular/core").InputSignal<string | null>;
+    readonly announcement: import("@angular/core").InputSignal<((label: string, position: number, total: number) => string) | null>;
+    readonly listId: import("@angular/core").InputSignal<string>;
+    readonly moveAnnouncement: import("@angular/core").InputSignal<((label: string, list: string, position: number, total: number) => string) | null>;
+    constructor();
+}
+@Directive
+  selector: "[naifReorderHandle]"
+export declare class NaifReorderHandle {
+}
+@Directive
+  selector: "[naifReorderItem]"
+export declare class NaifReorderItem {
 }
 ```
 
@@ -2644,6 +2940,71 @@ export declare class NaifState {
 }
 ```
 
+## @akcelik/naif/status-matrix
+
+```ts
+export type NaifMatrixState = 'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject';
+export interface NaifMatrixAxis {
+    id: string;
+    code?: string;
+    label: string;
+    hint?: string;
+    kind?: 'subject' | 'summary';
+}
+export interface NaifMatrixCell {
+    row: string;
+    col: string;
+    state: NaifMatrixState;
+    detail?: string;
+}
+export interface NaifMatrixCellRef {
+    row: string;
+    col: string;
+}
+export interface NaifMatrixCellEvent {
+    row: NaifMatrixAxis;
+    col: NaifMatrixAxis;
+    state: NaifMatrixState;
+    cell: NaifMatrixCell | null;
+}
+export type NaifMatrixRollup = 'none' | 'row' | 'col' | 'both';
+@Component
+  selector: "naif-status-matrix"
+  input rows
+  input cols
+  input cells
+  input defaultState
+  input rowHeading
+  input label
+  input emptyText
+  input rollup
+  input rollupLabel
+  input rowIds
+  input stateText
+  input navigable
+  input selected
+  input legend
+  output selectedChange (selected)
+  output cellActivate
+export declare class NaifStatusMatrix {
+    readonly rows: import("@angular/core").InputSignal<NaifMatrixAxis[]>;
+    readonly cols: import("@angular/core").InputSignal<NaifMatrixAxis[]>;
+    readonly cells: import("@angular/core").InputSignal<NaifMatrixCell[]>;
+    readonly defaultState: import("@angular/core").InputSignal<NaifMatrixState>;
+    readonly rowHeading: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly rollup: import("@angular/core").InputSignal<NaifMatrixRollup>;
+    readonly rollupLabel: import("@angular/core").InputSignal<string>;
+    readonly rowIds: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly stateText: import("@angular/core").InputSignal<Partial<Record<NaifMatrixState, string>> | null>;
+    readonly navigable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly selected: import("@angular/core").ModelSignal<NaifMatrixCellRef | null>;
+    readonly legend: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly cellActivate: import("@angular/core").OutputEmitterRef<NaifMatrixCellEvent>;
+}
+```
+
 ## @akcelik/naif/status
 
 ```ts
@@ -2690,6 +3051,51 @@ export declare class NaifSwitch implements ControlValueAccessor {
     registerOnChange(fn: (value: boolean) => void): void;
     registerOnTouched(fn: () => void): void;
     setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/table
+
+```ts
+export interface NaifTableColumn {
+    key: string;
+    label: string;
+    align?: 'start' | 'center' | 'end';
+    width?: string;
+}
+export type NaifTableRow = Record<string, unknown>;
+export interface NaifTableCellContext {
+    $implicit: NaifTableRow;
+    row: NaifTableRow;
+    value: unknown;
+    column: NaifTableColumn;
+}
+@Directive
+  selector: "[naifTableCell]"
+  input naifTableCell (key) required
+export declare class NaifTableCell {
+    readonly key: import("@angular/core").InputSignal<string>;
+}
+@Component
+  selector: "naif-table"
+  input columns required
+  input rows required
+  input striped
+  input hover
+  input emptyText
+  input loading
+  input label
+  input rowState
+export declare class NaifTable {
+    readonly columns: import("@angular/core").InputSignal<NaifTableColumn[]>;
+    readonly rows: import("@angular/core").InputSignal<NaifTableRow[]>;
+    readonly striped: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly hover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly rowState: import("@angular/core").InputSignal<((row: NaifTableRow, index: number) => string | null) | null>;
+    constructor();
 }
 ```
 
@@ -2741,11 +3147,13 @@ export declare class NaifTabPanel {
   selector: "naif-tag"
   input removable
   input label
+  input removeLabel
   output removed
   content *
 export declare class NaifTag {
     readonly removable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly label: import("@angular/core").InputSignal<string>;
+    readonly removeLabel: import("@angular/core").InputSignal<string>;
     readonly removed: import("@angular/core").OutputEmitterRef<void>;
     constructor();
 }
@@ -2815,6 +3223,53 @@ export interface NaifText {
     next: string;
     submitting: string;
     kinds: Record<NaifKind, string>;
+    table: string;
+    pagination: string;
+    previousPage: string;
+    nextPage: string;
+    page: (n: string) => string;
+    firstPage: string;
+    lastPage: string;
+    search: string;
+    results: (count: string) => string;
+    clearFilters: string;
+    removeFilter: (what: string) => string;
+    available: string;
+    assigned: string;
+    assignSelected: string;
+    unassignSelected: string;
+    selectFirst: string;
+    noItems: string;
+    reorderHint: string;
+    moved: (item: string, position: string, total: string) => string;
+    movedTo: (item: string, list: string, position: string, total: string) => string;
+    change: (from: string, to: string) => string;
+    changeSet: (to: string) => string;
+    changeRemoved: (from: string) => string;
+    diff: string;
+    before: string;
+    after: string;
+    unchanged: (count: string) => string;
+    copyAfter: string;
+    lineAdded: string;
+    lineRemoved: string;
+    timeline: {
+        success: string;
+        warning: string;
+        critical: string;
+    };
+    matrix: {
+        states: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject', string>;
+        worst: string;
+        empty: string;
+        ofRow: (column: string) => string;
+        summary: string;
+        count: (checks: string, subjects: string) => string;
+    };
+    heatmap: string;
+    noData: string;
+    heatmapSummary: (name: string, rows: string, cols: string, min: string, max: string) => string;
+    atOrAbove: (count: string, at: string) => string;
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -2847,6 +3302,26 @@ export declare class NaifDensity {
     readonly mode: import("@angular/core").Signal<NaifDensityMode>;
     constructor();
     set(mode: NaifDensityMode): void;
+}
+```
+
+## @akcelik/naif/timeline
+
+```ts
+export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 'critical';
+@Component
+  selector: "ol[naif-timeline], ul[naif-timeline]"
+  content *
+export declare class NaifTimeline {
+}
+@Component
+  selector: "li[naif-timeline-item]"
+  input title required
+  input state
+  content *
+export declare class NaifTimelineItem {
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly state: import("@angular/core").InputSignal<NaifTimelineState>;
 }
 ```
 
@@ -2933,6 +3408,49 @@ export declare class NaifTooltip {
     constructor();
 }
 export declare function injectNaifTooltip(anchor: () => HTMLElement | null | undefined, text: () => string | null | undefined, order?: number): string;
+```
+
+## @akcelik/naif/transfer
+
+```ts
+export interface NaifTransferItem {
+    id: string;
+    label: string;
+    icon?: NaifIconKey;
+    disabled?: boolean;
+    data?: unknown;
+}
+export interface NaifTransferMove {
+    direction: 'assign' | 'unassign';
+    ids: string[];
+}
+@Component
+  selector: "naif-transfer"
+  input items required
+  input assigned
+  input sourceLabel
+  input targetLabel
+  input searchPlaceholder
+  input emptyLabel
+  input assignLabel
+  input unassignLabel
+  input noun
+  output assignedChange (assigned)
+  output moved
+export declare class NaifTransfer {
+    readonly items: import("@angular/core").InputSignal<NaifTransferItem[]>;
+    readonly assigned: import("@angular/core").ModelSignal<string[]>;
+    readonly sourceLabel: import("@angular/core").InputSignal<string>;
+    readonly targetLabel: import("@angular/core").InputSignal<string>;
+    readonly searchPlaceholder: import("@angular/core").InputSignal<string>;
+    readonly emptyLabel: import("@angular/core").InputSignal<string>;
+    readonly assignLabel: import("@angular/core").InputSignal<string>;
+    readonly unassignLabel: import("@angular/core").InputSignal<string>;
+    readonly noun: import("@angular/core").InputSignal<string>;
+    readonly moved: import("@angular/core").OutputEmitterRef<NaifTransferMove>;
+    assign(): void;
+    unassign(): void;
+}
 ```
 
 ## @akcelik/naif/tree

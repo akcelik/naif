@@ -5,6 +5,17 @@ import { Page } from '../ui/page';
 import { DatagridSection } from './datagrid/datagrid.section';
 import { LedgerSection } from './datagrid/ledger.section';
 import { StateComparisonSection } from './datagrid/state-comparison.section';
+import { TableSection } from './datagrid/table.section';
+import { PaginationSection } from './datagrid/pagination.section';
+import { FilterBarSection } from './datagrid/filter-bar.section';
+import { TransferSection } from './datagrid/transfer.section';
+import { ReorderSection } from './datagrid/reorder.section';
+import { TimelineSection } from './datagrid/timeline.section';
+import { ChangeSection } from './datagrid/change.section';
+import { DiffSection } from './datagrid/diff.section';
+import { StatusMatrixSection } from './datagrid/status-matrix.section';
+import { HeatmapSection } from './datagrid/heatmap.section';
+import { FormatSection } from './datagrid/format.section';
 
 /**
  * Phase 4, the datagrid (spec §12) and its two readings: the ledger of what
@@ -13,7 +24,24 @@ import { StateComparisonSection } from './datagrid/state-comparison.section';
 @Component({
   selector: 'app-datagrid-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Fihrist, DatagridSection, LedgerSection, StateComparisonSection],
+  imports: [
+    Page,
+    Fihrist,
+    DatagridSection,
+    LedgerSection,
+    StateComparisonSection,
+    TableSection,
+    PaginationSection,
+    FilterBarSection,
+    TransferSection,
+    ReorderSection,
+    TimelineSection,
+    ChangeSection,
+    DiffSection,
+    StatusMatrixSection,
+    HeatmapSection,
+    FormatSection,
+  ],
   template: `
     <app-page
       label="Faz 4 · §12, §13"
@@ -26,11 +54,26 @@ import { StateComparisonSection } from './datagrid/state-comparison.section';
           satır
         </p>
         <p class="nf-note"><b>Kaynak</b>spec §12, §13, §19; kararlar K-14, K-15</p>
+        <p class="nf-note">
+          <b>Komşular</b>tablo, sayfalama, süzgeç, aktarma, sıralama, zaman çizgisi, değişim, fark,
+          durum matrisi, ısı haritası, biçim: UIStruct'tan (K-53)
+        </p>
       </div>
       <app-fihrist route="datagrid" [entries]="entries" />
       <app-datagrid-section />
       <app-ledger-section />
       <app-state-comparison-section />
+      <app-table-section />
+      <app-pagination-section />
+      <app-filter-bar-section />
+      <app-transfer-section />
+      <app-reorder-section />
+      <app-timeline-section />
+      <app-change-section />
+      <app-diff-section />
+      <app-status-matrix-section />
+      <app-heatmap-section />
+      <app-format-section />
     </app-page>
   `,
 })

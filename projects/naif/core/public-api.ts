@@ -17,3 +17,4 @@ export {
   NAIF_SHELL_REGIONS as ɵNAIF_SHELL_REGIONS,
   type NaifShellRegions as ɵNaifShellRegions,
 } from './shell-regions';
+export { NAIF_TABLE_STYLES as ɵNAIF_TABLE_STYLES } from './table-styles';

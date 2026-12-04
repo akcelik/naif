@@ -37,6 +37,7 @@ import {
   ɵnaifBrowserMenu as naifBrowserMenu,
   ɵnaifIsEmpty as naifIsEmpty,
   ɵnaifMenuKey as naifMenuKey,
+  ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifWarn as naifWarn,
 } from '@akcelik/naif/core';
 import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
@@ -701,6 +702,9 @@ interface ColumnRun<T> {
     '(focusout)': 'onFocus($event, false)',
   },
   styles: [
+    // The table itself — cells, head, rows, the quiet unit — is the simple
+    // table's too (core, K-53).
+    NAIF_TABLE_STYLES,
     `
       /* A list of data rises off the ground onto a sheet: surface-sheet,
          closed on four sides by the frame (spec §6, §12). */
@@ -714,17 +718,6 @@ interface ColumnRun<T> {
       }
       .naif-datagrid--frameless {
         border: 0;
-      }
-      .naif-datagrid__sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
       }
 
       /* 1. The toolbar: search, the filter, the slots; tools at the end. */
@@ -803,36 +796,6 @@ interface ColumnRun<T> {
         outline-offset: -1px;
         box-shadow: var(--nf-focus-halo-inset);
       }
-      .naif-datagrid__table {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-      }
-      .naif-datagrid__table :is(th, td) {
-        padding: var(--nf-grid-cell-y) 14px;
-        text-align: start;
-        white-space: nowrap;
-      }
-      .naif-datagrid__table :is(th, td):first-child {
-        padding-inline-start: 16px;
-      }
-      .naif-datagrid__table :is(th, td):last-child {
-        padding-inline-end: 16px;
-      }
-
-      /* 3. The header, on the band; its lower edge is the frame's tone. */
-      .naif-datagrid__table thead :is(th, td) {
-        padding-block: 9px;
-        background: var(--nf-surface-band);
-        font: var(--nf-type-label);
-        letter-spacing: var(--nf-type-label-tracking);
-        text-transform: uppercase;
-        vertical-align: bottom;
-        color: var(--nf-text-secondary);
-      }
-      .naif-datagrid__head > * {
-        border-bottom: 1px solid var(--nf-line-frame);
-      }
       .naif-datagrid__table .naif-datagrid__groups > * {
         padding-bottom: 0;
         color: var(--nf-text-primary);
@@ -844,9 +807,6 @@ interface ColumnRun<T> {
       }
       .naif-datagrid__scroll--fixed .naif-datagrid__head > * {
         top: var(--naif-datagrid-groups, 0px);
-      }
-      .naif-datagrid__table .naif-datagrid__end {
-        text-align: end;
       }
       .naif-datagrid__table .naif-datagrid__sorted {
         color: var(--nf-text-primary);
@@ -901,18 +861,8 @@ interface ColumnRun<T> {
         letter-spacing: 0;
       }
 
-      /* 4. The body: line-row under each row, none under the last — the
-         frame or the footer closes it. */
-      .naif-datagrid__table tbody :is(th, td) {
-        border-bottom: 1px solid var(--nf-line-row);
-        font: var(--nf-type-cell);
-        vertical-align: middle;
-      }
       .naif-datagrid--top tbody :is(th, td) {
         vertical-align: top;
-      }
-      .naif-datagrid__table tbody:last-of-type > tr:last-child > * {
-        border-bottom: 0;
       }
       .naif-datagrid__table .naif-datagrid__start {
         border-inline-start: 1px solid var(--nf-line-row);
@@ -936,9 +886,6 @@ interface ColumnRun<T> {
         :is(th, td).naif-datagrid__action {
         padding-inline-end: 16px;
       }
-      .naif-datagrid__row:is(:hover, [data-naif-state~='hover']) > * {
-        background: var(--nf-surface-hover);
-      }
       .naif-datagrid__row--selected > *,
       .naif-datagrid__row--selected:is(:hover, [data-naif-state~='hover']) > * {
         border-bottom-color: var(--nf-line-selected);
@@ -959,9 +906,6 @@ interface ColumnRun<T> {
 
       /* Cells: numbers to the right, mono for names of machines, the unit
          quieter, the sub-line under the name, a quiet dash for nothing. */
-      .naif-datagrid__table .naif-datagrid__mono {
-        font: var(--nf-type-mono);
-      }
       .naif-datagrid__table .naif-datagrid__wrap {
         white-space: normal;
       }
@@ -975,19 +919,6 @@ interface ColumnRun<T> {
       }
       .naif-datagrid__strong .naif-datagrid__value {
         font-weight: 500;
-      }
-      .naif-datagrid__unit,
-      .naif-datagrid__empty {
-        color: var(--nf-text-tertiary);
-        font-weight: 400;
-      }
-      .naif-datagrid__empty {
-        font-family: var(--nf-font-sans);
-      }
-      .naif-datagrid__sub {
-        display: block;
-        font: var(--nf-type-small);
-        color: var(--nf-text-tertiary);
       }
       .naif-datagrid__table .naif-datagrid__tone--muted {
         color: var(--nf-text-tertiary);

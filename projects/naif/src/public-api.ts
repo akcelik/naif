@@ -54,3 +54,15 @@ export * from '@akcelik/naif/ledger';
 export * from '@akcelik/naif/tree';
 export * from '@akcelik/naif/state';
 export * from '@akcelik/naif/chart';
+// Batch 4, data (K-53).
+export * from '@akcelik/naif/table';
+export * from '@akcelik/naif/pagination';
+export * from '@akcelik/naif/filter-bar';
+export * from '@akcelik/naif/transfer';
+export * from '@akcelik/naif/reorder';
+export * from '@akcelik/naif/status-matrix';
+export * from '@akcelik/naif/heatmap';
+export * from '@akcelik/naif/change';
+export * from '@akcelik/naif/diff';
+export * from '@akcelik/naif/timeline';
+export * from '@akcelik/naif/format';

@@ -9,6 +9,7 @@ import { NaifTag, NaifTagAdd } from './tag';
     <naif-tag class="plain">owner:ops</naif-tag>
     <naif-tag class="removable" removable (removed)="removed = removed + 1">{{ words() }}</naif-tag>
     <naif-tag class="labelled" removable label="environment production">env:prod</naif-tag>
+    <naif-tag class="named" removable removeLabel="Remove filter env: prod">env:prod</naif-tag>
     <button naif-tag-add class="add" (click)="adds = adds + 1">Add</button>
     <button naif-tag-add class="add-off" [disabledReason]="reason()" (click)="adds = adds + 1">
       Add label
@@ -75,6 +76,11 @@ describe('NaifTag', () => {
     expect(q('naif-tag.labelled button').getAttribute('aria-label')).toBe(
       'Remove environment production',
     );
+  });
+
+  it('removeLabel is the remove button’s whole name', () => {
+    const { q } = setup();
+    expect(q('naif-tag.named button').getAttribute('aria-label')).toBe('Remove filter env: prod');
   });
 });
 
