@@ -5,7 +5,13 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.8.0 — 2026-12-04
+
+The first of the parts UIStruct has and Naif lacked: a code block, a context
+menu, the accordion and the sign-in page, and six form fields — password,
+number, input mask, one-time code, file and range — each sitting in
+`naif-field` as an input does. UIStruct's icon names now draw Naif's icons.
+Nothing is removed or renamed: everything 0.7 exports is still there.
 
 ### Added
 
