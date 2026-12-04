@@ -5,7 +5,15 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.9.0 — 2026-12-04
+
+The layers UIStruct has and Naif lacked: a drawer at an edge of the
+window, a popover and a signpost a button opens, a command palette on
+Ctrl K, a tour that walks through a page, and the application's keyboard
+shortcuts with their help. Each is a sheet with its mat, and none of them
+slides or fades. Right to left is fixed in eleven places where a band, a
+toast or a dialog's head kept its wider side on the left. Nothing is
+removed or renamed: everything 0.8 exports is still there.
 
 ### Added
 
