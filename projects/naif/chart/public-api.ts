@@ -30,3 +30,6 @@ export * from './chart-state';
 export * from './time-series';
 export * from './bar-ranking';
 export * from './small-multiples';
+export * from './sparkline';
+export * from './legend';
+export * from './donut';

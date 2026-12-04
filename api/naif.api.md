@@ -102,6 +102,11 @@ export * from "@akcelik/naif/notification-center";
 export * from "@akcelik/naif/speed-dial";
 export * from "@akcelik/naif/window";
 export * from "@akcelik/naif/chat";
+export * from "@akcelik/naif/knob";
+export * from "@akcelik/naif/rating";
+export * from "@akcelik/naif/color-picker";
+export * from "@akcelik/naif/flow";
+export * from "@akcelik/naif/wiring";
 export type { NaifRouterLink };
 ```
 
@@ -490,6 +495,10 @@ export interface NaifChartText {
     overThreshold: (names: string[], threshold: string) => string;
     point: (time: string, values: string) => string;
     position: (n: string, of: string) => string;
+    sparkline: (latest: string, low: string, high: string) => string;
+    donut: (parts: readonly string[]) => string;
+    share: (label: string, value: string, percent: string) => string;
+    slice: (n: string) => string;
 }
 export declare const NAIF_CHART_TEXT_EN: NaifChartText;
 export declare const NAIF_CHART_TEXT: InjectionToken<NaifChartText>;
@@ -686,6 +695,91 @@ export declare class NaifSmallMultiples {
     readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
     readonly retry: import("@angular/core").OutputEmitterRef<void>;
 }
+@Component
+  selector: "naif-sparkline"
+  input data required
+  input status
+  input area
+  input width
+  input height
+  input ariaLabel
+  input unit
+  input min
+  input max
+  input threshold
+  input events
+  input stale
+export declare class NaifSparkline {
+    readonly data: import("@angular/core").InputSignal<readonly (number | null)[]>;
+    readonly status: import("@angular/core").InputSignal<NaifChartLevel | null>;
+    readonly area: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly width: import("@angular/core").InputSignal<number>;
+    readonly height: import("@angular/core").InputSignal<number>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly unit: import("@angular/core").InputSignal<NaifChartUnit>;
+    readonly min: import("@angular/core").InputSignal<number | null>;
+    readonly max: import("@angular/core").InputSignal<number | null>;
+    readonly threshold: import("@angular/core").InputSignal<number | null>;
+    readonly events: import("@angular/core").InputSignal<readonly number[]>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+export type NaifChartInk = 1 | 2 | 3 | 4;
+export interface NaifLegendItem {
+    label: string;
+    value?: string | number;
+    status?: NaifStatusState;
+    ink?: NaifChartInk;
+    shape?: 'square' | 'dot' | 'line' | 'dash';
+    muted?: boolean;
+    off?: boolean;
+    disabled?: boolean;
+    reason?: string;
+    description?: string;
+}
+@Component
+  selector: "naif-legend"
+  input items required
+  input orientation
+  input interactive
+  input appearance
+  output itemToggle
+export declare class NaifLegend {
+    readonly items: import("@angular/core").InputSignal<readonly NaifLegendItem[]>;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly appearance: import("@angular/core").InputSignal<"legend" | "picker">;
+    readonly itemToggle: import("@angular/core").OutputEmitterRef<string>;
+}
+export interface NaifDonutSegment {
+    value: number;
+    label?: string;
+    status?: NaifStatusState;
+    ink?: NaifChartInk;
+}
+@Component
+  selector: "naif-donut"
+  input segments required
+  input size
+  input thickness
+  input centerValue
+  input centerLabel
+  input legend
+  input legendPosition
+  input keepEmpty
+  input gap
+  input interactive
+export declare class NaifDonut {
+    readonly segments: import("@angular/core").InputSignal<readonly NaifDonutSegment[]>;
+    readonly size: import("@angular/core").InputSignal<number>;
+    readonly thickness: import("@angular/core").InputSignal<number>;
+    readonly centerValue: import("@angular/core").InputSignal<string | number>;
+    readonly centerLabel: import("@angular/core").InputSignal<string>;
+    readonly legend: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly legendPosition: import("@angular/core").InputSignal<"side" | "below">;
+    readonly keepEmpty: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly gap: import("@angular/core").InputSignal<number>;
+    readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
 ```
 
 ## @akcelik/naif/chat
@@ -841,6 +935,32 @@ export declare class NaifCode {
     readonly lineNumbers: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly maxLines: import("@angular/core").InputSignal<number | null>;
     constructor();
+}
+```
+
+## @akcelik/naif/color-picker
+
+```ts
+export declare const NAIF_COLOR_SWATCHES: readonly string[];
+@Component
+  selector: "naif-color-picker"
+  input swatches
+  input placeholder
+  input disabled
+  input inline
+export declare class NaifColorPicker extends NaifFieldControl implements ControlValueAccessor {
+    readonly swatches: import("@angular/core").InputSignal<readonly string[]>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").WritableSignal<string>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    constructor();
+    close(returnFocus?: boolean): void;
+    writeValue(value: string | null): void;
+    registerOnChange(fn: (value: string) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -1685,6 +1805,99 @@ export declare class NaifFilterBar {
 }
 ```
 
+## @akcelik/naif/flow
+
+```ts
+@Directive
+  selector: "ng-template[naifFlowNode]"
+export declare class NaifFlowNodeTemplate {
+}
+export interface NaifFlowEdge {
+    from: string;
+    to: string;
+    status?: NaifStatusState;
+    style?: 'solid' | 'dashed';
+    animated?: boolean;
+    label?: string;
+}
+export interface NaifFlowColumn {
+    heading: string;
+    emptyText?: string;
+}
+export interface NaifFlowNode {
+    id: string;
+    label: string;
+    sublabel?: string;
+    role?: string;
+    status?: NaifStatusState;
+    icon?: NaifIconKey;
+    column?: number;
+    emphasis?: 'border' | 'surface';
+    data?: unknown;
+}
+export type NaifFlowDirection = 'forward' | 'reverse' | 'both';
+export type NaifFlowOrientation = 'horizontal' | 'vertical';
+interface FlowEdgePath {
+    key: string;
+    from: string;
+    to: string;
+    d: string;
+    status: string;
+    dashed: boolean;
+    animated: boolean;
+}
+interface FlowEdgeTag {
+    key: string;
+    from: string;
+    to: string;
+    text: string;
+    status: string;
+    x: number;
+    y: number;
+    max: number;
+}
+interface FlowAnchor {
+    key: string;
+    from: string;
+    to: string;
+    x: number;
+    y: number;
+    status: string;
+}
+@Component
+  selector: "naif-flow"
+  input nodes
+  input live
+  input direction
+  input label
+  input status
+  input orientation
+  input layout
+  input edges
+  input columns
+  input navigable
+  input selected
+  input isolate
+  output nodeActivate
+  output selectedChange (selected)
+export declare class NaifFlow {
+    readonly nodes: import("@angular/core").InputSignal<readonly NaifFlowNode[]>;
+    readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly direction: import("@angular/core").InputSignal<NaifFlowDirection>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly status: import("@angular/core").InputSignal<NaifStatusState | null>;
+    readonly orientation: import("@angular/core").InputSignal<NaifFlowOrientation>;
+    readonly layout: import("@angular/core").InputSignal<"chain" | "fan-out" | "tree">;
+    readonly edges: import("@angular/core").InputSignal<readonly NaifFlowEdge[] | null>;
+    readonly columns: import("@angular/core").InputSignal<readonly (string | NaifFlowColumn)[] | null>;
+    readonly navigable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly nodeActivate: import("@angular/core").OutputEmitterRef<NaifFlowNode>;
+    readonly selected: import("@angular/core").ModelSignal<string | null>;
+    readonly isolate: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+}
+```
+
 ## @akcelik/naif/format
 
 ```ts
@@ -2183,6 +2396,33 @@ export declare class NaifInputOtp extends NaifFieldControl implements ControlVal
   selector: "naif-kbd"
   content *
 export declare class NaifKbd {
+}
+```
+
+## @akcelik/naif/knob
+
+```ts
+@Component
+  selector: "naif-knob"
+  input min
+  input max
+  input step
+  input size
+  input label
+  input disabled
+export declare class NaifKnob extends NaifFieldControl implements ControlValueAccessor {
+    readonly min: import("@angular/core").InputSignal<number>;
+    readonly max: import("@angular/core").InputSignal<number>;
+    readonly step: import("@angular/core").InputSignal<number>;
+    readonly size: import("@angular/core").InputSignal<number>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").WritableSignal<number>;
+    constructor();
+    writeValue(value: number | null): void;
+    registerOnChange(fn: (value: number) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -2703,6 +2943,31 @@ export declare class NaifProgress {
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly surface: import("@angular/core").InputSignal<NaifMeterSurface>;
 }
+export type NaifGaugeStatus = 'watch' | 'critical';
+export interface NaifGaugeThresholds {
+    watch?: number | null;
+    critical?: number | null;
+}
+@Component
+  selector: "naif-gauge"
+  input value
+  input status
+  input thresholds
+  input label
+  input ariaLabel
+  input size
+  input surface
+  input stale
+export declare class NaifGauge {
+    readonly value: import("@angular/core").InputSignal<number | null | undefined>;
+    readonly status: import("@angular/core").InputSignal<NaifGaugeStatus | null>;
+    readonly thresholds: import("@angular/core").InputSignal<NaifGaugeThresholds | null>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<number>;
+    readonly surface: import("@angular/core").InputSignal<"sheet" | "ground">;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
 ```
 
 ## @akcelik/naif/notification-center
@@ -3135,6 +3400,32 @@ export declare class NaifRange extends NaifFieldControl implements ControlValueA
     readonly step: import("@angular/core").InputSignal<number>;
     readonly showValue: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly valueFormat: import("@angular/core").InputSignal<((value: number) => string) | null>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").WritableSignal<number>;
+    writeValue(value: number | null): void;
+    registerOnChange(fn: (value: number) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/rating
+
+```ts
+@Component
+  selector: "naif-rating"
+  input max
+  input size
+  input readonly
+  input ariaLabel
+  input starAriaLabel
+  input disabled
+export declare class NaifRating extends NaifFieldControl implements ControlValueAccessor {
+    readonly max: import("@angular/core").InputSignal<number>;
+    readonly size: import("@angular/core").InputSignal<number>;
+    readonly readonly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly starAriaLabel: import("@angular/core").InputSignal<((star: number, max: number) => string) | null>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<number>;
     writeValue(value: number | null): void;
@@ -4578,6 +4869,27 @@ export interface NaifText {
     chatMessage: string;
     chatSend: string;
     chatStop: string;
+    rating: string;
+    ratingStar: (star: string, max: string) => string;
+    pickColor: string;
+    colors: string;
+    hexColor: string;
+    gauge: string;
+    noConnection: string;
+    flow: (path: string, live: boolean, caption: string) => string;
+    flowAlone: (node: string) => string;
+    noWiring: string;
+    notWired: string;
+    wiring: (devices: number, ports: number, links: number) => string;
+    linkState: {
+        ok: string;
+        info: string;
+        pending: string;
+        off: string;
+        watch: string;
+        critical: string;
+        unknown: string;
+    };
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -5235,6 +5547,101 @@ export declare class NaifWindowDock {
     readonly restoreLabel: InputSignal<((w: NaifWindow) => string) | null>;
     readonly restoreMode: InputSignal<"dock" | "request">;
     readonly restoreRequest: import("@angular/core").OutputEmitterRef<NaifWindow>;
+}
+```
+
+## @akcelik/naif/wiring
+
+```ts
+export interface NaifWiringPort {
+    id: string;
+    label: string;
+    meta?: string;
+    status?: NaifStatusState;
+    detail?: NaifWiringDetail;
+    unlinked?: string;
+}
+export interface NaifWiringDetailRow {
+    label: string;
+    value: string;
+    mono?: boolean;
+}
+export interface NaifWiringDetail {
+    title?: string;
+    rows: NaifWiringDetailRow[];
+    note?: string;
+}
+export interface NaifWiringNode {
+    id: string;
+    label: string;
+    sublabel?: string;
+    column?: number;
+    icon?: NaifIconKey;
+    ports: NaifWiringPort[];
+    detail?: NaifWiringDetail;
+}
+export interface NaifWiringLink {
+    id: string;
+    from: string;
+    to: string;
+    status?: NaifStatusState;
+    style?: 'solid' | 'dashed';
+    label?: string;
+}
+export interface NaifWiringPortEvent {
+    node: NaifWiringNode;
+    port: NaifWiringPort;
+    links: NaifWiringLink[];
+}
+interface Cubic {
+    x1: number;
+    y1: number;
+    cx1: number;
+    cy1: number;
+    cx2: number;
+    cy2: number;
+    x2: number;
+    y2: number;
+}
+interface Gap {
+    l: number;
+    r: number;
+}
+interface LinkPath {
+    id: string;
+    d: string;
+    status: string;
+    dashed: boolean;
+    curve: Cubic;
+    gap: Gap | null;
+}
+@Component
+  selector: "naif-wiring"
+  input nodes
+  input links
+  input columns
+  input label
+  input emptyText
+  input unlinkedText
+  input navigable
+  input isolate
+  input selected
+  output selectedChange (selected)
+  output linkActivate
+  output portActivate
+export declare class NaifWiring {
+    readonly nodes: import("@angular/core").InputSignal<readonly NaifWiringNode[]>;
+    readonly links: import("@angular/core").InputSignal<readonly NaifWiringLink[]>;
+    readonly columns: import("@angular/core").InputSignal<readonly string[] | null>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly unlinkedText: import("@angular/core").InputSignal<string>;
+    readonly navigable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isolate: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly selected: import("@angular/core").ModelSignal<string | null>;
+    readonly linkActivate: import("@angular/core").OutputEmitterRef<NaifWiringLink>;
+    readonly portActivate: import("@angular/core").OutputEmitterRef<NaifWiringPortEvent>;
+    constructor();
 }
 ```
 

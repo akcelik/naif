@@ -302,6 +302,41 @@ export interface NaifText {
   chatMessage: string;
   chatSend: string;
   chatStop: string;
+  // Batch 6b (K-56): the knob, the rating, the colour picker, the gauge, the flow and the wiring map.
+  /** A rating's name when no field names it. */
+  rating: string;
+  /** One star of a rating: "3 of 5". */
+  ratingStar: (star: string, max: string) => string;
+  /** A colour picker with no colour chosen. */
+  pickColor: string;
+  /** A colour picker's panel, when no field names it. */
+  colors: string;
+  /** A colour picker's hex field. */
+  hexColor: string;
+  /** A gauge's name when it has no label. */
+  gauge: string;
+  /** A flow with a single end: "No connection". */
+  noConnection: string;
+  /** A flow's summary: "Flow node01 → node02, live (replication · 0 lag)". */
+  flow: (path: string, live: boolean, caption: string) => string;
+  /** A flow of one node: "node01, no connection". */
+  flowAlone: (node: string) => string;
+  /** What a wiring map says with nothing to draw. */
+  noWiring: string;
+  /** A wiring map's port with no drawn cable. */
+  notWired: string;
+  /** A wiring map's summary: "Wiring map: 3 devices, 12 ports, 8 links". */
+  wiring: (devices: number, ports: number, links: number) => string;
+  /** A cable's state in what its port says: "→ tor-a Eth1/14, watch". */
+  linkState: {
+    ok: string;
+    info: string;
+    pending: string;
+    off: string;
+    watch: string;
+    critical: string;
+    unknown: string;
+  };
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -508,6 +543,32 @@ export const NAIF_TEXT_EN: NaifText = {
   chatMessage: 'Message',
   chatSend: 'Send',
   chatStop: 'Stop',
+  // Batch 6b (K-56)
+  rating: 'Rating',
+  ratingStar: (star, max) => `${star} of ${max}`,
+  pickColor: 'Pick a color',
+  colors: 'Colors',
+  hexColor: 'Hex color',
+  gauge: 'Gauge',
+  noConnection: 'No connection',
+  flow: (path, live, caption) =>
+    `Flow ${path}${live ? ', live' : ''}${caption ? ` (${caption})` : ''}`,
+  flowAlone: (node) => `${node}, no connection`,
+  noWiring: 'No wiring to show.',
+  notWired: 'not wired',
+  wiring: (devices, ports, links) =>
+    `Wiring map: ${devices} device${devices === 1 ? '' : 's'}, ${ports} port${
+      ports === 1 ? '' : 's'
+    }, ${links} link${links === 1 ? '' : 's'}`,
+  linkState: {
+    ok: 'ok',
+    info: 'info',
+    pending: 'pending',
+    off: 'off',
+    watch: 'watch',
+    critical: 'critical',
+    unknown: 'unknown',
+  },
 };
 
 export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {

@@ -10,6 +10,9 @@ import { FieldSection } from './controls/field.section';
 import { FormSection } from './controls/form.section';
 import { PickerSection } from './controls/picker.section';
 import { ProgressSection } from './controls/progress.section';
+import { KnobSection } from './controls/knob.section';
+import { RatingSection } from './controls/rating.section';
+import { ColorPickerSection } from './controls/color-picker.section';
 
 /**
  * Phase 2, the basic controls (spec §7–§9): a chapter of the book, one bâb
@@ -30,6 +33,9 @@ import { ProgressSection } from './controls/progress.section';
     ChoiceSection,
     DisplaySection,
     ProgressSection,
+    KnobSection,
+    RatingSection,
+    ColorPickerSection,
   ],
   template: `
     <app-page
@@ -53,6 +59,9 @@ import { ProgressSection } from './controls/progress.section';
       <app-choice-section />
       <app-display-section />
       <app-progress-section />
+      <app-knob-section />
+      <app-rating-section />
+      <app-color-picker-section />
     </app-page>
   `,
 })

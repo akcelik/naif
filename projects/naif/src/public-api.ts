@@ -103,3 +103,8 @@ export * from '@akcelik/naif/notification-center';
 export * from '@akcelik/naif/speed-dial';
 export * from '@akcelik/naif/window';
 export * from '@akcelik/naif/chat';
+export * from '@akcelik/naif/knob';
+export * from '@akcelik/naif/rating';
+export * from '@akcelik/naif/color-picker';
+export * from '@akcelik/naif/flow';
+export * from '@akcelik/naif/wiring';

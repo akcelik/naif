@@ -5,6 +5,12 @@ import { Page } from '../ui/page';
 import { TimeSeriesSection } from './charts/time-series.section';
 import { BarRankingSection } from './charts/bar-ranking.section';
 import { SmallMultiplesSection } from './charts/small-multiples.section';
+import { SparklineSection } from './charts/sparkline.section';
+import { DonutSection } from './charts/donut.section';
+import { GaugeSection } from './charts/gauge.section';
+import { LegendSection } from './charts/legend.section';
+import { FlowSection } from './charts/flow.section';
+import { WiringSection } from './charts/wiring.section';
 
 /**
  * Phase 5b, the charts (spec §20): the same line language — ink for series,
@@ -14,7 +20,19 @@ import { SmallMultiplesSection } from './charts/small-multiples.section';
 @Component({
   selector: 'app-charts-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Fihrist, TimeSeriesSection, BarRankingSection, SmallMultiplesSection],
+  imports: [
+    Page,
+    Fihrist,
+    TimeSeriesSection,
+    BarRankingSection,
+    SmallMultiplesSection,
+    SparklineSection,
+    DonutSection,
+    GaugeSection,
+    LegendSection,
+    FlowSection,
+    WiringSection,
+  ],
   template: `
     <app-page
       label="Faz 5b · §20"
@@ -31,6 +49,12 @@ import { SmallMultiplesSection } from './charts/small-multiples.section';
       <app-time-series-section />
       <app-bar-ranking-section />
       <app-small-multiples-section />
+      <app-sparkline-section />
+      <app-donut-section />
+      <app-gauge-section />
+      <app-legend-section />
+      <app-flow-section />
+      <app-wiring-section />
     </app-page>
   `,
 })
