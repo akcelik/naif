@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DOCUMENT,
   DestroyRef,
   ElementRef,
   ViewEncapsulation,
@@ -19,6 +18,7 @@ import {
 } from '@angular/core';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
+import { NAIF_RESIZE_HANDLE_STYLES, NaifResizeHandle } from '@akcelik/naif/splitter';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifTree } from '@akcelik/naif/tree';
 import { NaifShell } from './shell';
@@ -65,7 +65,7 @@ const STEP = 10;
   selector: 'nav[naif-shell-nav]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifField, NaifInput, NaifTooltip],
+  imports: [NaifButton, NaifField, NaifInput, NaifResizeHandle, NaifTooltip],
   template: `<div class="naif-shell-nav__band">
       <span class="naif-shell-nav__heading">{{ heading() }}</span>
       <span class="naif-shell-nav__tools" [attr.lang]="text.lang">
@@ -120,20 +120,21 @@ const STEP = 10;
     }
     @if (shell) {
       <span
+        #grip="naifResizeHandle"
         class="naif-shell-nav__handle"
-        role="separator"
+        naifResizeHandle
         tabindex="0"
-        aria-orientation="vertical"
         [attr.aria-label]="text.resize"
         [attr.lang]="text.lang"
-        [class.naif-shell-nav__handle--drag]="dragging()"
+        [class.naif-shell-nav__handle--drag]="grip.dragging()"
         [attr.aria-controls]="id()"
-        [attr.aria-valuenow]="shell.navShownWidth()"
-        [attr.aria-valuemin]="limits().min"
-        [attr.aria-valuemax]="limits().max"
-        (pointerdown)="startDrag($event)"
+        [size]="shell.navShownWidth()"
+        [min]="limits().min"
+        [max]="limits().max"
+        [step]="step"
+        (sizeChange)="shell.resizeNav($event)"
+        (keydown.enter)="onHandleEnter($event)"
         (dblclick)="shell.resizeNav(null)"
-        (keydown)="onHandleKey($event)"
       ></span>
     }`,
   host: {
@@ -143,6 +144,7 @@ const STEP = 10;
     '(click)': 'onClick($event)',
   },
   styles: [
+    NAIF_RESIZE_HANDLE_STYLES,
     `
       .naif-shell-nav {
         position: relative;
@@ -223,33 +225,20 @@ const STEP = 10;
         font-family: var(--nf-font-mono);
       }
 
-      /* The edge you drag: 7 px over the line. The pointer and the drag
-         darken the line itself; the keyboard brings the halo. */
-      .naif-shell-nav__handle {
+      /* The edge you drag (NAIF_RESIZE_HANDLE_STYLES, K-55): 7 px over the
+         nav's own line, which it leaves to the nav at rest. The pointer and
+         the drag darken the line itself; the keyboard brings the halo. */
+      .naif-resize-handle.naif-shell-nav__handle {
         position: absolute;
-        z-index: 3;
         top: 0;
         inset-inline-end: -4px;
         bottom: 0;
-        width: 7px;
-        cursor: col-resize;
-        touch-action: none;
-        user-select: none;
+        margin: 0;
       }
-      .naif-shell-nav__handle::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        inset-inline-start: 3px;
-        border-inline-start: 1px solid transparent;
-      }
-      .naif-shell-nav__handle:hover::after,
       .naif-shell-nav__handle--drag::after,
       .naif-shell-nav[data-naif-state~='hover'] > .naif-shell-nav__handle::after {
         border-inline-start-color: var(--nf-line-frame-hover);
       }
-      .naif-shell-nav__handle:focus-visible,
       .naif-shell-nav[data-naif-state~='focus'] > .naif-shell-nav__handle {
         outline: 1px solid transparent;
         box-shadow: var(--nf-focus-halo);
@@ -259,11 +248,9 @@ const STEP = 10;
         .naif-shell-nav {
           border-inline-end-color: CanvasText;
         }
-        .naif-shell-nav__handle:focus-visible,
         .naif-shell-nav[data-naif-state~='focus'] > .naif-shell-nav__handle {
           outline: 1px solid Highlight;
         }
-        .naif-shell-nav__handle:hover::after,
         .naif-shell-nav__handle--drag::after,
         .naif-shell-nav[data-naif-state~='hover'] > .naif-shell-nav__handle::after {
           border-inline-start-color: Highlight;
@@ -274,7 +261,6 @@ const STEP = 10;
 })
 export class NaifShellNav {
   private static next = 0;
-  private readonly doc = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly shell = inject(NaifShell, { optional: true });
   protected readonly text = inject(NAIF_SHELL_TEXT);
@@ -304,7 +290,7 @@ export class NaifShellNav {
   readonly collapseAll = output<void>();
   private readonly tree = contentChild(NaifTree, { descendants: true });
 
-  protected readonly dragging = signal(false);
+  protected readonly step = STEP;
   protected readonly limits = signal({ min: 220, max: 420 });
   protected readonly collapseLabel = computed(() =>
     this.shell?.drawerTier() ? this.text.close : this.text.collapse,
@@ -336,6 +322,12 @@ export class NaifShellNav {
       const { min, max } = this.shell.limits();
       this.limits.set({ min, max });
     });
+  }
+
+  /** Enter on the edge puts the navigator away (the shell's own collapse). */
+  protected onHandleEnter(event: Event): void {
+    event.preventDefault();
+    this.shell?.hideNav();
   }
 
   protected onFilter(event: Event): void {
@@ -375,65 +367,5 @@ export class NaifShellNav {
     const target = event.target;
     if (!(target instanceof Element) || !this.body().nativeElement.contains(target)) return;
     if (target.closest('a[href]')) shell.objectChosen();
-  }
-
-  private rtl(): boolean {
-    return this.doc.defaultView?.getComputedStyle(this.host).direction === 'rtl';
-  }
-
-  /** Drag the edge: the width follows the pointer, held between the measures. */
-  protected startDrag(event: PointerEvent): void {
-    const shell = this.shell;
-    if (!shell || event.button !== 0) return;
-    event.preventDefault();
-    const handle = event.currentTarget as HTMLElement;
-    try {
-      handle.setPointerCapture(event.pointerId);
-    } catch {
-      // No capture (an old browser, a synthetic event): the moves still come to the handle.
-    }
-    const from = event.clientX;
-    const width = shell.navShownWidth();
-    const sign = this.rtl() ? -1 : 1;
-    this.dragging.set(true);
-    const move = (e: PointerEvent) => shell.resizeNav(width + (e.clientX - from) * sign);
-    const end = () => {
-      this.dragging.set(false);
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', end);
-      handle.removeEventListener('pointercancel', end);
-    };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
-  }
-
-  /** The window-splitter keys: ← → a step, Home End the ends, Enter collapses. */
-  protected onHandleKey(event: KeyboardEvent): void {
-    const shell = this.shell;
-    if (!shell || event.altKey || event.ctrlKey || event.metaKey) return;
-    const width = shell.navShownWidth();
-    const wider = this.rtl() ? 'ArrowLeft' : 'ArrowRight';
-    const narrower = this.rtl() ? 'ArrowRight' : 'ArrowLeft';
-    switch (event.key) {
-      case wider:
-        shell.resizeNav(width + STEP);
-        break;
-      case narrower:
-        shell.resizeNav(width - STEP);
-        break;
-      case 'Home':
-        shell.resizeNav(this.limits().min);
-        break;
-      case 'End':
-        shell.resizeNav(this.limits().max);
-        break;
-      case 'Enter':
-        shell.hideNav();
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
   }
 }

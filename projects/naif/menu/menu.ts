@@ -127,6 +127,7 @@ const TYPEAHEAD_RESET = 500;
       /* An item: a line of the sheet. The pointer tints it; the keyboard
          draws the accent inside it, as on a row of the tree. */
       .naif-menu-item {
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -155,6 +156,43 @@ const TYPEAHEAD_RESET = 500;
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      /* A second line under the words (K-55): the row grows to hold it, the
+         words and the line are one column. Without one, the wrapper makes
+         no box and the row is as it always was. */
+      .naif-menu-item__text {
+        display: contents;
+      }
+      .naif-menu-item:has(.naif-menu-item__description) {
+        height: auto;
+        min-height: var(--nf-menu-item-h);
+        padding-block: 6px;
+      }
+      .naif-menu-item:has(.naif-menu-item__description) > .naif-menu-item__text {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .naif-menu-item__description {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        overflow: hidden;
+        font: var(--nf-type-small);
+        letter-spacing: var(--nf-type-small-tracking);
+        text-overflow: ellipsis;
+        color: var(--nf-text-tertiary);
+      }
+      /* The chosen one of a set: 500, a check at the end, as a select's option. */
+      .naif-menu-item--selected {
+        font-weight: 500;
+      }
+      .naif-menu-item > .naif-menu-item__check {
+        flex: none;
+        color: var(--nf-text-primary);
       }
       /* The right side: a shortcut in mono, a note, or why it cannot run. */
       .naif-menu-item__aside {
@@ -536,12 +574,16 @@ export class NaifMenu implements OnInit, OnDestroy {
 }
 
 /**
- * An item of a menu, a native button:
+ * An item of a menu, a native button — or a link, when it goes somewhere:
  *
  *   <button naif-menu-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</button>
  *   <button naif-menu-item icon="migrate" note="2 hosts">Live migrate…</button>
  *   <button naif-menu-item icon="power" danger>Shut down…</button>
  *   <button naif-menu-item icon="stop" disabledReason="operator only">Turn off</button>
+ *   <a naif-menu-item routerLink="/backup" [selected]="product === 'backup'">Backup</a>
+ *
+ * A link opens in a new tab with the modified click, as any link does; one
+ * of a set takes `selected` and is a `menuitemradio` (K-55).
  *
  * 32 px high, 12 px in from both sides; the 14 px icon 10 px before the
  * words, 13/400. On the right, 12 px `text-tertiary`: a shortcut in mono, a
@@ -558,14 +600,17 @@ export class NaifMenu implements OnInit, OnDestroy {
  * keyboard — for documentation and visual tests, never for real UI.
  */
 @Component({
-  selector: 'button[naif-menu-item]',
+  selector: 'button[naif-menu-item], a[naif-menu-item]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon],
   template: `@if (icon()) {
       <naif-icon [name]="icon()!" />
     }
-    <span #label class="naif-menu-item__label"><ng-content /></span>
+    <span class="naif-menu-item__text"
+      ><span #label class="naif-menu-item__label"><ng-content /></span
+      ><ng-content select="[naifMenuItemDescription]"
+    /></span>
     @if (disabledReason()) {
       <span class="naif-menu-item__aside" [id]="reasonId" aria-hidden="true">{{
         disabledReason()
@@ -575,14 +620,21 @@ export class NaifMenu implements OnInit, OnDestroy {
     } @else if (note()) {
       <span class="naif-menu-item__aside">{{ note() }}</span>
     }
+    @if (selected()) {
+      <naif-icon class="naif-menu-item__check" name="check" [size]="14" />
+    }
     @if (naifSubmenu()) {
       <naif-icon class="naif-menu-item__more" name="chev-r" [size]="12" />
     }`,
   host: {
     class: 'naif-menu-item',
-    role: 'menuitem',
-    type: 'button',
     tabindex: '-1',
+    // A link goes somewhere and opens in a new tab; one of a set is a radio
+    // item, checked on the chosen one (K-55).
+    '[attr.type]': 'isButton ? "button" : null',
+    '[attr.role]': 'selected() === null ? "menuitem" : "menuitemradio"',
+    '[attr.aria-checked]': 'selected() === null ? null : selected() ? "true" : "false"',
+    '[class.naif-menu-item--selected]': 'selected() === true',
     // Written `disabled`, the item is still never natively disabled: a
     // disabled button takes no focus and strands the arrow keys (UIStruct
     // 4262053). The static attribute is taken off; aria-disabled says it.
@@ -603,7 +655,9 @@ export class NaifMenuItem {
    * The item's button.
    * @internal
    */
-  readonly host = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  readonly host =
+    inject<ElementRef<HTMLButtonElement | HTMLAnchorElement>>(ElementRef).nativeElement;
+  protected readonly isButton = this.host.tagName === 'BUTTON';
   /**
    * The menu it is written in.
    * @internal
@@ -625,6 +679,11 @@ export class NaifMenuItem {
   readonly disabledReason = input('');
   /** A menu that opens beside this item: one level only. */
   readonly naifSubmenu = input<NaifMenu | null | undefined>(undefined);
+  /**
+   * One of a set (K-55): bound, the item is a `menuitemradio`, and the
+   * chosen one (`true`) is 500 with a check at its end. Unbound, a plain item.
+   */
+  readonly selected = input<boolean | null>(null);
 
   /**
    * It cannot run.
@@ -635,17 +694,16 @@ export class NaifMenuItem {
 
   constructor() {
     // A click on an item that cannot run does nothing: caught at the item,
-    // before any (click) the page bound and before the menu closes.
-    this.host.addEventListener(
-      'click',
-      (event) => {
-        if (this.off()) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        }
-      },
-      true,
-    );
+    // before any (click) the page bound and before the menu closes. A
+    // middle click too: a link that cannot run opens no tab (K-55).
+    const stop = (event: Event) => {
+      if (this.off()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+    this.host.addEventListener('click', stop, true);
+    this.host.addEventListener('auxclick', stop, true);
   }
 
   /**
@@ -657,6 +715,20 @@ export class NaifMenuItem {
     return (label?.textContent ?? '').trim();
   }
 }
+
+/**
+ * A second line under a menu item's words, in the small tertiary ink (K-55):
+ *
+ *   <a naif-menu-item routerLink="/recovery" [selected]="true">
+ *     Site Recovery
+ *     <naif-status naifMenuItemDescription state="watch">2 VMs past RPO</naif-status>
+ *   </a>
+ */
+@Directive({
+  selector: '[naifMenuItemDescription]',
+  host: { class: 'naif-menu-item__description' },
+})
+export class NaifMenuItemDescription {}
 
 /** A line between groups of a menu: `line-divider`, 12 px in from both sides. */
 @Component({
