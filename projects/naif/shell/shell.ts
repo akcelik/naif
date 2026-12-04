@@ -21,6 +21,8 @@ import {
 } from '@angular/core';
 import {
   ɵnaifWarn as naifWarn,
+  ɵnaifShown as shown,
+  ɵnaifTabbables as tabbables,
   ɵNAIF_SHELL_REGIONS as NAIF_SHELL_REGIONS,
   type NaifShellRegion,
 } from '@akcelik/naif/core';
@@ -51,28 +53,6 @@ const ORDER: readonly NaifShellRegion[] = ['bar', 'rail', 'nav', 'main', 'tasks'
 
 /** The measures when the theme cannot be read (spec §18, `--nf-shell-nav*`). */
 const FALLBACK = { nav: 280, mid: 240, min: 220, max: 420 };
-
-const TABBABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]',
-].join(',');
-
-/** Drawn and reachable: not hidden, not inert, not under `display: none`. */
-function shown(el: HTMLElement): boolean {
-  if (el.closest('[hidden], [inert]')) return false;
-  const check = (el as HTMLElement & { checkVisibility?: () => boolean }).checkVisibility;
-  return typeof check === 'function' ? check.call(el) : true;
-}
-
-function tabbables(root: HTMLElement): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    (el) => el.tabIndex >= 0 && shown(el),
-  );
-}
 
 /** What the shell asks of the search it focuses on Ctrl K. */
 interface ShellSearch {

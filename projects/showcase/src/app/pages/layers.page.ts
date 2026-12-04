@@ -9,6 +9,12 @@ import { DialogSection } from './layers/dialog.section';
 import { WizardSection } from './layers/wizard.section';
 import { ToastSection } from './layers/toast.section';
 import { TooltipSection } from './layers/tooltip.section';
+import { DrawerSection } from './layers/drawer.section';
+import { PopoverSection } from './layers/popover.section';
+import { SignpostSection } from './layers/signpost.section';
+import { CommandPaletteSection } from './layers/command-palette.section';
+import { TourSection } from './layers/tour.section';
+import { HotkeysSection } from './layers/hotkeys.section';
 
 /**
  * Phase 2b, the layers (spec §17): everything that opens over the page, one
@@ -28,6 +34,12 @@ import { TooltipSection } from './layers/tooltip.section';
     WizardSection,
     ToastSection,
     TooltipSection,
+    DrawerSection,
+    PopoverSection,
+    SignpostSection,
+    CommandPaletteSection,
+    TourSection,
+    HotkeysSection,
   ],
   template: `
     <app-page
@@ -39,7 +51,7 @@ import { TooltipSection } from './layers/tooltip.section';
         <p class="nf-note">
           <b>Ortak dil</b>sheet zemin · 6 px paspartu · kenar yok · gölge yok · hareket yok
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §17; kararlar K-9, K-10, K-46</p>
+        <p class="nf-note"><b>Kaynak</b>spec §17; kararlar K-9, K-10, K-46, K-52</p>
       </div>
       <app-fihrist route="katmanlar" [entries]="layers" />
       <app-layer-foundation-section />
@@ -51,6 +63,14 @@ import { TooltipSection } from './layers/tooltip.section';
       <app-wizard-section />
       <app-toast-section />
       <app-tooltip-section />
+      <!-- UIStruct's other layers (K-52): drawer, popover, signpost, command
+           palette, tour, hotkeys. -->
+      <app-drawer-section />
+      <app-popover-section />
+      <app-signpost-section />
+      <app-command-palette-section />
+      <app-tour-section />
+      <app-hotkeys-section />
     </app-page>
   `,
 })

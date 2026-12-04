@@ -54,6 +54,12 @@ export * from "@akcelik/naif/ledger";
 export * from "@akcelik/naif/tree";
 export * from "@akcelik/naif/state";
 export * from "@akcelik/naif/chart";
+export * from "@akcelik/naif/drawer";
+export * from "@akcelik/naif/popover";
+export * from "@akcelik/naif/signpost";
+export * from "@akcelik/naif/command-palette";
+export * from "@akcelik/naif/tour";
+export * from "@akcelik/naif/hotkeys";
 export type { NaifRouterLink };
 ```
 
@@ -656,6 +662,67 @@ export declare class NaifCombobox<T = unknown> extends NaifFieldControl implemen
 }
 ```
 
+## @akcelik/naif/command-palette
+
+```ts
+export type NaifCommandBadgeStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+export interface NaifCommandItem {
+    id: string;
+    label: string;
+    group?: string;
+    section?: string;
+    badge?: {
+        label: string;
+        status?: NaifCommandBadgeStatus;
+        tone?: string;
+    };
+    description?: string;
+    icon?: NaifIconKey;
+    hint?: string;
+    keywords?: string[];
+    data?: unknown;
+}
+export interface NaifCommandMatch {
+    score: number;
+    by: string | null;
+}
+export declare function naifCommandMatch(query: string, label: string, keywords?: readonly string[]): NaifCommandMatch | null;
+@Component
+  selector: "naif-command-palette"
+  input items
+  input open
+  input hotkey
+  input placeholder
+  input emptyText
+  input maxResults
+  input filter
+  input sectionOrder
+  input loading
+  input loadingText
+  input inline
+  input query
+  output openChange (open)
+  output picked
+  output queryChange (query)
+export declare class NaifCommandPalette {
+    readonly items: import("@angular/core").InputSignal<NaifCommandItem[]>;
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly hotkey: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly maxResults: import("@angular/core").InputSignal<number>;
+    readonly filter: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly sectionOrder: import("@angular/core").InputSignal<readonly string[]>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly loadingText: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly picked: import("@angular/core").OutputEmitterRef<NaifCommandItem>;
+    readonly query: import("@angular/core").ModelSignal<string>;
+    constructor();
+    close(): void;
+}
+```
+
 ## @akcelik/naif/core
 
 ```ts
@@ -1055,6 +1122,42 @@ export declare class NaifConfirm {
 }
 ```
 
+## @akcelik/naif/drawer
+
+```ts
+@Directive
+  selector: "[naifDrawerFooter]"
+export declare class NaifDrawerFooter {
+}
+export type NaifDrawerSide = 'start' | 'end' | 'top' | 'bottom';
+export type NaifDrawerSize = 'sm' | 'md' | 'lg';
+@Component
+  selector: "naif-drawer"
+  input open
+  input side
+  input size
+  input title
+  input dismissable
+  input ariaLabel
+  input closeLabel
+  input inline
+  output openChange (open)
+  content *
+  content [naifDrawerFooter]
+export declare class NaifDrawer {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly side: import("@angular/core").InputSignal<NaifDrawerSide>;
+    readonly size: import("@angular/core").InputSignal<NaifDrawerSize>;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly dismissable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    close(): void;
+}
+```
+
 ## @akcelik/naif/field
 
 ```ts
@@ -1172,6 +1275,39 @@ export declare class NaifGlyph {
     readonly kind: InputSignal<NaifKind | null>;
     readonly icon: InputSignal<NaifIconKey | null>;
     readonly size: InputSignal<"m" | "l">;
+}
+```
+
+## @akcelik/naif/hotkeys
+
+```ts
+export interface NaifHotkey {
+    combo: string;
+    description: string;
+    group?: string;
+    handler: (event: KeyboardEvent) => void;
+}
+export declare class NaifHotkeys implements OnDestroy {
+    readonly hotkeys: import("@angular/core").Signal<NaifHotkey[]>;
+    constructor();
+    register(hotkey: NaifHotkey): () => void;
+    ngOnDestroy(): void;
+}
+@Component
+  selector: "naif-hotkeys-help"
+  input open
+  input title
+  input emptyText
+  input closeLabel
+  input inline
+  output openChange (open)
+export declare class NaifHotkeysHelp {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
 }
 ```
 
@@ -1866,6 +2002,38 @@ export declare class NaifPassword extends NaifFieldControl implements ControlVal
 }
 ```
 
+## @akcelik/naif/popover
+
+```ts
+export type NaifPopoverPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right' | 'left';
+@Component
+  selector: "naif-popover"
+  input open
+  input placement
+  input ariaLabel
+  input maxWidth
+  input trap
+  input inline
+  output openChange (open)
+  content [naifPopoverTrigger]
+  content *
+export declare class NaifPopover {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly placement: import("@angular/core").InputSignal<NaifPopoverPlacement>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly maxWidth: import("@angular/core").InputSignal<number | null>;
+    readonly trap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    toggle(): void;
+    close(restore?: boolean): void;
+}
+@Directive
+  selector: "[naifPopoverTrigger]"
+export declare class NaifPopoverTrigger {
+}
+```
+
 ## @akcelik/naif/property-sheet
 
 ```ts
@@ -2337,6 +2505,31 @@ export declare class NaifSignIn {
     readonly glyph: InputSignal<NaifIconKey>;
     readonly tone: InputSignal<NaifSignInTone>;
     readonly bandLabel: InputSignal<string>;
+}
+```
+
+## @akcelik/naif/signpost
+
+```ts
+export type NaifSignpostPosition = 'top' | 'bottom' | 'left' | 'right';
+@Component
+  selector: "naif-signpost"
+  input position
+  input ariaLabel
+  input inline
+  content [naifSignpostTrigger]
+  content *
+export declare class NaifSignpost {
+    readonly position: import("@angular/core").InputSignal<NaifSignpostPosition>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    toggle(): void;
+    close(restore?: boolean): void;
+}
+@Directive
+  selector: "[naifSignpostTrigger]"
+export declare class NaifSignpostTrigger {
 }
 ```
 
@@ -2815,6 +3008,17 @@ export interface NaifText {
     next: string;
     submitting: string;
     kinds: Record<NaifKind, string>;
+    panel: string;
+    details: string;
+    commandSearch: string;
+    noMatchesFor: string;
+    searching: string;
+    skip: string;
+    done: string;
+    keyboardShortcuts: string;
+    noShortcuts: string;
+    showShortcuts: string;
+    generalShortcuts: string;
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -2933,6 +3137,41 @@ export declare class NaifTooltip {
     constructor();
 }
 export declare function injectNaifTooltip(anchor: () => HTMLElement | null | undefined, text: () => string | null | undefined, order?: number): string;
+```
+
+## @akcelik/naif/tour
+
+```ts
+export interface NaifTourStep {
+    target: string | null;
+    title: string;
+    body: string;
+}
+@Component
+  selector: "naif-tour"
+  input open
+  input steps required
+  input nextLabel
+  input backLabel
+  input skipLabel
+  input doneLabel
+  input inline
+  output openChange (open)
+  output finished
+  output dismissed
+export declare class NaifTour {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly steps: import("@angular/core").InputSignal<NaifTourStep[]>;
+    readonly nextLabel: import("@angular/core").InputSignal<string>;
+    readonly backLabel: import("@angular/core").InputSignal<string>;
+    readonly skipLabel: import("@angular/core").InputSignal<string>;
+    readonly doneLabel: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly finished: import("@angular/core").OutputEmitterRef<void>;
+    readonly dismissed: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+    close(): void;
+}
 ```
 
 ## @akcelik/naif/tree

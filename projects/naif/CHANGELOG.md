@@ -5,6 +5,40 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Added
+
+- **Layers from UIStruct** (decision K-52), each its own entry point, each a
+  sheet with its mat (no slide, no fade):
+  - **Drawer** (`@akcelik/naif/drawer`): `naif-drawer` — a modal sheet at
+    an edge of the window (`side` start · end · top · bottom, `size` sm ·
+    md · lg: 280 · 440 · 640 px) with a title, its × and a footer band
+    (`[naifDrawerFooter]`); `dismissable` false keeps it until the page
+    closes it.
+  - **Popover** (`@akcelik/naif/popover`): `naif-popover` and
+    `[naifPopoverTrigger]` — a small non-modal sheet a button opens: six
+    placements, `maxWidth`, `trap` for one that holds a form; Esc, a press
+    outside or the trigger close it.
+  - **Signpost** (`@akcelik/naif/signpost`): `naif-signpost` and
+    `[naifSignpostTrigger]` — a title and a paragraph of help behind a
+    button, a popover the tooltip's width.
+  - **Command palette** (`@akcelik/naif/command-palette`):
+    `naif-command-palette` — Ctrl K / ⌘K, a combobox over ranked commands
+    in named sections, with icons, second lines, keys and a status or tag;
+    `filter` false and `loading` for a palette the server answers;
+    `naifCommandMatch` is its ranking.
+  - **Tour** (`@akcelik/naif/tour`): `naif-tour` — cards next to the
+    things they speak of, each lifted out of the dimmed page in its mat;
+    the arrows, Home and End step, Esc and Skip end it (`dismissed`), the
+    last Done finishes it (`finished`).
+  - **Hotkeys** (`@akcelik/naif/hotkeys`): `NaifHotkeys` registers the
+    application's keys (`mod` is Ctrl or ⌘; a plain key waits while typing);
+    `naif-hotkeys-help` lists them by group in a small dialog, on `?`.
+- **Words:** `NaifText` has `panel`, `details`, `commandSearch`,
+  `noMatchesFor`, `searching`, `skip`, `done`, `keyboardShortcuts`,
+  `noShortcuts`, `showShortcuts` and `generalShortcuts`.
+
 ## 0.8.0 — 2026-12-04
 
 The first of the parts UIStruct has and Naif lacked: a code block, a context

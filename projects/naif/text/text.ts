@@ -99,6 +99,25 @@ export interface NaifText {
   submitting: string;
   /** Each kind's word, as a card's or a page header's LABEL starts ("Cluster · DC2"). */
   kinds: Record<NaifKind, string>;
+  // Layers (K-52): drawer, popover, signpost, command palette, tour, hotkeys.
+  /** A drawer with no title, its name. */
+  panel: string;
+  /** A popover's or a signpost's name, when it is given none. */
+  details: string;
+  /** The command palette's field: its placeholder and the palette's name. */
+  commandSearch: string;
+  /** Before the query that found no command: "No matches for “zzz”". */
+  noMatchesFor: string;
+  /** Said while the command palette waits for results. */
+  searching: string;
+  /** A tour's way out, and its last step's way on. */
+  skip: string;
+  done: string;
+  /** The hotkeys' help: its heading, its words with none registered, its own key's description and the group of keys with none. */
+  keyboardShortcuts: string;
+  noShortcuts: string;
+  showShortcuts: string;
+  generalShortcuts: string;
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -157,6 +176,18 @@ export const NAIF_TEXT_EN: NaifText = {
     datacenter: 'Datacenter',
     vswitch: 'Virtual switch',
   },
+  // Layers (K-52).
+  panel: 'Panel',
+  details: 'Details',
+  commandSearch: 'Type a command or search…',
+  noMatchesFor: 'No matches for',
+  searching: 'Searching…',
+  skip: 'Skip',
+  done: 'Done',
+  keyboardShortcuts: 'Keyboard shortcuts',
+  noShortcuts: 'No shortcuts registered.',
+  showShortcuts: 'Show this help',
+  generalShortcuts: 'General',
 };
 
 export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {

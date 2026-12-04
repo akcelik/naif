@@ -28,7 +28,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | code | `naif-code` | var | K-45 |
 | color-picker | — | yapılacak | |
 | combobox | `naif-combobox` | var | |
-| command-palette | — | yapılacak | vitrinin araması bir örnek |
+| command-palette | `naif-command-palette`, `naifCommandMatch` | var | K-52; vitrinin araması aynı sıralamayla bulur |
 | confirm | `naif-confirm` | var | |
 | context-menu | `[naifContextMenu]` | var | K-46 |
 | copy | `naif-copy` | var | |
@@ -38,7 +38,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | description-list | `naif-property-sheet`, `div[naif-property]`, `naif-readonly` | eşleme | satır `strctDesc` → `div[naif-property]` (`mono` aynı); `inline` → `naif-stat-strip`; `align` ve `labelWidth` yok, ad sütunu sheet'in; formda `naif-readonly` |
 | diff | — | yapılacak | |
 | divider | — | yapılacak | |
-| drawer | — | yapılacak | kabuğun çekmecesi içte var |
+| drawer | `naif-drawer` | var | K-52; kabuğun gezgin çekmecesi kabuğun kendi bölgesi olarak kalır |
 | dropdown | `naif-menu`, `[naifMenuTrigger]` | var | |
 | empty-state | `naif-state` | var | |
 | filter-bar | — | yapılacak | |
@@ -53,7 +53,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | forms / range | `naif-range` | var | K-50 |
 | heatmap | — | yapılacak | |
 | hero | — | yapılacak | |
-| hotkeys | — | yapılacak | |
+| hotkeys | `NaifHotkeys`, `naif-hotkeys-help` | var | K-52; tuşlar şimdilik iç `.naif-key` plakası, `naif-kbd` gelince ona geçer |
 | icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
 | inline-edit | `div[naif-property] editable` | kısmen | |
 | input-mask | `naif-input-mask` | var | K-50 |
@@ -76,7 +76,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | number | `naif-number` | var | K-50 |
 | overlay | `@akcelik/naif/overlay` | var | |
 | pagination | — | yapılacak | |
-| popover | — | yapılacak | |
+| popover | `naif-popover`, `[naifPopoverTrigger]` | var | K-52 |
 | product-switcher | — | yapılacak | |
 | progress | `naif-progress` | var | K-43 |
 | qr | — | yapılacak | |
@@ -87,7 +87,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | section-menu | — | yapılacak | |
 | segmented | `naif-segmented` | var | |
 | select | `select[naif-select]`, `naif-combobox` | var | |
-| signpost | — | yapılacak | |
+| signpost | `naif-signpost`, `[naifSignpostTrigger]` | var | K-52 |
 | skeleton | — | bilerek yok | spec §19: içeriğin yerinde durum bileşeni; kullanıcı kararı 2026-12-04: eklenmez |
 | speed-dial | — | yapılacak | |
 | spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi; kullanıcı kararı 2026-12-04: eklenmez |
@@ -106,7 +106,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | toast | `naif-toast` | var | |
 | toolbar | — | yapılacak | |
 | tooltip | `[naifTooltip]` | var | |
-| tour | — | yapılacak | |
+| tour | `naif-tour` | var | K-52 |
 | transfer | — | yapılacak | |
 | tree | `naif-tree` | var | |
 | tree-select | — | yapılacak | |
@@ -124,7 +124,7 @@ UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon
 
 1. ~~Formlar: password, input-otp, number, file, range, input-mask; ikonlar.~~ Bitti (K-50).
 2. Seçiciler: datepicker, datetime-picker, time-range, tree-select, cascade-select.
-3. Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.
+3. ~~Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.~~ Bitti (K-52).
 4. Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff.
 5. İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).
 6. Yerleşim ve kalanlar: toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat, flow, wiring, knob, rating, color-picker, sparkline, donut.
