@@ -37,6 +37,7 @@ export * from "@akcelik/naif/sheet";
 export * from "@akcelik/naif/card";
 export * from "@akcelik/naif/property-sheet";
 export * from "@akcelik/naif/list";
+export * from "@akcelik/naif/code";
 export * from "@akcelik/naif/shell";
 export * from "@akcelik/naif/loading";
 export * from "@akcelik/naif/datagrid";
@@ -544,6 +545,30 @@ export declare class NaifCheckbox implements ControlValueAccessor {
     registerOnChange(fn: (value: boolean) => void): void;
     registerOnTouched(fn: () => void): void;
     setDisabledState(disabled: boolean): void;
+}
+```
+
+## @akcelik/naif/code
+
+```ts
+@Component
+  selector: "naif-code"
+  input code required
+  input label
+  input language
+  input copyable
+  input wrap
+  input lineNumbers
+  input maxLines
+export declare class NaifCode {
+    readonly code: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly language: import("@angular/core").InputSignal<string>;
+    readonly copyable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly lineNumbers: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly maxLines: import("@angular/core").InputSignal<number | null>;
+    constructor();
 }
 ```
 
@@ -2479,6 +2504,8 @@ export interface NaifText {
     remove: (what: string) => string;
     copy: (what: string) => string;
     copied: string;
+    code: string;
+    copyCode: string;
     edit: string;
     save: string;
     cancel: string;

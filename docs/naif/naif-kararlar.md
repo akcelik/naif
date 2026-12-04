@@ -811,3 +811,28 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Bir kerelik, paketin sahibi: `npm trust github @akcelik/naif --file release.yml --repo akcelik/naif --allow-publish`.
   - Neden token değil: web girişinin oturumu kısa sürer, her yayında bir bağlantı açtırır. Uzun ömürlü bir token en çok 90 gün yaşar ve sızarsa paketi başkası yayınlar.
 - **Pages** zaten main'e her push'ta yayınlanıyordu (`pages.yml`); release'in ayrı bir adımı değildir.
+
+**K-45 — Kod: yazıldığı gibi okunacak metin.** (1.0'dan önceki eksiklerden: bir altyapı konsolu bir yapılandırma dosyasını, çalıştırılacak bir komutu, bir anahtarı, bir isteğin gövdesini ve bir günlüğün satırlarını gösterir. Naif'te mono metin yalnız tek satırlık değerlerdeydi (read-only, property sheet); çok satırlı bir kutu yalnız hata durumunun içindeydi.)
+- **Yer:** `naif-code`, kendi girişinde (`@akcelik/naif/code`). Kopyala butonu `@akcelik/naif/field`'ın `naif-copy`'sidir.
+- **Girdiler:** `code` (zorunlu), `label` (şeritteki ad), `language` (şeritteki dil), `copyable` (varsayılan açık), `wrap`, `lineNumbers`, `maxLines`.
+  - Ad `title` değil `label`'dır: `title="…"` host'ta yerel tooltip'i de açardı (K-13).
+  - `maxLines` satır sayar, piksel değil: yükseklik kodun kendi satır yüksekliğinden (`1lh`) hesaplanır.
+- **Çizim:** hata durumunun kod kutusunun büyümüş hâli (§19).
+  - Kutu `surface-ground`, dört yanda 1 px `line-frame`. Sheet'te ve pencerede bir basamak içeride okunur.
+  - Metin mono 12.5 `text-primary`, iç boşluk 12 16.
+  - Adı ya da dili olan kutunun üstünde sheet'inki gibi bir band şerit durur: en az 40 px, altında `line-frame`. Ad 12.5/500 ve kendi harfiyle yazılır, çünkü büyütülmüş bir dosya adı başka bir ad olur (K-16). Dil LABEL'dır (`text-tertiary`, `lang="en"`). Kopyala şeridin sonundadır.
+  - Başsız kutuda kopyala kendi kolonunda, köşede durur ve hiçbir sözün üstüne binmez. Ortası ilk satırın ortasındadır; köşeye üstten ve yandan eşit uzaktır.
+- **Dilin renkleri yok:** renk durumdur (§4). Kırmızı bir anahtar sözcük hata diye okunur. Sözdizimi boyama da bir bağımlılık isterdi.
+- **Satır numaraları** `pre`'nin kendi `::before` çizimidir (`content: attr(data-lines) / ''`). Bir düğüm olmadıkları için seçilmez ve kopyalanmazlar; boş seçenek metni onları ekran okuyucudan saklar. `user-select: none` gerekmedi.
+  - İlk yazılışta numaralar boş bir `span`'deydi. Chrome, numaralardan başlayan bir seçimin başına bir satır sonu ekliyordu.
+  - Satırlar yana kayarken numaralar yerinde kalır (`position: sticky`).
+  - `wrap` ile numara yoktur: kırılan bir satırın ikinci yarısında numara boş kalırdı.
+- **Uzun satır:** yana kayar. `wrap` satırı kenarda, gerekirse her yerden kırar (`overflow-wrap: anywhere`): bir anahtar ya da sertifika bölünemez bir sözdür.
+- **Odak:** metin bir gruptur (`role="group"`); adı `label`, dil ya da sözlerin "Code"udur. `region` değildir: adsız iki kutu aynı adlı iki yer işareti olurdu.
+  - Sığmayan metin klavyeyle kaydırılabilsin diye odak alır. Sığan metin sekme durağı olmaz; tarayıcıda ölçülür, yeniden boyutlanınca yeniden ölçülür. Sunucuda odak alır: ölçülmeden önce güvenli olan budur.
+  - Hâle içe döner (K-14) ve gövdenin üstünde bir katmanda çizilir. Kayan öğenin kendisinde, numaraların zemini hâlenin başını örtüyordu. Zorla renk kipinde aynı katmanın saydam çizgisi görünür.
+- **Yön:** kod her dilde soldan sağa okunur (kayan alanda `dir="ltr"`; sağdan sola bir kayma alanı geniş bir metni sonundan gösterirdi). Baş ve kopyala sayfanın yönünü izler.
+- **Sözler:** `NaifText`'e `code` ("Code") ve `copyCode` ("Copy code") eklendi.
+- **Bilerek dışarıda bırakılanlar:** katlanan kod (UIStruct'taki `collapsible`/`collapsed`): bir açılır/kapanır deseni tek yerde kurulur, o da akordeondur. `regionLabel`: ad `label`'dan gelir.
+- **Vitrin:** Kabuk ve kartlar sayfasında "Kod" bölümü: adı, dili ve numaralı bir dosya; pencerede başsız bir komut; altı satırdan sonra kayan, odaklı bir günlük ve kenarda kırılan bir anahtar.
+- **Denendi:** 12 birim testi. Chrome ve Firefox'ta seçimin kopyası (numarasız), yapışkan numaralar, odak hâlesi; 1280 ve 320 px'te kimin odak aldığı. Açık ve koyu, sağdan sola ekran görüntüleri; axe ve hydration `npm run verify` ile.

@@ -5,6 +5,20 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Added
+
+- **Code** (`@akcelik/naif/code`): `naif-code` — text to be read as it is
+  written: a configuration, a command, a key, a request's body, a log. Mono
+  on the ground's tone, closed by the frame; a name (`label`) or a
+  `language` puts a band head over it. A copy button copies the text as
+  given. `wrap` breaks long lines anywhere; `lineNumbers` draws numbers
+  that are not selected, copied or read out; `maxLines` scrolls past that
+  many lines. The code reads left to right in every language. No colours
+  of a language: colour is state. Decision K-45.
+- **Words:** `NaifText` has `code` and `copyCode`, for the code block.
+
 ## 0.7.0 — 2026-12-04
 
 Three things a console needs, ahead of 1.0: a task done in steps (the

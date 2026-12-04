@@ -334,6 +334,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifList NaifListItem NaifListLink NaifListLead NaifListDetail NaifListMeta NaifListAction ul[naif-list] li[naif-list-item] list item alarms liste döküm',
   },
   {
+    name: 'Code',
+    section: '§19',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifCode naif-code code block snippet pre config yaml json command certificate kod kutusu yapılandırma komut',
+  },
+  {
     name: 'Datagrid',
     section: '§12',
     phase: '4',

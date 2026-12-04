@@ -32,6 +32,10 @@ export interface NaifText {
   copy: (what: string) => string;
   /** Said once the text is on the clipboard. */
   copied: string;
+  /** A code block's name when it has none of its own. */
+  code: string;
+  /** A code block's copy button when it has no name: "Copy code". */
+  copyCode: string;
   edit: string;
   save: string;
   cancel: string;
@@ -92,6 +96,8 @@ export const NAIF_TEXT_EN: NaifText = {
   remove: (what) => (what ? `Remove ${what}` : 'Remove'),
   copy: (what) => (what ? `Copy ${what}` : 'Copy'),
   copied: 'Copied',
+  code: 'Code',
+  copyCode: 'Copy code',
   edit: 'Edit',
   save: 'Save',
   cancel: 'Cancel',
