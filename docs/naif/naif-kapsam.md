@@ -88,9 +88,9 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | segmented | `naif-segmented` | var | |
 | select | `select[naif-select]`, `naif-combobox` | var | |
 | signpost | — | yapılacak | |
-| skeleton | — | bilerek yok | spec §19: içeriğin yerinde durum bileşeni |
+| skeleton | — | bilerek yok | spec §19: içeriğin yerinde durum bileşeni; kullanıcı kararı 2026-12-04: eklenmez |
 | speed-dial | — | yapılacak | |
-| spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi |
+| spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi; kullanıcı kararı 2026-12-04: eklenmez |
 | splitter | — | yapılacak | kabuğun gezgin kenarı içte var |
 | stack | — | yapılacak | |
 | state-ribbon | — | yapılacak | |
