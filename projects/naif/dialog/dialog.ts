@@ -20,6 +20,14 @@ import {
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
+import {
+  ɵnaifFocusBack as focusBack,
+  ɵnaifLockScroll as lockScroll,
+  ɵnaifOnScrim as naifOnScrim,
+  ɵnaifTabbables as tabbables,
+  ɵnaifUnlockScroll as unlockScroll,
+  ɵnaifWrapTab as naifWrapTab,
+} from '@akcelik/naif/core';
 import { NgTemplateOutlet } from '@angular/common';
 
 /** The three widths of spec §17: a confirmation, a form, a wizard. */
@@ -36,97 +44,8 @@ export type NaifDialogSize = 's' | 'm' | 'l';
 export type NaifDialogCloseReason =
   'escape' | 'close-button' | 'scrim' | 'cancel' | 'action' | 'api';
 
-/** What can take focus inside the dialog, in document order. */
-const TABBABLE = [
-  'a[href]',
-  'area[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'iframe',
-  'summary',
-  '[tabindex]',
-  '[contenteditable]:not([contenteditable="false"])',
-].join(',');
 /** A field the dialog opens on: a native one, or Naif's select (a combobox button). */
 const FIELDS = 'input:not([type="hidden"]), select, textarea, [role="combobox"]';
-
-/**
- * Drawn, so it can take the focus: a closed popover (a select's panel), a
- * closed dialog or anything `display: none` cannot. The browser says so;
- * where it cannot (jsdom), everything not hidden counts.
- */
-function drawn(el: HTMLElement): boolean {
-  const check = (el as { checkVisibility?: () => boolean }).checkVisibility;
-  return typeof check === 'function' ? check.call(el) : true;
-}
-
-/** Seen: not hidden, not inert, drawn. */
-const seen = (el: HTMLElement) => !el.closest('[hidden], [inert]') && drawn(el);
-
-/**
- * The focus goes back to `el`; one that can no longer be seen — an item of
- * a menu that closed when the dialog opened — gives way to the control that
- * opens what held it (`aria-controls`), so the focus does not fall to the
- * page (review §6).
- */
-function focusBack(el: HTMLElement | null | undefined, doc: Document): void {
-  if (!el?.isConnected) return;
-  if (seen(el)) {
-    el.focus();
-    return;
-  }
-  for (let up = el.parentElement; up; up = up.parentElement) {
-    if (!up.id) continue;
-    const id = up.id.replace(/["\\]/g, '\\$&');
-    const control = doc.querySelector<HTMLElement>(`[aria-controls~="${id}"]`);
-    if (control && seen(control)) {
-      control.focus();
-      return;
-    }
-  }
-}
-
-function tabbables(root: Element): HTMLElement[] {
-  return Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && drawn(el),
-  );
-}
-
-/**
- * The page under an open dialog does not scroll (spec §17, `block`). One
- * lock for any number of open dialogs; the inline values come back when the
- * last one closes. Where the page had a scrollbar, the body takes its width
- * as padding, so nothing under the scrim moves — and the scrim still covers
- * the whole window.
- */
-let locks = 0;
-let saved = { overflow: '', padding: '' };
-function lockScroll(doc: Document): void {
-  if (locks++ > 0) return;
-  const root = doc.documentElement;
-  const body = doc.body;
-  const view = doc.defaultView;
-  saved = {
-    overflow: root.style.getPropertyValue('overflow'),
-    padding: body.style.getPropertyValue('padding-right'),
-  };
-  // No layout (a test DOM) reads a client width of 0: no scrollbar to stand in for.
-  const bar = view && root.clientWidth > 0 ? view.innerWidth - root.clientWidth : 0;
-  if (view && bar > 0) {
-    const padding = parseFloat(view.getComputedStyle(body).paddingRight) || 0;
-    body.style.setProperty('padding-right', `${padding + bar}px`);
-  }
-  root.style.setProperty('overflow', 'hidden');
-}
-function unlockScroll(doc: Document): void {
-  if (locks === 0 || --locks > 0) return;
-  const restore = (el: HTMLElement, name: string, value: string) =>
-    value ? el.style.setProperty(name, value) : el.style.removeProperty(name);
-  restore(doc.documentElement, 'overflow', saved.overflow);
-  restore(doc.body, 'padding-right', saved.padding);
-}
 
 /**
  * A dialog's body built only while it is open, and built afresh at each
@@ -488,23 +407,7 @@ export class NaifDialog {
 
   /** Tab goes round inside the dialog. */
   private wrapTab(event: KeyboardEvent): void {
-    const panel = this.panel().nativeElement;
-    const stops = tabbables(panel);
-    if (!stops.length) {
-      event.preventDefault();
-      return;
-    }
-    const first = stops[0];
-    const last = stops[stops.length - 1];
-    const active = this.doc.activeElement;
-    const inside = active instanceof Node && panel.contains(active);
-    if (event.shiftKey && (!inside || active === first)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (!inside || active === last)) {
-      event.preventDefault();
-      first.focus();
-    }
+    naifWrapTab(event, this.panel().nativeElement);
   }
 
   /** The platform asks to close (Esc in the top layer, a back gesture). */
@@ -520,31 +423,7 @@ export class NaifDialog {
 
   /** A press on the scrim: the browser's backdrop (target is the dialog, outside its box) or ours. */
   private onScrim(event: MouseEvent): boolean {
-    const target = event.target as Element | null;
-    if (target?.hasAttribute?.('data-naif-scrim')) return true;
-    const panel = this.panel().nativeElement;
-    if (target !== panel) return false;
-    const box = panel.getBoundingClientRect();
-    const outside =
-      event.clientX < box.left ||
-      event.clientX > box.right ||
-      event.clientY < box.top ||
-      event.clientY > box.bottom;
-    return outside && !this.onLayer(event.clientX, event.clientY, panel);
-  }
-
-  /**
-   * A press on a layer outside the dialog — a toast in <body>, which a modal
-   * dialog makes inert — reaches the dialog as a press on its backdrop. It
-   * was meant for the layer, not for the scrim (review R-15).
-   */
-  private onLayer(x: number, y: number, panel: Element): boolean {
-    for (const el of Array.from(this.doc.querySelectorAll('[popover]'))) {
-      if (panel.contains(el) || !el.matches(':popover-open')) continue;
-      const r = el.getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
-    }
-    return false;
+    return naifOnScrim(event, this.panel().nativeElement);
   }
 
   protected onPointerDown(event: MouseEvent): void {

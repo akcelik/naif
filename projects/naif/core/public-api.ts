@@ -17,3 +17,13 @@ export {
   NAIF_SHELL_REGIONS as ɵNAIF_SHELL_REGIONS,
   type NaifShellRegions as ɵNaifShellRegions,
 } from './shell-regions';
+export {
+  naifShown as ɵnaifShown,
+  naifTabbables as ɵnaifTabbables,
+  naifFocusBack as ɵnaifFocusBack,
+  naifWrapTab as ɵnaifWrapTab,
+  naifLockScroll as ɵnaifLockScroll,
+  naifUnlockScroll as ɵnaifUnlockScroll,
+  naifOnScrim as ɵnaifOnScrim,
+} from './focus';
+export { NAIF_KEY_STYLES as ɵNAIF_KEY_STYLES } from './keys';

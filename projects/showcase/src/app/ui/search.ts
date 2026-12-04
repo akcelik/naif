@@ -11,6 +11,7 @@ import {
 import { ViewportScroller } from '@angular/common';
 import { Router } from '@angular/router';
 import { NaifButton } from '@akcelik/naif/button';
+import { naifCommandMatch } from '@akcelik/naif/command-palette';
 import { NaifDialog, NaifDialogBody } from '@akcelik/naif/dialog';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifState, provideNaifStateText } from '@akcelik/naif/state';
@@ -32,14 +33,6 @@ export interface Found {
   /** The other name it was found by ("NaifCombobox"), when not its own. */
   by: string | null;
 }
-
-/** Lower case, without marks: "İkon", "ikon" and "Ikon" are one word. */
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/ı/g, 'i')
-    .toLowerCase();
 
 /** The chapters in the bar's order: the written ones, then the path (Yol). */
 const CHAPTERS = [
@@ -79,35 +72,17 @@ const PLACES = [
 /**
  * What a query finds, best first: the name itself, the name starting with
  * it, a word of the name, anywhere in the name; then a key starting with
- * it, then anywhere in a key. Ties keep the book's order. An empty query finds
- * nothing: the dialog shows the whole index instead.
+ * it, then anywhere in a key — the command palette's ranking
+ * (`naifCommandMatch`, K-52). Ties keep the book's order. An empty query
+ * finds nothing: the dialog shows the whole index instead.
  */
 export function findPlaces(query: string): Found[] {
-  const q = fold(query.trim());
+  const q = query.trim();
   if (!q) return [];
   const scored: { found: Found; score: number; order: number }[] = [];
   PLACES.forEach((place, order) => {
-    const name = fold(place.found.name);
-    let score =
-      name === q
-        ? 0
-        : name.startsWith(q)
-          ? 1
-          : name.split(/[\s-]+/).some((w) => w.startsWith(q))
-            ? 2
-            : name.includes(q)
-              ? 3
-              : -1;
-    let by: string | null = null;
-    if (score < 0) {
-      const starts = place.keys.find((k) => fold(k).startsWith(q));
-      const within = starts ?? place.keys.find((k) => fold(k).includes(q));
-      if (within) {
-        score = starts ? 4 : 5;
-        by = within;
-      }
-    }
-    if (score >= 0) scored.push({ found: { ...place.found, by }, score, order });
+    const match = naifCommandMatch(q, place.found.name, place.keys);
+    if (match) scored.push({ found: { ...place.found, by: match.by }, score: match.score, order });
   });
   return scored.sort((a, b) => a.score - b.score || a.order - b.order).map((s) => s.found);
 }
