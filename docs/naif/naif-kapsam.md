@@ -53,7 +53,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | forms / range | `naif-range` | var | K-50 |
 | heatmap | `naif-heatmap` | var | K-53; renk rampası yok: dört nötr basamak, eşikte durum rengi |
 | hero | `naif-hero` | var | K-54 |
-| hotkeys | `NaifHotkeys`, `naif-hotkeys-help` | var | K-52; tuşlar şimdilik iç `.naif-key` plakası, `naif-kbd` gelince ona geçer |
+| hotkeys | `NaifHotkeys`, `naif-hotkeys-help` | var | K-52; tuşlar `naif-kbd` (K-54) |
 | icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
 | inline-edit | `naif-inline-edit`; özellik sayfasında `div[naif-property] editable` | var | K-51 |
 | input-mask | `naif-input-mask` | var | K-50 |

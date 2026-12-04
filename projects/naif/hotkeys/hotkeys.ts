@@ -13,8 +13,8 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { ɵNAIF_KEY_STYLES as NAIF_KEY_STYLES } from '@akcelik/naif/core';
 import { NaifDialog, NaifDialogBody } from '@akcelik/naif/dialog';
+import { NaifKbd } from '@akcelik/naif/kbd';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A registered hotkey. */
@@ -155,7 +155,7 @@ function hotkeyParts(combo: string): string[] {
   selector: 'naif-hotkeys-help',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifDialog, NaifDialogBody],
+  imports: [NaifDialog, NaifDialogBody, NaifKbd],
   template: `<naif-dialog
     [(open)]="open"
     [heading]="title() || words.keyboardShortcuts"
@@ -175,7 +175,7 @@ function hotkeyParts(combo: string): string[] {
               <span class="naif-hotkeys-help__desc">{{ hotkey.description }}</span>
               <span class="naif-hotkeys-help__keys" dir="ltr">
                 @for (part of parts(hotkey.combo); track $index) {
-                  <kbd class="naif-key">{{ part }}</kbd>
+                  <naif-kbd>{{ part }}</naif-kbd>
                 }
               </span>
             </div>
@@ -188,7 +188,6 @@ function hotkeyParts(combo: string): string[] {
   </naif-dialog>`,
   host: { class: 'naif-hotkeys-help' },
   styles: [
-    NAIF_KEY_STYLES,
     `
       .naif-hotkeys-help {
         display: contents;

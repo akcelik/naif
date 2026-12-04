@@ -18,7 +18,6 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  ɵNAIF_KEY_STYLES as NAIF_KEY_STYLES,
   ɵnaifFocusBack as naifFocusBack,
   ɵnaifLockScroll as naifLockScroll,
   ɵnaifOnScrim as naifOnScrim,
@@ -26,6 +25,7 @@ import {
   ɵnaifWrapTab as naifWrapTab,
 } from '@akcelik/naif/core';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
+import { NaifKbd } from '@akcelik/naif/kbd';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
@@ -168,7 +168,16 @@ let nextId = 0;
   selector: 'naif-command-palette',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifField, NaifInput, NaifIcon, NaifLoadingLine, NaifState, NaifStatus, NaifTag],
+  imports: [
+    NaifField,
+    NaifInput,
+    NaifIcon,
+    NaifKbd,
+    NaifLoadingLine,
+    NaifState,
+    NaifStatus,
+    NaifTag,
+  ],
   template: `@if (!native && open() && !inline()) {
       <div class="naif-command-palette__scrim" data-naif-scrim aria-hidden="true"></div>
     }
@@ -201,7 +210,7 @@ let nextId = 0;
               [value]="query()"
               (input)="onType($event)"
             />
-            <kbd class="naif-key" aria-hidden="true">Esc</kbd>
+            <naif-kbd aria-hidden="true">Esc</naif-kbd>
           </naif-field>
         </div>
         <div class="naif-command-palette__results">
@@ -259,7 +268,7 @@ let nextId = 0;
                         }
                       </span>
                       @if (row.item.hint) {
-                        <kbd class="naif-key" dir="ltr">{{ row.item.hint }}</kbd>
+                        <naif-kbd dir="ltr">{{ row.item.hint }}</naif-kbd>
                       }
                       @if (row.item.badge; as badge) {
                         @if (statusOf(badge.status); as state) {
@@ -301,7 +310,6 @@ let nextId = 0;
   },
   styles: [
     NAIF_LAYER_STYLES,
-    NAIF_KEY_STYLES,
     `
       .naif-command-palette-host {
         display: contents;
@@ -345,7 +353,7 @@ let nextId = 0;
         flex: none;
         padding: 12px;
       }
-      .naif-command-palette__search .naif-key {
+      .naif-command-palette__search .naif-kbd {
         flex: none;
       }
       .naif-command-palette__results {
