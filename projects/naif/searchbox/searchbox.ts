@@ -61,7 +61,8 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         <naif-icon class="naif-searchbox__icon" name="search" [size]="14" />
         <span class="naif-searchbox__label">{{ shownPlaceholder() }}</span>
         @if (hint()) {
-          <kbd class="naif-searchbox__hint">{{ hint() }}</kbd>
+          <!-- A kept space: the words and the key read as the name begins ("Search Ctrl K"). -->
+          &ngsp;<kbd class="naif-searchbox__hint">{{ hint() }}</kbd>
         }
       </button>
     } @else {
