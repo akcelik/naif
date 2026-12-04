@@ -75,6 +75,7 @@ export class NaifTasks {
   private readonly asked = signal(0);
   private readonly said = signal('');
   private readonly adds = signal(0);
+  private readonly seen = signal<ReadonlySet<number>>(new Set());
 
   /** Every task, newest first. */
   readonly all: Signal<readonly NaifTask[]> = this.list.asReadonly();
@@ -84,6 +85,14 @@ export class NaifTasks {
   readonly failed = computed(() => this.list().filter((t) => t.state === 'failed'));
   /** The task panel is open. */
   readonly panelOpen = this.open.asReadonly();
+  /**
+   * The ended tasks not yet seen, newest first: what a notification center
+   * (`naif-notification-center`, K-55) counts on its bell. A running task
+   * is never unread; it becomes so when it ends.
+   */
+  readonly unread = computed(() =>
+    this.list().filter((t) => t.state !== 'running' && !this.seen().has(t.id)),
+  );
   /**
    * The last ending, in words, for a polite live region; never a percentage.
    * @internal
@@ -145,11 +154,30 @@ export class NaifTasks {
   /** Take a task off the list. */
   remove(id: number): void {
     this.list.update((list) => list.filter((t) => t.id !== id));
+    this.forget();
   }
 
   /** Take every ended task off the list; the running ones stay. */
   clearEnded(): void {
     this.list.update((list) => list.filter((t) => t.state === 'running'));
+    this.forget();
+  }
+
+  /** Whether an ended task has been seen (K-55). */
+  isRead(id: number): boolean {
+    return this.seen().has(id);
+  }
+
+  /** An ended task has been seen: it no longer counts as unread (K-55). */
+  markRead(id: number): void {
+    const task = this.list().find((t) => t.id === id);
+    if (!task || task.state === 'running' || this.seen().has(id)) return;
+    this.seen.update((seen) => new Set([...seen, id]));
+  }
+
+  /** Every ended task has been seen (K-55). */
+  markAllRead(): void {
+    this.seen.set(new Set(this.list().flatMap((t) => (t.state === 'running' ? [] : [t.id]))));
   }
 
   /** Open the task panel; with `focus`, focus goes into it (from a toast, the top bar). */
@@ -185,6 +213,12 @@ export class NaifTasks {
         detail: ended.detail,
       }),
     );
+  }
+
+  /** Seen marks only for tasks still on the list. */
+  private forget(): void {
+    const ids = new Set(this.list().map((t) => t.id));
+    this.seen.update((seen) => new Set([...seen].filter((id) => ids.has(id))));
   }
 
   private patch(id: number, change: (t: NaifTask) => NaifTask): void {

@@ -23,7 +23,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | charts / donut | — | yapılacak | |
 | charts / gauge | `naif-meter` | kısmen | |
 | charts / sparkline | — | yapılacak | |
-| chat | — | yapılacak | |
+| chat | `naif-chat-thread`, `naif-chat-message`, `naif-chat-composer` | var | K-55 |
 | chips | `naif-chips` (alanda yazılan etiketler); `naif-tag`, `button[naif-tag-add]` | var | K-51 |
 | code | `naif-code` | var | K-45 |
 | color-picker | — | yapılacak | |
@@ -69,30 +69,30 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | log-viewer | `naif-log-viewer` | var | K-54; `title` → `label`. Okunan bütün bir metin için `naif-code` (`maxLines`) |
 | markdown | `naif-markdown` | var | K-54 |
 | media-frame | `naif-media-frame` | var | K-54 |
-| menubar | — | yapılacak | |
+| menubar | `naif-menubar` | var | menüleri `naif-menu`; K-55 |
 | metric-tile | `naif-stat-strip`, `div[naif-stat]` | eşleme | tek başına kutu yok; şeritte bir stat |
 | modal | `naif-dialog` | var | |
-| notification-center | görev çubuğu (`naif-tasks`) | kısmen | |
+| notification-center | `naif-notification-center` | var | toast geçmişi yerine `NaifTasks`'ın biten işleri; alarmlar bildirim değil; K-55 |
 | number | `naif-number` | var | K-50 |
 | overlay | `@akcelik/naif/overlay` | var | |
 | pagination | `naif-pagination` | var | K-53; uçlarda `disabledReason` |
 | popover | `naif-popover`, `[naifPopoverTrigger]` | var | K-52 |
-| product-switcher | — | yapılacak | |
+| product-switcher | `naif-product-switcher` | var | ürünün rengi çizilmez; K-55 |
 | progress | `naif-progress` | var | K-43 |
 | qr | `naif-qr` | var | K-54 |
 | rating | — | yapılacak | |
 | reorder | `[naifReorder]`, `naifReorderItem`, `naifReorderHandle`, `naifReorderGroup` | var | K-53 |
 | searchbox | `naif-searchbox` | var | K-51; `(search)` → `(searched)` |
 | section-header | `naif-section-header` | var | K-54; `level` → `headingLevel`. Bir sheet'in başlığı sheet'in band şerididir |
-| section-menu | — | yapılacak | |
+| section-menu | `naif-section-menu` | var | `select` → `itemSelect`; K-55 |
 | segmented | `naif-segmented` | var | |
 | select | `select[naif-select]`, `naif-combobox` | var | |
 | signpost | `naif-signpost`, `[naifSignpostTrigger]` | var | K-52 |
 | skeleton | — | bilerek yok | spec §19: içeriğin yerinde durum bileşeni; kullanıcı kararı 2026-12-04: eklenmez |
-| speed-dial | — | yapılacak | |
+| speed-dial | `naif-speed-dial` | var | K-55 |
 | spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi; kullanıcı kararı 2026-12-04: eklenmez |
-| splitter | — | yapılacak | kabuğun gezgin kenarı içte var |
-| stack | — | yapılacak | |
+| splitter | `naif-splitter`, `[naifResizeHandle]` | var | kabuğun gezgin kenarı aynı tutamak; K-55 |
+| stack | `naif-stack`, `div[naif-stack-item]` | var | K-55 |
 | state-ribbon | `naif-state-ribbon` | var | K-54 |
 | status-dot | `naif-status` | var | |
 | status-matrix | `naif-status-matrix` | var | K-53; tonlu plaka yok, şekil + durum rengi |
@@ -104,7 +104,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | time-range | `naif-time-range` (`NaifTimeRangePicker`) | var | K-51 |
 | timeline | `ol[naif-timeline]`, `li[naif-timeline-item]` | var | K-53; defter ayrı kalır |
 | toast | `naif-toast` | var | |
-| toolbar | — | yapılacak | |
+| toolbar | `naif-toolbar` | var | K-55 |
 | tooltip | `[naifTooltip]` | var | |
 | tour | `naif-tour` | var | K-52 |
 | transfer | `naif-transfer` | var | K-53; taşıma `disabledReason` |
@@ -112,7 +112,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | tree-select | `naif-tree-select` | var | K-51 |
 | validation | `naif-field` `validationState` ve `required`, `naif-cell-status` | var | K-51 |
 | watermark | `naif-watermark` | var | K-54 |
-| window | — | yapılacak | |
+| window | `naif-window`, `naif-window-dock` | var | K-55 |
 | wiring | — | yapılacak | |
 | wizard | `naif-wizard` | var | K-38 |
 
@@ -127,4 +127,4 @@ UIStruct'ın 161 ikonunun hepsi Naif'te var (Naif'te 202). `droplet` ve `hexagon
 3. ~~Katmanlar: drawer, popover, signpost, command-palette, tour, hotkeys.~~ Bitti (K-52).
 4. ~~Veri: table, pagination, filter-bar, transfer, reorder, status-matrix, heatmap, timeline, change, diff; format.~~ Bitti (K-53).
 5. ~~İçerik: avatar, kbd, divider, section-header (çerçevesiz), markdown, qr, log-viewer, media-frame, live-indicator, hero, watermark, state-ribbon, steps (tek başına).~~ Bitti (K-54).
-6. Yerleşim ve kalanlar: toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat, flow, wiring, knob, rating, color-picker, sparkline, donut.
+6. Yerleşim ve kalanlar: ~~toolbar, menubar, splitter, stack, section-menu, product-switcher, notification-center, speed-dial, window, chat~~ (K-55), flow, wiring, knob, rating, color-picker, sparkline, donut.

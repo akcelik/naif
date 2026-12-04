@@ -1,6 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifContextMenu, NaifMenu, NaifMenuDivider, NaifMenuItem, NaifMenuTrigger } from './menu';
+import {
+  NaifContextMenu,
+  NaifMenu,
+  NaifMenuDivider,
+  NaifMenuItem,
+  NaifMenuItemDescription,
+  NaifMenuTrigger,
+} from './menu';
 
 @Component({
   imports: [NaifMenu, NaifMenuItem, NaifMenuDivider, NaifMenuTrigger],
@@ -472,5 +479,68 @@ describe('NaifContextMenu (K-46)', () => {
     expect(right(q('#link')).defaultPrevented).toBe(false);
     expect(key('ContextMenu', q('#link')).defaultPrevented).toBe(false);
     expect(menu.hidden).toBe(true);
+  });
+});
+
+@Component({
+  imports: [NaifMenu, NaifMenuItem, NaifMenuItemDescription],
+  template: `<naif-menu inline aria-label="Products">
+    <a naif-menu-item href="/backup" [selected]="true" (click)="$event.preventDefault()">
+      Backup
+      <span naifMenuItemDescription>2 VMs past RPO</span>
+    </a>
+    <a naif-menu-item href="/recovery" [selected]="false">Site Recovery</a>
+    <a naif-menu-item href="/admin" disabledReason="Administrators only">Administration</a>
+    <button naif-menu-item>Sign out</button>
+  </naif-menu>`,
+})
+class Chooser {}
+
+describe('NaifMenuItem as a link and one of a set (K-55)', () => {
+  function chooser() {
+    const fixture = TestBed.createComponent(Chooser);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return [...el.querySelectorAll<HTMLElement>('[naif-menu-item]')];
+  }
+
+  it('a link is an item that goes somewhere, with no button type', () => {
+    const [backup, , , signOut] = chooser();
+    expect(backup.tagName).toBe('A');
+    expect(backup.getAttribute('href')).toBe('/backup');
+    expect(backup.hasAttribute('type')).toBe(false);
+    expect(signOut.getAttribute('type')).toBe('button');
+    expect(signOut.getAttribute('role')).toBe('menuitem');
+  });
+
+  it('selected makes a radio item, checked on the chosen one', () => {
+    const [backup, recovery, admin] = chooser();
+    expect(backup.getAttribute('role')).toBe('menuitemradio');
+    expect(backup.getAttribute('aria-checked')).toBe('true');
+    expect(backup.classList).toContain('naif-menu-item--selected');
+    expect(backup.querySelector('.naif-menu-item__check')).not.toBeNull();
+    expect(recovery.getAttribute('role')).toBe('menuitemradio');
+    expect(recovery.getAttribute('aria-checked')).toBe('false');
+    expect(recovery.querySelector('.naif-menu-item__check')).toBeNull();
+    expect(admin.getAttribute('role')).toBe('menuitem');
+    expect(admin.hasAttribute('aria-checked')).toBe(false);
+  });
+
+  it('a second line sits under the words, outside them', () => {
+    const [backup] = chooser();
+    const line = backup.querySelector('.naif-menu-item__description')!;
+    expect(line.textContent).toContain('2 VMs past RPO');
+    expect(backup.querySelector('.naif-menu-item__label')!.textContent!.trim()).toBe('Backup');
+  });
+
+  it('a link that cannot run follows no click, middle or not', () => {
+    const [, , admin] = chooser();
+    expect(admin.getAttribute('aria-disabled')).toBe('true');
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    admin.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    const middle = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 });
+    admin.dispatchEvent(middle);
+    expect(middle.defaultPrevented).toBe(true);
   });
 });

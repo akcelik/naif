@@ -256,6 +256,52 @@ export interface NaifText {
   noData: string;
   heatmapSummary: (name: string, rows: string, cols: string, min: string, max: string) => string;
   atOrAbove: (count: string, at: string) => string;
+  // Batch 6a — layout and app furniture (K-55).
+  /** A toolbar's name. */
+  toolbarLabel: string;
+  /** A toolbar's selection: "3 selected". */
+  toolbarSelected: (count: string) => string;
+  /** The × that clears a toolbar's selection. */
+  toolbarClear: string;
+  /** A menubar's name. */
+  menubarLabel: string;
+  /** A splitter's gutter, its name. */
+  splitterLabel: string;
+  /** A collapsed pane, as its gutter or handle says it. */
+  splitterCollapsed: string;
+  /** What a product switcher's chip is for, after the product's name: "Backup — switch product". */
+  productSwitch: string;
+  /** A notification center's name and heading. */
+  notificationsLabel: string;
+  /** Its bell with results not yet read: "Notifications, 3 unread". */
+  notificationsUnread: (count: string) => string;
+  notificationsMarkRead: string;
+  notificationsClear: string;
+  /** Nothing to show yet. */
+  notificationsEmpty: string;
+  /** A speed dial's name. */
+  speedDialLabel: string;
+  /** A window's controls. */
+  windowMinimize: string;
+  windowMaximize: string;
+  windowRestore: string;
+  /** A window's corner, as its grip is named: "Resize (south-east)"; `corner` is nw, ne, sw or se. */
+  windowResize: (corner: string) => string;
+  /** The dock of minimized windows, its name. */
+  windowDock: string;
+  /** A dock chip: "Restore APP01"; its ×: "Close APP01". */
+  windowRestoreChip: (heading: string) => string;
+  windowCloseChip: (heading: string) => string;
+  /** A chat thread's name. */
+  chatLabel: string;
+  /** Said while the assistant composes its reply. */
+  chatTyping: string;
+  /** Who wrote a message, when it has no name of its own. */
+  chatAuthors: { user: string; assistant: string; system: string };
+  /** A chat composer's field, and its two buttons. */
+  chatMessage: string;
+  chatSend: string;
+  chatStop: string;
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -434,6 +480,34 @@ export const NAIF_TEXT_EN: NaifText = {
   heatmapSummary: (name, rows, cols, min, max) =>
     `${name}, ${rows} rows by ${cols} columns. Min ${min}, max ${max}`,
   atOrAbove: (count, at) => `${count} at or above ${at}`,
+  // Batch 6a — layout and app furniture (K-55).
+  toolbarLabel: 'Toolbar',
+  toolbarSelected: (count) => `${count} selected`,
+  toolbarClear: 'Clear selection',
+  menubarLabel: 'Application menu',
+  splitterLabel: 'Resize panes',
+  splitterCollapsed: 'Collapsed',
+  productSwitch: 'switch product',
+  notificationsLabel: 'Notifications',
+  notificationsUnread: (count) => `Notifications, ${count} unread`,
+  notificationsMarkRead: 'Mark all read',
+  notificationsClear: 'Clear all',
+  notificationsEmpty: 'No notifications',
+  speedDialLabel: 'Actions',
+  windowMinimize: 'Minimize',
+  windowMaximize: 'Maximize',
+  windowRestore: 'Restore',
+  windowResize: (corner) =>
+    `Resize (${{ nw: 'north-west', ne: 'north-east', sw: 'south-west', se: 'south-east' }[corner] ?? corner})`,
+  windowDock: 'Minimized windows',
+  windowRestoreChip: (heading) => `Restore ${heading}`,
+  windowCloseChip: (heading) => `Close ${heading}`,
+  chatLabel: 'Conversation',
+  chatTyping: 'Assistant is typing',
+  chatAuthors: { user: 'You', assistant: 'Assistant', system: 'System' },
+  chatMessage: 'Message',
+  chatSend: 'Send',
+  chatStop: 'Stop',
 };
 
 export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {

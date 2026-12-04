@@ -173,6 +173,66 @@ change what was there.
   `changeRemoved`, `diff`, `before`, `after`, `unchanged`, `copyAfter`,
   `lineAdded`, `lineRemoved`, `timeline`, `matrix`, `heatmap`, `noData`,
   `heatmapSummary` and `atOrAbove`.
+- **Layout and app furniture, from UIStruct** (decision K-55):
+  - **Toolbar** (`@akcelik/naif/toolbar`): `naif-toolbar` — a row of the
+    page's actions, one tab stop with roving arrows; a field keeps its
+    arrows, a control that opened something keeps them too. A selection
+    count with its × (`selectionCount`, `cleared`), `naif-toolbar-spacer`,
+    `[naifToolbarCaption]`, `divided`, `orientation`.
+  - **Menubar** (`@akcelik/naif/menubar`): `naif-menubar` — File · View ·
+    Help over Naif's own menus, built from `NaifMenubarItem` data; ← → along
+    the bar and between open menus, ↓ ↑ open on the first or last entry.
+    `picked` says which entry ran.
+  - **Splitter** (`@akcelik/naif/splitter`): `naif-splitter` — two panes and
+    a window splitter between them; `split` in percent or px, bounds,
+    `collapsible`, `vertical`. `[naifResizeHandle]` and
+    `NAIF_RESIZE_HANDLE_STYLES` give the same handle to a layout the
+    splitter does not own.
+  - **Stack** (`@akcelik/naif/stack`): `naif-stack` with
+    `div[naif-stack-item]` — a short, framed description list.
+  - **Section menu** (`@akcelik/naif/section-menu`): `naif-section-menu` —
+    categories and their lines, folding or standing as labels; a line is a
+    router link, a link or a button, with a value, a count, a dot or a
+    quiet icon at its end, and a reason when it cannot be opened.
+    `itemSelect` (UIStruct's `select`).
+  - **Product switcher** (`@akcelik/naif/product-switcher`):
+    `naif-product-switcher` — a chip saying where you are, opening the
+    products with a line of health each; one product is a plain chip.
+    `opened`, `itemSelect`.
+  - **Notification center** (`@akcelik/naif/notification-center`):
+    `naif-notification-center` — the bell and a panel of the ended tasks
+    of `NaifTasks`, unread until seen; mark all read, clear all,
+    `activated`. Alarms are not notifications. `inline` draws the panel
+    open in the page, for documentation.
+  - **Speed dial** (`@akcelik/naif/speed-dial`): `naif-speed-dial` — a
+    primary icon button opening a few actions in a layer on its
+    `direction` side; `inline` draws them open in the page.
+  - **Window** (`@akcelik/naif/window`): `naif-window` — a non-modal window
+    beside the page that moves, resizes, minimizes and maximizes;
+    `naif-window-dock` holds the minimized ones; `NaifWindows` knows their
+    order.
+  - **Chat** (`@akcelik/naif/chat`): `naif-chat-thread`, `naif-chat-message`
+    and `naif-chat-composer` — a polite log of messages, the assistant's
+    composing told with the loading line, and a box that grows, sends on
+    Enter and turns to Stop while a reply streams.
+- **Menu:** `a[naif-menu-item]` — an item that goes somewhere is a link;
+  `selected` makes an item one of a set (`menuitemradio`, a check on the
+  chosen one); `[naifMenuItemDescription]` puts a second line under its
+  words.
+- **Tasks:** `NaifTasks.unread`, `markRead`, `markAllRead` and `isRead` keep
+  which ended tasks were seen.
+- **Words:** `NaifText` has the toolbar's, menubar's, splitter's, product
+  switcher's, notification center's, speed dial's, window's and chat's
+  words (`toolbarLabel` … `chatStop`).
+
+### Changed
+
+- **Datagrid:** its table's cell rules are written once, in `core`
+  (`ɵNAIF_TABLE_STYLES`), and shared with `naif-table`; nothing changes on
+  screen.
+- **Shell:** the navigator's edge is the splitter's resize handle
+  (`NaifResizeHandle`): it looks and works as before, and Shift with an
+  arrow now moves it four steps. Decision K-55.
 
 ## 0.9.0 — 2026-12-04
 
@@ -310,9 +370,6 @@ Nothing is removed or renamed: everything 0.7 exports is still there.
 
 - **Tree:** the right button opens a row's menu where the pointer pressed,
   not at the row's start.
-- **Datagrid:** its table's cell rules are written once, in `core`
-  (`ɵNAIF_TABLE_STYLES`), and shared with `naif-table`; nothing changes on
-  screen.
 
 ## 0.7.0 — 2026-12-04
 

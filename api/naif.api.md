@@ -92,6 +92,16 @@ export * from "@akcelik/naif/change";
 export * from "@akcelik/naif/diff";
 export * from "@akcelik/naif/timeline";
 export * from "@akcelik/naif/format";
+export * from "@akcelik/naif/toolbar";
+export * from "@akcelik/naif/menubar";
+export * from "@akcelik/naif/splitter";
+export * from "@akcelik/naif/stack";
+export * from "@akcelik/naif/section-menu";
+export * from "@akcelik/naif/product-switcher";
+export * from "@akcelik/naif/notification-center";
+export * from "@akcelik/naif/speed-dial";
+export * from "@akcelik/naif/window";
+export * from "@akcelik/naif/chat";
 export type { NaifRouterLink };
 ```
 
@@ -675,6 +685,84 @@ export declare class NaifSmallMultiples {
     readonly table: import("@angular/core").ModelSignal<boolean>;
     readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
     readonly retry: import("@angular/core").OutputEmitterRef<void>;
+}
+```
+
+## @akcelik/naif/chat
+
+```ts
+export type NaifChatAuthor = 'user' | 'assistant' | 'system';
+@Directive
+  selector: "[naifChatMessageActions]"
+export declare class NaifChatMessageActions {
+}
+@Directive
+  selector: "[naifChatAttachment]"
+export declare class NaifChatAttachment {
+}
+@Component
+  selector: "naif-chat-thread"
+  input busy
+  input label
+  input typingLabel
+  input autoScroll
+  content *
+export declare class NaifChatThread {
+    readonly busy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: InputSignal<string>;
+    readonly typingLabel: InputSignal<string>;
+    readonly autoScroll: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
+    scrollToEnd(): void;
+}
+@Component
+  selector: "naif-chat-message"
+  input author
+  input name
+  input avatarIcon
+  input streaming
+  input time
+  input timeFormat
+  input authorNames
+  content *
+  content [naifChatAttachment]
+  content [naifChatMessageActions]
+export declare class NaifChatMessage {
+    readonly author: InputSignal<NaifChatAuthor>;
+    readonly name: InputSignal<string>;
+    readonly avatarIcon: InputSignal<NaifIconKey | ''>;
+    readonly streaming: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly time: InputSignal<Date | null>;
+    readonly timeFormat: InputSignal<((d: Date) => string) | null>;
+    readonly authorNames: InputSignal<Record<NaifChatAuthor, string> | null>;
+}
+@Component
+  selector: "naif-chat-composer"
+  input value
+  input placeholder
+  input label
+  input disabled
+  input sendDisabled
+  input busy
+  input stopLabel
+  input maxRows
+  input sendLabel
+  output valueChange (value)
+  output stop
+  output send
+export declare class NaifChatComposer {
+    readonly value: import("@angular/core").ModelSignal<string>;
+    readonly placeholder: InputSignal<string>;
+    readonly label: InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly sendDisabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly busy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly stopLabel: InputSignal<string>;
+    readonly maxRows: InputSignal<number>;
+    readonly sendLabel: InputSignal<string>;
+    readonly stop: import("@angular/core").OutputEmitterRef<void>;
+    readonly send: import("@angular/core").OutputEmitterRef<string>;
+    submit(): void;
 }
 ```
 
@@ -2495,7 +2583,7 @@ export declare class NaifMenu implements OnInit, OnDestroy {
     close(returnFocus?: boolean): void;
 }
 @Component
-  selector: "button[naif-menu-item]"
+  selector: "button[naif-menu-item], a[naif-menu-item]"
   input icon
   input shortcut
   input note
@@ -2503,7 +2591,9 @@ export declare class NaifMenu implements OnInit, OnDestroy {
   input disabled
   input disabledReason
   input naifSubmenu
+  input selected
   content *
+  content [naifMenuItemDescription]
 export declare class NaifMenuItem {
     readonly icon: InputSignal<NaifIconKey | undefined>;
     readonly shortcut: InputSignal<string>;
@@ -2512,7 +2602,12 @@ export declare class NaifMenuItem {
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: InputSignal<string>;
     readonly naifSubmenu: InputSignal<NaifMenu | null | undefined>;
+    readonly selected: InputSignal<boolean | null>;
     constructor();
+}
+@Directive
+  selector: "[naifMenuItemDescription]"
+export declare class NaifMenuItemDescription {
 }
 @Component
   selector: "naif-menu-divider"
@@ -2530,6 +2625,41 @@ export declare class NaifMenuTrigger {
   input naifContextMenu (menu) required
 export declare class NaifContextMenu {
     readonly menu: InputSignal<NaifMenu | null | undefined>;
+}
+```
+
+## @akcelik/naif/menubar
+
+```ts
+export interface NaifMenubarEntry {
+    label?: string;
+    icon?: NaifIconKey;
+    critical?: boolean;
+    disabled?: boolean;
+    hint?: string;
+    divider?: boolean;
+    children?: NaifMenubarEntry[];
+    action?: (data?: unknown) => void;
+    data?: unknown;
+}
+export interface NaifMenubarItem {
+    id: string;
+    label: string;
+    items: NaifMenubarEntry[];
+}
+export interface NaifMenubarPick {
+    menu: NaifMenubarItem;
+    item: NaifMenubarEntry;
+}
+@Component
+  selector: "naif-menubar"
+  input menus required
+  input aria-label (ariaLabel)
+  output picked
+export declare class NaifMenubar {
+    readonly menus: import("@angular/core").InputSignal<readonly NaifMenubarItem[]>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly picked: import("@angular/core").OutputEmitterRef<NaifMenubarPick>;
 }
 ```
 
@@ -2572,6 +2702,37 @@ export declare class NaifProgress {
     readonly note: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly surface: import("@angular/core").InputSignal<NaifMeterSurface>;
+}
+```
+
+## @akcelik/naif/notification-center
+
+```ts
+@Component
+  selector: "naif-notification-center"
+  input title
+  input clearLabel
+  input markAllReadLabel
+  input emptyText
+  input maxItems
+  input bellLabelFormat
+  input timeFormat
+  input inline
+  output activated
+export declare class NaifNotificationCenter {
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly clearLabel: import("@angular/core").InputSignal<string>;
+    readonly markAllReadLabel: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly maxItems: import("@angular/core").InputSignal<number>;
+    readonly bellLabelFormat: import("@angular/core").InputSignal<((unread: number) => string) | null>;
+    readonly timeFormat: import("@angular/core").InputSignal<((timestamp: number) => string) | null>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly activated: import("@angular/core").OutputEmitterRef<NaifTask>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    constructor();
+    toggle(): void;
+    close(returnFocus?: boolean): void;
 }
 ```
 
@@ -2774,6 +2935,47 @@ export declare class NaifPopover {
 @Directive
   selector: "[naifPopoverTrigger]"
 export declare class NaifPopoverTrigger {
+}
+```
+
+## @akcelik/naif/product-switcher
+
+```ts
+export interface NaifProductItem {
+    id: string;
+    name: string;
+    label?: string;
+    shortLabel?: string;
+    icon?: NaifIconKey;
+    description?: string;
+    status?: NaifStatusState;
+    tone?: string;
+    accent?: string;
+    headerTone?: string;
+    routerLink?: NaifRouterLink;
+    href?: string;
+    disabled?: boolean;
+    disabledReason?: string;
+}
+@Component
+  selector: "naif-product-switcher"
+  input items
+  input footerItems
+  input current
+  input switchLabel
+  input shortLabelWidth
+  output currentChange (current)
+  output opened
+  output itemSelect
+export declare class NaifProductSwitcher {
+    readonly items: import("@angular/core").InputSignal<readonly NaifProductItem[]>;
+    readonly footerItems: import("@angular/core").InputSignal<readonly NaifProductItem[]>;
+    readonly current: import("@angular/core").ModelSignal<string | null>;
+    readonly switchLabel: import("@angular/core").InputSignal<string>;
+    readonly shortLabelWidth: import("@angular/core").InputSignal<number>;
+    readonly opened: import("@angular/core").OutputEmitterRef<void>;
+    readonly itemSelect: import("@angular/core").OutputEmitterRef<NaifProductItem>;
+    constructor();
 }
 ```
 
@@ -3056,6 +3258,53 @@ export declare class NaifSectionHeader {
 }
 ```
 
+## @akcelik/naif/section-menu
+
+```ts
+export type NaifMenuLinkStatus = 'accent' | 'success' | 'warning' | 'critical';
+export interface NaifMenuLink {
+    id: string;
+    label: string;
+    icon?: NaifIconKey;
+    disabled?: boolean;
+    disabledReason?: string;
+    value?: string;
+    badge?: string | number;
+    badgeStatus?: NaifMenuLinkStatus;
+    dot?: boolean;
+    dotStatus?: NaifMenuLinkStatus;
+    trailingIcon?: NaifIconKey;
+    routerLink?: NaifRouterLink;
+    href?: string;
+}
+export interface NaifMenuSection {
+    label: string;
+    icon?: NaifIconKey;
+    expanded?: boolean;
+    items: NaifMenuLink[];
+}
+@Component
+  selector: "naif-section-menu"
+  input sections required
+  input activeId
+  input collapsible
+  input showIcons
+  input density
+  input aria-label (ariaLabel)
+  output activeIdChange (activeId)
+  output itemSelect
+export declare class NaifSectionMenu {
+    constructor();
+    readonly sections: import("@angular/core").InputSignal<NaifMenuSection[]>;
+    readonly activeId: import("@angular/core").ModelSignal<string | null>;
+    readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly showIcons: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly density: import("@angular/core").InputSignal<"comfortable" | "compact" | null>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly itemSelect: import("@angular/core").OutputEmitterRef<NaifMenuLink>;
+}
+```
+
 ## @akcelik/naif/segmented
 
 ```ts
@@ -3209,6 +3458,7 @@ export declare class NaifTasks {
     readonly running: Signal<NaifTask[]>;
     readonly failed: Signal<NaifTask[]>;
     readonly panelOpen: Signal<boolean>;
+    readonly unread: Signal<NaifTask[]>;
     add(options: NaifTaskOptions): NaifTaskRef;
     ref(id: number): NaifTaskRef;
     update(id: number, changes: NaifTaskChanges): void;
@@ -3216,6 +3466,9 @@ export declare class NaifTasks {
     fail(id: number, detail?: string): void;
     remove(id: number): void;
     clearEnded(): void;
+    isRead(id: number): boolean;
+    markRead(id: number): void;
+    markAllRead(): void;
     showPanel(focus?: boolean): void;
     hidePanel(): void;
     togglePanel(): void;
@@ -3408,6 +3661,112 @@ export declare class NaifSignpost {
 @Directive
   selector: "[naifSignpostTrigger]"
 export declare class NaifSignpostTrigger {
+}
+```
+
+## @akcelik/naif/speed-dial
+
+```ts
+export type NaifSpeedDialDirection = 'up' | 'down' | 'left' | 'right';
+@Component
+  selector: "naif-speed-dial"
+  input icon
+  input aria-label (ariaLabel)
+  input direction
+  input inline
+  content *
+export declare class NaifSpeedDial {
+    readonly icon: InputSignal<NaifIconKey>;
+    readonly ariaLabel: InputSignal<string>;
+    readonly direction: InputSignal<NaifSpeedDialDirection>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    constructor();
+    toggle(): void;
+    close(returnFocus?: boolean): void;
+}
+```
+
+## @akcelik/naif/splitter
+
+```ts
+@Component
+  selector: "naif-splitter"
+  input split
+  input min
+  input max
+  input unit
+  input minSize
+  input maxSize
+  input collapsible
+  input collapsed
+  input vertical
+  input gutterLabel
+  input collapsedLabel
+  input step
+  output splitChange (split)
+  output collapsedChange (collapsed)
+  content [naifPaneStart]
+  content [naifPaneEnd]
+export declare class NaifSplitter {
+    readonly split: import("@angular/core").ModelSignal<number>;
+    readonly min: import("@angular/core").InputSignal<number>;
+    readonly max: import("@angular/core").InputSignal<number>;
+    readonly unit: import("@angular/core").InputSignal<"percent" | "px">;
+    readonly minSize: import("@angular/core").InputSignal<number | null>;
+    readonly maxSize: import("@angular/core").InputSignal<number | null>;
+    readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly collapsed: import("@angular/core").ModelSignal<boolean>;
+    readonly vertical: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly gutterLabel: import("@angular/core").InputSignal<string>;
+    readonly collapsedLabel: import("@angular/core").InputSignal<string>;
+    readonly step: import("@angular/core").InputSignal<number>;
+    constructor();
+}
+export declare const NAIF_RESIZE_HANDLE_STYLES: string;
+@Directive
+  selector: "[naifResizeHandle]"
+  exportAs: naifResizeHandle
+  input naifResizeHandle (axis)
+  input size
+  input min
+  input max
+  input step
+  input collapsible
+  input collapsed
+  input collapsedLabel
+  input side
+  output sizeChange (size)
+  output collapsedChange (collapsed)
+export declare class NaifResizeHandle {
+    readonly axis: import("@angular/core").InputSignalWithTransform<"x" | "y", "" | "x" | "y" | null | undefined>;
+    readonly size: import("@angular/core").ModelSignal<number>;
+    readonly min: import("@angular/core").InputSignal<number>;
+    readonly max: import("@angular/core").InputSignal<number>;
+    readonly step: import("@angular/core").InputSignal<number>;
+    readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly collapsed: import("@angular/core").ModelSignal<boolean>;
+    readonly collapsedLabel: import("@angular/core").InputSignal<string>;
+    readonly side: import("@angular/core").InputSignal<"before" | "after">;
+    readonly dragging: import("@angular/core").WritableSignal<boolean>;
+    constructor();
+}
+```
+
+## @akcelik/naif/stack
+
+```ts
+@Component
+  selector: "naif-stack"
+  content *
+export declare class NaifStack {
+}
+@Component
+  selector: "div[naif-stack-item]"
+  input label required
+  content *
+export declare class NaifStackItem {
+    readonly label: import("@angular/core").InputSignal<string>;
 }
 ```
 
@@ -4189,6 +4548,36 @@ export interface NaifText {
     noData: string;
     heatmapSummary: (name: string, rows: string, cols: string, min: string, max: string) => string;
     atOrAbove: (count: string, at: string) => string;
+    toolbarLabel: string;
+    toolbarSelected: (count: string) => string;
+    toolbarClear: string;
+    menubarLabel: string;
+    splitterLabel: string;
+    splitterCollapsed: string;
+    productSwitch: string;
+    notificationsLabel: string;
+    notificationsUnread: (count: string) => string;
+    notificationsMarkRead: string;
+    notificationsClear: string;
+    notificationsEmpty: string;
+    speedDialLabel: string;
+    windowMinimize: string;
+    windowMaximize: string;
+    windowRestore: string;
+    windowResize: (corner: string) => string;
+    windowDock: string;
+    windowRestoreChip: (heading: string) => string;
+    windowCloseChip: (heading: string) => string;
+    chatLabel: string;
+    chatTyping: string;
+    chatAuthors: {
+        user: string;
+        assistant: string;
+        system: string;
+    };
+    chatMessage: string;
+    chatSend: string;
+    chatStop: string;
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -4356,6 +4745,39 @@ export declare class NaifToasts {
   selector: "naif-toast-outlet"
 export declare class NaifToastOutlet {
     constructor();
+}
+```
+
+## @akcelik/naif/toolbar
+
+```ts
+@Directive
+  selector: "[naifToolbarCaption]"
+export declare class NaifToolbarCaption {
+}
+@Component
+  selector: "naif-toolbar"
+  input aria-label (ariaLabel)
+  input orientation
+  input selectionCount
+  input divided
+  input selectionLabel
+  input clearLabel
+  output cleared
+  content [naifToolbarCaption]
+  content *
+export declare class NaifToolbar {
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
+    readonly selectionCount: import("@angular/core").InputSignal<number>;
+    readonly divided: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly selectionLabel: import("@angular/core").InputSignal<((count: number) => string) | null>;
+    readonly clearLabel: import("@angular/core").InputSignal<string>;
+    readonly cleared: import("@angular/core").OutputEmitterRef<void>;
+}
+@Component
+  selector: "naif-toolbar-spacer"
+export declare class NaifToolbarSpacer {
 }
 ```
 
@@ -4707,6 +5129,112 @@ export declare class NaifWatermark {
     readonly opacity: import("@angular/core").InputSignal<number>;
     readonly angle: import("@angular/core").InputSignal<number>;
     readonly gap: import("@angular/core").InputSignal<number>;
+}
+```
+
+## @akcelik/naif/window
+
+```ts
+export interface NaifWindowOutsidePointer {
+    target: Node;
+    cancel: () => void;
+}
+export interface NaifWindowBounds {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+export interface NaifWindowLabels {
+    minimize: string;
+    maximize: string;
+    restore: string;
+    close: string;
+    dock: string;
+    minimizeHint: string;
+    maximizeHint: string;
+    restoreHint: string;
+    closeHint: string;
+}
+export type NaifWindowCorner = 'nw' | 'ne' | 'sw' | 'se';
+export declare class NaifWindows {
+    readonly windows: import("@angular/core").Signal<readonly NaifWindow[]>;
+    readonly minimized: import("@angular/core").Signal<NaifWindow[]>;
+    raise(w: NaifWindow): void;
+}
+@Component
+  selector: "naif-window"
+  input open
+  input minimized
+  input maximized
+  input bounds
+  input heading
+  input resizable
+  input minWidth
+  input minHeight
+  input palette
+  input closeOnOutside
+  input labels
+  input resizeLabel
+  input icon
+  input data
+  input titleDblclick
+  input inline
+  output openChange (open)
+  output minimizedChange (minimized)
+  output maximizedChange (maximized)
+  output boundsChange (bounds)
+  output closed
+  output titleDblclicked
+  output outsidePointer
+  content [naifWindowTitleMeta]
+  content [naifWindowActions]
+  content *
+  content [naifWindowStatus]
+export declare class NaifWindow {
+    readonly open: import("@angular/core").ModelSignal<boolean>;
+    readonly minimized: import("@angular/core").ModelSignal<boolean>;
+    readonly maximized: import("@angular/core").ModelSignal<boolean>;
+    readonly bounds: import("@angular/core").ModelSignal<NaifWindowBounds | null>;
+    readonly heading: InputSignal<string>;
+    readonly resizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly minWidth: InputSignal<number>;
+    readonly minHeight: InputSignal<number>;
+    readonly palette: InputSignal<"inherit" | "dark" | "light">;
+    readonly closeOnOutside: InputSignal<"none" | "minimize">;
+    readonly labels: InputSignal<Partial<NaifWindowLabels>>;
+    readonly resizeLabel: InputSignal<((corner: NaifWindowCorner) => string) | null>;
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly data: InputSignal<unknown>;
+    readonly titleDblclick: InputSignal<"none" | "maximize">;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    readonly titleDblclicked: import("@angular/core").OutputEmitterRef<void>;
+    readonly outsidePointer: import("@angular/core").OutputEmitterRef<NaifWindowOutsidePointer>;
+    readonly rect: import("@angular/core").Signal<NaifWindowBounds>;
+    constructor();
+    raise(): void;
+    minimize(): void;
+    restore(): void;
+    close(): void;
+}
+@Directive
+  selector: "ng-template[naifWindowDockItem]"
+export declare class NaifWindowDockItem {
+}
+@Component
+  selector: "naif-window-dock"
+  input label
+  input closeLabel
+  input restoreLabel
+  input restoreMode
+  output restoreRequest
+export declare class NaifWindowDock {
+    readonly label: InputSignal<string>;
+    readonly closeLabel: InputSignal<((heading: string) => string) | null>;
+    readonly restoreLabel: InputSignal<((w: NaifWindow) => string) | null>;
+    readonly restoreMode: InputSignal<"dock" | "request">;
+    readonly restoreRequest: import("@angular/core").OutputEmitterRef<NaifWindow>;
 }
 ```
 

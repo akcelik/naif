@@ -101,4 +101,28 @@ describe('NaifTasks', () => {
     ).toBe(true);
     expect(tasks.all()[0].name, 'the newest stays').toBe('job 119');
   });
+
+  it('counts an ended task unread until it is seen (K-55)', () => {
+    const migrate = tasks.add({ name: 'Live migration' });
+    const rescan = tasks.add({ name: 'Storage rescan' });
+    expect(tasks.unread().length, 'running work is never unread').toBe(0);
+    migrate.finish('2 m 14 s');
+    rescan.fail('HV-DC2-N05 did not answer');
+    expect(tasks.unread().map((t) => t.name)).toEqual(['Storage rescan', 'Live migration']);
+    tasks.markRead(rescan.id);
+    expect(tasks.isRead(rescan.id)).toBe(true);
+    expect(tasks.unread().map((t) => t.name)).toEqual(['Live migration']);
+    const next = tasks.add({ name: 'Checkpoint' });
+    tasks.markRead(next.id);
+    expect(tasks.isRead(next.id), 'a running task cannot be read').toBe(false);
+    tasks.markAllRead();
+    expect(tasks.unread().length).toBe(0);
+    next.finish();
+    expect(
+      tasks.unread().map((t) => t.name),
+      'it ends: unread',
+    ).toEqual(['Checkpoint']);
+    tasks.clearEnded();
+    expect(tasks.isRead(migrate.id), 'gone with its task').toBe(false);
+  });
 });
