@@ -30,6 +30,15 @@ change what was there.
 - **Datagrid:** the right button on a row opens the row's ⋯ menu at the
   pointer; Shift+F10 or the Menu key on a row that takes the focus opens it
   beside the ⋯.
+- **Accordion** (`@akcelik/naif/accordion`): `naif-accordion-panel` — a
+  heading that folds its content away; `naif-accordion` stacks panels, one
+  row each, the line coming from where the stack stands (as for the list).
+  A heading (`headingLevel`, 3 by default) holds the button; `expanded` is
+  two-way; `[naifAccordionMeta]` puts a status or a button beside the
+  heading, outside the button, describing it. Closed content stays in the
+  page (`hidden="until-found"`): find in page opens it. The arrow is the
+  tree's twist. Panels open on their own; there is no "one at a time".
+  Decision K-47.
 
 ### Changed
 

@@ -342,6 +342,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifCode naif-code code block snippet pre config yaml json command certificate kod kutusu yapılandırma komut',
   },
   {
+    name: 'Accordion',
+    section: '§6',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifAccordion NaifAccordionPanel NaifAccordionMeta naif-accordion naif-accordion-panel accordion disclosure collapse expand fold details akordeon kıvrım katla aç kapa',
+  },
+  {
     name: 'Datagrid',
     section: '§12',
     phase: '4',

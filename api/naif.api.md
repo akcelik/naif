@@ -38,6 +38,7 @@ export * from "@akcelik/naif/card";
 export * from "@akcelik/naif/property-sheet";
 export * from "@akcelik/naif/list";
 export * from "@akcelik/naif/code";
+export * from "@akcelik/naif/accordion";
 export * from "@akcelik/naif/shell";
 export * from "@akcelik/naif/loading";
 export * from "@akcelik/naif/datagrid";
@@ -47,6 +48,34 @@ export * from "@akcelik/naif/tree";
 export * from "@akcelik/naif/state";
 export * from "@akcelik/naif/chart";
 export type { NaifRouterLink };
+```
+
+## @akcelik/naif/accordion
+
+```ts
+@Directive
+  selector: "[naifAccordionMeta]"
+export declare class NaifAccordionMeta {
+}
+@Component
+  selector: "naif-accordion-panel"
+  input heading required
+  input headingLevel
+  input expanded
+  output expandedChange (expanded)
+  content [naifAccordionMeta]
+  content *
+export declare class NaifAccordionPanel {
+    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly expanded: import("@angular/core").ModelSignal<boolean>;
+    toggle(): void;
+}
+@Component
+  selector: "naif-accordion"
+  content *
+export declare class NaifAccordion {
+}
 ```
 
 ## @akcelik/naif/advisory

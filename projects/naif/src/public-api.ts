@@ -38,6 +38,7 @@ export * from '@akcelik/naif/card';
 export * from '@akcelik/naif/property-sheet';
 export * from '@akcelik/naif/list';
 export * from '@akcelik/naif/code';
+export * from '@akcelik/naif/accordion';
 export * from '@akcelik/naif/shell';
 export * from '@akcelik/naif/loading';
 export * from '@akcelik/naif/datagrid';
