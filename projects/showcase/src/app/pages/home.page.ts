@@ -58,7 +58,7 @@ interface Concept {
 
       <section class="kurulum leaf" id="kurulum" aria-labelledby="kurulum-h">
         <div>
-          <p class="nf-label nf-cetvel">Kurulum</p>
+          <p class="nf-label nf-cetvel">Hâl kuşanmak</p>
           <h2 id="kurulum-h" class="h2">Kendi nüshanız</h2>
           <p class="body">
             Naif bir Angular kütüphanesidir; Angular'dan başka bağımlılığı yoktur, yazı tipleri de

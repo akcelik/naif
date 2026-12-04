@@ -548,7 +548,7 @@ export const TABS: Tab[] = [
     phase: '—',
     sections: '§1–§2',
     progress: 'done',
-    keys: 'home start install kurulum başlangıç',
+    keys: 'home start install kurulum başlangıç nüsha hâl kuşanmak',
   },
   {
     id: 'durum',
