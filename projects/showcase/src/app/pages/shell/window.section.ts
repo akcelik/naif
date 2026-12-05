@@ -1,11 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import {
-  NaifButton,
-  NaifStatus,
-  NaifWindow,
-  NaifWindowBounds,
-  NaifWindowDock,
-} from '@akcelik/naif';
+import { NaifButton, NaifBadge, NaifWindow, NaifWindowBounds, NaifWindowDock } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -14,7 +8,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 @Component({
   selector: 'app-window-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifButton, NaifStatus, NaifWindow, NaifWindowDock],
+  imports: [Demo, ApiTable, NaifButton, NaifBadge, NaifWindow, NaifWindowDock],
   template: `
     <section class="component" id="window" aria-labelledby="window-h">
       <div class="component__label nf-cetvel" lang="en">§17 · Window</div>
@@ -64,7 +58,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               [minHeight]="200"
               [labels]="{ minimizeHint: 'Minimize — the session stays connected' }"
             >
-              <naif-status naifWindowTitleMeta state="ok">Running</naif-status>
+              <naif-badge naifWindowTitleMeta status="success">Running</naif-badge>
               <button naifWindowActions naif-button variant="ghost" size="s">Ctrl+Alt+Del</button>
               <pre class="screen" dir="ltr">
 Windows Server 2025 Datacenter

@@ -111,7 +111,7 @@ interface ColumnRun<T> {
  *       searchable searchLabel="Filter virtual machines" [filters]="filters"
  *       [(sort)]="sort" [pageSize]="8" [loading]="loading()">
  *     <ng-template naifDatagridCell="state" let-vm>
- *       <naif-status [state]="vm.state">{{ vm.stateText }}</naif-status>
+ *       <naif-badge [status]="vm.state">{{ vm.stateText }}</naif-badge>
  *     </ng-template>
  *     <ng-template naifDatagridRowAction let-vm>
  *       <naif-menu naifDatagridRowMenu [context]="'VM · ' + vm.name"> … </naif-menu>

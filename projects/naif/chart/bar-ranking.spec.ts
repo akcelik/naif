@@ -71,7 +71,7 @@ describe('NaifBarRanking', () => {
       h.stale.set(true);
       h.asOf = null;
     });
-    expect(words(el.querySelector('.naif-chart__aside naif-status'))).toContain('Stale');
+    expect(words(el.querySelector('.naif-chart__aside naif-badge'))).toContain('Stale');
     expect(figure().getAttribute('aria-label')).toContain('Data is stale.');
   });
 
@@ -187,7 +187,7 @@ describe('NaifBarRanking', () => {
     expect(rows()[0].querySelector('.naif-bar-ranking__value')!.classList).toContain(
       'naif-bar-ranking__value--stale',
     );
-    expect(words(el.querySelector('naif-status'))).toContain('Stale · as of');
+    expect(words(el.querySelector('naif-badge'))).toContain('Stale · as of');
   });
 
   it('opens the ranking as a datagrid in place', () => {

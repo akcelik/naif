@@ -17,25 +17,25 @@ describe('NaifLiveIndicator', () => {
 
   it('changes its words and its status mark with the state', () => {
     const cases: [string, string, string][] = [
-      ['live', 'Live', 'naif-status--ok'],
-      ['connecting', 'Connecting…', 'naif-status--pending'],
-      ['reconnecting', 'Reconnecting…', 'naif-status--watch'],
-      ['paused', 'Paused', 'naif-status--off'],
+      ['live', 'Live', 'naif-badge--success'],
+      ['connecting', 'Connecting…', 'naif-badge--pending'],
+      ['reconnecting', 'Reconnecting…', 'naif-badge--warning'],
+      ['paused', 'Paused', 'naif-badge--off'],
     ];
     for (const [state, text, status] of cases) {
       const { el } = build({ state });
       expect(el.querySelector('.naif-live__text')?.textContent?.trim()).toBe(text);
-      expect(el.querySelector('naif-status')?.classList).toContain(status);
+      expect(el.querySelector('naif-badge')?.classList).toContain(status);
       expect(el.getAttribute('data-state')).toBe(state);
     }
   });
 
   it('never draws stale as healthy: the unknown ring, with the time it was read', () => {
     const { el } = build({ state: 'stale', updatedAt: Date.now() - 3 * 60_000 });
-    const status = el.querySelector('naif-status')!;
-    expect(status.classList).toContain('naif-status--unknown');
+    const status = el.querySelector('naif-badge')!;
+    expect(status.classList).toContain('naif-badge--unknown');
     expect(status.querySelector('time')).toBeTruthy();
-    expect(el.querySelector('naif-status time')?.getAttribute('datetime')).toMatch(/Z$/);
+    expect(el.querySelector('naif-badge time')?.getAttribute('datetime')).toMatch(/Z$/);
   });
 
   it('says how often a live view updates', () => {

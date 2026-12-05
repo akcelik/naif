@@ -25,8 +25,9 @@ import {
   NaifMenuItem,
   NaifPlacement,
   NaifProblem,
+  NaifBadge,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
   naifCapacity,
   naifDatagridSort,
 } from '@akcelik/naif';
@@ -151,7 +152,11 @@ function pool(count: number, prefix = 'WKS-POOL', stopped = 23, drifted = 7): Vm
 
 const FLEET: Vm[] = [...EXEMPLARS, ...pool(206)];
 
-const STATUS: Record<Vm['state'], NaifStatusState> = { Running: 'ok', Off: 'off', Saved: 'info' };
+const STATUS: Record<Vm['state'], NaifStatus | NaifStatusExtra> = {
+  Running: 'success',
+  Off: 'off',
+  Saved: 'accent',
+};
 
 const capacity = (v: unknown) => naifCapacity(v as number, 'en');
 
@@ -213,7 +218,7 @@ const nameOf = (r: Vm) => r.name;
     NaifMenu,
     NaifMenuDivider,
     NaifMenuItem,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="datagrid" aria-labelledby="datagrid-h">
@@ -296,11 +301,11 @@ const nameOf = (r: Vm) => r.name;
             [pageSize]="8"
           >
             <ng-template naifDatagridCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
             <ng-template naifDatagridCell="policy" let-r>
               @if (r.drift) {
-                <naif-status state="watch">Drift · {{ r.drift }}</naif-status>
+                <naif-badge status="warning">Drift · {{ r.drift }}</naif-badge>
               } @else {
                 <span class="quiet">Compliant</span>
               }
@@ -365,11 +370,11 @@ const nameOf = (r: Vm) => r.name;
               [pageSize]="8"
             >
               <ng-template naifDatagridCell="state" let-r>
-                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+                <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
               </ng-template>
               <ng-template naifDatagridCell="policy" let-r>
                 @if (r.drift) {
-                  <naif-status state="watch">Drift · {{ r.drift }}</naif-status>
+                  <naif-badge status="warning">Drift · {{ r.drift }}</naif-badge>
                 } @else {
                   <span class="quiet">Compliant</span>
                 }
@@ -413,7 +418,7 @@ const nameOf = (r: Vm) => r.name;
             [(sort)]="tallSort"
           >
             <ng-template naifDatagridCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
           </naif-datagrid>
         </ng-template>
@@ -505,7 +510,7 @@ const nameOf = (r: Vm) => r.name;
             (query)="onQuery($event)"
           >
             <ng-template naifDatagridCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
           </naif-datagrid>
           <ol class="queries" aria-label="Queries sent">
@@ -536,11 +541,11 @@ const nameOf = (r: Vm) => r.name;
             [rowTone]="rowTone"
           >
             <ng-template naifDatagridCell="state" let-r>
-              <naif-status
-                [state]="statusOf(r)"
+              <naif-badge
+                [status]="statusOf(r)"
                 [stale]="!!r.stale"
                 [asOf]="r.stale ? asOf : null"
-                >{{ r.stale ? 'Unknown' : r.state }}</naif-status
+                >{{ r.stale ? 'Unknown' : r.state }}</naif-badge
               >
             </ng-template>
           </naif-datagrid>
@@ -565,7 +570,7 @@ const nameOf = (r: Vm) => r.name;
             [(sort)]="liveSort"
           >
             <ng-template naifDatagridCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
           </naif-datagrid>
           <div class="actions">
@@ -620,7 +625,7 @@ const nameOf = (r: Vm) => r.name;
               [problem]="failedRefresh"
             >
               <ng-template naifDatagridCell="state" let-r>
-                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+                <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
               </ng-template>
             </naif-datagrid>
             <naif-datagrid
@@ -632,7 +637,7 @@ const nameOf = (r: Vm) => r.name;
               [problem]="partial"
             >
               <ng-template naifDatagridCell="state" let-r>
-                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+                <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
               </ng-template>
             </naif-datagrid>
           </div>
@@ -850,7 +855,7 @@ export class DatagridSection {
   protected readonly bulk = BULK;
   protected readonly fleet = FLEET;
   protected readonly exemplars = EXEMPLARS;
-  protected statusOf(r: Vm): NaifStatusState {
+  protected statusOf(r: Vm): NaifStatus | NaifStatusExtra {
     return STATUS[r.state];
   }
   protected readonly byId = byId;

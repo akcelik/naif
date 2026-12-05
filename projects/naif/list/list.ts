@@ -13,7 +13,7 @@ import {
 
 /**
  * What a row starts with — its state, its kind, its time:
- * `<naif-status naifListLead state="critical">Critical</naif-status>`,
+ * `<naif-badge naifListLead status="critical">Critical</naif-badge>`,
  * `<naif-glyph naifListLead name="vm" />`, `<time naifListLead>11:46</time>`.
  * The leads of a list share one column, so every title starts on one line.
  */
@@ -100,7 +100,7 @@ const OWN = 'a, button, input, select, textarea, label, summary, [tabindex], [co
  * meta · action.
  *
  *   <li naif-list-item>
- *     <naif-status naifListLead state="critical">Critical</naif-status>
+ *     <naif-badge naifListLead status="critical">Critical</naif-badge>
  *     Datastore latency above 40 ms
  *     <span naifListDetail mono>DS-DC2-03</span>
  *     <span naifListMeta>11:46</span>

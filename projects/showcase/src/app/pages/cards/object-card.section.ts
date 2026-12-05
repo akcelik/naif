@@ -7,7 +7,8 @@ import {
   NaifCardGrid,
   NaifCardMeasure,
   NaifMeter,
-  NaifStatusState,
+  NaifStatus,
+  NaifStatusExtra,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -53,7 +54,7 @@ interface StateCard {
   label: string;
   name: string;
   context: string;
-  status: NaifStatusState;
+  status: NaifStatus | NaifStatusExtra;
   statusText: string;
   line: string;
   force: string | null;
@@ -63,7 +64,7 @@ interface StateCard {
 
 interface Compact {
   name: string;
-  status: NaifStatusState;
+  status: NaifStatus | NaifStatusExtra;
   statusText: string;
   summary: string;
   cpu: number;
@@ -142,7 +143,7 @@ interface Compact {
               kind="cluster"
               name="DC2.Prd.CL.01"
               context="DC2"
-              status="watch"
+              status="warning"
               statusText="Watch"
               href="#object-card"
               (opened)="stay($event)"
@@ -192,7 +193,7 @@ interface Compact {
               kind="host"
               name="HV-DC2-N03"
               context="DC2.TnD.CL.01"
-              status="ok"
+              status="success"
               statusText="Up"
               href="#object-card"
               (opened)="stay($event)"
@@ -213,7 +214,7 @@ interface Compact {
             <naif-card
               kind="vm"
               name="SQL-PRD-01"
-              status="ok"
+              status="success"
               statusText="Running"
               href="#object-card"
               (opened)="stay($event)"
@@ -248,7 +249,7 @@ interface Compact {
               kind="csv"
               name="DC2.CSV.Prd.Int.T01.L001"
               context="Volume1"
-              status="ok"
+              status="success"
               statusText="Online"
               href="#object-card"
               (opened)="stay($event)"
@@ -353,7 +354,12 @@ interface Compact {
             'Glifi ve LABEL’ın ilk sözünü verir',
           ],
           ['name / context', 'string', '—', 'LABEL = TÜR · context; host adı mono'],
-          ['status / statusText', 'NaifStatusState / string', 'ok / —', 'Sağda nokta + söz'],
+          [
+            'status / statusText',
+            'NaifStatus | NaifStatusExtra / string',
+            'success / —',
+            'Sağda nokta + söz',
+          ],
           ['href', 'string', '—', 'Eylem yoksa tüm kart bağlantı; varsa yalnız ad'],
           ['selected', 'boolean', 'false', 'Çift çizgi; aria-current'],
           ['variant', 'default | compact', 'default', 'Kompakt: tek satır, iki küçük ölçü'],
@@ -495,7 +501,7 @@ export class ObjectCardSection {
       label: 'Dinlenme',
       name: 'DC1.Prd.CL.01',
       context: 'DC1',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '8 hosts · 214 VMs · CPU 41%',
       force: null,
@@ -507,7 +513,7 @@ export class ObjectCardSection {
       label: 'Hover · ad altı çizili',
       name: 'DC1.Prd.CL.02',
       context: 'DC1',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '8 hosts · 197 VMs · CPU 36%',
       force: 'hover',
@@ -519,7 +525,7 @@ export class ObjectCardSection {
       label: 'Seçili · çift çizgi',
       name: 'DC2.Prd.CL.02',
       context: 'DC2',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '8 hosts · 205 VMs · CPU 44%',
       force: null,
@@ -531,7 +537,7 @@ export class ObjectCardSection {
       label: 'Klavye odağı · hâle',
       name: 'DC1.TnD.CL.01',
       context: 'DC1',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '6 hosts · 162 VMs · CPU 22%',
       force: 'focus',
@@ -567,7 +573,7 @@ export class ObjectCardSection {
   protected readonly compact: Compact[] = [
     {
       name: 'DC1.Prd.CL.01',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '8 hosts · 214 VMs',
       cpu: 41,
@@ -576,7 +582,7 @@ export class ObjectCardSection {
     },
     {
       name: 'DC1.Prd.CL.02',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '8 hosts · 197 VMs',
       cpu: 36,
@@ -585,7 +591,7 @@ export class ObjectCardSection {
     },
     {
       name: 'DC1.TnD.CL.01',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '6 hosts · 162 VMs',
       cpu: 22,
@@ -594,7 +600,7 @@ export class ObjectCardSection {
     },
     {
       name: 'DC2.Prd.CL.01',
-      status: 'watch',
+      status: 'warning',
       statusText: 'Watch',
       summary: '231 VMs',
       cpu: 52,
@@ -603,7 +609,7 @@ export class ObjectCardSection {
     },
     {
       name: 'DC2.Prd.CL.02',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '8 hosts · 205 VMs',
       cpu: 44,

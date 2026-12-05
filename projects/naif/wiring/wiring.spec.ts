@@ -9,7 +9,7 @@ const FABRIC: NaifWiringNode[] = [
     sublabel: 'SET switch',
     column: 0,
     ports: [
-      { id: 'p1', label: 'SLOT 3 Port 1', meta: '25G · RDMA', status: 'ok' },
+      { id: 'p1', label: 'SLOT 3 Port 1', meta: '25G · RDMA', status: 'success' },
       { id: 'p2', label: 'SLOT 3 Port 2', meta: 'PFC 3', status: 'critical' },
     ],
   },
@@ -26,7 +26,7 @@ const FABRIC: NaifWiringNode[] = [
 ];
 
 const LINKS: NaifWiringLink[] = [
-  { id: 'l1', from: 'p1', to: 'a11', status: 'ok' },
+  { id: 'l1', from: 'p1', to: 'a11', status: 'success' },
   { id: 'l2', from: 'p2', to: 'a12', status: 'critical', label: 'PFC 3 ≠ 4' },
 ];
 

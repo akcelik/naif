@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**
@@ -42,16 +42,16 @@ export interface NaifValidationState {
  * The library's own: the entry gives it out as `ɵnaifValidationMark`, for
  * `naif-field`.
  */
-export function naifValidationMark(status: NaifValidationStatus): NaifStatusState | null {
+export function naifValidationMark(status: NaifValidationStatus): NaifStatus | null {
   switch (status) {
     case 'ok':
-      return 'ok';
+      return 'success';
     case 'warning':
-      return 'watch';
+      return 'warning';
     case 'error':
       return 'critical';
     case 'accent':
-      return 'info';
+      return 'accent';
     default:
       return null;
   }
@@ -73,7 +73,7 @@ export function naifValidationMark(status: NaifValidationStatus): NaifStatusStat
   selector: 'naif-cell-status, [naif-cell-status]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifLoadingLine, NaifStatus],
+  imports: [NaifIcon, NaifLoadingLine, NaifBadge],
   template: `@switch (shape()) {
     @case ('checking') {
       <span class="naif-cell-status__words" [attr.aria-live]="announce() ? 'polite' : null">{{
@@ -93,9 +93,9 @@ export function naifValidationMark(status: NaifValidationStatus): NaifStatusStat
       }}</span>
     }
     @case ('mark') {
-      <naif-status [state]="mark()!" [attr.aria-live]="announce() ? 'polite' : null">{{
+      <naif-badge [status]="mark()!" [attr.aria-live]="announce() ? 'polite' : null">{{
         state().message ?? ''
-      }}</naif-status>
+      }}</naif-badge>
     }
     @case ('words') {
       <span class="naif-cell-status__words" [attr.aria-live]="announce() ? 'polite' : null">{{
@@ -159,7 +159,7 @@ export function naifValidationMark(status: NaifValidationStatus): NaifStatusStat
       .naif-cell-status[data-naif-tone='info'] .naif-cell-status__icon {
         color: var(--nf-text-tertiary);
       }
-      .naif-cell-status .naif-status {
+      .naif-cell-status .naif-badge {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;

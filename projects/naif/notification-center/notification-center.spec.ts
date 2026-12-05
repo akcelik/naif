@@ -106,7 +106,7 @@ describe('NaifNotificationCenter', () => {
     expect(first.querySelector('.naif-notification-center__object')!.textContent).toBe(
       'SQL-PRD-01',
     );
-    expect(first.querySelector('.naif-status')!.classList).toContain('naif-status--ok');
+    expect(first.querySelector('.naif-badge')!.classList).toContain('naif-badge--success');
     const time = first.querySelector('time')!;
     expect(time.getAttribute('datetime')).toMatch(/Z$/);
     expect(first.classList).toContain('naif-notification-center__item--unread');

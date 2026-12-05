@@ -20,7 +20,7 @@ import {
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer, NaifLayerOptions } from '@akcelik/naif/overlay';
 import { NaifState } from '@akcelik/naif/state';
-import { NaifStatusState } from '@akcelik/naif/status';
+import type { NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**
@@ -36,7 +36,7 @@ export interface NaifWiringPort {
   /** The reading beside it — "25G · RDMA", "not heard". */
   meta?: string;
   /** Its state, as its dot. */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   /** The card behind the port — model, address, driver — on hover and focus, and always as text. */
   detail?: NaifWiringDetail;
   /**
@@ -90,7 +90,7 @@ export interface NaifWiringLink {
   /** The port the other end lands on. */
   to: string;
   /** The cable's state: what the two ends' disagreement is worth. */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   /** `dashed`: inferred rather than observed. */
   style?: 'solid' | 'dashed';
   /** A word on the cable itself — "PFC 3 ≠ 4", "6 flaps in 1 h". */
@@ -107,12 +107,10 @@ export interface NaifWiringPortEvent {
 /** Painting order: a problem is never drawn under a cable that agrees. */
 const WEIGHT: Record<string, number> = {
   none: 0,
-  off: 0,
-  unknown: 1,
-  ok: 1,
-  info: 2,
-  pending: 2,
-  watch: 3,
+  neutral: 1,
+  success: 1,
+  accent: 2,
+  warning: 3,
   critical: 4,
 };
 /** Where in its own strip a label may sit, best first. */
@@ -412,10 +410,10 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         font: var(--nf-type-body);
         color: var(--nf-text-primary);
       }
-      .naif-wiring[data-on='ok'] {
+      .naif-wiring[data-on='success'] {
         --naif-wiring-on: var(--nf-status-ok);
       }
-      .naif-wiring[data-on='watch'] {
+      .naif-wiring[data-on='warning'] {
         --naif-wiring-on: var(--nf-status-watch);
       }
       .naif-wiring[data-on='critical'] {
@@ -494,16 +492,16 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         color: var(--nf-text-primary);
         text-align: start;
       }
-      .naif-wiring__port[data-status='ok'] {
+      .naif-wiring__port[data-status='success'] {
         --naif-wiring-dot: var(--nf-status-ok);
       }
-      .naif-wiring__port:is([data-status='info'], [data-status='pending']) {
+      .naif-wiring__port[data-status='accent'] {
         --naif-wiring-dot: var(--nf-accent);
       }
-      .naif-wiring__port:is([data-status='off'], [data-status='unknown']) {
+      .naif-wiring__port[data-status='neutral'] {
         --naif-wiring-dot: var(--nf-text-tertiary);
       }
-      .naif-wiring__port[data-status='watch'] {
+      .naif-wiring__port[data-status='warning'] {
         --naif-wiring-dot: var(--nf-status-watch);
       }
       .naif-wiring__port[data-status='critical'] {
@@ -580,14 +578,13 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         stroke: var(--nf-text-tertiary);
         stroke-width: var(--nf-line);
       }
-      .naif-wiring__link--ok {
+      .naif-wiring__link--success {
         stroke: var(--nf-status-ok);
       }
-      .naif-wiring__link--info,
-      .naif-wiring__link--pending {
+      .naif-wiring__link--accent {
         stroke: var(--nf-accent);
       }
-      .naif-wiring__link--watch {
+      .naif-wiring__link--warning {
         stroke: var(--nf-status-watch);
       }
       .naif-wiring__link--critical {
@@ -878,7 +875,7 @@ export class NaifWiring {
   protected readonly onTone = computed(() => {
     const id = this.selected();
     const status = this.links().find((l) => l.id === id)?.status;
-    return status === 'ok' || status === 'watch' || status === 'critical' ? status : null;
+    return status === 'success' || status === 'warning' || status === 'critical' ? status : null;
   });
 
   constructor() {
@@ -1354,7 +1351,8 @@ export class NaifWiring {
         const far = l.from === port.id ? l.to : l.from;
         const end = ports.get(far);
         const where = end ? `${end.node.label} ${end.port.label}` : far;
-        const tone = l.status ? `, ${this.words.linkState[l.status]}` : '';
+        const said = l.status ? this.words.linkState[l.status] : '';
+        const tone = said ? `, ${said}` : '';
         return `${where}${tone}${l.label ? ` — ${l.label}` : ''}`;
       });
     if (!out.length) return port.unlinked ?? (this.unlinkedText() || this.words.notWired);

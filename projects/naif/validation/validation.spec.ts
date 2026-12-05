@@ -64,10 +64,10 @@ function field() {
 
 describe('naifValidationMark', () => {
   it('a verdict is a status mark; a fact or a check under way has none', () => {
-    expect(naifValidationMark('ok')).toBe('ok');
-    expect(naifValidationMark('warning')).toBe('watch');
+    expect(naifValidationMark('ok')).toBe('success');
+    expect(naifValidationMark('warning')).toBe('warning');
     expect(naifValidationMark('error')).toBe('critical');
-    expect(naifValidationMark('accent')).toBe('info');
+    expect(naifValidationMark('accent')).toBe('accent');
     expect(naifValidationMark('info')).toBeNull();
     expect(naifValidationMark('checking')).toBeNull();
     expect(naifValidationMark('idle')).toBeNull();
@@ -98,13 +98,13 @@ describe('NaifCellStatus', () => {
   it('a verdict is a status — the mark and the reason — said politely', () => {
     const { host, set } = cell();
     set({ status: 'error', message: 'Port 5986 closed' });
-    const status = host.querySelector('.naif-status') as HTMLElement;
-    expect(status.classList).toContain('naif-status--critical');
+    const status = host.querySelector('.naif-badge') as HTMLElement;
+    expect(status.classList).toContain('naif-badge--critical');
     expect(status.textContent).toContain('Port 5986 closed');
     expect(status.getAttribute('aria-live')).toBe('polite');
     expect(host.getAttribute('data-naif-tone')).toBe('error');
     set({ status: 'warning', message: 'Slow' });
-    expect(host.querySelector('.naif-status')?.classList).toContain('naif-status--watch');
+    expect(host.querySelector('.naif-badge')?.classList).toContain('naif-badge--warning');
   });
 
   it('an icon of the page’s own stands in for the mark; a fact is not announced', () => {
@@ -112,7 +112,7 @@ describe('NaifCellStatus', () => {
     cmp.icon.set('arrow-u');
     cmp.announce.set(false);
     set({ status: 'accent', message: 'Update available' });
-    expect(host.querySelector('.naif-status')).toBeNull();
+    expect(host.querySelector('.naif-badge')).toBeNull();
     expect(host.querySelector('.naif-cell-status__icon')).not.toBeNull();
     const words = host.querySelector('.naif-cell-status__words') as HTMLElement;
     expect(words.textContent?.trim()).toBe('Update available');
@@ -120,7 +120,7 @@ describe('NaifCellStatus', () => {
     cmp.icon.set('');
     set({ status: 'info', message: 'Last checked 10:42' });
     fixture.detectChanges();
-    expect(host.querySelector('.naif-status')).toBeNull();
+    expect(host.querySelector('.naif-badge')).toBeNull();
     expect(host.textContent?.trim()).toBe('Last checked 10:42');
   });
 });
@@ -146,7 +146,7 @@ describe('NaifField required and validationState', () => {
     expect(el.querySelector('.naif-field__checking')).toBeNull();
     const state = el.querySelector('.naif-field__state') as HTMLElement;
     expect(state.getAttribute('aria-live')).toBe('polite');
-    expect(state.querySelector('.naif-status--ok')?.textContent).toContain('Reachable');
+    expect(state.querySelector('.naif-badge--success')?.textContent).toContain('Reachable');
   });
 
   it('an error state makes the control invalid and is an alert', () => {
@@ -156,7 +156,7 @@ describe('NaifField required and validationState', () => {
     expect(el.querySelector('.naif-field')?.classList).toContain('naif-field--error');
     const state = el.querySelector('.naif-field__state') as HTMLElement;
     expect(state.getAttribute('role')).toBe('alert');
-    expect(state.querySelector('.naif-status--critical')).not.toBeNull();
+    expect(state.querySelector('.naif-badge--critical')).not.toBeNull();
   });
 
   it('a field error is stronger than the state', () => {

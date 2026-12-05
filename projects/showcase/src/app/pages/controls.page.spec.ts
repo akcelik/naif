@@ -44,7 +44,7 @@ describe('the controls chapter', () => {
     expect(matrixRegion, 'the button matrix scrolls on its own').not.toBeNull();
     expect(matrixRegion.getAttribute('tabindex')).toBe('0');
     expect(matrixRegion.getAttribute('aria-label')).toBe('Buton durumları');
-    const table = page.querySelector('#status table')!;
+    const table = page.querySelector('#badge table')!;
     const tableRegion = table.closest('[role="region"]')!;
     expect(tableRegion, 'the status table scrolls on its own').not.toBeNull();
     expect(tableRegion.getAttribute('tabindex')).toBe('0');

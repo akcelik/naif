@@ -158,20 +158,20 @@ function build(): Fleet {
     ],
     'HV-DC2-N03': (c) => [
       vm('SQL-PRD-01', c, {
-        status: 'watch',
+        status: 'warning',
         statusText: 'CPU 71%',
         info: 'Windows Server 2022 · 16 vCPU · 128 GB',
       }),
     ],
     'HV-DC2-N04': (c) => [
       vm('MQ-PRD-01', c, {
-        status: 'watch',
+        status: 'warning',
         statusText: 'Drift · 2',
         info: 'RHEL 9.4 · 4 vCPU · 16 GB',
       }),
       vm('BATCH-NGT-07', c, {
         off: true,
-        status: 'watch',
+        status: 'warning',
         statusText: 'Off · drift 1',
         info: 'Windows Server 2022 · 4 vCPU · 16 GB',
       }),
@@ -185,7 +185,7 @@ function build(): Fleet {
   ];
   const dc2 = [
     cluster('DC2.Prd.CL.01', 'HV-DC2-A', split(231, 8), 'PRD', 1, {
-      status: 'watch',
+      status: 'warning',
       statusText: 'Memory 74%',
     }),
     cluster('DC2.Prd.CL.02', 'HV-DC2-B', split(205, 8), 'PRD', 2),

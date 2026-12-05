@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { NAIF_TEXT, NaifText } from '@akcelik/naif/text';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
 
 /** What a live view is doing. */
 export type NaifLiveState = 'live' | 'connecting' | 'reconnecting' | 'paused' | 'stale';
@@ -24,10 +24,10 @@ export type NaifLiveLabels = NaifText['live'];
  * lost connection is watched; paused is closed (a ring); stale is unknown —
  * the dashed ring and quiet words, never green or amber.
  */
-const STATUS: Record<NaifLiveState, NaifStatusState> = {
-  live: 'ok',
+const STATUS: Record<NaifLiveState, NaifStatus | NaifStatusExtra> = {
+  live: 'success',
   connecting: 'pending',
-  reconnecting: 'watch',
+  reconnecting: 'warning',
   paused: 'off',
   stale: 'unknown',
 };
@@ -55,9 +55,9 @@ const STATUS: Record<NaifLiveState, NaifStatusState> = {
   selector: 'naif-live-indicator',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifStatus],
-  template: `<naif-status class="naif-live__status" [state]="status()" [asOf]="asOf()"
-    ><span class="naif-live__text">{{ text() }}</span></naif-status
+  imports: [NaifBadge],
+  template: `<naif-badge class="naif-live__status" [status]="status()" [asOf]="asOf()"
+    ><span class="naif-live__text">{{ text() }}</span></naif-badge
   >`,
   host: {
     class: 'naif-live',

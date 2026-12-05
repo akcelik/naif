@@ -120,7 +120,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 })
 export class LegendSection {
   protected readonly states: NaifLegendItem[] = [
-    { label: 'Running', value: 33, status: 'ok' },
+    { label: 'Running', value: 33, status: 'success' },
     { label: 'Stopped', value: 8 },
     { label: 'Saved', value: 3, ink: 2 },
     { label: 'Failed', value: 0, status: 'critical', muted: true },

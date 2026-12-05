@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 import { NaifMenu, NaifMenuItem } from '@akcelik/naif/menu';
 import { NaifProblem } from '@akcelik/naif/state';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NaifDatagrid } from './datagrid';
 import { provideNaifDatagridText } from './datagrid-text';
 import {
@@ -241,7 +241,7 @@ class Short {
 
 /** A grid whose read fails, or answers in part (review R-29). */
 @Component({
-  imports: [NaifDatagrid, NaifDatagridCell, NaifStatus],
+  imports: [NaifDatagrid, NaifDatagridCell, NaifBadge],
   template: `<naif-datagrid
     label="Virtual machines"
     noun="virtual machines"
@@ -251,7 +251,7 @@ class Short {
     (retry)="retried = retried + 1"
   >
     <ng-template naifDatagridCell="state" let-vm>
-      <naif-status [state]="vm.state === 'Off' ? 'off' : 'ok'">{{ vm.state }}</naif-status>
+      <naif-badge [status]="vm.state === 'Off' ? 'off' : 'success'">{{ vm.state }}</naif-badge>
     </ng-template>
   </naif-datagrid>`,
 })
@@ -842,7 +842,9 @@ describe('NaifDatagrid', () => {
       expect(menu.hidden).toBe(true);
       expect(document.activeElement).toBe(more);
       // Shift keeps the browser's menu.
-      expect(right(rows()[1].querySelector('td')!, { shiftKey: true }).defaultPrevented).toBe(false);
+      expect(right(rows()[1].querySelector('td')!, { shiftKey: true }).defaultPrevented).toBe(
+        false,
+      );
       expect(menu.hidden).toBe(true);
     });
 
@@ -1079,9 +1081,9 @@ describe('NaifDatagrid', () => {
       expect(rows).toHaveLength(5);
       expect([...rows].every((r) => r.classList.contains('naif-datagrid__tone--muted'))).toBe(true);
       expect(
-        el.querySelector('tr.naif-datagrid__row naif-status')?.classList,
+        el.querySelector('tr.naif-datagrid__row naif-badge')?.classList,
         'a status in a stale row is unknown, never green',
-      ).toContain('naif-status--unknown');
+      ).toContain('naif-badge--unknown');
       const band = el.querySelector('.naif-datagrid__problem naif-state')!;
       expect(band.classList).toContain('naif-state--stale');
       expect(band.textContent).toContain('Data as of 11:46 — HV-DC2-N05 has not reported since.');

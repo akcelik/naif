@@ -1,43 +1,70 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifStatus, NaifStatusState } from './status';
+import { NaifStatusDot } from './status-dot';
+import { NaifBadge, NaifBadgeStatus } from './badge';
+import { NaifStatusExtra } from './status';
 
 @Component({
-  imports: [NaifStatus],
+  imports: [NaifBadge],
   template: `
-    <naif-status
-      [state]="state()"
+    <naif-badge
+      [status]="state()"
+      [solid]="solid()"
+      [tone]="tone()"
       [rollup]="rollup()"
       [stale]="stale()"
       [asOf]="asOf()"
-      [srLabel]="srLabel()"
-      >{{ words() }}</naif-status
+      [label]="label()"
+      >{{ words() }}</naif-badge
     >
   `,
 })
 class Host {
-  state = signal<NaifStatusState>('ok');
+  state = signal<NaifBadgeStatus | NaifStatusExtra>('success');
+  solid = signal(false);
+  tone = signal('');
   rollup = signal(false);
   stale = signal(false);
   asOf = signal<Date | string | null>(null);
-  srLabel = signal('');
+  label = signal('');
   words = signal('Running');
 }
 
-const STATES: NaifStatusState[] = ['ok', 'info', 'pending', 'off', 'watch', 'critical', 'unknown'];
+const STATES: (NaifBadgeStatus | NaifStatusExtra)[] = [
+  'neutral',
+  'accent',
+  'success',
+  'warning',
+  'critical',
+  'off',
+  'pending',
+  'unknown',
+];
+
+@Component({
+  imports: [NaifBadge],
+  template: `<naif-badge>Draft</naif-badge>`,
+})
+class Bare {}
+
+@Component({
+  imports: [NaifBadge, NaifStatusDot],
+  template: `<naif-badge status="warning"><naif-status-dot status="warning" />Drift</naif-badge>`,
+})
+class WithDot {}
 
 function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
-  const status = (fixture.nativeElement as HTMLElement).querySelector('naif-status') as HTMLElement;
+  const status = (fixture.nativeElement as HTMLElement).querySelector('naif-badge') as HTMLElement;
   return { fixture, host: fixture.componentInstance, status };
 }
 
-describe('NaifStatus', () => {
+describe('NaifBadge', () => {
   it('draws a hidden mark before the words', () => {
     const { status } = setup();
-    const mark = status.querySelector('.naif-status__mark') as HTMLElement;
+    const mark = status.querySelector('.naif-badge__mark') as HTMLElement;
     expect(mark, 'the mark').toBeTruthy();
     expect(mark.getAttribute('aria-hidden')).toBe('true');
     expect(status.firstElementChild, 'the mark comes first').toBe(mark);
@@ -49,11 +76,39 @@ describe('NaifStatus', () => {
     for (const state of STATES) {
       host.state.set(state);
       fixture.detectChanges();
-      expect(status.classList, `${state} has its class`).toContain(`naif-status--${state}`);
-      const others = STATES.filter((s) => s !== state).map((s) => `naif-status--${s}`);
+      expect(status.classList, `${state} has its class`).toContain(`naif-badge--${state}`);
+      const others = STATES.filter((s) => s !== state).map((s) => `naif-badge--${s}`);
       for (const other of others)
         expect(status.classList.contains(other), `${state} is not ${other}`).toBe(false);
     }
+  });
+
+  it("is neutral by default, as UIStruct's badge is", () => {
+    const fixture = TestBed.createComponent(Bare);
+    fixture.detectChanges();
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('naif-badge')!;
+    expect(badge.classList).toContain('naif-badge--neutral');
+  });
+
+  it('takes solid and tone and draws neither: no fill, no colour of its own', () => {
+    const { fixture, host, status } = setup();
+    host.state.set('critical');
+    host.solid.set(true);
+    host.tone.set('var(--prod-acc)');
+    fixture.detectChanges();
+    expect(status.classList, 'the state still draws').toContain('naif-badge--critical');
+    expect(status.getAttribute('style'), 'no colour reaches the mark').toBeNull();
+    expect(status.querySelector('.naif-badge__mark'), 'the dot stays').toBeTruthy();
+  });
+
+  it('a badge that holds its own icon or dot draws no mark of its own', () => {
+    const fixture = TestBed.createComponent(WithDot);
+    fixture.detectChanges();
+    document.body.appendChild(fixture.nativeElement);
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('naif-badge')!;
+    const mark = badge.querySelector('.naif-badge__mark') as HTMLElement;
+    expect(getComputedStyle(mark).display).toBe('none');
+    fixture.nativeElement.remove();
   });
 
   it('a rollup keeps the state class and adds the ring', () => {
@@ -61,8 +116,8 @@ describe('NaifStatus', () => {
     host.state.set('critical');
     host.rollup.set(true);
     fixture.detectChanges();
-    expect(status.classList).toContain('naif-status--critical');
-    expect(status.classList).toContain('naif-status--rollup');
+    expect(status.classList).toContain('naif-badge--critical');
+    expect(status.classList).toContain('naif-badge--rollup');
   });
 
   it('stale data is never green: ok is drawn as unknown', () => {
@@ -70,13 +125,13 @@ describe('NaifStatus', () => {
     host.asOf.set(new Date(2026, 11, 1, 11, 46));
     host.stale.set(true);
     fixture.detectChanges();
-    expect(status.classList, 'stale ok is unknown').toContain('naif-status--unknown');
-    expect(status.classList.contains('naif-status--ok'), 'stale ok is not ok').toBe(false);
-    expect(status.classList).toContain('naif-status--stale');
+    expect(status.classList, 'stale ok is unknown').toContain('naif-badge--unknown');
+    expect(status.classList.contains('naif-badge--success'), 'stale ok is not ok').toBe(false);
+    expect(status.classList).toContain('naif-badge--stale');
 
     host.stale.set(false);
     fixture.detectChanges();
-    expect(status.classList, 'fresh again, ok again').toContain('naif-status--ok');
+    expect(status.classList, 'fresh again, ok again').toContain('naif-badge--success');
   });
 
   it('stale data of any state is drawn as unknown', () => {
@@ -84,8 +139,8 @@ describe('NaifStatus', () => {
     host.state.set('critical');
     host.stale.set(true);
     fixture.detectChanges();
-    expect(status.classList).toContain('naif-status--unknown');
-    expect(status.classList.contains('naif-status--critical')).toBe(false);
+    expect(status.classList).toContain('naif-badge--unknown');
+    expect(status.classList.contains('naif-badge--critical')).toBe(false);
   });
 
   it('asOf reads "· as of HH:mm" in local time, with the ISO UTC instant on hover', () => {
@@ -94,7 +149,7 @@ describe('NaifStatus', () => {
     const when = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 11, 46, 0);
     host.asOf.set(when);
     fixture.detectChanges();
-    const asOf = status.querySelector('.naif-status__as-of') as HTMLElement;
+    const asOf = status.querySelector('.naif-badge__as-of') as HTMLElement;
     const time = asOf.querySelector('time') as HTMLTimeElement;
     expect(asOf.textContent, 'local wall-clock time, 24-hour').toBe(' · as of 11:46');
     const iso = when.toISOString().replace('.000Z', 'Z');
@@ -119,31 +174,31 @@ describe('NaifStatus', () => {
 
   it('no asOf, or an unreadable one, draws no time', () => {
     const { fixture, host, status } = setup();
-    expect(status.querySelector('.naif-status__as-of')).toBeNull();
+    expect(status.querySelector('.naif-badge__as-of')).toBeNull();
     host.asOf.set('not a date');
     fixture.detectChanges();
-    expect(status.querySelector('.naif-status__as-of')).toBeNull();
+    expect(status.querySelector('.naif-badge__as-of')).toBeNull();
   });
 
   it('stale with no time still says so, in words: never only "Running"', () => {
     const { fixture, host, status } = setup();
     host.stale.set(true);
     fixture.detectChanges();
-    expect(status.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· out of date');
+    expect(status.querySelector('.naif-badge__as-of')?.textContent?.trim()).toBe('· out of date');
     expect(
       status.textContent?.replace(/\s+/g, ' ').trim(),
       'a space before the dot: never "Running· out of date"',
     ).toMatch(/\S · out of date$/);
   });
 
-  it('srLabel adds the state word for a screen reader only', () => {
+  it('label adds the state word for a screen reader only', () => {
     const { fixture, host, status } = setup();
-    expect(status.querySelector('.naif-status__sr')).toBeNull();
-    host.state.set('watch');
+    expect(status.querySelector('.naif-badge__sr')).toBeNull();
+    host.state.set('warning');
     host.words.set('CPU 71%');
-    host.srLabel.set('Watch');
+    host.label.set('Watch');
     fixture.detectChanges();
-    const sr = status.querySelector('.naif-status__sr') as HTMLElement;
+    const sr = status.querySelector('.naif-badge__sr') as HTMLElement;
     expect(sr.textContent).toBe('Watch: ');
     expect(status.textContent?.trim()).toBe('Watch: CPU 71%');
   });

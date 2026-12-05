@@ -37,7 +37,7 @@ import {
   NaifShellView,
   NaifStatStrip,
   NaifStat,
-  NaifStatus,
+  NaifBadge,
   NaifTab,
   NaifTabs,
   NaifTaskRef,
@@ -203,7 +203,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifField,
     NaifInput,
     NaifIcon,
-    NaifStatus,
+    NaifBadge,
     NaifBreadcrumb,
     NaifPageHeader,
     NaifTabs,
@@ -232,7 +232,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             <input naif-input type="search" placeholder="Search objects, tasks and settings" />
           </naif-field>
           <button naif-button class="jobs" variant="ghost" size="s" (click)="tasks.showPanel(true)">
-            <naif-status state="info">{{ runningWords() }}</naif-status>
+            <naif-badge status="accent">{{ runningWords() }}</naif-badge>
           </button>
           <button
             naif-button
@@ -307,7 +307,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             [context]="selected().path[0] ?? ''"
             [heading]="selected().name"
           >
-            <naif-status state="ok">Online</naif-status>
+            <naif-badge status="success">Online</naif-badge>
             <button naif-button icon="refresh" (click)="rescan()">Rescan</button>
             <button
               naif-button

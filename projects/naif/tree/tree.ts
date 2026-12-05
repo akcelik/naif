@@ -97,10 +97,10 @@ interface Drawn {
   active: boolean;
   state: string | null;
   /** The signal's mark: a filled dot, a ring (trouble inside), a dashed ring (unknown). */
-  mark: 'watch' | 'critical' | 'unknown' | null;
+  mark: 'warning' | 'critical' | 'unknown' | null;
   ring: boolean;
   /** A closed branch with its own state and worse below it: that worse, as a ring beside (D-1). */
-  inside: 'watch' | 'critical' | null;
+  inside: 'warning' | 'critical' | null;
   /** An open lazy branch whose children are asked for: `aria-busy`. */
   busy: boolean;
   /** The object has a menu (a row action is given; not a group, not a waiting line). */
@@ -556,7 +556,7 @@ interface Drawn {
         background: var(--naif-tree-mark);
         --naif-tree-mark: var(--nf-text-tertiary);
       }
-      .naif-tree__dot--watch {
+      .naif-tree__dot--warning {
         --naif-tree-mark: var(--nf-status-watch);
       }
       .naif-tree__dot--critical {
@@ -838,12 +838,12 @@ export class NaifTree {
       let said = node.off ? this.text.off : '';
       const own = naifTreeSeverity(node.status);
       if (own) {
-        mark = node.status as 'watch' | 'critical' | 'unknown';
+        mark = node.status as 'warning' | 'critical' | 'unknown';
         said += this.text.state(node.statusText || this.text.stateWords[mark]);
         // A closed node keeps its own state and still says what worse is
         // under it (D-1; UIStruct d2f0515): the ring stands beside the dot.
         if (row.branch && !row.open && row.worst > own && row.worst >= 2) {
-          inside = row.worst === 3 ? 'critical' : 'watch';
+          inside = row.worst === 3 ? 'critical' : 'warning';
           said += this.text.issueInside;
         }
       } else if (row.branch && !row.open && row.worst === 1) {
@@ -851,7 +851,7 @@ export class NaifTree {
         mark = 'unknown';
         said += this.text.unknownInside;
       } else if (row.branch && !row.open && row.worst) {
-        mark = row.worst === 3 ? 'critical' : 'watch';
+        mark = row.worst === 3 ? 'critical' : 'warning';
         ring = true;
         said += this.text.issueInside;
       }

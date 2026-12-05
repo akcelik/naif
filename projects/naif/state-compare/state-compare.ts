@@ -26,7 +26,7 @@ import {
   NaifDatagridToolbar,
   NaifDatagridToolbarEnd,
 } from '@akcelik/naif/datagrid';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NaifDensityMode } from '@akcelik/naif/theme';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
@@ -158,7 +158,7 @@ const ACTION = 'naif-state-compare__act';
     NaifDatagridRowAction,
     NaifDatagridToolbar,
     NaifDatagridToolbarEnd,
-    NaifStatus,
+    NaifBadge,
     NaifTooltip,
   ],
   template: `<naif-datagrid
@@ -263,23 +263,23 @@ const ACTION = 'naif-state-compare__act';
       <ng-template naifDatagridCell="status" let-r>
         @switch (r.comparison.state) {
           @case ('drift') {
-            <naif-status state="watch"
+            <naif-badge status="warning"
               >{{ text.drift }}
               @if (r.since; as t) {
                 · {{ text.since }}
                 <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time>
               }
-            </naif-status>
+            </naif-badge>
           }
           @case ('pending') {
-            <naif-status state="pending">{{ text.pending }}</naif-status>
+            <naif-badge status="pending">{{ text.pending }}</naif-badge>
           }
           @case ('unknown') {
-            <naif-status state="unknown" [asOf]="r.property.asOf">{{ text.unknown }}</naif-status>
+            <naif-badge status="unknown" [asOf]="r.property.asOf">{{ text.unknown }}</naif-badge>
           }
           @default {
-            <naif-status state="ok"
-              ><span class="naif-state-compare__quiet">{{ text.inSync }}</span></naif-status
+            <naif-badge status="success"
+              ><span class="naif-state-compare__quiet">{{ text.inSync }}</span></naif-badge
             >
           }
         }

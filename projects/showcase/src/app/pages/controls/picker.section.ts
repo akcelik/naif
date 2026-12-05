@@ -65,7 +65,7 @@ const INVENTORY: NaifTreeNode[] = [
       N('Nodes', 'group', [
         N('HV-DC2-N01', 'host'),
         N('HV-DC2-N02', 'host'),
-        N('HV-DC2-N03', 'host', undefined, { status: 'watch', statusText: 'Memory 81%' }),
+        N('HV-DC2-N03', 'host', undefined, { status: 'warning', statusText: 'Memory 81%' }),
       ]),
     ]),
     N('DC2.TnD.CL.01', 'cluster', [N('HV-DC2-T01', 'host')]),

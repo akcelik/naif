@@ -16,7 +16,7 @@ export interface NaifTreeText {
   /** Heard after a node's name for its own state: ", Degraded". */
   state: (words: string) => string;
   /** A state's word when the node gives none (`statusText`). */
-  stateWords: { watch: string; critical: string; unknown: string };
+  stateWords: { warning: string; critical: string; unknown: string };
   /** Heard after a closed branch's name when trouble is inside it. */
   issueInside: string;
   /** Heard after a closed branch's name when nothing worse is inside but something is not known. */
@@ -39,7 +39,7 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   noMatch: (query) => ({ head: 'No objects match ', query: `“${query}”`, tail: '.' }),
   clearFilter: 'Clear filter',
   state: (words) => `, ${words}`,
-  stateWords: { watch: 'Watch', critical: 'Critical', unknown: 'Unknown' },
+  stateWords: { warning: 'Watch', critical: 'Critical', unknown: 'Unknown' },
   issueInside: ', issue inside',
   unknownInside: ', unknown inside',
   off: ', Off',

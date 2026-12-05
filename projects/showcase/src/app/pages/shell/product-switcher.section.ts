@@ -6,7 +6,7 @@ import {
   NaifMenuItemDescription,
   NaifProductItem,
   NaifProductSwitcher,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -19,7 +19,7 @@ const PRODUCTS: NaifProductItem[] = [
     name: 'Compute',
     icon: 'vm',
     description: 'All 46 hosts healthy',
-    status: 'ok',
+    status: 'success',
     href: '#product-switcher',
   },
   {
@@ -28,7 +28,7 @@ const PRODUCTS: NaifProductItem[] = [
     shortLabel: 'Recovery',
     icon: 'replicate',
     description: '2 VMs past RPO',
-    status: 'watch',
+    status: 'warning',
     href: '#product-switcher',
   },
   {
@@ -61,7 +61,7 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
     NaifMenuItem,
     NaifMenuItemDescription,
     NaifProductSwitcher,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="product-switcher" aria-labelledby="product-switcher-h">
@@ -134,9 +134,9 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
                     [attr.href]="p.href"
                   >
                     {{ p.name }}
-                    <naif-status naifMenuItemDescription [state]="p.status!">{{
+                    <naif-badge naifMenuItemDescription [status]="p.status!">{{
                       p.description
-                    }}</naif-status>
+                    }}</naif-badge>
                   </a>
                 }
               }
@@ -159,7 +159,7 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
           ['shortLabelWidth', 'number', '600', 'Bu genişliğin altında kısa ad'],
           ['(opened)', 'void', '—', 'Menü açıldı'],
           ['(itemSelect)', 'NaifProductItem', '—', 'Ürün seçildi (UIStruct select)'],
-          ['NaifProductItem.status', 'NaifStatusState', '—', 'Sağlık satırının durumu'],
+          ['NaifProductItem.status', 'NaifStatus', '—', 'Sağlık satırının durumu'],
           ['NaifProductItem.routerLink · href', 'NaifRouterLink · string', '—', 'Bağlantı olarak'],
           [
             'NaifProductItem.disabled · disabledReason',

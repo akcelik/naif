@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifStatusState } from '@akcelik/naif/status';
+import type { NaifStatus } from '@akcelik/naif/status';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
 /**
@@ -25,7 +25,7 @@ export interface NaifLegendItem {
   /** The count or reading at the row's end, as it should be read. */
   value?: string | number;
   /** A state's colour for the swatch: a green "Running", a red "Failed". */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   /** With no status, which ink (default 1). */
   ink?: NaifChartInk;
   /** What the swatch looks like: a fill, a dot, a solid line, a dashed line. */
@@ -260,18 +260,16 @@ export interface NaifLegendItem {
       .naif-legend__swatch--ink-4 {
         --naif-legend-ink: var(--nf-line-control);
       }
-      .naif-legend__swatch--ok {
+      .naif-legend__swatch--success {
         --naif-legend-ink: var(--nf-status-ok);
       }
-      .naif-legend__swatch--info,
-      .naif-legend__swatch--pending {
+      .naif-legend__swatch--accent {
         --naif-legend-ink: var(--nf-accent);
       }
-      .naif-legend__swatch--off,
-      .naif-legend__swatch--unknown {
+      .naif-legend__swatch--neutral {
         --naif-legend-ink: var(--nf-text-tertiary);
       }
-      .naif-legend__swatch--watch {
+      .naif-legend__swatch--warning {
         --naif-legend-ink: var(--nf-status-watch);
       }
       .naif-legend__swatch--critical {

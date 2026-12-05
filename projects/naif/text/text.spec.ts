@@ -6,7 +6,7 @@ import { NaifCombobox, NaifOption } from '@akcelik/naif/combobox';
 import { NaifDialog } from '@akcelik/naif/dialog';
 import { NaifField, NaifCopy } from '@akcelik/naif/field';
 import { NaifMeter } from '@akcelik/naif/meter';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NaifTag } from '@akcelik/naif/tag';
 import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
 
@@ -20,14 +20,14 @@ import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
     NaifDialog,
     NaifField,
     NaifMeter,
-    NaifStatus,
+    NaifBadge,
     NaifTag,
   ],
   template: `
     <naif-tag removable>Üretim</naif-tag>
     <naif-copy text="01JDZ8K4" />
     <naif-meter [value]="null" />
-    <naif-status state="ok" stale>Çalışıyor</naif-status>
+    <naif-badge status="success" stale>Çalışıyor</naif-badge>
     <naif-breadcrumb [items]="[{ label: 'DC2' }]" />
     <naif-field label="Politika">
       <naif-combobox><naif-option value="a">A</naif-option></naif-combobox>
@@ -61,7 +61,7 @@ describe('provideNaifText (R-42)', () => {
     expect(el.querySelector('naif-tag button')?.getAttribute('aria-label')).toBe('Üretim kaldır');
     expect(el.querySelector('naif-copy button')?.getAttribute('aria-label')).toBe('Kopyala');
     expect(el.querySelector('naif-meter')?.getAttribute('aria-label')).toBe('Okunmadı');
-    expect(el.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· eski');
+    expect(el.querySelector('.naif-badge__as-of')?.textContent?.trim()).toBe('· eski');
     expect(el.querySelector('naif-breadcrumb nav')?.getAttribute('aria-label')).toBe('Konum');
     expect(el.querySelector('.naif-combobox__value')?.textContent?.trim()).toBe('Seçin…');
     expect(el.querySelector('[data-naif-dialog-close]')?.getAttribute('aria-label')).toBe('Kapat');

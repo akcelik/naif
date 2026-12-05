@@ -23,8 +23,9 @@ import {
   NaifSheet,
   NaifState,
   NaifStateKind,
+  NaifBadge,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
   NaifTree,
   NaifTreeNode,
   NaifTreePanel,
@@ -44,7 +45,7 @@ interface Vm {
 interface HostRow {
   id: string;
   name: string;
-  state: NaifStatusState;
+  state: NaifStatus | NaifStatusExtra;
   stateText: string;
   stale: boolean;
   vms: number | null;
@@ -54,7 +55,7 @@ interface HostRow {
 
 interface Cluster {
   name: string;
-  status: NaifStatusState;
+  status: NaifStatus | NaifStatusExtra;
   statusText: string;
   summary: string;
   cpu: number;
@@ -91,7 +92,7 @@ const HOSTS: HostRow[] = [
   {
     id: 'n02',
     name: 'HV-DC2-N02',
-    state: 'ok',
+    state: 'success',
     stateText: 'Up',
     stale: false,
     vms: 39,
@@ -101,7 +102,7 @@ const HOSTS: HostRow[] = [
   {
     id: 'n03',
     name: 'HV-DC2-N03',
-    state: 'ok',
+    state: 'success',
     stateText: 'Up',
     stale: false,
     vms: 31,
@@ -111,7 +112,7 @@ const HOSTS: HostRow[] = [
   {
     id: 'n05',
     name: 'HV-DC2-N05',
-    state: 'ok',
+    state: 'success',
     stateText: 'Unknown',
     stale: true,
     // The last values it sent: drawn grey, never as if live (§19).
@@ -132,7 +133,7 @@ const HOST_COLUMNS: NaifDatagridColumn<HostRow>[] = [
 const CLUSTERS: Cluster[] = [
   {
     name: 'DC2.Prd.CL.01',
-    status: 'watch',
+    status: 'warning',
     statusText: 'Watch',
     summary: '8 hosts · 231 VMs',
     cpu: 52,
@@ -140,7 +141,7 @@ const CLUSTERS: Cluster[] = [
   },
   {
     name: 'DC2.Prd.CL.02',
-    status: 'ok',
+    status: 'success',
     statusText: 'Healthy',
     summary: '8 hosts · 197 VMs',
     cpu: 36,
@@ -196,7 +197,7 @@ const byId = (r: { id: string }) => r.id;
     NaifInput,
     NaifSheet,
     NaifState,
-    NaifStatus,
+    NaifBadge,
     NaifTree,
     NaifTreePanel,
   ],
@@ -417,7 +418,7 @@ const byId = (r: { id: string }) => r.id;
               @for (v of volumes; track v.name) {
                 <li class="row">
                   <span class="mono">{{ v.name }}</span>
-                  <naif-status state="ok">Online</naif-status>
+                  <naif-badge status="success">Online</naif-badge>
                   <span class="num"
                     >{{ v.used }}<span class="unit"> {{ v.unit }}</span></span
                   >
@@ -525,11 +526,11 @@ const byId = (r: { id: string }) => r.id;
                 [framed]="false"
               >
                 <ng-template naifDatagridCell="state" let-h>
-                  <naif-status
-                    [state]="h.state"
+                  <naif-badge
+                    [status]="h.state"
                     [stale]="h.stale"
                     [asOf]="h.stale ? lastSeen : null"
-                    >{{ h.stateText }}</naif-status
+                    >{{ h.stateText }}</naif-badge
                   >
                 </ng-template>
               </naif-datagrid>

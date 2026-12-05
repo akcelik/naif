@@ -4,7 +4,8 @@ import {
   NaifCard,
   NaifCardContext,
   NaifKind,
-  NaifStatusState,
+  NaifStatus,
+  NaifStatusExtra,
   NaifTree,
   NaifTreeId,
   NaifTreeNode,
@@ -67,10 +68,10 @@ const SIGNALS: NaifTreeNode[] = [
   N('Nodes', 'group', {}, [
     N('HV-DC2-N02', 'host', { count: 39 }, vms('S02', 3)),
     N('HV-DC2-N03', 'host', { count: 1 }, [
-      N('SQL-PRD-01', 'vm', { status: 'watch', statusText: 'CPU 71%' }),
+      N('SQL-PRD-01', 'vm', { status: 'warning', statusText: 'CPU 71%' }),
     ]),
     N('HV-DC2-N04', 'host', { count: 2 }, [
-      N('MQ-PRD-01', 'vm', { status: 'watch', statusText: 'Drift · 2' }),
+      N('MQ-PRD-01', 'vm', { status: 'warning', statusText: 'Drift · 2' }),
       N('BATCH-NGT-07', 'vm', { off: true }),
     ]),
     N('HV-DC2-N05', 'host', { status: 'critical', statusText: 'Unreachable' }),
@@ -78,7 +79,7 @@ const SIGNALS: NaifTreeNode[] = [
       N('CBS-APP-06', 'vm', { status: 'unknown' }),
       N('CBS-APP-07', 'vm', { status: 'unknown' }),
     ]),
-    N('HV-DC2-N07', 'host', { status: 'watch', statusText: 'Memory 74%', count: 1 }, [
+    N('HV-DC2-N07', 'host', { status: 'warning', statusText: 'Memory 74%', count: 1 }, [
       N('SQL-PRD-02', 'vm', { status: 'critical', statusText: 'Failed' }),
     ]),
   ]),
@@ -122,7 +123,7 @@ const STATES: RowState[] = [
   {
     title: 'Seçili · odak',
     note: 'İkisi birlikte: ton ve hâle.',
-    nodes: [N('SQL-PRD-01', 'vm', { status: 'watch', statusText: 'CPU 71%' })],
+    nodes: [N('SQL-PRD-01', 'vm', { status: 'warning', statusText: 'CPU 71%' })],
     state: 'focus',
     selected: 'SQL-PRD-01',
   },
@@ -452,7 +453,7 @@ if (d &gt; 0)
           ['name', 'string', '—', 'Taşarsa üç nokta, tamamı ipucunda'],
           [
             'status / statusText',
-            'NaifStatusState / string',
+            'NaifStatus | NaifStatusExtra / string',
             '—',
             'watch, critical nokta; unknown kesik halka; söz ekran okuyucuya',
           ],
@@ -732,7 +733,7 @@ export class TreeSection {
     const node = path?.at(-1) as InventoryNode | undefined;
     if (!path || !node || !(node.kind in NAIF_KINDS)) return null;
     const above = path.slice(0, -1).filter((p) => p.kind !== 'group');
-    const status: NaifStatusState = node.status ?? (node.off ? 'off' : 'ok');
+    const status: NaifStatus | NaifStatusExtra = node.status ?? (node.off ? 'off' : 'success');
     return {
       kind: node.kind as NaifKind,
       name: node.name,

@@ -376,9 +376,9 @@ describe('NaifTimeSeries', () => {
     const { paths, labels, el, words, plot } = setup((h) => h.stale.set(NOW - 30 * MIN));
     expect(paths('--stale').length, 'each series has a stale tail').toBe(2);
     expect(labels()[0].getAttribute('class')).toContain('naif-time-series__label--stale');
-    const status = el.querySelector('naif-status')!;
+    const status = el.querySelector('naif-badge')!;
     expect(words(status)).toContain('Stale · as of');
-    expect(status.classList).toContain('naif-status--unknown');
+    expect(status.classList).toContain('naif-badge--unknown');
     expect(plot().getAttribute('aria-label')).toContain(
       `Data is stale since ${clock.format(NOW - 30 * MIN)}.`,
     );
@@ -392,7 +392,7 @@ describe('NaifTimeSeries', () => {
         { name: 'CPU', points: CPU.filter((p) => (p.t as number) <= lastGood) },
       ]),
     );
-    expect(words(el.querySelector('naif-status')), 'five-minute data, silent for thirty').toContain(
+    expect(words(el.querySelector('naif-badge')), 'five-minute data, silent for thirty').toContain(
       'Stale · as of',
     );
     expect(plot().getAttribute('aria-label')).toContain(
@@ -405,7 +405,7 @@ describe('NaifTimeSeries', () => {
     const { el } = setup((h) =>
       h.series.set([{ name: 'Memory', points: MEMORY.filter((p) => (p.t as number) <= lastGood) }]),
     );
-    expect(el.querySelector('naif-status')).toBeNull();
+    expect(el.querySelector('naif-badge')).toBeNull();
   });
 
   it('a read that failed: the error in the plot’s place, and Retry asks again (R-29)', () => {
@@ -424,7 +424,7 @@ describe('NaifTimeSeries', () => {
     const { el, host, words } = setup((h) =>
       h.problem.set({ kind: 'error', asOf: NOW - 30 * MIN }),
     );
-    expect(words(el.querySelector('naif-status'))).toContain('Stale · as of');
+    expect(words(el.querySelector('naif-badge'))).toContain('Stale · as of');
     const retry = [...el.querySelectorAll<HTMLButtonElement>('.naif-chart__aside button')].find(
       (b) => b.textContent?.trim() === 'Retry',
     )!;

@@ -185,7 +185,7 @@ describe('NaifLedger', () => {
     const why = event.querySelector('.naif-ledger__detail')!;
     expect(why.classList, 'status-critical').toContain('naif-ledger__detail--failed');
     expect(text(why)).toBe('Guest is powered off — remediation needs a running VM.');
-    expect(result.querySelector('naif-status')?.classList).toContain('naif-status--critical');
+    expect(result.querySelector('naif-badge')?.classList).toContain('naif-badge--critical');
     expect(text(result)).toBe('Failed');
   });
 
@@ -200,7 +200,7 @@ describe('NaifLedger', () => {
     expect(meter.getAttribute('aria-valuenow')).toBe('64');
     expect(meter.getAttribute('aria-hidden'), 'the words say it').toBe('true');
     expect(text(result)).toBe('Running · 64%');
-    expect(result.querySelector('naif-status'), 'no dot: the line is the mark').toBeNull();
+    expect(result.querySelector('naif-badge'), 'no dot: the line is the mark').toBeNull();
 
     // A share not known: the line drifts — the loading line, hidden from AT.
     fixture.componentInstance.entries.update((list) =>
@@ -218,7 +218,7 @@ describe('NaifLedger', () => {
   it('says an ending as a status, and a duration with its units apart', () => {
     const { row, cells } = setup();
     const rescan = cells(row('rescan'));
-    expect(rescan[4].querySelector('.naif-status--ok')).toBeTruthy();
+    expect(rescan[4].querySelector('.naif-badge--success')).toBeTruthy();
     expect(text(rescan[4])).toBe('Succeeded');
     expect(text(rescan[5])).toBe('4.1 s');
     expect(rescan[5].classList, 'numbers to the right').toContain('naif-datagrid__end');
@@ -230,7 +230,7 @@ describe('NaifLedger', () => {
     expect(text(cells(row('migration'))[5])).toBe('2 m 14 s');
     expect(text(cells(row('backup'))[5])).toBe('1 h 06 m');
     const cancelled = cells(row('maintenance'));
-    expect(cancelled[4].querySelector('.naif-status--off'), 'a ring: closed').toBeTruthy();
+    expect(cancelled[4].querySelector('.naif-badge--off'), 'a ring: closed').toBeTruthy();
     expect(text(cancelled[4])).toBe('Cancelled');
     expect(text(cancelled[5]), 'no duration: a quiet dash').toBe('—');
   });

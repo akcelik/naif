@@ -745,7 +745,7 @@ export class NaifMenuItem {
  *
  *   <a naif-menu-item routerLink="/recovery" [selected]="true">
  *     Site Recovery
- *     <naif-status naifMenuItemDescription state="watch">2 VMs past RPO</naif-status>
+ *     <naif-badge naifMenuItemDescription status="warning">2 VMs past RPO</naif-badge>
  *   </a>
  */
 @Directive({

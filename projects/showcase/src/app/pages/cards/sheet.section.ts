@@ -5,8 +5,9 @@ import {
   NaifSheetActions,
   NaifSheetFooter,
   NaifSheetRow,
+  NaifBadge,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -16,7 +17,7 @@ interface Operation {
   at: string;
   verb: string;
   object: string;
-  state: NaifStatusState;
+  state: NaifStatus | NaifStatusExtra;
   said: string;
 }
 
@@ -32,7 +33,7 @@ interface Operation {
     NaifSheetActions,
     NaifSheetFooter,
     NaifSheetRow,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="sheet" aria-labelledby="sheet-h">
@@ -86,7 +87,7 @@ interface Operation {
                   <span class="op__what"
                     >{{ op.verb }} <span class="op__object">{{ op.object }}</span></span
                   >
-                  <naif-status class="op__state" [state]="op.state">{{ op.said }}</naif-status>
+                  <naif-badge class="op__state" [status]="op.state">{{ op.said }}</naif-badge>
                 </li>
               }
             </ol>
@@ -131,7 +132,9 @@ interface Operation {
                 @for (v of owners; track v[0]) {
                   <li naifSheetRow class="vol">
                     <span class="mono">{{ v[0] }}</span>
-                    <naif-status [state]="v[1] === 'Up' ? 'ok' : 'info'">{{ v[1] }}</naif-status>
+                    <naif-badge [status]="v[1] === 'Up' ? 'success' : 'accent'">{{
+                      v[1]
+                    }}</naif-badge>
                   </li>
                 }
               </ul>
@@ -232,14 +235,14 @@ export class SheetSection {
       at: '11:40',
       verb: 'Reconcile',
       object: 'DC2.TnD.VG.01',
-      state: 'ok',
+      state: 'success',
       said: 'Completed',
     },
     {
       at: '11:32',
       verb: 'Rescan CSVs on',
       object: 'DC2.TnD.CL.01',
-      state: 'info',
+      state: 'accent',
       said: 'Running · 64%',
     },
     {
@@ -253,7 +256,7 @@ export class SheetSection {
       at: '10:48',
       verb: 'Create checkpoint of',
       object: 'MQ-PRD-01',
-      state: 'ok',
+      state: 'success',
       said: 'Completed',
     },
   ];

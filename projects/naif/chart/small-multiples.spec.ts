@@ -228,7 +228,7 @@ describe('NaifSmallMultiples', () => {
         .querySelectorAll('.naif-small-multiples__cell')[4]
         .querySelector('.naif-small-multiples__line--stale'),
     ).not.toBeNull();
-    expect(words(el.querySelector('naif-status')), 'the others are fresh: no band mark').toBe('');
+    expect(words(el.querySelector('naif-badge')), 'the others are fresh: no band mark').toBe('');
     const said = figure().getAttribute('aria-label')!;
     expect(said).toContain('Stale: HV-DC2-N05, HV-DC2-N06.');
     expect(said, 'a stale value is no breach').not.toContain('HV-DC2-N06 78%');
@@ -263,7 +263,7 @@ describe('NaifSmallMultiples', () => {
     expect(value(5).classList, 'stale is never a breach').not.toContain(
       'naif-small-multiples__value--watch',
     );
-    expect(words(el.querySelector('naif-status'))).toContain('Stale · as of');
+    expect(words(el.querySelector('naif-badge'))).toContain('Stale · as of');
   });
 
   it('opens every series as a datagrid in place', () => {

@@ -27,7 +27,7 @@ import {
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import {
   NAIF_LEDGER_COLUMNS,
@@ -56,8 +56,8 @@ interface EntryView {
 }
 
 /** The status mark of each state that ended. */
-const STATUS: Record<Exclude<NaifLedgerState, 'running'>, NaifStatusState> = {
-  done: 'ok',
+const STATUS: Record<Exclude<NaifLedgerState, 'running'>, NaifStatus | NaifStatusExtra> = {
+  done: 'success',
   failed: 'critical',
   cancelled: 'off',
 };
@@ -107,7 +107,7 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
     NaifLoadingLine,
     NaifMeter,
     NaifState,
-    NaifStatus,
+    NaifBadge,
     NaifTooltip,
   ],
   viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
@@ -173,7 +173,7 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
           <span>{{ v.words }}</span>
         </span>
       } @else {
-        <naif-status [state]="statusOf(e.state)">{{ v.words }}</naif-status>
+        <naif-badge [status]="statusOf(e.state)">{{ v.words }}</naif-badge>
       }
     </ng-template>
     <ng-template naifDatagridCell="duration" let-e>
@@ -408,8 +408,8 @@ export class NaifLedger {
     e.id ?? `${naifLedgerDate(e.at).getTime()}\u0000${e.event}\u0000${e.object ?? ''}`;
   protected readonly nameOf = (e: NaifLedgerEntry): string => e.event;
 
-  protected statusOf(state: NaifLedgerState): NaifStatusState {
-    return state === 'running' ? 'info' : STATUS[state];
+  protected statusOf(state: NaifLedgerState): NaifStatus | NaifStatusExtra {
+    return state === 'running' ? 'accent' : STATUS[state];
   }
 
   /**

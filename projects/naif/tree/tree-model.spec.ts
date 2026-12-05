@@ -18,14 +18,14 @@ const N = (
 const TREE: NaifTreeNode[] = [
   N('DC1', 'datacenter', { count: 573 }, [N('DC1.Prd.CL.01', 'cluster')]),
   N('DC2', 'datacenter', {}, [
-    N('DC2.Prd.CL.01', 'cluster', { status: 'watch', statusText: 'Memory 74%' }),
+    N('DC2.Prd.CL.01', 'cluster', { status: 'warning', statusText: 'Memory 74%' }),
     N('DC2.TnD.CL.01', 'cluster', { status: 'critical', statusText: 'Degraded' }, [
       N('Nodes', 'group', { count: 3 }, [
         N('HV-DC2-N02', 'host', { count: 2 }, [
           N('CBS-APP-02', 'vm'),
           N('WEB-DMZ-03', 'vm', { off: true }),
         ]),
-        N('HV-DC2-N03', 'host', {}, [N('SQL-PRD-01', 'vm', { status: 'watch' })]),
+        N('HV-DC2-N03', 'host', {}, [N('SQL-PRD-01', 'vm', { status: 'warning' })]),
         N('HV-DC2-N05', 'host', { status: 'critical' }),
       ]),
       N('Storage', 'group', {}, [
@@ -59,7 +59,7 @@ describe('naifTreeIndex', () => {
       ]),
       N('CL2', 'cluster', {}, [
         N('H3', 'host', { status: 'unknown' }),
-        N('H4', 'host', { status: 'watch' }),
+        N('H4', 'host', { status: 'warning' }),
       ]),
     ]);
     expect(blind.entries.get('CL')?.worst, 'nothing known below').toBe(1);

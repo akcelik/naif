@@ -6,8 +6,9 @@ import {
   NaifDatagridColumn,
   NaifStateCompare,
   NaifStateProperty,
+  NaifBadge,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
   provideNaifStateCompareText,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -81,7 +82,7 @@ function reference(): NaifStateProperty[] {
 interface Rule {
   id: string;
   when: string;
-  state: NaifStatusState;
+  state: NaifStatus | NaifStatusExtra;
   stateText: string;
   cell: string;
   sample: string | null;
@@ -93,7 +94,7 @@ const RULES: Rule[] = [
   {
     id: 'sync',
     when: 'desired = configured = observed',
-    state: 'ok',
+    state: 'success',
     stateText: 'In sync',
     cell: 'None',
     sample: null,
@@ -113,7 +114,7 @@ const RULES: Rule[] = [
   {
     id: 'drift',
     when: 'configured ≠ observed',
-    state: 'watch',
+    state: 'warning',
     stateText: 'Drift · since 09:05',
     cell: 'Observed',
     sample: '512 MB',
@@ -123,7 +124,7 @@ const RULES: Rule[] = [
   {
     id: 'both',
     when: 'desired ≠ configured ≠ observed',
-    state: 'watch',
+    state: 'warning',
     stateText: 'Drift · since 09:05',
     cell: 'Configured and Observed',
     sample: null,
@@ -153,7 +154,7 @@ const RULES: Rule[] = [
     NaifDatagrid,
     NaifDatagridCell,
     NaifStateCompare,
-    NaifStatus,
+    NaifBadge,
   ],
   providers: [
     provideNaifStateCompareText({
@@ -247,8 +248,8 @@ const RULES: Rule[] = [
             [trackBy]="ruleId"
           >
             <ng-template naifDatagridCell="state" let-r>
-              <naif-status [state]="r.state"
-                ><span [class.quiet]="r.state === 'ok'">{{ r.stateText }}</span></naif-status
+              <naif-badge [status]="r.state"
+                ><span [class.quiet]="r.state === 'ok'">{{ r.stateText }}</span></naif-badge
               >
             </ng-template>
             <ng-template naifDatagridCell="cell" let-r>

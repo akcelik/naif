@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NaifFlow, NaifFlowEdge, NaifFlowNode, NaifFlowNodeTemplate } from './flow';
 
 const pair: NaifFlowNode[] = [
-  { id: 'a', label: 'node01', role: 'ACTIVE', status: 'ok' },
+  { id: 'a', label: 'node01', role: 'ACTIVE', status: 'success' },
   { id: 'b', label: 'node02', role: 'STANDBY' },
 ];
 
@@ -19,7 +19,7 @@ describe('NaifFlow — a chain', () => {
     const { el } = chain({ nodes: [...pair, { id: 'c', label: 'node03' }] });
     expect(el.querySelectorAll('.naif-flow__node').length).toBe(3);
     expect(el.querySelectorAll('.naif-flow__conn').length).toBe(2);
-    expect(el.querySelector('.naif-flow__node')?.getAttribute('data-status')).toBe('ok');
+    expect(el.querySelector('.naif-flow__node')?.getAttribute('data-status')).toBe('success');
   });
 
   it('is an image named by its path, live or not, and its words', () => {
@@ -78,7 +78,7 @@ class Fan {
   nodes = signal<NaifFlowNode[]>([
     { id: 'p1', label: 'Port profile A', column: 0, icon: 'tag', data: 4 },
     { id: 'p2', label: 'Port profile B', column: 0 },
-    { id: 'sw', label: 'mvs-01', column: 1, status: 'ok', sublabel: '2 uplinks' },
+    { id: 'sw', label: 'mvs-01', column: 1, status: 'success', sublabel: '2 uplinks' },
     { id: 'u1', label: 'uplink-1', column: 2 },
     { id: 'u2', label: 'uplink-2', column: 2 },
   ]);
@@ -86,7 +86,7 @@ class Fan {
     { from: 'p1', to: 'sw' },
     { from: 'p2', to: 'sw' },
     { from: 'sw', to: 'u1', label: 'LACP · 25G' },
-    { from: 'sw', to: 'u2', label: 'LACP · 25G', status: 'watch' },
+    { from: 'sw', to: 'u2', label: 'LACP · 25G', status: 'warning' },
   ]);
   columns = signal<(string | { heading: string; emptyText?: string })[]>([
     'Port profiles',
@@ -173,7 +173,7 @@ describe('NaifFlow — a fan-out', () => {
 
   it('a node that is the finding fills its box; its state is a dot', () => {
     const { box, host, fixture } = fan();
-    expect(box('sw').getAttribute('data-status')).toBe('ok');
+    expect(box('sw').getAttribute('data-status')).toBe('success');
     expect(box('sw').querySelector('.naif-flow__dot')).not.toBeNull();
     expect(box('p2').querySelector('.naif-flow__dot')).toBeNull();
     host.nodes.update((n) => n.map((x) => (x.id === 'sw' ? { ...x, emphasis: 'surface' } : x)));
@@ -288,7 +288,7 @@ describe('NaifFlow — the measured lines', () => {
     for (const d of paths) expect(d, 'square turns, no curve').not.toMatch(/[QC]/);
     expect(paths[0].startsWith('M 120 20')).toBe(true);
     expect(paths[2]).toMatch(/L 400 20$/);
-    expect(el.querySelector('.naif-flow__edge--watch')).not.toBeNull();
+    expect(el.querySelector('.naif-flow__edge--warning')).not.toBeNull();
     expect(el.querySelectorAll('.naif-flow__anchor').length).toBe(4);
   });
 });

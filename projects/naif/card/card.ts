@@ -18,7 +18,7 @@ import {
   type InputSignal,
 } from '@angular/core';
 import type { NaifIconKey } from '@akcelik/naif/icon';
-import { NAIF_STALE, NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NAIF_STALE, NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifGlyph, NaifKind } from '@akcelik/naif/glyph';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
@@ -177,7 +177,7 @@ export class NaifCardActions {}
   providers: [{ provide: NAIF_STALE, useFactory: () => inject(NaifCard).stale }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, NaifGlyph, NaifStatus],
+  imports: [NgTemplateOutlet, NaifGlyph, NaifBadge],
   template: `<ng-template #measuresSlot><ng-content select="[naif-card-measure]" /></ng-template>
     <ng-template #contextSlot><ng-content select="[naifCardContext]" /></ng-template>
     <ng-template #actionsSlot><ng-content select="[naifCardActions]" /></ng-template>
@@ -203,12 +203,12 @@ export class NaifCardActions {}
         <div class="naif-card__who">
           <ng-container [ngTemplateOutlet]="nameSlot" />
           <span class="naif-card__summary">
-            <naif-status
-              [state]="status()"
+            <naif-badge
+              [status]="status()"
               [stale]="stale()"
               [asOf]="asOf()"
-              [srLabel]="summarySr()"
-              >{{ summaryText() }}</naif-status
+              [label]="summarySr()"
+              >{{ summaryText() }}</naif-badge
             >
           </span>
         </div>
@@ -230,9 +230,9 @@ export class NaifCardActions {}
             <ng-container [ngTemplateOutlet]="nameSlot" />
           </div>
           <span class="naif-card__status">
-            <naif-status [state]="status()" [stale]="stale()" [asOf]="asOf()">{{
+            <naif-badge [status]="status()" [stale]="stale()" [asOf]="asOf()">{{
               statusText()
-            }}</naif-status>
+            }}</naif-badge>
           </span>
         </div>
         @if (measures().length) {
@@ -462,7 +462,7 @@ export class NaifCardActions {}
       }
       /* The normal state keeps quiet: the dot, and the counts in the
          tertiary ink. */
-      .naif-card__summary .naif-status--ok {
+      .naif-card__summary .naif-badge--success {
         color: var(--nf-text-tertiary);
       }
       .naif-card--compact .naif-card__measures {
@@ -553,7 +553,7 @@ export class NaifCard {
   /** Where the object lives: the LABEL reads "KIND · context". */
   readonly context = input('');
   /** The object's state (spec §9). */
-  readonly status = input<NaifStatusState>('ok');
+  readonly status = input<NaifStatus | NaifStatusExtra>('success');
   /** The state's word: "Healthy", "Up", "Running", "Watch". */
   readonly statusText = input('');
   /** The data is older than it should be: drawn as unknown, values grey. */
@@ -589,7 +589,7 @@ export class NaifCard {
   protected readonly words = inject(NAIF_TEXT);
   protected readonly kindLabel = computed(() => this.words.kinds[this.kind()]);
   /** The normal state keeps its word for the screen reader; any other says it. */
-  private readonly quiet = computed(() => this.status() === 'ok' && !this.stale());
+  private readonly quiet = computed(() => this.status() === 'success' && !this.stale());
   protected readonly summaryText = computed(() =>
     this.quiet() ? this.summary() : [this.statusText(), this.summary()].filter(Boolean).join(' · '),
   );

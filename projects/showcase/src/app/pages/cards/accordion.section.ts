@@ -9,7 +9,7 @@ import {
   NaifDialogFooter,
   NaifReadonly,
   NaifSheet,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -40,7 +40,7 @@ X-Signature: sha256=6f1c0e2a9b…
     NaifDialogFooter,
     NaifReadonly,
     NaifSheet,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="accordion" aria-labelledby="accordion-h">
@@ -142,7 +142,7 @@ X-Signature: sha256=6f1c0e2a9b…
                 </div>
               </naif-accordion-panel>
               <naif-accordion-panel heading="Disk 2 · data.vhdx">
-                <naif-status naifAccordionMeta state="watch">Changed</naif-status>
+                <naif-badge naifAccordionMeta status="warning">Changed</naif-badge>
                 <button naif-button size="s" variant="quiet" naifAccordionMeta>Undo</button>
                 <div class="facts">
                   <naif-readonly label="Size"

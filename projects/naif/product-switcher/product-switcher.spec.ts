@@ -9,7 +9,7 @@ const PRODUCTS: NaifProductItem[] = [
     name: 'Compute',
     icon: 'vm',
     description: 'All hosts healthy',
-    status: 'ok',
+    status: 'success',
     routerLink: '/compute?view=hosts',
   },
   {
@@ -18,7 +18,7 @@ const PRODUCTS: NaifProductItem[] = [
     shortLabel: 'Recovery',
     icon: 'replicate',
     description: '2 VMs past RPO',
-    status: 'watch',
+    status: 'warning',
     href: '/recovery',
   },
   {
@@ -96,9 +96,9 @@ describe('NaifProductSwitcher', () => {
   it('gives each line its health under the name, with its state', () => {
     const { line } = setup();
     const health = line('recovery').querySelector('.naif-menu-item__description')!;
-    expect(health.tagName).toBe('NAIF-STATUS');
+    expect(health.tagName).toBe('NAIF-BADGE');
     expect(health.textContent).toContain('2 VMs past RPO');
-    expect(health.classList).toContain('naif-status--watch');
+    expect(health.classList).toContain('naif-badge--warning');
     expect(line('recovery').querySelector('.naif-menu-item__label')!.textContent!.trim()).toBe(
       'Site Recovery',
     );

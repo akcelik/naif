@@ -30,7 +30,7 @@ import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { NaifState } from '@akcelik/naif/state';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NaifTag } from '@akcelik/naif/tag';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
@@ -120,9 +120,9 @@ export function naifCommandMatch(
   return within ? { score: starts ? 4 : 5, by: within } : null;
 }
 
-const STATUS: Partial<Record<NaifCommandBadgeStatus, NaifStatusState>> = {
-  success: 'ok',
-  warning: 'watch',
+const STATUS: Partial<Record<NaifCommandBadgeStatus, NaifStatus>> = {
+  success: 'success',
+  warning: 'warning',
   critical: 'critical',
 };
 
@@ -175,7 +175,7 @@ let nextId = 0;
     NaifKbd,
     NaifLoadingLine,
     NaifState,
-    NaifStatus,
+    NaifBadge,
     NaifTag,
   ],
   template: `@if (!native && open() && !inline()) {
@@ -272,9 +272,9 @@ let nextId = 0;
                       }
                       @if (row.item.badge; as badge) {
                         @if (statusOf(badge.status); as state) {
-                          <naif-status class="naif-command-palette__badge" [state]="state">{{
+                          <naif-badge class="naif-command-palette__badge" [status]="state">{{
                             badge.label
-                          }}</naif-status>
+                          }}</naif-badge>
                         } @else {
                           <naif-tag class="naif-command-palette__badge">{{ badge.label }}</naif-tag>
                         }
@@ -555,7 +555,7 @@ export class NaifCommandPalette {
     return `${this.listId}-option-${index}`;
   }
 
-  protected statusOf(status: NaifCommandBadgeStatus | undefined): NaifStatusState | null {
+  protected statusOf(status: NaifCommandBadgeStatus | undefined): NaifStatus | null {
     return (status && STATUS[status]) || null;
   }
 

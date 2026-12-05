@@ -13,7 +13,7 @@ import { NaifLegend, NaifLegendItem } from './legend';
 })
 class Host {
   items = signal<NaifLegendItem[]>([
-    { label: 'Running', value: 36, status: 'ok' },
+    { label: 'Running', value: 36, status: 'success' },
     { label: 'Stopped', value: 8, ink: 3 },
     { label: 'Failed', value: 0, status: 'critical', muted: true },
   ]);
@@ -43,7 +43,7 @@ describe('NaifLegend', () => {
     expect(rows[0].querySelector('.naif-legend__label')?.textContent).toBe('Running');
     expect(rows[0].querySelector('.naif-legend__value')?.textContent).toBe('36');
     expect(rows[0].querySelector('.naif-legend__swatch')?.classList).toContain(
-      'naif-legend__swatch--ok',
+      'naif-legend__swatch--success',
     );
     expect(rows[1].querySelector('.naif-legend__swatch')?.classList).toContain(
       'naif-legend__swatch--ink-3',

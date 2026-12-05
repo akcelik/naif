@@ -254,7 +254,7 @@ export class NaifSignIn {
   readonly glyph: InputSignal<NaifIconKey> = input<NaifIconKey>('app');
   /**
    * The band's tone. `critical` lays it on the danger plate, for the install
-   * where a mistake costs most; a state beside it (`naif-status`) carries
+   * where a mistake costs most; a state beside it (`naif-badge`) carries
    * its own colour on a neutral band.
    */
   readonly tone = input<NaifSignInTone>('neutral');

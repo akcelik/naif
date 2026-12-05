@@ -139,7 +139,7 @@ function firstLine(value: string): string {
  * - `partial`, `stale`: a line above the data that stays — a `status-watch`
  *   warning, which source and since when; the dashed ring of the unknown and
  *   "as of" — with a quiet Retry now (`retry`). The stale values themselves
- *   are drawn quiet by their own components (`naif-status [stale]`, a muted
+ *   are drawn quiet by their own components (`naif-badge [stale]`, a muted
  *   row): stale never looks green.
  * - `error`: a red dot and the heading in `status-critical`, what happened
  *   and what it affects, a mono code box (kind · source · request id,

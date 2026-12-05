@@ -25,7 +25,7 @@ import type {
   NaifLedgerEntry,
   NaifLedgerTextOverrides,
 } from '@akcelik/naif/ledger';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NaifToasts } from '@akcelik/naif/toast';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifShell } from './shell';
@@ -81,7 +81,7 @@ let nextId = 0;
   selector: 'footer[naif-taskbar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifLedger, NaifStatus, NaifTooltip],
+  imports: [NaifButton, NaifLedger, NaifBadge, NaifTooltip],
   template: `<span class="naif-taskbar__label naif-taskbar__head" [attr.lang]="text.lang">{{
       text.recentTasks
     }}</span>
@@ -98,7 +98,7 @@ let nextId = 0;
       <ul class="naif-taskbar__jobs" role="list">
         @for (t of recent(); track t.id) {
           <li class="naif-taskbar__job">
-            <naif-status [state]="stateOf(t)">{{ t.name }}</naif-status>
+            <naif-badge [status]="stateOf(t)">{{ t.name }}</naif-badge>
             @if (t.object) {
               <span class="naif-taskbar__object">{{ t.object }}</span>
             }
@@ -131,13 +131,13 @@ let nextId = 0;
         <span class="naif-taskbar__alarms">
           <span class="naif-taskbar__label" [attr.lang]="text.lang">{{ text.alarms }}</span>
           @if (a.critical) {
-            <naif-status state="critical">{{ text.critical(count(a.critical)) }}</naif-status>
+            <naif-badge status="critical">{{ text.critical(count(a.critical)) }}</naif-badge>
           }
           @if (a.watch) {
-            <naif-status state="watch">{{ text.watch(count(a.watch)) }}</naif-status>
+            <naif-badge status="warning">{{ text.watch(count(a.watch)) }}</naif-badge>
           }
           @if (!a.critical && !a.watch) {
-            <naif-status state="ok">{{ text.noAlarms }}</naif-status>
+            <naif-badge status="success">{{ text.noAlarms }}</naif-badge>
           }
         </span>
       }
@@ -518,8 +518,8 @@ export class NaifTaskbar {
     });
   }
 
-  protected stateOf(task: NaifTask): NaifStatusState {
-    return task.state === 'running' ? 'info' : task.state === 'done' ? 'ok' : 'critical';
+  protected stateOf(task: NaifTask): NaifStatus {
+    return task.state === 'running' ? 'accent' : task.state === 'done' ? 'success' : 'critical';
   }
 
   private entryOf(task: NaifTask): NaifLedgerEntry {

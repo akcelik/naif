@@ -10,7 +10,7 @@ import {
   NaifSignInArt,
   NaifSignInBand,
   NaifSignInMeta,
-  NaifStatus,
+  NaifBadge,
   NaifTag,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -34,7 +34,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifSignInArt,
     NaifSignInBand,
     NaifSignInMeta,
-    NaifStatus,
+    NaifBadge,
     NaifTag,
   ],
   template: `
@@ -128,7 +128,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="window window--b">
             <naif-sign-in product="Console" glyph="cl">
-              <div naifSignInBand><naif-status state="watch">Staging</naif-status></div>
+              <div naifSignInBand><naif-badge status="warning">Staging</naif-badge></div>
               <div naifSignInAbout>
                 <p>One console for the estate; every change it makes is recorded.</p>
               </div>

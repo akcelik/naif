@@ -12,7 +12,7 @@ import {
   signal,
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 
 /** Controls at the ribbon's end: a live indicator, a "Read now" button. */
@@ -26,11 +26,11 @@ export type NaifStateRibbonAlign = 'content' | 'full';
 export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 
 /** Each tone as a status mark (spec §9); neutral has none. */
-const MARK: Record<NaifStateRibbonTone, NaifStatusState | null> = {
+const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
   neutral: null,
-  accent: 'info',
-  success: 'ok',
-  warning: 'watch',
+  accent: 'accent',
+  success: 'success',
+  warning: 'warning',
   critical: 'critical',
 };
 
@@ -74,18 +74,18 @@ const MARK: Record<NaifStateRibbonTone, NaifStatusState | null> = {
   selector: 'naif-state-ribbon',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifStatus, NaifLoadingLine],
+  imports: [NaifBadge, NaifLoadingLine],
   template: `
     <div class="naif-state-ribbon__body">
       @if (state()) {
         @if (mark(); as m) {
-          <naif-status class="naif-state-ribbon__state" [state]="m">{{ state() }}</naif-status>
+          <naif-badge class="naif-state-ribbon__state" [status]="m">{{ state() }}</naif-badge>
         } @else {
           <span class="naif-state-ribbon__state">{{ state() }}</span>
         }
         <span class="naif-state-ribbon__sep" aria-hidden="true"></span>
       } @else if (mark(); as m) {
-        <naif-status class="naif-state-ribbon__state" [state]="m" />
+        <naif-badge class="naif-state-ribbon__state" [status]="m" />
       }
       <span class="naif-state-ribbon__detail"><ng-content /></span>
       <span class="naif-state-ribbon__actions"><ng-content select="[naifRibbonActions]" /></span>

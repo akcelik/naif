@@ -282,7 +282,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
             'state',
             'running | done | failed | cancelled',
             '—',
-            'Meter ve sözler; ok, critical, off',
+            'Meter ve sözler; success, critical, off',
           ],
           [
             'at / duration',

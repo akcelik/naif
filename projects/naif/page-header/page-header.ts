@@ -20,7 +20,7 @@ import { NgTemplateOutlet } from '@angular/common';
  * actions on the right.
  *
  *   <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01">
- *     <naif-status state="ok">Healthy</naif-status>
+ *     <naif-badge status="success">Healthy</naif-badge>
  *     <button naif-button icon="refresh">Rescan</button>
  *     <button naif-button variant="primary" icon="plus">Add CSV</button>
  *     <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"
@@ -32,7 +32,7 @@ import { NgTemplateOutlet } from '@angular/common';
  *   context is a name and keeps its own case (DC2.TnD.CL.01 stays so).
  *   `label` replaces the whole label, in capitals.
  * - A long name breaks after a dot, a dash or a slash, not inside a part.
- * - A projected `naif-status` sits after the name, on its baseline. Every
+ * - A projected `naif-badge` sits after the name, on its baseline. Every
  *   other projected element is an action: 8 px apart, on the right; on a
  *   narrow page they wrap under the name.
  * - The name is an `h1`; `level` lowers it where the page already has one.
@@ -88,7 +88,7 @@ import { NgTemplateOutlet } from '@angular/common';
                 </h1>
               }
             }
-            <ng-content select="naif-status" />
+            <ng-content select="naif-badge" />
           </div>
         </div>
       </div>

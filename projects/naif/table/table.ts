@@ -55,7 +55,7 @@ export interface NaifTableCellContext {
  * the directive's value:
  *
  *   <ng-template naifTableCell="state" let-row let-value="value">
- *     <naif-status [state]="row['ok'] ? 'ok' : 'critical'">{{ value }}</naif-status>
+ *     <naif-badge [status]="row['ok'] ? 'ok' : 'critical'">{{ value }}</naif-badge>
  *   </ng-template>
  */
 @Directive({ selector: '[naifTableCell]' })

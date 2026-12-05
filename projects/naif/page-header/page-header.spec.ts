@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifKind } from '@akcelik/naif/glyph';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
 import { NaifPageHeader } from './page-header';
 
 @Component({
-  imports: [NaifPageHeader, NaifStatus],
+  imports: [NaifPageHeader, NaifBadge],
   template: `
     <naif-page-header
       [kind]="kind()"
@@ -15,7 +15,7 @@ import { NaifPageHeader } from './page-header';
       [level]="level()"
       heading="DC2.TnD.VG.01"
     >
-      <naif-status state="ok">Healthy</naif-status>
+      <naif-badge status="success">Healthy</naif-badge>
       <button type="button" id="rescan">Rescan</button>
       <button type="button" id="add">Add CSV</button>
     </naif-page-header>
@@ -105,13 +105,13 @@ describe('NaifPageHeader', () => {
   it('the status sits beside the name, the rest are actions on the right', () => {
     const { el } = setup();
     const name = el.querySelector('.naif-page-header__name')!;
-    expect(name.querySelector('naif-status'), 'status on the name’s line').toBeTruthy();
+    expect(name.querySelector('naif-badge'), 'status on the name’s line').toBeTruthy();
     const actions = el.querySelector('.naif-page-header__actions')!;
     expect(Array.from(actions.querySelectorAll('button')).map((b) => b.id)).toEqual([
       'rescan',
       'add',
     ]);
-    expect(actions.querySelector('naif-status'), 'the status is not an action').toBeNull();
+    expect(actions.querySelector('naif-badge'), 'the status is not an action').toBeNull();
   });
 
   it('a header with no kind, icon, label or actions draws only its name', () => {

@@ -36,7 +36,7 @@ export interface NaifDatagridCellContext<T = any> {
  * group line, the tone — and puts this inside it.
  *
  *   <ng-template naifDatagridCell="state" let-vm>
- *     <naif-status [state]="vm.state">{{ vm.stateText }}</naif-status>
+ *     <naif-badge [status]="vm.state">{{ vm.stateText }}</naif-badge>
  *   </ng-template>
  */
 @Directive({ selector: 'ng-template[naifDatagridCell]' })

@@ -117,7 +117,7 @@ export class NaifWindows {
  * blocks the page and a drawer is pinned to an edge; neither is a window.
  *
  *   <naif-window [(open)]="open" [(minimized)]="min" heading="APP01" palette="dark">
- *     <naif-status naifWindowTitleMeta state="ok">Running</naif-status>
+ *     <naif-badge naifWindowTitleMeta status="success">Running</naif-badge>
  *     <button naifWindowActions naif-button variant="ghost" size="s">Send Ctrl+Alt+Del</button>
  *     …the console…
  *     <span naifWindowStatus>Connected · 1280 × 800</span>
@@ -731,7 +731,7 @@ export class NaifWindow {
  * icon, a count. The window is the context (UIStruct `strctWindowDockItem`):
  *
  *   <ng-template naifWindowDockItem let-w let-data="data">
- *     <naif-status [state]="stateOf(data)">{{ w.heading() }}</naif-status>
+ *     <naif-badge [status]="stateOf(data)">{{ w.heading() }}</naif-badge>
  *   </ng-template>
  */
 @Directive({ selector: 'ng-template[naifWindowDockItem]' })

@@ -8,7 +8,7 @@ import {
   NaifSectionHeaderActions,
   NaifSectionHeaderMeta,
   NaifSheet,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -35,7 +35,7 @@ import { ForceState } from '../shell/tabs.section';
     NaifSectionHeaderActions,
     NaifSectionHeaderMeta,
     NaifSheet,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="avatar" aria-labelledby="avatar-h">
@@ -217,7 +217,7 @@ import { ForceState } from '../shell/tabs.section';
             <naif-divider vertical />
             <button naif-button size="s" icon="snapshot">Snapshot</button>
             <naif-divider vertical />
-            <naif-status state="ok">Running</naif-status>
+            <naif-badge status="success">Running</naif-badge>
           </div>
         </ng-template>
       </app-demo>
@@ -268,7 +268,7 @@ import { ForceState } from '../shell/tabs.section';
               [headingLevel]="3"
               divider
             >
-              <naif-status naifSectionHeaderMeta state="ok">Tested</naif-status>
+              <naif-badge naifSectionHeaderMeta status="success">Tested</naif-badge>
               <button naif-button naifSectionHeaderActions size="s" class="edit">
                 Edit proxy…
               </button>
@@ -279,7 +279,7 @@ import { ForceState } from '../shell/tabs.section';
               description="Three certificates, one expires in 21 days."
               [headingLevel]="3"
             >
-              <naif-status naifSectionHeaderMeta state="watch">Expiring</naif-status>
+              <naif-badge naifSectionHeaderMeta status="warning">Expiring</naif-badge>
               <button naif-button naifSectionHeaderActions size="s">Renew…</button>
             </naif-section-header>
           </div>

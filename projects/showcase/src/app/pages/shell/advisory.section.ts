@@ -10,7 +10,7 @@ import {
   NaifPageHeader,
   NaifStat,
   NaifStatStrip,
-  NaifStatus,
+  NaifBadge,
   NaifTabs,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -37,7 +37,7 @@ import { VG_SECTIONS } from './tabs.section';
     NaifPageHeader,
     NaifStat,
     NaifStatStrip,
-    NaifStatus,
+    NaifBadge,
     NaifTabs,
   ],
   template: `
@@ -110,7 +110,7 @@ import { VG_SECTIONS } from './tabs.section';
           <div class="head">
             <naif-breadcrumb [items]="trail" aria-label="Breadcrumb, DC2.TnD.VG.01" />
             <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-              <naif-status state="ok">Healthy</naif-status>
+              <naif-badge status="success">Healthy</naif-badge>
               <button naif-button icon="refresh">Rescan</button>
               <button naif-button variant="primary" icon="plus">Add CSV</button>
               <button

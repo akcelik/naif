@@ -23,7 +23,7 @@ export class NaifSectionHeaderActions {}
  * "Proxy", "Time", "Certificates" on a settings page.
  *
  *   <naif-section-header heading="Proxy" description="How the appliance reaches the internet.">
- *     <naif-status naifSectionHeaderMeta state="ok">Tested</naif-status>
+ *     <naif-badge naifSectionHeaderMeta status="success">Tested</naif-badge>
  *     <button naif-button naifSectionHeaderActions size="s">Edit proxy…</button>
  *   </naif-section-header>
  *
