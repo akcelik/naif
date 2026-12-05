@@ -662,8 +662,9 @@ export class NaifEmptyState {
   /**
    * The title's heading level; `null` writes it as a paragraph — what a state
    * inside a place already named wants, so the outline gains no heading.
+   * Typed in full so the declarations print the levels in their order.
    */
-  readonly titleLevel = input<2 | 3 | 4 | 5 | 6 | null>(3);
+  readonly titleLevel: InputSignal<2 | 3 | 4 | 5 | 6 | null> = input<2 | 3 | 4 | 5 | 6 | null>(3);
   /** One sentence more: what it affects, what can be done now. */
   readonly description = input('');
   /** The glyph in the dashed box (empty, denied, notfound); empty takes the variant's own. */
