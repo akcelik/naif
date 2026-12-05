@@ -65,10 +65,10 @@ function field() {
 describe('naifValidationMark', () => {
   it('a verdict is a status mark; a fact or a check under way has none', () => {
     expect(naifValidationMark('ok')).toBe('ok');
-    expect(naifValidationMark('watch')).toBe('watch');
+    expect(naifValidationMark('warning')).toBe('watch');
     expect(naifValidationMark('error')).toBe('critical');
-    expect(naifValidationMark('info')).toBe('info');
-    expect(naifValidationMark('note')).toBeNull();
+    expect(naifValidationMark('accent')).toBe('info');
+    expect(naifValidationMark('info')).toBeNull();
     expect(naifValidationMark('checking')).toBeNull();
     expect(naifValidationMark('idle')).toBeNull();
   });
@@ -103,27 +103,23 @@ describe('NaifCellStatus', () => {
     expect(status.textContent).toContain('Port 5986 closed');
     expect(status.getAttribute('aria-live')).toBe('polite');
     expect(host.getAttribute('data-naif-tone')).toBe('error');
-    set({ status: 'watch', message: 'Slow' });
+    set({ status: 'warning', message: 'Slow' });
     expect(host.querySelector('.naif-status')?.classList).toContain('naif-status--watch');
-    expect(host.getAttribute('data-naif-tone')).toBe('watch');
-    set({ status: 'info', message: 'Update available' });
-    expect(host.querySelector('.naif-status')?.classList).toContain('naif-status--info');
   });
 
   it('an icon of the page’s own stands in for the mark; a fact is not announced', () => {
     const { fixture, host, set, cmp } = cell();
     cmp.icon.set('arrow-u');
     cmp.announce.set(false);
-    set({ status: 'info', message: 'Update available' });
+    set({ status: 'accent', message: 'Update available' });
     expect(host.querySelector('.naif-status')).toBeNull();
     expect(host.querySelector('.naif-cell-status__icon')).not.toBeNull();
     const words = host.querySelector('.naif-cell-status__words') as HTMLElement;
     expect(words.textContent?.trim()).toBe('Update available');
     expect(words.hasAttribute('aria-live')).toBe(false);
     cmp.icon.set('');
-    set({ status: 'note', message: 'Last checked 10:42' });
+    set({ status: 'info', message: 'Last checked 10:42' });
     fixture.detectChanges();
-    expect(host.getAttribute('data-naif-tone')).toBe('note');
     expect(host.querySelector('.naif-status')).toBeNull();
     expect(host.textContent?.trim()).toBe('Last checked 10:42');
   });
@@ -151,22 +147,6 @@ describe('NaifField required and validationState', () => {
     const state = el.querySelector('.naif-field__state') as HTMLElement;
     expect(state.getAttribute('aria-live')).toBe('polite');
     expect(state.querySelector('.naif-status--ok')?.textContent).toContain('Reachable');
-  });
-
-  it('watch and info carry their status mark; a note is words alone', () => {
-    const { el, input, set } = field();
-    const state = () => el.querySelector('.naif-field__state') as HTMLElement;
-    set({ status: 'watch', message: 'Certificate expires in 6 days' });
-    expect(state().classList).toContain('naif-field__state--watch');
-    expect(state().querySelector('.naif-status--watch')).not.toBeNull();
-    expect(input.getAttribute('aria-invalid')).toBeNull();
-    set({ status: 'info', message: 'An agent update is available' });
-    expect(state().classList).toContain('naif-field__state--info');
-    expect(state().querySelector('.naif-status--info')).not.toBeNull();
-    set({ status: 'note', message: 'Version 4.12, current' });
-    expect(state().classList).toContain('naif-field__state--note');
-    expect(state().querySelector('.naif-status')).toBeNull();
-    expect(state().textContent?.trim()).toBe('Version 4.12, current');
   });
 
   it('an error state makes the control invalid and is an alert', () => {

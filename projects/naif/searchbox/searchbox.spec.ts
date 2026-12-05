@@ -10,7 +10,7 @@ import { NaifSearchbox } from './searchbox';
         [(value)]="query"
         hint="Ctrl K"
         placeholder="Search VMs"
-        (searched)="searched.push($event)"
+        (search)="searched.push($event)"
       />
     </naif-field>
     <naif-field label="Command palette" labelHidden>
@@ -77,9 +77,12 @@ describe('NaifSearchbox', () => {
   });
 
   it('Enter searches; Esc with words clears them and stops there, with none it goes on', () => {
-    const { host, type, key } = setup();
+    const { host, type, key, input } = setup();
     type('db-01');
     key('Enter');
+    expect(host.searched).toEqual(['db-01']);
+    // The input's own native search event is not the output (UIStruct's name, K-60).
+    input.dispatchEvent(new Event('search', { bubbles: true }));
     expect(host.searched).toEqual(['db-01']);
     const outer = vi.fn();
     document.addEventListener('keydown', outer);

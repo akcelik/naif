@@ -78,25 +78,25 @@ describe('provideNaifText (R-42)', () => {
     const merged = TestBed.configureTestingModule({
       providers: [
         provideNaifText({
-          matrix: { states: { watch: 'uyarı' }, ofRow: (column) => `satırın ${column}` },
+          matrix: { states: { warning: 'uyarı' }, ofRow: (column) => `satırın ${column}` },
           timeline: { critical: 'başarısız' },
           presenceState: { busy: 'meşgul' },
           kinds: { vm: 'Sanal makine' },
         }),
       ],
     }).inject(NAIF_TEXT);
-    expect(merged.matrix.states.watch).toBe('uyarı');
-    expect(merged.matrix.states.ok, 'a sibling stays English').toBe('passed');
-    expect(merged.matrix.states.info).toBe('note');
+    expect(merged.matrix.states.warning).toBe('uyarı');
+    expect(merged.matrix.states.success, 'a sibling stays English').toBe('passed');
+    expect(merged.matrix.states.accent).toBe('note');
     expect(merged.matrix.worst, 'the group’s own words too').toBe('Worst');
     expect(merged.matrix.ofRow('Küme'), 'a function is given whole').toBe('satırın Küme');
     expect(merged.matrix.count('3', '4')).toBe('3 checks across 4 subjects');
-    expect(merged.timeline).toEqual({ ok: 'done', watch: 'warning', critical: 'başarısız' });
+    expect(merged.timeline).toEqual({ success: 'done', warning: 'warning', critical: 'başarısız' });
     expect(merged.presenceState).toEqual({ online: 'online', busy: 'meşgul', offline: 'offline' });
     expect(merged.kinds.vm).toBe('Sanal makine');
     expect(merged.kinds.host).toBe(NAIF_TEXT_EN.kinds.host);
     expect(merged.live).toBe(NAIF_TEXT_EN.live);
-    expect(NAIF_TEXT_EN.matrix.states.watch, 'the English words are left as they were').toBe(
+    expect(NAIF_TEXT_EN.matrix.states.warning, 'the English words are left as they were').toBe(
       'warning',
     );
   });

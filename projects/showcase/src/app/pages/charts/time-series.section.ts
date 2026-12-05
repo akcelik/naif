@@ -557,7 +557,7 @@ function stall(): NaifChartSeries[] {
           ['brush', 'boolean', 'false', 'Sürükleme ya da Shift + ← → bir zaman dilimi seçer'],
           ['zoom', 'boolean', 'false', 'Seçim yakınlaştırır; Esc, çift tık, Reset zoom geri alır'],
           ['[(zoomed)]', '[number, number] | null', 'null', 'Yakınlaşılan pencere, ms'],
-          ['(brushed)', '[number, number] | null', '—', 'Seçilen dilimin ilk ve son anı'],
+          ['(brushChange)', '[number, number] | null', '—', 'Seçilen dilimin ilk ve son anı'],
           ['[(range)]', '24h | 7d | 30d', '24h', 'Bandın sağındaki segmented'],
           ['ranges', 'NaifChartRange[]', 'üçü', 'Sunulanlar; biri ya da hiçbiri denetimi gizler'],
           ['now', 'Date | number | string', 'şimdi', 'Eksenin sağ ucu'],

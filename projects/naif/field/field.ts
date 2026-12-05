@@ -406,8 +406,8 @@ export abstract class NaifFieldControl {
         white-space: normal;
       }
       .naif-field__state--ok,
-      .naif-field__state--info,
-      .naif-field__state--note {
+      .naif-field__state--accent,
+      .naif-field__state--info {
         color: var(--nf-text-secondary);
       }
       .naif-field__checking.naif-loading-line {

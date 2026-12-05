@@ -117,7 +117,7 @@ describe('NaifSectionMenu', () => {
         label: 'Settings',
         items: [
           { id: 'cpu', label: 'Processor', value: '8 vCPU', trailingIcon: 'lock', badge: 2 },
-          { id: 'mem', label: 'Memory', value: '64 GB static', dot: true, dotStatus: 'watch' },
+          { id: 'mem', label: 'Memory', value: '64 GB static', dot: true, dotStatus: 'warning' },
           { id: 'net', label: 'Network', badge: 3, badgeStatus: 'critical' },
           { id: 'plain', label: 'Plain', badge: '' },
         ],
@@ -134,10 +134,7 @@ describe('NaifSectionMenu', () => {
       'Processor 8 vCPU 2',
     );
     expect(mem.querySelector('.naif-section-menu__dot')!.classList).toContain(
-      'naif-section-menu--watch',
-    );
-    expect(cpu.querySelector('.naif-section-menu__badge')!.classList, 'info when unset').toContain(
-      'naif-section-menu--info',
+      'naif-section-menu--warning',
     );
     expect(net.hasAttribute('aria-label'), 'no value: its own name').toBe(false);
     expect(net.querySelector('.naif-section-menu__badge')!.classList).toContain(

@@ -23,12 +23,11 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
 /**
- * The state a line's count or dot tells, in Naif's state words (spec §9):
- * `info` is UIStruct's `accent`, `ok` its `success`, `watch` its `warning`.
- * `info` is the plain one — a count, a mark — and is drawn neutral: in
+ * The state a line's count or dot tells (UIStruct's rail vocabulary).
+ * `accent` is the plain one — a count, a mark — and is drawn neutral: in
  * Naif colour is a state, and the accent is the hand's.
  */
-export type NaifMenuLinkStatus = 'info' | 'ok' | 'watch' | 'critical';
+export type NaifMenuLinkStatus = 'accent' | 'success' | 'warning' | 'critical';
 
 /** A line of a {@link NaifSectionMenu} (UIStruct `StrctMenuLink`). */
 export interface NaifMenuLink {
@@ -49,11 +48,11 @@ export interface NaifMenuLink {
   value?: string;
   /** A count at the end (a deviation count). */
   badge?: string | number;
-  /** The count's state; `info` (neutral) when unset. */
+  /** The count's state; `accent` (neutral) when unset. */
   badgeStatus?: NaifMenuLinkStatus;
   /** A small dot at the end, with no words ("unsaved changes"). */
   dot?: boolean;
-  /** The dot's state; `info` (neutral) when unset. */
+  /** The dot's state; `accent` (neutral) when unset. */
   dotStatus?: NaifMenuLinkStatus;
   /** A quiet icon at the end ("restart required"), before the count or dot. */
   trailingIcon?: NaifIconKey;
@@ -117,13 +116,13 @@ export interface NaifMenuSection {
       }
       @if (hasBadge(item)) {
         &ngsp;<span
-          class="naif-section-menu__badge naif-section-menu--{{ item.badgeStatus ?? 'info' }}"
+          class="naif-section-menu__badge naif-section-menu--{{ item.badgeStatus ?? 'accent' }}"
         >
           {{ item.badge }}
         </span>
       } @else if (item.dot) {
         <span
-          class="naif-section-menu__dot naif-section-menu--{{ item.dotStatus ?? 'info' }}"
+          class="naif-section-menu__dot naif-section-menu--{{ item.dotStatus ?? 'accent' }}"
         ></span>
       }
     </ng-template>
@@ -377,7 +376,7 @@ export interface NaifMenuSection {
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--naif-section-menu-ink);
       }
-      .naif-section-menu__badge:not(.naif-section-menu--info) {
+      .naif-section-menu__badge:not(.naif-section-menu--accent) {
         font-weight: 600;
       }
       .naif-section-menu__dot {
@@ -387,16 +386,16 @@ export interface NaifMenuSection {
         border-radius: 50%;
         background: var(--naif-section-menu-ink);
       }
-      .naif-section-menu--info {
+      .naif-section-menu--accent {
         --naif-section-menu-ink: var(--nf-text-tertiary);
       }
-      .naif-section-menu__dot.naif-section-menu--info {
+      .naif-section-menu__dot.naif-section-menu--accent {
         --naif-section-menu-ink: var(--nf-text-secondary);
       }
-      .naif-section-menu--ok {
+      .naif-section-menu--success {
         --naif-section-menu-ink: var(--nf-status-ok);
       }
-      .naif-section-menu--watch {
+      .naif-section-menu--warning {
         --naif-section-menu-ink: var(--nf-status-watch);
       }
       .naif-section-menu--critical {

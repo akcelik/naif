@@ -790,14 +790,14 @@ export class NaifTimeSeries {
   readonly stacked = input(false, { transform: booleanAttribute });
   /** `log` for counts, durations and rates that span decades; percent and bytes stay linear from 0 (§20). */
   readonly scale = input<'linear' | 'log'>('linear');
-  /** A drag — or Shift + ← → — selects a stretch of time; `(brushed)` gives it. */
+  /** A drag — or Shift + ← → — selects a stretch of time; `(brushChange)` gives it. */
   readonly brush = input(false, { transform: booleanAttribute });
   /** The selection zooms in (implies `brush`); Esc, a double click or "Reset zoom" zooms out. */
   readonly zoom = input(false, { transform: booleanAttribute });
   /** Two-way: `[(zoomed)]`, the window zoomed into (ms, from and to), or null for the whole range. */
   readonly zoomed = model<readonly [number, number] | null>(null);
   /** The selected stretch's first and last moments (ms), or null when it is cleared. */
-  readonly brushed = output<readonly [number, number] | null>();
+  readonly brushChange = output<readonly [number, number] | null>();
 
   private readonly plotRef = viewChild<ElementRef<HTMLElement>>('plot');
   /**
@@ -1556,7 +1556,7 @@ export class NaifTimeSeries {
   /** A selection made: given out; zooming, the window becomes it. */
   private commit(s: readonly [number, number]): void {
     const range = this.ordered(s);
-    this.brushed.emit(range);
+    this.brushChange.emit(range);
     if (!this.zoom()) {
       this.selection.set(range);
       return;
@@ -1585,7 +1585,7 @@ export class NaifTimeSeries {
     this.zoomed.set(null);
     if (this.selection()) {
       this.selection.set(null);
-      this.brushed.emit(null);
+      this.brushChange.emit(null);
     }
   }
 
@@ -1638,14 +1638,14 @@ export class NaifTimeSeries {
     this.anchor = null;
     const s = this.selection();
     if (s) this.commit(s);
-    else if (this.hadSelection) this.brushed.emit(null);
+    else if (this.hadSelection) this.brushChange.emit(null);
   }
 
   protected onCancel(): void {
     if (this.anchor === null) return;
     this.anchor = null;
     this.selection.set(null);
-    if (this.hadSelection) this.brushed.emit(null);
+    if (this.hadSelection) this.brushChange.emit(null);
   }
 
   protected onDouble(): void {
@@ -1682,7 +1682,7 @@ export class NaifTimeSeries {
       this.scrub.set(t);
       const next = [anchor, t] as const;
       this.selection.set(t === anchor ? null : next);
-      if (!this.zoom()) this.brushed.emit(t === anchor ? null : this.ordered(next));
+      if (!this.zoom()) this.brushChange.emit(t === anchor ? null : this.ordered(next));
       const [a, b] = this.ordered(next);
       const day = this.saysDay();
       this.said.set(this.text.selected(this.format.moment(a, day), this.format.moment(b, day)));
@@ -1711,7 +1711,7 @@ export class NaifTimeSeries {
         // One thing at a time: the selection, the reading, the zoom.
         if (sel) {
           this.selection.set(null);
-          this.brushed.emit(null);
+          this.brushChange.emit(null);
         } else if (this.scrub() !== null) this.scrub.set(null);
         else if (this.isZoomed()) this.zoomOut();
         else return;

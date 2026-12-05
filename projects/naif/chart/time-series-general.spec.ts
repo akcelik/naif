@@ -43,7 +43,7 @@ function day(step: number, at: (t: number) => number | null): NaifChartPoint[] {
     [zoom]="zoom()"
     [(zoomed)]="zoomed"
     [(scrub)]="scrub"
-    (brushed)="brushed.push($event)"
+    (brushChange)="brushed.push($event)"
   />`,
 })
 class Host {

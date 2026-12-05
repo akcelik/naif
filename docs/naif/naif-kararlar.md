@@ -1063,3 +1063,13 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
 - **Görsel kapının açığı (yolda bulundu):** kapı bir sayfa öğesinin yalnız ilk `section.component`'ini birimlere bölüyordu; birkaç bölümü tek dosyada toplayan vitrin bileşenlerinde (giriş alanları, seçiciler, form, seçim, içerik, şerit, görüntü, medya) 102 bölümün 24'ü hiç karşılaştırılmıyordu: `/kontroller` 92 birimdi, 214 oldu. Şimdi her bölüm girer. Değişiklik yokken iki çizim aynı kaldı (642 birim); K-59 öncesine karşı koşu ancak bu düzeltmeyle doğrulamanın, ağaç seçicinin ve cascade select'in farklarını gösterdi.
 - **İş:** üç parça; ikisi kendi worktree'lerinde paralel ajanlarla, küçük düzeltmeler ana dalda. API kapısının betiğine dokunulmadı: iç girdi kayıttan kapıyı gevşeterek değil, girdiyi kaldırarak düştü.
 - **Denendi:** her değişiklik bir testle; durum renkleri eski ve yeni kaynakta ölçülüp karşılaştırıldı; gerekçeli seçiciler gerçek Chrome'da (ipucu görünür, odak tetikte, açılmaz).
+
+**K-60 — Ölçü UIStruct'tır: UIStruct'la yazılmış bir uygulama Naif'e önekini değiştirerek geçebilmeli.** (kullanıcının isteğiyle: "referansımız UIStruct"; Naif "tam uyumlu" olmalı; henüz hiçbir projede kullanılmadığı için kırıcı değişiklik engel değil, "gereken tüm değişiklikleri yapabilirsin")
+- **Kural sırası:** UIStruct bir şeye ad vermişse (bileşen, girdi, çıktı, değer, slot, tip, servis, işlev) Naif de o adı taşır. Naif'in kendi içindeki tutarlılık bunun önüne geçmez. Görsel kurallar (CLAUDE.md, spec) olduğu gibi bağlayıcıdır: UIStruct'ın değeri Naif'in görünüşüne eşlenir. Örneğin `warning`, `status-watch` ile çizilir; `accent` accent noktasıdır.
+- **K-59'dan geri alınanlar:**
+  - Durum sözlüğü. Avatar, hero, ısı haritası ve eşiği, bölüm menüsü, durum şeridi, durum matrisi, zaman çizelgesi ve doğrulama UIStruct'ın `success`, `warning`, `accent`, `info` sözlerini taşır, 0.10.0'daki gibi.
+  - filter-bar'ın `(search)`'ü ve zaman serisinin `(brushChange)`'i.
+  - K-51'de searchbox'ın `(search)`'ü `(searched)` olmuştu; o da UIStruct'ın adına döndü.
+  - Native bir DOM olayının adını taşıyan çıktıda içteki alanın native olayı durdurulur; lint istisnasının satırında gerekçesi yazar.
+- **K-59'dan kalanlar:** uyumu bozmayıp genişletenler. Bunlar `disabledReason`'lar, `NaifTextOverrides`, çıplak `selected`, iç üyelerin gizlenmesi, diff'in `title`'ı, markdown'ın iç girdisi ve görsel kapının açığı.
+- **Sıradaki:** UIStruct'ın gerçek kullanımı Naif'le tek tek karşılaştırılıyor: hangi bileşen, hangi girdi, çıktı, değer ve slot. Farklar kapatılacak. Görsel ya da kullanıcı kararıyla kalan farklar (ör. spinner yok, yerine yükleme çizgisi) bir geçiş tablosunda yazılacak.

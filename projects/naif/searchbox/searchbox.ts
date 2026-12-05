@@ -23,11 +23,11 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
  * A search on a field's plate (UIStruct `strct-searchbox`, decision K-51):
  * the field's search — the 14 px lens, `Esc` clears — with what UIStruct's
  * box had besides: an × that clears, a key hint ("Ctrl K") that steps
- * aside while typing, `(searched)` on Enter, and a button form that only
+ * aside while typing, `(search)` on Enter, and a button form that only
  * opens something else (a command palette).
  *
  *   <naif-field label="Search" labelHidden>
- *     <naif-searchbox [(value)]="q" (searched)="run($event)" placeholder="Search VMs" />
+ *     <naif-searchbox [(value)]="q" (search)="run($event)" placeholder="Search VMs" />
  *   </naif-field>
  *   <naif-field label="Search" labelHidden>
  *     <naif-searchbox trigger hint="Ctrl K" (activated)="palette.open()" />
@@ -80,7 +80,8 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         [disabled]="isDisabled()"
         [value]="value()"
         (input)="onInput($event)"
-        (keydown.enter)="searched.emit(value())"
+        (keydown.enter)="search.emit(value())"
+        (search)="$event.stopPropagation()"
         (keydown.escape)="onEscape($event)"
         (focus)="focused.set(true)"
         (blur)="focused.set(false); onTouched()"
@@ -191,10 +192,12 @@ export class NaifSearchbox extends NaifFieldControl implements ControlValueAcces
   /** The text, two-way; a form's value too. */
   readonly value = model('');
   /**
-   * Enter: search for the text. UIStruct's `(search)`; renamed, as the
-   * native `search` event of the input bubbles under that name.
+   * Enter: search for the text. UIStruct's name (K-60); the input's own
+   * native `search` event is stopped inside, so a listener here hears this
+   * output only.
    */
-  readonly searched = output<string>();
+  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name; the native event is stopped in the box
+  readonly search = output<string>();
   /** The button form was pressed. */
   readonly activated = output<void>();
 

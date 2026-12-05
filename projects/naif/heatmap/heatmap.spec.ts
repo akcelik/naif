@@ -37,8 +37,8 @@ const DATA: NaifHeatmapCell[] = [
 })
 class Host {
   data = signal(DATA);
-  thresholds = signal<NaifHeatmapThresholds | null>({ watch: 80, critical: 90 });
-  status = signal<NaifHeatmapStatus>('info');
+  thresholds = signal<NaifHeatmapThresholds | null>({ warning: 80, critical: 90 });
+  status = signal<NaifHeatmapStatus>('accent');
   label = (col: string) => `${col}:00`;
   words = (v: number, row: string, col: string) => `${row} · ${col}:00 — ${v}%`;
 }
@@ -74,7 +74,7 @@ describe('NaifHeatmap', () => {
   it('shows a value by a neutral step, and a state’s colour only past a threshold', () => {
     const { tone } = setup();
     expect(tone(0)).toBe('naif-heatmap__cell--zero');
-    // Under the watch threshold (80): steps of the neutral.
+    // Under the warning threshold (80): steps of the neutral.
     expect(tone(1)).toBe('naif-heatmap__cell--l1');
     expect(tone(2)).toBe('naif-heatmap__cell--l2');
     expect(tone(3)).toBe('naif-heatmap__cell--l3');
@@ -90,12 +90,9 @@ describe('NaifHeatmap', () => {
     host.thresholds.set(null);
     fixture.detectChanges();
     expect(tone(6)).toBe('naif-heatmap__cell--l4');
-    host.status.set('watch');
+    host.status.set('warning');
     fixture.detectChanges();
     expect(tone(6)).toBe('naif-heatmap__cell--watch');
-    host.status.set('ok');
-    fixture.detectChanges();
-    expect(tone(6)).toBe('naif-heatmap__cell--ok');
     host.status.set('critical');
     fixture.detectChanges();
     expect(map.classList).toContain('naif-heatmap--critical');

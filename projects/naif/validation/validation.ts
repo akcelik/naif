@@ -16,13 +16,12 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 /**
  * Where a check stands (UIStruct `StrctValidationStatus`, decision K-51):
  * not asked (`idle`), under way (`checking`), and its verdict — `ok`,
- * `watch` (UIStruct's `warning`), `error` (the field's word). Two more for a
- * line that says a fact rather than a verdict: `info` for something offered
- * ("an update is available"), drawn with the info state's accent dot
- * (UIStruct's `accent`), and `note` for a plain note with no mark
- * (UIStruct's `info`).
+ * `warning`, `error`. Two more for a line that says a fact rather than a
+ * verdict: `accent` for something offered ("an update is available") and
+ * `info` for a plain note.
  */
-export type NaifValidationStatus = 'idle' | 'checking' | 'ok' | 'watch' | 'error' | 'info' | 'note';
+export type NaifValidationStatus =
+  'idle' | 'checking' | 'ok' | 'warning' | 'error' | 'accent' | 'info';
 
 /**
  * A check and what it found, so a page stops putting a "checking…", a mark
@@ -38,19 +37,21 @@ export interface NaifValidationState {
 
 /**
  * The status mark a verdict is drawn with (spec §9: a state is a mark and a
- * word): `ok` the green dot, `watch` the amber, `error` the red, `info` the
- * accent's dot. `note` and `checking` have no mark; `idle` shows nothing.
+ * word): ok the green dot, warning the amber, error the red, `accent` the
+ * accent's dot. `info` and `checking` have no mark; `idle` shows nothing.
  * The library's own: the entry gives it out as `ɵnaifValidationMark`, for
  * `naif-field`.
  */
 export function naifValidationMark(status: NaifValidationStatus): NaifStatusState | null {
   switch (status) {
     case 'ok':
-    case 'watch':
-    case 'info':
-      return status;
+      return 'ok';
+    case 'warning':
+      return 'watch';
     case 'error':
       return 'critical';
+    case 'accent':
+      return 'info';
     default:
       return null;
   }
@@ -146,16 +147,16 @@ export function naifValidationMark(status: NaifValidationStatus): NaifStatusStat
       .naif-cell-status[data-naif-tone='ok'] .naif-cell-status__icon {
         color: var(--nf-status-ok);
       }
-      .naif-cell-status[data-naif-tone='info'] .naif-cell-status__icon {
+      .naif-cell-status[data-naif-tone='accent'] .naif-cell-status__icon {
         color: var(--nf-accent);
       }
-      .naif-cell-status[data-naif-tone='watch'] {
+      .naif-cell-status[data-naif-tone='warning'] {
         color: var(--nf-status-watch);
       }
       .naif-cell-status[data-naif-tone='error'] {
         color: var(--nf-status-critical);
       }
-      .naif-cell-status[data-naif-tone='note'] .naif-cell-status__icon {
+      .naif-cell-status[data-naif-tone='info'] .naif-cell-status__icon {
         color: var(--nf-text-tertiary);
       }
       .naif-cell-status .naif-status {

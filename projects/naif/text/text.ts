@@ -238,11 +238,11 @@ export interface NaifText {
   lineAdded: string;
   lineRemoved: string;
   /** A timeline entry's state, to a screen reader. */
-  timeline: { ok: string; watch: string; critical: string };
+  timeline: { success: string; warning: string; critical: string };
   /** A status matrix: its states' words, its roll-up, its sentences. */
   matrix: {
     states: Record<
-      'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject',
+      'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject',
       string
     >;
     worst: string;
@@ -493,13 +493,13 @@ export const NAIF_TEXT_EN: NaifText = {
   copyAfter: 'Copy new version',
   lineAdded: 'added',
   lineRemoved: 'removed',
-  timeline: { ok: 'done', watch: 'warning', critical: 'failed' },
+  timeline: { success: 'done', warning: 'warning', critical: 'failed' },
   matrix: {
     states: {
-      ok: 'passed',
-      watch: 'warning',
+      success: 'passed',
+      warning: 'warning',
       critical: 'critical',
-      info: 'note',
+      accent: 'note',
       neutral: 'no finding',
       unjudged: 'not judged',
       'off-subject': 'not on this subject',
@@ -587,7 +587,7 @@ type NaifTextPart<T> = T extends (...args: never[]) => unknown
 
 /**
  * What `provideNaifText` takes: any of the words, down to one word of a
- * group — `{ matrix: { states: { watch: 'uyarı' } } }` — and the words it
+ * group — `{ matrix: { states: { warning: 'uyarı' } } }` — and the words it
  * leaves out stay English, its siblings included.
  */
 export type NaifTextOverrides = NaifTextPart<NaifText>;

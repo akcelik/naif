@@ -94,8 +94,8 @@ import { ForceState } from '../shell/tabs.section';
       >
         <ng-template>
           <div class="row">
-            <naif-avatar name="HV-DC2-N04" icon="host" tone="ok" />
-            <naif-avatar name="HV-DC2-N05" icon="host" tone="watch" />
+            <naif-avatar name="HV-DC2-N04" icon="host" tone="success" />
+            <naif-avatar name="HV-DC2-N05" icon="host" tone="warning" />
             <naif-avatar name="HV-DC2-N06" icon="host" tone="critical" />
           </div>
         </ng-template>
@@ -110,7 +110,12 @@ import { ForceState } from '../shell/tabs.section';
           ['icon', 'NaifIconKey', '—', 'Resim yokken ikon: grup, asistan, uygulama'],
           ['size', 'sm | md | lg', 'md', '28, 32, 48 px'],
           ['status', 'none | online | busy | offline', 'none', 'Köşedeki varlık noktası'],
-          ['tone', 'neutral | ok | watch | critical', 'neutral', 'Duruma ait avatarın rengi'],
+          [
+            'tone',
+            'neutral | success | warning | critical',
+            'neutral',
+            'Duruma ait avatarın rengi',
+          ],
         ]"
       />
     </section>

@@ -159,7 +159,7 @@ export declare class NaifAdvisory {
 ```ts
 export type NaifAvatarSize = 'sm' | 'md' | 'lg';
 export type NaifAvatarStatus = 'none' | 'online' | 'busy' | 'offline';
-export type NaifAvatarTone = 'neutral' | 'ok' | 'watch' | 'critical';
+export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
 @Component
   selector: "naif-avatar"
   input src
@@ -584,7 +584,7 @@ interface Mark {
   output scrubChange (scrub)
   output tableChange (table)
   output zoomedChange (zoomed)
-  output brushed
+  output brushChange
   output retry
   content [naifChartState]
 export declare class NaifTimeSeries {
@@ -616,7 +616,7 @@ export declare class NaifTimeSeries {
         number,
         number
     ] | null>;
-    readonly brushed: import("@angular/core").OutputEmitterRef<readonly [
+    readonly brushChange: import("@angular/core").OutputEmitterRef<readonly [
         number,
         number
     ] | null>;
@@ -1830,7 +1830,7 @@ export interface NaifFilterChip {
   input clearLabel
   input removeLabel
   output queryChange (query)
-  output searched
+  output search
   output removed
   output cleared
   content *
@@ -1842,7 +1842,7 @@ export declare class NaifFilterBar {
     readonly countLabel: import("@angular/core").InputSignal<string>;
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly removeLabel: import("@angular/core").InputSignal<string>;
-    readonly searched: import("@angular/core").OutputEmitterRef<string>;
+    readonly search: import("@angular/core").OutputEmitterRef<string>;
     readonly removed: import("@angular/core").OutputEmitterRef<NaifFilterChip>;
     readonly cleared: import("@angular/core").OutputEmitterRef<void>;
 }
@@ -2000,10 +2000,10 @@ export interface NaifHeatmapSummaryInfo {
     max: number;
 }
 export interface NaifHeatmapThresholds {
-    watch?: number;
+    warning?: number;
     critical?: number;
 }
-export type NaifHeatmapStatus = 'info' | 'ok' | 'watch' | 'critical';
+export type NaifHeatmapStatus = 'accent' | 'success' | 'warning' | 'critical';
 type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'ok' | 'watch' | 'critical';
 interface CellView {
     key: string;
@@ -2054,7 +2054,7 @@ export declare class NaifHeatmap {
 ## @akcelik/naif/hero
 
 ```ts
-export type NaifHeroStatus = 'neutral' | 'info' | 'ok' | 'watch' | 'critical';
+export type NaifHeroStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 @Directive
   selector: "[naifHeroMeta]"
 export declare class NaifHeroMeta {
@@ -3537,7 +3537,7 @@ export declare class NaifReorderItem {
   input disabled
   input value
   output valueChange (value)
-  output searched
+  output search
   output activated
 export declare class NaifSearchbox extends NaifFieldControl implements ControlValueAccessor {
     readonly placeholder: import("@angular/core").InputSignal<string>;
@@ -3548,7 +3548,7 @@ export declare class NaifSearchbox extends NaifFieldControl implements ControlVa
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").ModelSignal<string>;
-    readonly searched: import("@angular/core").OutputEmitterRef<string>;
+    readonly search: import("@angular/core").OutputEmitterRef<string>;
     readonly activated: import("@angular/core").OutputEmitterRef<void>;
     clear(): void;
     focus(): void;
@@ -3592,7 +3592,7 @@ export declare class NaifSectionHeader {
 ## @akcelik/naif/section-menu
 
 ```ts
-export type NaifMenuLinkStatus = 'info' | 'ok' | 'watch' | 'critical';
+export type NaifMenuLinkStatus = 'accent' | 'success' | 'warning' | 'critical';
 export interface NaifMenuLink {
     id: string;
     label: string;
@@ -4306,7 +4306,7 @@ export declare class NaifStateCompare<V = unknown> {
 export declare class NaifStateRibbonActions {
 }
 export type NaifStateRibbonAlign = 'content' | 'full';
-export type NaifStateRibbonTone = 'neutral' | 'info' | 'ok' | 'watch' | 'critical';
+export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 @Component
   selector: "naif-state-ribbon"
   input tone
@@ -4438,7 +4438,7 @@ export declare class NaifState {
 ## @akcelik/naif/status-matrix
 
 ```ts
-export type NaifMatrixState = 'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject';
+export type NaifMatrixState = 'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject';
 export interface NaifMatrixAxis {
     id: string;
     code?: string;
@@ -4863,12 +4863,12 @@ export interface NaifText {
     lineAdded: string;
     lineRemoved: string;
     timeline: {
-        ok: string;
-        watch: string;
+        success: string;
+        warning: string;
         critical: string;
     };
     matrix: {
-        states: Record<'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject', string>;
+        states: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject', string>;
         worst: string;
         empty: string;
         ofRow: (column: string) => string;
@@ -5024,7 +5024,7 @@ export declare class NaifTimeRangePicker {
 ## @akcelik/naif/timeline
 
 ```ts
-export type NaifTimelineState = 'default' | 'current' | 'ok' | 'watch' | 'critical';
+export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 'critical';
 @Component
   selector: "ol[naif-timeline], ul[naif-timeline]"
   content *
@@ -5449,7 +5449,7 @@ export declare class NaifTreePanel {
 ## @akcelik/naif/validation
 
 ```ts
-export type NaifValidationStatus = 'idle' | 'checking' | 'ok' | 'watch' | 'error' | 'info' | 'note';
+export type NaifValidationStatus = 'idle' | 'checking' | 'ok' | 'warning' | 'error' | 'accent' | 'info';
 export interface NaifValidationState {
     status: NaifValidationStatus;
     message?: string;

@@ -10,12 +10,8 @@ import {
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 
-/**
- * A hero's state: neutral, or the verdict it gives, in Naif's state words
- * (spec §9): `info` is UIStruct's `accent`, `ok` its `success`, `watch` its
- * `warning`.
- */
-export type NaifHeroStatus = 'neutral' | 'info' | 'ok' | 'watch' | 'critical';
+/** A hero's state: neutral, or the verdict it gives. */
+export type NaifHeroStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 
 /** Stands at the end, over the actions: a tag, a status, a time. */
 @Directive({ selector: '[naifHeroMeta]' })
@@ -27,9 +23,9 @@ export class NaifHeroActions {}
 
 const ICON: Record<NaifHeroStatus, NaifIconKey> = {
   neutral: 'info',
-  info: 'info',
-  ok: 'success',
-  watch: 'warning',
+  accent: 'info',
+  success: 'success',
+  warning: 'warning',
   critical: 'critical',
 };
 
@@ -41,7 +37,7 @@ let next = 0;
  * icon in its tile, a heading, a sentence or two, and at the end what
  * belongs with it (`[naifHeroMeta]`) and what can be done (`[naifHeroActions]`).
  *
- *   <naif-hero status="ok" icon="shield" heading="High availability is on">
+ *   <naif-hero status="success" icon="shield" heading="High availability is on">
  *     The standby node takes over if this one fails.
  *     <naif-tag naifHeroMeta>HA on</naif-tag>
  *     <button naif-button naifHeroActions size="s">Switch over</button>
@@ -54,7 +50,7 @@ let next = 0;
  *   (`fill-critical-quiet`), as the sign-in page's critical band. There is
  *   no tinted plate for the other states, and no coloured rail: colour is
  *   state, and the icon carries it with its shape.
- * - `info` is drawn in the accent, as the info state's dot is (spec §9).
+ * - `accent` draws as the info state (the accent dot of spec §9).
  * - The heading is an `h2` and names the hero (`aria-labelledby`).
  *   `critical` is an `alert`; `live` makes any hero a polite `status`
  *   (`live="polite"`: a verdict a page renders as it opens should not
@@ -104,13 +100,13 @@ let next = 0;
         gap: 8px 12px;
         padding: 12px 16px;
       }
-      .naif-hero[data-status='info'] {
+      .naif-hero[data-status='accent'] {
         --naif-hero-ink: var(--nf-accent);
       }
-      .naif-hero[data-status='ok'] {
+      .naif-hero[data-status='success'] {
         --naif-hero-ink: var(--nf-status-ok);
       }
-      .naif-hero[data-status='watch'] {
+      .naif-hero[data-status='warning'] {
         --naif-hero-ink: var(--nf-status-watch);
       }
       .naif-hero[data-status='critical'] {

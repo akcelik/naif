@@ -121,7 +121,7 @@ interface Probe {
       <h2 id="searchbox-h" class="component__title">Searchbox</h2>
       <p class="component__lead">
         Alanın araması — 14 px büyüteç, Esc temizler — ve UIStruct'ın kutusunda olanlar: temizleyen
-        bir ×, yazarken kenara çekilen bir tuş ipucu ("Ctrl K"), Enter'da <code>(searched)</code> ve
+        bir ×, yazarken kenara çekilen bir tuş ipucu ("Ctrl K"), Enter'da <code>(search)</code> ve
         yalnızca başka bir şeyi açan buton biçimi (komut paleti). Esc sözler varken onları siler ve
         orada durur; söz yokken yukarıdaki dinleyiciye (bir dialog) gider.
       </p>
@@ -157,7 +157,7 @@ interface Probe {
       <app-demo
         letter="B"
         heading="Arama ve buton"
-        description="Yazın ve Enter'a basın: (searched) yazılanı verir. Değer iki yönlüdür; × ya da Esc onu boşaltır. Altta buton biçimi: yalnız basıldığını söyler (activated), bir komut paletini açmak için."
+        description="Yazın ve Enter'a basın: (search) yazılanı verir. Değer iki yönlüdür; × ya da Esc onu boşaltır. Altta buton biçimi: yalnız basıldığını söyler (activated), bir komut paletini açmak için."
       >
         <ng-template>
           <div class="live">
@@ -165,7 +165,7 @@ interface Probe {
               <naif-searchbox
                 [(value)]="query"
                 placeholder="Search hosts"
-                (searched)="searched.set($event)"
+                (search)="searched.set($event)"
               />
             </naif-field>
             <naif-field class="live__next" label="Command palette" labelHidden>
@@ -178,7 +178,7 @@ interface Probe {
               />
             </naif-field>
             <p class="readout">
-              value <code>{{ query() || '—' }}</code> (searched)
+              value <code>{{ query() || '—' }}</code> (search)
               <code>{{ searched() || '—' }}</code> (activated) <code>{{ paletteOpened() }}</code>
             </p>
           </div>
@@ -196,7 +196,7 @@ interface Probe {
           ['ariaLabel', 'string', '—', 'Butonda görünenin ardındaki sözler'],
           ['clearLabel', 'string', 'Clear search', '×’in adı'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
-          ['(searched)', 'string', '—', 'Enter: yazılanı ara; UIStruct’ta (search)'],
+          ['(search)', 'string', '—', 'Enter: yazılanı ara'],
           ['(activated)', 'void', '—', 'Buton biçimine basıldı'],
           ['focus() / clear()', '—', '—', 'Sayfanın kendi kısayolundan'],
         ]"
@@ -272,7 +272,7 @@ interface Probe {
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Hüküm</b>ok yeşil nokta · watch kehribar · error kırmızı · info çini mavisi · note
+          <b>Hüküm</b>ok yeşil nokta · warning kehribar · error kırmızı · accent çini mavisi · info
           işaretsiz
         </p>
         <p class="nf-note"><b>Sürerken</b>plakanın dibinde 2 px yükleme çizgisi</p>
@@ -330,7 +330,7 @@ interface Probe {
                       <naif-cell-status
                         [state]="p.state"
                         [icon]="p.icon ?? ''"
-                        [announce]="p.state.status !== 'note'"
+                        [announce]="p.state.status !== 'info'"
                       />
                     </td>
                   </tr>
@@ -358,7 +358,7 @@ interface Probe {
           ],
           [
             'NaifValidationStatus',
-            'idle | checking | ok | watch | error | info | note',
+            'idle | checking | ok | warning | error | accent | info',
             '—',
             'error kontrolü aria-invalid yapar',
           ],
@@ -540,9 +540,9 @@ export class FormSection {
       state: { status: 'ok', message: 'Reachable over WinRM, 4 ms.' },
     },
     {
-      label: 'Host address · watch',
+      label: 'Host address · warning',
       value: 'hv-dc2-n03',
-      state: { status: 'watch', message: 'Reachable, but the certificate expires in 6 days.' },
+      state: { status: 'warning', message: 'Reachable, but the certificate expires in 6 days.' },
     },
     {
       label: 'Host address · error',
@@ -550,9 +550,9 @@ export class FormSection {
       state: { status: 'error', message: 'Not an IPv4 address.' },
     },
     {
-      label: 'Host address · info',
+      label: 'Host address · accent',
       value: 'hv-dc1-a02',
-      state: { status: 'info', message: 'An agent update is available.' },
+      state: { status: 'accent', message: 'An agent update is available.' },
     },
   ];
 
@@ -562,19 +562,19 @@ export class FormSection {
     {
       host: 'HV-DC2-N03',
       check: 'Certificate',
-      state: { status: 'watch', message: 'Expires in 6 days' },
+      state: { status: 'warning', message: 'Expires in 6 days' },
     },
     { host: 'HV-DC2-N05', check: 'WinRM', state: { status: 'error', message: 'Port 5986 closed' } },
     {
       host: 'HV-DC1-A02',
       check: 'Agent',
-      state: { status: 'info', message: 'Update available' },
+      state: { status: 'accent', message: 'Update available' },
       icon: 'arrow-u',
     },
     {
       host: 'HV-DC1-A01',
       check: 'Agent',
-      state: { status: 'note', message: 'Version 4.12, current' },
+      state: { status: 'info', message: 'Version 4.12, current' },
     },
     { host: 'HV-DC2-T01', check: 'Agent', state: { status: 'idle' } },
   ];

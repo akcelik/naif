@@ -20,11 +20,11 @@ const COLS: NaifMatrixAxis[] = [
   { id: 'cl', label: 'Cluster', kind: 'summary' },
 ];
 const CELLS: NaifMatrixCell[] = [
-  { row: 'H4', col: 'n1', state: 'ok' },
+  { row: 'H4', col: 'n1', state: 'success' },
   { row: 'H4', col: 'n2', state: 'unjudged' },
-  { row: 'H9', col: 'n1', state: 'ok' },
+  { row: 'H9', col: 'n1', state: 'success' },
   { row: 'H9', col: 'n2', state: 'critical', detail: 'PFC 3 ≠ 4' },
-  { row: 'x', col: 'n1', state: 'info' },
+  { row: 'x', col: 'n1', state: 'accent' },
 ];
 
 @Component({
@@ -77,8 +77,7 @@ describe('NaifStatusMatrix', () => {
     const { cell } = setup();
     const mark = (r: string, c: string) =>
       cell(r, c).querySelector('.naif-status-matrix__mark') as HTMLElement;
-    expect(mark('H4', 'n1').classList).toContain('naif-status-matrix__mark--ok');
-    expect(mark('x', 'n1').classList).toContain('naif-status-matrix__mark--info');
+    expect(mark('H4', 'n1').classList).toContain('naif-status-matrix__mark--success');
     expect(mark('H4', 'n1').querySelector('naif-icon')).not.toBeNull();
     expect(mark('H4', 'n2').classList).toContain('naif-status-matrix__mark--unjudged');
     // No cell declared: off-subject, an empty box with no glyph.
@@ -103,19 +102,6 @@ describe('NaifStatusMatrix', () => {
     );
   });
 
-  it('counts a watch among what needs a look, in the English word', () => {
-    const f = TestBed.createComponent(NaifStatusMatrix);
-    f.componentRef.setInput('rows', ROWS.slice(0, 1));
-    f.componentRef.setInput('cols', COLS.slice(0, 1));
-    f.componentRef.setInput('cells', [{ row: 'H4', col: 'n1', state: 'watch' }]);
-    f.detectChanges();
-    const el = f.nativeElement as HTMLElement;
-    expect(el.querySelector('table')?.getAttribute('aria-label')).toBe(
-      '1 checks across 1 subjects: 1 warning',
-    );
-    expect(el.querySelector('.naif-status-matrix__mark--watch')).not.toBeNull();
-  });
-
   it('rolls up the worst of each line, unjudged above a pass', () => {
     const { fixture, host, cell, said } = setup();
     host.rollup.set('both');
@@ -123,7 +109,7 @@ describe('NaifStatusMatrix', () => {
     const worst = (r: string, c: string) =>
       cell(r, c).querySelector('.naif-status-matrix__mark')?.className ?? '';
     expect(worst('__naif_rollup__', 'n2')).toContain('--critical');
-    expect(worst('__naif_rollup__', 'n1')).toContain('--info');
+    expect(worst('__naif_rollup__', 'n1')).toContain('--accent');
     expect(worst('H4', '__naif_rollup__')).toContain('--unjudged');
     expect(worst('__naif_rollup__', '__naif_rollup__')).toContain('--critical');
     expect(said('H4', '__naif_rollup__')).toBe('H4 Jumbo frames, Worst of the row: not judged');

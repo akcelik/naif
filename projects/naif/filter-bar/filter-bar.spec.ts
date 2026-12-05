@@ -9,7 +9,7 @@ import { NaifFilterBar, type NaifFilterChip } from './filter-bar';
     [(query)]="query"
     [filters]="filters()"
     [count]="count()"
-    (searched)="searched.set($event)"
+    (search)="searched.set($event)"
     (removed)="drop($event)"
     (cleared)="cleared.set(cleared() + 1)"
     ><button class="mine" type="button">More</button></naif-filter-bar
@@ -49,7 +49,7 @@ describe('NaifFilterBar', () => {
     expect(host.query()).toBe('n02');
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(host.searched()).toBe('n02');
-    // The field's native search event is not the output.
+    // The field's native search event does not reach the output's listener.
     host.searched.set(null);
     input.dispatchEvent(new Event('search', { bubbles: true }));
     expect(host.searched()).toBeNull();

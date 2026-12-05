@@ -54,7 +54,8 @@ import { ForceState } from '../shell/tabs.section';
           kritikte <code>fill-critical-quiet</code>
         </p>
         <p class="nf-note">
-          <b>İkon</b>48 px glif kutusu, 1 px çerçeve; ikon durumun renginde. info accent'te çizilir
+          <b>İkon</b>48 px glif kutusu, 1 px çerçeve; ikon durumun renginde. accent bilgi gibi
+          çizilir
         </p>
         <p class="nf-note">
           <b>Başlık</b>h2, 20/600; hero'nun adı. Dar yerde son kısım sözlerin altına iner
@@ -73,12 +74,12 @@ import { ForceState } from '../shell/tabs.section';
       >
         <ng-template>
           <div class="stack" [appForceState]="{ '.switch-over': 'focus' }">
-            <naif-hero status="ok" icon="shield" heading="High availability is on">
+            <naif-hero status="success" icon="shield" heading="High availability is on">
               The standby node takes over within 30 s if this one fails. Last tested on 1 December.
               <naif-tag naifHeroMeta>HA on</naif-tag>
               <button naif-button naifHeroActions size="s" class="switch-over">Switch over…</button>
             </naif-hero>
-            <naif-hero status="watch" heading="Two hosts are behind on updates">
+            <naif-hero status="warning" heading="Two hosts are behind on updates">
               HV-DC2-N05 and HV-DC2-N06 miss 6 updates; they install in the next window.
               <button naif-button naifHeroActions size="s">Show hosts</button>
             </naif-hero>
@@ -99,7 +100,7 @@ import { ForceState } from '../shell/tabs.section';
           ['naif-hero', 'component', '—', 'Sayfanın hükmü; içine bir iki cümle'],
           [
             'status',
-            'neutral | info | ok | watch | critical',
+            'neutral | accent | success | warning | critical',
             'neutral',
             'İkonun rengi; kritikte plaka',
           ],
@@ -154,7 +155,7 @@ import { ForceState } from '../shell/tabs.section';
             <naif-state-ribbon state="Maintenance">
               Changes are paused until 18:00 while the appliance is upgraded.
             </naif-state-ribbon>
-            <naif-state-ribbon tone="watch" state="Read-only">
+            <naif-state-ribbon tone="warning" state="Read-only">
               Your role can view this cluster but not change it.
             </naif-state-ribbon>
             <naif-state-ribbon tone="critical" state="Not current" pulse>
@@ -174,7 +175,7 @@ import { ForceState } from '../shell/tabs.section';
           ['naif-state-ribbon', 'component', '—', 'Çerçevenin hâli; içine ayrıntı'],
           [
             'tone',
-            'neutral | info | ok | watch | critical',
+            'neutral | accent | success | warning | critical',
             'neutral',
             'Durum işareti; kritikte plaka',
           ],

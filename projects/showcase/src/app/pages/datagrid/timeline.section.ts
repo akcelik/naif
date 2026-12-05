@@ -38,11 +38,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <ol naif-timeline>
-            <li naif-timeline-item title="Change approved" state="ok">09:12 · change-board</li>
-            <li naif-timeline-item title="HV-DC2-N01 patched" state="ok">
+            <li naif-timeline-item title="Change approved" state="success">09:12 · change-board</li>
+            <li naif-timeline-item title="HV-DC2-N01 patched" state="success">
               10:40 · <span dir="ltr">26 min</span>
             </li>
-            <li naif-timeline-item title="HV-DC2-N02 patched with warnings" state="watch">
+            <li naif-timeline-item title="HV-DC2-N02 patched with warnings" state="warning">
               11:31 · one NIC kept the old driver
             </li>
             <li naif-timeline-item title="Patching HV-DC2-N03" state="current">
@@ -60,7 +60,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <ul naif-timeline>
-            <li naif-timeline-item title="Checkpoint taken" state="ok">14:02</li>
+            <li naif-timeline-item title="Checkpoint taken" state="success">14:02</li>
             <li naif-timeline-item title="Live migration failed" state="critical">
               14:05 · destination ran out of memory
             </li>
@@ -77,7 +77,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['title', 'string', '—', 'Adımın başlığı (native title değil)'],
           [
             'state',
-            'default | current | ok | watch | critical',
+            'default | current | success | warning | critical',
             'default',
             'İşaretin rengi; eşikte başlık da',
           ],

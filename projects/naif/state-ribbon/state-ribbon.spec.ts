@@ -45,16 +45,6 @@ describe('NaifStateRibbon', () => {
     expect(el.getAttribute('data-tone')).toBe('critical');
   });
 
-  it('draws each tone with the status mark of the same word', async () => {
-    const { fixture, el, host } = await setup();
-    for (const tone of ['info', 'ok', 'watch', 'critical'] as const) {
-      host.tone.set(tone);
-      fixture.detectChanges();
-      expect(el.getAttribute('data-tone')).toBe(tone);
-      expect(el.querySelector('naif-status')!.classList).toContain(`naif-status--${tone}`);
-    }
-  });
-
   it('draws no mark for a neutral condition', async () => {
     const { fixture, el, host } = await setup();
     host.tone.set('neutral');

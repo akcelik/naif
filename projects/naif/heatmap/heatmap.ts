@@ -28,21 +28,14 @@ export interface NaifHeatmapSummaryInfo {
   max: number;
 }
 
-/**
- * Where a value becomes a state: at or above `watch` it is watched, at or
- * above `critical` critical. `watch` is UIStruct's `warning`.
- */
+/** Where a value becomes a state: at or above `warning` it is watched, at or above `critical` critical. */
 export interface NaifHeatmapThresholds {
-  watch?: number;
+  warning?: number;
   critical?: number;
 }
 
-/**
- * What the scale's top means, when there are no thresholds, in Naif's state
- * words (spec §9): `info` is UIStruct's `accent`, `ok` its `success`, `watch`
- * its `warning`.
- */
-export type NaifHeatmapStatus = 'info' | 'ok' | 'watch' | 'critical';
+/** What the scale's top means, when there are no thresholds. */
+export type NaifHeatmapStatus = 'accent' | 'success' | 'warning' | 'critical';
 
 /** A cell's tone: none, zero, four steps of the scale, or a state. */
 type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'ok' | 'watch' | 'critical';
@@ -68,7 +61,7 @@ function uniqueOrder(values: string[]): string[] {
  * K-53): hosts by hour, queues by weekday.
  *
  *   <naif-heatmap [data]="cells" [rows]="hosts" [cols]="hours"
- *     [thresholds]="{ watch: 80, critical: 90 }" [valueFormat]="cpu" />
+ *     [thresholds]="{ warning: 80, critical: 90 }" [valueFormat]="cpu" />
  *
  * Colour is state (spec §9), never a ramp of hue: a value is shown by how
  * deep a neutral it is, in four steps from the plate's tone to the tertiary
@@ -76,9 +69,9 @@ function uniqueOrder(values: string[]): string[] {
  * colour — flat, as a state is, whatever its distance past. A zero is the
  * plate; a cell with no data is an empty dashed box, so it never reads as a
  * quiet value. Without thresholds `status` says what the top of the scale
- * is: `critical` draws the scale in the critical tones, `watch` and `ok`
- * give its top step their colour, `info` stays neutral (its mark is the
- * accent's, and the accent is interaction's).
+ * is: `critical` draws the scale in the critical tones, `warning` and
+ * `success` give its top step their colour, `accent` (interaction's) stays
+ * neutral.
  *
  * The cells are the page's own grid, not a drawing: they flex with the
  * width, and the columns run left to right in every language, as time does.
@@ -290,7 +283,7 @@ export class NaifHeatmap {
   /** The thresholds: at or above them a cell takes the watch or the critical colour. */
   readonly thresholds = input<NaifHeatmapThresholds | null>(null);
   /** What the top of the scale is, without thresholds. */
-  readonly status = input<NaifHeatmapStatus>('info');
+  readonly status = input<NaifHeatmapStatus>('accent');
   /** What is said with no data. Empty: the words' "No data". */
   readonly emptyText = input('');
   /** The grid's name, leading its summary. Empty: the words' "Heatmap". */
@@ -388,7 +381,7 @@ export class NaifHeatmap {
       n(info.max),
     );
     const t = this.thresholds();
-    for (const at of [t?.critical, t?.watch]) {
+    for (const at of [t?.critical, t?.warning]) {
       if (at == null) continue;
       const count = values.filter((v) => v >= at).length;
       text += `. ${this.words.atOrAbove(n(count), n(at))}`;
@@ -410,14 +403,14 @@ export class NaifHeatmap {
   private toneFor(value: number): Tone {
     const t = this.thresholds();
     if (t?.critical != null && value >= t.critical) return 'critical';
-    if (t?.watch != null && value >= t.watch) return 'watch';
+    if (t?.warning != null && value >= t.warning) return 'watch';
     if (value <= 0) return 'zero';
-    const top = t?.watch ?? t?.critical ?? this.maxVal();
+    const top = t?.warning ?? t?.critical ?? this.maxVal();
     const ratio = top > 0 ? Math.min(value / top, 1) : 1;
     const step = ratio <= 0.25 ? 'l1' : ratio <= 0.5 ? 'l2' : ratio <= 0.75 ? 'l3' : 'l4';
     if (step === 'l4' && !t) {
-      if (this.status() === 'watch') return 'watch';
-      if (this.status() === 'ok') return 'ok';
+      if (this.status() === 'warning') return 'watch';
+      if (this.status() === 'success') return 'ok';
     }
     return step;
   }
