@@ -393,7 +393,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="H"
         heading="Menünün içine yazılan alt menü"
-        description="naif-submenu bir öğedir; içine yazılan öğeler yanında açılan kendi menüsünündür. İşaretçiyle, basışla, Enter, Space ve → ile açılır, odak ilk öğesine geçer; ← ve Esc onu kapatıp odağı öğesine verir. [naifSubmenuLabel] öğenin sözüne eklenir. Menü burada sayfada çizildi (inline); alt menü katmanında, öğesinin yanında açılır."
+        description="naif-submenu bir öğedir; içine yazılan öğeler yanında açılan kendi menüsünündür. Basışla, Enter, Space ve → ile açılır, odak ilk öğesine geçer; ← ve Esc onu kapatıp odağı öğesine verir. [naifSubmenuLabel] öğenin sözüne eklenir. Menü burada sayfada çizildi (inline); alt menü katmanında, öğesinin yanında açılır. Sayfadaki bir menü, üstünden geçen işaretçiye odağı vermez; okur menüye girince odak ve alt menü işaretçiyi izler."
       >
         <ng-template>
           <div class="live live--top">

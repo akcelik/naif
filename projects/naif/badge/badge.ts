@@ -1,15 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   LOCALE_ID,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   inject,
   input,
   type InputSignal,
 } from '@angular/core';
-import { NAIF_STALE, type NaifStatusExtra } from '@akcelik/naif/core';
+import { NAIF_STALE, naifCheckHostInputs, type NaifStatusExtra } from '@akcelik/naif/core';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -202,6 +204,21 @@ export type NaifBadgeStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'cr
 })
 export class NaifBadge {
   private readonly locale = inject(LOCALE_ID);
+
+  constructor() {
+    // Dev only: a component written the way a sibling is written compiles
+    // and draws the default; say so (UIStruct's check). Guarded inline, so
+    // a production build drops the call.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostInputs(host, 'naif-badge', {
+          status: 'neutral, accent, success, warning, critical',
+          tone: 'a colour of its own (taken, not drawn)',
+          label: 'accessible text',
+        });
+    });
+  }
 
   /**
    * The state, in UIStruct's words; the words are projected. Naif's own

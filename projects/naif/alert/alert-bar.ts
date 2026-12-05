@@ -18,6 +18,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { type NaifTextPart } from '@akcelik/naif/core';
 import { NAIF_TEXT, NAIF_TEXT_EN, type NaifAlertBarLabels } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon } from '@akcelik/naif/icon';
@@ -47,14 +48,16 @@ export interface NaifAlertBarItem {
 export const NAIF_ALERT_BAR_LABELS: NaifAlertBarLabels = NAIF_TEXT_EN.alertBar;
 
 /** The words an app gave with `provideNaifAlertBarText`. */
-const NAIF_ALERT_BAR_TEXT = new InjectionToken<Partial<NaifAlertBarLabels>>('NAIF_ALERT_BAR_TEXT');
+const NAIF_ALERT_BAR_TEXT = new InjectionToken<NaifTextPart<NaifAlertBarLabels>>(
+  'NAIF_ALERT_BAR_TEXT',
+);
 
 /**
  * The alert bar's words in the app's language; what is not given stays as
  * `NaifText.alertBar` has it (`provideNaifText`), and a bar's own `labels`
  * still win (K-64).
  */
-export function provideNaifAlertBarText(text: Partial<NaifAlertBarLabels>): Provider {
+export function provideNaifAlertBarText(text: NaifTextPart<NaifAlertBarLabels>): Provider {
   return { provide: NAIF_ALERT_BAR_TEXT, useValue: text };
 }
 
@@ -215,11 +218,13 @@ const same = (a: NaifAlertBarItem, b: NaifAlertBarItem): boolean =>
         align-items: center;
         gap: 8px;
       }
+      /* The pagination's measure between its buttons: a focus halo does
+         not reach the next one. */
       .naif-alert-bar__ledger,
       .naif-alert-bar__pager {
         display: inline-flex;
         align-items: center;
-        gap: 2px;
+        gap: 4px;
       }
       /* A count: the type's mark in its colour, the number in the quiet ink;
          the type being read is the place of interaction — the accent's

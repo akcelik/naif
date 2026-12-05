@@ -590,14 +590,24 @@ export class NaifDropdown implements OnDestroy {
 
   /**
    * The pointer came onto an item: focus follows it, and its submenu opens.
+   * An inline menu is part of the page, so the pointer passing over it does
+   * not take the focus from a field the reader is typing in: there focus
+   * follows the pointer once the reader is in the menu.
    * @internal
    */
   hovered(item: NaifDropdownItem): void {
     if ((!this.open() && !this.inline()) || this.popover()) return;
+    if (!this.open() && !this.holdsFocus()) return;
     item.host.focus({ preventScroll: true });
     const sub = item.naifSubmenu();
     if (this.child && this.child !== sub) this.child.close();
     if (sub && !item.off()) sub.openFrom(item.host, null, this);
+  }
+
+  /** Whether the focus is in this menu or in a submenu it opened. */
+  private holdsFocus(): boolean {
+    const active = this.panel.ownerDocument.activeElement;
+    return !!active && (this.panel.contains(active) || !!this.child?.holdsFocus());
   }
 
   /** The items drawn in this menu, in order — not those of a menu drawn inside it. */

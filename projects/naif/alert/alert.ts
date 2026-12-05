@@ -2,13 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  ElementRef,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
-  input,
   inject,
+  input,
   output,
 } from '@angular/core';
+import { naifCheckHostInputs } from '@akcelik/naif/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifButton } from '@akcelik/naif/button';
@@ -159,6 +162,21 @@ export class NaifAlertActions {}
 })
 export class NaifAlert {
   protected readonly words = inject(NAIF_TEXT);
+
+  constructor() {
+    // Dev only: a component written the way a sibling is written compiles
+    // and draws the default; say so (UIStruct's check). Guarded inline, so
+    // a production build drops the call.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostInputs(host, 'naif-alert', {
+          status: 'info, success, warning, critical',
+          type: 'info, success, warning, critical',
+          label: 'its accessible name',
+        });
+    });
+  }
   /** What it is about: `info` (the default), `success`, `warning` or `critical`. */
   readonly status = input<NaifAlertType | undefined>(undefined);
   /** UIStruct's name for {@link status}. */

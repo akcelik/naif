@@ -6,6 +6,7 @@ import {
   ElementRef,
   ViewEncapsulation,
   afterEveryRender,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -16,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import type { NaifStatus } from '@akcelik/naif/core';
+import { naifCheckHostInputs, type NaifStatus } from '@akcelik/naif/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
@@ -306,6 +307,18 @@ export class NaifTag {
   protected readonly control = computed(() => !!this.href() || this.interactive());
 
   constructor() {
+    // Dev only: a tag written the way a sibling is written compiles and
+    // draws the default; say so (UIStruct's check). Guarded inline, so a
+    // production build drops the call.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostInputs(host, 'naif-tag', {
+          status: 'neutral, accent, success, warning, critical',
+          label: 'accessible text',
+        });
+    });
+
     // The remove button is named after the words in the plate, which are
     // projected content: read once they are rendered, and again whenever
     // they may have changed.

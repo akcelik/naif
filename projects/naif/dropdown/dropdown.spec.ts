@@ -341,6 +341,31 @@ describe('NaifDropdown', () => {
     expect(inline.getAttribute('aria-label')).toBe('Row actions');
   });
 
+  it('inline: the pointer does not take the focus from the page; inside the menu, focus follows it', () => {
+    @Component({
+      imports: [NaifDropdown, NaifDropdownItem],
+      template: `<input id="field" />
+        <naif-dropdown inline aria-label="Row actions">
+          <button naifDropdownItem>Open console</button>
+          <button naifDropdownItem>Snapshot</button>
+        </naif-dropdown>`,
+    })
+    class Typing {}
+    const fixture = TestBed.createComponent(Typing);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    const field = el.querySelector<HTMLInputElement>('#field')!;
+    const items = [...el.querySelectorAll<HTMLElement>('.naif-dropdown-item')];
+    field.focus();
+    items[0].dispatchEvent(new MouseEvent('pointerenter'));
+    expect(document.activeElement, 'the reader is typing').toBe(field);
+    items[0].focus();
+    items[1].dispatchEvent(new MouseEvent('pointerenter'));
+    expect(document.activeElement, 'in the menu, focus follows the pointer').toBe(items[1]);
+    el.remove();
+  });
+
   it('a menu named by nothing else is named by what opened it', () => {
     @Component({
       imports: [NaifDropdown, NaifDropdownItem, NaifDropdownTrigger],

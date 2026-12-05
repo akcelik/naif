@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifStatusDot } from '@akcelik/naif/status-dot';
 import { NaifBadge, NaifBadgeStatus } from './badge';
-import { NaifStatusExtra } from '@akcelik/naif/core';
+import { NaifStatusExtra, ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 
 @Component({
   imports: [NaifBadge],
@@ -53,6 +53,13 @@ class Bare {}
   template: `<naif-badge status="warning"><naif-status-dot status="warning" />Drift</naif-badge>`,
 })
 class WithDot {}
+
+@Component({
+  imports: [NaifBadge],
+  template: `<naif-badge variant="warning">Drift</naif-badge
+    ><naif-badge status="warning" tone="var(--x)" label="Drift">Drift</naif-badge>`,
+})
+class Borrowed {}
 
 function setup() {
   const fixture = TestBed.createComponent(Host);
@@ -201,5 +208,18 @@ describe('NaifBadge', () => {
     const sr = status.querySelector('.naif-badge__sr') as HTMLElement;
     expect(sr.textContent).toBe('Watch: ');
     expect(status.textContent?.trim()).toBe('Watch: CPU 71%');
+  });
+
+  it("tells in development when it is written as a sibling is: variant is the button's, status is its own", async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Borrowed);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const said = warn.mock.calls.map((c) => String(c[0]));
+    expect(said, 'only the borrowed name is told; its own inputs are not').toHaveLength(1);
+    expect(said[0]).toContain('<naif-badge> has no "variant" input');
+    expect(said[0]).toContain('did you mean "status"');
+    warn.mockRestore();
+    naifForgetWarnings();
   });
 });

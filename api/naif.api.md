@@ -179,6 +179,7 @@ export declare class NaifAlertActions {
   content *
   content [naifAlertActions]
 export declare class NaifAlert {
+    constructor();
     readonly status: import("@angular/core").InputSignal<NaifAlertType | undefined>;
     readonly type: import("@angular/core").InputSignal<NaifAlertType | undefined>;
     readonly icon: import("@angular/core").InputSignal<string | null>;
@@ -196,7 +197,7 @@ export interface NaifAlertBarItem {
     type?: NaifAlertType;
 }
 export declare const NAIF_ALERT_BAR_LABELS: NaifAlertBarLabels;
-export declare function provideNaifAlertBarText(text: Partial<NaifAlertBarLabels>): Provider;
+export declare function provideNaifAlertBarText(text: NaifTextPart<NaifAlertBarLabels>): Provider;
 interface Ledger {
     type: NaifAlertType;
     count: number;
@@ -274,6 +275,7 @@ export type NaifBadgeStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'cr
   input label
   content *
 export declare class NaifBadge {
+    constructor();
     readonly status: InputSignal<NaifBadgeStatus | NaifStatusExtra>;
     readonly solid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly tone: InputSignal<string>;
@@ -6022,6 +6024,7 @@ export type NaifStatusDotSize = 'sm' | 'md';
   input pulse
   input variant
 export declare class NaifStatusDot {
+    constructor();
     readonly status: import("@angular/core").InputSignal<NaifStatus | NaifStatusExtra>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly ariaLabelAttribute: import("@angular/core").InputSignal<string>;

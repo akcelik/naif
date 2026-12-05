@@ -1,13 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   inject,
   input,
 } from '@angular/core';
-import type { NaifStatus, NaifStatusExtra } from '@akcelik/naif/core';
+import { naifCheckHostInputs, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A dot's size (UIStruct's `StrctStatusDotSize`): `sm` for dense rows, `md` standalone. */
@@ -123,6 +125,22 @@ export type NaifStatusDotSize = 'sm' | 'md';
 })
 export class NaifStatusDot {
   private readonly words = inject(NAIF_TEXT);
+
+  constructor() {
+    // Dev only: a component written the way a sibling is written compiles
+    // and draws the default; say so (UIStruct's check). Guarded inline, so
+    // a production build drops the call.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostInputs(host, 'naif-status-dot', {
+          status: 'neutral, accent, success, warning, critical',
+          size: 'sm, md',
+          variant: 'solid, ring',
+          label: 'accessible text',
+        });
+    });
+  }
 
   /** The state, in UIStruct's words; Naif's own states are taken too. */
   readonly status = input<NaifStatus | NaifStatusExtra>('neutral');
