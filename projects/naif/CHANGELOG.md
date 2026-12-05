@@ -5,11 +5,12 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 1.0.0-rc.1 — 2026-12-05
 
-A migration rehearsal moved an application written on UIStruct to Naif by
-its prefix alone, and built it. It found two gaps; both are closed here
-(K-67). Four small things round 3 left open are closed too (K-68).
+The second release candidate for 1.0. A migration rehearsal moved an
+application written on UIStruct to Naif by its prefix alone, and built it.
+It found two gaps; both are closed here (K-67). Four small things round 3
+left open are closed too (K-68).
 
 ### Added
 
