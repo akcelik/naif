@@ -12,7 +12,7 @@ import {
   NaifField,
   NaifInput,
   NaifSelect,
-  NaifToasts,
+  NaifToastService,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -371,7 +371,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
 })
 export class DialogSection {
   private readonly confirm = inject(NaifConfirm);
-  private readonly toasts = inject(NaifToasts);
+  private readonly toasts = inject(NaifToastService);
 
   protected readonly rows = [
     ['CBS-APP-01', 'HV-DC2-N01', '34%'],
@@ -439,11 +439,10 @@ export class DialogSection {
       return;
     }
     this.saidForm.set('Kapandı: action. Sonuç bir toast olarak sağ altta.');
-    this.toasts.show({
-      tone: 'ok',
-      title: 'Checkpoint created',
+    this.toasts.show('Checkpoint created', {
+      type: 'success',
       object: 'SQL-PRD-01',
-      meta: this.checkpointName,
+      description: this.checkpointName,
     });
   }
 }

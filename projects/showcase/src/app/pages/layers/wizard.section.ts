@@ -7,7 +7,7 @@ import {
   NaifField,
   NaifInput,
   NaifSelect,
-  NaifToasts,
+  NaifToastService,
   NaifWizard,
   NaifWizardStep,
   NaifWizardSummary,
@@ -441,7 +441,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
   ],
 })
 export class WizardSection {
-  private readonly toasts = inject(NaifToasts);
+  private readonly toasts = inject(NaifToastService);
 
   protected readonly hosts = HOSTS;
   protected readonly stores = STORES;
@@ -486,11 +486,10 @@ export class WizardSection {
       return;
     }
     this.said.set('Kapandı: action. Sonuç bir toast olarak sağ altta.');
-    this.toasts.show({
-      tone: 'ok',
-      title: 'Virtual machine created',
+    this.toasts.show('Virtual machine created', {
+      type: 'success',
       object: this.vmName().trim(),
-      meta: `${this.vmHost()} · ${this.vmStore()}`,
+      description: `${this.vmHost()} · ${this.vmStore()}`,
     });
   }
 }

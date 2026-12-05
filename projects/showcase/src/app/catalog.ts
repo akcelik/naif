@@ -363,7 +363,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifToasts NaifToast NaifToastOutlet naif-toast-outlet notification snackbar bildirim',
+    keys: 'NaifToastService NaifToastItem NaifToast NaifToastOptions NaifToastType NaifToastOutlet naif-toast naif-toast-outlet StrctToastService notification snackbar bildirim',
   },
   {
     name: 'Tooltip',

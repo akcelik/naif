@@ -1,7 +1,7 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
-import { NaifToastOutlet, NaifToasts } from '@akcelik/naif/toast';
+import { NaifToastOutlet, NaifToastService } from '@akcelik/naif/toast';
 import { NaifShellNav } from './navigator';
 import { NaifShellRail, NaifShellView } from './rail';
 import { NaifShell, NaifShellMain, NaifShellSearch, naifShellTier } from './shell';
@@ -212,10 +212,9 @@ describe('NaifShell', () => {
     key('F6');
     expect(el.querySelector('header')!.contains(active()), 'and round to the bar').toBe(true);
 
-    const toasts = TestBed.inject(NaifToasts);
-    const ref = toasts.show({
-      tone: 'critical',
-      title: 'Remediation failed',
+    const toasts = TestBed.inject(NaifToastService);
+    const ref = toasts.show('Remediation failed', {
+      type: 'critical',
       object: 'BATCH-NGT-07',
       action: { label: 'Retry', run: () => undefined },
     });
@@ -229,7 +228,7 @@ describe('NaifShell', () => {
     key('F6', { shiftKey: true });
     expect(stack.contains(active()), 'Shift+F6 goes back to it').toBe(true);
 
-    ref.close();
+    toasts.dismiss(ref);
     settle();
     main.focus();
     key('F6');

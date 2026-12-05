@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifToastOutlet, NaifToasts } from './toast';
+import { NAIF_NOTIFICATION_HISTORY_LIMIT, NaifToastOutlet, NaifToastService } from './toast';
 
 /** An app that places its own stacks (in its shell), while it wants them. */
 @Component({
@@ -17,12 +17,12 @@ class Placed {
   second = signal(false);
 }
 
-describe('NaifToasts', () => {
-  let toasts: NaifToasts;
+describe('NaifToastService', () => {
+  let toasts: NaifToastService;
 
   beforeEach(() => {
     vi.useFakeTimers();
-    toasts = TestBed.inject(NaifToasts);
+    toasts = TestBed.inject(NaifToastService);
   });
 
   afterEach(() => {
@@ -41,11 +41,11 @@ describe('NaifToasts', () => {
 
   it('makes its outlet in the body on first use, hidden while empty', () => {
     expect(outlet(), 'nothing before').toBeNull();
-    const t = toasts.show({ tone: 'ok', title: 'Storage rescan completed' });
+    const t = toasts.success('Storage rescan completed');
     render();
     expect(outlet().parentElement).toBe(document.body);
     expect(outlet().hidden, 'shown with a toast (fixed, no Popover API in jsdom)').toBe(false);
-    t.close();
+    toasts.dismiss(t);
     render();
     expect(outlet().hidden, 'hidden again').toBe(true);
   });
@@ -53,7 +53,7 @@ describe('NaifToasts', () => {
   it('shows each toast once: a placed stack takes over from the body’s, and gives it back', async () => {
     const stacks = () => Array.from(document.querySelectorAll<HTMLElement>('naif-toast-outlet'));
     const holder = () => stacks().find((s) => s.querySelector('naif-toast'))?.parentElement;
-    toasts.show({ tone: 'critical', title: 'Before the shell' });
+    toasts.critical('Before the shell');
     render();
     expect(holder(), 'made in the body on first use').toBe(document.body);
 
@@ -85,21 +85,20 @@ describe('NaifToasts', () => {
     fixture.destroy();
   });
 
-  it('draws the dot, the title, the meta with the object in mono, and a named ×', () => {
-    toasts.show({
-      tone: 'ok',
-      title: 'Storage rescan completed',
+  it('draws the dot, the title, the description with the object in mono, and a named ×', () => {
+    toasts.show('Storage rescan completed', {
+      type: 'success',
       object: 'DC2.TnD.VG.01',
-      meta: '4.1 s',
+      description: '4.1 s',
     });
     render();
     const [toast] = shown();
     expect(toast.classList).toContain('naif-layer');
     expect(toast.querySelector('.naif-toast__dot')).toBeTruthy();
     expect(toast.querySelector('.naif-toast__object')?.textContent).toBe('DC2.TnD.VG.01');
-    expect(toast.querySelector('.naif-toast__meta')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'DC2.TnD.VG.01 · 4.1 s',
-    );
+    expect(
+      toast.querySelector('.naif-toast__description')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('DC2.TnD.VG.01 · 4.1 s');
     const close = toast.querySelector('button[aria-label="Dismiss"]') as HTMLButtonElement;
     expect(close).toBeTruthy();
     close.click();
@@ -108,36 +107,36 @@ describe('NaifToasts', () => {
   });
 
   it('is a polite status; a critical one is an alert', () => {
-    toasts.show({ tone: 'ok', title: 'Done' });
-    toasts.show({ tone: 'critical', title: 'Remediation failed' });
+    toasts.success('Done');
+    toasts.critical('Remediation failed');
     render();
     const [critical, ok] = shown();
     expect(ok.getAttribute('role')).toBe('status');
     expect(critical.getAttribute('role')).toBe('alert');
   });
 
-  it('keeps ok and info 6 s, watch 10 s, critical until closed', () => {
-    toasts.show({ tone: 'ok', title: 'ok' });
-    toasts.show({ tone: 'info', title: 'info' });
-    toasts.show({ tone: 'watch', title: 'watch' });
+  it('keeps success and info 6 s, warning 10 s, critical until closed', () => {
+    toasts.success('success');
+    toasts.info('info');
+    toasts.warning('warning');
     render();
     wait(5999);
-    expect(titles(), 'all three before 6 s').toEqual(['watch', 'info', 'ok']);
+    expect(titles(), 'all three before 6 s').toEqual(['warning', 'info', 'success']);
     wait(1);
-    expect(titles(), 'ok and info gone at 6 s').toEqual(['watch']);
+    expect(titles(), 'success and info gone at 6 s').toEqual(['warning']);
     wait(3999);
-    expect(titles()).toEqual(['watch']);
+    expect(titles()).toEqual(['warning']);
     wait(1);
-    expect(titles(), 'watch gone at 10 s').toEqual([]);
+    expect(titles(), 'warning gone at 10 s').toEqual([]);
 
-    toasts.show({ tone: 'critical', title: 'critical' });
+    toasts.critical('critical');
     render();
     wait(10 * 60_000);
     expect(titles(), 'critical stays').toEqual(['critical']);
   });
 
   it('holds its time while the pointer is over it', () => {
-    toasts.show({ tone: 'ok', title: 'ok' });
+    toasts.success('ok');
     render();
     wait(3000);
     const [toast] = shown();
@@ -152,7 +151,7 @@ describe('NaifToasts', () => {
   });
 
   it('holds its time while focus is in it, until focus leaves the toast', () => {
-    toasts.show({ tone: 'ok', title: 'ok' });
+    toasts.success('ok');
     render();
     const [toast] = shown();
     const close = toast.querySelector('button') as HTMLButtonElement;
@@ -169,61 +168,59 @@ describe('NaifToasts', () => {
   });
 
   it('a held toast pushed behind "+N more" lets go: its time goes on (K-13)', () => {
-    toasts.show({ tone: 'ok', title: 'Rescan done' });
+    toasts.success('Rescan done');
     render();
     const [held] = shown();
     held.dispatchEvent(new MouseEvent('mouseenter'));
-    const jobs = [1, 2, 3].map((n) => toasts.show({ tone: 'critical', title: `Job ${n} failed` }));
+    const jobs = [1, 2, 3].map((n) => toasts.critical(`Job ${n} failed`));
     render();
     expect(titles(), 'pushed off the stack').not.toContain('Rescan done');
     wait(6000);
-    for (const job of jobs) job.close();
+    for (const job of jobs) toasts.dismiss(job);
     render();
     expect(titles(), 'its time ran out while it was behind').toEqual([]);
   });
 
   it('a toast holding the focus, pushed off the stack, hands the focus to the newest', () => {
-    toasts.show({ tone: 'ok', title: 'Rescan done' });
+    toasts.success('Rescan done');
     render();
     const close = shown()[0].querySelector('button') as HTMLButtonElement;
     close.focus();
-    for (const n of [1, 2, 3]) toasts.show({ tone: 'critical', title: `Job ${n} failed` });
+    for (const n of [1, 2, 3]) toasts.critical(`Job ${n} failed`);
     render();
     expect(document.activeElement, 'not <body>').not.toBe(document.body);
     expect(shown()[0].contains(document.activeElement)).toBe(true);
   });
 
   it('never times out while it offers an action: closed or acted on only (WCAG 2.2.1)', () => {
-    const view = toasts.show({
-      tone: 'ok',
-      title: 'Storage rescan completed',
+    const view = toasts.show('Storage rescan completed', {
+      type: 'success',
       action: { label: 'View', run: () => undefined },
     });
-    toasts.show({
-      tone: 'watch',
-      title: 'Checkpoint kept',
+    toasts.show('Checkpoint kept', {
+      type: 'warning',
       action: [
         { label: 'Retry', run: () => undefined },
         { label: 'Details', run: () => undefined },
       ],
     });
-    toasts.show({ tone: 'ok', title: 'Done' });
+    toasts.success('Done');
     render();
     wait(10 * 60_000);
     expect(titles(), 'the plain one went after 6 s; the two with actions stay').toEqual([
       'Checkpoint kept',
       'Storage rescan completed',
     ]);
-    view.update({ action: undefined });
+    toasts.update(view, { action: undefined });
     render();
     wait(6000);
-    expect(titles(), 'without its action it keeps its tone’s time again').toEqual([
+    expect(titles(), 'without its action it keeps its type’s time again').toEqual([
       'Checkpoint kept',
     ]);
   });
 
   it('shows three, newest on top, and a "+N more" row', () => {
-    for (const n of [1, 2, 3, 4, 5]) toasts.show({ tone: 'critical', title: `Job ${n} failed` });
+    for (const n of [1, 2, 3, 4, 5]) toasts.critical(`Job ${n} failed`);
     render();
     expect(titles()).toEqual(['Job 5 failed', 'Job 4 failed', 'Job 3 failed']);
     const more = outlet().querySelector('.naif-toasts__more');
@@ -234,7 +231,7 @@ describe('NaifToasts', () => {
   it('makes the row a button that calls the overflow handler', () => {
     const overflow = vi.fn();
     toasts.configure({ overflow });
-    for (const n of [1, 2, 3, 4]) toasts.show({ tone: 'critical', title: `Job ${n} failed` });
+    for (const n of [1, 2, 3, 4]) toasts.critical(`Job ${n} failed`);
     render();
     const button = outlet().querySelector('.naif-toasts__more button') as HTMLButtonElement;
     expect(button.textContent?.trim()).toBe('+1 more');
@@ -243,9 +240,7 @@ describe('NaifToasts', () => {
   });
 
   it('turns a running job into its result in the same toast', () => {
-    const job = toasts.show({
-      tone: 'info',
-      title: 'Live migration · 64%',
+    const job = toasts.show('Live migration · 64%', {
       object: 'SQL-PRD-01 → HV-DC2-N01',
       progress: 64,
     });
@@ -260,10 +255,10 @@ describe('NaifToasts', () => {
     wait(60_000);
     expect(shown().length, 'a running job does not time out').toBe(1);
 
-    job.update({
-      tone: 'ok',
-      title: 'Live migration completed',
-      meta: '2 m 14 s',
+    toasts.update(job, {
+      type: 'success',
+      message: 'Live migration completed',
+      description: '2 m 14 s',
       progress: undefined,
     });
     render();
@@ -273,11 +268,11 @@ describe('NaifToasts', () => {
     expect(toast.querySelector('.naif-toast__line')).toBeNull();
     expect(titles()).toEqual(['Live migration completed']);
     wait(6000);
-    expect(shown().length, 'the result times out as ok').toBe(0);
+    expect(shown().length, 'the result times out as a success').toBe(0);
   });
 
   it('draws an unknown share as a drifting line', () => {
-    toasts.show({ tone: 'info', title: 'Rescanning', progress: 'indeterminate' });
+    toasts.show('Rescanning', { progress: 'indeterminate' });
     render();
     const line = shown()[0].querySelector('.naif-toast__line') as HTMLElement;
     expect(line.classList).toContain('naif-toast__line--indeterminate');
@@ -286,22 +281,21 @@ describe('NaifToasts', () => {
 
   it('runs one action as a quiet button, and closes after it', () => {
     const run = vi.fn();
-    const ref = toasts.show({ tone: 'ok', title: 'Done', action: { label: 'View', run } });
+    const id = toasts.show('Done', { type: 'success', action: { label: 'View', run } });
     render();
     const view = shown()[0].querySelector('.naif-toast__button') as HTMLButtonElement;
     expect(view.textContent?.trim()).toBe('View');
     expect(view.classList).toContain('naif-button--quiet');
     view.click();
     render();
-    expect(run).toHaveBeenCalledWith(ref);
+    expect(run).toHaveBeenCalledWith(expect.objectContaining({ id }));
     expect(shown().length).toBe(0);
   });
 
   it('sets several actions in a row: the first on a plate, the rest quiet', () => {
     const retry = vi.fn();
-    toasts.show({
-      tone: 'critical',
-      title: 'Remediation failed',
+    toasts.show('Remediation failed', {
+      type: 'critical',
       action: [
         { label: 'Retry', run: retry, keepOpen: true },
         { label: 'Details', run: () => undefined },
@@ -318,5 +312,132 @@ describe('NaifToasts', () => {
     render();
     expect(retry).toHaveBeenCalled();
     expect(shown().length, 'keepOpen').toBe(1);
+  });
+
+  // UIStruct's StrctToastService, under the prefix swap (K-61).
+
+  it('success, info, warning and critical draw their type and return its id', () => {
+    const ids = [
+      toasts.success('Backup policy applied'),
+      toasts.info('Rescan queued'),
+      toasts.warning('Checkpoint kept'),
+      toasts.critical('Remediation failed'),
+    ];
+    render();
+    expect(new Set(ids).size, 'one id each').toBe(4);
+    const classes = shown().map((t) => [...t.classList].find((c) => c.startsWith('naif-toast--')));
+    expect(classes, 'three on screen, newest on top').toEqual([
+      'naif-toast--critical',
+      'naif-toast--warning',
+      'naif-toast--info',
+    ]);
+    expect(toasts.toasts().map((t) => [t.id, t.type, t.message])).toEqual([
+      [ids[0], 'success', 'Backup policy applied'],
+      [ids[1], 'info', 'Rescan queued'],
+      [ids[2], 'warning', 'Checkpoint kept'],
+      [ids[3], 'critical', 'Remediation failed'],
+    ]);
+  });
+
+  it('show(message) is an info toast; a title leads, the message goes under it', () => {
+    toasts.show('Rescan queued');
+    toasts.show('4 hosts rescanned', { type: 'success', title: 'Storage rescan completed' });
+    render();
+    const [titled, plain] = shown();
+    expect(plain.classList).toContain('naif-toast--info');
+    expect(plain.querySelector('.naif-toast__title')?.textContent).toBe('Rescan queued');
+    expect(plain.querySelector('.naif-toast__message')).toBeNull();
+    expect(titled.querySelector('.naif-toast__title')?.textContent).toBe(
+      'Storage rescan completed',
+    );
+    expect(titled.querySelector('.naif-toast__message')?.textContent).toBe('4 hosts rescanned');
+  });
+
+  it('a duration of its own: so long, and 0 until dismissed', () => {
+    const quick = toasts.success('quick', 2000);
+    toasts.critical('timed', 3000);
+    toasts.show('kept', { type: 'success', duration: 0 });
+    render();
+    expect(toasts.toasts().map((t) => t.duration)).toEqual([2000, 3000, 0]);
+    wait(1999);
+    expect(titles()).toContain('quick');
+    wait(1);
+    expect(titles()).not.toContain('quick');
+    wait(1000);
+    expect(titles(), 'a critical one given a duration goes too').toEqual(['kept']);
+    wait(10 * 60_000);
+    expect(titles()).toEqual(['kept']);
+    expect(quick).toBeGreaterThan(0);
+  });
+
+  it('pause stops its time until resume; dismiss closes it by id', () => {
+    const id = toasts.success('ok');
+    render();
+    wait(2000);
+    toasts.pause(id);
+    wait(60_000);
+    expect(shown().length, 'paused').toBe(1);
+    toasts.resume(id);
+    wait(3999);
+    expect(shown().length, 'the rest of its time').toBe(1);
+    wait(1);
+    expect(shown().length).toBe(0);
+
+    const other = toasts.critical('stays');
+    render();
+    toasts.dismiss(other);
+    render();
+    expect(shown().length).toBe(0);
+    expect(toasts.toasts()).toEqual([]);
+  });
+
+  it('keeps every toast in a history, unread until marked, capped at the limit', () => {
+    toasts.clearHistory();
+    const a = toasts.success('first');
+    toasts.show('second', { type: 'warning', title: 'Lead' });
+    expect(toasts.history().map((n) => [n.id, n.type, n.title, n.message, n.read])).toEqual([
+      [a, 'success', '', 'first', false],
+      [a + 1, 'warning', 'Lead', 'second', false],
+    ]);
+    expect(toasts.unreadCount()).toBe(2);
+    toasts.markRead(a);
+    expect(toasts.unreadCount()).toBe(1);
+    toasts.markAllRead();
+    expect(toasts.unreadCount()).toBe(0);
+    toasts.clear();
+    expect(toasts.history().length, 'clear leaves the history').toBe(2);
+    toasts.clearHistory();
+    expect(toasts.history()).toEqual([]);
+    for (let n = 0; n < NAIF_NOTIFICATION_HISTORY_LIMIT + 5; n++) toasts.info(`n${n}`);
+    expect(toasts.history().length).toBe(NAIF_NOTIFICATION_HISTORY_LIMIT);
+    expect(toasts.history()[0].message, 'only the newest').toBe('n5');
+    toasts.clearHistory();
+  });
+});
+
+@Component({
+  imports: [NaifToastOutlet],
+  template: `<naif-toast-outlet regionLabel="Job results" dismissLabel="Close result" />`,
+})
+class Labelled {}
+
+describe('NaifToastOutlet', () => {
+  afterEach(() => TestBed.inject(NaifToastService).clear());
+
+  it('is a region named Notifications; regionLabel and dismissLabel name it and every ×', () => {
+    const toasts = TestBed.inject(NaifToastService);
+    toasts.success('Done');
+    TestBed.tick();
+    const made = document.querySelector('naif-toast-outlet .naif-toasts__stack')!;
+    expect(made.getAttribute('role')).toBe('region');
+    expect(made.getAttribute('aria-label')).toBe('Notifications');
+
+    const fixture = TestBed.createComponent(Labelled);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.naif-toasts__stack')!.getAttribute('aria-label')).toBe('Job results');
+    expect(el.querySelector('naif-toast button[aria-label="Close result"]')).toBeTruthy();
+    fixture.destroy();
   });
 });

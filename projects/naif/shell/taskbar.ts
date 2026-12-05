@@ -26,7 +26,7 @@ import type {
   NaifLedgerTextOverrides,
 } from '@akcelik/naif/ledger';
 import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
-import { NaifToasts } from '@akcelik/naif/toast';
+import { NaifToastService } from '@akcelik/naif/toast';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifShell } from './shell';
 import { NaifTask, NaifTasks } from './tasks';
@@ -74,7 +74,7 @@ let nextId = 0;
  * It reads `NaifTasks`. Only an ending is said aloud — "Live migration
  * completed", "… failed" — in a polite live region; percentages never are.
  * The toasts' "+N more" row opens its panel: the taskbar gives
- * `NaifToasts` the way there while it exists, and takes it back after.
+ * `NaifToastService` the way there while it exists, and takes it back after.
  * Under 720 px it shows only a counter. Esc closes the panel.
  */
 @Component({
@@ -437,7 +437,7 @@ export class NaifTaskbar {
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly locale = inject(LOCALE_ID);
-  private readonly toasts = inject(NaifToasts);
+  private readonly toasts = inject(NaifToastService);
   private readonly shell = inject(NaifShell, { optional: true });
   protected readonly tasks = inject(NaifTasks);
   protected readonly text = inject(NAIF_SHELL_TEXT);

@@ -58,7 +58,7 @@ const KEEP = 100;
  * Only an ending is said aloud: `announcement` holds the last "… completed"
  * or "… failed" sentence for the taskbar's polite live region; percentages
  * never are. A task the user started usually also shows a toast
- * (`NaifToasts`); the toast goes, the task stays here.
+ * (`NaifToastService`); the toast goes, the task stays here.
  *
  * The task panel's open state lives here too, so whatever leads to it — the
  * taskbar's expand button, the toasts' "+N more" row, a "2 tasks running"
