@@ -1750,7 +1750,10 @@ let nextGrid = 0;
         outline-offset: -1px;
         box-shadow: var(--nf-focus-halo-inset);
       }
-
+    `,
+    // The rows and all below them: a second sheet, after the first, so that
+    // neither runs past the build's budget for one component sheet (16 kB).
+    `
       /* The single pick: a native radio on a round plate (K-8), the dot on it. */
       .naif-datagrid__radio {
         position: relative;

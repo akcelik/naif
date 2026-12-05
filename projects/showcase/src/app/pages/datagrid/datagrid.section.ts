@@ -685,13 +685,17 @@ const nameOf = (r: Vm) => r.name;
                   </div>
                   <div>
                     <dt>Memory</dt>
-                    <dd>{{ r.memory }} <span class="unit">GB</span></dd>
+                    <dd>
+                      <span dir="ltr">{{ r.memory }} <span class="unit">GB</span></span>
+                    </dd>
                   </div>
                   <div>
                     <dt>Provisioned</dt>
                     @let p = size(r.provisioned);
                     <dd>
-                      {{ p.value }} <span class="unit">{{ p.unit }}</span>
+                      <span dir="ltr"
+                        >{{ p.value }} <span class="unit">{{ p.unit }}</span></span
+                      >
                     </dd>
                   </div>
                 </dl>
@@ -724,13 +728,17 @@ const nameOf = (r: Vm) => r.name;
                   </div>
                   <div>
                     <dt>Memory</dt>
-                    <dd>{{ r.memory }} <span class="unit">GB</span></dd>
+                    <dd>
+                      <span dir="ltr">{{ r.memory }} <span class="unit">GB</span></span>
+                    </dd>
                   </div>
                   <div>
                     <dt>Used</dt>
                     @let u = size(r.used);
                     <dd>
-                      {{ u.value }} <span class="unit">{{ u.unit }}</span>
+                      <span dir="ltr"
+                        >{{ u.value }} <span class="unit">{{ u.unit }}</span></span
+                      >
                     </dd>
                   </div>
                 </dl>
