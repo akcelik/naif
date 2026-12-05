@@ -9,6 +9,7 @@ import {
   NaifRailItem,
   NaifVerticalNav,
 } from './frame';
+import { NaifStateRibbon } from '@akcelik/naif/state-ribbon';
 import { NaifShell, NaifShellService } from './shell';
 
 /** UIStruct's frame, written as UIStruct writes it. */
@@ -155,6 +156,90 @@ describe('UIStruct’s frame in the Naif shell', () => {
     const first = el.querySelector('.naif-rail__item')!;
     expect(first.querySelector('naif-badge')).toBeNull();
     expect(first.querySelector('naif-status-dot')).not.toBeNull();
+  });
+});
+
+/** The frame's parts written in any order, a ribbon among them, as an app may. */
+@Component({
+  imports: [NaifShell, NaifHeader, NaifVerticalNav, NaifFooter, NaifStateRibbon],
+  template: `<naif-shell storageKey="">
+    <naif-footer>v1.0</naif-footer>
+    <main id="page">Page</main>
+    <naif-vertical-nav>Views</naif-vertical-nav>
+    @if (ribbon()) {
+      <naif-state-ribbon status="warning" state="Read-only" />
+    }
+    <naif-header>Console</naif-header>
+  </naif-shell>`,
+})
+class Shuffled {
+  readonly shell = viewChild.required(NaifShell);
+  readonly ribbon = signal(true);
+}
+
+describe('the shell’s slots (UIStruct’s)', () => {
+  it('lays the bar, the ribbon, the body and the foot out in that order', () => {
+    const fixture = TestBed.createComponent(Shuffled);
+    fixture.detectChanges();
+    TestBed.tick();
+    const host = (fixture.nativeElement as HTMLElement).querySelector('naif-shell')!;
+    expect(host.firstElementChild?.classList, 'the skip link first').toContain('naif-shell__skip');
+    const grid = host.querySelector('.naif-shell__grid')!;
+    const order = () => [...grid.children].map((c) => c.tagName.toLowerCase());
+    expect(order()).toEqual([
+      'naif-header',
+      'naif-state-ribbon',
+      'main',
+      'naif-vertical-nav',
+      'naif-footer',
+    ]);
+    fixture.componentInstance.ribbon.set(false);
+    fixture.detectChanges();
+    expect(order(), 'a ribbon under @if keeps its slot').toEqual([
+      'naif-header',
+      'main',
+      'naif-vertical-nav',
+      'naif-footer',
+    ]);
+    const shell = fixture.componentInstance.shell();
+    shell.measureTier(900);
+    shell.openDrawer();
+    fixture.detectChanges();
+    expect(order(), 'the scrim is the shell’s, before the body, outside the drawer').toEqual([
+      'naif-header',
+      'div',
+      'main',
+      'naif-vertical-nav',
+      'naif-footer',
+    ]);
+    expect(grid.querySelector('.naif-vertical-nav .naif-shell__scrim')).toBeNull();
+  });
+
+  it('measures the regions before the content into the service’s leadColumns', () => {
+    const rect = Element.prototype.getBoundingClientRect;
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.localName === 'naif-vertical-nav'
+        ? ({ width: 240.4 } as DOMRect)
+        : rect.call(this);
+    });
+    const fixture = TestBed.createComponent(Frame);
+    fixture.detectChanges();
+    const nav = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+      'naif-vertical-nav',
+    )!;
+    const service = fixture.debugElement
+      .query((d) => d.name === 'naif-vertical-nav')
+      .injector.get(NaifShellService);
+    TestBed.tick();
+    expect(service.leadColumns()).toEqual([240]);
+    nav.style.position = 'absolute';
+    fixture.componentInstance.shell().navCollapsed.set(true);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(service.leadColumns(), 'a drawer, out of the flow, is not one').toEqual([]);
+    spy.mockRestore();
   });
 });
 

@@ -69,8 +69,11 @@ export class NaifShellService {
   /** The header's drawer toggle. Inside a shell the shell gives the focus back itself. */
   drawerToggle: HTMLElement | null = null;
   /**
-   * UIStruct's widths of the regions before the content, for its ribbon's
-   * dividers. Taken, left empty: Naif's ribbon runs across the frame (K-54).
+   * The widths (px), in inline order, of the regions beside the content
+   * that come before it — the rail, the navigator — as they stand now; a
+   * region that is a drawer, or collapsed, is not among them. The shell
+   * measures them; nothing else writes this. (UIStruct's ribbon draws its
+   * dividers on them; Naif's lays its words on the shell's own columns.)
    */
   readonly leadColumns = signal<readonly number[]>([]);
   /** UIStruct's colour for the line under the header. Taken, not drawn: colour is state. */
@@ -124,6 +127,13 @@ interface ShellSearch {
  * fills its container (`height: 100%`) and never scrolls; the content
  * scrolls on its own. Give its container a height: `100vh` for a whole app.
  *
+ * Its slots are UIStruct's, in UIStruct's order, wherever the app writes
+ * them: the skip link first, then the bar (`naif-header`, or
+ * `header[naif-shell-bar]`), then a `naif-state-ribbon` as a row of its own
+ * across every column, then the body — the rail, the navigator, the content
+ * and anything else — and the foot (`naif-footer`, or `footer[naif-taskbar]`)
+ * last. The drawer's scrim is the shell's own, outside the drawer.
+ *
  * - The navigator's width is `navWidth` (px; `null` is the default: 280, or
  *   240 between 1080 and 1280 px), dragged on its edge between 220 and 420;
  *   `navCollapsed` takes it away. Both are models, so an app can own them;
@@ -132,8 +142,10 @@ interface ShellSearch {
  *   browser).
  * - The tiers (`NaifShellTier`) follow the shell's own width through
  *   container queries. Under 1080 px the navigator is a drawer — a sheet
- *   with its mat over a scrim, like the layers of §17; `drawerOpen` is its
- *   model. Esc and the scrim close it, and so does choosing an object
+ *   over a scrim, like the layers of §17; `drawerOpen` is its model. It
+ *   stands where its column would, against the bar, the rail (or the
+ *   shell's edge) and the foot; its mat is on the one side it lays over
+ *   the content. Esc and the scrim close it, and so does choosing an object
  *   (`objectChosen()`; a link or a tree item pressed in it does that).
  * - Keyboard: the first focusable element is a "Skip to content" link;
  *   F6 and Shift+F6 walk the regions — bar, rail, navigator, content,
@@ -177,10 +189,13 @@ interface ShellSearch {
       >
     }
     <div class="naif-shell__grid">
-      <ng-content />
+      <ng-content select="naif-header, header[naif-shell-bar]" />
+      <ng-content select="naif-state-ribbon" />
       @if (drawerOpen()) {
         <div class="naif-shell__scrim" aria-hidden="true"></div>
       }
+      <ng-content />
+      <ng-content select="naif-footer, footer[naif-taskbar]" />
     </div>`,
   host: {
     class: 'naif-shell',
@@ -331,8 +346,14 @@ interface ShellSearch {
       }
 
       /* Under 1080: the navigator leaves the grid and becomes a drawer — a
-         sheet with its mat, laid over the content beside the rail, over a
-         scrim that dims only the content (spec §18, §17). */
+         sheet laid over the content beside the rail, over a scrim that dims
+         only the content (spec §18, §17). It stands where its column would:
+         against the bar, the rail (or the shell's edge) and the foot, whose
+         lines already part it from them. Its mat is on the one side it lays
+         over the content, where it cuts the content's lines; on the other
+         three it would only leave a strip of ground inside the frame
+         (K-65). clip-path has no logical sides: the right to left one is
+         below. */
       @container naif-shell (width < 1080px) {
         .naif-shell__grid {
           --naif-shell-col: 0px;
@@ -342,16 +363,19 @@ interface ShellSearch {
           position: absolute;
           z-index: 2;
           grid-area: main-start / rail-start / main-end / main-end;
-          top: var(--nf-overlay-mat);
-          bottom: var(--nf-overlay-mat);
-          inset-inline-start: calc(var(--naif-shell-rail-w) + var(--nf-overlay-mat));
+          inset-block: 0;
+          inset-inline-start: var(--naif-shell-rail-w);
           width: min(
             var(--nf-nav-width, var(--nf-shell-nav)),
-            100% - var(--naif-shell-rail-w) - 2 * var(--nf-overlay-mat)
+            100% - var(--naif-shell-rail-w) - var(--nf-overlay-mat)
           );
           max-inline-size: var(--naif-drawer-max, none);
           border-inline-end: 0;
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+        }
+        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav):dir(rtl) {
+          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
         }
         .naif-shell--drawer > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
           display: flex;
@@ -368,7 +392,9 @@ interface ShellSearch {
       }
 
       /* Under 720: the rail goes into the drawer too, before the navigator;
-         the bar's menu button opens them. The two sheets share one mat. */
+         the bar's menu button opens them. The rail stands against the
+         shell's edge and the navigator beside it, so the mat is the
+         navigator's alone — the rail's, only where there is no navigator. */
       @container naif-shell (width < 720px) {
         .naif-shell__grid,
         .naif-shell__grid:has(> .naif-rail:not(.naif-rail--collapsed)) {
@@ -386,43 +412,30 @@ interface ShellSearch {
           position: absolute;
           z-index: 2;
           grid-area: main-start / rail-start / main-end / main-end;
-          top: var(--nf-overlay-mat);
-          bottom: var(--nf-overlay-mat);
-          inset-inline-start: var(--nf-overlay-mat);
+          inset-block: 0;
+          inset-inline-start: 0;
           width: var(--nf-shell-rail);
+        }
+        .naif-shell--no-nav > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-          clip-path: inset(
-            calc(-1 * var(--nf-overlay-mat)) 0 calc(-1 * var(--nf-overlay-mat))
-              calc(-1 * var(--nf-overlay-mat))
-          );
+          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+        }
+        .naif-shell--no-nav > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
+          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
         }
         .naif-shell--drawer > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
           display: flex;
         }
         .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
-          inset-inline-start: calc(var(--nf-overlay-mat) + var(--nf-shell-rail));
+          inset-inline-start: var(--nf-shell-rail);
           width: min(
             var(--nf-nav-width, var(--nf-shell-nav)),
-            100% - var(--nf-shell-rail) - 2 * var(--nf-overlay-mat)
-          );
-          clip-path: inset(
-            calc(-1 * var(--nf-overlay-mat)) calc(-1 * var(--nf-overlay-mat))
-              calc(-1 * var(--nf-overlay-mat)) 0
+            100% - var(--nf-shell-rail) - var(--nf-overlay-mat)
           );
         }
-        /* Right to left the two sheets meet on the other side: each mat is
-           cut where they meet (clip-path has no logical sides). */
-        .naif-shell__grid > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
-          clip-path: inset(
-            calc(-1 * var(--nf-overlay-mat)) calc(-1 * var(--nf-overlay-mat))
-              calc(-1 * var(--nf-overlay-mat)) 0
-          );
-        }
-        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav):dir(rtl) {
-          clip-path: inset(
-            calc(-1 * var(--nf-overlay-mat)) 0 calc(-1 * var(--nf-overlay-mat))
-              calc(-1 * var(--nf-overlay-mat))
-          );
+        .naif-shell--no-rail > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+          inset-inline-start: 0;
+          width: min(var(--nf-nav-width, var(--nf-shell-nav)), 100% - var(--nf-overlay-mat));
         }
       }
 
@@ -621,6 +634,57 @@ export class NaifShell implements OnInit {
       observer.observe(this.host);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
+
+    // The widths before the content (UIStruct's leadColumns): measured once
+    // drawn, and again when a region comes or goes, the tier changes, the
+    // navigator is resized or collapsed, or a region's own width changes.
+    effect(() => {
+      this.regions();
+      this.tier();
+      this.navWidth();
+      this.navCollapsed();
+      this.drawerOpen();
+      untracked(() => afterNextRender(() => this.measureLead(), { injector: this.injector }));
+    });
+    afterNextRender(() => {
+      const view = this.doc.defaultView as (Window & typeof globalThis) | null;
+      if (!view?.ResizeObserver) return;
+      const observer = new view.ResizeObserver(() => this.measureLead());
+      const watched = new WeakSet<Element>();
+      const watch = effect(
+        () => {
+          const { rail, nav } = this.regions();
+          for (const el of [rail, nav]) {
+            if (!el || watched.has(el)) continue;
+            watched.add(el);
+            observer.observe(el);
+          }
+        },
+        { injector: this.injector },
+      );
+      this.destroyRef.onDestroy(() => {
+        watch.destroy();
+        observer.disconnect();
+      });
+    });
+  }
+
+  /** The in-flow widths of the rail and the navigator, into the service's `leadColumns`. */
+  private measureLead(): void {
+    const view = this.doc.defaultView;
+    if (!view) return;
+    const { rail, nav } = this.regions();
+    const lead: number[] = [];
+    for (const el of [rail, nav]) {
+      if (!el?.isConnected) continue;
+      const style = view.getComputedStyle(el);
+      if (style.display === 'none' || style.position === 'absolute' || style.position === 'fixed')
+        continue;
+      lead.push(Math.round(el.getBoundingClientRect().width));
+    }
+    const was = this.service.leadColumns();
+    if (was.length !== lead.length || lead.some((w, i) => w !== was[i]))
+      this.service.leadColumns.set(lead);
   }
 
   ngOnInit(): void {

@@ -487,6 +487,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifAlert NaifAlertActions NaifAlertType naif-alert naifAlertActions strct-alert advisory banner notice uyarı',
   },
   {
+    name: 'Alert bar',
+    section: '§10',
+    phase: '3',
+    progress: 'done',
+    path: '/kabuk',
+    keys: 'NaifAlertBar NaifAlertBarItem NaifAlertBarLabels NAIF_ALERT_BAR_LABELS provideNaifAlertBarText naif-alert-bar strct-alert-bar alerts ledger pager uyarı şeridi',
+  },
+  {
     name: 'Login',
     section: '§18',
     phase: '3',

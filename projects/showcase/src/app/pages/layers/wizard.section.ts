@@ -10,6 +10,7 @@ import {
   NaifWizard,
   NaifStep,
   NaifWizardAside,
+  NaifAlert,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -36,6 +37,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
     NaifWizard,
     NaifStep,
     NaifWizardAside,
+    NaifAlert,
   ],
   template: `
     <section class="component" id="wizard" aria-labelledby="wizard-h">
@@ -358,6 +360,55 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="E"
+        heading="Adımların dışındaki içerik"
+        description="Adım ya da özet olmayan içerik bölmede, yazıldığı yerde durur ve her adımda görünür: üstte bütün iş için bir alert, altta bir dipnot. Adımı değiştirin; ikisi yerinden oynamaz, yalnız aradaki adım değişir. UIStruct’ın varsayılan yuvası budur."
+      >
+        <ng-template>
+          <naif-wizard finishLabel="Move SQL-PRD-01" title="Live migration" [(current)]="moveStep">
+            <naif-alert status="info" [live]="false">
+              SQL-PRD-01 keeps running while it moves; its memory is copied twice.
+            </naif-alert>
+            <naif-step label="Destination" description="Host in the same cluster">
+              <div class="form">
+                <naif-field label="Host">
+                  <select naif-input>
+                    @for (h of hosts; track h) {
+                      <option>{{ h }}</option>
+                    }
+                  </select>
+                </naif-field>
+              </div>
+            </naif-step>
+            <naif-step label="Storage" description="Where its disks stay">
+              <div class="form">
+                <naif-field label="Volume">
+                  <select naif-input>
+                    @for (s of stores; track s) {
+                      <option>{{ s }}</option>
+                    }
+                  </select>
+                </naif-field>
+              </div>
+            </naif-step>
+            <naif-step label="Review">
+              <dl class="summary summary--review">
+                <div>
+                  <dt>Virtual machine</dt>
+                  <dd class="mono">SQL-PRD-01</dd>
+                </div>
+                <div>
+                  <dt>Destination</dt>
+                  <dd class="mono">HV-DC2-N01</dd>
+                </div>
+              </dl>
+            </naif-step>
+            <p class="footnote">Both hosts must reach the volume over the storage network.</p>
+          </naif-wizard>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifWizard"
         [rows]="[
@@ -430,6 +481,12 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
           ],
           ['[naifWizardAside]', 'öğe', '—', 'Bölmenin yanında canlı özet, “Summary” altında'],
           [
+            '<ng-content>',
+            'içerik',
+            '—',
+            'Adım ve özet olmayan içerik: bölmede, yazıldığı yerde, her adımda (UIStruct’ın varsayılan yuvası)',
+          ],
+          [
             'NaifText',
             'steps · stepOf · stepDone · incomplete · back · next · submitting · finish · stepsCompleted',
             'İngilizce',
@@ -483,6 +540,11 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
       .mono {
         font: var(--nf-type-mono);
       }
+      .footnote {
+        margin: 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
       .states {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
@@ -513,6 +575,7 @@ export class WizardSection {
   protected readonly stores = STORES;
   protected readonly switches = SWITCHES;
 
+  protected readonly moveStep = signal(0);
   protected readonly vmOpen = signal(false);
   protected readonly creating = signal(false);
   protected readonly said = signal('');

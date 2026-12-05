@@ -543,3 +543,39 @@ describe('provideNaifWizardDefaults', () => {
     expect(wizard.classList).not.toContain('naif-wizard--horizontal');
   });
 });
+
+/** What a wizard holds besides its steps (UIStruct's default slot). */
+@Component({
+  imports: [NaifWizard, NaifStep, NaifWizardAside],
+  template: `<naif-wizard finishLabel="Create" [(current)]="current">
+    <p id="before">Changes apply to all hosts of DC2.TnD.CL.01.</p>
+    <naif-step label="One"><span id="one">one</span></naif-step>
+    <naif-step label="Two"><span id="two">two</span></naif-step>
+    <p id="after">Recorded in the audit log.</p>
+    <p naifWizardAside id="side">Summary</p>
+  </naif-wizard>`,
+})
+class Held {
+  current = signal(0);
+}
+
+describe('what a wizard holds besides its steps', () => {
+  it('stands in the pane on every step, in the order written; the aside keeps its place', () => {
+    const fixture = TestBed.createComponent(Held);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const content = el.querySelector('.naif-wizard__pane > .naif-wizard__content')!;
+    const order = () =>
+      [...content.children]
+        .filter((c) => !c.hasAttribute('hidden'))
+        .map((c) => c.id || c.localName);
+    expect(order()).toEqual(['before', 'naif-step', 'after']);
+    expect(content.querySelector('#one')).not.toBeNull();
+    expect(content.querySelector('#side'), 'the aside is not in the pane').toBeNull();
+    expect(el.querySelector('.naif-wizard__summary #side')).not.toBeNull();
+    fixture.componentInstance.current.set(1);
+    fixture.detectChanges();
+    expect(order(), 'on every step').toEqual(['before', 'naif-step', 'after']);
+    expect(content.querySelector('naif-step:not([hidden]) #two')).not.toBeNull();
+  });
+});

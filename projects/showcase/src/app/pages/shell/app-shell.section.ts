@@ -21,6 +21,7 @@ import {
   NaifCrumb,
   NaifField,
   NaifFooter,
+  NaifStateRibbon,
   NaifHeader,
   NaifHeaderAction,
   NaifIcon,
@@ -622,6 +623,7 @@ export class TaskbarSample {
     NaifVerticalNav,
     NaifRail,
     NaifFooter,
+    NaifStateRibbon,
     NaifButton,
   ],
   template: `
@@ -737,7 +739,7 @@ export class TaskbarSample {
       <app-demo
         letter="D"
         heading="Dar pencerede çekmece"
-        description="900 px'lik bir kabukta gezgin çekmecedir: rayın yanında, paspartusuyla içeriğin üstüne konmuş bir kâğıt; scrim yalnız içeriği karartır, ray ve çubuklar çalışır. Esc ya da scrim kapatır, bir nesne seçmek de. 600 px'te ray da çekmeceye girer, üst çubuktaki menü düğmesi açar; görev çubuğu yalnız sayacı gösterir."
+        description="900 px'lik bir kabukta gezgin çekmecedir: kolonunun yerinde, içeriğin üstüne konmuş bir kâğıt. Çubuklara ve raya yaslanır; paspartusu yalnız içeriğe bakan yanındadır. Scrim yalnız içeriği karartır, ray ve çubuklar çalışır. Esc ya da scrim kapatır, bir nesne seçmek de. 600 px'te ray da çekmeceye girer, üst çubuktaki menü düğmesi açar; görev çubuğu yalnız sayacı gösterir."
       >
         <ng-template>
           <div class="stack">
@@ -778,7 +780,7 @@ export class TaskbarSample {
       <app-demo
         letter="G"
         heading="UIStruct'ın çerçevesi"
-        description="UIStruct'ın yazdığı kabuk, önek değişince aynı bölgelere ve aynı görünüşe oturur: naif-header üst çubuk, naif-vertical-nav içindeki naif-rail gezgin kolonu, düz main içerik, naif-footer alt satır. Rayın etkin satırı accent'in soluk plakasıdır; sayılar rozet, daraltınca nokta. Altta aynı kabuk 900 px'te: gezgin kolonu çekmeceye çekilir, üst çubuktaki menü düğmesi açar; burada açık, kapatma düğmesi başında. Şekil bir resimdir; sayfanın içinde ikinci bir banner ve main olmasın diye etkileşimsizdir."
+        description="UIStruct'ın yazdığı kabuk, önek değişince aynı bölgelere ve aynı görünüşe oturur. Kabuk UIStruct'ınki gibi yuvalarına dağıtır: atlama bağlantısı önce, naif-header üst çubuk, naif-state-ribbon çubuğun altında bütün genişlikte bir satır, naif-vertical-nav içindeki naif-rail gezgin kolonu, düz main içerik, naif-footer en sonda alt satır; nerede yazılırlarsa yazılsınlar. Rayın etkin satırı accent'in soluk plakasıdır; sayılar rozet, daraltınca nokta. Altta aynı kabuk 900 px'te: gezgin kolonu çekmeceye çekilir, üst çubuktaki menü düğmesi açar; burada açık, kapatma düğmesi başında. Çekmece çubuklara, şeride ve pencerenin kenarına yaslanır, paspartusu yalnız içeriğe bakan yanındadır. Şekil bir resimdir; sayfanın içinde ikinci bir banner ve main olmasın diye etkileşimsizdir."
       >
         <ng-template>
           <div class="stack" inert aria-hidden="true">
@@ -814,6 +816,9 @@ export class TaskbarSample {
                       ></button>
                     </ng-container>
                   </naif-header>
+                  <naif-state-ribbon status="warning" state="Read-only">
+                    Changes are paused until 18:00.
+                  </naif-state-ribbon>
                   <naif-vertical-nav closeButton>
                     <naif-rail ariaLabel="Primary" [items]="railItems" activeId="hosts" />
                   </naif-vertical-nav>
@@ -933,7 +938,19 @@ export class TaskbarSample {
       <app-api-table
         of="UIStruct'ın çerçevesi"
         [rows]="[
+          [
+            'yuvalar',
+            'ng-content',
+            '—',
+            'Atlama bağlantısı · naif-header (header[naif-shell-bar]) · naif-state-ribbon · scrim · içerik · naif-footer (footer[naif-taskbar]); yazıldıkları sıra önemsiz',
+          ],
           ['naif-header', 'component', '—', 'Üst çubuk, banner; marka ve araçlar içinde'],
+          [
+            'naif-state-ribbon',
+            'component',
+            '—',
+            'Çubuğun altında, bütün kolonların üstünde tek satır; çekmece onun altından başlar',
+          ],
           [
             'drawerToggleAriaLabel',
             'string',
@@ -991,7 +1008,7 @@ export class TaskbarSample {
             'NaifShellService',
             'service',
             'naif-shell',
-            'mobileNavOpen (çekmece), navId, closeNav(); headerPresent',
+            'mobileNavOpen (çekmece), navId, closeNav(); headerPresent; leadColumns, içeriğin önündeki ray ve gezgin kolonlarının ölçülen genişlikleri',
           ],
         ]"
       />
