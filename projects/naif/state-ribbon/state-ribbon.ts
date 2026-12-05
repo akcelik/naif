@@ -16,18 +16,18 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 
-/** Controls at the ribbon's end: a live indicator, a "Read now" button. */
-@Directive({ selector: '[naifRibbonActions]' })
+/**
+ * Controls at the ribbon's end: a live indicator, a "Read now" button.
+ * `naifRibbonActions` is UIStruct's name for the same slot.
+ */
+@Directive({ selector: '[naifStateRibbonActions], [naifRibbonActions]' })
 export class NaifStateRibbonActions {}
 
 /** Where the ribbon's words start: on the content's column, or at the window's edge. */
 export type NaifStateRibbonAlign = 'content' | 'full';
 
-/** The condition's tone. */
-export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
-
-/** Each tone as a status mark (spec §9); neutral has none. */
-const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
+/** Each status as a status mark (spec §9); neutral has none. */
+const MARK: Record<NaifStatus, NaifStatus | null> = {
   neutral: null,
   accent: 'accent',
   success: 'success',
@@ -42,9 +42,9 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
  *
  *   <naif-shell>
  *     <header naif-shell-bar product="Console">…</header>
- *     <naif-state-ribbon tone="critical" state="Not current" pulse>
+ *     <naif-state-ribbon status="critical" state="Not current" pulse>
  *       The appliance has not answered since 15:56.
- *       <ng-container naifRibbonActions>
+ *       <ng-container naifStateRibbonActions>
  *         <naif-live-indicator state="reconnecting" />
  *         <button naif-button size="sm">Read now</button>
  *       </ng-container>
@@ -59,15 +59,17 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
  *   every column, parted from the body by the frame's line as the regions
  *   are. Its words start on the content's column (`align="content"`) and
  *   at the content's own padding, under the page's title; `full` starts
- *   them at the window's edge. Outside a shell it is one plain strip with
- *   the frame's line above and below.
- * - **The tone:** the band's surface, the state said by a status mark and
+ *   them at the window's edge. `--naif-ribbon-gutter`, set on the ribbon
+ *   or above it, gives that padding where the content's own differs.
+ *   Outside a shell it is one plain strip with the frame's line above and
+ *   below.
+ * - **The status:** the band's surface, the state said by a status mark and
  *   its word (spec §9). `critical` lays the strip on the danger's quiet
  *   plate, as the sign-in page's critical band. No tint and no coloured
  *   rail: colour is state, and the mark carries it.
  * - `pulse`, a condition still being retried: the 2 px loading line runs
  *   along the strip's foot — work under way, one of Naif's three motions.
- * - **Not a live region:** a named `group`. A change of tone or state is
+ * - **Not a live region:** a named `group`. A change of status or state is
  *   said once, politely, by a hidden line of its own; a live indicator
  *   inside keeps its own `status`.
  */
@@ -89,7 +91,9 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
         <naif-badge class="naif-state-ribbon__state" [status]="m" />
       }
       <span class="naif-state-ribbon__detail"><ng-content /></span>
-      <span class="naif-state-ribbon__actions"><ng-content select="[naifRibbonActions]" /></span>
+      <span class="naif-state-ribbon__actions"
+        ><ng-content select="[naifStateRibbonActions], [naifRibbonActions]"
+      /></span>
     </div>
     @if (pulse()) {
       <naif-loading-line class="naif-state-ribbon__line" active [delayed]="false" />
@@ -100,7 +104,7 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
     class: 'naif-state-ribbon',
     role: 'group',
     '[attr.aria-label]': 'label() || words.systemState',
-    '[attr.data-tone]': 'tone()',
+    '[attr.data-status]': 'statusWord()',
     '[class.naif-state-ribbon--full]': "align() === 'full'",
   },
   styles: [
@@ -115,9 +119,8 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
         color: var(--nf-text-primary);
         font: var(--nf-type-meta);
         letter-spacing: var(--nf-type-meta-tracking);
-        --naif-ribbon-gutter: 16px;
       }
-      .naif-state-ribbon[data-tone='critical'] {
+      .naif-state-ribbon[data-status='critical'] {
         background: var(--nf-fill-critical-quiet);
       }
       /* In a shell: the row under the bar, which already draws the line
@@ -127,7 +130,6 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
         display: grid;
         grid-template-columns: subgrid;
         border-top: 0;
-        --naif-ribbon-gutter: clamp(16px, 3cqi, 28px);
       }
       .naif-shell__grid > .naif-state-ribbon > .naif-state-ribbon__body {
         grid-column: 3;
@@ -142,7 +144,10 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
         align-items: center;
         gap: 4px 8px;
         min-width: 0;
-        padding: 4px var(--naif-ribbon-gutter);
+        padding: 4px var(--naif-ribbon-gutter, 16px);
+      }
+      .naif-shell__grid > .naif-state-ribbon > .naif-state-ribbon__body {
+        padding-inline: var(--naif-ribbon-gutter, clamp(16px, 3cqi, 28px));
       }
       .naif-state-ribbon__state {
         font-weight: 600;
@@ -194,8 +199,13 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
 export class NaifStateRibbon {
   protected readonly words = inject(NAIF_TEXT);
 
-  /** The condition's tone: the status mark, and the danger's plate when critical. */
-  readonly tone = input<NaifStateRibbonTone>('neutral');
+  /** The condition's status: the status mark, and the danger's plate when critical. */
+  readonly status = input<NaifStatus | undefined>(undefined);
+  /** UIStruct's name for {@link status}. */
+  readonly tone = input<NaifStatus | undefined>(undefined);
+  protected readonly statusWord = computed<NaifStatus>(
+    () => this.status() ?? this.tone() ?? 'neutral',
+  );
   /**
    * The short headline: "Not current", "Read-only", "Maintenance". A word or
    * two: it is read at arm's length, and said when the state changes.
@@ -207,10 +217,10 @@ export class NaifStateRibbon {
   readonly align = input<NaifStateRibbonAlign>('content');
   /** The group's name; empty, the words' "System state". */
   readonly label = input('');
-  /** Say a change of state or tone, politely. */
+  /** Say a change of state or status, politely. */
   readonly announce = input(true, { transform: booleanAttribute });
 
-  protected readonly mark = computed(() => MARK[this.tone()]);
+  protected readonly mark = computed(() => MARK[this.statusWord()]);
 
   /** What the hidden line says: the state, once per change, in the browser. */
   protected readonly said = signal('');
@@ -221,10 +231,10 @@ export class NaifStateRibbon {
     afterNextRender(() => this.drawn.set(true));
     effect(() => {
       const message = this.state().trim();
-      const key = `${this.tone()}|${message}`;
+      const key = `${this.statusWord()}|${message}`;
       if (!this.drawn() || !this.announce() || !message || key === this.last) return;
       this.last = key;
-      // The same words in a new tone are said again: the line empties first.
+      // The same words in a new status are said again: the line empties first.
       this.said.set('');
       queueMicrotask(() => this.said.set(message));
     });

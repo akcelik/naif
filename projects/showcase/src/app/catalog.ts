@@ -363,7 +363,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifWizard NaifWizardStep NaifWizardSummary naif-wizard stepper steps sihirbaz adım',
+    keys: 'NaifWizard NaifStep NaifWizardAside provideNaifWizardDefaults naif-wizard naif-step stepper steps sihirbaz adım',
   },
   {
     name: 'Toast',
@@ -479,12 +479,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifAlert NaifAlertActions NaifAlertType naif-alert naifAlertActions strct-alert advisory banner notice uyarı',
   },
   {
-    name: 'Sign in',
+    name: 'Login',
     section: '§18',
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifSignIn NaifSignInBand NaifSignInMeta NaifSignInArt NaifSignInAbout naif-sign-in sign-in login logon authentication environment band giriş oturum aç kimlik ortam şerit',
+    keys: 'NaifLogin naif-login naifLoginBand naifLoginAside naifLoginMain sign-in login logon authentication environment band giriş oturum aç kimlik ortam şerit',
   },
   {
     name: 'Toolbar',

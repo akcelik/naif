@@ -173,7 +173,7 @@ const WRAP_CAP = 10_000;
           class="naif-log-viewer__empty"
           variant="empty"
           icon="logs"
-          [title]="emptyLabel() || words.log.empty"
+          [title]="emptyText() || emptyLabel() || words.log.empty"
           [live]="false"
         />
       }
@@ -181,6 +181,7 @@ const WRAP_CAP = 10_000;
   `,
   host: {
     class: 'naif-log-viewer',
+    '[attr.title]': 'null',
     '[style.--naif-log-digits]': 'digits()',
   },
   styles: [
@@ -349,20 +350,23 @@ export class NaifLogViewer {
   /** Read a plain string's ERROR / WARN / INFO / DEBUG word as its severity. */
   readonly autoLevel = input(true, { transform: booleanAttribute });
   /** The log's name, in the bar and for the region; empty, the words' "Logs". */
-  readonly label = input('');
+  readonly title = input('');
   /** The words, over `NaifText.log`; empty keeps the words'. */
   readonly followLabel = input('');
   readonly wrapLabel = input('');
   readonly wrapLimitNote = input('');
   /** Written after the count: "lines". Empty: the words' own ("1,204 lines"). */
   readonly linesLabel = input('');
+  /** The sentence when there is no line. Empty: the words' "No log lines". */
+  readonly emptyText = input('');
+  /** UIStruct's name for {@link emptyText}. */
   readonly emptyLabel = input('');
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly scrollTop = signal(0);
   private ignoreScroll = false;
 
-  protected readonly name = computed(() => this.label() || this.words.log.title);
+  protected readonly name = computed(() => this.title() || this.words.log.title);
   protected readonly wrapNote = computed(() => this.wrapLimitNote() || this.words.log.wrapLimit);
 
   protected readonly normalized = computed<NaifLogLine[]>(() =>

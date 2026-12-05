@@ -106,6 +106,23 @@ describe('NaifLogViewer', () => {
     expect(region.getAttribute('dir')).toBe('ltr');
   });
 
+  it('takes its title, and its empty sentence by either name (emptyText wins)', () => {
+    const fixture = TestBed.createComponent(NaifLogViewer);
+    fixture.componentRef.setInput('title', 'naif-agent · HV-DC2-N04');
+    fixture.componentRef.setInput('emptyLabel', 'Nothing logged yet');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.naif-log-viewer__scroll')!.getAttribute('aria-label')).toBe(
+      'naif-agent · HV-DC2-N04',
+    );
+    expect(el.hasAttribute('title'), 'no native tooltip').toBe(false);
+    expect(el.textContent).toContain('Nothing logged yet');
+    fixture.componentRef.setInput('emptyText', 'No lines from the agent');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('No lines from the agent');
+    expect(el.textContent).not.toContain('Nothing logged yet');
+  });
+
   it('follow toggle reflects and flips the two-way model', () => {
     const { fixture, host, el } = setup(['a', 'b']);
     const btn = button(el, 'Follow');

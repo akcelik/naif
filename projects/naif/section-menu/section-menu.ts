@@ -59,7 +59,7 @@ export interface NaifMenuLink {
   /**
    * A router link: commands, a URL — whose query and fragment are kept —
    * or a `UrlTree`. Middle click, ⌘ or Ctrl click and "open in a new tab"
-   * stay the browser's; a plain click still says `itemSelect`.
+   * stay the browser's; a plain click still says `select`.
    */
   routerLink?: NaifRouterLink;
   /** A plain `<a href>`, for a destination outside the router. */
@@ -82,7 +82,7 @@ export interface NaifMenuSection {
  * (UIStruct `strct-section-menu`, decision K-55):
  *
  *   <naif-section-menu [sections]="nav" [(activeId)]="active"
- *                      (itemSelect)="go($event)" />
+ *                      (select)="go($event)" />
  *
  * - Categories fold with a chevron (`collapsible`, the default), or stand
  *   as LABELs over their lines. `showIcons` hides every icon.
@@ -173,7 +173,10 @@ export interface NaifMenuSection {
       }
     </ng-template>
 
-    <nav class="naif-section-menu__nav" [attr.aria-label]="ariaLabel() || text.sections">
+    <nav
+      class="naif-section-menu__nav"
+      [attr.aria-label]="ariaLabel() || ariaLabelAttribute() || text.sections"
+    >
       @for (sec of sections(); track sec.label) {
         <div
           class="naif-section-menu__section"
@@ -470,9 +473,18 @@ export class NaifSectionMenu {
    */
   readonly density = input<'comfortable' | 'compact' | null>(null);
   /** The landmark's name. Empty: the words' "Sections". */
-  readonly ariaLabel = input('', { alias: 'aria-label' });
-  /** A line was chosen (UIStruct's `select`). */
-  readonly itemSelect = output<NaifMenuLink>();
+  readonly ariaLabel = input<string | null>(null);
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input<string | null>(null, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  /**
+   * A line was chosen. UIStruct's name; the menu holds no field, so no native
+   * `select` event rises through it.
+   */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name; nothing inside fires the native event
+  readonly select = output<NaifMenuLink>();
 
   /** Each router line split for `routerLink`, made once per sections array. */
   protected readonly routes = computed(() => {
@@ -546,6 +558,6 @@ export class NaifSectionMenu {
     )
       return;
     this.activeId.set(item.id);
-    this.itemSelect.emit(item);
+    this.select.emit(item);
   }
 }

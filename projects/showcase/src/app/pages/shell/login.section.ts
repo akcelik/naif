@@ -5,11 +5,7 @@ import {
   NaifIcon,
   NaifInput,
   NaifPageHeader,
-  NaifSignIn,
-  NaifSignInAbout,
-  NaifSignInArt,
-  NaifSignInBand,
-  NaifSignInMeta,
+  NaifLogin,
   NaifBadge,
   NaifTag,
 } from '@akcelik/naif';
@@ -19,7 +15,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 
 /** Decision K-48: the one screen with nothing else on it. */
 @Component({
-  selector: 'app-sign-in-section',
+  selector: 'app-login-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Demo,
@@ -29,18 +25,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifIcon,
     NaifInput,
     NaifPageHeader,
-    NaifSignIn,
-    NaifSignInAbout,
-    NaifSignInArt,
-    NaifSignInBand,
-    NaifSignInMeta,
+    NaifLogin,
     NaifBadge,
     NaifTag,
   ],
   template: `
-    <section class="component" id="sign-in" aria-labelledby="sign-in-h">
-      <div class="component__label nf-cetvel" lang="en">§18 · Sign in</div>
-      <h2 id="sign-in-h" class="component__title">Giriş sayfası</h2>
+    <section class="component" id="login" aria-labelledby="login-h">
+      <div class="component__label nf-cetvel" lang="en">§18 · Login</div>
+      <h2 id="login-h" class="component__title">Giriş sayfası</h2>
       <p class="component__lead">
         Üzerinde başka hiçbir şey olmayan tek ekran. Ürünün yanı zemindedir: üstte marka, ortada bir
         resim, dipte ürünün ne olduğu. Form sonda, kabuğun kâğıdından bir sütunda durur; bir
@@ -79,10 +71,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="window bleed window--a">
-            <naif-sign-in product="Console" glyph="cl" tone="critical">
-              <div naifSignInBand>Production · <span class="mono">dc2-console</span></div>
-              <naif-tag naifSignInMeta>Evaluation</naif-tag>
-              <svg naifSignInArt class="art" viewBox="0 0 480 272" fill="none">
+            <naif-login layout="full" brandIcon="cl" brandName="Console" bandStatus="critical">
+              <div naifLoginBand>Production · <span class="mono">dc2-console</span></div>
+              <naif-tag naifLoginBrandMeta>Evaluation</naif-tag>
+              <svg naifLoginArt class="art" viewBox="0 0 480 272" fill="none">
                 <rect x="40" y="40" width="48" height="48" />
                 <rect x="160" y="24" width="48" height="48" />
                 <rect x="272" y="24" width="48" height="48" />
@@ -94,11 +86,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <path d="M432 216 l16 16 -16 16 -16 -16 z" />
                 <path class="dash" d="M320 232 H416" />
               </svg>
-              <div naifSignInAbout>
+              <div naifLoginAside>
                 <h3>Hosts, clusters and the storage they share.</h3>
                 <p>One console for the estate; every change it makes is recorded.</p>
               </div>
-              <form class="form" (submit)="$event.preventDefault()">
+              <form naifLoginMain class="form" (submit)="$event.preventDefault()">
                 <naif-page-header heading="Sign in" [level]="3" />
                 <p class="say">Use your directory account.</p>
                 <naif-field label="Username" size="lg">
@@ -116,7 +108,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <span>Every sign-in, accepted or refused, is recorded.</span>
                 </p>
               </form>
-            </naif-sign-in>
+            </naif-login>
           </div>
         </ng-template>
       </app-demo>
@@ -128,12 +120,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="window window--b">
-            <naif-sign-in product="Console" glyph="cl">
-              <div naifSignInBand><naif-badge status="warning">Staging</naif-badge></div>
-              <div naifSignInAbout>
+            <naif-login layout="full" brandIcon="cl" brandName="Console">
+              <div naifLoginBand><naif-badge status="warning">Staging</naif-badge></div>
+              <div naifLoginAside>
                 <p>One console for the estate; every change it makes is recorded.</p>
               </div>
-              <form class="form" (submit)="$event.preventDefault()">
+              <form naifLoginMain class="form" (submit)="$event.preventDefault()">
                 <naif-page-header heading="Enter the code" [level]="3" />
                 <p class="say">Step 2 of 2. Open your authenticator app for ops-compute.</p>
                 <naif-field
@@ -155,29 +147,55 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <button naif-button variant="flat" size="lg">Use a recovery code</button>
                 </div>
               </form>
-            </naif-sign-in>
+            </naif-login>
           </div>
         </ng-template>
       </app-demo>
 
       <app-api-table
-        of="NaifSignIn"
+        of="NaifLogin"
         [rows]="[
           [
-            'naif-sign-in',
+            'naif-login',
             'component',
             '—',
             'Giriş sayfası; kabını doldurur, kaba bir yükseklik verin',
           ],
-          ['product', 'string', 'zorunlu', 'Ürünün adı, glifin yanında'],
-          ['glyph', 'NaifIconKey', 'app', 'Markanın glifi'],
-          ['tone', 'neutral · critical', 'neutral', 'Şeridin tonu; critical tehlike plakası'],
+          [
+            'layout',
+            'center · split · full',
+            'center',
+            'Ortada tek sütun; iki yan bir çerçevede; iki yan kenardan kenara',
+          ],
+          ['maxWidth', 'number', '880', 'center sütununun ve split çerçevesinin en geniş hâli, px'],
+          ['mainWidth', 'number', 'küçük pencere + 96', 'full’da form sütununun eni, px'],
+          ['brandIcon', 'NaifIconKey', '—', 'Markanın glifi; verilmezse kutu çizilmez'],
+          ['brandName', 'string', '—', 'Ürünün adı, glifin yanında'],
+          ['tagline', 'string', '—', 'Ürünün sözlerinin üstünde kısa satır, LABEL'],
+          [
+            'bandStatus',
+            'NaifStatus',
+            'neutral',
+            'Şeridin durumu: sözlerin önünde nokta; critical tehlike plakası',
+          ],
           ['bandLabel', 'string', 'Environment', 'Şeridin ekran okuyucudaki adı'],
-          ['[naifSignInBand]', 'directive', '—', 'Ortam şeridi, en üstte; verilmezse çizilmez'],
-          ['[naifSignInMeta]', 'directive', '—', 'Adın yanında: kurulumun türü'],
-          ['[naifSignInArt]', 'directive', '—', 'Ortadaki resim; süstür, dar ekranda çekilir'],
-          ['[naifSignInAbout]', 'directive', '—', 'Yanın dibinde: ürün bir iki cümleyle'],
-          ['içerik', 'ng-content', '—', 'Form sütunu; 440 px, dikeyde ortada'],
+          [
+            'art',
+            'none · network · grid',
+            'none',
+            'Naif kendi resmini çizmez; resim naifLoginArt’ta',
+          ],
+          ['[naifLoginBand]', 'slot', '—', 'Ortam şeridi, en üstte; boşsa çizilmez'],
+          ['[naifLoginBrandMeta]', 'slot', '—', 'Adın yanında: kurulumun türü'],
+          ['[naifLoginArt]', 'slot', '—', 'Ortadaki resim; süstür, dar ekranda çekilir'],
+          ['[naifLoginAside]', 'slot', '—', 'Yanın dibinde: ürün bir iki cümleyle'],
+          ['[naifLoginStatus]', 'slot', '—', 'Yanın en dibinde: hizmetlerin durumu'],
+          [
+            '[naifLoginMain]',
+            'slot',
+            '—',
+            'split ve full’da form sütunu; 440 px, dikeyde ortada. center’da içerik',
+          ],
         ]"
       />
     </section>
@@ -246,4 +264,4 @@ import { SECTION_STYLES } from '../../ui/section.css';
     `,
   ],
 })
-export class SignInSection {}
+export class LoginSection {}

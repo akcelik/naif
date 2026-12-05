@@ -48,7 +48,7 @@ export class NaifToolbarCaption {}
  * decision K-55): the page's own buttons, side by side, with an optional
  * selection count and the × that clears it.
  *
- *   <naif-toolbar aria-label="Virtual machine actions" [selectionCount]="sel.size" (cleared)="sel.clear()">
+ *   <naif-toolbar ariaLabel="Virtual machine actions" [selectionCount]="sel.size" (cleared)="sel.clear()">
  *     <button naif-button icon="power">Start</button>
  *     <button naif-button icon="stop">Shut down</button>
  *     <naif-toolbar-spacer />
@@ -97,7 +97,7 @@ export class NaifToolbarCaption {}
     role: 'toolbar',
     '[class.naif-toolbar--divided]': 'divided()',
     '[class.naif-toolbar--vertical]': "orientation() === 'vertical'",
-    '[attr.aria-label]': 'ariaLabel() || text.toolbarLabel',
+    '[attr.aria-label]': 'ariaLabel() || ariaLabelAttribute() || text.toolbarLabel',
     '[attr.aria-orientation]': 'orientation()',
     '(keydown)': 'onKeydown($event)',
   },
@@ -191,8 +191,13 @@ export class NaifToolbar {
   private readonly doc = inject(DOCUMENT);
   protected readonly text = inject(NAIF_TEXT);
 
-  /** The toolbar's name, `aria-label="Virtual machine actions"`. Empty: the words' "Toolbar". */
-  readonly ariaLabel = input('', { alias: 'aria-label' });
+  /** The toolbar's name: "Virtual machine actions". Empty: the words' "Toolbar". */
+  readonly ariaLabel = input<string | null>(null);
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input<string | null>(null, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
   /** The axis the arrows go along: ← → for a row, ↑ ↓ for a column. */
   readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
   /** How many rows or items are selected; above 0 the count and its × come first. */

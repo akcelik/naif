@@ -165,8 +165,8 @@ const HOSTS: { name: string; steps: NaifStepState[] }[] = [
           <div class="pair">
             <naif-steps class="vertical" [steps]="run" orientation="vertical" label="Update" />
             <div class="stack">
-              <naif-steps [steps]="run" appearance="dots" label="Update HV-DC2-N04" />
-              <naif-steps [steps]="trouble" appearance="dots" label="Update HV-DC2-N06" />
+              <naif-steps [steps]="run" variant="dots" label="Update HV-DC2-N04" />
+              <naif-steps [steps]="trouble" variant="dots" label="Update HV-DC2-N06" />
               <naif-steps [steps]="run" dense label="Update HV-DC2-N04" />
             </div>
           </div>
@@ -181,12 +181,12 @@ const HOSTS: { name: string; steps: NaifStepState[] }[] = [
         <ng-template>
           <div class="rails">
             <span></span>
-            <naif-steps [steps]="hosts[0].steps" appearance="rail" names="only" />
+            <naif-steps [steps]="hosts[0].steps" variant="rail" names="only" />
             @for (host of hosts; track host.name) {
               <span class="rails__name">{{ host.name }}</span>
               <naif-steps
                 [steps]="host.steps"
-                appearance="rail"
+                variant="rail"
                 names="none"
                 [label]="'Update ' + host.name"
               />
@@ -201,7 +201,7 @@ const HOSTS: { name: string; steps: NaifStepState[] }[] = [
         description="Her adım kendi açıklaması ve eylemiyle bir sheet. Numara henüz bitmemiş adımlarda durur; biten onayını taşır."
       >
         <ng-template>
-          <naif-steps class="cards" [steps]="method" appearance="cards" label="Patch method">
+          <naif-steps class="cards" [steps]="method" variant="cards" label="Patch method">
             <ng-template naifStepAction let-step>
               @if (step.state === 'active') {
                 <button naif-button size="sm" variant="primary">Run</button>
@@ -216,7 +216,7 @@ const HOSTS: { name: string; steps: NaifStepState[] }[] = [
         [rows]="[
           ['naif-steps', 'component', '—', 'İzlenen bir süreç; ol'],
           ['steps', 'NaifStepState[]', 'zorunlu', 'id, label, state, description'],
-          ['appearance', 'pills | dots | cards | rail', 'pills', 'Görünüş'],
+          ['variant', 'pills | dots | cards | rail', 'pills', 'Görünüş'],
           [
             'names',
             'under | none | only',

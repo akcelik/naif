@@ -58,7 +58,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="stack">
-            <naif-toolbar aria-label="Virtual machine actions" divided>
+            <naif-toolbar ariaLabel="Virtual machine actions" divided>
               <button naif-button icon="start">Start</button>
               <button naif-button icon="stop">Shut down</button>
               <button naif-button icon="snapshot">Checkpoint</button>
@@ -67,7 +67,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <button naif-button variant="primary" icon="plus">New VM</button>
             </naif-toolbar>
             <naif-toolbar
-              aria-label="Selected virtual machine actions"
+              ariaLabel="Selected virtual machine actions"
               [selectionCount]="selected()"
               (cleared)="selected.set(0)"
             >
@@ -99,14 +99,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="row">
-            <naif-toolbar aria-label="Host filters">
+            <naif-toolbar ariaLabel="Host filters">
               <naif-field label="Filter hosts" labelHidden size="sm">
                 <input naif-input placeholder="Filter hosts" />
               </naif-field>
               <button naif-button size="sm" icon="filter">Filters</button>
               <button naif-button size="sm" variant="flat" icon="refresh">Refresh</button>
             </naif-toolbar>
-            <naif-toolbar aria-label="Zoom" orientation="vertical" divided>
+            <naif-toolbar ariaLabel="Zoom" orientation="vertical" divided>
               <button
                 naif-button
                 variant="flat"
@@ -137,7 +137,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         of="NaifToolbar"
         [rows]="[
           ['naif-toolbar', 'component', '—', 'role=toolbar; içerik sayfanın butonları'],
-          ['aria-label', 'string', 'Toolbar', 'Çubuğun adı'],
+          ['ariaLabel', 'string', 'Toolbar', 'Çubuğun adı; aria-label özniteliği de olur'],
           ['orientation', 'horizontal · vertical', 'horizontal', 'Okların yönü'],
           ['selectionCount', 'number', '0', '0 üstünde seçim sayısı ve × başta'],
           ['selectionLabel', '(count) => string', 'null', 'Seçimin sözü; boşsa “3 selected”'],

@@ -85,7 +85,7 @@ function tail(): (string | NaifLogLine)[] {
           <div class="wide" [appForceState]="{ '.naif-log-viewer__scroll': 'focus' }">
             <naif-log-viewer
               [lines]="lines()"
-              label="naif-agent · HV-DC2-N04"
+              title="naif-agent · HV-DC2-N04"
               [height]="280"
               [(follow)]="follow"
               [live]="false"
@@ -101,7 +101,7 @@ function tail(): (string | NaifLogLine)[] {
       >
         <ng-template>
           <div class="wide">
-            <naif-log-viewer [lines]="[]" label="naif-agent · HV-DC2-N07" [height]="160" />
+            <naif-log-viewer [lines]="[]" title="naif-agent · HV-DC2-N07" [height]="160" />
           </div>
         </ng-template>
       </app-demo>
@@ -116,9 +116,9 @@ function tail(): (string | NaifLogLine)[] {
           ['wrapMode', 'model<boolean>', 'false', 'Satırları kır; pencere çizimi kapanır'],
           ['live', 'boolean', 'true', 'Akan satırları sesli okut'],
           ['autoLevel', 'boolean', 'true', 'Düz satırda ERROR, WARN, INFO, DEBUG oku'],
-          ['label', 'string', 'Logs', 'Günlüğün adı (UIStruct title)'],
+          ['title', 'string', 'Logs', 'Günlüğün adı'],
           [
-            'followLabel, wrapLabel, wrapLimitNote, linesLabel, emptyLabel',
+            'followLabel, wrapLabel, wrapLimitNote, linesLabel, emptyText',
             'string',
             'NaifText.log',
             'Sözler',

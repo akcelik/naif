@@ -65,7 +65,7 @@ interface ShellSearch {
  *
  *   <naif-shell>
  *     <header naif-shell-bar product="Console"> search · jobs · notifications · user </header>
- *     <naif-state-ribbon tone="critical" state="Read-only"> … </naif-state-ribbon>   optional
+ *     <naif-state-ribbon status="critical" state="Read-only"> … </naif-state-ribbon>   optional
  *     <nav naif-shell-rail [(view)]="view"> <button naif-shell-view …> … </nav>
  *     <nav naif-shell-nav [heading]="viewName()"> tree </nav>
  *     <main naifShellMain> … the page … </main>

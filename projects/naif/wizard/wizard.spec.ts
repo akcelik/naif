@@ -4,34 +4,34 @@ import { NaifModal, NaifModalCloseReason } from '@akcelik/naif/modal';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { provideNaifText } from '@akcelik/naif/text';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
-import { NaifWizard, NaifWizardStep, NaifWizardSummary } from './wizard';
+import { NaifStep, NaifWizard, NaifWizardAside, provideNaifWizardDefaults } from './wizard';
 
 @Component({
-  imports: [NaifWizard, NaifWizardStep, NaifWizardSummary],
+  imports: [NaifWizard, NaifStep, NaifWizardAside],
   template: `
     <naif-wizard
       finishLabel="Create switch"
       [(current)]="current"
       [submitting]="submitting()"
-      [headingLevel]="level()"
+      [level]="level()"
       (finished)="finished = finished + 1"
     >
-      <naif-wizard-step
+      <naif-step
         label="General"
         description="Name and type"
         [canAdvance]="name().length > 0"
         [blockedReason]="reason()"
       >
         <input id="name" [value]="name()" (input)="type($event)" />
-      </naif-wizard-step>
+      </naif-step>
       @if (withUplinks()) {
-        <naif-wizard-step label="Uplinks" description="Adapters and teaming">
+        <naif-step label="Uplinks" description="Adapters and teaming">
           <span id="uplinks">uplinks</span>
-        </naif-wizard-step>
+        </naif-step>
       }
-      <naif-wizard-step label="Review"><span id="review">review</span></naif-wizard-step>
+      <naif-step label="Review"><span id="review">review</span></naif-step>
       @if (withSummary()) {
-        <dl naifWizardSummary id="summary">
+        <dl naifWizardAside id="summary">
           <dt>Name</dt>
           <dd>{{ name() }}</dd>
         </dl>
@@ -80,7 +80,7 @@ describe('NaifWizard', () => {
   it('lists the steps, opens the first, and names it over the pane', async () => {
     const { q, items, next, stable } = setup();
     await stable();
-    const list = q('nav.naif-wizard__rail')!;
+    const list = q('nav.naif-wizard__nav')!;
     expect(list.getAttribute('aria-label')).toBe('Steps');
     expect(items().map((i) => i.querySelector('.naif-wizard__name')?.textContent)).toEqual([
       'General',
@@ -100,7 +100,7 @@ describe('NaifWizard', () => {
   it('makes every step once and hides all but the open one', async () => {
     const { el, q, stable } = setup();
     await stable();
-    const steps = [...el.querySelectorAll('naif-wizard-step')];
+    const steps = [...el.querySelectorAll('naif-step')];
     expect(steps.length).toBe(3);
     expect(steps.map((s) => s.hasAttribute('hidden'))).toEqual([false, true, true]);
     expect(q('#review'), 'a later step is made with the wizard').not.toBeNull();
@@ -271,7 +271,7 @@ describe('NaifWizard', () => {
     host.withUplinks.set(true);
     await stable();
     expect(items().length).toBe(3);
-    expect(el.querySelectorAll('naif-wizard-step')[1].querySelector('#uplinks')).not.toBeNull();
+    expect(el.querySelectorAll('naif-step')[1].querySelector('#uplinks')).not.toBeNull();
   });
 
   it('sets the heading at the level asked', async () => {
@@ -317,12 +317,12 @@ describe('NaifWizard', () => {
 });
 
 @Component({
-  imports: [NaifModal, NaifWizard, NaifWizardStep],
+  imports: [NaifModal, NaifWizard, NaifStep],
   template: `
     <naif-modal title="New virtual switch" size="lg" [(open)]="open" (closed)="reason = $event">
       <naif-wizard finishLabel="Create switch">
-        <naif-wizard-step label="General"><input id="first" /></naif-wizard-step>
-        <naif-wizard-step label="Review">review</naif-wizard-step>
+        <naif-step label="General"><input id="first" /></naif-step>
+        <naif-step label="Review">review</naif-step>
       </naif-wizard>
     </naif-modal>
   `,
@@ -359,5 +359,187 @@ describe('NaifWizard in a dialog', () => {
     const footer = el.querySelector('.naif-modal-footer')!;
     expect(footer.closest('.naif-modal__body')).not.toBeNull();
     expect(el.querySelectorAll('.naif-modal-footer').length).toBe(1);
+  });
+});
+
+@Component({
+  imports: [NaifWizard, NaifStep, NaifWizardAside],
+  template: `
+    <naif-wizard
+      [vertical]="vertical()"
+      [orientation]="orientation()"
+      [title]="title()"
+      [cancelable]="cancelable()"
+      [contentHeader]="contentHeader()"
+      [submitting]="submitting()"
+      flush
+      nextLabel="Continue"
+      backLabel="Previous"
+      cancelLabel="Discard"
+      submittingLabel="Creating…"
+      progressLabel="done"
+      [(current)]="current"
+      (cancelled)="cancelled = cancelled + 1"
+      (stepChange)="moves.push($event)"
+      (finished)="finished = finished + 1"
+    >
+      <naif-step label="Identity">
+        <button id="inside" (click)="current.set(2)">jump</button>
+      </naif-step>
+      <naif-step label="Validate" [skipped]="skip()">validate</naif-step>
+      <naif-step label="Review">review</naif-step>
+      <aside naifWizardAside id="aside">live summary</aside>
+    </naif-wizard>
+  `,
+})
+class Compat {
+  vertical = signal<boolean | undefined>(true);
+  orientation = signal<'horizontal' | 'vertical' | undefined>(undefined);
+  title = signal('Create virtual machine');
+  cancelable = signal<boolean | undefined>(true);
+  contentHeader = signal(true);
+  submitting = signal(false);
+  skip = signal(false);
+  current = signal(0);
+  cancelled = 0;
+  finished = 0;
+  moves: number[] = [];
+}
+
+describe('NaifWizard, UIStruct’s API', () => {
+  function make() {
+    const fixture = TestBed.createComponent(Compat);
+    fixture.autoDetectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const host = fixture.componentInstance;
+    const q = <T extends Element = HTMLElement>(s: string) => el.querySelector(s) as T | null;
+    const footer = () => [...el.querySelectorAll<HTMLButtonElement>('.naif-modal-footer button')];
+    const stable = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    const wizard = fixture.debugElement.children[0].componentInstance as NaifWizard;
+    return { fixture, el, host, q, footer, stable, wizard };
+  }
+
+  it('titles the vertical list and says how far it has got', async () => {
+    const { host, q, stable, footer } = make();
+    await stable();
+    expect(q('.naif-wizard__title')!.textContent).toBe('Create virtual machine');
+    expect(q('.naif-wizard__completed')!.textContent).toBe('1/3 done');
+    footer().at(-1)!.click();
+    await stable();
+    expect(q('.naif-wizard__completed')!.textContent).toBe('2/3 done');
+    host.vertical.set(false);
+    await stable();
+    expect(q('.naif-wizard__title'), 'the row has no title band').toBeNull();
+    expect(q('naif-wizard')!.classList).toContain('naif-wizard--horizontal');
+    host.orientation.set('vertical');
+    await stable();
+    expect(q('naif-wizard')!.classList, 'orientation wins').not.toContain(
+      'naif-wizard--horizontal',
+    );
+  });
+
+  it('takes the words given for its buttons, and emits cancelled and stepChange', async () => {
+    const { host, footer, stable, el } = make();
+    await stable();
+    expect(footer().map((b) => b.textContent?.trim())).toEqual(['Discard', 'Continue']);
+    footer().at(-1)!.click();
+    await stable();
+    expect(footer().map((b) => b.textContent?.trim())).toEqual(['Discard', 'Previous', 'Continue']);
+    footer()[1].click();
+    await stable();
+    expect(host.moves).toEqual([1, 0]);
+    footer()[0].click();
+    expect(host.cancelled).toBe(1);
+    host.cancelable.set(false);
+    await stable();
+    expect(footer().map((b) => b.textContent?.trim())).toEqual(['Continue']);
+    expect(el.querySelector('naif-wizard')!.classList).toContain('naif-wizard--flush');
+    expect(el.querySelector('naif-wizard')!.classList).not.toContain('naif-wizard--page');
+  });
+
+  it('says “Finish” with no finishLabel, and the submitting words while it waits', async () => {
+    const { host, footer, stable } = make();
+    host.current.set(2);
+    await stable();
+    expect(footer().at(-1)!.textContent?.trim()).toBe('Finish');
+    footer().at(-1)!.click();
+    expect(host.finished).toBe(1);
+    host.submitting.set(true);
+    await stable();
+    expect(footer().at(-1)!.textContent?.trim()).toBe('Creating…');
+  });
+
+  it('draws a skipped step struck through, read “skipped”, and never opens it', async () => {
+    const { host, el, q, stable, wizard } = make();
+    host.skip.set(true);
+    host.current.set(2);
+    await stable();
+    const items = [...el.querySelectorAll<HTMLElement>('.naif-wizard__item')];
+    const skipped = items[1].firstElementChild!;
+    expect(skipped.tagName).toBe('SPAN');
+    expect(skipped.classList).toContain('naif-wizard__step--skipped');
+    expect(skipped.classList).not.toContain('naif-wizard__step--done');
+    expect(skipped.querySelector('.naif-wizard__sr')!.textContent).toBe('Validate, skipped');
+    wizard.goTo(1);
+    await stable();
+    expect(host.current()).toBe(2);
+    wizard.goTo(0);
+    await stable();
+    expect(host.current()).toBe(0);
+    expect(q('.naif-wizard__heading')!.textContent).toBe('Identity');
+  });
+
+  it('moves the focus to the new heading when the page moves it from inside the step', async () => {
+    const { q, stable } = make();
+    await stable();
+    const inside = q<HTMLButtonElement>('#inside')!;
+    inside.focus();
+    inside.click();
+    await stable();
+    expect(q('.naif-wizard__heading')!.textContent).toBe('Review');
+    expect(document.activeElement).toBe(q('.naif-wizard__heading'));
+  });
+
+  it('focuses the pane when there is no heading', async () => {
+    const { host, q, stable, wizard } = make();
+    host.contentHeader.set(false);
+    await stable();
+    expect(q('.naif-wizard__heading')).toBeNull();
+    wizard.focusCurrentTitle();
+    expect(document.activeElement).toBe(q('.naif-wizard__pane'));
+  });
+
+  it('puts the aside beside the pane', async () => {
+    const { q, stable } = make();
+    await stable();
+    expect(q('aside.naif-wizard__summary #aside')).not.toBeNull();
+  });
+});
+
+@Component({
+  imports: [NaifWizard, NaifStep],
+  template: `<naif-wizard finishLabel="Create"
+    ><naif-step label="One">one</naif-step></naif-wizard
+  >`,
+})
+class Plain {}
+
+describe('provideNaifWizardDefaults', () => {
+  it('sets every wizard’s layout; UIStruct’s vertical: false is the row', () => {
+    TestBed.configureTestingModule({ providers: [provideNaifWizardDefaults({ vertical: false })] });
+    const fixture = TestBed.createComponent(Plain);
+    fixture.detectChanges();
+    const wizard = (fixture.nativeElement as HTMLElement).querySelector('naif-wizard')!;
+    expect(wizard.classList).toContain('naif-wizard--horizontal');
+  });
+
+  it('is vertical with nothing said', () => {
+    const fixture = TestBed.createComponent(Plain);
+    fixture.detectChanges();
+    const wizard = (fixture.nativeElement as HTMLElement).querySelector('naif-wizard')!;
+    expect(wizard.classList).not.toContain('naif-wizard--horizontal');
   });
 });
