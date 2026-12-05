@@ -19,7 +19,10 @@
  * figure could change because something far above it did.
  *
  * A line is `{ level, text }`, level one of log, info, debug, warning, error
- * or exception. `CHROME` and `FIREFOX` name the binaries when they are not
+ * or exception. No step waits for ever: a call the browser does not answer
+ * within `NAIF_STEP_SECONDS` (120 by default) fails, and so does every call
+ * still waiting when the browser goes; a run stops on what hung, not at the
+ * CI's six hours. `CHROME` and `FIREFOX` name the binaries when they are not
  * `google-chrome` and `firefox`. Each run gets a fresh profile of its own,
  * removed afterwards; Firefox starts as a new instance, so a Firefox the user
  * has open is never touched.
@@ -30,13 +33,27 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-/** A profile gone; a browser's last helper may still be writing as it goes. */
-function forget(profile) {
-  try {
-    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-  } catch {
-    console.warn(`  (left ${profile} behind)`);
+/** How long one step may take: a load, a script, a picture. */
+const STEP = Number(process.env.NAIF_STEP_SECONDS || 120) * 1000;
+/** The promise, or a failure naming what did not answer in time. */
+function within(promise, what, ms = STEP) {
+  let timer;
+  const late = new Promise((_, fail) => {
+    timer = setTimeout(() => fail(new Error(`${what}: no answer in ${ms / 1000} s`)), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+/** A profile gone; a browser's last helpers may still be writing as they go. */
+async function forget(profile) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      return;
+    } catch {
+      await sleep(1000);
+    }
   }
+  console.warn(`  (left ${profile} behind)`);
 }
 const HEIGHT = 900;
 /** After load: the fonts in, two frames drawn, and a moment for what settles late. */
@@ -61,6 +78,11 @@ async function channel(url, onEvent) {
   });
   let serial = 0;
   const pending = new Map();
+  // The browser gone: what still waits for it fails now.
+  socket.onclose = () => {
+    for (const [, answer] of pending) answer({ error: 'the browser closed the connection' });
+    pending.clear();
+  };
   socket.onmessage = (event) => {
     const m = JSON.parse(event.data);
     if (m.id && pending.has(m.id)) {
@@ -68,9 +90,9 @@ async function channel(url, onEvent) {
       pending.delete(m.id);
     } else if (m.method) onEvent(m.method, m.params);
   };
-  const send = (method, params = {}) =>
-    new Promise((done, fail) => {
-      const id = ++serial;
+  const send = (method, params = {}) => {
+    const id = ++serial;
+    const answer = new Promise((done, fail) => {
       pending.set(id, (m) =>
         m.error
           ? fail(new Error(`${method}: ${m.message ?? m.error.message ?? m.error}`))
@@ -78,6 +100,8 @@ async function channel(url, onEvent) {
       );
       socket.send(JSON.stringify({ id, method, params }));
     });
+    return within(answer, method).finally(() => pending.delete(id));
+  };
   return { send, close: () => socket.close() };
 }
 
@@ -92,8 +116,8 @@ function start(binary, args, name, timezone) {
   return { child, exited };
 }
 
-async function chrome({ reducedMotion = false, timezone, pictures = false } = {}) {
-  const profile = mkdtempSync(join(tmpdir(), 'naif-verify-'));
+async function chrome({ reducedMotion = false, timezone, pictures = false } = {}, held = {}) {
+  const profile = (held.profile = mkdtempSync(join(tmpdir(), 'naif-verify-')));
   const { child, exited } = start(
     process.env.CHROME || 'google-chrome',
     [
@@ -112,6 +136,7 @@ async function chrome({ reducedMotion = false, timezone, pictures = false } = {}
     'chrome',
     timezone,
   );
+  Object.assign(held, { child, exited });
   // Chrome writes the port it chose into the profile. A cold CI runner has
   // taken more than ten seconds; the port may also be written before it
   // answers.
@@ -177,7 +202,7 @@ async function chrome({ reducedMotion = false, timezone, pictures = false } = {}
     const load = new Promise((done) => waiting.set('Page.loadEventFired', done));
     driver.lines = [];
     await send('Page.navigate', { url: target });
-    await load;
+    await within(load, `loading ${target}`).finally(() => waiting.delete('Page.loadEventFired'));
     await driver.evaluate(SETTLED);
     await sleep(600);
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: added.identifier });
@@ -200,7 +225,7 @@ async function chrome({ reducedMotion = false, timezone, pictures = false } = {}
     close();
     child.kill();
     await Promise.race([exited, sleep(3000)]);
-    forget(profile);
+    await forget(profile);
   };
   return driver;
 }
@@ -231,10 +256,12 @@ function plain(v) {
   }
 }
 
-async function firefox({ reducedMotion = false, timezone } = {}) {
+async function firefox({ reducedMotion = false, timezone } = {}, held = {}) {
   // A snap's Firefox sees its own /tmp; its profile goes where it can read it.
   const snap = join(homedir(), 'snap', 'firefox', 'common');
-  const profile = mkdtempSync(join(existsSync(snap) ? snap : tmpdir(), 'naif-verify-'));
+  const profile = (held.profile = mkdtempSync(
+    join(existsSync(snap) ? snap : tmpdir(), 'naif-verify-'),
+  ));
   if (reducedMotion)
     writeFileSync(join(profile, 'user.js'), 'user_pref("ui.prefersReducedMotion", 1);\n');
   const { child, exited } = start(
@@ -251,6 +278,7 @@ async function firefox({ reducedMotion = false, timezone } = {}) {
     'firefox',
     timezone,
   );
+  Object.assign(held, { child, exited });
   let err = '';
   const url = await new Promise((done, fail) => {
     child.stderr.on('data', (d) => {
@@ -321,14 +349,25 @@ async function firefox({ reducedMotion = false, timezone } = {}) {
     close();
     child.kill();
     await Promise.race([exited, sleep(5000)]);
-    forget(profile);
+    await forget(profile);
   };
   return driver;
 }
 
-/** Start a browser by name: chrome or firefox; options as above. */
+/**
+ * Start a browser by name: chrome or firefox; options as above. A browser
+ * that does not come up is stopped and its profile removed.
+ */
 export async function launch(name, options = {}) {
-  if (name === 'chrome') return chrome(options);
-  if (name === 'firefox') return firefox(options);
-  throw new Error(`no driver for "${name}" (chrome, firefox)`);
+  const make = { chrome, firefox }[name];
+  if (!make) throw new Error(`no driver for "${name}" (chrome, firefox)`);
+  const held = {};
+  try {
+    return await make(options, held);
+  } catch (e) {
+    held.child?.kill();
+    if (held.exited) await Promise.race([held.exited, sleep(3000)]);
+    if (held.profile) await forget(held.profile);
+    throw e;
+  }
 }

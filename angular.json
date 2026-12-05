@@ -29,7 +29,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/naif/tsconfig.spec.json",
-            "isolate": true
+            "isolate": true,
+            "runnerConfig": "vitest-base.config.mts"
           }
         },
         "lint": {
@@ -84,7 +85,8 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "tsConfig": "projects/showcase/tsconfig.spec.json",
-            "isolate": true
+            "isolate": true,
+            "runnerConfig": "vitest-base.config.mts"
           }
         },
         "lint": {

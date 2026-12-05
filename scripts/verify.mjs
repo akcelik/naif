@@ -21,6 +21,9 @@
  *   mismatch is a console error, which fails anyway.
  * - The console: an error, an exception or a library diagnostic (`[naif-…]`)
  *   fails. The showcase is the reference use of the library: it says nothing.
+ * - No page hangs the run: a step the browser does not answer in time
+ *   (`NAIF_STEP_SECONDS`, scripts/browsers.mjs) fails that page, the browser
+ *   starts again, and the run goes on with the next.
  * - What jsdom cannot see: nothing that says it is unavailable with a
  *   reason (`aria-disabled`) is natively disabled too — a browser gives such
  *   an element no focus, so the keys and the reason's tooltip cannot reach
@@ -105,48 +108,63 @@ function hydration(lines) {
 
 let failures = 0;
 for (const name of browsers) {
-  const driver = await launch(name);
+  let driver = await launch(name);
   const open = (route, theme, width) => driver.open(base + route, { theme, width });
+  /** One page's checks; one that throws or hangs fails the page, not the run. */
+  const page = async (what, check) => {
+    try {
+      await check();
+    } catch (e) {
+      failures++;
+      console.log(`  ✗ ${what}: ${String(e?.message ?? e).split('\n')[0]}`);
+      await driver.close().catch(() => {});
+      driver = await launch(name);
+    }
+  };
   try {
     console.log(`${name} · axe — WCAG 2.0/2.1 A, AA and 2.2 target size, ${base}`);
     for (const theme of THEMES) {
       for (const route of routes) {
-        await open(route, theme, 1280);
-        await driver.evaluate(`${axe}; true`);
-        const found = await driver.evaluate(AXE_RUN);
-        failures += found.length;
-        // Drawn on the server, taken over in the browser (development builds say so).
-        const h = hydration(driver.lines);
-        const dry = h.dev && (h.components < 0 || h.skipped > 0);
-        if (dry) failures++;
-        const hydrated = !h.dev
-          ? ''
-          : h.components < 0
-            ? ', not hydrated'
-            : `, ${h.components} hydrated${h.skipped ? `, ${h.skipped} skipped` : ''}`;
-        const mark = found.length || dry ? '✗' : '✓';
-        console.log(
-          `  ${mark} ${theme.padEnd(5)} ${route.padEnd(12)} ${found.length} violation(s)${hydrated}`,
-        );
-        for (const v of found)
-          console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
-        const stranded = await driver.evaluate(STRANDED);
-        failures += stranded.length;
-        for (const s of stranded)
-          console.log(`      ✗ aria-disabled and natively disabled, unreachable: ${s}`);
-        const said = complaints(driver.lines);
-        failures += said.length;
-        for (const s of said) console.log(`      ✗ console: ${s}`);
+        await page(`${theme.padEnd(5)} ${route}`, async () => {
+          await open(route, theme, 1280);
+          await driver.evaluate(`${axe}; true`);
+          const found = await driver.evaluate(AXE_RUN);
+          failures += found.length;
+          // Drawn on the server, taken over in the browser (development builds say so).
+          const h = hydration(driver.lines);
+          const dry = h.dev && (h.components < 0 || h.skipped > 0);
+          if (dry) failures++;
+          const hydrated = !h.dev
+            ? ''
+            : h.components < 0
+              ? ', not hydrated'
+              : `, ${h.components} hydrated${h.skipped ? `, ${h.skipped} skipped` : ''}`;
+          const mark = found.length || dry ? '✗' : '✓';
+          console.log(
+            `  ${mark} ${theme.padEnd(5)} ${route.padEnd(12)} ${found.length} violation(s)${hydrated}`,
+          );
+          for (const v of found)
+            console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
+          const stranded = await driver.evaluate(STRANDED);
+          failures += stranded.length;
+          for (const s of stranded)
+            console.log(`      ✗ aria-disabled and natively disabled, unreachable: ${s}`);
+          const said = complaints(driver.lines);
+          failures += said.length;
+          for (const s of said) console.log(`      ✗ console: ${s}`);
+        });
       }
     }
 
     console.log(`${name} · reflow — 320 CSS px, no page wider than the window`);
     for (const route of routes) {
-      await open(route, 'light', 320);
-      const { client, scroll } = await driver.evaluate(WIDTHS);
-      const wide = scroll > client;
-      if (wide) failures++;
-      console.log(`  ${wide ? '✗' : '✓'} ${route.padEnd(12)} ${scroll} / ${client} px`);
+      await page(`reflow ${route}`, async () => {
+        await open(route, 'light', 320);
+        const { client, scroll } = await driver.evaluate(WIDTHS);
+        const wide = scroll > client;
+        if (wide) failures++;
+        console.log(`  ${wide ? '✗' : '✓'} ${route.padEnd(12)} ${scroll} / ${client} px`);
+      });
     }
 
     // Right to left (D-3): every page with dir="rtl" on <html> — axe in the
@@ -155,22 +173,24 @@ for (const name of browsers) {
       `${name} · rtl — right to left: axe, and no page wider than the window at 320 CSS px`,
     );
     for (const route of routes) {
-      await open(route, 'light', 1280);
-      await driver.evaluate(RTL);
-      await driver.evaluate(`${axe}; true`);
-      const found = await driver.evaluate(AXE_RUN);
-      failures += found.length;
-      await open(route, 'light', 320);
-      await driver.evaluate(RTL);
-      const { client, scroll } = await driver.evaluate(WIDTHS);
-      const wide = scroll > client;
-      if (wide) failures++;
-      const mark = found.length || wide ? '✗' : '✓';
-      console.log(
-        `  ${mark} ${route.padEnd(12)} ${found.length} violation(s), ${scroll} / ${client} px`,
-      );
-      for (const v of found)
-        console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
+      await page(`rtl ${route}`, async () => {
+        await open(route, 'light', 1280);
+        await driver.evaluate(RTL);
+        await driver.evaluate(`${axe}; true`);
+        const found = await driver.evaluate(AXE_RUN);
+        failures += found.length;
+        await open(route, 'light', 320);
+        await driver.evaluate(RTL);
+        const { client, scroll } = await driver.evaluate(WIDTHS);
+        const wide = scroll > client;
+        if (wide) failures++;
+        const mark = found.length || wide ? '✗' : '✓';
+        console.log(
+          `  ${mark} ${route.padEnd(12)} ${found.length} violation(s), ${scroll} / ${client} px`,
+        );
+        for (const v of found)
+          console.log(`      ${v.impact} ${v.id} ×${v.count}: ${v.nodes.join(' | ')}`);
+      });
     }
   } finally {
     await driver.close();
