@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_TEXT } from '@akcelik/naif/text';
@@ -100,7 +101,7 @@ export function naifPasswordScore(value: string): number {
       class="naif-password__eye"
       variant="ghost"
       iconOnly
-      [size]="field?.size() === 'l' ? 'm' : 's'"
+      [size]="field?.shownSize() === 'lg' || size() === 'lg' ? 'm' : 's'"
       [icon]="revealed() ? 'eye-off' : 'eye'"
       [attr.aria-label]="eyeLabel()"
       [attr.aria-pressed]="revealed() ? 'true' : 'false'"
@@ -135,10 +136,10 @@ export function naifPasswordScore(value: string): number {
       .naif-password__strength--critical {
         color: var(--nf-status-critical);
       }
-      .naif-password__strength--watch {
+      .naif-password__strength--warning {
         color: var(--nf-status-watch);
       }
-      .naif-password__strength--ok {
+      .naif-password__strength--success {
         color: var(--nf-status-ok);
       }
       /* The strength's line runs along the plate's foot, 2 px, as a meter's. */
@@ -156,10 +157,10 @@ export function naifPasswordScore(value: string): number {
       .naif-password__fill--critical {
         background: var(--nf-status-critical);
       }
-      .naif-password__fill--watch {
+      .naif-password__fill--warning {
         background: var(--nf-status-watch);
       }
-      .naif-password__fill--ok {
+      .naif-password__fill--success {
         background: var(--nf-status-ok);
       }
       .naif-password__eye.naif-button {
@@ -189,6 +190,13 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** Placeholder text when empty. */
   readonly placeholder = input('');
   /** Draw a new password's strength: a word and a line along the plate's foot. */
@@ -213,7 +221,8 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   /** Whether what is typed is shown. */
   readonly revealed = signal(false);
   private readonly formsDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   private readonly caps = signal(false);
   protected readonly capsText = computed(() => this.capsLockText() || this.text.capsLock);
   protected readonly capsOn = computed(() => this.caps() && !!this.capsText());
@@ -223,7 +232,7 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   protected readonly filled = computed(() => Math.max(1, this.score()) * 25);
   protected readonly tone = computed(() => {
     const score = this.score();
-    return score <= 1 ? 'critical' : score === 2 ? 'watch' : 'ok';
+    return score <= 1 ? 'critical' : score === 2 ? 'warning' : 'success';
   });
   protected readonly level = computed(() => {
     const labels = this.strengthLabels().length ? this.strengthLabels() : this.text.strength;
@@ -247,7 +256,8 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   private onChange: (value: string) => void = () => undefined;
   protected onTouched: () => void = () => undefined;
 
-  protected onInput(event: Event): void {
+  /** The words typed: the value, the strength and the form. */
+  onInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.value.set(value);
     this.onChange(value);

@@ -77,3 +77,17 @@ describe('NaifInputOtp', () => {
     expect(cells.every((c) => c.disabled)).toBe(true);
   });
 });
+
+describe('NaifInputOtp size (K-61)', () => {
+  it('alone, the size is the cells’ height; isDisabled merges the form', () => {
+    const fixture = TestBed.createComponent(NaifInputOtp);
+    fixture.componentRef.setInput('size', 'lg');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.getAttribute('data-naif-size')).toBe('lg');
+    const otp = fixture.componentInstance;
+    expect(otp.isDisabled()).toBe(false);
+    otp.setDisabledState(true);
+    expect(otp.isDisabled()).toBe(true);
+  });
+});

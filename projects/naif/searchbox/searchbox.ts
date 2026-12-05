@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { ɵNAIF_PLATE_STYLES as NAIF_PLATE_STYLES, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_TEXT } from '@akcelik/naif/text';
@@ -32,6 +33,11 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
  *   <naif-field label="Search" labelHidden>
  *     <naif-searchbox trigger hint="Ctrl K" (activated)="palette.open()" />
  *   </naif-field>
+ *
+ * Outside a field it is a plate of its own, with its own lens (name it
+ * with `ariaLabel`); `size` is the controls' three.
+ *
+ *   <naif-searchbox ariaLabel="Filter hosts" size="sm" [(value)]="q" />
  *
  * The value is the text: two-way `value`, or a form's. Esc with words
  * clears them and stops there; with none it goes on to whatever listens
@@ -66,6 +72,9 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         }
       </button>
     } @else {
+      @if (!field) {
+        <naif-icon class="naif-searchbox__lens" name="search" [size]="14" />
+      }
       <input
         #control
         type="search"
@@ -93,7 +102,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
           variant="ghost"
           iconOnly
           icon="close"
-          [size]="field?.size() === 'l' ? 'm' : 's'"
+          [size]="large() ? 'm' : 's'"
           [attr.aria-label]="clearLabel() || words.clearSearch"
           (click)="clear(); focus()"
         ></button>
@@ -101,13 +110,26 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         <kbd class="naif-searchbox__hint" aria-hidden="true">{{ hint() }}</kbd>
       }
     }`,
-  host: { class: 'naif-searchbox' },
+  host: {
+    class: 'naif-searchbox',
+    '[class.naif-alone]': '!field',
+    '[class.naif-alone--off]': '!field && isDisabled()',
+    '[attr.data-naif-size]': '!field ? aloneSize() || null : null',
+  },
   styles: [
+    NAIF_PLATE_STYLES,
     `
       /* The host gives way: the input, the × and the hint are the plate's
-         own row, after the field's lens. */
+         own row, after the field's lens. Alone, the host is the plate. */
       .naif-searchbox {
         display: contents;
+      }
+      .naif-searchbox.naif-alone {
+        display: flex;
+      }
+      .naif-searchbox__lens {
+        flex: none;
+        color: var(--naif-field-quiet, var(--nf-text-tertiary));
       }
       .naif-searchbox__clear.naif-button {
         flex: none;
@@ -171,6 +193,13 @@ export class NaifSearchbox extends NaifFieldControl implements ControlValueAcces
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The words in the empty box, and the button's words; empty: the words' ("Search"). */
   readonly placeholder = input('');
   /** A key hint ("Ctrl K"); it steps aside while typing. */
@@ -203,7 +232,12 @@ export class NaifSearchbox extends NaifFieldControl implements ControlValueAcces
 
   protected readonly focused = signal(false);
   private readonly formsDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** A 40 px plate takes the larger ×. */
+  protected readonly large = computed(
+    () => (this.field ? this.field.shownSize() : this.aloneSize()) === 'lg',
+  );
   protected readonly shownPlaceholder = computed(() => this.placeholder() || this.words.search);
   /** The button's name: what it shows first, then the extra words. */
   protected readonly triggerName = computed(() => {

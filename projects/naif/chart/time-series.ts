@@ -197,7 +197,7 @@ interface Mark {
       <naif-segmented
         naifChartBand
         class="naif-time-series__range"
-        [label]="text.range"
+        [ariaLabel]="text.range"
         [options]="rangeOptions()"
         [value]="range()"
         (valueChange)="setRange($event)"
@@ -1503,7 +1503,7 @@ export class NaifTimeSeries {
     return this.context() ? `${this.context()} · ${last}` : last;
   });
 
-  protected readonly rangeOptions = computed<NaifSegmentedOption[]>(() =>
+  protected readonly rangeOptions = computed<NaifSegmentedOption<string>[]>(() =>
     this.ranges().map((r) => ({ value: r, label: this.text.ranges[r] })),
   );
 

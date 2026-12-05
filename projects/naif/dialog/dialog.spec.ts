@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifCombobox, NaifOption } from '@akcelik/naif/combobox';
+import { NaifSelect } from '@akcelik/naif/combobox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifConfirmDialog, NaifConfirmOptions } from './confirm';
 import {
@@ -54,14 +54,15 @@ class Host {
 }
 
 @Component({
-  imports: [NaifModal, NaifField, NaifInput, NaifCombobox, NaifOption],
+  imports: [NaifModal, NaifField, NaifInput, NaifSelect],
   template: `
     <naif-modal title="Move SQL-PRD-01" [(open)]="open">
       <input id="ghost" class="not-drawn" aria-label="Not drawn" />
       <naif-field label="Policy">
-        <naif-combobox placeholder="Choose a policy">
-          <naif-option value="least">Least-loaded node</naif-option>
-        </naif-combobox>
+        <naif-select
+          placeholder="Choose a policy"
+          [options]="[{ value: 'least', label: 'Least-loaded node' }]"
+        />
       </naif-field>
       <naif-field label="Note"><input naif-input id="note" /></naif-field>
       <input id="ghost-last" class="not-drawn" aria-label="Not drawn either" />

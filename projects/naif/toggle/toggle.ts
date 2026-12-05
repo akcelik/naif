@@ -5,12 +5,14 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChild,
   forwardRef,
   input,
   model,
   signal,
   viewChild,
 } from '@angular/core';
+import { NaifControlDescription } from '@akcelik/naif/core';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -23,7 +25,7 @@ let nextDescribed = 0;
  * on the accent plate, when on. The knob changes place at once; nothing
  * slides.
  *
- *   <naif-switch [(checked)]="liveMigrate">Live migrate on maintenance</naif-switch>
+ *   <naif-toggle [(checked)]="liveMigrate">Live migrate on maintenance</naif-toggle>
  *
  * Native first: `<input type="checkbox" role="switch">`, so Space, the label
  * click and the form all work, with `aria-checked` following the state.
@@ -32,48 +34,53 @@ let nextDescribed = 0;
  * shows a state for documentation only.
  */
 @Component({
-  selector: 'naif-switch',
+  selector: 'naif-toggle',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifSwitch), multi: true },
+    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifToggle), multi: true },
   ],
-  template: `<label #row class="naif-switch__row">
-      <span class="naif-switch__track">
+  template: `<label #row class="naif-toggle__row">
+      <span class="naif-toggle__track">
         <input
           type="checkbox"
           role="switch"
-          class="naif-switch__input"
+          class="naif-toggle__input"
           [checked]="checked()"
           [disabled]="nativeDisabled()"
           [attr.aria-checked]="checked() ? 'true' : 'false'"
           [attr.aria-disabled]="disabledReason() ? 'true' : null"
-          [attr.aria-label]="ariaLabel()"
+          [attr.aria-label]="shownAriaLabel()"
           [attr.aria-describedby]="describedBy()"
           (click)="guard($event)"
-          (change)="toggle($event)"
+          (change)="onToggle($event)"
           (blur)="onTouched()"
         />
-        <span class="naif-switch__knob" aria-hidden="true"></span>
+        <span class="naif-toggle__knob" aria-hidden="true"></span>
       </span>
-      <span class="naif-switch__label"><ng-content /></span>
+      <span class="naif-toggle__label"><ng-content /></span>
     </label>
     @if (description()) {
-      <span class="naif-switch__description" [id]="descriptionId">{{ description() }}</span>
+      <span class="naif-toggle__description" [id]="descriptionId">{{ description() }}</span>
+    }
+    @if (projected()) {
+      <span class="naif-toggle__description" [id]="projectedId"
+        ><ng-content select="[naifControlDescription]"
+      /></span>
     }`,
   host: {
-    class: 'naif-switch',
+    class: 'naif-toggle',
     // Descriptions belong to the input, not to this generic wrapper.
     '[attr.aria-describedby]': 'null',
-    '[class.naif-switch--checked]': 'checked()',
-    '[class.naif-switch--off]': 'off()',
+    '[class.naif-toggle--checked]': 'checked()',
+    '[class.naif-toggle--off]': 'off()',
     '[attr.aria-label]': 'null',
   },
   styles: [
     `
       /* Felt, not outlined (decision K-8): the track is a plate, the knob a
          square mark on it. Row, hover and focus as the checkbox. */
-      .naif-switch {
+      .naif-toggle {
         display: inline-flex;
         flex-direction: column;
         vertical-align: middle;
@@ -82,13 +89,13 @@ let nextDescribed = 0;
          row's edge by the row's padding, the 30px control and the gap,
          so it starts where the words start. Outside the label: it describes
          the choice, it is not part of its name (review R-37). */
-      .naif-switch__description {
+      .naif-toggle__description {
         padding-block-end: 4px;
         padding-inline: calc(8px + 30px + 8px) 8px;
         font: var(--nf-type-small);
         color: var(--nf-text-tertiary);
       }
-      .naif-switch__row {
+      .naif-toggle__row {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -99,17 +106,17 @@ let nextDescribed = 0;
         cursor: pointer;
         transition: background-color var(--nf-motion-hover);
       }
-      .naif-switch:not(.naif-switch--off) .naif-switch__row:hover,
-      .naif-switch[data-naif-state~='hover']:not(.naif-switch--off) .naif-switch__row {
+      .naif-toggle:not(.naif-toggle--off) .naif-toggle__row:hover,
+      .naif-toggle[data-naif-state~='hover']:not(.naif-toggle--off) .naif-toggle__row {
         background: var(--nf-fill-plate);
       }
-      .naif-switch__track {
+      .naif-toggle__track {
         position: relative;
         flex: none;
         width: 30px;
         height: 16px;
       }
-      .naif-switch__input {
+      .naif-toggle__input {
         appearance: none;
         display: block;
         width: 100%;
@@ -123,15 +130,15 @@ let nextDescribed = 0;
       /* Keyboard focus is a shadow, not a line (K-10): the soft accent halo
          round the plate; the transparent outline shows only under forced
          colours. */
-      .naif-switch__input:focus-visible,
-      .naif-switch[data-naif-state~='focus'] .naif-switch__input {
+      .naif-toggle__input:focus-visible,
+      .naif-toggle[data-naif-state~='focus'] .naif-toggle__input {
         outline: 1px solid transparent;
         outline-offset: 2px;
         box-shadow: var(--nf-focus-halo);
       }
       /* The knob: 3px in from the start when off, 3px in from the end when
          on (30 − 3 − 10 = 17). Logical, so it follows the writing direction. */
-      .naif-switch__knob {
+      .naif-toggle__knob {
         position: absolute;
         top: 3px;
         inset-inline-start: 3px;
@@ -140,57 +147,57 @@ let nextDescribed = 0;
         background: var(--nf-text-tertiary);
         pointer-events: none;
       }
-      .naif-switch--checked .naif-switch__input {
+      .naif-toggle--checked .naif-toggle__input {
         background: var(--nf-fill-accent-plate-hover);
       }
-      .naif-switch--checked .naif-switch__knob {
+      .naif-toggle--checked .naif-toggle__knob {
         inset-inline-start: 17px;
         background: var(--nf-accent);
       }
-      .naif-switch__label:empty {
+      .naif-toggle__label:empty {
         display: none;
       }
 
       /* unavailable: the quiet plate, knob and label in the disabled ink; the
          knob's place still tells on from off */
-      .naif-switch--off .naif-switch__row {
+      .naif-toggle--off .naif-toggle__row {
         color: var(--nf-text-disabled);
         cursor: default;
       }
-      .naif-switch--off .naif-switch__input {
+      .naif-toggle--off .naif-toggle__input {
         background: var(--nf-fill-plate);
       }
-      .naif-switch--off .naif-switch__knob {
+      .naif-toggle--off .naif-toggle__knob {
         background: var(--nf-text-disabled);
       }
 
       /* Forced colours: the track keeps an edge; the knob draws itself — in
          the text colour when off, the highlight when on. */
       @media (forced-colors: active) {
-        .naif-switch__input {
+        .naif-toggle__input {
           border: 1px solid CanvasText;
         }
-        .naif-switch__knob {
+        .naif-toggle__knob {
           forced-color-adjust: none;
           background: CanvasText;
         }
-        .naif-switch--checked .naif-switch__knob {
+        .naif-toggle--checked .naif-toggle__knob {
           background: Highlight;
         }
-        .naif-switch--off .naif-switch__input {
+        .naif-toggle--off .naif-toggle__input {
           border-color: GrayText;
         }
-        .naif-switch--off .naif-switch__row {
+        .naif-toggle--off .naif-toggle__row {
           color: GrayText;
         }
-        .naif-switch--off .naif-switch__knob {
+        .naif-toggle--off .naif-toggle__knob {
           background: GrayText;
         }
       }
     `,
   ],
 })
-export class NaifSwitch implements ControlValueAccessor {
+export class NaifToggle implements ControlValueAccessor {
   /** Two-way: `[(checked)]`. Forms write it through the value accessor. */
   readonly checked = model(false);
   /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
@@ -205,7 +212,11 @@ export class NaifSwitch implements ControlValueAccessor {
     alias: 'aria-describedby',
   });
   /* eslint-enable @angular-eslint/no-input-rename */
-  protected readonly descriptionId = `naif-switch-${nextDescribed++}-description`;
+  /** A description with words of its own markup: `<span naifControlDescription>`. */
+  protected readonly projected = contentChild(NaifControlDescription);
+  private readonly described = nextDescribed++;
+  protected readonly descriptionId = `naif-toggle-${this.described}-description`;
+  protected readonly projectedId = `naif-toggle-${this.described}-projected`;
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
@@ -219,15 +230,26 @@ export class NaifSwitch implements ControlValueAccessor {
       [
         this.ownDescribedBy(),
         this.description() ? this.descriptionId : '',
+        this.projected() ? this.projectedId : '',
         this.disabledReason() ? this.tipId : '',
       ]
         .filter(Boolean)
         .join(' ') || null,
   );
   /** The name when there is no visible label. */
-  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  readonly ariaLabel = input<string | null>(null);
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input<string | null>(null, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  protected readonly shownAriaLabel = computed(
+    () => this.ariaLabel() || this.ariaLabelAttribute() || null,
+  );
 
   private readonly formDisabled = signal(false);
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly off = computed(
     () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
   );
@@ -243,7 +265,8 @@ export class NaifSwitch implements ControlValueAccessor {
     if (this.off()) event.preventDefault();
   }
 
-  protected toggle(event: Event): void {
+  /** The native box changed: take its state, unless it says it cannot change. */
+  onToggle(event: Event): void {
     const box = event.target as HTMLInputElement;
     if (this.off()) {
       box.checked = this.checked();

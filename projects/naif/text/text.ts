@@ -51,6 +51,10 @@ export interface NaifText {
   filter: string;
   /** A combobox's filter that found nothing. */
   noMatch: string;
+  /** A select or a combobox with no options. */
+  noOptions: string;
+  /** A combobox's row that takes what was typed as the value: 'Use "db-99"'. */
+  useValue: (typed: string) => string;
   /** The loading line's name. */
   loading: string;
   /** A toast's ×. */
@@ -361,6 +365,8 @@ export const NAIF_TEXT_EN: NaifText = {
   select: 'Select…',
   filter: 'Filter',
   noMatch: 'No match',
+  noOptions: 'No options',
+  useValue: (typed) => `Use "${typed}"`,
   loading: 'Loading',
   dismiss: 'Dismiss',
   close: 'Close',

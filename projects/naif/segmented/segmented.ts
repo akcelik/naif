@@ -13,6 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { naifControlHeight, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -21,7 +22,7 @@ import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
  * and given to a form as it is (review R-38) — its word, and an optional
  * glyph and count.
  */
-export interface NaifSegmentedOption<T = string> {
+export interface NaifSegmentedOption<T = unknown> {
   value: T;
   label: string;
   /**
@@ -32,6 +33,18 @@ export interface NaifSegmentedOption<T = string> {
   icon?: NaifIconKey;
   /** Drawn after the word in mono, formatted for the locale ("1,284"). */
   count?: number;
+  /**
+   * A count that is itself the news, in its status colour: "Failed 3" in
+   * `critical`. `neutral` is the quiet ink; the word keeps its own.
+   */
+  countStatus?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+  /**
+   * What the count is called, for the segment's name: given
+   * `(n) => n + ' runs'`, it reads "History, 14 runs".
+   */
+  countLabel?: (count: number) => string;
+  /** Just this segment unavailable, with the native attribute. Prefer `disabledReason`. */
+  disabled?: boolean;
   /**
    * A troubled segment says so in its status colour, word and count
    * ("Drift 9" in a datagrid's filter, spec §12).
@@ -44,6 +57,9 @@ export interface NaifSegmentedOption<T = string> {
   disabledReason?: string;
 }
 
+/** A segmented choice's height: the controls' three words (`sm` 28, `md` 30, `lg` 40 px). */
+export type NaifSegmentedSize = NaifControlSize;
+
 let nextSegmented = 0;
 
 /**
@@ -52,18 +68,21 @@ let nextSegmented = 0;
  * of them chosen. The chosen plate takes the accent's quiet tint and its word
  * the accent; no underline.
  *
- *   <naif-segmented label="Range" [options]="ranges" [(value)]="range" />
- *   <naif-segmented label="Filter by status" [options]="[
+ *   <naif-segmented ariaLabel="Range" [options]="ranges" [(value)]="range" />
+ *   <naif-segmented ariaLabel="Filter by status" [options]="[
  *     { value: 'all', label: 'All', count: 1284 },
  *     { value: 'watch', label: 'Watch', count: 3 },
  *     { value: 'critical', label: 'Critical', count: 1 },
  *   ]" [(value)]="filter" />
  *
- *   <naif-segmented label="View" iconOnly [options]="[
+ *   <naif-segmented ariaLabel="View" iconOnly [options]="[
  *     { value: 'table', label: 'Table', icon: 'list-view' },
  *     { value: 'cards', label: 'Cards', icon: 'grid' },
  *   ]" [(value)]="view" />
- *   <naif-segmented label="Theme" iconOnly round [options]="themes" [(value)]="theme" />
+ *   <naif-segmented ariaLabel="Theme" iconOnly round [options]="themes" [(value)]="theme" />
+ *
+ * `size` is the controls' three (`sm` 28, `md` 30, `lg` 40 px); `block`
+ * stretches the plates over the width they stand in, each an equal share.
  *
  * Native first: a `radiogroup` of real radios, visually hidden, each inside
  * the label that is its plate — so the arrow keys move and choose, Tab stops
@@ -85,7 +104,7 @@ let nextSegmented = 0;
       [class.naif-segmented__segment--checked]="option.value === value()"
       [class.naif-segmented__segment--watch]="option.tone === 'watch'"
       [class.naif-segmented__segment--critical]="option.tone === 'critical'"
-      [class.naif-segmented__segment--off]="!!option.disabledReason"
+      [class.naif-segmented__segment--off]="!!option.disabledReason || !!option.disabled"
       [class.naif-segmented__segment--glyph]="wordless(option)"
       [naifTooltip]="tipOf(option)"
     >
@@ -95,12 +114,10 @@ let nextSegmented = 0;
         [name]="name()"
         [value]="'' + option.value"
         [checked]="option.value === value()"
-        [disabled]="nativeOff()"
+        [disabled]="nativeOff() || !!option.disabled"
         [attr.aria-disabled]="reasonOf(option) ? 'true' : null"
         [attr.aria-describedby]="reasonOf(option) ? tipId : null"
-        [attr.aria-label]="
-          option.count === undefined ? null : option.label + ' ' + format(option.count)
-        "
+        [attr.aria-label]="countName(option)"
         (click)="guard($event, option)"
         (change)="choose(option)"
         (blur)="onTouched()"
@@ -115,7 +132,11 @@ let nextSegmented = 0;
         >{{ option.label }}</span
       >
       @if (option.count !== undefined) {
-        <span class="naif-segmented__count">{{ format(option.count) }}</span>
+        <span
+          class="naif-segmented__count"
+          [class]="option.countStatus ? 'naif-segmented__count--' + option.countStatus : ''"
+          >{{ format(option.count) }}</span
+        >
       }
     </label>
   }`,
@@ -124,7 +145,9 @@ let nextSegmented = 0;
     role: 'radiogroup',
     '[class.naif-segmented--off]': 'off()',
     '[class.naif-segmented--round]': 'round()',
-    '[attr.aria-label]': 'label() || ariaLabel()',
+    '[class.naif-segmented--block]': 'block()',
+    '[style.--naif-segmented-h]': 'height()',
+    '[attr.aria-label]': 'shownAriaLabel()',
   },
   styles: [
     `
@@ -145,7 +168,7 @@ let nextSegmented = 0;
         position: relative;
         display: inline-flex;
         align-items: center;
-        height: 30px;
+        height: var(--naif-segmented-h, 30px);
         padding: 0 12px;
         background: var(--nf-fill-plate);
         color: var(--nf-text-secondary);
@@ -193,8 +216,19 @@ let nextSegmented = 0;
          eye. */
       .naif-segmented__segment--glyph {
         justify-content: center;
-        width: 30px;
+        width: var(--naif-segmented-h, 30px);
         padding: 0;
+      }
+      /* Block: the plates share the width, each its equal part, the words
+         at their middle. */
+      .naif-segmented--block {
+        display: flex;
+        width: 100%;
+      }
+      .naif-segmented--block .naif-segmented__segment {
+        flex: 1 1 0;
+        justify-content: center;
+        min-width: 0;
       }
       .naif-segmented__segment--glyph .naif-segmented__icon {
         margin-inline-end: 0;
@@ -238,6 +272,20 @@ let nextSegmented = 0;
         font: var(--nf-type-mono);
         letter-spacing: var(--nf-type-mono-tracking);
         color: var(--nf-text-tertiary);
+      }
+      /* A count that is the news takes its status colour, on every plate
+         but the unavailable one (UIStruct's countStatus). */
+      .naif-segmented__segment .naif-segmented__count.naif-segmented__count--accent {
+        color: var(--nf-accent);
+      }
+      .naif-segmented__segment .naif-segmented__count.naif-segmented__count--success {
+        color: var(--nf-status-ok);
+      }
+      .naif-segmented__segment .naif-segmented__count.naif-segmented__count--warning {
+        color: var(--nf-status-watch);
+      }
+      .naif-segmented__segment .naif-segmented__count.naif-segmented__count--critical {
+        color: var(--nf-status-critical);
       }
 
       .naif-segmented:not(.naif-segmented--off)
@@ -314,7 +362,9 @@ let nextSegmented = 0;
         background: var(--nf-fill-plate-pressed);
       }
       .naif-segmented--off .naif-segmented__count,
-      .naif-segmented__segment--off .naif-segmented__count {
+      .naif-segmented__segment--off .naif-segmented__count,
+      .naif-segmented--off .naif-segmented__segment .naif-segmented__count[class*='--'],
+      .naif-segmented__segment--off .naif-segmented__count[class*='--'] {
         color: var(--nf-text-disabled);
       }
 
@@ -369,16 +419,27 @@ let nextSegmented = 0;
     `,
   ],
 })
-export class NaifSegmented<T = string> implements ControlValueAccessor {
+export class NaifSegmented<T = unknown> implements ControlValueAccessor {
   private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID));
 
   /** The segments, two to four. */
-  readonly options = input.required<readonly NaifSegmentedOption<T>[]>();
+  readonly options = input<readonly NaifSegmentedOption<T>[]>([]);
   /** Two-way: `[(value)]`; the chosen option's value. */
   readonly value = model<T | null>(null);
-  /** The group's accessible name ("Range"). `aria-label` on the element works too. */
-  readonly label = input('');
-  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  /** The group's accessible name ("Range"). */
+  readonly ariaLabel = input<string | null>(null);
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input<string | null>(null, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  protected readonly shownAriaLabel = computed(
+    () => this.ariaLabel() || this.ariaLabelAttribute() || null,
+  );
+  /** The plates' height: the controls' three (`sm` 28, `md` 30, `lg` 40 px). */
+  readonly size = input<NaifSegmentedSize>('md');
+  /** The plates share the whole width they stand in. */
+  readonly block = input(false, { transform: booleanAttribute });
   /** The radios' shared `name`; unique unless given. */
   readonly name = input(`naif-segmented-${nextSegmented++}`);
   /** Every segment unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
@@ -403,6 +464,12 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly formDisabled = signal(false);
+  /** Every segment unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  /** `md` keeps the segment's own 30 px; `sm` and `lg` are the controls'. */
+  protected readonly height = computed(() =>
+    this.size() === 'md' ? null : naifControlHeight(this.size()),
+  );
   protected readonly off = computed(
     () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
   );
@@ -440,6 +507,15 @@ export class NaifSegmented<T = string> implements ControlValueAccessor {
 
   protected format(count: number): string {
     return this.numbers.format(count);
+  }
+
+  /** A segment with a count is named with it: "History, 14 runs", or "Watch 3". */
+  protected countName(option: NaifSegmentedOption<T>): string | null {
+    const count = option.count;
+    if (count === undefined) return null;
+    return option.countLabel
+      ? `${option.label}, ${option.countLabel(count)}`
+      : `${option.label} ${this.format(count)}`;
   }
 
   /** A segment that says it cannot be chosen is not: the click is cancelled before it lands. */

@@ -8,6 +8,13 @@
  *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
 export type { NaifRouterLink } from '@akcelik/naif/core';
+export {
+  type NaifControlSize,
+  NaifControlSizeDirective,
+  naifControlHeight,
+  naifIconSize,
+  NaifControlDescription,
+} from '@akcelik/naif/core';
 export * from '@akcelik/naif/text';
 export * from '@akcelik/naif/icon';
 export * from '@akcelik/naif/theme';
@@ -16,7 +23,7 @@ export * from '@akcelik/naif/button';
 export * from '@akcelik/naif/field';
 export * from '@akcelik/naif/checkbox';
 export * from '@akcelik/naif/radio';
-export * from '@akcelik/naif/switch';
+export * from '@akcelik/naif/toggle';
 export * from '@akcelik/naif/segmented';
 export * from '@akcelik/naif/tag';
 export * from '@akcelik/naif/status';

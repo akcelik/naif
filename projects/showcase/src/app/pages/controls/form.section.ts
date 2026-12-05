@@ -185,6 +185,24 @@ interface Probe {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="C"
+        heading="Alanın dışında"
+        description="Bir araç çubuğunda field olmadan: kutu kendi plakasıdır, büyüteci kendisi çizer, adı ariaLabel'dır. Üç boy — sm 28, md 32, lg 40 px; bir kapsayıcının naifControlSize'ı da boyu verir."
+      >
+        <ng-template>
+          <div class="grid">
+            @for (z of searchSizes; track z) {
+              <naif-searchbox
+                [size]="z"
+                [ariaLabel]="'Filter hosts, ' + z"
+                placeholder="Filter hosts"
+              />
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifSearchbox"
         [rows]="[
@@ -193,9 +211,16 @@ interface Probe {
           ['hint', 'string', '—', 'Tuş ipucu; yazarken kenara çekilir'],
           ['clearable', 'boolean', 'true', 'Sözleri silen ×'],
           ['trigger', 'boolean', 'false', 'Yalnız basıldığını söyleyen buton biçimi'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           ['ariaLabel', 'string', '—', 'Butonda görünenin ardındaki sözler'],
           ['clearLabel', 'string', 'Clear search', '×’in adı'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
+          ['isDisabled()', 'boolean', '—', 'disabled ile formunki, birlikte'],
           ['(search)', 'string', '—', 'Enter: yazılanı ara'],
           ['(activated)', 'void', '—', 'Buton biçimine basıldı'],
           ['focus() / clear()', '—', '—', 'Sayfanın kendi kısayolundan'],
@@ -477,6 +502,7 @@ export class FormSection {
   protected readonly query = signal('');
   protected readonly searched = signal('');
   protected readonly paletteOpened = signal(0);
+  protected readonly searchSizes = ['sm', 'md', 'lg'] as const;
 
   protected readonly edits: {
     label: string;

@@ -11,7 +11,6 @@ import {
   NaifModalFooter,
   NaifField,
   NaifInput,
-  NaifSelect,
   NaifToastService,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -51,7 +50,6 @@ const shutDown = (count: number): NaifConfirmOptions => ({
     NaifModalFooter,
     NaifField,
     NaifInput,
-    NaifSelect,
   ],
   template: `
     <section class="component" id="modal" aria-labelledby="modal-h">
@@ -174,7 +172,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                 <input naif-input [value]="checkpointName" (input)="setName($event)" />
               </naif-field>
               <naif-field label="Type">
-                <select naif-select>
+                <select naif-input>
                   <option>Production</option>
                   <option>Standard</option>
                 </select>
@@ -226,7 +224,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                   <input naif-input name="address" autocomplete="off" />
                 </naif-field>
                 <naif-field label="Cluster">
-                  <select naif-select name="cluster">
+                  <select naif-input name="cluster">
                     <option>HV-DC2</option>
                     <option>HV-DC1</option>
                   </select>
@@ -235,7 +233,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                   <input naif-input name="account" autocomplete="off" />
                 </naif-field>
                 <naif-field label="Live migration network">
-                  <select naif-select name="network">
+                  <select naif-input name="network">
                     <option>LM-10G</option>
                     <option>Management</option>
                   </select>

@@ -9,476 +9,350 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
-  contentChildren,
   effect,
   forwardRef,
   inject,
   input,
-  model,
   signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { NAIF_TEXT } from '@akcelik/naif/text';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NaifButton } from '@akcelik/naif/button';
+import { ɵNAIF_PLATE_STYLES as NAIF_PLATE_STYLES, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
+import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
-import { injectNaifTooltip } from '@akcelik/naif/tooltip';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NAIF_TEXT } from '@akcelik/naif/text';
+import { NAIF_LISTBOX_STYLES, NaifOption, naifOptionOff, naifOptionRows } from './option';
 
 let nextCombobox = 0;
-let nextOption = 0;
-
-/** Where the list starts when it opens: on the chosen option, else the first or the last. */
-type NaifStart = 'chosen' | 'chosen-or-last' | 'first' | 'last';
-
-/** Type-ahead forgets what was typed after this long, in ms. */
-const TYPEAHEAD_MS = 500;
 
 /**
- * One choice in a `naif-combobox`: its value, its words as the content.
+ * A select you type in to narrow (UIStruct `strct-combobox`, K-61): an
+ * editable combobox over an `options` array. The words typed filter the
+ * list, and what they found is set in the words' weight; ↑ ↓ move (past
+ * the unavailable, round at the ends), Home/End jump, Enter chooses, Esc
+ * closes, Tab moves on. The input sits on a field's plate, or on a plate of
+ * its own outside one (name it with `ariaLabel`); the list is the select's
+ * layer.
  *
- *   <naif-option value="least">Least-loaded node</naif-option>
- *   <naif-option value="none" disabled disabledReason="locked by policy">Do not move</naif-option>
- *
- * A disabled option is not hidden (CLAUDE.md): it stays in the list,
- * `aria-disabled`, in the disabled ink, and says why on the right. The
- * arrows reach it, so its reason is read, but neither a press nor Enter
- * chooses it — as a disabled menu item.
- *
- * The trigger, the filter and type-ahead read the option's text. Give
- * `label` when the content is more than plain words, or changes after the
- * list is first drawn.
- *
- * `data-naif-state="hover|active"` shows a state without the pointer or the
- * keyboard — for documentation and visual tests only.
- */
-@Component({
-  selector: 'naif-option',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon],
-  template: `<span class="naif-option__label"><ng-content /></span>
-    @if (disabledReason()) {
-      <span class="naif-option__reason">{{ disabledReason() }}</span>
-    }
-    @if (selected()) {
-      <naif-icon class="naif-option__check" name="check" [size]="14" />
-    }`,
-  host: {
-    class: 'naif-option',
-    role: 'option',
-    '[id]': 'id',
-    '[attr.aria-selected]': 'selected() ? "true" : "false"',
-    '[attr.aria-disabled]': 'unavailable() ? "true" : null',
-    '[class.naif-option--selected]': 'selected()',
-    '[class.naif-option--active]': 'active()',
-    '[hidden]': '!shown()',
-    '(click)': 'press()',
-  },
-})
-export class NaifOption<T = unknown> {
-  private readonly combobox = inject(NaifCombobox) as NaifCombobox<T>;
-  /**
-   * The option's element, `role="option"`.
-   * @internal
-   */
-  readonly element: HTMLElement = inject(ElementRef).nativeElement;
-  /**
-   * Its id, which the combobox names in `aria-activedescendant`.
-   * @internal
-   */
-  readonly id = `naif-option-${nextOption++}`;
-
-  /** What choosing this option sets the combobox's value to. */
-  readonly value = input.required<T>();
-  /** The words the trigger shows, the filter and type-ahead read; the option's text by default. */
-  readonly label = input('');
-  /** Unavailable: `aria-disabled`, reached by the arrows and read, never chosen. */
-  readonly disabled = input(false, { transform: booleanAttribute });
-  /**
-   * Why it is unavailable, shown on the right ("locked by policy"). A reason
-   * makes the option unavailable by itself (review R-37).
-   */
-  readonly disabledReason = input('');
-  /**
-   * Unavailable: disabled, or given a reason.
-   * @internal
-   */
-  readonly unavailable = computed(() => this.disabled() || !!this.disabledReason());
-
-  protected readonly selected = computed(() => this.combobox.isSelected(this));
-  protected readonly active = computed(() => this.combobox.activeOption() === this);
-  protected readonly shown = computed(() => this.combobox.shows(this));
-
-  /**
-   * The option's words: `label`, else its text without the reason.
-   * @internal
-   */
-  text(): string {
-    const words = this.element.querySelector(':scope > .naif-option__label')?.textContent;
-    return this.label() || (words ?? '').trim();
-  }
-
-  protected press(): void {
-    this.combobox.choose(this);
-  }
-}
-
-/**
- * A select with Naif's own panel (spec §17, decisions K-8 and K-9): a
- * select-only combobox. The trigger is a native button on a field's plate,
- * the field's size, with the chosen option's words and a 12px chevron; the
- * panel is a layer — a sheet with its mat, no edge — opened 6px below at
- * least the trigger's width, turned above at the bottom of the screen. While
- * it is open the plate takes the focus tone and the chevron turns up.
- *
- *   <naif-field label="On owner failure">
- *     <naif-combobox [(value)]="policy" placeholder="Choose a policy">
- *       <naif-option value="preferred">Move to preferred owner</naif-option>
- *       <naif-option value="least">Least-loaded node</naif-option>
- *       <naif-option value="none" disabled disabledReason="locked by policy">
- *         Do not move
- *       </naif-option>
- *     </naif-combobox>
+ *   <naif-field label="Host">
+ *     <naif-combobox [options]="hosts" [(ngModel)]="host" placeholder="Pick a host" />
  *   </naif-field>
+ *   <naif-combobox ariaLabel="Tags" [options]="tags" multiple clearable [formControl]="picked" />
  *
- *   <naif-combobox [formControl]="node"> … </naif-combobox>
- *
- * The native `select[naif-select]` stays the simpler choice where the
- * platform's list will do. This one is the combobox pattern: the trigger is
- * `role="combobox"` with `aria-expanded`, `aria-controls` and, while open,
- * `aria-activedescendant`; focus stays on it while the arrows move through a
- * `role="listbox"` of `role="option"`s.
- *
- * Keyboard. On the trigger: ↓, Enter, Space and Alt+↓ open on the chosen
- * option (else the first), ↑ on the chosen option (else the last), Home and
- * End on the first and the last, a letter on the first option it starts.
- * Open: ↑ ↓ move and stop at the ends (no wrap, like the platform's list),
- * Home/End go to the ends, Enter or Space (or Alt+↑) choose and close, a
- * letter jumps (type-ahead), Esc closes without a change and gives focus
- * back to the trigger, Tab closes without choosing and moves on. Disabled
- * options are reached and read, never chosen: Enter on one leaves the list
- * open.
- *
- * More than eight options and a filter opens at the top of the panel: focus
- * goes into it, typing narrows the list, ↑ ↓ and Enter work from there
- * (Space and Home/End belong to the text). The filter carries
- * `aria-controls` and `aria-activedescendant` to the list.
- *
- * `inline` draws the panel open in place under the trigger, with no layer —
- * for documentation and tests. `data-naif-state="open"` on the field shows
- * the open trigger without its panel, for documentation only.
+ * `clearable` adds an × that empties the choice. `multiple` makes the value
+ * an array, drawn as chips on the plate; the list stays open while picking,
+ * and Backspace in an empty input takes the last chip off. Options may carry
+ * a `group` (a header), `disabled`, an `icon` and a `description`.
+ * `allowCustomValue` offers what was typed as a value of its own ("Use
+ * "db-99"") while no option's words match it. While `loading`, the panel
+ * draws the 2 px loading line and says so; no skeleton (K-61).
  */
 @Component({
   selector: 'naif-combobox',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon],
+  imports: [NaifButton, NaifIcon, NaifLoadingLine],
   providers: [
     { provide: NaifFieldControl, useExisting: forwardRef(() => NaifCombobox) },
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifCombobox), multi: true },
   ],
-  template: `<button
-      #trigger
-      type="button"
+  template: `@if (multiple()) {
+      @for (picked of values(); track $index) {
+        <span class="naif-combobox__chip">
+          @if (optionOf(picked)?.icon; as glyph) {
+            <naif-icon class="naif-combobox__chip-icon" [name]="glyph" [size]="12" />
+          }
+          <span class="naif-combobox__chip-label">{{ labelOf(picked) }}</span>
+          <button
+            type="button"
+            class="naif-combobox__chip-remove"
+            [attr.aria-label]="removeName(picked)"
+            [disabled]="isDisabled()"
+            (click)="removeValue(picked, $event)"
+          >
+            <naif-icon name="close" [size]="12" />
+          </button>
+        </span>
+      }
+    }
+    <input
+      #input
+      type="text"
       role="combobox"
-      class="naif-combobox__trigger"
-      aria-haspopup="listbox"
+      class="naif-combobox__input"
+      autocomplete="off"
+      spellcheck="false"
+      aria-autocomplete="list"
       [attr.id]="id() || null"
-      [attr.aria-describedby]="triggerDescribedBy()"
-      [attr.aria-disabled]="disabledReason() ? 'true' : null"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-describedby]="describedBy()"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
-      [attr.aria-expanded]="expanded() ? 'true' : 'false'"
+      [attr.aria-expanded]="open() ? 'true' : 'false'"
       [attr.aria-controls]="listId"
-      [attr.aria-activedescendant]="
-        expanded() && !filterable() ? (activeOption()?.id ?? null) : null
-      "
-      [disabled]="nativeOff()"
-      (click)="toggle()"
-      (keydown)="onTriggerKeydown($event)"
-      (keyup.space)="$event.preventDefault()"
-    >
-      <span class="naif-combobox__value" [class.naif-combobox__value--placeholder]="!chosen()">{{
-        chosen()?.text() || placeholder() || words.select
-      }}</span>
-      <naif-icon class="naif-combobox__chevron" name="chev-d" [size]="12" />
-    </button>
-    <div
-      #panel
-      class="naif-layer naif-combobox__panel"
-      [class.naif-layer--inline]="inline()"
-      [attr.hidden]="inline() ? null : ''"
-    >
+      [attr.aria-activedescendant]="activeId()"
+      [placeholder]="multiple() && values().length ? '' : placeholder()"
+      [value]="query()"
+      [disabled]="isDisabled()"
+      (focus)="openList()"
+      (click)="openList()"
+      (input)="onType($event)"
+      (keydown)="onKeydown($event)"
+      (blur)="onTouched()"
+    />
+    @if (clearable() && hasSelection() && !isDisabled()) {
+      <button
+        naif-button
+        class="naif-combobox__clear"
+        type="button"
+        variant="ghost"
+        iconOnly
+        icon="close"
+        [size]="large() ? 'm' : 's'"
+        [attr.aria-label]="clearLabel() || words.clearSelection"
+        (click)="clear($event)"
+      ></button>
+    }
+    <naif-icon class="naif-combobox__chevron" name="chev-d" [size]="12" />
+    <div #panel class="naif-layer naif-combobox__panel" hidden>
       <div class="naif-combobox__sheet">
-        @if (filterable()) {
-          <div class="naif-combobox__filter">
-            <naif-icon class="naif-combobox__filter-icon" name="search" [size]="14" />
-            <input
-              #filter
-              class="naif-combobox__filter-input"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              [attr.aria-label]="filterLabel() || words.filter"
-              [placeholder]="filterLabel() || words.filter"
-              [attr.aria-controls]="listId"
-              [attr.aria-activedescendant]="activeOption()?.id ?? null"
-              [value]="query()"
-              (input)="onFilter(filter.value)"
-              (keydown)="onFilterKeydown($event)"
-            />
-          </div>
+        @if (loading()) {
+          <naif-loading-line
+            class="naif-combobox__loading"
+            active
+            [delayed]="false"
+            [label]="words.loading"
+          />
         }
         <div
           #list
           class="naif-combobox__list"
           role="listbox"
-          tabindex="-1"
           [id]="listId"
-          [attr.aria-label]="listLabel()"
+          [attr.aria-label]="shownListLabel()"
+          [attr.aria-multiselectable]="multiple() ? 'true' : null"
+          [attr.aria-busy]="loading() ? 'true' : null"
           (mousedown)="$event.preventDefault()"
         >
-          <ng-content />
-        </div>
-        <p class="naif-combobox__empty" aria-live="polite">
-          @if (noMatch()) {
-            {{ noMatchText() || words.noMatch }}
+          @if (!loading()) {
+            @for (row of rows(); track row.key) {
+              @if (row.option; as option) {
+                <div
+                  class="naif-listbox__option"
+                  role="option"
+                  [id]="listId + '-' + row.index"
+                  [class.naif-listbox__option--selected]="isSelected(option.value)"
+                  [class.naif-listbox__option--active]="open() && row.index === activeIndex()"
+                  [class.naif-listbox__option--described]="!!option.description"
+                  [attr.aria-selected]="isSelected(option.value) ? 'true' : 'false'"
+                  [attr.aria-disabled]="off(option) ? 'true' : null"
+                  (mousedown)="select(option, $event)"
+                  (mousemove)="!off(option) && activeIndex.set(row.index)"
+                >
+                  @if (option.icon) {
+                    <naif-icon class="naif-listbox__icon" [name]="option.icon" [size]="14" />
+                  }
+                  @let parts = segments(option.label);
+                  <span class="naif-listbox__text">
+                    <span class="naif-listbox__label"
+                      >{{ parts.pre }}<span class="naif-listbox__match">{{ parts.match }}</span
+                      >{{ parts.post }}</span
+                    >
+                    @if (option.description) {
+                      <span class="naif-listbox__description">{{ option.description }}</span>
+                    }
+                  </span>
+                  @if (option.disabledReason) {
+                    <span class="naif-listbox__reason">{{ option.disabledReason }}</span>
+                  }
+                  @if (isSelected(option.value)) {
+                    <naif-icon class="naif-listbox__check" name="check" [size]="14" />
+                  }
+                </div>
+              } @else {
+                <div class="naif-listbox__group" role="presentation">{{ row.header }}</div>
+              }
+            }
+            @if (customRow(); as typed) {
+              <div
+                class="naif-listbox__option naif-combobox__custom"
+                role="option"
+                aria-selected="false"
+                [id]="listId + '-' + filtered().length"
+                [class.naif-listbox__option--active]="open() && activeIndex() === filtered().length"
+                (mousedown)="commitCustom($event)"
+                (mousemove)="activeIndex.set(filtered().length)"
+              >
+                <naif-icon class="naif-listbox__icon" name="plus" [size]="14" />
+                <span class="naif-listbox__text">
+                  <span class="naif-listbox__label">{{ customLine(typed) }}</span>
+                </span>
+              </div>
+            }
           }
-        </p>
+        </div>
+        <p class="naif-listbox__empty" aria-live="polite">{{ emptyLine() }}</p>
       </div>
     </div>`,
   host: {
     class: 'naif-combobox',
-    '[class.naif-combobox--open]': 'expanded()',
-    '[class.naif-combobox--inline]': 'inline()',
+    '[class.naif-combobox--open]': 'open()',
+    '[class.naif-combobox--multiple]': 'multiple()',
+    '[class.naif-alone]': '!field',
+    '[class.naif-alone--off]': '!field && isDisabled()',
+    '[attr.data-naif-size]': '!field ? aloneSize() || null : null',
     '(focusout)': 'onFocusOut($event)',
   },
   styles: [
+    NAIF_PLATE_STYLES,
     NAIF_LAYER_STYLES,
+    NAIF_LISTBOX_STYLES,
     `
-      /* The trigger is the field's control: transparent and edgeless, the
-         plate is its box (K-8). It spans the whole plate, so all of it opens
-         the list. */
+      /* On a field's plate the host gives way: chips, input, × and chevron
+         are the plate's own row. Alone, the host is the plate. */
       .naif-combobox {
-        position: relative;
+        display: contents;
+      }
+      .naif-combobox.naif-alone {
         display: flex;
+      }
+      .naif-combobox__input {
         flex: 1;
         align-self: stretch;
-        min-width: 0;
-        margin: 0 -10px;
-      }
-      .naif-combobox__trigger {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
+        min-width: 60px;
         margin: 0;
-        padding: 0 10px;
+        padding: 0;
         border: 0;
         border-radius: 0;
         background: transparent;
         color: inherit;
         font: inherit;
         letter-spacing: inherit;
-        text-align: start;
-        cursor: pointer;
       }
-      /* Focus is the field plate's tone (K-8), not base.css's halo. */
-      .naif-combobox__trigger:focus {
+      /* A text field's focus is the plate's tone (K-8). */
+      .naif-combobox__input:focus {
         outline: none;
         box-shadow: none;
       }
-      .naif-combobox__trigger:is(:disabled, [aria-disabled='true']) {
-        cursor: default;
+      .naif-combobox__input::placeholder {
+        color: var(--naif-field-quiet, var(--nf-text-tertiary));
+        opacity: 1;
       }
-      .naif-combobox__value {
-        flex: 1;
+      .naif-combobox__input:disabled {
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+      .naif-combobox__chevron {
+        flex: none;
+        color: var(--naif-field-quiet, var(--nf-text-tertiary));
+        pointer-events: none;
+      }
+      .naif-combobox--open .naif-combobox__chevron {
+        transform: rotate(180deg);
+      }
+      .naif-combobox__clear.naif-button {
+        flex: none;
+        margin-inline-end: -6px;
+      }
+
+      /* Multiple: the chips wrap on the plate, which grows with them. */
+      .naif-field__plate:has(> .naif-combobox--multiple),
+      .naif-combobox--multiple.naif-alone {
+        flex-wrap: wrap;
+        gap: 4px 8px;
+        height: auto;
+        min-height: var(--naif-field-h, var(--naif-control-h, var(--nf-control-m)));
+        padding-block: 4px;
+      }
+      .naif-combobox__chip {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+        padding-block: 2px;
+        padding-inline: 8px 2px;
+        background: var(--nf-fill-plate-pressed);
+        color: var(--nf-text-primary);
+        font: var(--nf-type-small);
+        white-space: nowrap;
+      }
+      .naif-combobox__chip-icon {
+        flex: none;
+        color: var(--nf-text-secondary);
+      }
+      .naif-combobox__chip-label {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
-        white-space: nowrap;
       }
-      /* The placeholder and the chevron share the field's quiet ink: tertiary
-         at rest, a step darker on the deeper tones. */
-      .naif-combobox__value--placeholder,
-      .naif-combobox__chevron {
-        color: var(--naif-field-quiet, var(--nf-text-tertiary));
-      }
-
-      /* Open: no edge (K-9) — the plate takes the focus tone and the chevron
-         turns up, at once. */
-      .naif-field > .naif-field__plate:has(> .naif-combobox--open),
-      .naif-field[data-naif-state~='open'] > .naif-field__plate {
-        background: var(--nf-fill-accent-plate-hover);
-        --naif-field-quiet: var(--nf-text-secondary);
-      }
-      .naif-combobox--open .naif-combobox__chevron,
-      [data-naif-state~='open'] .naif-combobox__chevron {
-        transform: rotate(180deg);
-      }
-
-      /* The panel: a layer at least the trigger's width; the list scrolls
-         past 320px, with the filter held above it. */
-      .naif-combobox__sheet {
-        display: flex;
-        flex-direction: column;
-        max-height: var(--nf-listbox-max-h);
-      }
-      .naif-combobox__list {
-        position: relative;
-        flex: 0 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        padding: 4px 0;
-      }
-      .naif-combobox__list:focus {
-        outline: none;
-        box-shadow: none;
-      }
-      .naif-combobox__panel.naif-layer--inline {
-        position: absolute;
-        top: calc(100% + var(--nf-overlay-offset));
-        inset-inline-start: 0;
-        min-width: 100%;
-      }
-
-      /* The filter: a felt plate at the top of the panel, like the search
-         field — tone for hover and for focus, no line. Set 4px in, so its
-         focus tone stands apart from the open trigger's; its words line up
-         with the options'. */
-      .naif-combobox__filter {
-        display: flex;
+      /* The chip's ×: a tag's — 16 px, ghost, the tone under the pointer. */
+      .naif-combobox__chip-remove {
+        display: inline-flex;
         flex: none;
         align-items: center;
-        gap: 8px;
-        height: var(--nf-control-m);
-        margin: 4px 4px 0;
-        padding: 0 8px;
-        background: var(--nf-fill-plate);
-        transition: background-color var(--nf-motion-hover);
-        --naif-combobox-quiet: var(--nf-text-tertiary);
-      }
-      .naif-combobox__filter:hover {
-        background: var(--nf-fill-plate-hover);
-        --naif-combobox-quiet: var(--nf-text-secondary);
-      }
-      .naif-combobox__filter:focus-within {
-        background: var(--nf-fill-accent-plate-hover);
-        --naif-combobox-quiet: var(--nf-text-secondary);
-      }
-      .naif-combobox__filter-icon {
-        color: var(--naif-combobox-quiet);
-      }
-      .naif-combobox__filter-input {
-        flex: 1;
-        align-self: stretch;
-        min-width: 0;
+        justify-content: center;
+        width: var(--nf-icon);
+        height: var(--nf-icon);
         margin: 0;
         padding: 0;
         border: 0;
         border-radius: 0;
         background: transparent;
-        color: var(--nf-text-primary);
-        font: inherit;
-        letter-spacing: inherit;
-      }
-      .naif-combobox__filter-input:focus {
-        outline: none;
-        box-shadow: none;
-      }
-      .naif-combobox__filter-input::placeholder {
-        color: var(--naif-combobox-quiet);
-        opacity: 1;
-      }
-      .naif-combobox__empty {
-        margin: 0;
-        padding: 0 12px;
-        font: var(--nf-type-control);
-        font-weight: 400;
-        line-height: var(--nf-menu-item-h);
-        color: var(--nf-text-tertiary);
-      }
-
-      /* An option: 32px, 0 12, the menu's words. Hover is the row tone, the
-         keyboard's place a 1px accent line inside (as a tree row); the
-         chosen one is 500 with a check on the right. */
-      .naif-option {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        height: var(--nf-menu-item-h);
-        padding: 0 12px;
-        font: var(--nf-type-control);
-        font-weight: 400;
-        letter-spacing: var(--nf-type-control-tracking);
-        color: var(--nf-text-primary);
-        white-space: nowrap;
+        color: var(--nf-text-secondary);
         cursor: pointer;
+        transition: background-color var(--nf-motion-hover);
       }
-      .naif-option[hidden] {
-        display: none;
+      .naif-combobox__chip-remove:hover {
+        background: var(--nf-fill-plate-hover);
+        color: var(--nf-text-primary);
       }
-      .naif-option__label {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .naif-combobox__chip-remove:focus-visible {
+        outline: 1px solid transparent;
+        outline-offset: 2px;
+        box-shadow: var(--nf-focus-halo);
       }
-      .naif-option:not([aria-disabled='true']):is(:hover, [data-naif-state~='hover']) {
-        background: var(--nf-surface-hover);
-      }
-      /* :has(:focus), not :focus-within — focus inside the open panel (the
-         filter) does not reach the host through the top layer. The active
-         option is the soft halo turned inward, no line (K-14). */
-      .naif-combobox:has(:focus) .naif-option--active,
-      .naif-option[data-naif-state~='active'] {
-        box-shadow: var(--nf-focus-halo-inset);
-      }
-      .naif-option--selected {
-        font-weight: 500;
-      }
-      .naif-option__check {
-        flex: none;
-      }
-      .naif-option[aria-disabled='true'] {
+      .naif-combobox__chip-remove:disabled {
         color: var(--nf-text-disabled);
-        cursor: not-allowed;
-      }
-      .naif-option__reason {
-        flex: none;
-        font: var(--nf-type-small);
-        color: var(--nf-text-tertiary);
+        cursor: default;
       }
 
-      /* Forced colours: the keyboard's halo becomes an outline, the filter
-         keeps an edge and takes the highlight in focus, a disabled option
-         the grey text. The trigger's edge is the field's. */
+      /* The panel: the select's layer, the list scrolling past 320 px. */
+      .naif-combobox__sheet {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        max-height: var(--nf-listbox-max-h);
+      }
+      .naif-combobox__list {
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 4px 0;
+      }
+      .naif-combobox__loading.naif-loading-line {
+        position: absolute;
+        inset-inline: 0;
+        top: 0;
+      }
+      .naif-combobox__custom {
+        color: var(--nf-text-secondary);
+      }
+
       @media (forced-colors: active) {
-        .naif-combobox:has(:focus) .naif-option--active,
-        .naif-option[data-naif-state~='active'] {
-          outline: 1px solid Highlight;
-          outline-offset: -1px;
-        }
-        .naif-option:not([aria-disabled='true']):is(:hover, [data-naif-state~='hover']) {
-          forced-color-adjust: none;
-          background: Highlight;
-          color: HighlightText;
-          outline-color: HighlightText;
-          box-shadow: none;
-        }
-        .naif-combobox__filter {
+        .naif-combobox__chip {
           border: 1px solid CanvasText;
         }
-        .naif-combobox__filter:focus-within {
+        .naif-combobox__chip-remove:hover {
           outline: 1px solid Highlight;
-          outline-offset: 2px;
         }
-        .naif-option[aria-disabled='true'],
-        .naif-option__reason {
-          color: GrayText;
+        .naif-combobox__chip-remove:focus-visible {
+          outline: 1px solid Highlight;
+          outline-offset: -3px;
         }
       }
     `,
@@ -489,377 +363,409 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
   private readonly locale = inject(LOCALE_ID);
   private readonly uid = `naif-combobox-${nextCombobox++}`;
   /**
-   * The listbox's id: the trigger's and the filter's `aria-controls`.
+   * The listbox's id: the input's `aria-controls`.
    * @internal
    */
   readonly listId = `${this.uid}-listbox`;
   /** @internal */
   readonly kind = 'combobox' as const;
-  /** The field's id, describedby and invalid go on the trigger, not on this host. */
+  /** The field's id, describedby and invalid go on the input, not on this host. */
   protected override readonly wiresHost = false;
 
-  /** Two-way: `[(value)]`; the chosen option's value, `null` for none. */
-  readonly value = model<T | null>(null);
-  /** The trigger's words while nothing is chosen. */
+  /** The choices; `disabled` greys one out, `group` draws a header. */
+  readonly options = input<readonly NaifOption<T>[]>([]);
+  /** The input's words while nothing is typed or chosen. */
   readonly placeholder = input('');
-  /** Unavailable: the trigger is natively disabled. Forms set it too. */
+  /** The input's name where no field's label gives one. */
+  readonly ariaLabel = input<string | null>(null);
+  /** The options are on their way: the panel draws the loading line and says so. */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** An × that empties the choice. */
+  readonly clearable = input(false, { transform: booleanAttribute });
+  /**
+   * Many: the value is an array, the picks are chips on the plate, and the
+   * list stays open while picking.
+   */
+  readonly multiple = input(false, { transform: booleanAttribute });
+  /** The line when the words typed match nothing; empty: the words' ("No match"). */
+  readonly emptyText = input('');
+  /** The ×'s name; empty: the words' ("Clear selection"). */
+  readonly clearLabel = input('');
+  /** The start of a chip's × name, before its words ("Remove"); empty: the words'. */
+  readonly removeLabel = input('');
+  /**
+   * What was typed may be the value itself: while no option's words match
+   * it, a last row offers it ("Use "db-99"") — appended in `multiple`.
+   */
+  readonly allowCustomValue = input(false, { transform: booleanAttribute });
+  /** The verb of that row ("Use"); empty: the words'. */
+  readonly customText = input('');
+  /** Unavailable; forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** How an option's value is matched to the value; `===` by default (objects: compare ids). */
+  readonly compareWith = input<(a: T, b: T) => boolean>((a, b) => a === b);
   /**
-   * Unavailable and why ("Requires Storage Admin role"): the trigger stays
-   * focusable and `aria-disabled`, the Naif tooltip says why, it does not
-   * open (review R-37).
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
    */
-  readonly disabledReason = input('');
-  /** How a value is matched to an option's; `===` by default (objects: compare ids). */
-  readonly compareWith = input<(option: T, value: T) => boolean>((a, b) => a === b);
-  /** The filter's accessible name and placeholder. */
-  readonly filterLabel = input('');
-  /** The line shown when the filter matches nothing. */
-  readonly noMatchText = input('');
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   protected readonly words = inject(NAIF_TEXT);
-  /** Draw the panel open in place, with no layer — documentation and tests. */
-  readonly inline = input(false, { transform: booleanAttribute });
 
-  /**
-   * The options, in order.
-   * @internal
-   */
-  readonly options = contentChildren<NaifOption<T>>(NaifOption, { descendants: true });
-
-  private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly inputEl = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
-  private readonly filter = viewChild<ElementRef<HTMLInputElement>>('filter');
 
-  private readonly opened = signal(false);
+  /** The words in the input: what is typed, or the chosen option's. */
+  readonly query = signal('');
+  /** The chosen value; `null` for none. */
+  readonly value = signal<T | null>(null);
+  /** The chosen values, in `multiple`. */
+  readonly values = signal<T[]>([]);
+  /** Whether the list is open. */
+  readonly open = signal(false);
+  /** The row the keyboard is on: an option's place in the filtered list, or the custom row. */
+  readonly activeIndex = signal(0);
   private readonly formDisabled = signal(false);
-  /**
-   * The option the keyboard is on, named by `aria-activedescendant`.
-   * @internal
-   */
-  readonly activeOption = signal<NaifOption<T> | null>(null);
-  /** What is typed in the filter. */
-  protected readonly query = signal('');
-
-  protected readonly off = computed(
-    () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
-  );
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   /** @internal */
-  override readonly inactive = computed(() => this.off());
-  protected readonly nativeOff = computed(
-    () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
+  override readonly inactive = this.isDisabled;
+  /** Typing a filter not yet chosen from. */
+  private readonly dirty = signal(false);
+
+  protected readonly filtered = computed(() => {
+    const query = this.dirty() ? this.lower(this.query().trim()) : '';
+    if (!query) return this.options();
+    return this.options().filter((o) => this.lower(o.label).includes(query));
+  });
+  /** The rows drawn: group headers among the filtered options, placed by their filtered order. */
+  protected readonly rows = computed(() => naifOptionRows(this.filtered()));
+  /** What was typed, as a value of its own: while nothing matches it exactly and it is not picked. */
+  protected readonly customRow = computed(() => {
+    if (!this.allowCustomValue() || !this.dirty()) return null;
+    const typed = this.query().trim();
+    if (!typed) return null;
+    const lower = this.lower(typed);
+    if (this.options().some((o) => this.lower(o.label) === lower)) return null;
+    if (this.multiple() && this.values().some((v) => this.compareWith()(v, typed as T)))
+      return null;
+    return typed;
+  });
+  /** The rows the keys reach: the options, then the custom row. */
+  protected readonly navCount = computed(() => this.filtered().length + (this.customRow() ? 1 : 0));
+  protected readonly activeId = computed(() =>
+    this.open() && !this.loading() && this.navCount() && this.activeIndex() < this.navCount()
+      ? `${this.listId}-${this.activeIndex()}`
+      : null,
   );
-  /** The reason is said in the Naif tooltip of the trigger. */
-  private readonly tipId = injectNaifTooltip(
-    () => this.trigger().nativeElement,
-    () => this.disabledReason(),
-    1,
+  protected readonly hasSelection = computed(() =>
+    this.multiple() ? this.values().length > 0 : this.value() !== null,
   );
-  protected readonly triggerDescribedBy = computed(
-    () =>
-      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
-      null,
+  protected readonly emptyLine = computed(() => {
+    if (this.loading()) return this.words.loading;
+    if (this.filtered().length || this.customRow()) return '';
+    return this.options().length
+      ? this.emptyText() || this.words.noMatch
+      : this.emptyText() || this.words.noOptions;
+  });
+  protected readonly shownListLabel = computed(
+    () => this.field?.label() || this.ariaLabel() || null,
   );
-  /** The panel is showing: open, or drawn inline. */
-  protected readonly expanded = computed(() => this.inline() || this.opened());
-  /** More than eight options: the panel gets a filter (spec §17). */
-  protected readonly filterable = computed(() => this.options().length > 8);
-  /** The chosen option, if the value matches one. */
-  protected readonly chosen = computed(() => this.options().find((o) => this.isSelected(o)));
-  /**
-   * The options the keys reach: every shown one, a disabled one too — it is
-   * never chosen, but it is read with its reason, as a disabled menu item
-   * is (an unauthorised action is never hidden, spec §9).
-   */
-  private readonly reachable = computed(() => this.options().filter((o) => this.shows(o)));
-  protected readonly noMatch = computed(
-    () => !!this.query() && !this.options().some((o) => this.shows(o)),
+  /** A 40 px plate takes the larger ×. */
+  protected readonly large = computed(
+    () => (this.field ? this.field.shownSize() : this.aloneSize()) === 'lg',
   );
-  protected readonly listLabel = computed(() => this.field?.label() || null);
 
   private layer: NaifLayer | null = null;
-  private typed = '';
-  private typedAt = 0;
-  private onChange: (value: T | null) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
+  private onChange: (value: unknown) => void = () => undefined;
+  protected onTouched: () => void = () => undefined;
 
   /**
-   * The trigger: the field's label is for it and its plate focuses it.
+   * The input: the field's label is for it and its plate focuses it.
    * @internal
    */
   override get element(): NaifFieldElement {
-    return this.trigger().nativeElement;
+    return this.inputEl().nativeElement;
   }
 
   constructor() {
     super();
     inject(DestroyRef).onDestroy(() => {
-      this.close(false);
+      this.close();
       this.layer?.destroy();
     });
     // Made unavailable while open: close.
     effect(() => {
-      if (this.off()) untracked(() => this.close(false));
+      if (this.isDisabled()) untracked(() => this.close());
+    });
+    // New options may name the chosen value: say it in the input.
+    effect(() => {
+      this.options();
+      untracked(() => {
+        if (!this.dirty()) this.syncQueryToValue();
+      });
     });
   }
 
-  /**
-   * True when this option holds the value.
-   * @internal
-   */
-  isSelected(option: NaifOption<T>): boolean {
-    const value = this.value();
-    return value !== null && value !== undefined && this.compareWith()(option.value(), value);
+  /** @internal */
+  protected override standsAlone(): boolean {
+    return !!this.ariaLabel() || super.standsAlone();
   }
 
-  /**
-   * True when the filter lets this option through.
-   * @internal
-   */
-  shows(option: NaifOption<T>): boolean {
-    const query = this.lower(this.query().trim());
-    return !query || this.lower(option.text()).includes(query);
+  /** True when this value is chosen. */
+  protected isSelected(value: T): boolean {
+    const same = this.compareWith();
+    const current = this.value();
+    return this.multiple()
+      ? this.values().some((v) => same(v, value))
+      : current !== null && current !== undefined && same(current, value);
   }
 
-  /** Open the panel. */
-  open(start: NaifStart = 'chosen'): void {
-    if (this.off()) return;
-    if (!this.inline() && !this.opened()) {
-      this.query.set('');
+  protected off(option: NaifOption<T>): boolean {
+    return naifOptionOff(option);
+  }
+
+  protected optionOf(value: T): NaifOption<T> | undefined {
+    return this.options().find((o) => this.compareWith()(o.value, value));
+  }
+
+  protected labelOf(value: T): string {
+    return this.optionOf(value)?.label ?? String(value);
+  }
+
+  protected removeName(value: T): string {
+    const label = this.labelOf(value);
+    return this.removeLabel() ? `${this.removeLabel()} ${label}` : this.words.remove(label);
+  }
+
+  protected customLine(typed: string): string {
+    return this.customText() ? `${this.customText()} "${typed}"` : this.words.useValue(typed);
+  }
+
+  /** Where the typed words are found in an option's: before, the words, after. */
+  protected segments(label: string): { pre: string; match: string; post: string } {
+    const query = this.dirty() ? this.lower(this.query().trim()) : '';
+    const at = query ? this.lower(label).indexOf(query) : -1;
+    if (at < 0) return { pre: label, match: '', post: '' };
+    return {
+      pre: label.slice(0, at),
+      match: label.slice(at, at + query.length),
+      post: label.slice(at + query.length),
+    };
+  }
+
+  /** Open the list, on the chosen option, else the first that may be chosen. */
+  openList(): void {
+    if (this.isDisabled()) return;
+    if (!this.open()) {
       const panel = this.panel().nativeElement;
       this.layer ??= new NaifLayer(panel, {
-        anchor: () => this.trigger().nativeElement,
+        anchor: () => (this.field ? this.host.parentElement : this.host),
         placement: { matchWidth: true },
-        // The field's label presses the trigger: a press on it toggles, not dismisses.
-        inside: () => this.labels(),
-        // A press outside leaves focus where it lands; a scroll of the page
-        // gives it back to the trigger if it was in the panel.
-        dismiss: (reason) =>
-          this.close(reason === 'scroll' && panel.contains(panel.ownerDocument.activeElement)),
+        inside: () => [this.host, ...this.labels()],
+        dismiss: () => this.close(),
       });
-      this.opened.set(true);
+      this.open.set(true);
       this.layer.open();
-      for (const label of this.labels()) label.addEventListener('mousedown', this.holdFocus);
     }
-    this.activate(this.startOption(start));
-    // The focus moves, the page does not (§6).
-    (this.filter()?.nativeElement ?? this.trigger().nativeElement).focus({ preventScroll: true });
+    this.activeIndex.set(this.initialIndex());
+    this.scrollActiveIntoView();
   }
 
-  /** Close the panel without choosing; `returnFocus` gives focus back to the trigger. */
-  close(returnFocus = true): void {
-    if (!this.opened()) return;
-    if (returnFocus) this.trigger().nativeElement.focus({ preventScroll: true });
-    this.layer?.close();
-    for (const label of this.labels()) label.removeEventListener('mousedown', this.holdFocus);
-    this.opened.set(false);
-    this.activeOption.set(null);
-    this.query.set('');
+  /** Words typed: filter the list. */
+  onType(event: Event): void {
+    this.dirty.set(true);
+    this.query.set((event.target as HTMLInputElement).value);
+    if (!this.open()) this.openList();
+    this.activeIndex.set(this.firstEnabled(0));
+    afterNextRender(() => this.layer?.reposition(), { injector: this.injector });
   }
 
-  /**
-   * Choose an option, as a press or Enter does: set the value and close.
-   * @internal
-   */
-  choose(option: NaifOption<T>): void {
-    if (option.unavailable() || this.off()) return;
-    const value = option.value();
-    const current = this.value();
-    if (current === null || current === undefined || !this.compareWith()(value, current)) {
-      this.value.set(value);
-      this.onChange(value);
-    }
-    this.activeOption.set(option);
-    this.close(true);
-  }
-
-  protected toggle(): void {
-    if (this.opened()) this.close(true);
-    else if (this.inline()) this.trigger().nativeElement.focus({ preventScroll: true });
-    else this.open();
-  }
-
-  protected onTriggerKeydown(event: KeyboardEvent): void {
-    if (this.off()) return;
-    const open = this.expanded();
-    const key = event.key;
-    // A space inside a word being typed is part of the word.
-    const typing = Date.now() - this.typedAt < TYPEAHEAD_MS && this.typed !== '';
-    if (key === ' ' && typing) {
-      event.preventDefault();
-      if (!open) this.open();
-      this.typeahead(key);
-      return;
-    }
-    switch (key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        if (!open) this.open();
-        else if (!event.altKey) this.move(1);
-        return;
-      case 'ArrowUp':
-        event.preventDefault();
-        if (!open) this.open('chosen-or-last');
-        else if (event.altKey) this.chooseActive();
-        else this.move(-1);
-        return;
-      case 'Home':
-      case 'End':
-        event.preventDefault();
-        if (!open) this.open(key === 'Home' ? 'first' : 'last');
-        else this.activate(this.startOption(key === 'Home' ? 'first' : 'last'));
-        return;
-      case 'Enter':
-      case ' ':
-        event.preventDefault();
-        if (!open) this.open();
-        else this.chooseActive();
-        return;
-      case 'Escape':
-        if (!this.opened()) return;
-        event.preventDefault();
-        event.stopPropagation();
-        this.close(true);
-        return;
-      case 'Tab':
-        this.close(false);
-        return;
-    }
-    if (this.printable(event)) {
-      event.preventDefault();
-      if (this.filterable() && !this.inline()) {
-        this.open();
-        this.onFilter(key);
-      } else {
-        if (!open) this.open();
-        this.typeahead(key);
-      }
-    }
-  }
-
-  protected onFilterKeydown(event: KeyboardEvent): void {
+  /** The keys of the input. */
+  onKeydown(event: KeyboardEvent): void {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        if (!event.altKey) this.move(1);
+        if (!this.open()) return this.openList();
+        this.move(1);
         return;
       case 'ArrowUp':
         event.preventDefault();
-        if (event.altKey) this.chooseActive();
-        else this.move(-1);
+        if (!this.open()) return this.openList();
+        this.move(-1);
         return;
-      case 'Enter':
+      case 'Home':
+      case 'End':
+        if (!this.open()) return;
         event.preventDefault();
-        this.chooseActive();
+        this.activeIndex.set(event.key === 'Home' ? this.firstEnabled(0) : this.lastEnabled());
+        this.scrollActiveIntoView();
         return;
-      case 'Escape':
-        if (!this.opened()) return;
+      case 'Enter': {
+        if (!this.open()) return;
         event.preventDefault();
-        event.stopPropagation();
-        this.close(true);
+        const i = this.activeIndex();
+        if (i >= this.filtered().length) {
+          this.commitCustom();
+          return;
+        }
+        const option = this.filtered()[i];
+        if (option && !naifOptionOff(option)) this.commit(option);
+        return;
+      }
+      case 'Backspace':
+        if (this.multiple() && !this.query() && this.values().length)
+          this.removeValue(this.values()[this.values().length - 1]);
         return;
       case 'Tab':
-        if (!this.opened()) return;
-        // Back to the trigger, and on from there: Shift+Tab stops on it.
-        if (event.shiftKey) event.preventDefault();
-        this.close(true);
+        this.close();
+        return;
+      case 'Escape':
+        if (!this.open()) return;
+        event.preventDefault();
+        // Used here: a dialog round the combobox must not close with the list.
+        event.stopPropagation();
+        this.close();
         return;
     }
   }
 
-  protected onFilter(text: string): void {
-    this.query.set(text);
-    this.activate(this.reachable()[0] ?? null);
-    afterNextRender(
-      () => {
-        this.list().nativeElement.scrollTop = 0;
-        this.layer?.reposition();
-      },
-      { injector: this.injector },
-    );
+  /** A press on an option chooses it; the focus stays in the input. */
+  select(option: NaifOption<T>, event: Event): void {
+    event.preventDefault();
+    if (naifOptionOff(option)) return;
+    this.commit(option);
+  }
+
+  /** Take the typed words as the value (`allowCustomValue`). */
+  protected commitCustom(event?: Event): void {
+    event?.preventDefault();
+    const typed = this.customRow();
+    if (!typed) return;
+    const value = typed as T;
+    if (this.multiple()) {
+      const next = [...this.values(), value];
+      this.values.set(next);
+      this.query.set('');
+      this.dirty.set(false);
+      this.onChange([...next]);
+      this.onTouched();
+      return;
+    }
+    this.value.set(value);
+    this.query.set(typed);
+    this.dirty.set(false);
+    this.close();
+    this.onChange(value);
+    this.onTouched();
+  }
+
+  protected removeValue(value: T, event?: Event): void {
+    event?.stopPropagation();
+    const same = this.compareWith();
+    const next = this.values().filter((v) => !same(v, value));
+    this.values.set(next);
+    this.onChange([...next]);
+    this.onTouched();
+    // The chip's × goes with its chip: the focus stays in the control.
+    if (event) this.inputEl().nativeElement.focus();
+  }
+
+  protected clear(event: Event): void {
+    event.stopPropagation();
+    if (this.multiple()) {
+      this.values.set([]);
+      this.onChange([]);
+    } else {
+      this.value.set(null);
+      this.onChange(null);
+    }
+    this.query.set('');
+    this.dirty.set(false);
+    this.onTouched();
+    this.inputEl().nativeElement.focus();
   }
 
   protected onFocusOut(event: FocusEvent): void {
     const to = event.relatedTarget;
     if (to instanceof Node && this.host.contains(to)) return;
-    this.onTouched();
-    // Focus gone to another control: close. Gone nowhere — a press on the
-    // page, which the layer handles (the field's label counts as the
-    // trigger), or the window left — the panel stays as it is.
-    if (to) this.close(false);
+    if (to) this.close();
   }
 
-  /** The labels of the trigger — the field's. */
-  private labels(): HTMLLabelElement[] {
-    return [...(this.trigger().nativeElement.labels ?? [])];
-  }
-
-  /**
-   * While open, a press on the label keeps focus where it is, so the press
-   * reaches the trigger as one toggle instead of a blur that closes and a
-   * click that opens again.
-   */
-  private readonly holdFocus = (event: Event): void => event.preventDefault();
-
-  /** Enter, Space, Alt+↑: choose the active option. A disabled one stays as it is, open. */
-  private chooseActive(): void {
-    const active = this.activeOption();
-    if (active && this.shows(active)) {
-      if (!active.unavailable()) this.choose(active);
-    } else this.close(true);
-  }
-
-  private startOption(start: NaifStart): NaifOption<T> | null {
-    const reachable = this.reachable();
-    const chosen = this.chosen();
-    if ((start === 'chosen' || start === 'chosen-or-last') && chosen && reachable.includes(chosen))
-      return chosen;
-    if (start === 'last' || start === 'chosen-or-last') return reachable.at(-1) ?? null;
-    return reachable[0] ?? null;
-  }
-
-  /** One step through the shown options, disabled ones included; stops at the ends. */
-  private move(step: 1 | -1): void {
-    const shown = this.reachable();
-    const active = this.activeOption();
-    const i = active ? shown.indexOf(active) : -1;
-    // Nothing active yet (an inline list, an emptied filter): start where it opens.
-    if (i < 0) {
-      this.activate(this.startOption(step > 0 ? 'chosen' : 'chosen-or-last'));
-      return;
+  private commit(option: NaifOption<T>): void {
+    if (this.multiple()) {
+      const same = this.compareWith();
+      const next = this.values().some((v) => same(v, option.value))
+        ? this.values().filter((v) => !same(v, option.value))
+        : [...this.values(), option.value];
+      this.values.set(next);
+      this.query.set('');
+      this.dirty.set(false);
+      this.activeIndex.set(this.filtered().indexOf(option));
+      this.onChange([...next]);
+      this.onTouched();
+      return; // the list stays open while picking
     }
-    const next = shown[i + step];
-    if (next) this.activate(next);
+    this.value.set(option.value);
+    this.query.set(option.label);
+    this.dirty.set(false);
+    this.close();
+    this.onChange(option.value);
+    this.onTouched();
   }
 
-  /** Jump to the first option that starts with what was typed; a repeated letter cycles. */
-  private typeahead(char: string): void {
-    const now = Date.now();
-    this.typed = now - this.typedAt < TYPEAHEAD_MS ? this.typed + char : char;
-    this.typedAt = now;
-    const typed = this.lower(this.typed);
-    const repeated = [...typed].every((c) => c === typed[0]);
-    const needle = repeated ? typed[0] : typed;
-    const reachable = this.reachable();
-    const active = this.activeOption();
-    const from = active ? reachable.indexOf(active) + (needle.length === 1 ? 1 : 0) : 0;
-    const ordered = [...reachable.slice(from), ...reachable.slice(0, from)];
-    const match = ordered.find((o) => this.lower(o.text()).startsWith(needle));
-    if (match) this.activate(match);
+  private close(): void {
+    if (this.open()) {
+      this.layer?.close();
+      this.open.set(false);
+    }
+    this.dirty.set(false);
+    this.syncQueryToValue();
   }
 
-  private activate(option: NaifOption<T> | null): void {
-    this.activeOption.set(option);
-    if (!option) return;
-    // Keep it in sight inside the list, never by scrolling the page (that
-    // would close the panel).
+  private move(step: number): void {
+    const options = this.filtered();
+    const count = this.navCount();
+    if (!count) return;
+    let i = this.activeIndex();
+    let guard = count;
+    do {
+      i = (i + step + count) % count;
+      // The custom row, past the options, may always be chosen.
+    } while (i < options.length && naifOptionOff(options[i]) && --guard > 0);
+    this.activeIndex.set(i);
+    this.scrollActiveIntoView();
+  }
+
+  private firstEnabled(from: number): number {
+    const options = this.filtered();
+    for (let i = from; i < options.length; i++) if (!naifOptionOff(options[i])) return i;
+    return this.customRow() ? options.length : 0;
+  }
+
+  private lastEnabled(): number {
+    const options = this.filtered();
+    if (this.customRow()) return options.length;
+    for (let i = options.length - 1; i >= 0; i--) if (!naifOptionOff(options[i])) return i;
+    return 0;
+  }
+
+  private initialIndex(): number {
+    const at = this.filtered().findIndex((o) => this.isSelected(o.value) && !naifOptionOff(o));
+    return at < 0 ? this.firstEnabled(0) : at;
+  }
+
+  /** Keep the active row in sight inside the list, never by scrolling the page. */
+  private scrollActiveIntoView(): void {
     afterNextRender(
       () => {
         const list = this.list().nativeElement;
-        const el = option.element;
-        const pad = parseFloat(getComputedStyle(list).paddingTop) || 0;
-        const top = el.offsetTop - pad;
-        const bottom = el.offsetTop + el.offsetHeight + pad;
+        const el = list.ownerDocument.getElementById(`${this.listId}-${this.activeIndex()}`);
+        if (!el) return;
+        const top = el.offsetTop - list.offsetTop;
+        const bottom = top + el.offsetHeight;
         if (top < list.scrollTop) list.scrollTop = top;
         else if (bottom > list.scrollTop + list.clientHeight)
           list.scrollTop = bottom - list.clientHeight;
@@ -868,18 +774,34 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     );
   }
 
-  private printable(event: KeyboardEvent): boolean {
-    return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+  private syncQueryToValue(): void {
+    if (this.multiple()) {
+      this.query.set('');
+      return;
+    }
+    const value = this.value();
+    // A value of its own matches no option: its words are itself.
+    this.query.set(value === null || value === undefined ? '' : this.labelOf(value));
+  }
+
+  /** The labels of the input — the field's. */
+  private labels(): HTMLLabelElement[] {
+    return [...(this.inputEl().nativeElement.labels ?? [])];
   }
 
   private lower(text: string): string {
     return text.toLocaleLowerCase(this.locale);
   }
 
-  writeValue(value: T | null): void {
-    this.value.set(value ?? null);
+  writeValue(value: unknown): void {
+    if (this.multiple()) {
+      this.values.set(Array.isArray(value) ? (value as T[]) : []);
+      return;
+    }
+    this.value.set((value ?? null) as T | null);
+    this.syncQueryToValue();
   }
-  registerOnChange(fn: (value: T | null) => void): void {
+  registerOnChange(fn: (value: unknown) => void): void {
     this.onChange = fn;
   }
   registerOnTouched(fn: () => void): void {

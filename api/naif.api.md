@@ -16,7 +16,7 @@ export * from "@akcelik/naif/button";
 export * from "@akcelik/naif/field";
 export * from "@akcelik/naif/checkbox";
 export * from "@akcelik/naif/radio";
-export * from "@akcelik/naif/switch";
+export * from "@akcelik/naif/toggle";
 export * from "@akcelik/naif/segmented";
 export * from "@akcelik/naif/tag";
 export * from "@akcelik/naif/status";
@@ -107,7 +107,12 @@ export * from "@akcelik/naif/rating";
 export * from "@akcelik/naif/color-picker";
 export * from "@akcelik/naif/flow";
 export * from "@akcelik/naif/wiring";
-export type { NaifRouterLink };
+export { NaifControlDescription };
+export { type NaifControlSize };
+export { NaifControlSizeDirective };
+export { type NaifRouterLink };
+export { naifControlHeight };
+export { naifIconSize };
 ```
 
 ## @akcelik/naif/accordion
@@ -927,19 +932,26 @@ export declare class NaifChatComposer {
   input disabled
   input disabledReason
   input description
+  input tabIndex
   input aria-describedby (ownDescribedBy)
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   output checkedChange (checked)
   output indeterminateChange (indeterminate)
   content *
+  content [naifControlDescription]
 export declare class NaifCheckbox implements ControlValueAccessor {
     readonly checked: import("@angular/core").ModelSignal<boolean>;
     readonly indeterminate: import("@angular/core").ModelSignal<boolean>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
+    readonly tabIndex: import("@angular/core").InputSignal<number | null>;
     readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onToggle(event: Event): void;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: boolean) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -1025,46 +1037,106 @@ export declare class NaifColorPicker extends NaifFieldControl implements Control
 ## @akcelik/naif/combobox
 
 ```ts
-type NaifStart = 'chosen' | 'chosen-or-last' | 'first' | 'last';
-@Component
-  selector: "naif-option"
-  input value required
-  input label
-  input disabled
-  input disabledReason
-  content *
-export declare class NaifOption<T = unknown> {
-    readonly value: import("@angular/core").InputSignal<T>;
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly disabledReason: import("@angular/core").InputSignal<string>;
+export interface NaifOption<T = unknown> {
+    value: T;
+    label: string;
+    disabled?: boolean;
+    group?: string;
+    icon?: NaifIconKey;
+    description?: string;
+    disabledReason?: string;
+}
+interface NaifOptionRow<T> {
+    key: string;
+    header?: string;
+    option?: NaifOption<T>;
+    index: number;
 }
 @Component
-  selector: "naif-combobox"
+  selector: "naif-select"
+  input options
   input value
   input placeholder
+  input ariaLabel
+  input listLabel
+  input emptyText
   input disabled
   input disabledReason
   input compareWith
+  input size
   input filterLabel
-  input noMatchText
   input inline
   output valueChange (value)
-  content *
-export declare class NaifCombobox<T = unknown> extends NaifFieldControl implements ControlValueAccessor {
+export declare class NaifSelect<T = unknown> extends NaifFieldControl implements ControlValueAccessor {
+    readonly options: import("@angular/core").InputSignal<readonly NaifOption<T>[]>;
     readonly value: import("@angular/core").ModelSignal<T | null>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly listLabel: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
-    readonly compareWith: import("@angular/core").InputSignal<(option: T, value: T) => boolean>;
+    readonly compareWith: import("@angular/core").InputSignal<(a: T, b: T) => boolean>;
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly filterLabel: import("@angular/core").InputSignal<string>;
-    readonly noMatchText: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    readonly activeIndex: import("@angular/core").WritableSignal<number>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
-    open(start?: NaifStart): void;
+    isSelected(value: T): boolean;
+    toggle(): void;
+    openList(start?: 'chosen' | 'chosen-or-last' | 'first' | 'last'): void;
     close(returnFocus?: boolean): void;
     writeValue(value: T | null): void;
     registerOnChange(fn: (value: T | null) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
+}
+@Component
+  selector: "naif-combobox"
+  input options
+  input placeholder
+  input ariaLabel
+  input loading
+  input clearable
+  input multiple
+  input emptyText
+  input clearLabel
+  input removeLabel
+  input allowCustomValue
+  input customText
+  input disabled
+  input compareWith
+  input size
+export declare class NaifCombobox<T = unknown> extends NaifFieldControl implements ControlValueAccessor {
+    readonly options: import("@angular/core").InputSignal<readonly NaifOption<T>[]>;
+    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly clearLabel: import("@angular/core").InputSignal<string>;
+    readonly removeLabel: import("@angular/core").InputSignal<string>;
+    readonly allowCustomValue: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly customText: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly compareWith: import("@angular/core").InputSignal<(a: T, b: T) => boolean>;
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
+    readonly query: import("@angular/core").WritableSignal<string>;
+    readonly value: import("@angular/core").WritableSignal<T | null>;
+    readonly values: import("@angular/core").WritableSignal<T[]>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    readonly activeIndex: import("@angular/core").WritableSignal<number>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    constructor();
+    openList(): void;
+    onType(event: Event): void;
+    onKeydown(event: KeyboardEvent): void;
+    select(option: NaifOption<T>, event: Event): void;
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: unknown) => void): void;
     registerOnTouched(fn: () => void): void;
     setDisabledState(disabled: boolean): void;
 }
@@ -1136,6 +1208,19 @@ export declare class NaifCommandPalette {
 ```ts
 export type NaifRouterLink = string | readonly unknown[] | UrlTree;
 export type NaifShellRegion = 'bar' | 'rail' | 'nav' | 'main' | 'tasks' | 'toasts';
+export type NaifControlSize = 'sm' | 'md' | 'lg';
+export declare function naifControlHeight(size: NaifControlSize): string;
+export declare function naifIconSize(size: NaifControlSize): string;
+@Directive
+  selector: "[naifControlSize]"
+  input naifControlSize
+export declare class NaifControlSizeDirective {
+    readonly naifControlSize: import("@angular/core").InputSignalWithTransform<NaifControlSize, "" | NaifControlSize>;
+}
+@Directive
+  selector: "[naifControlDescription]"
+export declare class NaifControlDescription {
+}
 ```
 
 ## @akcelik/naif/datagrid
@@ -1743,6 +1828,33 @@ export declare class NaifDrawer {
 
 ```ts
 export type NaifFieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement;
+export interface NaifFieldDefaults {
+    density?: 'comfortable' | 'compact';
+}
+export declare const NAIF_FIELD_DEFAULTS: InjectionToken<NaifFieldDefaults>;
+export declare function provideNaifFieldDefaults(defaults: NaifFieldDefaults): Provider;
+@Directive
+  selector: "[naifFieldPrefix]"
+export declare class NaifFieldPrefix {
+}
+@Directive
+  selector: "[naifFieldSuffix]"
+export declare class NaifFieldSuffix {
+}
+@Directive
+  selector: "ng-template[naifFieldHint]"
+export declare class NaifFieldHint {
+}
+@Directive
+  selector: "[naifFieldValue]"
+  input naifFieldValue
+export declare class NaifFieldValue {
+    readonly naifFieldValue: InputSignal<"" | "text" | "control">;
+}
+@Directive
+  selector: "[naifFieldGroup]"
+export declare class NaifFieldGroup {
+}
 @Directive
   selector: never
   input id (ownId)
@@ -1755,7 +1867,7 @@ export declare abstract class NaifFieldControl {
 }
 @Component
   selector: "naif-field"
-  input label required
+  input label
   input labelHidden
   input hint
   input error
@@ -1764,26 +1876,34 @@ export declare abstract class NaifFieldControl {
   input size
   input required
   input validationState
+  input layout
+  input density (densityInput)
+  content [naifFieldPrefix]
   content *
+  content [naifFieldSuffix]
 export declare class NaifField {
     readonly label: InputSignal<string>;
     readonly labelHidden: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly hint: import("@angular/core").InputSignalWithTransform<string, string | null | undefined>;
-    readonly error: import("@angular/core").InputSignalWithTransform<string, string | null | undefined>;
+    readonly error: import("@angular/core").InputSignalWithTransform<string, string | readonly string[] | null | undefined>;
     readonly unit: InputSignal<string>;
     readonly icon: InputSignal<NaifIconKey | undefined>;
-    readonly size: InputSignal<"s" | "m" | "l">;
+    readonly size: InputSignal<NaifControlSize | undefined>;
     readonly required: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly validationState: InputSignal<NaifValidationState | null>;
+    readonly layout: InputSignal<"stacked" | "inline">;
+    readonly densityInput: InputSignal<"comfortable" | "compact" | undefined>;
+    readonly density: Signal<"comfortable" | "compact">;
     constructor();
 }
 @Directive
-  selector: "input[naif-input], textarea[naif-input]"
+  selector: "input[naifInput], textarea[naifInput], select[naifInput], input[naif-input], textarea[naif-input], select[naif-input]"
+  input size
+  input mono
 export declare class NaifInput extends NaifFieldControl {
-}
-@Directive
-  selector: "select[naif-select]"
-export declare class NaifSelect extends NaifFieldControl {
+    readonly size: InputSignal<NaifControlSize | undefined>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    constructor();
 }
 @Component
   selector: "naif-readonly"
@@ -1835,6 +1955,10 @@ export declare class NaifFile extends NaifFieldControl implements ControlValueAc
     readonly removeLabel: import("@angular/core").InputSignal<string>;
     readonly files: import("@angular/core").WritableSignal<File[]>;
     readonly dragging: import("@angular/core").WritableSignal<boolean>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onSelect(event: Event): void;
+    onDragOver(event: DragEvent): void;
+    onDrop(event: DragEvent): void;
     remove(file: File): void;
     writeValue(value: File[] | null): void;
     registerOnChange(fn: (value: File[]) => void): void;
@@ -2443,6 +2567,7 @@ export declare class NaifInputMask extends NaifFieldControl implements ControlVa
   input groupSize
   input fill
   input align
+  input size
   input disabled
 export declare class NaifInputOtp extends NaifFieldControl implements ControlValueAccessor {
     readonly length: import("@angular/core").InputSignal<number>;
@@ -2451,10 +2576,14 @@ export declare class NaifInputOtp extends NaifFieldControl implements ControlVal
     readonly groupSize: import("@angular/core").InputSignal<number>;
     readonly fill: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly align: import("@angular/core").InputSignal<"start" | "center" | "end">;
+    readonly size: import("@angular/core").InputSignal<"md" | "lg">;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly slots: import("@angular/core").WritableSignal<string[]>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
     focus(index?: number): void;
+    onInput(i: number, event: Event): void;
+    onKeydown(i: number, event: KeyboardEvent): void;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3144,6 +3273,7 @@ export declare class NaifNotificationCenter {
 ```ts
 @Component
   selector: "naif-number"
+  input size
   input min
   input max
   input step
@@ -3153,6 +3283,7 @@ export declare class NaifNotificationCenter {
   input decrementLabel
   input disabled
 export declare class NaifNumber extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly min: import("@angular/core").InputSignal<number | null>;
     readonly max: import("@angular/core").InputSignal<number | null>;
     readonly step: import("@angular/core").InputSignal<number>;
@@ -3162,6 +3293,7 @@ export declare class NaifNumber extends NaifFieldControl implements ControlValue
     readonly decrementLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<number | null>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     writeValue(value: number | null): void;
     registerOnChange(fn: (value: number | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3281,6 +3413,7 @@ export declare class NaifPagination {
 export declare function naifPasswordScore(value: string): number;
 @Component
   selector: "naif-password"
+  input size
   input placeholder
   input meter
   input disabled
@@ -3291,6 +3424,7 @@ export declare function naifPasswordScore(value: string): number;
   input capsLockText
   output capsLock
 export declare class NaifPassword extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly meter: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -3302,6 +3436,8 @@ export declare class NaifPassword extends NaifFieldControl implements ControlVal
     readonly capsLock: import("@angular/core").OutputEmitterRef<boolean>;
     readonly value: import("@angular/core").WritableSignal<string>;
     readonly revealed: import("@angular/core").WritableSignal<boolean>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onInput(event: Event): void;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3486,19 +3622,23 @@ export declare class NaifQr {
 @Component
   selector: "naif-radio-group"
   input value
-  input label
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  input variant
   input name
   input disabled
   output valueChange (value)
   content *
-export declare class NaifRadioGroup<T = string> implements ControlValueAccessor {
+export declare class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
     readonly value: import("@angular/core").ModelSignal<T | null>;
-    readonly label: import("@angular/core").InputSignal<string>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly variant: import("@angular/core").InputSignal<"default" | "card">;
     readonly name: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
+    select(value: T): void;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: T | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3510,13 +3650,16 @@ export declare class NaifRadioGroup<T = string> implements ControlValueAccessor 
   input disabled
   input disabledReason
   input description
+  input icon
   input aria-describedby (ownDescribedBy)
   content *
-export declare class NaifRadio<T = string> {
+  content [naifControlDescription]
+export declare class NaifRadio<T = unknown> {
     readonly value: import("@angular/core").InputSignal<T>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
+    readonly icon: import("@angular/core").InputSignal<"" | NaifIconKey>;
     readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
 }
 ```
@@ -3625,6 +3768,7 @@ export declare class NaifReorderItem {
 ```ts
 @Component
   selector: "naif-searchbox"
+  input size
   input placeholder
   input hint
   input trigger
@@ -3637,6 +3781,7 @@ export declare class NaifReorderItem {
   output search
   output activated
 export declare class NaifSearchbox extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly hint: import("@angular/core").InputSignal<string>;
     readonly trigger: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -3647,6 +3792,7 @@ export declare class NaifSearchbox extends NaifFieldControl implements ControlVa
     readonly value: import("@angular/core").ModelSignal<string>;
     readonly search: import("@angular/core").OutputEmitterRef<string>;
     readonly activated: import("@angular/core").OutputEmitterRef<void>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     clear(): void;
     focus(): void;
     writeValue(value: string | null): void;
@@ -3736,36 +3882,45 @@ export declare class NaifSectionMenu {
 ## @akcelik/naif/segmented
 
 ```ts
-export interface NaifSegmentedOption<T = string> {
+export interface NaifSegmentedOption<T = unknown> {
     value: T;
     label: string;
     icon?: NaifIconKey;
     count?: number;
+    countStatus?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+    countLabel?: (count: number) => string;
+    disabled?: boolean;
     tone?: 'watch' | 'critical';
     disabledReason?: string;
 }
+export type NaifSegmentedSize = NaifControlSize;
 @Component
   selector: "naif-segmented"
-  input options required
+  input options
   input value
-  input label
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  input size
+  input block
   input name
   input disabled
   input disabledReason
   input iconOnly
   input round
   output valueChange (value)
-export declare class NaifSegmented<T = string> implements ControlValueAccessor {
+export declare class NaifSegmented<T = unknown> implements ControlValueAccessor {
     readonly options: import("@angular/core").InputSignal<readonly NaifSegmentedOption<T>[]>;
     readonly value: import("@angular/core").ModelSignal<T | null>;
-    readonly label: import("@angular/core").InputSignal<string>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly size: import("@angular/core").InputSignal<NaifControlSize>;
+    readonly block: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly name: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly iconOnly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly round: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: T | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -4666,33 +4821,6 @@ export declare class NaifSteps {
 }
 ```
 
-## @akcelik/naif/switch
-
-```ts
-@Component
-  selector: "naif-switch"
-  input checked
-  input disabled
-  input disabledReason
-  input description
-  input aria-describedby (ownDescribedBy)
-  input aria-label (ariaLabel)
-  output checkedChange (checked)
-  content *
-export declare class NaifSwitch implements ControlValueAccessor {
-    readonly checked: import("@angular/core").ModelSignal<boolean>;
-    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly disabledReason: import("@angular/core").InputSignal<string>;
-    readonly description: import("@angular/core").InputSignal<string>;
-    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
-    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
-    writeValue(value: unknown): void;
-    registerOnChange(fn: (value: boolean) => void): void;
-    registerOnTouched(fn: () => void): void;
-    setDisabledState(disabled: boolean): void;
-}
-```
-
 ## @akcelik/naif/table
 
 ```ts
@@ -4833,6 +4961,8 @@ export interface NaifText {
     select: string;
     filter: string;
     noMatch: string;
+    noOptions: string;
+    useValue: (typed: string) => string;
     loading: string;
     dismiss: string;
     close: string;
@@ -5099,7 +5229,7 @@ export declare class NaifTimeRangePicker {
     readonly range: import("@angular/core").ModelSignal<NaifTimeRange | null>;
     readonly presets: import("@angular/core").InputSignal<readonly NaifTimeRangePreset[]>;
     readonly align: import("@angular/core").InputSignal<"start" | "end">;
-    readonly size: import("@angular/core").InputSignal<"s" | "m">;
+    readonly size: import("@angular/core").InputSignal<"sm" | "md">;
     readonly dialogLabel: import("@angular/core").InputSignal<string>;
     readonly quickLabel: import("@angular/core").InputSignal<string>;
     readonly absoluteLabel: import("@angular/core").InputSignal<string>;
@@ -5228,6 +5358,38 @@ export declare class NaifToastOutlet {
     readonly regionLabel: import("@angular/core").InputSignal<string>;
     readonly dismissLabel: import("@angular/core").InputSignal<string>;
     constructor();
+}
+```
+
+## @akcelik/naif/toggle
+
+```ts
+@Component
+  selector: "naif-toggle"
+  input checked
+  input disabled
+  input disabledReason
+  input description
+  input aria-describedby (ownDescribedBy)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  output checkedChange (checked)
+  content *
+  content [naifControlDescription]
+export declare class NaifToggle implements ControlValueAccessor {
+    readonly checked: import("@angular/core").ModelSignal<boolean>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onToggle(event: Event): void;
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: boolean) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 
@@ -5586,6 +5748,8 @@ export interface NaifValidationState {
     status: NaifValidationStatus;
     message?: string;
 }
+export declare function naifValidationTone(status: NaifValidationStatus): string;
+export declare function naifValidationIcon(status: NaifValidationStatus): NaifIconName | '';
 @Component
   selector: "naif-cell-status, [naif-cell-status]"
   input state required

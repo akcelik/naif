@@ -253,7 +253,8 @@ export class NaifFile extends NaifFieldControl implements ControlValueAccessor {
   /** A file is dragged over the zone. */
   readonly dragging = signal(false);
   private readonly formsDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   protected readonly inputDescribedBy = computed(
     () =>
       [this.describedBy(), this.promptId, this.files().length ? this.listId : '']
@@ -287,20 +288,23 @@ export class NaifFile extends NaifFieldControl implements ControlValueAccessor {
     input.click();
   }
 
-  protected onSelect(event: Event): void {
+  /** Files chosen in the picker. */
+  onSelect(event: Event): void {
     const target = event.target as HTMLInputElement;
     if (target.files?.length) this.set(Array.from(target.files));
     // Cleared, so choosing the same file again is a change again.
     target.value = '';
   }
 
-  protected onDragOver(event: DragEvent): void {
+  /** Files dragged over the zone. */
+  onDragOver(event: DragEvent): void {
     if (this.isDisabled()) return;
     event.preventDefault();
     this.dragging.set(true);
   }
 
-  protected onDrop(event: DragEvent): void {
+  /** Files dropped on the zone. */
+  onDrop(event: DragEvent): void {
     if (this.isDisabled()) return;
     event.preventDefault();
     this.dragging.set(false);

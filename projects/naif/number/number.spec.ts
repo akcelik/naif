@@ -114,3 +114,21 @@ describe('NaifNumber', () => {
     expect(plate.getAttribute('aria-disabled')).toBe('true');
   });
 });
+
+/** Outside a field (K-61): a plate of its own, sized. */
+@Component({
+  imports: [NaifNumber],
+  template: `<naif-number ariaLabel="Replicas" size="lg" [min]="1" />`,
+})
+class AloneNumber {}
+
+describe('NaifNumber outside a field (K-61)', () => {
+  it('is a plate of its own, of its size', () => {
+    const fixture = TestBed.createComponent(AloneNumber);
+    fixture.detectChanges();
+    const host = (fixture.nativeElement as HTMLElement).querySelector('naif-number')!;
+    expect(host.classList).toContain('naif-alone');
+    expect(host.getAttribute('data-naif-size')).toBe('lg');
+    expect(host.querySelector('input')!.getAttribute('aria-label')).toBe('Replicas');
+  });
+});

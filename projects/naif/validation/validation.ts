@@ -8,7 +8,7 @@ import {
   input,
   type InputSignal,
 } from '@angular/core';
-import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
+import { NaifIcon, NaifIconKey, type NaifIconName } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
@@ -33,6 +33,36 @@ export interface NaifValidationState {
   status: NaifValidationStatus;
   /** Why, in words: shown beside the mark, and in the field where its hint is. */
   message?: string;
+}
+
+/**
+ * The modifier a status is styled by, for a page drawing a check of its own
+ * (UIStruct `strctValidationTone`): the status itself.
+ */
+export function naifValidationTone(status: NaifValidationStatus): string {
+  return status;
+}
+
+/**
+ * The icon a status leads with, for a page drawing a check of its own
+ * (UIStruct `strctValidationIcon`): `success`, `warning`, `critical`,
+ * `arrow-u` for `accent`, `info`; none (`''`) while idle or checking.
+ */
+export function naifValidationIcon(status: NaifValidationStatus): NaifIconName | '' {
+  switch (status) {
+    case 'ok':
+      return 'success';
+    case 'warning':
+      return 'warning';
+    case 'error':
+      return 'critical';
+    case 'accent':
+      return 'arrow-u';
+    case 'info':
+      return 'info';
+    default:
+      return '';
+  }
 }
 
 /**

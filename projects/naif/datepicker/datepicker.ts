@@ -88,7 +88,7 @@ export const PICKER_PANEL_STYLES = `
       iconOnly
       icon="calendar"
       aria-haspopup="dialog"
-      [size]="field?.size() === 'l' ? 'm' : 's'"
+      [size]="field?.shownSize() === 'lg' ? 'm' : 's'"
       [attr.aria-label]="openLabel() || words.openCalendar"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"

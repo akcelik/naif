@@ -5,12 +5,14 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChild,
   forwardRef,
   input,
   model,
   signal,
   viewChild,
 } from '@angular/core';
+import { NaifControlDescription } from '@akcelik/naif/core';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -53,10 +55,11 @@ let nextDescribed = 0;
           [indeterminate]="indeterminate()"
           [disabled]="nativeDisabled()"
           [attr.aria-disabled]="disabledReason() ? 'true' : null"
-          [attr.aria-label]="ariaLabel()"
+          [attr.aria-label]="shownAriaLabel()"
+          [attr.tabindex]="tabIndex()"
           [attr.aria-describedby]="describedBy()"
           (click)="guard($event)"
-          (change)="toggle($event)"
+          (change)="onToggle($event)"
           (blur)="onTouched()"
         />
         <svg class="naif-checkbox__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -71,6 +74,11 @@ let nextDescribed = 0;
     </label>
     @if (description()) {
       <span class="naif-checkbox__description" [id]="descriptionId">{{ description() }}</span>
+    }
+    @if (projected()) {
+      <span class="naif-checkbox__description" [id]="projectedId"
+        ><ng-content select="[naifControlDescription]"
+      /></span>
     }`,
   host: {
     class: 'naif-checkbox',
@@ -212,13 +220,22 @@ export class NaifCheckbox implements ControlValueAccessor {
   readonly disabledReason = input('');
   /** A quiet line under the words: what the choice does. Said after its name. */
   readonly description = input('');
+  /**
+   * Out of the tab order (`-1`) where something round it holds the keys —
+   * a grid that reaches the box with its arrows; `null` leaves the order alone.
+   */
+  readonly tabIndex = input<number | null>(null);
   /** Descriptions of the page's own, written or bound; they reach the native control. */
   /* eslint-disable @angular-eslint/no-input-rename -- the native attribute's own name */
   readonly ownDescribedBy = input<string | null | undefined>(undefined, {
     alias: 'aria-describedby',
   });
   /* eslint-enable @angular-eslint/no-input-rename */
-  protected readonly descriptionId = `naif-checkbox-${nextDescribed++}-description`;
+  /** A description with words of its own markup: `<span naifControlDescription>`. */
+  protected readonly projected = contentChild(NaifControlDescription);
+  private readonly described = nextDescribed++;
+  protected readonly descriptionId = `naif-checkbox-${this.described}-description`;
+  protected readonly projectedId = `naif-checkbox-${this.described}-projected`;
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
@@ -232,15 +249,26 @@ export class NaifCheckbox implements ControlValueAccessor {
       [
         this.ownDescribedBy(),
         this.description() ? this.descriptionId : '',
+        this.projected() ? this.projectedId : '',
         this.disabledReason() ? this.tipId : '',
       ]
         .filter(Boolean)
         .join(' ') || null,
   );
   /** The name when there is no visible label (a datagrid row's checkbox). */
-  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  readonly ariaLabel = input<string | null>(null);
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input<string | null>(null, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  protected readonly shownAriaLabel = computed(
+    () => this.ariaLabel() || this.ariaLabelAttribute() || null,
+  );
 
   private readonly formDisabled = signal(false);
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
   protected readonly off = computed(
     () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
   );
@@ -256,7 +284,8 @@ export class NaifCheckbox implements ControlValueAccessor {
     if (this.off()) event.preventDefault();
   }
 
-  protected toggle(event: Event): void {
+  /** The native box changed: take its state, unless it says it cannot change. */
+  onToggle(event: Event): void {
     const box = event.target as HTMLInputElement;
     if (this.off()) {
       box.checked = this.checked();
