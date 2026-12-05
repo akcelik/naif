@@ -17,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifProblem, NaifState } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
@@ -168,7 +168,7 @@ interface Mark {
   selector: 'naif-time-series',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifChartFrame, NaifSegmented, NaifState],
+  imports: [NaifButton, NaifChartFrame, NaifSegmented, NaifEmptyState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -388,11 +388,12 @@ interface Mark {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'error') {
             @let p = problem()!;
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="error"
+              variant="error"
               [noun]="'points'"
-              [sentence]="p.sentence ?? ''"
+              [description]="p.description ?? ''"
               [source]="p.source ?? ''"
               [errorKind]="p.errorKind ?? ''"
               [requestId]="p.requestId ?? ''"
@@ -401,18 +402,20 @@ interface Mark {
               (retry)="retry.emit()"
             />
           } @else if (why === 'empty') {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="empty"
+              variant="empty"
               icon="chart"
-              [heading]="text.noData"
+              [title]="text.noData"
               [line]="false"
             />
           } @else {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="loading"
-              [heading]="text.loading"
+              variant="loading"
+              [title]="text.loading"
               [line]="false"
             />
           }

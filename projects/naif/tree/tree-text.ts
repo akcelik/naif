@@ -1,5 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
-import { NAIF_STATE_TEXT, NaifStateText } from '@akcelik/naif/state';
+import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/state';
 
 /**
  * The tree's own words — the line in place of the rows when the filter finds
@@ -66,9 +66,9 @@ export function provideNaifTreeText(text: Partial<NaifTreeText>): Provider {
  * matched" in its rows' place (spec §19): an app that gives the tree its
  * words gives them to that line too. The tree's view provider.
  */
-export function naifTreeStateText(): NaifStateText {
+export function naifTreeStateText(): NaifEmptyStateText {
   const tree = inject(NAIF_TREE_TEXT);
-  const base = inject(NAIF_STATE_TEXT, { skipSelf: true });
+  const base = inject(NAIF_EMPTY_STATE_TEXT, { skipSelf: true });
   return {
     ...base,
     noMatch: (_noun, query) => tree.noMatch(query),

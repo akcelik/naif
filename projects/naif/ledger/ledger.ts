@@ -26,7 +26,7 @@ import {
 } from '@akcelik/naif/datagrid';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NaifMeter } from '@akcelik/naif/meter';
-import { NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
+import { NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
 import { NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import {
@@ -106,11 +106,11 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
     NaifDatagridGroupHeader,
     NaifLoadingLine,
     NaifMeter,
-    NaifState,
+    NaifEmptyState,
     NaifBadge,
     NaifTooltip,
   ],
-  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
+  viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `<naif-datagrid
     density="compact"
     verticalAlign="top"
@@ -189,12 +189,13 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
       </span>
     </ng-template>
     <ng-template naifDatagridEmpty>
-      <naif-state
+      <naif-empty-state
+        [titleLevel]="null"
         class="naif-ledger__empty"
-        state="empty"
+        variant="empty"
         icon="history"
         [noun]="noun()"
-        [heading]="empty()"
+        [title]="empty()"
         [live]="false"
       />
     </ng-template>

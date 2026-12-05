@@ -25,7 +25,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifMenu } from '@akcelik/naif/menu';
-import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_KINDS } from '@akcelik/naif/glyph';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
@@ -161,18 +161,19 @@ interface Drawn {
   selector: 'naif-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifState, NaifTreeName, NgTemplateOutlet],
+  imports: [NaifIcon, NaifEmptyState, NaifTreeName, NgTemplateOutlet],
   providers: [{ provide: NAIF_TREE_ROW_MENU, useFactory: () => signal<NaifMenu | null>(null) }],
-  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifTreeStateText }],
+  viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifTreeStateText }],
   template: `@if (problemLine(); as p) {
       <div class="naif-tree__problem">
-        <naif-state
-          [state]="p.kind === 'partial' ? 'partial' : 'stale'"
+        <naif-empty-state
+          [titleLevel]="null"
+          [variant]="p.kind === 'partial' ? 'partial' : 'stale'"
           noun="objects"
           [source]="p.source ?? ''"
           [since]="p.since ?? null"
           [asOf]="p.asOf ?? null"
-          [sentence]="p.sentence ?? ''"
+          [description]="p.description ?? ''"
           [retryable]="p.retryable ?? true"
           [live]="false"
           (retry)="retry.emit()"
@@ -311,10 +312,11 @@ interface Drawn {
     <div class="naif-tree__none" [attr.lang]="text.lang" aria-live="polite">
       @if (!nodes().length && problem()?.kind === 'error') {
         @let p = problem()!;
-        <naif-state
-          state="error"
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="error"
           noun="objects"
-          [sentence]="p.sentence ?? ''"
+          [description]="p.description ?? ''"
           [source]="p.source ?? ''"
           [errorKind]="p.errorKind ?? ''"
           [requestId]="p.requestId ?? ''"
@@ -323,8 +325,9 @@ interface Drawn {
           (retry)="retry.emit()"
         />
       } @else if (!rows().length && queryText()) {
-        <naif-state
-          state="no-match"
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="no-match"
           noun="objects"
           [query]="queryText()"
           [live]="false"

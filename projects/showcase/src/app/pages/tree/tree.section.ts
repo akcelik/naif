@@ -702,7 +702,7 @@ export class TreeSection {
   };
   protected readonly failedFirst: NaifProblem = {
     kind: 'error',
-    sentence: 'VMM-DC2 did not answer. The inventory of DC2 cannot be shown.',
+    description: 'VMM-DC2 did not answer. The inventory of DC2 cannot be shown.',
     source: 'VMM-DC2',
     errorKind: 'HTTP 503',
   };

@@ -176,7 +176,7 @@ export class NaifListItem {
  *
  * A row's height is the datagrid's, in either density. Under 400px a row's
  * meta and action go under its title. With nothing to list, put the state
- * (`naif-state`) in its place, not an empty list.
+ * (`naif-empty-state`) in its place, not an empty list.
  */
 @Component({
   selector: 'ul[naif-list], ol[naif-list]',

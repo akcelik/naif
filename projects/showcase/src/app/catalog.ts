@@ -751,12 +751,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifTree NaifTreePanel naif-tree hierarchy inventory ağaç',
   },
   {
-    name: 'State',
+    name: 'Empty state',
     section: '§19',
     phase: '5b',
     progress: 'done',
     path: '/durumlar',
-    keys: 'NaifState naif-state NaifLoadingLine empty error loading stale forbidden not found boş hata yükleniyor',
+    keys: 'NaifEmptyState NaifEmptyVariant NaifEmptyVariantExtra naif-empty-state strct-empty-state NaifLoadingLine state empty error loading stale denied forbidden notfound not found durum boş hata yükleniyor',
   },
   {
     name: 'Time series',

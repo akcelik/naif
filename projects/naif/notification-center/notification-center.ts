@@ -18,7 +18,7 @@ import {
 import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NaifTask, NaifTasks } from '@akcelik/naif/shell';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -56,7 +56,7 @@ let nextId = 0;
   selector: 'naif-notification-center',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifState, NaifBadge, NaifTooltip],
+  imports: [NaifButton, NaifEmptyState, NaifBadge, NaifTooltip],
   template: `<button
       #bell
       naif-button
@@ -141,12 +141,13 @@ let nextId = 0;
           }
         </ul>
       } @else {
-        <naif-state
+        <naif-empty-state
+          [titleLevel]="null"
           class="naif-notification-center__empty"
-          state="empty"
+          variant="empty"
           icon="bell"
           noun="notifications"
-          [heading]="emptyText() || text.notificationsEmpty"
+          [title]="emptyText() || text.notificationsEmpty"
           [live]="false"
         />
       }

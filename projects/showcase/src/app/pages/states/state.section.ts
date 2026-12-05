@@ -21,8 +21,9 @@ import {
   NaifField,
   NaifInput,
   NaifSheet,
-  NaifState,
-  NaifStateKind,
+  NaifEmptyState,
+  NaifEmptyVariant,
+  NaifEmptyVariantExtra,
   NaifBadge,
   NaifStatus,
   NaifStatusExtra,
@@ -196,23 +197,25 @@ const byId = (r: { id: string }) => r.id;
     NaifField,
     NaifInput,
     NaifSheet,
-    NaifState,
+    NaifEmptyState,
     NaifBadge,
     NaifTree,
     NaifTreePanel,
   ],
   template: `
-    <section class="component" id="state" aria-labelledby="state-h">
-      <div class="component__label nf-cetvel" lang="en">§19 · State</div>
-      <h2 id="state-h" class="component__title">Durum</h2>
+    <section class="component" id="empty-state" aria-labelledby="empty-state-h">
+      <div class="component__label nf-cetvel" lang="en">§19 · Empty state</div>
+      <h2 id="empty-state-h" class="component__title">Boş durum</h2>
       <p class="component__lead">
         Veri her zaman orada değildir. Henüz gelmemiştir, hiç yoktur, aranan bulunmamıştır, yarısı
         gelmiştir, hiç gelmemiştir, eskimiştir, görmeye yetkiniz yoktur ya da nesne artık yoktur.
         Naif bu dokuz hâli tek bir bileşenle ve içeriğin kendi yerinde söyler: sheet'in çerçevesi,
         bandı ve tablonun başlık satırı yerinde kalır, kullanıcı nerede olduğunu hiç kaybetmez.
-        Dönen çark, iskelet ve resim yoktur; kayan tek şey yükleme çizgisidir, o da ancak 400 ms'yi
-        aşan bir beklemede görünür. Her durum üç soruya cevap verir: ne oldu, neyi etkiliyor, şimdi
-        ne yapılabilir. Teknik ayrıntı cümleye değil, kopyalanan kod kutusuna yazılır.
+        <code>variant</code> UIStruct'ın beş hâlini (empty, denied, error, notfound, loading) ve
+        Naif'in dördünü (no-match, refreshing, partial, stale) alır. Dönen çark, iskelet ve resim
+        yoktur; kayan tek şey yükleme çizgisidir, o da ancak 400 ms'yi aşan bir beklemede görünür.
+        Her durum üç soruya cevap verir: ne oldu, neyi etkiliyor, şimdi ne yapılabilir. Teknik
+        ayrıntı cümleye değil, kopyalanan kod kutusuna yazılır.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -247,8 +250,20 @@ const byId = (r: { id: string }) => r.id;
           <code>line-frame</code>, 8 10, tek satır: yığın izi kesilir · Retry + Copy details
         </p>
         <p class="nf-note">
-          <b>Yetkisiz · bulunamadı</b>boş gibi ortalı; kilit ya da nesnenin glifi · gereken rol ·
-          son bilinen yer · üst nesneye dönen bağlantı; kabuk ve breadcrumb yerinde
+          <b>Yetkisiz · bulunamadı</b>boş gibi ortalı; kilit, büyüteç ya da nesnenin glifi · gereken
+          rol · son bilinen yer · üst nesneye dönen bağlantı; kabuk ve breadcrumb yerinde
+        </p>
+        <p class="nf-note">
+          <b>Başlık</b><code>titleLevel</code> 3: <code>h3</code> · <code>null</code> paragraf;
+          kendi adı olan bir yerin (tablo, ağaç, kart) içinde paragraf yeter
+        </p>
+        <p class="nf-note">
+          <b>sm</b>kutu yok; glif 16, başlığın satırında, ara 8 · başlık 13/600 · cümle ve butonlar
+          altında · 12 16 · dar bir çerçeve için
+        </p>
+        <p class="nf-note">
+          <b>Ton</b>glif bir durum sözüyle boyanır: <code>accent</code>, <code>success</code>,
+          <code>warning</code>, <code>critical</code>; başka renk çizilmez (renk = durum)
         </p>
         <p class="nf-note">
           <b>Metin kuralı</b>ne oldu · neyi etkiliyor · şimdi ne yapılabilir. Yetki yoksa buton
@@ -275,7 +290,8 @@ const byId = (r: { id: string }) => r.id;
           <b>Hareket</b>yalnız yükleme çizgisi; azaltılmış harekette tam genişlikte %40 durur
         </p>
         <p class="nf-note">
-          <b>Sözler</b><code>provideNaifStateText()</code>; datagrid ve ağaç kendi sözlerini verir
+          <b>Sözler</b><code>provideNaifEmptyStateText()</code>; datagrid ve ağaç kendi sözlerini
+          verir
         </p>
         <p class="nf-note">
           <b>Yoğunluk</b>durumda yoğunlukla değişen değer yok; Şekil G sık bir tabloda
@@ -298,16 +314,16 @@ const byId = (r: { id: string }) => r.id;
               [trackBy]="byId"
             >
               <ng-template naifDatagridEmpty>
-                <naif-state
-                  state="empty"
+                <naif-empty-state
+                  variant="empty"
                   noun="virtual machines"
                   icon="vm"
-                  sentence="VMs appear here when hosts in DC2.TnD.CL.01 report them."
+                  description="VMs appear here when hosts in DC2.TnD.CL.01 report them."
                   [live]="false"
                 >
                   <button naif-button variant="primary" icon="plus">Create VM</button>
                   <button naif-button variant="quiet">Import from vSphere</button>
-                </naif-state>
+                </naif-empty-state>
               </ng-template>
             </naif-datagrid>
             <naif-datagrid
@@ -318,11 +334,11 @@ const byId = (r: { id: string }) => r.id;
               [trackBy]="byId"
             >
               <ng-template naifDatagridEmpty>
-                <naif-state
-                  state="empty"
+                <naif-empty-state
+                  variant="empty"
                   noun="virtual machines"
                   icon="vm"
-                  sentence="VMs appear here when hosts in DC2.TnD.CL.01 report them."
+                  description="VMs appear here when hosts in DC2.TnD.CL.01 report them."
                   whoCan="A Compute Operator can create VMs in this cluster."
                   [live]="false"
                 />
@@ -385,7 +401,7 @@ const byId = (r: { id: string }) => r.id;
               total="231 VMs"
             >
               @if (loading()) {
-                <naif-state state="loading" noun="inventory" />
+                <naif-empty-state variant="loading" noun="inventory" />
               } @else {
                 <naif-tree label="Hosts and clusters, loaded" [nodes]="inventory" />
               }
@@ -412,7 +428,7 @@ const byId = (r: { id: string }) => r.id;
             [note]="refreshing() ? 'Refreshing…' : ''"
           >
             @if (refreshing()) {
-              <naif-state state="refreshing" />
+              <naif-empty-state variant="refreshing" />
             }
             <ul class="rows">
               @for (v of volumes; track v.name) {
@@ -439,11 +455,11 @@ const byId = (r: { id: string }) => r.id;
       >
         <ng-template>
           <naif-sheet heading="Virtual machines" context="DC2.TnD.CL.01">
-            <naif-state
-              state="partial"
+            <naif-empty-state
+              variant="partial"
               source="HV-DC2-N05"
               [since]="silentSince"
-              sentence="Its 18 VMs are not in this list."
+              description="Its 18 VMs are not in this list."
               (retry)="partialSaid.set('Asked HV-DC2-N05 again')"
             />
             <naif-datagrid
@@ -475,26 +491,26 @@ const byId = (r: { id: string }) => r.id;
               [loading]="retrying()"
             >
               <ng-template naifDatagridEmpty>
-                <naif-state
-                  state="error"
+                <naif-empty-state
+                  variant="error"
                   noun="virtual machines"
                   source="HV-DC2-N05"
                   errorKind="WinRM timeout"
                   requestId="01JE2XQ7M4R9"
-                  sentence="HV-DC2-N05 did not answer within 30 s. No VM of DC2.TnD.CL.01 can be listed until it does."
+                  description="HV-DC2-N05 did not answer within 30 s. No VM of DC2.TnD.CL.01 can be listed until it does."
                   [live]="false"
                   (retry)="retry()"
                 />
               </ng-template>
             </naif-datagrid>
             <naif-tree-panel class="panel" heading="Hosts & clusters">
-              <naif-state
-                state="error"
+              <naif-empty-state
+                variant="error"
                 noun="the inventory"
                 source="vmm-dc2.corp.local"
                 errorKind="HTTP 503"
                 requestId="01JE2XR1C8T4"
-                sentence="The inventory service is not answering. The navigator stays empty until it does; open pages keep their data."
+                description="The inventory service is not answering. The navigator stays empty until it does; open pages keep their data."
               />
             </naif-tree-panel>
           </div>
@@ -509,11 +525,11 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div data-naif-density="compact">
             <naif-sheet heading="Hosts" context="DC2.TnD.CL.01">
-              <naif-state
-                state="stale"
+              <naif-empty-state
+                variant="stale"
                 source="HV-DC2-N05"
                 [asOf]="lastSeen"
-                sentence="Its values below are the last it sent."
+                description="Its values below are the last it sent."
                 (retry)="staleSaid.set('Asked HV-DC2-N05 again')"
               />
               <naif-datagrid
@@ -548,11 +564,11 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div class="page-area">
             <naif-breadcrumb [items]="forbiddenTrail" current="DC2.TnD.CL.01" />
-            <naif-state
-              state="forbidden"
+            <naif-empty-state
+              variant="denied"
               object="DC2.TnD.CL.01"
               requiredRole="Cluster Reader"
-              sentence="Ask a DC2 administrator for it; until then its hosts, VMs and storage stay hidden."
+              description="Ask a DC2 administrator for it; until then its hosts, VMs and storage stay hidden."
             />
           </div>
         </ng-template>
@@ -566,12 +582,12 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div class="page-area">
             <naif-breadcrumb [items]="notFoundTrail" current="SQL-PRD-01" />
-            <naif-state
-              state="not-found"
+            <naif-empty-state
+              variant="notfound"
               icon="vm"
               object="SQL-PRD-01"
               lastKnown="DC2.TnD.CL.01, on HV-DC2-N03"
-              sentence="It was deleted, or its ID is no longer valid."
+              description="It was deleted, or its ID is no longer valid."
               [parent]="parent"
             />
           </div>
@@ -603,15 +619,15 @@ const byId = (r: { id: string }) => r.id;
                   [status]="c.status"
                   [statusText]="c.statusText"
                   [summary]="c.summary"
-                  href="#state"
+                  href="#empty-state"
                   (opened)="stay($event)"
                 >
                   <div naif-card-measure label="CPU" [value]="c.cpu" unit="%"></div>
                   <div naif-card-measure label="Mem" [value]="c.mem" unit="%"></div>
                 </naif-card>
               } @empty {
-                <naif-state
-                  state="no-match"
+                <naif-empty-state
+                  variant="no-match"
                   noun="clusters"
                   [query]="cardQuery()"
                   (clear)="cardQuery.set('')"
@@ -619,33 +635,92 @@ const byId = (r: { id: string }) => r.id;
               }
             </naif-card-grid>
             <naif-card-grid>
-              <naif-state
-                state="empty"
+              <naif-empty-state
+                variant="empty"
                 noun="clusters"
                 icon="cl"
-                sentence="Clusters appear here once a host group in DC3 is added."
+                description="Clusters appear here once a host group in DC3 is added."
               >
                 <button naif-button variant="primary" icon="plus">Add cluster</button>
-              </naif-state>
+              </naif-empty-state>
             </naif-card-grid>
           </div>
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="K"
+        heading="Dar çerçeve, başlık ve ton"
+        description='size="sm" dar bir sheet içindir: kutu düşer, glif başlığın satırına geçer. Başlık varsayılan olarak h3&apos;tür; kendi adı olan bir yerin içinde titleLevel null onu paragrafa çevirir. Üçüncüde ton: glif bir durum sözüyle boyanır.'
+      >
+        <ng-template>
+          <div class="trio">
+            <naif-sheet heading="Snapshots" context="SQL-PRD-01">
+              <naif-empty-state
+                variant="empty"
+                size="sm"
+                noun="snapshots"
+                [titleLevel]="null"
+                description="Snapshots of SQL-PRD-01 appear here once one is taken."
+              >
+                <button naif-button variant="primary" icon="plus">Take snapshot</button>
+              </naif-empty-state>
+            </naif-sheet>
+            <naif-sheet heading="Hosts" context="DC2.TnD.CL.01">
+              <naif-empty-state
+                variant="denied"
+                size="sm"
+                object="DC2.TnD.CL.01"
+                requiredRole="Cluster Reader"
+                [titleLevel]="null"
+              />
+            </naif-sheet>
+            <naif-sheet heading="Backups" context="SQL-PRD-01">
+              <naif-empty-state
+                variant="empty"
+                size="sm"
+                tone="warning"
+                icon="warning"
+                title="No backup in 7 days"
+                [titleLevel]="4"
+                description="The last backup of SQL-PRD-01 is older than its policy allows."
+              />
+            </naif-sheet>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
-        of="NaifState"
+        of="NaifEmptyState"
         [rows]="[
-          ['naif-state', 'component', '—', 'İçeriğin yerinde; projekte butonlar (en fazla iki)'],
-          ['state', kinds, 'empty', 'Dokuz durum'],
+          [
+            'naif-empty-state',
+            'component',
+            '—',
+            'İçeriğin yerinde; projekte butonlar (en fazla iki)',
+          ],
+          [
+            'variant',
+            kinds,
+            'empty',
+            'UIStruct: beş hâl (NaifEmptyVariant) · Naif: dört hâl (NaifEmptyVariantExtra)',
+          ],
           ['noun', 'string', 'items', 'Varsayılan sözler: Loading <noun>…, No <noun> yet'],
-          ['heading', 'string', '—', 'Durumun ana sözü yerine sayfanınki'],
-          ['headingLevel', '1–6 | null', 'null', 'Başlık hN; null paragraf'],
-          ['sentence', 'string', '—', 'Neyi etkiliyor, ne yapılabilir'],
+          ['title', 'string', '—', 'Durumun ana sözü yerine sayfanınki'],
+          ['titleLevel', '2–6 | null', '3', 'Başlık hN; null paragraf'],
+          ['description', 'string', '—', 'Neyi etkiliyor, ne yapılabilir'],
           [
             'icon',
-            'NaifIconName',
-            'folder · lock',
-            'Kesik kutudaki glif (boş, yetkisiz, bulunamadı)',
+            'NaifIconKey',
+            'folder · lock · search',
+            'Kesik kutudaki glif (boş, yetkisiz, bulunamadı); boşsa hâlin kendi glifi',
+          ],
+          ['size', 'md | sm', 'md', 'sm: kutusuz, glif başlığın satırında; dar çerçeve için'],
+          [
+            'tone',
+            'string',
+            '—',
+            'Glifin tonu: accent, success, warning, critical; başkası çizilmez',
           ],
           ['whoCan', 'string', '—', 'Boş: yetki yoksa butonların yerine kimin yapabileceği'],
           [
@@ -671,12 +746,17 @@ const byId = (r: { id: string }) => r.id;
           ['(clear)', 'void', '—', 'Eşleşme yok: Clear filter'],
           ['(retry)', 'void', '—', 'Kısmi, eski, hata: Retry'],
           [
-            'provideNaifStateText()',
+            'provideNaifEmptyStateText()',
             'Provider',
             'English',
             'Sözler; datagrid ve ağaç kendininkini verir',
           ],
-          ['naif-card-grid > naif-state', 'CSS', '—', 'Kart ızgarasında satırın tamamını kaplar'],
+          [
+            'naif-card-grid > naif-empty-state',
+            'CSS',
+            '—',
+            'Kart ızgarasında satırın tamamını kaplar',
+          ],
         ]"
       />
     </section>
@@ -756,6 +836,12 @@ const byId = (r: { id: string }) => r.id;
       .cards > naif-card-grid + naif-card-grid {
         margin-top: 24px;
       }
+      .trio {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
       .good b {
         color: var(--nf-status-ok);
       }
@@ -794,9 +880,9 @@ export class StateSection {
       'partial',
       'error',
       'stale',
-      'forbidden',
-      'not-found',
-    ] satisfies NaifStateKind[]
+      'denied',
+      'notfound',
+    ] satisfies (NaifEmptyVariant | NaifEmptyVariantExtra)[]
   ).join(' | ');
 
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
@@ -869,15 +955,15 @@ export class StateSection {
 
   // H, I · forbidden and not found
   protected readonly forbiddenTrail: NaifCrumb[] = [
-    { label: 'DC2', href: '#state' },
-    { label: 'Clusters', href: '#state' },
+    { label: 'DC2', href: '#empty-state' },
+    { label: 'Clusters', href: '#empty-state' },
   ];
   protected readonly notFoundTrail: NaifCrumb[] = [
-    { label: 'DC2', href: '#state' },
-    { label: 'DC2.TnD.CL.01', href: '#state' },
-    { label: 'Virtual machines', href: '#state' },
+    { label: 'DC2', href: '#empty-state' },
+    { label: 'DC2.TnD.CL.01', href: '#empty-state' },
+    { label: 'Virtual machines', href: '#empty-state' },
   ];
-  protected readonly parent: NaifCrumb = { label: 'DC2.TnD.CL.01', href: '#state' };
+  protected readonly parent: NaifCrumb = { label: 'DC2.TnD.CL.01', href: '#empty-state' };
 
   // J · cards
   protected readonly cardQuery = signal('CL.09');

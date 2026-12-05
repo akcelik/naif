@@ -40,7 +40,7 @@ import {
   ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifWarn as naifWarn,
 } from '@akcelik/naif/core';
-import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_STALE } from '@akcelik/naif/status';
 import { NaifDensityMode } from '@akcelik/naif/theme';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -136,12 +136,12 @@ interface ColumnRun<T> {
  *   applied again when the user leaves.
  * - Loading and nothing (spec §19): after `--nf-delay-loading` a 2 px line
  *   runs under the header band. The rows keep the last data ("Refreshing…"
- *   in the footer). With no rows the state component (`naif-state`) stands
+ *   in the footer). With no rows the state component (`naif-empty-state`) stands
  *   in their place under the head, politely: "Loading virtual machines…" on
  *   the first load; "No virtual machines yet" in its dashed glyph box;
  *   "No virtual machines match “zzz” in Running." and Clear filter. A
  *   `naifDatagridEmpty` template replaces the last two — a page's own
- *   `naif-state` with its sentence and buttons, an error, a 403.
+ *   `naif-empty-state` with its sentence and buttons, an error, a 403.
  * - Over 20 rows the header is held (`position: sticky`) and the rows scroll
  *   inside the sheet, at most 20 rows high unless `maxHeight` says.
  *
@@ -167,11 +167,11 @@ interface ColumnRun<T> {
     NaifMenuTrigger,
     NaifMeter,
     NaifSegmented,
-    NaifState,
+    NaifEmptyState,
     NaifTooltip,
     NaifDatagridActionCell,
   ],
-  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
+  viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `@if (hasToolbar()) {
       <div class="naif-datagrid__toolbar">
         @if (searchable()) {
@@ -278,13 +278,14 @@ interface ColumnRun<T> {
     }
     @if (problemLine(); as p) {
       <div class="naif-datagrid__problem">
-        <naif-state
-          [state]="p.kind === 'partial' ? 'partial' : 'stale'"
+        <naif-empty-state
+          [titleLevel]="null"
+          [variant]="p.kind === 'partial' ? 'partial' : 'stale'"
           [noun]="noun()"
           [source]="p.source ?? ''"
           [since]="p.since ?? null"
           [asOf]="p.asOf ?? null"
-          [sentence]="p.sentence ?? ''"
+          [description]="p.description ?? ''"
           [retryable]="p.retryable ?? true"
           [live]="false"
           (retry)="retry.emit()"
@@ -554,10 +555,11 @@ interface ColumnRun<T> {
       @switch (message()) {
         @case ('error') {
           @let p = problem()!;
-          <naif-state
-            state="error"
+          <naif-empty-state
+            [titleLevel]="null"
+            variant="error"
             [noun]="noun()"
-            [sentence]="p.sentence ?? ''"
+            [description]="p.description ?? ''"
             [source]="p.source ?? ''"
             [errorKind]="p.errorKind ?? ''"
             [requestId]="p.requestId ?? ''"
@@ -567,8 +569,9 @@ interface ColumnRun<T> {
           />
         }
         @case ('loading') {
-          <naif-state
-            state="loading"
+          <naif-empty-state
+            [titleLevel]="null"
+            variant="loading"
             [noun]="noun()"
             [delayed]="false"
             [line]="false"
@@ -579,15 +582,16 @@ interface ColumnRun<T> {
           @if (emptyTemplate(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
           } @else {
-            <naif-state state="empty" [noun]="noun()" [live]="false" />
+            <naif-empty-state [titleLevel]="null" variant="empty" [noun]="noun()" [live]="false" />
           }
         }
         @case ('no-match') {
           @if (emptyTemplate(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
           } @else {
-            <naif-state
-              state="no-match"
+            <naif-empty-state
+              [titleLevel]="null"
+              variant="no-match"
               [noun]="noun()"
               [query]="search()"
               [filter]="filterName()"

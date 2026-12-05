@@ -577,9 +577,9 @@ describe('NaifDatagrid', () => {
       const { grid } = setup((h) => h.rows.set([]));
       const message = grid.querySelector('.naif-datagrid__message')!;
       expect(message.textContent?.trim()).toBe('No virtual machines yet');
-      const state = message.querySelector('naif-state')!;
-      expect(state.getAttribute('data-naif-kind')).toBe('empty');
-      expect(state.querySelector('.naif-state__box'), 'the glyph box').not.toBeNull();
+      const state = message.querySelector('naif-empty-state')!;
+      expect(state.getAttribute('data-naif-variant')).toBe('empty');
+      expect(state.querySelector('.naif-empty-state__box'), 'the glyph box').not.toBeNull();
       expect(state.hasAttribute('aria-live'), 'the message is the live region').toBe(false);
       expect(grid.querySelector('thead'), 'the head row stays').not.toBeNull();
     });
@@ -1015,8 +1015,8 @@ describe('NaifDatagrid', () => {
       host.search.set('zzz');
       host.loading.set(true);
       render();
-      const state = grid.querySelector('.naif-datagrid__message naif-state')!;
-      expect(state.classList).toContain('naif-state--no-match');
+      const state = grid.querySelector('.naif-datagrid__message naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--no-match');
       expect(grid.querySelector('.naif-datagrid__message')?.textContent).not.toContain('Loading');
     });
 
@@ -1057,13 +1057,13 @@ describe('NaifDatagrid', () => {
       const { el, host } = failing((h) =>
         h.problem.set({
           kind: 'error',
-          sentence: 'HV-DC2-N05 did not answer within 30 s.',
+          description: 'HV-DC2-N05 did not answer within 30 s.',
           source: 'HV-DC2-N05',
           errorKind: 'WinRM timeout',
         }),
       );
-      const state = el.querySelector('naif-state')!;
-      expect(state.classList).toContain('naif-state--error');
+      const state = el.querySelector('naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--error');
       expect(el.textContent).not.toContain('No virtual machines yet');
       expect(state.textContent).toContain('Couldn’t load virtual machines');
       [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
@@ -1084,8 +1084,8 @@ describe('NaifDatagrid', () => {
         el.querySelector('tr.naif-datagrid__row naif-badge')?.classList,
         'a status in a stale row is unknown, never green',
       ).toContain('naif-badge--unknown');
-      const band = el.querySelector('.naif-datagrid__problem naif-state')!;
-      expect(band.classList).toContain('naif-state--stale');
+      const band = el.querySelector('.naif-datagrid__problem naif-empty-state')!;
+      expect(band.classList).toContain('naif-empty-state--stale');
       expect(band.textContent).toContain('Data as of 11:46 — HV-DC2-N05 has not reported since.');
       [...band.querySelectorAll('button')]
         .find((b) => b.textContent?.includes('Retry now'))!
@@ -1098,8 +1098,8 @@ describe('NaifDatagrid', () => {
         h.rows.set(FIVE);
         h.problem.set({ kind: 'partial', source: 'HV-DC2-N05' });
       });
-      const band = el.querySelector('.naif-datagrid__problem naif-state')!;
-      expect(band.classList).toContain('naif-state--partial');
+      const band = el.querySelector('.naif-datagrid__problem naif-empty-state')!;
+      expect(band.classList).toContain('naif-empty-state--partial');
       expect(band.textContent).toContain('HV-DC2-N05 has not answered');
       expect(el.querySelector('tr.naif-datagrid__tone--muted')).toBeNull();
     });

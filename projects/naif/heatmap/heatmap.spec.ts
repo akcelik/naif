@@ -130,6 +130,6 @@ describe('NaifHeatmap', () => {
     const { el } = setup();
     const empty = el.querySelector('naif-heatmap.empty') as HTMLElement;
     expect(empty.querySelector('.naif-heatmap__plot')).toBeNull();
-    expect(empty.querySelector('naif-state')?.textContent).toContain('Nothing measured.');
+    expect(empty.querySelector('naif-empty-state')?.textContent).toContain('Nothing measured.');
   });
 });

@@ -22,7 +22,7 @@ import {
   ɵnaifIsEmpty as naifIsEmpty,
 } from '@akcelik/naif/core';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A column of the table: its key in the row, its header word, its alignment and width. */
@@ -86,8 +86,8 @@ export class NaifTableCell {
  *   kept from UIStruct's API and draws nothing: rows are told apart by
  *   `line-row`, and the band's tone belongs to the head (K-53).
  * - `loading`: the 2 px line under the head; with no rows yet, "Loading
- *   items…" in their place (`naif-state`); with rows, they stay. No skeleton.
- * - No rows: `naif-state` in their place, saying `emptyText`.
+ *   items…" in their place (`naif-empty-state`); with rows, they stay. No skeleton.
+ * - No rows: `naif-empty-state` in their place, saying `emptyText`.
  * - Wider than its place, the table scrolls sideways inside the frame, and
  *   the scroll is then a named region that takes the keyboard.
  *
@@ -98,7 +98,7 @@ export class NaifTableCell {
   selector: 'naif-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, NaifLoadingLine, NaifState],
+  imports: [NgTemplateOutlet, NaifLoadingLine, NaifEmptyState],
   template: `<div
       #scroll
       class="naif-table__scroll"
@@ -170,9 +170,18 @@ export class NaifTableCell {
     @if (!rows().length) {
       <div class="naif-table__message">
         @if (loading()) {
-          <naif-state state="loading" [delayed]="false" [line]="false" />
+          <naif-empty-state
+            [titleLevel]="null"
+            variant="loading"
+            [delayed]="false"
+            [line]="false"
+          />
         } @else {
-          <naif-state state="empty" [heading]="emptyText() || words.noData" />
+          <naif-empty-state
+            [titleLevel]="null"
+            variant="empty"
+            [title]="emptyText() || words.noData"
+          />
         }
       </div>
     }

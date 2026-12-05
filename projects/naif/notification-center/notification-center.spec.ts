@@ -150,7 +150,7 @@ describe('NaifNotificationCenter', () => {
       tasks.all().map((t) => t.id),
       'running work stays',
     ).toEqual([running.id]);
-    expect(panel().querySelector('naif-state')!.textContent).toContain('No notifications');
+    expect(panel().querySelector('naif-empty-state')!.textContent).toContain('No notifications');
     expect(document.activeElement).toBe(panel());
   });
 

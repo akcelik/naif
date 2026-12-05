@@ -459,7 +459,7 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="F"
         heading="Boş ve eşleşme yok"
-        description="Başlık satırı yerinde kalır. Solda koleksiyon boş: §19'un durum bileşeni, kesik glif kutusu ve başlığıyla; sağda arama ve filtre sonuç vermedi, tek satır ve sessiz bir Clear filter. Sayfa kendi cümlesini ve butonlarını naifDatagridEmpty şablonuna bir naif-state koyarak verir (Durumlar, §19)."
+        description="Başlık satırı yerinde kalır. Solda koleksiyon boş: §19'un durum bileşeni, kesik glif kutusu ve başlığıyla; sağda arama ve filtre sonuç vermedi, tek satır ve sessiz bir Clear filter. Sayfa kendi cümlesini ve butonlarını naifDatagridEmpty şablonuna bir naif-empty-state koyarak verir (Durumlar, §19)."
       >
         <ng-template>
           <div class="pair">
@@ -763,7 +763,7 @@ const nameOf = (r: Vm) => r.name;
             'ng-template naifDatagridEmpty',
             'let-reason, search, filter, clear',
             '—',
-            'empty | no-match; içine naif-state (§19)',
+            'empty | no-match; içine naif-empty-state (§19)',
           ],
           ['ng-template naifDatagridGroup', 'let-group, rows', '—', 'Grup satırının sözleri'],
           [
@@ -1012,7 +1012,7 @@ export class DatagridSection {
   protected readonly problemRows = EXEMPLARS.slice(1, 5);
   protected readonly failedFirst: NaifProblem = {
     kind: 'error',
-    sentence:
+    description:
       'HV-DC2-N05 did not answer within 30 s. The virtual machines of DC2.TnD.CL.01 cannot be listed.',
     source: 'HV-DC2-N05',
     errorKind: 'WinRM timeout',

@@ -14,7 +14,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { naifCommandMatch } from '@akcelik/naif/command-palette';
 import { NaifDialog, NaifDialogBody } from '@akcelik/naif/dialog';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
-import { NaifState, provideNaifStateText } from '@akcelik/naif/state';
+import { NaifEmptyState, provideNaifEmptyStateText } from '@akcelik/naif/state';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { COMPONENTS, TABS } from '../catalog';
 import { anchorOf } from './fihrist';
@@ -118,8 +118,16 @@ const INDEX = CHAPTERS.map((t) => ({
 @Component({
   selector: 'app-search',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NaifButton, NaifDialog, NaifDialogBody, NaifField, NaifInput, NaifState, NaifTooltip],
-  providers: [provideNaifStateText({ clearFilter: 'Aramayı temizle' })],
+  imports: [
+    NaifButton,
+    NaifDialog,
+    NaifDialogBody,
+    NaifField,
+    NaifInput,
+    NaifEmptyState,
+    NaifTooltip,
+  ],
+  providers: [provideNaifEmptyStateText({ clearFilter: 'Aramayı temizle' })],
   host: { '(document:keydown)': 'shortcut($event)' },
   template: `
     <button
@@ -150,10 +158,10 @@ const INDEX = CHAPTERS.map((t) => ({
         <p class="search__count nf-label" lang="tr" aria-live="polite">{{ count() }}</p>
         <div class="search__results">
           @if (query().trim() && !found().length) {
-            <naif-state
-              state="no-match"
+            <naif-empty-state
+              variant="no-match"
               [query]="query()"
-              heading="Bu adla bir bileşen yok"
+              title="Bu adla bir bileşen yok"
               (clear)="query.set('')"
             />
           } @else {

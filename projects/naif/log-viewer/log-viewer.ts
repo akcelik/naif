@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -104,7 +104,7 @@ const WRAP_CAP = 10_000;
   selector: 'naif-log-viewer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifState, NaifTooltip],
+  imports: [NaifButton, NaifEmptyState, NaifTooltip],
   template: `
     <div class="naif-log-viewer__bar">
       <span class="naif-log-viewer__label">{{ name() }}</span>
@@ -168,11 +168,12 @@ const WRAP_CAP = 10_000;
           </div>
         </div>
       } @else {
-        <naif-state
+        <naif-empty-state
+          [titleLevel]="null"
           class="naif-log-viewer__empty"
-          state="empty"
+          variant="empty"
           icon="logs"
-          [heading]="emptyLabel() || words.log.empty"
+          [title]="emptyLabel() || words.log.empty"
           [live]="false"
         />
       }
@@ -313,7 +314,7 @@ const WRAP_CAP = 10_000;
       }
 
       .naif-log-viewer__empty {
-        --naif-state-inset: 16px;
+        --naif-empty-state-inset: 16px;
       }
 
       @media (forced-colors: active) {

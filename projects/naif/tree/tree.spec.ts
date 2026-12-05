@@ -739,8 +739,8 @@ describe('NaifTree', () => {
         h.nodes.set([]);
         h.problem.set({ kind: 'error', source: 'VMM', errorKind: 'HTTP 503' });
       });
-      const state = el.querySelector('naif-state')!;
-      expect(state.classList).toContain('naif-state--error');
+      const state = el.querySelector('naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--error');
       [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
       expect(host.retried).toBe(1);
     });
@@ -749,8 +749,8 @@ describe('NaifTree', () => {
       const asOf = new Date();
       asOf.setHours(11, 46, 0, 0);
       const { el, item } = setup((h) => h.problem.set({ kind: 'error', source: 'VMM', asOf }));
-      const line = el.querySelector('.naif-tree__problem naif-state')!;
-      expect(line.classList).toContain('naif-state--stale');
+      const line = el.querySelector('.naif-tree__problem naif-empty-state')!;
+      expect(line.classList).toContain('naif-empty-state--stale');
       expect(line.textContent).toContain('Data as of 11:46');
       const cluster = item('DC2.TnD.CL.01');
       expect(

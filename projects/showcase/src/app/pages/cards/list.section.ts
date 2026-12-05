@@ -17,7 +17,7 @@ import {
   NaifSheet,
   NaifSheetActions,
   NaifSheetFooter,
-  NaifState,
+  NaifEmptyState,
   NaifBadge,
   NaifStatus,
   NaifStatusExtra,
@@ -69,7 +69,7 @@ interface Run {
     NaifSheet,
     NaifSheetActions,
     NaifSheetFooter,
-    NaifState,
+    NaifEmptyState,
     NaifBadge,
   ],
   template: `
@@ -233,7 +233,7 @@ interface Run {
               </ul>
             </div>
             <naif-sheet heading="Active alarms">
-              <naif-state state="empty" noun="alarms" heading="No active alarms" />
+              <naif-empty-state variant="empty" noun="alarms" title="No active alarms" />
             </naif-sheet>
           </div>
         </ng-template>

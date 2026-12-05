@@ -151,7 +151,7 @@ describe('NaifWiring', () => {
 
   it('says so in the state’s place when there is nothing to draw', () => {
     const { el } = setup((h) => h.nodes.set([]));
-    expect(el.querySelector('naif-state')?.textContent).toContain('No wiring to show.');
+    expect(el.querySelector('naif-empty-state')?.textContent).toContain('No wiring to show.');
   });
 
   it('keeps no tab stop unless navigable; then one, on the first port', () => {

@@ -624,7 +624,7 @@ export class NaifCard {
  *
  *   <naif-card-grid>
  *     @for (c of clusters(); track c.id) { <naif-card … /> }
- *     @empty { <naif-state state="empty" noun="clusters" icon="cl" … /> }
+ *     @empty { <naif-empty-state variant="empty" noun="clusters" icon="cl" … /> }
  *   </naif-card-grid>
  */
 @Component({
@@ -652,9 +652,9 @@ export class NaifCard {
       }
       /* A state in the cards' place spans the row (spec §19); on the
          ground, its one-line words stand at the cards' edge. */
-      .naif-card-grid__cells > .naif-state {
+      .naif-card-grid__cells > .naif-empty-state {
         grid-column: 1 / -1;
-        --naif-state-inset: 0;
+        --naif-empty-state-inset: 0;
       }
       @container naif-cards (max-width: 1100px) {
         .naif-card-grid__cells {

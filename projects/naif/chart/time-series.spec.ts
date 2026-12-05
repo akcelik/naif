@@ -413,8 +413,8 @@ describe('NaifTimeSeries', () => {
       h.series.set([]);
       h.problem.set({ kind: 'error', source: 'HV-DC2-N05', errorKind: 'WinRM timeout' });
     });
-    const state = el.querySelector('naif-state')!;
-    expect(state.classList).toContain('naif-state--error');
+    const state = el.querySelector('naif-empty-state')!;
+    expect(state.classList).toContain('naif-empty-state--error');
     expect(words(el), 'never "No data"').not.toContain('No data');
     [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
     expect(host.retried).toBe(1);

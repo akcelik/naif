@@ -152,7 +152,7 @@ const HOSTS: NaifTableRow[] = [
           ['hover', 'boolean', 'false', 'İmlecin altındaki satır surface-hover'],
           ['striped', 'boolean', 'false', 'UIStruct API’si; çizmez (K-53)'],
           ['loading', 'boolean', 'false', 'Başlık altında çizgi; satır yoksa Loading items…'],
-          ['emptyText', 'string', 'No data', 'Satır yokken naif-state'],
+          ['emptyText', 'string', 'No data', 'Satır yokken naif-empty-state'],
           ['label', 'string', 'Table', 'Tablonun adı'],
           ['rowState', '(row, i) => hover | null', 'null', 'Belge için sabit hâl'],
           [

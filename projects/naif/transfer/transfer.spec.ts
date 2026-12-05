@@ -130,13 +130,13 @@ describe('NaifTransfer', () => {
     search(0).value = 'zzz';
     search(0).dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(sides()[0].querySelector('naif-state')?.textContent).toContain('zzz');
+    expect(sides()[0].querySelector('naif-empty-state')?.textContent).toContain('zzz');
   });
 
   it('says a list is empty in its place', () => {
     const { fixture, host, sides } = setup();
     host.assigned.set([]);
     fixture.detectChanges();
-    expect(sides()[1].querySelector('naif-state')?.textContent).toContain('No items');
+    expect(sides()[1].querySelector('naif-empty-state')?.textContent).toContain('No items');
   });
 });

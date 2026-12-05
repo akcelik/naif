@@ -1,5 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
-import { NAIF_STATE_TEXT, NaifStateText } from '@akcelik/naif/state';
+import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/state';
 
 /**
  * The datagrid's own words — its tools, the selection band, the pager, the
@@ -117,11 +117,11 @@ export function provideNaifDatagridText(text: Partial<NaifDatagridText>): Provid
  * match and loading states too; the rest are the state component's own. A
  * view provider of the grid and the ledger:
  *
- *   viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }]
+ *   viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifDatagridStateText }]
  */
-export function naifDatagridStateText(): NaifStateText {
+export function naifDatagridStateText(): NaifEmptyStateText {
   const grid = inject(NAIF_DATAGRID_TEXT);
-  const base = inject(NAIF_STATE_TEXT, { skipSelf: true });
+  const base = inject(NAIF_EMPTY_STATE_TEXT, { skipSelf: true });
   return {
     ...base,
     empty: grid.empty,

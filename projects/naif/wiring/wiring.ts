@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer, NaifLayerOptions } from '@akcelik/naif/overlay';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import type { NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
@@ -243,9 +243,13 @@ const round = (n: number): number => Math.round(n * 100) / 100;
   selector: 'naif-wiring',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, NaifIcon, NaifState],
+  imports: [NgTemplateOutlet, NaifIcon, NaifEmptyState],
   template: `@if (!nodes().length) {
-      <naif-state state="empty" [heading]="emptyText() || words.noWiring" />
+      <naif-empty-state
+        [titleLevel]="null"
+        variant="empty"
+        [title]="emptyText() || words.noWiring"
+      />
     } @else {
       <div class="naif-wiring__map">
         <svg class="naif-wiring__links" aria-hidden="true" [attr.viewBox]="viewBox()">

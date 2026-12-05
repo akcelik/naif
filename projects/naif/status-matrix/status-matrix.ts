@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**
@@ -130,9 +130,13 @@ const ROLLUP_ID = '__naif_rollup__';
   selector: 'naif-status-matrix',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifState],
+  imports: [NaifIcon, NaifEmptyState],
   template: `@if (!rowsView().length || !colsView().length) {
-      <naif-state state="empty" [heading]="emptyText() || words.matrix.empty" />
+      <naif-empty-state
+        [titleLevel]="null"
+        variant="empty"
+        [title]="emptyText() || words.matrix.empty"
+      />
     } @else {
       <table
         class="naif-status-matrix__grid"

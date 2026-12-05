@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { NaifDatagridColumn } from '@akcelik/naif/datagrid';
-import { NaifProblem, NaifState } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
@@ -68,7 +68,7 @@ interface Bar {
   selector: 'naif-bar-ranking',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifChartFrame, NaifChartClip, NaifState],
+  imports: [NaifChartFrame, NaifChartClip, NaifEmptyState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -98,11 +98,12 @@ interface Bar {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'error') {
             @let p = problem()!;
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="error"
+              variant="error"
               [noun]="noun()"
-              [sentence]="p.sentence ?? ''"
+              [description]="p.description ?? ''"
               [source]="p.source ?? ''"
               [errorKind]="p.errorKind ?? ''"
               [requestId]="p.requestId ?? ''"
@@ -111,18 +112,20 @@ interface Bar {
               (retry)="retry.emit()"
             />
           } @else if (why === 'empty') {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="empty"
+              variant="empty"
               icon="chart"
-              [heading]="text.noData"
+              [title]="text.noData"
               [line]="false"
             />
           } @else {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="loading"
-              [heading]="text.loading"
+              variant="loading"
+              [title]="text.loading"
               [line]="false"
             />
           }

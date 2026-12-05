@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -85,12 +85,13 @@ function uniqueOrder(values: string[]): string[] {
   selector: 'naif-heatmap',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifState, NaifTooltip],
+  imports: [NaifEmptyState, NaifTooltip],
   template: `@if (isEmpty()) {
-      <naif-state
-        state="empty"
+      <naif-empty-state
+        [titleLevel]="null"
+        variant="empty"
         icon="chart"
-        [heading]="emptyText() || words.noData"
+        [title]="emptyText() || words.noData"
         [line]="false"
       />
     } @else {
