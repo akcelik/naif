@@ -3,46 +3,80 @@ import {
   Component,
   Directive,
   ViewEncapsulation,
+  computed,
   contentChild,
+  inject,
   input,
   model,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import type { NaifStatus } from '@akcelik/naif/core';
 import { NaifIcon } from '@akcelik/naif/icon';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
+import { NaifStatusDot } from '@akcelik/naif/status-dot';
+
+/** How a panel stands on its own: UIStruct's `boxed` (framed) or `quiet` (a fold in text). */
+export type NaifAccordionPanelVariant = 'boxed' | 'quiet';
+
+/**
+ * A stack of panels (K-47): one row for each, a line between them, the
+ * line taken from where the stack stands — the list's rule (K-42). On the
+ * page the rule, over and under it too; in a card the divider, which never
+ * reaches the frame; in a dialog or a wizard the faintest row, over and
+ * under; straight in a sheet the faintest row, edge to edge, and there the
+ * whole title row is the target. It draws no frame of its own: a stack
+ * that should be closed goes on a sheet.
+ *
+ *   <naif-accordion>
+ *     @for (disk of disks; track disk.id) {
+ *       <naif-accordion-panel [title]="disk.name">…</naif-accordion-panel>
+ *     }
+ *   </naif-accordion>
+ *
+ * Each panel opens on its own; any number can be open. A panel in a stack is a row, whatever its variant.
+ */
+@Component({
+  selector: 'naif-accordion',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  template: `<ng-content />`,
+  host: { class: 'naif-accordion' },
+})
+export class NaifAccordion {}
 
 let nextPanel = 0;
 
 /**
- * What stands beside a panel's heading (K-47): a status, a tag, a small
- * button. It sits outside the heading's button — the button is named by
- * the heading alone, and a button cannot hold another — and describes it.
+ * What stands beside a panel's title (K-47): a status, a tag, a small
+ * button. It sits outside the title's button — the button is named by
+ * the title alone, and a button cannot hold another — and describes it.
  *
- *   <naif-tag naifAccordionMeta>Changed</naif-tag>
+ *   <naif-tag naifAccordionPanelMeta>Changed</naif-tag>
  */
 @Directive({
-  selector: '[naifAccordionMeta]',
+  selector: '[naifAccordionPanelMeta]',
   host: { class: 'naif-accordion-panel__meta-item' },
 })
-export class NaifAccordionMeta {}
+export class NaifAccordionPanelMeta {}
 
 /**
- * Something that folds away (K-47): a heading that opens and closes what
- * follows it. On its own it is a fold in running text — how a thing works,
- * the earlier versions, the raw request; in a `naif-accordion` it is one of
- * a stack of rows.
+ * Something that folds away (K-47): a title that opens and closes what
+ * follows it. On its own it is a framed row (`boxed`), or a fold in running
+ * text (`quiet`) — how a thing works, the earlier versions, the raw request;
+ * in a `naif-accordion` it is one of a stack of rows, whatever its variant.
  *
- *   <naif-accordion-panel heading="How deliveries are signed">…</naif-accordion-panel>
- *   <naif-accordion-panel heading="Disk 2 · data.vhdx" [(expanded)]="open">
- *     <naif-tag naifAccordionMeta>Changed</naif-tag>
+ *   <naif-accordion-panel variant="quiet" title="How deliveries are signed">…</naif-accordion-panel>
+ *   <naif-accordion-panel title="Disk 2 · data.vhdx" [(expanded)]="open">
+ *     <naif-tag naifAccordionPanelMeta>Changed</naif-tag>
  *     …
  *   </naif-accordion-panel>
  *
- * The heading is a real heading (`headingLevel`, h3 by default) holding a
- * button: `aria-expanded`, `aria-controls` (WAI-ARIA's accordion). Its arrow
- * is the tree's — the same turning arrow, the same 140 ms, still under
- * reduced motion; it is no new motion. What stands beside the heading
- * (`[naifAccordionMeta]`) is outside the button and describes it.
+ * The title is a real heading (`level`, h3 by default) holding a button:
+ * `aria-expanded`, `aria-controls` (WAI-ARIA's accordion). Its arrow is the
+ * tree's — the same turning arrow, the same 140 ms, still under reduced
+ * motion; it is no new motion. What stands beside the title — the
+ * `status`'s dot and word, `[naifAccordionPanelMeta]` — is outside the
+ * button and describes it.
  *
  * Closed, the content stays in the page, `hidden="until-found"`: the
  * browser's find in page reaches it and opens the panel. Its controls keep
@@ -52,7 +86,7 @@ export class NaifAccordionMeta {}
   selector: 'naif-accordion-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NgTemplateOutlet],
+  imports: [NaifIcon, NaifStatusDot, NgTemplateOutlet],
   template: `<ng-template #press>
       <button
         type="button"
@@ -60,15 +94,15 @@ export class NaifAccordionMeta {}
         [id]="headId"
         [attr.aria-expanded]="expanded()"
         [attr.aria-controls]="bodyId"
-        [attr.aria-describedby]="meta() ? metaId : null"
+        [attr.aria-describedby]="meta() || dot() ? metaId : null"
         (click)="toggle()"
       >
         <span class="naif-accordion-panel__twist"><naif-icon name="chev-r" [size]="12" /></span>
-        <span class="naif-accordion-panel__words">{{ heading() }}</span>
+        <span class="naif-accordion-panel__words">{{ shownTitle() }}</span>
       </button>
     </ng-template>
     <div class="naif-accordion-panel__head">
-      @switch (headingLevel()) {
+      @switch (level()) {
         @case (2) {
           <h2 class="naif-accordion-panel__heading"><ng-container *ngTemplateOutlet="press" /></h2>
         }
@@ -85,8 +119,11 @@ export class NaifAccordionMeta {}
           <h3 class="naif-accordion-panel__heading"><ng-container *ngTemplateOutlet="press" /></h3>
         }
       }
-      <span class="naif-accordion-panel__meta" [id]="metaId"
-        ><ng-content select="[naifAccordionMeta]"
+      <span class="naif-accordion-panel__meta" [id]="metaId">
+        @if (dot(); as s) {
+          <naif-status-dot class="naif-accordion-panel__status" [status]="s" />
+        }
+        <ng-content select="[naifAccordionPanelMeta]"
       /></span>
     </div>
     <div
@@ -100,6 +137,11 @@ export class NaifAccordionMeta {}
   host: {
     class: 'naif-accordion-panel',
     '[class.naif-accordion-panel--open]': 'expanded()',
+    '[class.naif-accordion-panel--boxed]': "!stack && shownVariant() === 'boxed'",
+    '[class.naif-accordion-panel--quiet]': "shownVariant() === 'quiet'",
+    '[attr.data-status]': 'dot()',
+    // The title is the panel's words, never a native tooltip (K-13).
+    '[attr.title]': 'null',
   },
   // The stack's rules too: a panel always comes with them, a stack never
   // comes without a panel.
@@ -187,6 +229,58 @@ export class NaifAccordionMeta {}
       .naif-accordion-panel__content {
         padding-block-start: 8px;
         padding-inline-start: 24px;
+      }
+
+      /* ── Boxed, on its own: a framed row on the sheet ─────────────── */
+      .naif-accordion-panel--boxed {
+        border: 1px solid var(--nf-line-frame);
+        background: var(--nf-surface-sheet);
+      }
+      .naif-accordion-panel--boxed > .naif-accordion-panel__head {
+        align-items: stretch;
+        padding-inline-end: 16px;
+      }
+      .naif-accordion-panel--boxed
+        > .naif-accordion-panel__head
+        > .naif-accordion-panel__heading
+        > .naif-accordion-panel__toggle {
+        display: flex;
+        flex: 1 1 auto;
+        padding-block: var(--nf-grid-cell-y);
+        padding-inline-start: 16px;
+        font: var(--nf-type-cell);
+        font-weight: 500;
+        color: var(--nf-text-primary);
+      }
+      .naif-accordion-panel--boxed
+        > .naif-accordion-panel__head:has(
+          > .naif-accordion-panel__heading
+            > .naif-accordion-panel__toggle:is(:hover, [data-naif-state~='hover'])
+        ) {
+        background: var(--nf-surface-hover);
+      }
+      .naif-accordion-panel--boxed
+        > .naif-accordion-panel__head
+        > .naif-accordion-panel__heading
+        > .naif-accordion-panel__toggle:focus-visible {
+        outline: 0;
+        box-shadow: none;
+      }
+      .naif-accordion-panel--boxed
+        > .naif-accordion-panel__head:has(
+          > .naif-accordion-panel__heading
+            > .naif-accordion-panel__toggle:is(:focus-visible, [data-naif-state~='focus'])
+        ) {
+        outline: 1px solid transparent;
+        outline-offset: -1px;
+        box-shadow: var(--nf-focus-halo-inset);
+      }
+      .naif-accordion-panel--boxed > .naif-accordion-panel__body {
+        font: var(--nf-type-cell);
+      }
+      .naif-accordion-panel--boxed > .naif-accordion-panel__body > .naif-accordion-panel__content {
+        padding-block: 0 var(--nf-grid-cell-y);
+        padding-inline: 40px 16px;
       }
 
       /* ── A stack ─────────────────────────────────────────────────── */
@@ -297,6 +391,11 @@ export class NaifAccordionMeta {}
       }
 
       @media (forced-colors: active) {
+        .naif-accordion-panel--boxed
+          > .naif-accordion-panel__head:has(
+            > .naif-accordion-panel__heading
+              > .naif-accordion-panel__toggle:is(:hover, [data-naif-state~='hover'])
+          ),
         .naif-sheet
           > .naif-accordion
           > .naif-accordion-panel
@@ -312,15 +411,29 @@ export class NaifAccordionMeta {}
   ],
 })
 export class NaifAccordionPanel {
-  /** The heading: what folds away. */
-  readonly heading = input.required<string>();
-  /** The heading's level; `h3` by default. */
-  readonly headingLevel = input<NaifHeadingLevel>(3);
+  /** The title: what folds away. */
+  readonly title = input<string | undefined>(undefined);
+  /** UIStruct's name for {@link title}. */
+  readonly heading = input<string | undefined>(undefined);
+  /** The title's heading level; `h3` by default. */
+  readonly level = input<NaifHeadingLevel>(3);
+  /** The result of what the panel reports: a dot and its word beside the title. */
+  readonly status = input<NaifStatus>('neutral');
   /** Open (two-way). */
   readonly expanded = model(false);
+  /** On its own: `boxed`, a framed row; `quiet`, a fold in running text. */
+  readonly variant = input<NaifAccordionPanelVariant | undefined>(undefined);
+  /** UIStruct's name for {@link variant}. */
+  readonly appearance = input<NaifAccordionPanelVariant | undefined>(undefined);
 
-  /** Whatever stands beside the heading, so the button can be described by it. */
-  protected readonly meta = contentChild(NaifAccordionMeta);
+  /** Whatever stands beside the title, so the button can be described by it. */
+  protected readonly meta = contentChild(NaifAccordionPanelMeta);
+  /** In a stack every panel is a row; the stack draws it. */
+  protected readonly stack = inject(NaifAccordion, { optional: true }) !== null;
+  protected readonly shownTitle = computed(() => this.title() ?? this.heading() ?? '');
+  protected readonly shownVariant = computed(() => this.variant() ?? this.appearance() ?? 'boxed');
+  /** The state worth a dot: anything but neutral. */
+  protected readonly dot = computed(() => (this.status() === 'neutral' ? null : this.status()));
 
   protected readonly bodyId = `naif-accordion-panel-${nextPanel++}`;
   protected readonly headId = `${this.bodyId}-head`;
@@ -331,29 +444,3 @@ export class NaifAccordionPanel {
     this.expanded.update((open) => !open);
   }
 }
-
-/**
- * A stack of panels (K-47): one row for each, a line between them, the
- * line taken from where the stack stands — the list's rule (K-42). On the
- * page the rule, over and under it too; in a card the divider, which never
- * reaches the frame; in a dialog or a wizard the faintest row, over and
- * under; straight in a sheet the faintest row, edge to edge, and there the
- * whole heading row is the target. It draws no frame of its own: a stack
- * that should be closed goes on a sheet.
- *
- *   <naif-accordion>
- *     @for (disk of disks; track disk.id) {
- *       <naif-accordion-panel [heading]="disk.name">…</naif-accordion-panel>
- *     }
- *   </naif-accordion>
- *
- * Each panel opens on its own; any number can be open.
- */
-@Component({
-  selector: 'naif-accordion',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
-  template: `<ng-content />`,
-  host: { class: 'naif-accordion' },
-})
-export class NaifAccordion {}

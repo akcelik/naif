@@ -28,6 +28,8 @@ import {
   NaifDropdownItem,
   NaifDropdownTrigger,
   NaifPageHeader,
+  NaifPageHeaderActions,
+  NaifPageHeaderTitleMeta,
   NaifShell,
   NaifShellBar,
   NaifShellMain,
@@ -38,7 +40,7 @@ import {
   NaifStatStrip,
   NaifStat,
   NaifBadge,
-  NaifTab,
+  NaifTabItem,
   NaifTabs,
   NaifTaskRef,
   NaifTaskbar,
@@ -206,6 +208,8 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifBadge,
     NaifBreadcrumb,
     NaifPageHeader,
+    NaifPageHeaderActions,
+    NaifPageHeaderTitleMeta,
     NaifTabs,
     NaifStatStrip,
     NaifStat,
@@ -305,12 +309,15 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             [icon]="selected().icon"
             [label]="kindOf() ? '' : selected().kind"
             [context]="selected().path[0] ?? ''"
-            [heading]="selected().name"
+            [title]="selected().name"
           >
-            <naif-badge status="success">Online</naif-badge>
-            <button naif-button icon="refresh" (click)="rescan()">Rescan</button>
+            <naif-badge naifPageHeaderTitleMeta status="success">Online</naif-badge>
+            <button naif-button naifPageHeaderActions icon="refresh" (click)="rescan()">
+              Rescan
+            </button>
             <button
               naif-button
+              naifPageHeaderActions
               variant="flat"
               icon="more"
               iconOnly
@@ -318,7 +325,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
               naifTooltip="More actions"
             ></button>
           </naif-page-header>
-          <naif-tabs [tabs]="tabs" [(activeId)]="tab" aria-label="Object sections" />
+          <naif-tabs [items]="tabs" [(activeId)]="tab" aria-label="Object sections" />
           <naif-stat-strip aria-label="Object summary">
             <div naif-stat label="State" value="Online" sub="all paths up"></div>
             <div naif-stat label="Owner node" value="HV-DC2-N03" sub="since 08:12"></div>
@@ -427,11 +434,11 @@ export class InventoryShell implements OnInit {
   );
   /** The kind, when Naif knows it: it gives the glyph and the label's word. */
   protected readonly kindOf = computed<NaifKind | null>(() => this.selected().naif);
-  protected readonly tabs: NaifTab[] = [
+  protected readonly tabs: NaifTabItem[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'configuration', label: 'Configuration' },
     { id: 'related', label: 'Related objects', count: 4 },
-    { id: 'alarms', label: 'Alarms', count: 1, countTone: 'warning' },
+    { id: 'alarms', label: 'Alarms', count: 1, countStatus: 'warning' },
     { id: 'activity', label: 'Activity history' },
   ];
   protected readonly tab = signal<string | null>('overview');

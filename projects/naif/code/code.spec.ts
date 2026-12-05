@@ -1,14 +1,14 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNaifText } from '@akcelik/naif/text';
-import { NaifCode } from './code';
+import { NaifCode, NaifCodeInline } from './code';
 
 const CONFIG = 'hostname: hv-dc2-n05\nruncmd:\n  - [systemctl, restart, agent]\n';
 
 @Component({
   imports: [NaifCode],
   template: `
-    <naif-code class="named" [code]="config" label="cloud-init.yaml" language="yaml" />
+    <naif-code class="named" [code]="config" title="cloud-init.yaml" language="yaml" />
     <naif-code class="language" [code]="config" language="yaml" />
     <naif-code class="bare" [code]="command()" />
     <naif-code class="quiet" [code]="command()" [copyable]="false" />
@@ -61,7 +61,7 @@ describe('NaifCode', () => {
   it('puts a name and a language in a band head, the copy button last', () => {
     const { code } = setup();
     const head = code('named').querySelector('.naif-code__head') as HTMLElement;
-    expect(head.querySelector('.naif-code__label')?.textContent).toBe('cloud-init.yaml');
+    expect(head.querySelector('.naif-code__title')?.textContent).toBe('cloud-init.yaml');
     const language = head.querySelector('.naif-code__language') as HTMLElement;
     expect(language.textContent).toBe('yaml');
     // A LABEL in capitals: "yaml" is no word of the page's language.
@@ -74,7 +74,7 @@ describe('NaifCode', () => {
   it('a language alone is a head too', () => {
     const { code } = setup();
     const head = code('language').querySelector('.naif-code__head') as HTMLElement;
-    expect(head.querySelector('.naif-code__label')).toBeNull();
+    expect(head.querySelector('.naif-code__title')).toBeNull();
     expect(head.querySelector('.naif-code__language')?.textContent).toBe('yaml');
   });
 
@@ -92,7 +92,7 @@ describe('NaifCode', () => {
     expect(code('quiet').querySelector('naif-copy')).toBeNull();
   });
 
-  it('is a group named by its label, its language, or "Code"', () => {
+  it('is a group named by its title, its language, or "Code"', () => {
     const { code } = setup();
     const name = (n: string) => {
       const scroll = code(n).querySelector('.naif-code__scroll') as HTMLElement;
@@ -163,5 +163,163 @@ describe('NaifCode', () => {
       'Kod',
     );
     expect(code('bare').querySelector('button')?.getAttribute('aria-label')).toBe('Kodu kopyala');
+  });
+
+  it('leaves no native tooltip: the title is the head’s words (K-13)', () => {
+    const { code } = setup();
+    expect(code('named').hasAttribute('title')).toBe(false);
+  });
+});
+
+describe('NaifCode — UIStruct’s collapsible, maxHeight and names', () => {
+  @Component({
+    imports: [NaifCode],
+    template: `
+      <naif-code
+        class="fold"
+        [code]="config"
+        title="cloud-init.yaml"
+        collapsible
+        [(collapsed)]="folded"
+        [maxHeight]="160"
+      />
+      <naif-code class="region" [code]="config" regionLabel="Unattend" />
+      <naif-code class="aria" [code]="config" title="cloud-init.yaml" ariaLabel="First boot" />
+      <naif-code class="words" [code]="config" collapsible collapseLabel="Fold" />
+    `,
+  })
+  class Folding {
+    config = CONFIG;
+    folded = signal(false);
+  }
+
+  function build() {
+    const fixture = TestBed.createComponent(Folding);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const code = (name: string) => el.querySelector(`naif-code.${name}`) as HTMLElement;
+    return { fixture, host: fixture.componentInstance, code };
+  }
+
+  it('collapsible: an arrow at the head’s start folds it to its head, two-way', () => {
+    const { fixture, host, code } = build();
+    const arrow = code('fold').querySelector(
+      '.naif-code__head > .naif-code__toggle',
+    ) as HTMLElement;
+    expect(code('fold').querySelector('.naif-code__head')?.firstElementChild).toBe(arrow);
+    expect(arrow.getAttribute('type')).toBe('button');
+    expect(arrow.getAttribute('aria-expanded')).toBe('true');
+    expect(arrow.getAttribute('aria-label')).toBe('Collapse cloud-init.yaml');
+    arrow.click();
+    fixture.detectChanges();
+    expect(host.folded()).toBe(true);
+    expect(code('fold').classList).toContain('naif-code--collapsed');
+    expect(code('fold').querySelector('.naif-code__body')).toBeNull();
+    expect(arrow.getAttribute('aria-expanded')).toBe('false');
+    expect(arrow.getAttribute('aria-label')).toBe('Expand cloud-init.yaml');
+    host.folded.set(false);
+    fixture.detectChanges();
+    expect(code('fold').querySelector('.naif-code__body')).not.toBeNull();
+  });
+
+  it('a collapsible code has a head even without a name; its words can be given', () => {
+    const { code } = build();
+    const arrow = code('words').querySelector('.naif-code__toggle') as HTMLElement;
+    expect(arrow.getAttribute('aria-label')).toBe('Fold Code');
+  });
+
+  it('maxHeight gives the scroll its room, in pixels', () => {
+    const { code } = build();
+    const scroll = code('fold').querySelector('.naif-code__scroll') as HTMLElement;
+    expect(scroll.style.maxHeight).toBe('160px');
+  });
+
+  it('ariaLabel names it first; UIStruct’s regionLabel when there is no title', () => {
+    const { code } = build();
+    const name = (n: string) =>
+      code(n).querySelector('.naif-code__scroll')?.getAttribute('aria-label');
+    expect(name('aria')).toBe('First boot');
+    expect(name('region')).toBe('Unattend');
+    expect(name('fold')).toBe('cloud-init.yaml');
+  });
+});
+
+describe('NaifCodeInline', () => {
+  @Component({
+    imports: [NaifCodeInline],
+    template: `
+      <p>
+        Run <code naifCode class="plain">Get-ClusterSharedVolume</code>, compare
+        <code naifCode class="copy" [copyable]="can()" copyLabel="Copy object ID">{{ id() }}</code>
+        and
+        <span naifCode class="short" copyable value="01JDZ8K4T6R2M9V3QX5HB7C1NE" wrap>01JD…1NE</span
+        >.
+      </p>
+    `,
+  })
+  class Sentence {
+    id = signal('01JDZ8K4T6R2M9V3QX5HB7C1NE');
+    can = signal(true);
+  }
+
+  let writeText: ReturnType<typeof vi.fn>;
+  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  beforeEach(() => {
+    writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+  });
+  afterEach(() => {
+    if (original) Object.defineProperty(navigator, 'clipboard', original);
+    else delete (navigator as { clipboard?: unknown }).clipboard;
+  });
+
+  async function build() {
+    const fixture = TestBed.createComponent(Sentence);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    return { fixture, host: fixture.componentInstance, el };
+  }
+
+  it('marks the element as code in the line, with no button unless copyable', async () => {
+    const { el } = await build();
+    const plain = el.querySelector('code.plain') as HTMLElement;
+    expect(plain.classList).toContain('naif-code-inline');
+    expect(plain.textContent?.trim()).toBe('Get-ClusterSharedVolume');
+    expect(plain.querySelector('naif-copy')).toBeNull();
+    expect(el.querySelector('.short')?.classList).toContain('naif-code-inline--wrap');
+  });
+
+  it('copyable: a named copy button after it, copying what it says now', async () => {
+    const { fixture, host, el } = await build();
+    const button = el.querySelector('code.copy naif-copy button') as HTMLButtonElement;
+    expect(button.getAttribute('aria-label')).toBe('Copy object ID');
+    host.id.set('01JDZ8K4T6R2M9V3QX5HB7C1NF');
+    fixture.detectChanges();
+    button.click();
+    await fixture.whenStable();
+    expect(writeText).toHaveBeenCalledWith('01JDZ8K4T6R2M9V3QX5HB7C1NF');
+  });
+
+  it('copies value, when what it shows is shortened', async () => {
+    const { fixture, el } = await build();
+    (el.querySelector('.short naif-copy button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(writeText).toHaveBeenCalledWith('01JDZ8K4T6R2M9V3QX5HB7C1NE');
+  });
+
+  it('the button comes and goes with copyable; the element keeps only its words', async () => {
+    const { fixture, host, el } = await build();
+    const code = el.querySelector('code.copy') as HTMLElement;
+    expect(code.querySelector('naif-copy')).not.toBeNull();
+    host.can.set(false);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(code.querySelector('naif-copy')).toBeNull();
+    expect(code.textContent?.trim()).toBe('01JDZ8K4T6R2M9V3QX5HB7C1NE');
+    host.can.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(code.querySelectorAll('naif-copy').length).toBe(1);
   });
 });

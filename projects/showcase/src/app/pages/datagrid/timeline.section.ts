@@ -56,24 +56,29 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="B"
         heading="Düşen adım"
-        description="Bir adım düştüğünde başlığı kritik rengini alır, nedeni altında yazar; sonrası halka olarak bekler."
+        description="Bir adım düştüğünde başlığı kritik rengini alır, nedeni altında yazar; sonrası halka olarak bekler. Bu çizelge öğe biçimiyle yazıldı (naif-timeline, naif-timeline-item); native listeyle aynı çizilir."
       >
         <ng-template>
-          <ul naif-timeline>
-            <li naif-timeline-item title="Checkpoint taken" state="success">14:02</li>
-            <li naif-timeline-item title="Live migration failed" state="critical">
+          <naif-timeline>
+            <naif-timeline-item title="Checkpoint taken" state="success">14:02</naif-timeline-item>
+            <naif-timeline-item title="Live migration failed" state="critical">
               14:05 · destination ran out of memory
-            </li>
-            <li naif-timeline-item title="Retry on HV-DC2-N03"></li>
-          </ul>
+            </naif-timeline-item>
+            <naif-timeline-item title="Retry on HV-DC2-N03"></naif-timeline-item>
+          </naif-timeline>
         </ng-template>
       </app-demo>
 
       <app-api-table
         of="NaifTimeline"
         [rows]="[
-          ['ol[naif-timeline], ul[naif-timeline]', 'component', '—', 'Native liste, role=list'],
-          ['li[naif-timeline-item]', 'component', '—', 'Bir adım; içerik başlığın altında'],
+          ['naif-timeline · ol|ul[naif-timeline]', 'component', '—', 'Liste, role=list'],
+          [
+            'naif-timeline-item · li[naif-timeline-item]',
+            'component',
+            '—',
+            'Bir adım; içerik başlığın altında',
+          ],
           ['title', 'string', '—', 'Adımın başlığı (native title değil)'],
           [
             'state',

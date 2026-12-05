@@ -5,10 +5,10 @@ import {
   NaifContextMenuTrigger,
   NaifIcon,
   NaifList,
-  NaifListAction,
+  NaifListItemTrailing,
   NaifListItem,
-  NaifListLead,
-  NaifListMeta,
+  NaifListItemLeading,
+  NaifListItemMeta,
   NaifDropdown,
   NaifDropdownDivider,
   NaifDropdownGroup,
@@ -50,9 +50,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifSheet,
     NaifList,
     NaifListItem,
-    NaifListLead,
-    NaifListMeta,
-    NaifListAction,
+    NaifListItemLeading,
+    NaifListItemMeta,
+    NaifListItemTrailing,
     NaifBadge,
   ],
   template: `
@@ -264,16 +264,16 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   [naifContextMenu]="vmMenu"
                   (contextmenu)="vmShown.set(vm.name)"
                 >
-                  <naif-badge naifListLead [status]="vm.state">{{ vm.said }}</naif-badge>
+                  <naif-badge naifListItemLeading [status]="vm.state">{{ vm.said }}</naif-badge>
                   {{ vm.name }}
-                  <span naifListMeta>{{ vm.host }}</span>
+                  <span naifListItemMeta>{{ vm.host }}</span>
                   <button
                     naif-button
                     variant="flat"
                     size="sm"
                     icon="more"
                     iconOnly
-                    naifListAction
+                    naifListItemTrailing
                     [attr.aria-label]="'Actions for ' + vm.name"
                     [naifDropdownTrigger]="vmMenu"
                     (click)="vmShown.set(vm.name)"

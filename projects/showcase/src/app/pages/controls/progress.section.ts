@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   NaifList,
-  NaifListDetail,
+  NaifListItemDescription,
   NaifListItem,
-  NaifListMeta,
+  NaifListItemMeta,
   NaifProgress,
   NaifSheet,
   NaifBadge,
@@ -20,9 +20,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
     Demo,
     ApiTable,
     NaifList,
-    NaifListDetail,
+    NaifListItemDescription,
     NaifListItem,
-    NaifListMeta,
+    NaifListItemMeta,
     NaifProgress,
     NaifSheet,
     NaifBadge,
@@ -114,22 +114,22 @@ import { SECTION_STYLES } from '../../ui/section.css';
               @for (r of restores; track r[0]) {
                 <li naif-list-item mono>
                   {{ r[0] }}
-                  <span naifListDetail>{{ r[1] }}</span>
+                  <span naifListItemDescription>{{ r[1] }}</span>
                   @switch (r[2]) {
                     @case ('done') {
-                      <naif-badge naifListMeta status="success">Done</naif-badge>
+                      <naif-badge naifListItemMeta status="success">Done</naif-badge>
                     }
                     @case ('failed') {
-                      <naif-badge naifListMeta status="critical"
+                      <naif-badge naifListItemMeta status="critical"
                         >Failed · stopped at 61%</naif-badge
                       >
                     }
                     @case ('running') {
-                      <naif-progress naifListMeta inline [label]="'Restore of ' + r[0]" />
+                      <naif-progress naifListItemMeta inline [label]="'Restore of ' + r[0]" />
                     }
                     @default {
                       <naif-progress
-                        naifListMeta
+                        naifListItemMeta
                         inline
                         [label]="'Restore of ' + r[0]"
                         [value]="+r[2]"

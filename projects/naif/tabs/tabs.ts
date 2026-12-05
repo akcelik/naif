@@ -7,7 +7,9 @@ import {
   LOCALE_ID,
   ViewEncapsulation,
   afterRenderEffect,
+  booleanAttribute,
   computed,
+  contentChildren,
   effect,
   inject,
   input,
@@ -36,20 +38,20 @@ import {
 import { Subscription } from 'rxjs';
 
 /** How a tab's count reads: quiet, or in the colour of a state that wants a look. */
-export type NaifTabCountTone = 'neutral' | 'warning' | 'critical';
+export type NaifTabCountStatus = 'neutral' | 'warning' | 'critical';
 
 /**
  * One tab (spec §10): its id, its word, an optional count, and where it goes
  * — a router link (`link`) or a plain `href`. A tab with neither switches the
  * view in place (`activeId` changes).
  */
-export interface NaifTab {
+export interface NaifTabItem {
   id: string;
   label: string;
   /** A number after the word, in mono: CSVs 4. */
   count?: number | string | null;
   /** `warning` or `critical` colours the count when what it counts wants a look. */
-  countTone?: NaifTabCountTone;
+  countStatus?: NaifTabCountStatus;
   /** What the count says, for a screen reader, in place of the bare number ("1 open"). */
   countLabel?: string;
   /** A plain URL. */
@@ -63,8 +65,76 @@ export interface NaifTab {
   queryParams?: Params;
   /** The fragment of a `link`, without `#`. */
   fragment?: string;
-  /** Not open to this user, and why: stays in the bar, says so in the tooltip. */
+  /** Not open: it stays in the bar, is visited by the keys, and does not open. */
+  disabled?: boolean;
+  /** Why it is not open, in the Naif tooltip; only while it is `disabled` (K-64). */
   disabledReason?: string;
+}
+
+let nextTab = 0;
+
+/**
+ * One section of a `naif-tabs`, written in place (UIStruct's tab): its
+ * `label` names its tab in the bar, its content is its panel.
+ *
+ *   <naif-tabs [(selectedIndex)]="open">
+ *     <naif-tab label="Summary">…</naif-tab>
+ *     <naif-tab label="Networks">…</naif-tab>
+ *     <naif-tab label="Audit" disabled disabledReason="Needs the auditor role">…</naif-tab>
+ *   </naif-tabs>
+ *
+ * Its content is drawn while it is open; with the bar's `keepAlive` it
+ * stays in the page, hidden, and keeps what was typed in it.
+ */
+@Component({
+  selector: 'naif-tab',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `@if (active() || keepAlive()) {
+    <ng-content />
+  }`,
+  host: {
+    class: 'naif-tab-panel',
+    role: 'tabpanel',
+    tabindex: '0',
+    '[id]': 'panelId',
+    '[attr.aria-labelledby]': 'buttonId',
+    '[hidden]': '!active()',
+  },
+})
+export class NaifTab {
+  /** The tab's word in the bar. */
+  readonly label = input.required<string>();
+  /** The tab cannot be opened; it stays in the bar and says why. */
+  readonly disabled = input(false, { transform: booleanAttribute });
+  /** Why it cannot be opened, in the Naif tooltip; only while it is `disabled`. */
+  readonly disabledReason = input('');
+  private readonly uid = ++nextTab;
+  /** The id of this tab's panel: the element itself. */
+  readonly panelId = `naif-tab-panel-${this.uid}`;
+  /** The id of this tab's button in the bar. */
+  readonly buttonId = `naif-tab-button-${this.uid}`;
+  private readonly isActive = signal(false);
+  /** Open now. */
+  readonly active = this.isActive.asReadonly();
+  private readonly isKeptAlive = signal(false);
+  /** Its content stays in the page, hidden, while another tab is open. */
+  readonly keepAlive = this.isKeptAlive.asReadonly();
+
+  /**
+   * Opens or closes it; the bar calls it.
+   * @internal
+   */
+  setActive(value: boolean): void {
+    this.isActive.set(value);
+  }
+
+  /**
+   * Keeps its content while closed, or not; the bar calls it.
+   * @internal
+   */
+  setKeepAlive(value: boolean): void {
+    this.isKeptAlive.set(value);
+  }
 }
 
 /** Room round the bar for the focus halo (its blur and spread), inside the scroller. */
@@ -75,16 +145,26 @@ const HALO_ROOM = 10;
  * a 1 px `line-rule` under it; the open section in the accent with a 2 px
  * accent mark on that line.
  *
- *   <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="section" />
+ * Written in place (UIStruct's tabs): `naif-tab` children, a tablist and its
+ * panels, opened by index.
  *
- *   sections: NaifTab[] = [
+ *   <naif-tabs [(selectedIndex)]="open" keepAlive>
+ *     <naif-tab label="Summary">…</naif-tab>
+ *     <naif-tab label="Networks">…</naif-tab>
+ *   </naif-tabs>
+ *
+ * Or from a list of items, by id — the page's sections, often router links:
+ *
+ *   <naif-tabs aria-label="Volume group sections" [items]="sections" [(activeId)]="section" />
+ *
+ *   sections: NaifTabItem[] = [
  *     { id: 'overview', label: 'Overview', link: 'overview' },
  *     { id: 'csvs', label: 'CSVs', count: 4, link: 'csvs' },
- *     { id: 'recs', label: 'Recommendations', count: 1, countTone: 'warning',
+ *     { id: 'recs', label: 'Recommendations', count: 1, countStatus: 'warning',
  *       countLabel: '1 open', link: 'recommendations' },
  *   ];
  *
- * Two ways to be read:
+ * Items are read in two ways:
  * - `mode="links"` (the default): the bar is a `<nav>` of links, gone through
  *   with Tab; the open one has `aria-current="page"`. A tab with no `link`
  *   and no `href` is a button that changes `activeId` in place.
@@ -96,7 +176,7 @@ const HALO_ROOM = 10;
  * Measures: 14/400 (`type-body`, the role at 14), padding 11 22 10 above the
  * 2 px mark; the open tab's word is 500, and every word keeps the room its
  * 500 needs, so opening a tab moves nothing. A count is mono 12, 8 px after
- * the word, tertiary — or the state's colour (`countTone`), with
+ * the word, tertiary — or the state's colour (`countStatus`), with
  * `countLabel` saying it in words. The bar scrolls sideways only when it
  * does not fit (then it clips at the column's edges), and keeps the open tab
  * in view. Keyboard focus is the halo (K-14), with the open tab's mark under
@@ -112,26 +192,55 @@ const HALO_ROOM = 10;
   encapsulation: ViewEncapsulation.None,
   imports: [NgTemplateOutlet, RouterLink, NaifTooltip],
   template: `<div #scroller class="naif-tabs__scroller">
-      @if (mode() === 'tablist') {
+      @if (tabs().length) {
         <div
           class="naif-tabs__bar"
           role="tablist"
           [attr.aria-label]="ariaLabel() || words.sections"
         >
-          @for (tab of tabs(); track tab.id) {
+          @for (tab of tabs(); track tab; let i = $index) {
+            <button
+              type="button"
+              role="tab"
+              class="naif-tab"
+              [class.naif-tab--active]="i === selectedIndex()"
+              [class.naif-tab--off]="tab.disabled()"
+              [id]="tab.buttonId"
+              [attr.data-naif-tab]="'#' + i"
+              [attr.aria-selected]="i === selectedIndex() ? 'true' : 'false'"
+              [attr.aria-controls]="tab.panelId"
+              [attr.aria-disabled]="tab.disabled() ? 'true' : null"
+              [attr.tabindex]="i === rovingIndex() ? 0 : -1"
+              [naifTooltip]="tab.disabled() ? tab.disabledReason() : ''"
+              (focus)="focusIndex.set(i)"
+              (blur)="focusIndex.set(null)"
+              (click)="select(i)"
+              (keydown)="onIndexKeydown($event)"
+            >
+              <span class="naif-tab__label" [attr.data-label]="tab.label()">{{ tab.label() }}</span>
+            </button>
+          }
+        </div>
+      } @else if (mode() === 'tablist') {
+        <div
+          class="naif-tabs__bar"
+          role="tablist"
+          [attr.aria-label]="ariaLabel() || words.sections"
+        >
+          @for (tab of items(); track tab.id) {
             <button
               type="button"
               role="tab"
               class="naif-tab"
               [class.naif-tab--active]="tab.id === activeId()"
-              [class.naif-tab--off]="!!tab.disabledReason"
+              [class.naif-tab--off]="!!tab.disabled"
               [id]="tabId(tab.id)"
               [attr.data-naif-tab]="tab.id"
               [attr.aria-selected]="tab.id === activeId() ? 'true' : 'false'"
               [attr.aria-controls]="panels().has(tab.id) ? panelId(tab.id) : null"
-              [attr.aria-disabled]="tab.disabledReason ? 'true' : null"
+              [attr.aria-disabled]="tab.disabled ? 'true' : null"
               [attr.tabindex]="tab.id === rovingId() ? 0 : -1"
-              [naifTooltip]="tab.disabledReason ?? ''"
+              [naifTooltip]="reason(tab)"
               (focus)="focusId.set(tab.id)"
               (blur)="focusId.set(null)"
               (click)="pick(tab, $event)"
@@ -143,14 +252,14 @@ const HALO_ROOM = 10;
         </div>
       } @else {
         <nav class="naif-tabs__bar" [attr.aria-label]="ariaLabel() || words.sections">
-          @for (tab of tabs(); track tab.id) {
-            @if (tab.disabledReason) {
+          @for (tab of items(); track tab.id) {
+            @if (tab.disabled) {
               <button
                 type="button"
                 class="naif-tab naif-tab--off"
                 aria-disabled="true"
                 [attr.data-naif-tab]="tab.id"
-                [naifTooltip]="tab.disabledReason"
+                [naifTooltip]="reason(tab)"
                 (click)="pick(tab, $event)"
               >
                 <ng-container *ngTemplateOutlet="inner; context: { $implicit: tab }" />
@@ -193,13 +302,14 @@ const HALO_ROOM = 10;
         </nav>
       }
     </div>
+    <div class="naif-tabs__panels"><ng-content /></div>
     <ng-template #inner let-tab>
       <span class="naif-tab__label" [attr.data-label]="tab.label">{{ tab.label }}</span>
       @if (tab.count !== undefined && tab.count !== null && tab.count !== '') {
         <span
           class="naif-tab__count"
-          [class.naif-tab__count--warning]="tab.countTone === 'warning'"
-          [class.naif-tab__count--critical]="tab.countTone === 'critical'"
+          [class.naif-tab__count--warning]="tab.countStatus === 'warning'"
+          [class.naif-tab__count--critical]="tab.countStatus === 'critical'"
           [attr.aria-hidden]="tab.countLabel ? 'true' : null"
           >{{ countText(tab.count) }}</span
         >
@@ -215,6 +325,17 @@ const HALO_ROOM = 10;
       .naif-tabs {
         display: block;
         min-width: 0;
+      }
+      /* Written tabs: their panels under the bar, 16px down. */
+      .naif-tabs__panels {
+        padding-block-start: 16px;
+      }
+      .naif-tabs__panels:empty,
+      .naif-tab-panel[hidden] {
+        display: none;
+      }
+      .naif-tab-panel {
+        display: block;
       }
       /* The scroller reaches 10 px above and below the bar, room for the
          focus halo; the bar itself sits exactly where the tabs element is.
@@ -370,12 +491,21 @@ export class NaifTabs {
   private readonly uid = `naif-tabs-${NaifTabs.next++}`;
   private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
 
-  /** The sections, in order. */
-  readonly tabs = input.required<readonly NaifTab[]>();
-  /** Each router link split for `routerLink`, made once per tabs array. */
+  /** The `naif-tab` children, in order: written in place, they make the bar. */
+  readonly tabs = contentChildren(NaifTab);
+  /** The open `naif-tab`'s index (two-way). */
+  readonly selectedIndex = model(0);
+  /**
+   * Closed `naif-tab`s keep their content in the page, hidden, instead of
+   * dropping it: what was typed in them stays.
+   */
+  readonly keepAlive = input(false, { transform: booleanAttribute });
+  /** The sections as items, in order, when there are no `naif-tab` children. */
+  readonly items = input<readonly NaifTabItem[]>([]);
+  /** Each router link split for `routerLink`, made once per items array. */
   protected readonly routes = computed(() => {
-    const out = new Map<NaifTab, NaifLinkParts>();
-    for (const t of this.tabs())
+    const out = new Map<NaifTabItem, NaifLinkParts>();
+    for (const t of this.items())
       if (t.link !== undefined) out.set(t, naifLinkParts(t.link, t.queryParams, t.fragment));
     return out;
   });
@@ -394,7 +524,7 @@ export class NaifTabs {
 
   /** The one tab stop of a tablist: the focused tab, else the open one, else the first. */
   protected readonly rovingId = computed(() => {
-    const tabs = this.tabs();
+    const tabs = this.items();
     const has = (id: string | null) => id !== null && tabs.some((t) => t.id === id);
     const focus = this.focusId();
     if (has(focus)) return focus;
@@ -410,11 +540,23 @@ export class NaifTabs {
   constructor() {
     afterRenderEffect(() => {
       this.tabs();
+      this.items();
       this.mode();
       untracked(() => this.watchSize());
     });
     // Keep the open tab in the bar's view; the page itself never scrolls.
-    afterRenderEffect(() => this.reveal(this.activeId()));
+    afterRenderEffect(() =>
+      this.reveal(this.tabs().length ? '#' + this.selectedIndex() : this.activeId()),
+    );
+    // Each written tab is open or not, keeps its content or not, as the bar says.
+    effect(() => {
+      const open = this.selectedIndex();
+      const keep = this.keepAlive();
+      this.tabs().forEach((tab, i) => {
+        tab.setActive(i === open);
+        tab.setKeepAlive(keep);
+      });
+    });
     this.destroyRef.onDestroy(() => {
       this.observer?.disconnect();
       this.navigation?.unsubscribe();
@@ -492,8 +634,13 @@ export class NaifTabs {
     return typeof count === 'number' ? this.numbers().format(count) : count;
   }
 
-  protected pick(tab: NaifTab, event: MouseEvent): void {
-    if (tab.disabledReason) {
+  /** Why the tab is not open, only while it is not: `disabled` decides (K-64). */
+  protected reason(tab: NaifTabItem): string {
+    return tab.disabled ? (tab.disabledReason ?? '') : '';
+  }
+
+  protected pick(tab: NaifTabItem, event: MouseEvent): void {
+    if (tab.disabled) {
       event.preventDefault();
       return;
     }
@@ -523,9 +670,62 @@ export class NaifTabs {
     });
   }
 
-  protected onKeydown(event: KeyboardEvent): void {
+  /** Opens the written tab at `index`, unless it is disabled. */
+  select(index: number): void {
+    const tab = this.tabs()[index];
+    if (tab && !tab.disabled()) this.selectedIndex.set(index);
+  }
+
+  /** The written tab that has the focus. */
+  protected readonly focusIndex = signal<number | null>(null);
+  /** The one tab stop of the written tabs: the focused one, else the open one, else the first. */
+  protected readonly rovingIndex = computed(() => {
+    const count = this.tabs().length;
+    const focus = this.focusIndex();
+    if (focus !== null && focus < count) return focus;
+    const open = this.selectedIndex();
+    return open >= 0 && open < count ? open : 0;
+  });
+
+  /**
+   * ← → move and open (mirrored right to left), Home and End go to the
+   * ends; a disabled tab is visited, so its reason can be read, not opened.
+   */
+  protected onIndexKeydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const tabs = this.tabs();
+    if (!tabs.length) return;
+    const at = this.rovingIndex();
+    const rtl =
+      this.host.ownerDocument.defaultView?.getComputedStyle(this.host).direction === 'rtl';
+    const next = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const prev = rtl ? 'ArrowRight' : 'ArrowLeft';
+    let to: number;
+    switch (event.key) {
+      case next:
+        to = (at + 1) % tabs.length;
+        break;
+      case prev:
+        to = (at - 1 + tabs.length) % tabs.length;
+        break;
+      case 'Home':
+        to = 0;
+        break;
+      case 'End':
+        to = tabs.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    this.focusIndex.set(to);
+    this.select(to);
+    this.elementOf('#' + to)?.focus();
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const tabs = this.items();
     if (!tabs.length) return;
     const at = Math.max(
       0,
@@ -556,7 +756,7 @@ export class NaifTabs {
     const tab = tabs[to];
     this.focusId.set(tab.id);
     // Selection follows focus; a tab not open to this user is only visited.
-    if (!tab.disabledReason) this.activeId.set(tab.id);
+    if (!tab.disabled) this.activeId.set(tab.id);
     this.elementOf(tab.id)?.focus();
   }
 
@@ -591,7 +791,7 @@ function slug(id: string): string {
  * A tab's panel, in a `mode="tablist"` bar: `role="tabpanel"`, its id, named
  * by its tab, one tab stop. The page decides whether it is drawn (`@if`).
  *
- *   <naif-tabs #sections mode="tablist" [tabs]="tabs" [(activeId)]="open" />
+ *   <naif-tabs #sections mode="tablist" [items]="tabs" [(activeId)]="open" />
  *   @if (open() === 'overview') {
  *     <section naifTabPanel="overview" [naifTabPanelOf]="sections">…</section>
  *   }

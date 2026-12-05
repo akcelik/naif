@@ -1,19 +1,26 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifAccordion, NaifAccordionMeta, NaifAccordionPanel } from './accordion';
+import type { NaifStatus } from '@akcelik/naif/core';
+import { NaifAccordion, NaifAccordionPanel, NaifAccordionPanelMeta } from './accordion';
 
 @Component({
-  imports: [NaifAccordion, NaifAccordionPanel, NaifAccordionMeta],
+  imports: [NaifAccordion, NaifAccordionPanel, NaifAccordionPanelMeta],
   template: `
-    <naif-accordion-panel class="fold" heading="How deliveries are signed">
+    <naif-accordion-panel class="fold" title="How deliveries are signed" variant="quiet">
       <p>Each delivery is signed with HMAC-SHA256.</p>
     </naif-accordion-panel>
+    <naif-accordion-panel class="boxed" title="VLAN 1200" [status]="status()">
+      Storage traffic
+    </naif-accordion-panel>
+    <naif-accordion-panel class="uistruct" heading="Older runs" appearance="quiet">
+      Run 409
+    </naif-accordion-panel>
     <naif-accordion>
-      <naif-accordion-panel class="disk" heading="Disk 2 · data.vhdx" [(expanded)]="open">
-        <span naifAccordionMeta class="changed">Changed</span>
+      <naif-accordion-panel class="disk" title="Disk 2 · data.vhdx" [(expanded)]="open">
+        <span naifAccordionPanelMeta class="changed">Changed</span>
         <input aria-label="Size" />
       </naif-accordion-panel>
-      <naif-accordion-panel class="nic" heading="Network adapter 1" [headingLevel]="2">
+      <naif-accordion-panel class="nic" title="Network adapter 1" [level]="2">
         Adapter
       </naif-accordion-panel>
     </naif-accordion>
@@ -21,6 +28,7 @@ import { NaifAccordion, NaifAccordionMeta, NaifAccordionPanel } from './accordio
 })
 class Host {
   open = signal(false);
+  status = signal<NaifStatus>('neutral');
 }
 
 function setup() {
@@ -125,5 +133,39 @@ describe('NaifAccordionPanel', () => {
     fixture.detectChanges();
     expect(button('disk').getAttribute('aria-expanded')).toBe('true');
     expect(button('nic').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('takes UIStruct’s names: heading for title, appearance for variant', () => {
+    const { panel, button } = setup();
+    expect(button('uistruct').textContent?.trim()).toBe('Older runs');
+    expect(panel('uistruct').classList).toContain('naif-accordion-panel--quiet');
+    expect(panel('uistruct').classList).not.toContain('naif-accordion-panel--boxed');
+    expect(panel('uistruct').hasAttribute('title'), 'no native tooltip (K-13)').toBe(false);
+  });
+
+  it('boxed on its own by default; in a stack every panel is a row', () => {
+    const { panel } = setup();
+    expect(panel('boxed').classList).toContain('naif-accordion-panel--boxed');
+    expect(panel('fold').classList).not.toContain('naif-accordion-panel--boxed');
+    expect(panel('disk').classList).not.toContain('naif-accordion-panel--boxed');
+  });
+
+  it('status: a dot and its word beside the title, outside the button, describing it', () => {
+    const { fixture, host, panel, button } = setup();
+    expect(panel('boxed').querySelector('naif-status-dot'), 'neutral: no dot').toBeNull();
+    expect(button('boxed').hasAttribute('aria-describedby')).toBe(false);
+    host.status.set('critical');
+    fixture.detectChanges();
+    const dot = panel('boxed').querySelector(
+      '.naif-accordion-panel__meta > naif-status-dot',
+    ) as HTMLElement;
+    expect(dot.classList).toContain('naif-status-dot--critical');
+    expect(dot.textContent?.trim()).toBe('Critical');
+    expect(button('boxed').contains(dot)).toBe(false);
+    expect(button('boxed').getAttribute('aria-describedby')).toBe(
+      (dot.parentElement as HTMLElement).id,
+    );
+    expect(button('boxed').textContent?.trim(), 'named by the title alone').toBe('VLAN 1200');
+    expect(panel('boxed').getAttribute('data-status')).toBe('critical');
   });
 });

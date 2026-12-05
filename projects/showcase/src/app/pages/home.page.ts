@@ -71,18 +71,18 @@ interface Concept {
             </li>
             <li>
               <p class="step">Temayı <code>angular.json</code>'daki stillere ekleyin.</p>
-              <naif-code [code]="themeCss" label="angular.json" language="json" />
+              <naif-code [code]="themeCss" title="angular.json" language="json" />
             </li>
             <li>
               <p class="step">Bileşeni içe aktarın ve şablonda kullanın.</p>
-              <naif-code [code]="use" label="toolbar.ts" language="ts" />
+              <naif-code [code]="use" title="toolbar.ts" language="ts" />
             </li>
             <li>
               <p class="step">
                 İsteğe bağlı: kayıtlı tema ve yoğunluk ilk boyamadan önce gelsin diye bu betiği
                 <code>index.html</code>'in <code>&lt;head&gt;</code>'ine koyun.
               </p>
-              <naif-code [code]="boot" label="index.html" language="html" wrap />
+              <naif-code [code]="boot" title="index.html" language="html" wrap />
             </li>
           </ol>
           <a class="more" [href]="readme">Kullanımın tamamı README'de</a>

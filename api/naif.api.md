@@ -14,6 +14,7 @@ export * from "@akcelik/naif/theme";
 export * from "@akcelik/naif/glyph";
 export * from "@akcelik/naif/button";
 export * from "@akcelik/naif/field";
+export * from "@akcelik/naif/copy";
 export * from "@akcelik/naif/checkbox";
 export * from "@akcelik/naif/radio";
 export * from "@akcelik/naif/toggle";
@@ -37,6 +38,8 @@ export * from "@akcelik/naif/stat-strip";
 export * from "@akcelik/naif/alert";
 export * from "@akcelik/naif/sheet";
 export * from "@akcelik/naif/card";
+export * from "@akcelik/naif/object-card";
+export * from "@akcelik/naif/description-list";
 export * from "@akcelik/naif/property-sheet";
 export * from "@akcelik/naif/list";
 export * from "@akcelik/naif/code";
@@ -123,28 +126,37 @@ export { naifIconSize };
 ## @akcelik/naif/accordion
 
 ```ts
-@Directive
-  selector: "[naifAccordionMeta]"
-export declare class NaifAccordionMeta {
-}
-@Component
-  selector: "naif-accordion-panel"
-  input heading required
-  input headingLevel
-  input expanded
-  output expandedChange (expanded)
-  content [naifAccordionMeta]
-  content *
-export declare class NaifAccordionPanel {
-    readonly heading: import("@angular/core").InputSignal<string>;
-    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
-    readonly expanded: import("@angular/core").ModelSignal<boolean>;
-    toggle(): void;
-}
+export type NaifAccordionPanelVariant = 'boxed' | 'quiet';
 @Component
   selector: "naif-accordion"
   content *
 export declare class NaifAccordion {
+}
+@Directive
+  selector: "[naifAccordionPanelMeta]"
+export declare class NaifAccordionPanelMeta {
+}
+@Component
+  selector: "naif-accordion-panel"
+  input title
+  input heading
+  input level
+  input status
+  input expanded
+  input variant
+  input appearance
+  output expandedChange (expanded)
+  content [naifAccordionPanelMeta]
+  content *
+export declare class NaifAccordionPanel {
+    readonly title: import("@angular/core").InputSignal<string | undefined>;
+    readonly heading: import("@angular/core").InputSignal<string | undefined>;
+    readonly level: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly status: import("@angular/core").InputSignal<NaifStatus>;
+    readonly expanded: import("@angular/core").ModelSignal<boolean>;
+    readonly variant: import("@angular/core").InputSignal<NaifAccordionPanelVariant | undefined>;
+    readonly appearance: import("@angular/core").InputSignal<NaifAccordionPanelVariant | undefined>;
+    toggle(): void;
 }
 ```
 
@@ -237,6 +249,17 @@ export interface NaifCrumb {
     queryParams?: Params;
     fragment?: string;
 }
+@Component
+  selector: "naif-breadcrumb-item"
+  input current
+  input interactive
+  output activated
+  content *
+export declare class NaifBreadcrumbItem {
+    readonly current: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly activated: import("@angular/core").OutputEmitterRef<void>;
+}
 type Slot = {
     crumb: NaifCrumb;
     fold?: undefined;
@@ -246,16 +269,19 @@ type Slot = {
 };
 @Component
   selector: "naif-breadcrumb"
-  input items required
+  input items
   input current
   input max
   input aria-label (ariaLabel)
+  input regionLabel
   input foldLabel
+  content *
 export declare class NaifBreadcrumb {
     readonly items: import("@angular/core").InputSignal<readonly NaifCrumb[]>;
     readonly current: import("@angular/core").InputSignal<string>;
     readonly max: import("@angular/core").InputSignal<number>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly regionLabel: import("@angular/core").InputSignal<string>;
     readonly foldLabel: import("@angular/core").InputSignal<string>;
 }
 ```
@@ -308,65 +334,85 @@ export declare class NaifButtonGroup {
 ## @akcelik/naif/card
 
 ```ts
-export type NaifCardTone = 'neutral' | 'warning' | 'critical';
-export type NaifCardVariant = 'default' | 'compact';
-@Component
-  selector: "div[naif-card-measure]"
-  input label required
-  input value
-  input unit
-  input tone
-  input toneLabel
-export declare class NaifCardMeasure {
-    readonly label: InputSignal<string>;
-    readonly value: InputSignal<string | number | null | undefined>;
-    readonly unit: InputSignal<string>;
-    readonly tone: InputSignal<NaifCardTone>;
-    readonly toneLabel: InputSignal<string>;
-}
-@Directive
-  selector: "[naifCardContext]"
-export declare class NaifCardContext {
-}
-@Directive
-  selector: "[naifCardActions]"
-export declare class NaifCardActions {
-}
+export type NaifCardHeaderVariant = 'title' | 'overline';
+export type NaifCardHeaderLevel = 2 | 3 | 4 | 5 | 6 | null;
 @Component
   selector: "naif-card"
-  input kind required
-  input icon
-  input name required
-  input context
   input status
-  input statusText
-  input stale
-  input asOf
-  input href
+  input interactive
   input selected
-  input variant
-  input summary
-  input mono
-  output opened
-  content [naif-card-measure]
-  content [naifCardContext]
-  content [naifCardActions]
+  input dense
+  input fill
+  input loading
+  input collapsible
+  input headerToggles
+  input collapsed
+  output collapsedChange (collapsed)
+  content *
 export declare class NaifCard {
-    readonly kind: InputSignal<NaifKind>;
-    readonly icon: InputSignal<NaifIconKey | null>;
-    readonly name: InputSignal<string>;
-    readonly context: InputSignal<string>;
-    readonly status: InputSignal<NaifStatus | NaifStatusExtra>;
-    readonly statusText: InputSignal<string>;
-    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly asOf: InputSignal<string | Date | null | undefined>;
-    readonly href: InputSignal<string | null | undefined>;
+    readonly status: InputSignal<NaifStatus>;
+    readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly selected: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly variant: InputSignal<NaifCardVariant>;
-    readonly summary: InputSignal<string>;
-    readonly mono: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
-    readonly opened: import("@angular/core").OutputEmitterRef<MouseEvent>;
-    constructor();
+    readonly dense: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly fill: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly headerToggles: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly collapsed: import("@angular/core").ModelSignal<boolean>;
+    toggle(): void;
+}
+@Directive
+  selector: "[naifCardHeaderLeading]"
+export declare class NaifCardHeaderLeading {
+}
+@Directive
+  selector: "[naifCardHeaderMeta]"
+export declare class NaifCardHeaderMeta {
+}
+@Directive
+  selector: "[naifCardHeaderNote]"
+export declare class NaifCardHeaderNote {
+}
+@Directive
+  selector: "[naifCardHeaderActions]"
+export declare class NaifCardHeaderActions {
+}
+@Component
+  selector: "naif-card-header"
+  input icon
+  input title
+  input heading
+  input variant
+  input appearance
+  input level
+  input wrap
+  input collapseLabel
+  input expandLabel
+  content [naifCardHeaderLeading]
+  content [naifCardHeaderMeta]
+  content *
+  content [naifCardHeaderNote]
+  content [naifCardHeaderActions]
+export declare class NaifCardHeader {
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly title: InputSignal<string>;
+    readonly heading: InputSignal<string>;
+    readonly variant: InputSignal<NaifCardHeaderVariant | undefined>;
+    readonly appearance: InputSignal<NaifCardHeaderVariant | undefined>;
+    readonly level: InputSignal<NaifCardHeaderLevel>;
+    readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly collapseLabel: InputSignal<string>;
+    readonly expandLabel: InputSignal<string>;
+}
+@Component
+  selector: "naif-card-block"
+  content *
+export declare class NaifCardBlock {
+}
+@Component
+  selector: "naif-card-footer"
+  content *
+export declare class NaifCardFooter {
 }
 @Component
   selector: "naif-card-grid"
@@ -1020,23 +1066,51 @@ export declare class NaifChips extends NaifFieldControl implements ControlValueA
 ## @akcelik/naif/code
 
 ```ts
+@Directive
+  selector: "[naifCode]"
+  input copyable
+  input value
+  input wrap
+  input copyLabel
+export declare class NaifCodeInline {
+    readonly copyable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: import("@angular/core").InputSignal<string>;
+    readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copyLabel: import("@angular/core").InputSignal<string>;
+    constructor();
+}
 @Component
   selector: "naif-code"
   input code required
-  input label
+  input title
   input language
   input copyable
   input wrap
   input lineNumbers
   input maxLines
+  input maxHeight
+  input collapsible
+  input collapsed
+  input collapseLabel
+  input expandLabel
+  input ariaLabel
+  input regionLabel
+  output collapsedChange (collapsed)
 export declare class NaifCode {
     readonly code: import("@angular/core").InputSignal<string>;
-    readonly label: import("@angular/core").InputSignal<string>;
+    readonly title: import("@angular/core").InputSignal<string>;
     readonly language: import("@angular/core").InputSignal<string>;
     readonly copyable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly lineNumbers: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly maxLines: import("@angular/core").InputSignal<number | null>;
+    readonly maxHeight: import("@angular/core").InputSignal<number | null>;
+    readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly collapsed: import("@angular/core").ModelSignal<boolean>;
+    readonly collapseLabel: import("@angular/core").InputSignal<string>;
+    readonly expandLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly regionLabel: import("@angular/core").InputSignal<string>;
     constructor();
 }
 ```
@@ -1283,6 +1357,31 @@ export interface NaifConfirmRef {
 export declare class NaifConfirm {
     confirm(options: NaifConfirmOptions): Promise<boolean>;
     open(options: NaifConfirmOptions): NaifConfirmRef;
+}
+```
+
+## @akcelik/naif/copy
+
+```ts
+@Component
+  selector: "naif-copy"
+  input text required
+  input label
+  input ariaLabel
+  input copyLabel
+  input copiedLabel
+  input failedLabel
+  output copied
+export declare class NaifCopy {
+    readonly text: import("@angular/core").InputSignal<string | (() => string)>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly copyLabel: import("@angular/core").InputSignal<string>;
+    readonly copiedLabel: import("@angular/core").InputSignal<string>;
+    readonly failedLabel: import("@angular/core").InputSignal<string>;
+    readonly copied: import("@angular/core").OutputEmitterRef<string>;
+    constructor();
+    copy(): void;
 }
 ```
 
@@ -1927,6 +2026,100 @@ export declare class NaifDatetimePicker extends NaifFieldControl implements Cont
 }
 ```
 
+## @akcelik/naif/description-list
+
+```ts
+export interface NaifDescItem {
+    label: string;
+    value?: string | number;
+    mono?: boolean;
+    muted?: boolean;
+}
+export type NaifDescAlign = 'between' | 'start' | 'grid';
+@Directive
+  selector: "[naifDescActions]"
+export declare class NaifDescActions {
+}
+@Component
+  selector: "naif-desc, div[naifDesc]"
+  input label required
+  input mono
+  input muted
+  input status
+  input statusLabel
+  input icon
+  input description
+  input note
+  input href
+  input routerLink
+  input queryParams
+  input queryParamsHandling
+  input fragment
+  input target
+  input copyable
+  input copyLabel
+  input editable
+  input value
+  input unit
+  input hint
+  input inputLabel
+  input inputmode
+  input editLabel
+  input saveLabel
+  input cancelLabel
+  input editing
+  output editingChange (editing)
+  output saved
+  output canceled
+  content *
+  content [naifDescActions]
+export declare class NaifDesc {
+    readonly label: InputSignal<string>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly muted: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly status: InputSignal<NaifStatus | null>;
+    readonly statusLabel: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly description: InputSignal<string>;
+    readonly note: InputSignal<string>;
+    readonly href: InputSignal<string>;
+    readonly routerLink: InputSignal<NaifRouterLink | null>;
+    readonly queryParams: InputSignal<Params | null>;
+    readonly queryParamsHandling: InputSignal<QueryParamsHandling | null>;
+    readonly fragment: InputSignal<string>;
+    readonly target: InputSignal<string>;
+    readonly copyable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly copyLabel: InputSignal<string>;
+    readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly value: InputSignal<string | number | null | undefined>;
+    readonly unit: InputSignal<string>;
+    readonly hint: InputSignal<string>;
+    readonly inputLabel: InputSignal<string>;
+    readonly inputmode: InputSignal<string | null>;
+    readonly editLabel: InputSignal<string>;
+    readonly saveLabel: InputSignal<string>;
+    readonly cancelLabel: InputSignal<string>;
+    readonly editing: import("@angular/core").ModelSignal<boolean>;
+    readonly saved: import("@angular/core").OutputEmitterRef<string>;
+    readonly canceled: import("@angular/core").OutputEmitterRef<void>;
+    edit(): void;
+}
+@Component
+  selector: "naif-description-list"
+  input items
+  input inline
+  input align
+  input labelWidth
+  content *
+export declare class NaifDescriptionList implements ɵNaifEditGroup {
+    readonly items: InputSignal<readonly NaifDescItem[]>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly align: InputSignal<NaifDescAlign>;
+    readonly labelWidth: InputSignal<string | null>;
+    readonly editingRow: Signal<NaifDesc | null>;
+}
+```
+
 ## @akcelik/naif/diff
 
 ```ts
@@ -1993,9 +2186,11 @@ export declare class NaifDiff {
 ```ts
 @Component
   selector: "naif-divider"
+  input orientation
   input vertical
   content *
 export declare class NaifDivider {
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical" | undefined>;
     readonly vertical: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
 ```
@@ -2387,16 +2582,6 @@ export declare class NaifReadonly {
     readonly copyLabel: import("@angular/core").InputSignal<string>;
     readonly copiedLabel: import("@angular/core").InputSignal<string>;
 }
-@Component
-  selector: "naif-copy"
-  input text required
-  input label
-  input copiedLabel
-export declare class NaifCopy {
-    readonly text: import("@angular/core").InputSignal<string | (() => string)>;
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly copiedLabel: import("@angular/core").InputSignal<string>;
-}
 ```
 
 ## @akcelik/naif/file
@@ -2674,7 +2859,6 @@ export declare class NaifHeatmap {
 ## @akcelik/naif/hero
 
 ```ts
-export type NaifHeroStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 @Directive
   selector: "[naifHeroMeta]"
 export declare class NaifHeroMeta {
@@ -2687,16 +2871,18 @@ export declare class NaifHeroActions {
   selector: "naif-hero"
   input status
   input icon
-  input heading required
+  input title
+  input heading
   input dense
   input live
   content *
   content [naifHeroMeta]
   content [naifHeroActions]
 export declare class NaifHero {
-    readonly status: InputSignal<NaifHeroStatus>;
+    readonly status: InputSignal<NaifStatus>;
     readonly icon: InputSignal<NaifIconKey | ''>;
-    readonly heading: InputSignal<string>;
+    readonly title: InputSignal<string | undefined>;
+    readonly heading: InputSignal<string | undefined>;
     readonly dense: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly live: import("@angular/core").InputSignalWithTransform<boolean | "assertive" | "polite", unknown>;
 }
@@ -3183,22 +3369,22 @@ export declare class NaifLedger {
 
 ```ts
 @Directive
-  selector: "[naifListLead]"
-export declare class NaifListLead {
+  selector: "[naifListItemLeading]"
+export declare class NaifListItemLeading {
 }
 @Directive
-  selector: "[naifListDetail]"
+  selector: "[naifListItemDescription]"
   input mono
-export declare class NaifListDetail {
+export declare class NaifListItemDescription {
     readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
 @Directive
-  selector: "[naifListMeta]"
-export declare class NaifListMeta {
+  selector: "[naifListItemMeta]"
+export declare class NaifListItemMeta {
 }
 @Directive
-  selector: "[naifListAction]"
-export declare class NaifListAction {
+  selector: "[naifListItemTrailing]"
+export declare class NaifListItemTrailing {
 }
 @Directive
   selector: "a[naifListLink], button[naifListLink]"
@@ -3207,20 +3393,49 @@ export declare class NaifListLink {
     readonly current: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
 @Component
-  selector: "li[naif-list-item]"
+  selector: "naif-list-item, li[naif-list-item]"
   input mono
-  content [naifListLead]
+  input interactive
+  input wrap
+  input disabled
+  input disabledReason
+  input selected
+  input status
+  output activated
+  content [naifListItemLeading]
   content *
-  content [naifListDetail]
-  content [naifListMeta]
-  content [naifListAction]
+  content [naifListItemDescription]
+  content [naifListItemMeta]
+  content [naifListItemTrailing]
 export declare class NaifListItem {
     readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly interactive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly selected: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly status: import("@angular/core").InputSignal<NaifStatus | null>;
+    readonly activated: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
 }
 @Component
-  selector: "ul[naif-list], ol[naif-list]"
+  selector: "naif-list, ul[naif-list], ol[naif-list]"
+  input dense
+  input wrap
+  input flush
+  input dividers
+  input emptyText
+  input ariaLabel
+  input label
   content *
 export declare class NaifList {
+    readonly dense: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly wrap: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dividers: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string>;
 }
 ```
 
@@ -3686,6 +3901,70 @@ export declare class NaifNumber extends NaifFieldControl implements ControlValue
 }
 ```
 
+## @akcelik/naif/object-card
+
+```ts
+export type NaifObjectCardVariant = 'default' | 'compact';
+@Component
+  selector: "div[naif-object-card-measure]"
+  input label required
+  input value
+  input unit
+  input status
+  input statusLabel
+export declare class NaifObjectCardMeasure {
+    readonly label: InputSignal<string>;
+    readonly value: InputSignal<string | number | null | undefined>;
+    readonly unit: InputSignal<string>;
+    readonly status: InputSignal<NaifStatus>;
+    readonly statusLabel: InputSignal<string>;
+}
+@Directive
+  selector: "[naifObjectCardContext]"
+export declare class NaifObjectCardContext {
+}
+@Directive
+  selector: "[naifObjectCardActions]"
+export declare class NaifObjectCardActions {
+}
+@Component
+  selector: "naif-object-card"
+  input kind required
+  input icon
+  input name required
+  input context
+  input status
+  input statusText
+  input stale
+  input asOf
+  input href
+  input selected
+  input variant
+  input summary
+  input mono
+  output opened
+  content [naif-object-card-measure]
+  content [naifObjectCardContext]
+  content [naifObjectCardActions]
+export declare class NaifObjectCard {
+    readonly kind: InputSignal<NaifKind>;
+    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly name: InputSignal<string>;
+    readonly context: InputSignal<string>;
+    readonly status: InputSignal<NaifStatus | NaifStatusExtra>;
+    readonly statusText: InputSignal<string>;
+    readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly asOf: InputSignal<string | Date | null | undefined>;
+    readonly href: InputSignal<string | null | undefined>;
+    readonly selected: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly variant: InputSignal<NaifObjectCardVariant>;
+    readonly summary: InputSignal<string>;
+    readonly mono: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly opened: import("@angular/core").OutputEmitterRef<MouseEvent>;
+    constructor();
+}
+```
+
 ## @akcelik/naif/overlay
 
 ```ts
@@ -3744,23 +4023,45 @@ export declare class NaifLayer {
 ## @akcelik/naif/page-header
 
 ```ts
+@Directive
+  selector: "[naifPageHeaderCrumbs]"
+export declare class NaifPageHeaderCrumbs {
+}
+@Directive
+  selector: "[naifPageHeaderActions]"
+export declare class NaifPageHeaderActions {
+}
+@Directive
+  selector: "[naifPageHeaderTitleMeta]"
+export declare class NaifPageHeaderTitleMeta {
+}
 @Component
   selector: "naif-page-header"
   input kind
   input icon
   input context
   input label
-  input heading required
+  input title required
+  input description
+  input subtitle
+  input divider
   input level
-  content naif-badge
+  input size
+  content [naifPageHeaderCrumbs]
+  content [naifPageHeaderTitleMeta]
+  content [naifPageHeaderActions]
   content *
 export declare class NaifPageHeader {
     readonly kind: InputSignal<NaifKind | null>;
-    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly icon: InputSignal<NaifIconKey | '' | null>;
     readonly context: InputSignal<string>;
     readonly label: InputSignal<string>;
-    readonly heading: InputSignal<string>;
+    readonly title: InputSignal<string>;
+    readonly description: InputSignal<string>;
+    readonly subtitle: InputSignal<string>;
+    readonly divider: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly level: InputSignal<1 | 2 | 3 | 4>;
+    readonly size: InputSignal<"page" | "pane">;
 }
 ```
 
@@ -3906,72 +4207,23 @@ export declare class NaifProductSwitcher {
 ## @akcelik/naif/property-sheet
 
 ```ts
-export type NaifPropertyTone = 'neutral' | 'warning' | 'critical';
-@Directive
-  selector: "[naifPropertyAction]"
-export declare class NaifPropertyAction {
-}
-@Component
-  selector: "div[naif-property]"
-  input label required
-  input mono
-  input copy
-  input copyLabel
-  input tone
-  input toneLabel
-  input editable
-  input value
-  input unit
-  input helper
-  input inputLabel
-  input inputmode
-  input editLabel
-  input saveLabel
-  input cancelLabel
-  input editing
-  output editingChange (editing)
-  output saved
-  output canceled
-  content *
-  content [naifPropertyAction]
-export declare class NaifProperty {
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly mono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly copy: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly copyLabel: import("@angular/core").InputSignal<string>;
-    readonly tone: import("@angular/core").InputSignal<NaifPropertyTone>;
-    readonly toneLabel: import("@angular/core").InputSignal<string>;
-    readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly value: import("@angular/core").InputSignal<string | number | null | undefined>;
-    readonly unit: import("@angular/core").InputSignal<string>;
-    readonly helper: import("@angular/core").InputSignal<string>;
-    readonly inputLabel: import("@angular/core").InputSignal<string>;
-    readonly inputmode: import("@angular/core").InputSignal<string | null>;
-    readonly editLabel: import("@angular/core").InputSignal<string>;
-    readonly saveLabel: import("@angular/core").InputSignal<string>;
-    readonly cancelLabel: import("@angular/core").InputSignal<string>;
-    readonly editing: import("@angular/core").ModelSignal<boolean>;
-    readonly saved: import("@angular/core").OutputEmitterRef<string>;
-    readonly canceled: import("@angular/core").OutputEmitterRef<void>;
-    edit(): void;
-}
 @Component
   selector: "naif-property-sheet"
-  input heading required
-  input headingLevel
+  input title required
+  input level
   input editable
   input editLabel
   input editingNote
   output editRequested
   content *
-export declare class NaifPropertySheet {
-    readonly heading: import("@angular/core").InputSignal<string>;
-    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+export declare class NaifPropertySheet implements ɵNaifEditGroup {
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly level: import("@angular/core").InputSignal<NaifHeadingLevel>;
     readonly editable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly editLabel: import("@angular/core").InputSignal<string>;
     readonly editingNote: import("@angular/core").InputSignal<string>;
     readonly editRequested: import("@angular/core").OutputEmitterRef<void>;
-    readonly editingRow: Signal<NaifProperty | null>;
+    readonly editingRow: Signal<NaifDesc | null>;
 }
 @Component
   selector: "naif-property-grid"
@@ -4190,6 +4442,7 @@ export declare class NaifSearchbox extends NaifFieldControl implements ControlVa
 ## @akcelik/naif/section-header
 
 ```ts
+export type NaifSectionHeaderVariant = 'title' | 'overline';
 @Directive
   selector: "[naifSectionHeaderMeta]"
 export declare class NaifSectionHeaderMeta {
@@ -4200,19 +4453,23 @@ export declare class NaifSectionHeaderActions {
 }
 @Component
   selector: "naif-section-header"
-  input heading required
+  input title
+  input heading
   input description
-  input headingLevel
+  input level
+  input variant
   input appearance
   input divider
   content [naifSectionHeaderMeta]
   content [naifSectionHeaderActions]
   content *
 export declare class NaifSectionHeader {
+    readonly title: import("@angular/core").InputSignal<string>;
     readonly heading: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
-    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
-    readonly appearance: import("@angular/core").InputSignal<"title" | "overline">;
+    readonly level: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly variant: import("@angular/core").InputSignal<NaifSectionHeaderVariant | undefined>;
+    readonly appearance: import("@angular/core").InputSignal<NaifSectionHeaderVariant | undefined>;
     readonly divider: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
 ```
@@ -4332,18 +4589,18 @@ export declare class NaifSheetFooter {
 }
 @Component
   selector: "naif-sheet"
-  input heading
+  input title
   input context
-  input headingLevel
-  input note
+  input level
+  input description
   content [naifSheetActions]
   content *
   content naif-sheet-footer
 export declare class NaifSheet {
-    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly title: import("@angular/core").InputSignal<string>;
     readonly context: import("@angular/core").InputSignal<string>;
-    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
-    readonly note: import("@angular/core").InputSignal<string>;
+    readonly level: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly description: import("@angular/core").InputSignal<string>;
 }
 ```
 
@@ -5145,32 +5402,56 @@ export declare class NaifTable {
 ## @akcelik/naif/tabs
 
 ```ts
-export type NaifTabCountTone = 'neutral' | 'warning' | 'critical';
-export interface NaifTab {
+export type NaifTabCountStatus = 'neutral' | 'warning' | 'critical';
+export interface NaifTabItem {
     id: string;
     label: string;
     count?: number | string | null;
-    countTone?: NaifTabCountTone;
+    countStatus?: NaifTabCountStatus;
     countLabel?: string;
     href?: string;
     link?: NaifRouterLink;
     queryParams?: Params;
     fragment?: string;
+    disabled?: boolean;
     disabledReason?: string;
 }
 @Component
+  selector: "naif-tab"
+  input label required
+  input disabled
+  input disabledReason
+  content *
+export declare class NaifTab {
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly panelId: string;
+    readonly buttonId: string;
+    readonly active: import("@angular/core").Signal<boolean>;
+    readonly keepAlive: import("@angular/core").Signal<boolean>;
+}
+@Component
   selector: "naif-tabs"
-  input tabs required
+  input selectedIndex
+  input keepAlive
+  input items
   input activeId
   input mode
   input aria-label (ariaLabel)
+  output selectedIndexChange (selectedIndex)
   output activeIdChange (activeId)
+  content *
 export declare class NaifTabs {
-    readonly tabs: import("@angular/core").InputSignal<readonly NaifTab[]>;
+    readonly tabs: import("@angular/core").Signal<readonly NaifTab[]>;
+    readonly selectedIndex: import("@angular/core").ModelSignal<number>;
+    readonly keepAlive: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly items: import("@angular/core").InputSignal<readonly NaifTabItem[]>;
     readonly activeId: import("@angular/core").ModelSignal<string | null>;
     readonly mode: import("@angular/core").InputSignal<"links" | "tablist">;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     constructor();
+    select(index: number): void;
 }
 @Directive
   selector: "[naifTabPanel]"
@@ -5226,8 +5507,11 @@ export interface NaifText {
     remove: (what: string) => string;
     copy: (what: string) => string;
     copied: string;
+    copyFailed: string;
     code: string;
     copyCode: string;
+    collapse: string;
+    expand: string;
     edit: string;
     save: string;
     cancel: string;
@@ -5522,12 +5806,12 @@ export declare class NaifTimeRangePicker {
 ```ts
 export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 'critical';
 @Component
-  selector: "ol[naif-timeline], ul[naif-timeline]"
+  selector: "naif-timeline, ol[naif-timeline], ul[naif-timeline]"
   content *
 export declare class NaifTimeline {
 }
 @Component
-  selector: "li[naif-timeline-item]"
+  selector: "naif-timeline-item, li[naif-timeline-item]"
   input title required
   input state
   content *

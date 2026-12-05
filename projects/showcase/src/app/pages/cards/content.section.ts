@@ -161,10 +161,10 @@ import { ForceState } from '../shell/tabs.section';
       <div class="component__label nf-cetvel" lang="en">§6 · Divider</div>
       <h2 id="divider-h" class="component__title">Divider</h2>
       <p class="component__lead">
-        İki içerik akışını ayıran çizgi. Yataydır; <code>vertical</code> onu satır içi şeylerin
-        arasına dikine koyar. İçine bir söz yazılırsa sözcük ortada, iki çizginin arasında bir LABEL
-        olarak durur: iki giriş yolunun arasındaki "or" gibi. Çizgi, listeninki gibi, durduğu yerden
-        gelir.
+        İki içerik akışını ayıran çizgi. Yataydır; <code>orientation="vertical"</code> onu satır içi
+        şeylerin arasına dikine koyar. İçine bir söz yazılırsa sözcük ortada, iki çizginin arasında
+        bir LABEL olarak durur: iki giriş yolunun arasındaki "or" gibi. Çizgi, listeninki gibi,
+        durduğu yerden gelir.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -214,9 +214,9 @@ import { ForceState } from '../shell/tabs.section';
           <div class="row">
             <button naif-button size="sm">Start</button>
             <button naif-button size="sm">Stop</button>
-            <naif-divider vertical />
+            <naif-divider orientation="vertical" />
             <button naif-button size="sm" icon="snapshot">Snapshot</button>
-            <naif-divider vertical />
+            <naif-divider orientation="vertical" />
             <naif-badge status="success">Running</naif-badge>
           </div>
         </ng-template>
@@ -226,7 +226,12 @@ import { ForceState } from '../shell/tabs.section';
         of="NaifDivider"
         [rows]="[
           ['naif-divider', 'component', '—', 'Ayıran çizgi; içine yazılan söz ortada durur'],
-          ['vertical', 'boolean', 'false', 'Satır içi şeylerin arasında dikine'],
+          [
+            'orientation',
+            'horizontal | vertical',
+            'horizontal',
+            'vertical: satır içi şeylerin arasında dikine',
+          ],
         ]"
       />
     </section>

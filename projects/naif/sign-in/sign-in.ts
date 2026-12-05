@@ -53,7 +53,7 @@ export type NaifSignInTone = 'neutral' | 'critical';
  *     <div naifSignInAbout><h2>One console for the estate.</h2><p>…</p></div>
  *     <main>
  *       <form>
- *         <naif-page-header heading="Sign in" … />
+ *         <naif-page-header title="Sign in" … />
  *         <naif-field label="Username"><input naif-input autocomplete="username" /></naif-field>
  *         …
  *         <button naif-button variant="primary" type="submit">Sign in</button>

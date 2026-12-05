@@ -62,3 +62,33 @@ describe('NaifTimeline', () => {
     );
   });
 });
+
+describe('NaifTimeline — UIStruct’s element form', () => {
+  @Component({
+    imports: [NaifTimeline, NaifTimelineItem],
+    template: `
+      <naif-timeline>
+        <naif-timeline-item title="Checkpoint taken" state="success">14:02</naif-timeline-item>
+        <naif-timeline-item title="Moving SQL-PRD-01" state="current"
+          >Started 14:05</naif-timeline-item
+        >
+      </naif-timeline>
+    `,
+  })
+  class Written {}
+
+  it('is a list of items, each saying what it is', () => {
+    const fixture = TestBed.createComponent(Written);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const list = el.querySelector('naif-timeline') as HTMLElement;
+    expect(list.classList).toContain('naif-timeline');
+    expect(list.getAttribute('role')).toBe('list');
+    const items = Array.from(list.querySelectorAll('naif-timeline-item'));
+    expect(items.map((i) => i.getAttribute('role'))).toEqual(['listitem', 'listitem']);
+    expect(items[1].getAttribute('aria-current')).toBe('step');
+    expect(items[0].querySelector('.naif-timeline-item__title')?.textContent).toContain(
+      'Checkpoint taken',
+    );
+  });
+});

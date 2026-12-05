@@ -3,18 +3,19 @@ import {
   Component,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   input,
 } from '@angular/core';
 
 /**
  * A line that parts two runs of content (UIStruct `strct-divider`, decision
- * K-54). Horizontal by default; `vertical` stands it up between inline
- * things. A word projected into a horizontal one stands in its middle, a
+ * K-54). Horizontal by default; `orientation="vertical"` stands it up
+ * between inline things. A word projected into a horizontal one stands in its middle, a
  * LABEL between two lines — "or" between two ways of signing in.
  *
  *   <naif-divider />
  *   <naif-divider>or</naif-divider>
- *   <naif-divider vertical />
+ *   <naif-divider orientation="vertical" />
  *
  * The line comes from where it stands, as a list's does (K-42): on the page
  * `line-rule`; inside a card, a sheet, a dialog, a wizard or the sign-in
@@ -29,8 +30,8 @@ import {
   host: {
     class: 'naif-divider',
     role: 'separator',
-    '[class.naif-divider--vertical]': 'vertical()',
-    '[attr.aria-orientation]': "vertical() ? 'vertical' : 'horizontal'",
+    '[class.naif-divider--vertical]': "shown() === 'vertical'",
+    '[attr.aria-orientation]': 'shown()',
   },
   styles: [
     `
@@ -92,6 +93,12 @@ import {
   ],
 })
 export class NaifDivider {
-  /** An upright line between inline things, in place of a level one. */
+  /** `vertical`: an upright line between inline things, in place of a level one. */
+  readonly orientation = input<'horizontal' | 'vertical' | undefined>(undefined);
+  /** UIStruct's name for {@link orientation}: `vertical` is `orientation="vertical"`. */
   readonly vertical = input(false, { transform: booleanAttribute });
+
+  protected readonly shown = computed(
+    () => this.orientation() ?? (this.vertical() ? 'vertical' : 'horizontal'),
+  );
 }

@@ -4,10 +4,13 @@ import {
   DOCUMENT,
   Injector,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   inject,
   input,
+  output,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import {
   ɵNaifLinkParts as NaifLinkParts,
@@ -37,6 +40,52 @@ export interface NaifCrumb {
   fragment?: string;
 }
 
+/**
+ * One level of a trail written in place (UIStruct's breadcrumb item):
+ *
+ *   <naif-breadcrumb>
+ *     <naif-breadcrumb-item><a routerLink="/dc/dc2">DC2</a></naif-breadcrumb-item>
+ *     <naif-breadcrumb-item interactive (activated)="open('volumes')">Volumes</naif-breadcrumb-item>
+ *     <naif-breadcrumb-item current>DC2.TnD.VG.01</naif-breadcrumb-item>
+ *   </naif-breadcrumb>
+ *
+ * Its content is the level: words, or a link of the page's own. `current`
+ * is the page itself (`aria-current="page"`). `interactive` makes the level
+ * a native button that emits `activated` — a trail that does not route, a
+ * folder's path.
+ */
+@Component({
+  selector: 'naif-breadcrumb-item',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [NgTemplateOutlet],
+  template: `<ng-template #words><ng-content /></ng-template>
+    @if (interactive() && !current()) {
+      <button type="button" class="naif-breadcrumb__link" (click)="activated.emit()">
+        <ng-container [ngTemplateOutlet]="words" />
+      </button>
+    } @else {
+      <span [class]="current() ? 'naif-breadcrumb__current' : 'naif-breadcrumb__text'"
+        ><ng-container [ngTemplateOutlet]="words"
+      /></span>
+    }`,
+  host: {
+    class: 'naif-breadcrumb-item',
+    role: 'listitem',
+    '[class.naif-breadcrumb-item--current]': 'current()',
+    '[class.naif-breadcrumb-item--interactive]': 'interactive()',
+    '[attr.aria-current]': "current() ? 'page' : null",
+  },
+})
+export class NaifBreadcrumbItem {
+  /** The page itself: `aria-current="page"`, a step darker. */
+  readonly current = input(false, { transform: booleanAttribute });
+  /** The level is a button that emits `activated`. */
+  readonly interactive = input(false, { transform: booleanAttribute });
+  /** An `interactive` level was activated. */
+  readonly activated = output<void>();
+}
+
 /** A slot of the drawn trail: a level, or the fold that holds the middle. */
 type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: NaifCrumb[] };
 
@@ -61,13 +110,15 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
  *   never folds. Whatever still does not fit wraps onto a second line.
  * - The trail keeps 18 px under itself, the room the spec gives before the
  *   object header.
+ * - Or the levels are written in place, `naif-breadcrumb-item`s, as UIStruct
+ *   writes them; the slashes come between them all the same.
  */
 @Component({
   selector: 'naif-breadcrumb',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [RouterLink, NaifDropdown, NaifDropdownItem, NaifDropdownTrigger],
-  template: `<nav class="naif-breadcrumb__nav" [attr.aria-label]="ariaLabel() || words.breadcrumb">
+  template: `<nav class="naif-breadcrumb__nav" [attr.aria-label]="name()">
     <ol class="naif-breadcrumb__list">
       @for (slot of slots(); track $index; let first = $first) {
         <li class="naif-breadcrumb__item">
@@ -119,6 +170,7 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
           <span class="naif-breadcrumb__current" aria-current="page">{{ current() }}</span>
         </li>
       }
+      <ng-content />
     </ol>
   </nav>`,
   // The name goes to the nav; the element itself carries none (no role).
@@ -143,11 +195,18 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
         padding: 0;
         list-style: none;
       }
-      .naif-breadcrumb__item {
+      .naif-breadcrumb__item,
+      .naif-breadcrumb-item {
         display: inline-flex;
         align-items: baseline;
         gap: 8px;
         min-width: 0;
+      }
+      /* Levels written in place take the same slash, hidden from assistive
+         technology by its empty alternative. */
+      .naif-breadcrumb__list > * + .naif-breadcrumb-item::before {
+        content: '/';
+        content: '/' / '';
       }
       .naif-breadcrumb__link,
       .naif-breadcrumb__text,
@@ -157,13 +216,27 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
       }
       /* A link has no underline; the pointer darkens it. Focus is the halo
          round it (K-14), not a line. */
-      .naif-breadcrumb__link {
+      .naif-breadcrumb__link,
+      .naif-breadcrumb-item a {
         color: inherit;
         text-decoration: none;
       }
-      .naif-breadcrumb__link:is(:hover, [data-naif-state~='hover']) {
+      /* A level that acts is written like a link, not a plate. */
+      button.naif-breadcrumb__link {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+      }
+      .naif-breadcrumb__link:is(:hover, [data-naif-state~='hover']),
+      .naif-breadcrumb-item a:is(:hover, [data-naif-state~='hover']) {
         color: var(--nf-text-primary);
       }
+      .naif-breadcrumb-item a:is(:focus-visible, [data-naif-state~='focus']),
       .naif-breadcrumb__link:is(:focus-visible, [data-naif-state~='focus']),
       .naif-breadcrumb__fold:is(:focus-visible, [data-naif-state~='focus']) {
         outline: 1px solid transparent;
@@ -192,6 +265,7 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
       }
 
       @media (forced-colors: active) {
+        .naif-breadcrumb-item a:is(:hover, [data-naif-state~='hover']),
         .naif-breadcrumb__link:is(:hover, [data-naif-state~='hover']) {
           text-decoration: underline;
         }
@@ -204,17 +278,22 @@ export class NaifBreadcrumb {
   private readonly doc = inject(DOCUMENT);
   private readonly route = inject(ActivatedRoute, { optional: true });
 
-  /** The levels above the page, the top first. */
-  readonly items = input.required<readonly NaifCrumb[]>();
+  /** The levels above the page, the top first; or none, with `naif-breadcrumb-item`s written in place. */
+  readonly items = input<readonly NaifCrumb[]>([]);
   /** The page itself, last, as words with `aria-current="page"`. Empty: the trail ends at the parent. */
   readonly current = input('');
   /** Past this many levels (current included) the middle folds into "…". 0 never folds. */
   readonly max = input(5);
   /** The navigation's name, `aria-label="…"`. Empty: the words' "Breadcrumb". */
   readonly ariaLabel = input('', { alias: 'aria-label' });
+  /** UIStruct's name for {@link ariaLabel}. */
+  readonly regionLabel = input('');
   /** The fold's accessible name. Empty: the words' "More levels". */
   readonly foldLabel = input('');
   protected readonly words = inject(NAIF_TEXT);
+  protected readonly name = computed(
+    () => this.ariaLabel() || this.regionLabel() || this.words.breadcrumb,
+  );
 
   /** Each router link split for `routerLink`, made once per items array. */
   protected readonly routes = computed(() => {

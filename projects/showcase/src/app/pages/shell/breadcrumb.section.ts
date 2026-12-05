@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifBreadcrumb, NaifCrumb } from '@akcelik/naif';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { NaifBreadcrumb, NaifBreadcrumbItem, NaifCrumb } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -16,7 +16,7 @@ export const VG_TRAIL: NaifCrumb[] = [
 @Component({
   selector: 'app-breadcrumb-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifBreadcrumb, ForceState],
+  imports: [Demo, ApiTable, NaifBreadcrumb, NaifBreadcrumbItem, ForceState],
   template: `
     <section class="component" id="breadcrumb" aria-labelledby="breadcrumb-h">
       <div class="component__label nf-cetvel" lang="en">§10 · Breadcrumb</div>
@@ -97,14 +97,45 @@ export const VG_TRAIL: NaifCrumb[] = [
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Yerinde yazılan halkalar"
+        description="Halkalar naif-breadcrumb-item çocuklarıyla da yazılır: içerik halkanın kendisidir, bir söz ya da sayfanın kendi bağlantısı. interactive halka bir native butondur ve activated çıkarır; yönlenmeyen bir iz, bir klasörün yolu için. Eğik çizgiler yine aralarına gelir."
+      >
+        <ng-template>
+          <naif-breadcrumb regionLabel="Folder path">
+            <naif-breadcrumb-item interactive (activated)="folder.set('ClusterStorage')">
+              ClusterStorage
+            </naif-breadcrumb-item>
+            <naif-breadcrumb-item interactive (activated)="folder.set('Volume1')">
+              Volume1
+            </naif-breadcrumb-item>
+            <naif-breadcrumb-item current>VMs</naif-breadcrumb-item>
+          </naif-breadcrumb>
+          <p class="said" aria-live="polite">
+            <span lang="tr">Son açılan</span><span class="mono">{{ folder() }}</span>
+          </p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifBreadcrumb"
         [rows]="[
-          ['items', 'NaifCrumb[]', '—', 'Sayfanın üstündeki halkalar, en üstten (zorunlu)'],
+          ['items', 'NaifCrumb[]', '[]', 'Sayfanın üstündeki halkalar, en üstten'],
           ['current', 'string', '—', 'Sayfanın kendisi; son halka, aria-current=page'],
           ['max', 'number', '5', 'Bu kadar halkayı aşınca orta katlanır; 0 katlamaz'],
           ['aria-label', 'string', 'Breadcrumb', 'nav’ın adı'],
           ['foldLabel', 'string', 'More levels', '“…” düğmesinin adı'],
+          ['<naif-breadcrumb-item>', 'içerik', '—', 'Ya da halkalar yerinde yazılır'],
+        ]"
+      />
+      <app-api-table
+        of="NaifBreadcrumbItem"
+        [rows]="[
+          ['naif-breadcrumb-item', 'component', '—', 'Bir halka: söz ya da sayfanın bağlantısı'],
+          ['current', 'boolean', 'false', 'Sayfanın kendisi; aria-current=page'],
+          ['interactive', 'boolean', 'false', 'Halka native bir buton'],
+          ['(activated)', 'void', '—', 'Etkileşimli halkaya basıldı'],
         ]"
       />
       <app-api-table
@@ -120,6 +151,16 @@ export const VG_TRAIL: NaifCrumb[] = [
   styles: [
     SECTION_STYLES,
     `
+      .said {
+        display: flex;
+        gap: 10px;
+        margin: 12px 0 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
+      .mono {
+        font: var(--nf-type-mono);
+      }
       .narrow {
         width: 320px;
         max-width: 100%;
@@ -133,6 +174,7 @@ export const VG_TRAIL: NaifCrumb[] = [
 })
 export class BreadcrumbSection {
   protected readonly trail = VG_TRAIL;
+  protected readonly folder = signal('—');
   protected readonly long: NaifCrumb[] = [
     { label: 'DC2', link: '/kabuk' },
     { label: 'DC2.TnD.CL.01', link: '/kabuk' },

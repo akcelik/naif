@@ -99,7 +99,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <p>One console for the estate; every change it makes is recorded.</p>
               </div>
               <form class="form" (submit)="$event.preventDefault()">
-                <naif-page-header heading="Sign in" [level]="3" />
+                <naif-page-header title="Sign in" [level]="3" />
                 <p class="say">Use your directory account.</p>
                 <naif-field label="Username" size="lg">
                   <input naif-input autocomplete="username" spellcheck="false" />
@@ -134,7 +134,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <p>One console for the estate; every change it makes is recorded.</p>
               </div>
               <form class="form" (submit)="$event.preventDefault()">
-                <naif-page-header heading="Enter the code" [level]="3" />
+                <naif-page-header title="Enter the code" [level]="3" />
                 <p class="say">Step 2 of 2. Open your authenticator app for ops-compute.</p>
                 <naif-field
                   label="Code"

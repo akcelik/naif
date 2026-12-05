@@ -8,10 +8,8 @@ import {
   input,
   type InputSignal,
 } from '@angular/core';
+import type { NaifStatus } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-
-/** A hero's state: neutral, or the verdict it gives. */
-export type NaifHeroStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 
 /** Stands at the end, over the actions: a tag, a status, a time. */
 @Directive({ selector: '[naifHeroMeta]' })
@@ -21,7 +19,7 @@ export class NaifHeroMeta {}
 @Directive({ selector: '[naifHeroActions]' })
 export class NaifHeroActions {}
 
-const ICON: Record<NaifHeroStatus, NaifIconKey> = {
+const ICON: Record<NaifStatus, NaifIconKey> = {
   neutral: 'info',
   accent: 'info',
   success: 'success',
@@ -37,7 +35,7 @@ let next = 0;
  * icon in its tile, a heading, a sentence or two, and at the end what
  * belongs with it (`[naifHeroMeta]`) and what can be done (`[naifHeroActions]`).
  *
- *   <naif-hero status="success" icon="shield" heading="High availability is on">
+ *   <naif-hero status="success" icon="shield" title="High availability is on">
  *     The standby node takes over if this one fails.
  *     <naif-tag naifHeroMeta>HA on</naif-tag>
  *     <button naif-button naifHeroActions size="sm">Switch over</button>
@@ -67,7 +65,7 @@ let next = 0;
       <naif-icon [name]="resolvedIcon()" [size]="dense() ? 15 : 24" />
     </span>
     <div class="naif-hero__text">
-      <h2 class="naif-hero__heading" [id]="headingId">{{ heading() }}</h2>
+      <h2 class="naif-hero__title" [id]="headingId">{{ shownTitle() }}</h2>
       <div class="naif-hero__desc"><ng-content /></div>
     </div>
     <div class="naif-hero__aside">
@@ -81,6 +79,8 @@ let next = 0;
     '[class.naif-hero--dense]': 'dense()',
     '[attr.role]': 'liveRole()',
     '[attr.aria-labelledby]': 'headingId',
+    // The title is the hero's words, never a native tooltip (K-13).
+    '[attr.title]': 'null',
   },
   styles: [
     `
@@ -135,14 +135,14 @@ let next = 0;
         gap: 4px;
         min-width: 0;
       }
-      .naif-hero__heading {
+      .naif-hero__title {
         margin: 0;
         font: var(--nf-type-section);
         letter-spacing: var(--nf-type-section-tracking);
         color: var(--nf-text-primary);
         overflow-wrap: anywhere;
       }
-      .naif-hero--dense .naif-hero__heading {
+      .naif-hero--dense .naif-hero__title {
         font: var(--nf-type-heading);
         letter-spacing: var(--nf-type-heading-tracking);
       }
@@ -199,11 +199,13 @@ let next = 0;
 })
 export class NaifHero {
   /** The verdict's state: the icon's colour, and the plate when critical. */
-  readonly status = input<NaifHeroStatus>('neutral');
+  readonly status = input<NaifStatus>('neutral');
   /** The icon; each state has its own when none is given. */
   readonly icon: InputSignal<NaifIconKey | ''> = input<NaifIconKey | ''>('');
   /** The verdict: the heading, and the hero's name. */
-  readonly heading = input.required<string>();
+  readonly title = input<string | undefined>(undefined);
+  /** UIStruct's name for {@link title}. */
+  readonly heading = input<string | undefined>(undefined);
   /** Tighter, for a hero that is not the first thing on the page. */
   readonly dense = input(false, { transform: booleanAttribute });
   /**
@@ -219,6 +221,7 @@ export class NaifHero {
   });
 
   protected readonly headingId = `naif-hero-${next++}`;
+  protected readonly shownTitle = computed(() => this.title() ?? this.heading() ?? '');
   protected readonly resolvedIcon = computed<NaifIconKey>(() => this.icon() || ICON[this.status()]);
   protected readonly liveRole = computed(() => {
     const live = this.live();
