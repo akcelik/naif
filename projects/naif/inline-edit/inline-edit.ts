@@ -30,7 +30,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
  *
  *   <naif-inline-edit [(ngModel)]="vm.description" placeholder="No description" />
  *
- * A property sheet's row edits in place too (`div[naif-property] editable`),
+ * A property sheet's row edits in place too (`div[naifDesc] editable`),
  * with Save and Cancel; this is the bare form, for words outside a sheet.
  * `editing` opens it from the page. Off, it only reads.
  *

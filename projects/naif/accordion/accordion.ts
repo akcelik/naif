@@ -197,7 +197,7 @@ export class NaifAccordionMeta {}
         border-block: 1px solid var(--naif-accordion-line);
       }
       /* Where it is decides its line (spec §6), as for the list (K-42). */
-      .naif-card .naif-accordion {
+      :is(.naif-card, .naif-object-card) .naif-accordion {
         --naif-accordion-line: var(--nf-line-divider);
         border-block: 0;
       }

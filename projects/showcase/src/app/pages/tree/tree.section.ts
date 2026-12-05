@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
   NAIF_KINDS,
-  NaifCard,
-  NaifCardContext,
+  NaifObjectCard,
+  NaifObjectCardContext,
   NaifKind,
   NaifStatus,
   NaifStatusExtra,
@@ -164,8 +164,8 @@ const NORMAL: Record<string, string> = {
     NaifTreeRowMenu,
     NaifDropdown,
     NaifDropdownItem,
-    NaifCard,
-    NaifCardContext,
+    NaifObjectCard,
+    NaifObjectCardContext,
   ],
   template: `
     <section class="component" id="tree" aria-labelledby="tree-h">
@@ -259,18 +259,18 @@ if (d &gt; 0)
             <div class="inventory__side">
               <p class="nf-label" lang="en">Selected object</p>
               @if (chosen(); as c) {
-                <naif-card
+                <naif-object-card
                   [kind]="c.kind"
                   [name]="c.name"
                   [context]="c.context"
                   [status]="c.status"
                   [statusText]="c.statusText"
                 >
-                  <div naifCardContext class="inventory__context">
+                  <div naifObjectCardContext class="inventory__context">
                     <p>{{ c.info }}</p>
                     <p class="mono">{{ c.path }}</p>
                   </div>
-                </naif-card>
+                </naif-object-card>
               }
             </div>
           </div>

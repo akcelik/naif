@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   NaifButton,
-  NaifCard,
-  NaifCardContext,
-  NaifCardMeasure,
+  NaifObjectCard,
+  NaifObjectCardContext,
+  NaifObjectCardMeasure,
   NaifModal,
   NaifModalFooter,
   NaifIcon,
@@ -53,9 +53,9 @@ interface Run {
     ApiTable,
     ForceState,
     NaifButton,
-    NaifCard,
-    NaifCardContext,
-    NaifCardMeasure,
+    NaifObjectCard,
+    NaifObjectCardContext,
+    NaifObjectCardMeasure,
     NaifModal,
     NaifModalFooter,
     NaifIcon,
@@ -117,7 +117,7 @@ interface Run {
         description="Bir veri listesi sheet'e çıkar. Başta durum, sözüyle; ortada ne olduğu ve hangi nesnede; sonda ne zamandan beri; en sonda eylem. Onaylanmış alarmın butonu gerekçesini söyler, gizlenmez. Satırların başlıkları, baştaki sözün uzunluğu ne olursa olsun tek hizadadır."
       >
         <ng-template>
-          <naif-sheet class="wide" heading="Active alarms">
+          <naif-sheet class="wide" title="Active alarms">
             <a naif-button variant="flat" size="sm" naifSheetActions href="#list">View all</a>
             <ul naif-list>
               @for (a of alarms; track a.what) {
@@ -151,7 +151,7 @@ interface Run {
         <ng-template>
           <naif-sheet
             class="narrow"
-            heading="Backup runs"
+            title="Backup runs"
             [appForceState]="{ '.run-411': 'hover', '.run-409': 'focus' }"
           >
             <ol naif-list>
@@ -177,10 +177,10 @@ interface Run {
       >
         <ng-template>
           <div class="pair">
-            <naif-card kind="cluster" name="DC2.TnD.CL.01" context="DC2" statusText="Up">
-              <div naif-card-measure label="Hosts" [value]="3"></div>
-              <div naif-card-measure label="VMs" [value]="64"></div>
-              <div naifCardContext>
+            <naif-object-card kind="cluster" name="DC2.TnD.CL.01" context="DC2" statusText="Up">
+              <div naif-object-card-measure label="Hosts" [value]="3"></div>
+              <div naif-object-card-measure label="VMs" [value]="64"></div>
+              <div naifObjectCardContext>
                 <ul naif-list aria-label="Nodes">
                   @for (n of nodes; track n[0]) {
                     <li naif-list-item>
@@ -193,7 +193,7 @@ interface Run {
                   }
                 </ul>
               </div>
-            </naif-card>
+            </naif-object-card>
             <naif-modal inline title="Move 3 VMs to HV-DC2-N04?" size="sm">
               <p class="ask">Each keeps running; memory is copied while the guest works.</p>
               <ul naif-list>
@@ -233,7 +233,7 @@ interface Run {
                 }
               </ul>
             </div>
-            <naif-sheet heading="Active alarms">
+            <naif-sheet title="Active alarms">
               <naif-empty-state variant="empty" noun="alarms" title="No active alarms" />
             </naif-sheet>
           </div>

@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
-import { NaifCopy } from '@akcelik/naif/field';
+import { NaifCopy } from '@akcelik/naif/copy';
 
 /**
  * Text to be read as it is written (K-45): a configuration, a command, a
@@ -56,7 +56,7 @@ import { NaifCopy } from '@akcelik/naif/field';
           <span class="naif-code__language" lang="en">{{ language() }}</span>
         }
         @if (copyable()) {
-          <naif-copy [text]="code()" [label]="copyLabel()" />
+          <naif-copy [text]="code()" [ariaLabel]="copyLabel()" />
         }
       </div>
     }
@@ -76,7 +76,7 @@ import { NaifCopy } from '@akcelik/naif/field';
         ><code class="naif-code__text">{{ shown() }}</code></pre>
       </div>
       @if (copyable() && !head()) {
-        <naif-copy [text]="code()" [label]="copyLabel()" />
+        <naif-copy [text]="code()" [ariaLabel]="copyLabel()" />
       }
     </div>`,
   host: {
@@ -153,7 +153,9 @@ import { NaifCopy } from '@akcelik/naif/field';
         outline: 0;
         box-shadow: none;
       }
-      .naif-code__body:has(> .naif-code__scroll:is(:focus-visible, [data-naif-state~='focus']))::after {
+      .naif-code__body:has(
+          > .naif-code__scroll:is(:focus-visible, [data-naif-state~='focus'])
+        )::after {
         content: '';
         position: absolute;
         inset: 0;

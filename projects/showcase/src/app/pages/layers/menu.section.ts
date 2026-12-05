@@ -255,7 +255,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Bir satıra sağ tıklayın: satırın ⋯ menüsü imlecin olduğu yerde açılır. Klavyede ⋯'ye gelip Shift+F10 ya da Menu tuşu da açar. Sağ tık görünmez ve dokunmatik ekranda bulunmaz; bu yüzden aynı menü hep görünür ⋯ ile de açılır. Bir adı seçip sağ tıklayan tarayıcının menüsünü bulur: seçili metin kopyalanabilsin. Shift'le sağ tık da tarayıcınındır."
       >
         <ng-template>
-          <naif-sheet class="vms" heading="Virtual machines">
+          <naif-sheet class="vms" title="Virtual machines">
             <ul naif-list>
               @for (vm of vms; track vm.name) {
                 <li

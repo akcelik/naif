@@ -121,7 +121,7 @@ X-Signature: sha256=6f1c0e2a9b…
         <ng-template>
           <naif-sheet
             class="wide"
-            heading="Disks"
+            title="Disks"
             [appForceState]="{
               '.d3 .naif-accordion-panel__toggle': 'hover',
               '.d4 .naif-accordion-panel__toggle': 'focus',

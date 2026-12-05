@@ -67,7 +67,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Ad solda, pay sağda; payın yanında başka sözlerle ne kadar olduğu, altında şimdi ne yapıldığı ve ne kadar kaldığı. Çok küçük bir pay bile en az 2 px çizilir."
       >
         <ng-template>
-          <naif-sheet class="box" heading="Update bundle">
+          <naif-sheet class="box" title="Update bundle">
             <div class="pad bars">
               <naif-progress
                 label="Uploading"
@@ -109,7 +109,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Bir listenin ya da tablonun satırında 56 px'lik çizgi ve ardından pay; adı ekran okuyucuya söylenir. İş bitince çizgi gider, yerine sonucun sözü gelir: Done ya da Failed, durum noktasıyla."
       >
         <ng-template>
-          <naif-sheet class="box" heading="Restores">
+          <naif-sheet class="box" title="Restores">
             <ul naif-list>
               @for (r of restores; track r[0]) {
                 <li naif-list-item mono>

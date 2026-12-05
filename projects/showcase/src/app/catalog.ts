@@ -575,12 +575,20 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifSheet NaifSheetRow NaifSheetFooter NaifSheetActions naif-sheet panel kâğıt',
   },
   {
+    name: 'Card',
+    section: '§6',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifCard NaifCardHeader NaifCardBlock NaifCardFooter NaifCardHeaderLeading NaifCardHeaderMeta NaifCardHeaderNote NaifCardHeaderActions NaifCardGrid naif-card naif-card-header naif-card-block naif-card-footer strct-card panel collapsible kart pano katla',
+  },
+  {
     name: 'Object card',
     section: '§11',
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifCard NaifCardGrid NaifCardMeasure NaifCardContext NaifCardActions naif-card card kart',
+    keys: 'NaifObjectCard NaifObjectCardMeasure NaifObjectCardContext NaifObjectCardActions NaifCardGrid naif-object-card object card nesne kartı',
   },
   {
     name: 'Property sheet',
@@ -588,7 +596,15 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifPropertySheet NaifProperty NaifPropertyGrid NaifPropertyAction naif-property-sheet key value description list özellik',
+    keys: 'NaifPropertySheet NaifPropertyGrid naif-property-sheet property sheet settings configuration özellik yapılandırma',
+  },
+  {
+    name: 'Description list',
+    section: '§13',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifDescriptionList NaifDesc NaifDescItem NaifDescAlign NaifDescActions naif-description-list naif-desc div[naifDesc] strct-description-list strct-desc dl dt dd key value label tanım listesi ad değer',
   },
   {
     name: 'List',

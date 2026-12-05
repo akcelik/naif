@@ -155,7 +155,7 @@ export class NaifListItem {
  * objects an action will touch. A table needs columns and a header to be
  * worth its rows; a short list of things with a state needs neither.
  *
- *   <naif-sheet heading="Active alarms">
+ *   <naif-sheet title="Active alarms">
  *     <ul naif-list>
  *       <li naif-list-item>…</li>
  *     </ul>
@@ -208,7 +208,7 @@ export class NaifListItem {
          layer: the later rule wins. Amid text the list is closed over and
          under; in a card and straight in a sheet only its rows part, the
          card's regions and the sheet's band and frame close it. */
-      .naif-card .naif-list {
+      :is(.naif-card, .naif-object-card) .naif-list {
         --naif-list-line: var(--nf-line-divider);
         border-block: 0;
       }

@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifBreadcrumb } from '@akcelik/naif/breadcrumb';
-import { NaifCard } from '@akcelik/naif/card';
+import { NaifObjectCard } from '@akcelik/naif/object-card';
 import { NaifSelect } from '@akcelik/naif/combobox';
 import { NaifModal } from '@akcelik/naif/modal';
-import { NaifField, NaifCopy } from '@akcelik/naif/field';
+import { NaifField } from '@akcelik/naif/field';
+import { NaifCopy } from '@akcelik/naif/copy';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifTag } from '@akcelik/naif/tag';
@@ -13,7 +14,7 @@ import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
 @Component({
   imports: [
     NaifBreadcrumb,
-    NaifCard,
+    NaifObjectCard,
     NaifSelect,
     NaifCopy,
     NaifModal,
@@ -32,7 +33,7 @@ import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
       <naif-select [options]="[{ value: 'a', label: 'A' }]" />
     </naif-field>
     <naif-modal title="Kontrol noktası oluştur" inline />
-    <naif-card kind="vm" name="SQL-PRD-01" />
+    <naif-object-card kind="vm" name="SQL-PRD-01" />
   `,
 })
 class Turkish {}
@@ -64,7 +65,7 @@ describe('provideNaifText (R-42)', () => {
     expect(el.querySelector('naif-breadcrumb nav')?.getAttribute('aria-label')).toBe('Konum');
     expect(el.querySelector('.naif-select__value')?.textContent?.trim()).toBe('Seçin…');
     expect(el.querySelector('[data-naif-modal-close]')?.getAttribute('aria-label')).toBe('Kapat');
-    const kind = el.querySelector('.naif-card__kind')!;
+    const kind = el.querySelector('.naif-object-card__kind')!;
     expect(kind.textContent?.trim()).toBe('Sanal makine');
     expect(kind.getAttribute('lang'), 'capitals in the words’ own language').toBe('tr');
     expect(

@@ -36,7 +36,7 @@ import {
         <a naifListLink href="#cl">DC2.TnD.CL.01</a>
       </li>
     </ul>
-    <naif-sheet heading="Runs">
+    <naif-sheet title="Runs">
       <ol naif-list class="sheet">
         @for (run of runs; track run) {
           <li naif-list-item [class]="'run-' + run">

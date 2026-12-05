@@ -1,52 +1,46 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  NaifProperty,
-  NaifPropertyAction,
-  NaifPropertyGrid,
-  NaifPropertySheet,
-} from './property-sheet';
+import { NaifDesc, NaifDescActions } from '@akcelik/naif/description-list';
+import { NaifPropertyGrid, NaifPropertySheet } from './property-sheet';
 
 @Component({
-  imports: [NaifPropertySheet, NaifProperty, NaifPropertyAction, NaifPropertyGrid],
+  imports: [NaifPropertySheet, NaifDesc, NaifDescActions, NaifPropertyGrid],
   template: `
     <naif-property-grid>
       <naif-property-sheet
         class="general"
-        heading="General"
+        title="General"
         editable
         (editRequested)="asked = asked + 1"
       >
-        <div naif-property class="name" label="Name">DC2.TnD.VG.01</div>
-        <div naif-property class="id" label="Object ID" mono copy copyLabel="Copy object ID">
+        <div naifDesc class="name" label="Name">DC2.TnD.VG.01</div>
+        <div naifDesc class="id" label="Object ID" mono copyable copyLabel="Copy object ID">
           01JDZ8K4T6R2M9V3QX5HB7C1NE
         </div>
-        <div naif-property class="link" label="Cluster">
+        <div naifDesc class="link" label="Cluster">
           <a href="/clusters/dc2-tnd-cl-01">DC2.TnD.CL.01</a>
         </div>
       </naif-property-sheet>
-      <naif-property-sheet class="policy" heading="Capacity policy" [headingLevel]="4">
+      <naif-property-sheet class="policy" title="Capacity policy" [level]="4">
         <div
-          naif-property
+          naifDesc
           class="spread"
           label="Rebalance above"
           editable
           [value]="spread()"
           unit="pts"
-          helper="spread now 2.0"
+          hint="spread now 2.0"
           inputmode="decimal"
           (saved)="save($event)"
           (canceled)="cancels = cancels + 1"
         >
           {{ spread() }} pts
         </div>
-        <div naif-property class="qos" label="Storage QoS" tone="warning">
+        <div naifDesc class="qos" label="Storage QoS" status="warning">
           None
-          <button type="button" naifPropertyAction>Assign</button>
+          <button type="button" naifDescActions>Assign</button>
         </div>
-        <div naif-property class="alert" label="Alert on redirected I/O" editable [value]="'On'">
-          On
-        </div>
+        <div naifDesc class="alert" label="Alert on redirected I/O" editable [value]="'On'">On</div>
       </naif-property-sheet>
     </naif-property-grid>
   `,
@@ -67,7 +61,7 @@ function setup() {
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   const sheet = (name: string) => el.querySelector(`naif-property-sheet.${name}`) as HTMLElement;
-  const row = (name: string) => el.querySelector(`[naif-property].${name}`) as HTMLElement;
+  const row = (name: string) => el.querySelector(`[naifDesc].${name}`) as HTMLElement;
   const settle = async () => {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -133,7 +127,7 @@ describe('NaifPropertySheet', () => {
 
   it('an identifier is mono, with a 28px flat button that copies it', () => {
     const { row } = setup();
-    expect(row('id').classList).toContain('naif-property--mono');
+    expect(row('id').classList).toContain('naif-desc--mono');
     const copy = row('id').querySelector('naif-copy button') as HTMLButtonElement;
     expect(copy.classList).toContain('naif-button--flat');
     expect(copy.classList).toContain('naif-button--sm');
@@ -151,16 +145,20 @@ describe('NaifPropertySheet', () => {
   it('a troubled value takes the state, a word for the screen reader, and its action on the right', () => {
     const { row } = setup();
     const qos = row('qos');
-    expect(qos.classList).toContain('naif-property--warning');
-    expect(qos.querySelector('.naif-property__sr')?.textContent?.trim()).toBe(', warning');
-    const assign = qos.querySelector('.naif-property__aside button') as HTMLElement;
+    expect(qos.classList).toContain('naif-desc--warning');
+    const dot = qos.querySelector('dt naif-status-dot') as HTMLElement;
+    expect(dot.classList, 'the dot of the state, before the label').toContain(
+      'naif-status-dot--warning',
+    );
+    expect(dot.textContent?.trim()).toBe('Warning');
+    const assign = qos.querySelector('.naif-desc__aside button') as HTMLElement;
     expect(assign.textContent?.trim()).toBe('Assign');
-    expect(assign.classList).toContain('naif-property__action');
+    expect(assign.classList).toContain('naif-desc__action');
   });
 
   it('an editable row has a pencil named after it', () => {
     const { row } = setup();
-    const pencil = row('spread').querySelector('.naif-property__aside button') as HTMLElement;
+    const pencil = row('spread').querySelector('.naif-desc__aside button') as HTMLElement;
     expect(pencil.classList).toContain('naif-button--flat');
     expect(pencil.getAttribute('aria-label')).toBe('Edit Rebalance above');
     expect(row('spread').querySelector('input'), 'no field until it opens').toBeNull();
@@ -168,16 +166,16 @@ describe('NaifPropertySheet', () => {
 
   it('a number gets the 96px field; words get the room the row has', () => {
     const { row } = setup();
-    expect(row('spread').classList).not.toContain('naif-property--words');
-    expect(row('alert').classList).toContain('naif-property--words');
+    expect(row('spread').classList).not.toContain('naif-desc--words');
+    expect(row('alert').classList).toContain('naif-desc--words');
   });
 
-  it('editing in place: the row turns, a field in focus with its unit, Save, Cancel, a helper', async () => {
+  it('editing in place: the row turns, a field in focus with its unit, Save, Cancel, a hint', async () => {
     const { row, sheet, settle } = setup();
     const spread = row('spread');
-    (spread.querySelector('.naif-property__aside button') as HTMLElement).click();
+    (spread.querySelector('.naif-desc__aside button') as HTMLElement).click();
     await settle();
-    expect(spread.classList).toContain('naif-property--editing');
+    expect(spread.classList).toContain('naif-desc--editing');
     const input = spread.querySelector('input') as HTMLInputElement;
     expect(input.value, 'opens with the value').toBe('15');
     expect(document.activeElement, 'the field is in focus').toBe(input);
@@ -186,21 +184,19 @@ describe('NaifPropertySheet', () => {
     const label = spread.querySelector('label') as HTMLLabelElement;
     expect(label.textContent?.trim(), 'the field is named').toBe('Rebalance above');
     expect(label.htmlFor).toBe(input.id);
-    const buttons = Array.from(spread.querySelectorAll('.naif-property__edit > button'));
+    const buttons = Array.from(spread.querySelectorAll('.naif-desc__edit > button'));
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Save', 'Cancel']);
     expect(buttons[0].classList).toContain('naif-button--primary');
     expect(buttons[1].classList).toContain('naif-button--flat');
-    expect(spread.querySelector('.naif-property__helper')?.textContent?.trim()).toBe(
-      'spread now 2.0',
-    );
+    expect(spread.querySelector('.naif-desc__hint')?.textContent?.trim()).toBe('spread now 2.0');
     const describedBy = (input.getAttribute('aria-describedby') ?? '').split(' ');
     const said = describedBy.map((id) => document.getElementById(id)?.textContent?.trim());
-    expect(said, 'the helper is read with the field').toContain('spread now 2.0');
+    expect(said, 'the hint is read with the field').toContain('spread now 2.0');
     expect(
-      (spread.querySelector('.naif-property__shown') as HTMLElement).hidden,
+      (spread.querySelector('.naif-desc__shown') as HTMLElement).hidden,
       'the value gives way to the field',
     ).toBe(true);
-    expect(sheet('policy').querySelector('.naif-sheet__note')?.textContent?.trim()).toBe(
+    expect(sheet('policy').querySelector('.naif-sheet__description')?.textContent?.trim()).toBe(
       '1 field editing',
     );
   });
@@ -208,7 +204,7 @@ describe('NaifPropertySheet', () => {
   it('Enter saves the new value; the focus returns to the pencil', async () => {
     const { fixture, row, settle } = setup();
     const spread = row('spread');
-    const pencil = spread.querySelector('.naif-property__aside button') as HTMLElement;
+    const pencil = spread.querySelector('.naif-desc__aside button') as HTMLElement;
     pencil.click();
     await settle();
     const input = spread.querySelector('input') as HTMLInputElement;
@@ -217,7 +213,7 @@ describe('NaifPropertySheet', () => {
     await settle();
     expect(enter.defaultPrevented, 'no form is submitted').toBe(true);
     expect(fixture.componentInstance.saves).toEqual(['12']);
-    expect(spread.classList).not.toContain('naif-property--editing');
+    expect(spread.classList).not.toContain('naif-desc--editing');
     expect(spread.querySelector('input')).toBeNull();
     expect(spread.querySelector('dd')?.textContent).toContain('12 pts');
     expect(document.activeElement, 'back to the pencil').toBe(pencil);
@@ -226,7 +222,7 @@ describe('NaifPropertySheet', () => {
   it('Esc cancels: nothing is saved, the focus returns to the pencil', async () => {
     const { fixture, row, settle } = setup();
     const spread = row('spread');
-    const pencil = spread.querySelector('.naif-property__aside button') as HTMLElement;
+    const pencil = spread.querySelector('.naif-desc__aside button') as HTMLElement;
     pencil.click();
     await settle();
     const input = spread.querySelector('input') as HTMLInputElement;
@@ -236,7 +232,7 @@ describe('NaifPropertySheet', () => {
     expect(esc.defaultPrevented).toBe(true);
     expect(fixture.componentInstance.saves).toEqual([]);
     expect(fixture.componentInstance.cancels).toBe(1);
-    expect(spread.classList).not.toContain('naif-property--editing');
+    expect(spread.classList).not.toContain('naif-desc--editing');
     expect(document.activeElement).toBe(pencil);
     expect(key(pencil, 'Escape').defaultPrevented, 'closed: Esc goes on').toBe(false);
   });
@@ -244,29 +240,29 @@ describe('NaifPropertySheet', () => {
   it('Save and Cancel are buttons that do the same', async () => {
     const { fixture, row, settle } = setup();
     const spread = row('spread');
-    (spread.querySelector('.naif-property__aside button') as HTMLElement).click();
+    (spread.querySelector('.naif-desc__aside button') as HTMLElement).click();
     await settle();
     (spread.querySelector('input') as HTMLInputElement).value = '18';
-    (spread.querySelector('.naif-property__edit .naif-button--primary') as HTMLElement).click();
+    (spread.querySelector('.naif-desc__edit .naif-button--primary') as HTMLElement).click();
     await settle();
     expect(fixture.componentInstance.saves).toEqual(['18']);
-    (spread.querySelector('.naif-property__aside button') as HTMLElement).click();
+    (spread.querySelector('.naif-desc__aside button') as HTMLElement).click();
     await settle();
-    (spread.querySelector('.naif-property__edit .naif-button--flat') as HTMLElement).click();
+    (spread.querySelector('.naif-desc__edit .naif-button--flat') as HTMLElement).click();
     await settle();
     expect(fixture.componentInstance.cancels).toBe(1);
   });
 
   it('one row edits at a time: the others wait and say why', async () => {
     const { row, sheet, settle } = setup();
-    (row('spread').querySelector('.naif-property__aside button') as HTMLElement).click();
+    (row('spread').querySelector('.naif-desc__aside button') as HTMLElement).click();
     await settle();
-    const other = row('alert').querySelector('.naif-property__aside button') as HTMLElement;
+    const other = row('alert').querySelector('.naif-desc__aside button') as HTMLElement;
     expect(other.getAttribute('aria-disabled')).toBe('true');
     other.click();
     await settle();
-    expect(row('alert').classList, 'it does not open').not.toContain('naif-property--editing');
-    expect(sheet('policy').querySelectorAll('.naif-property--editing').length).toBe(1);
+    expect(row('alert').classList, 'it does not open').not.toContain('naif-desc--editing');
+    expect(sheet('policy').querySelectorAll('.naif-desc--editing').length).toBe(1);
   });
 
   it('while a row edits, the band says so instead of offering Edit', async () => {
@@ -275,11 +271,11 @@ describe('NaifPropertySheet', () => {
     expect(general.querySelector('.naif-sheet__band button')).not.toBeNull();
     // A row of the General sheet: open it from the page.
     const name = row('name');
-    expect(name.querySelector('.naif-property__aside button'), 'not editable').toBeNull();
-    expect(sheet('policy').querySelector('.naif-sheet__note')?.textContent?.trim()).toBe('');
-    (row('spread').querySelector('.naif-property__aside button') as HTMLElement).click();
+    expect(name.querySelector('.naif-desc__aside button'), 'not editable').toBeNull();
+    expect(sheet('policy').querySelector('.naif-sheet__description')?.textContent?.trim()).toBe('');
+    (row('spread').querySelector('.naif-desc__aside button') as HTMLElement).click();
     await settle();
-    expect(sheet('policy').querySelector('.naif-sheet__note')?.textContent?.trim()).toBe(
+    expect(sheet('policy').querySelector('.naif-sheet__description')?.textContent?.trim()).toBe(
       '1 field editing',
     );
   });
@@ -295,12 +291,10 @@ describe('NaifPropertySheet', () => {
 });
 
 @Component({
-  imports: [NaifPropertySheet, NaifProperty],
+  imports: [NaifPropertySheet, NaifDesc],
   template: `
-    <naif-property-sheet heading="General" editable>
-      <div naif-property label="Rebalance above" editable [value]="15" [(editing)]="open">
-        15 pts
-      </div>
+    <naif-property-sheet title="General" editable>
+      <div naifDesc label="Rebalance above" editable [value]="15" [(editing)]="open">15 pts</div>
     </naif-property-sheet>
   `,
 })
@@ -308,7 +302,7 @@ class Opened {
   open = signal(true);
 }
 
-describe('NaifProperty opened by the page', () => {
+describe('NaifDesc opened by the page in a property sheet', () => {
   it('opens with the value, without taking the focus, and hides the band Edit', () => {
     const fixture = TestBed.createComponent(Opened);
     fixture.detectChanges();
@@ -317,6 +311,8 @@ describe('NaifProperty opened by the page', () => {
     expect(input.value).toBe('15');
     expect(document.activeElement, 'the page did not ask for the focus').not.toBe(input);
     expect(el.querySelector('.naif-sheet__band button')).toBeNull();
-    expect(el.querySelector('.naif-sheet__note')?.textContent?.trim()).toBe('1 field editing');
+    expect(el.querySelector('.naif-sheet__description')?.textContent?.trim()).toBe(
+      '1 field editing',
+    );
   });
 });
