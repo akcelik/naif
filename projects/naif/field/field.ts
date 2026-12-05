@@ -30,8 +30,8 @@ import {
   ɵnaifWarn as naifWarn,
 } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
-import { NaifBadge } from '@akcelik/naif/status';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifValidationState, ɵnaifValidationMark } from '@akcelik/naif/validation';
 

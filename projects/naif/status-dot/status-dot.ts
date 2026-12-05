@@ -7,7 +7,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import type { NaifStatus, NaifStatusExtra } from './status';
+import type { NaifStatus, NaifStatusExtra } from '@akcelik/naif/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A dot's size (UIStruct's `StrctStatusDotSize`): `sm` for dense rows, `md` standalone. */

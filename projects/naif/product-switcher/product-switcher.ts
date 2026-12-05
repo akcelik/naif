@@ -17,6 +17,7 @@ import {
   NaifRouterLink,
   ɵNaifLinkParts as NaifLinkParts,
   ɵnaifLinkParts as naifLinkParts,
+  type NaifStatus,
 } from '@akcelik/naif/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import {
@@ -25,8 +26,8 @@ import {
   NaifDropdownItem,
   NaifDropdownItemDescription,
   NaifDropdownTrigger,
-} from '@akcelik/naif/menu';
-import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
+} from '@akcelik/naif/dropdown';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A product (or the platform) a person may switch to (UIStruct `StrctProductItem`). */

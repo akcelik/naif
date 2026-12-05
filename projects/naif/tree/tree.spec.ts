@@ -1,9 +1,9 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifProblem } from '@akcelik/naif/state';
+import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifShellNav, NaifShell, NaifShellMain } from '@akcelik/naif/shell';
-import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/menu';
+import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/dropdown';
 import { NaifTree } from './tree';
 import { NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
 import { NaifTreeId, NaifTreeNode } from './tree-model';

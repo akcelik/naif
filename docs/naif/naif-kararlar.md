@@ -1161,3 +1161,35 @@ Ad değişikliklerinin listesi CHANGELOG'da, görünüşün UIStruct'tan ayrıld
   - Toast'ın ne zaman kullanılacağı değişmedi: yalnız kullanıcının başlattığı işin sonucu için.
 - **Önerilen token:** `--nf-dialog-w-xl`. Gelene kadar `xl` ve `chromeless` modallar `lg` genişliğinde çizilir.
 - **Birleştirme:** Ajanların çalışma ağaçları yerel `main`'den değil, daha eski commit'lerden dallanmıştı (`c52eb78`, `1ff497a`, `be74959`). Birleştirmeler üç yönlü yapıldı ve K-58–K-62'nin değişiklikleri korundu. 2. turda ajanlar işe yerel `main`'den başlar.
+
+**K-64 — Tutarlılık geçişi: K-62'nin uygulanışı.** (1. turdan sonra, 2. turdan önce)
+K-62 kuralı koydu, sözlük adları tuttu. Bu karar, 1. turdan sonra Naif'in kendi içindeki ayrılıkları nasıl kapattığını söyler.
+- **Giriş klasörleri parçanın adını taşır.** UIStruct'ta her parçanın kendi klasörü vardır; Naif'in girişleri de öyle adlandırılır.
+  - `advisory` → `alert`, `dialog` → `modal` ve `confirm`, `menu` → `dropdown`, `state` → `empty-state`, `status` → `badge` ve `status-dot`, `loading` → `loading-line`.
+  - Birden çok eş parça tutan aile ortak adı taşır (`chart`, `chat`). Bileşen tutmayan giriş işini adlandırır (`core`, `format`, `overlay`, `text`, `theme`).
+  - Ortak sözlüğün tipleri ve işaretleri bir parçanın değil sözlüğündür: `NaifStatus`, `NaifStatusExtra` ve `NAIF_STALE` `core`'dadır.
+  - K-61'in 8. kuralı ("giriş klasörleri adlarını korur") böylece geri alınır. UIStruct'ın tek bir girişi vardır, uygulama her adı `@akcelik/naif`'ten alır; klasör adları uyumu etkilemez.
+- **Kullanılamazlık her parçada aynı:**
+  - `disabled` karar verir, `disabledReason` açıklar. Gerekçe yalnız parça kullanılamazken gösterilir.
+  - Bu, UIStruct'ın butonunun ve listesinin davranışıdır. UIStruct'la yazılmış `disabledReason="…" [disabled]="!yetki"` satırı ancak böyle doğru çalışır.
+  - Naif'te gerekçenin tek başına kilitlediği parçalar (toggle, radio, segmented, select, datepicker, tree-select, cascade-select, menü öğesi, tag, seçenekler) bu kalıba döner.
+- **Naif'e özgü adlar kanonik ada döner:**
+  - `heading` → `title`;
+  - `headingLevel` → `level`;
+  - `note` → `description`;
+  - `tone` → `status`, `toneLabel` → `statusLabel`;
+  - `busy` → `loading`;
+  - bir eşiğin durum sözü olan `limitLevel`, `thresholdLevel`, `guardrailLevel` → `limitStatus`, `thresholdStatus`, `guardrailStatus`. `level` yalnız başlık düzeyidir.
+  - `framed` → `flush`, varsayılanı `false`. Parçanın kendi çerçevesini çizmemesinin UIStruct'taki adı `flush`'tır (datagrid, list, wizard); ağacın `framed`'ı ters anlamlı bir uyum adıdır.
+- **UIStruct'ın parçasında:** UIStruct'ın sapan adı uyum adı olarak kalır, kanonik ad yanına eklenir. İkisi birden verilirse kanonik ad geçer.
+- **Bilerek ayrı tutulanlar (sözlüğe eklenir):**
+  - `ariaLabelledby` bir kimliktir, `ariaLabel` bir addır. Naif'teki `labelledby` → `ariaLabelledby`.
+- **Sağlayıcılar tek kalıpta:**
+  - Varsayılanlar `provideNaif<Parça>Defaults(defaults: Naif<Parça>Defaults)` ile verilir, UIStruct'taki gibi.
+  - Sözcükler `provideNaif<Parça>Text(text: Partial<Naif<Parça>Text>)` ile verilir.
+  - `provideNaifToasts(NaifToastsConfig)` → `provideNaifToastDefaults(NaifToastDefaults)`.
+  - `NaifLedgerTextOverrides` → `Partial<NaifLedgerText>`.
+- **Boyut sözleri her parçada `sm` · `md` · `lg`:** glyph'in `m` ve `l`'si de bu sözlere döner.
+- **Kim yapar:**
+  - 1. turun parçaları ile 2. tura girmeyen parçalar tutarlılık geçişinde düzeltilir.
+  - 2. turun parçaları kendi taşınmalarıyla birlikte düzeltilir. Ajanlar K-62'yi ve sözlüğü kendi parçalarına uygular.

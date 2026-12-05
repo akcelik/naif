@@ -80,9 +80,9 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   element makes that region compact. `NaifDensity` sets it for the page.
 - **Words:** every built-in word (labels, states, counts) can be given in
   another language: `provideNaifText()` for the small components (tag,
-  copy, meter, status, dialog, wizard, breadcrumb…), and `provideNaifDatagridText()`,
+  copy, meter, badge, modal, wizard, breadcrumb…), and `provideNaifDatagridText()`,
   `provideNaifTreeText()`, `provideNaifShellText()`,
-  `provideNaifStateText()`, `provideNaifStateCompareText()`, `provideNaifLedgerText()` and
+  `provideNaifEmptyStateText()`, `provideNaifStateCompareText()`, `provideNaifLedgerText()` and
   `provideNaifChartText()` for the rest. A component's own input (`label`,
   `closeLabel`…) still wins for that one element. Give your language too
   (`provideNaifText({ lang: 'tr', … })`): Naif puts it on the labels it sets
@@ -199,11 +199,11 @@ version may still break; from 1.0 only a major version does.
   handshake with another).
 - In templates: selectors, inputs and outputs by the names you bind
   (`aria-label`, `[(value)]`), and the slots a component projects
-  (`[naifDatagridToolbar]`, `naif-dialog-footer`).
+  (`[naifDatagridToolbar]`, `naif-modal-footer`).
 - In styles: the `--nf-*` tokens; `data-theme` and `data-naif-density`; and
   the six component properties their documentation names —
   `--naif-icon-size`, `--naif-glyph-edge`, `--naif-glyph-ink`,
-  `--naif-state-inset`, `--naif-toasts-bottom`, `--naif-tree-pad`.
+  `--naif-empty-state-inset`, `--naif-toasts-bottom`, `--naif-tree-pad`.
 - The stored keys (`naif-theme`, `naif-density`) and `NAIF_BOOT_SCRIPT` with
   its CSP hash.
 

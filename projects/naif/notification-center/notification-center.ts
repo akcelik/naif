@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,8 +19,8 @@ import {
 import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NaifTask, NaifTasks } from '@akcelik/naif/shell';
-import { NaifEmptyState } from '@akcelik/naif/state';
-import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 

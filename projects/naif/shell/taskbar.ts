@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +26,7 @@ import type {
   NaifLedgerEntry,
   NaifLedgerTextOverrides,
 } from '@akcelik/naif/ledger';
-import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifToastService } from '@akcelik/naif/toast';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifShell } from './shell';

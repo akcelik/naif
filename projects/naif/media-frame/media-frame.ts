@@ -9,7 +9,7 @@ import {
   type InputSignal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 
 /** What the frame shows: the picture, or why there is none. */
 export type NaifMediaState = 'content' | 'loading' | 'empty' | 'off' | 'error';

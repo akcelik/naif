@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifIcon } from '@akcelik/naif/icon';
-import type { NaifStatus } from '@akcelik/naif/status';
+
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
 /**

@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,7 +10,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import type { NaifStatus } from '@akcelik/naif/status';
+
 import { NAIF_CHART_TEXT } from './chart-text';
 import { NaifChartInk } from './legend';
 

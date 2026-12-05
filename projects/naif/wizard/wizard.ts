@@ -22,7 +22,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifModal, NaifModalFooter } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalFooter } from '@akcelik/naif/modal';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { ɵNAIF_STEP_STYLES as NAIF_STEP_STYLES } from '@akcelik/naif/core';
 

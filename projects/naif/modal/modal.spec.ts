@@ -3,14 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifSelect } from '@akcelik/naif/combobox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
-import { NaifConfirmDialog, NaifConfirmOptions } from './confirm';
+import { NaifConfirmDialog, NaifConfirmOptions } from '@akcelik/naif/confirm';
 import {
   NaifModal,
   NaifModalCloseReason,
   NaifModalContent,
   NaifModalFooter,
   NaifModalSize,
-} from './dialog';
+} from './modal';
 
 @Component({
   imports: [NaifModal, NaifModalFooter, NaifButton, NaifField, NaifInput],

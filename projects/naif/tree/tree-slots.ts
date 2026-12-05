@@ -6,7 +6,7 @@ import {
   WritableSignal,
   inject,
 } from '@angular/core';
-import { NaifDropdown } from '@akcelik/naif/menu';
+import { NaifDropdown } from '@akcelik/naif/dropdown';
 import { NaifTreeNode } from './tree-model';
 
 /** What a tree's row action template is given. */

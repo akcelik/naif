@@ -1,5 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
-import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/state';
+import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/empty-state';
 
 /**
  * The tree's own words — the line in place of the rows when the filter finds

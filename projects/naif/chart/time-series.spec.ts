@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifProblem } from '@akcelik/naif/state';
+import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifChartState } from './chart-state';
 import {
   NaifChartEvent,

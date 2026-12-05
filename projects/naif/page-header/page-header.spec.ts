@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifKind } from '@akcelik/naif/glyph';
-import { NaifBadge } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
 import { NaifPageHeader } from './page-header';
 

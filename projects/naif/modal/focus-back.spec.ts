@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifModal } from './dialog';
+import { NaifModal } from './modal';
 
 /** A modal opened from an item of a menu that has since closed (review §6). */
 @Component({

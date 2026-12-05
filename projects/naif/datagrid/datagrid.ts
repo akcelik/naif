@@ -31,8 +31,8 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifCheckbox } from '@akcelik/naif/checkbox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
-import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/menu';
+import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading-line';
+import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/dropdown';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifPopover, NaifPopoverTrigger } from '@akcelik/naif/popover';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
@@ -43,9 +43,10 @@ import {
   ɵnaifMenuKey as naifMenuKey,
   ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifWarn as naifWarn,
+  NAIF_STALE,
 } from '@akcelik/naif/core';
-import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
-import { NAIF_STALE } from '@akcelik/naif/status';
+import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
+
 import { NaifCellContext, NaifCellDef } from '@akcelik/naif/table';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NAIF_DATAGRID_TEXT, NaifDatagridLabels, naifDatagridStateText } from './datagrid-text';

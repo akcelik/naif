@@ -13,7 +13,7 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { NaifModal, NaifModalContent } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalContent } from '@akcelik/naif/modal';
 import { NaifKbd } from '@akcelik/naif/kbd';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 

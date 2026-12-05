@@ -13,9 +13,9 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { naifControlHeight, type NaifControlSize } from '@akcelik/naif/core';
+import { naifControlHeight, type NaifControlSize, type NaifStatus } from '@akcelik/naif/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
-import type { NaifStatus } from '@akcelik/naif/status';
+
 import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
 
 /**

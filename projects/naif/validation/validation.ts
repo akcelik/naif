@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,8 +10,8 @@ import {
   type InputSignal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey, type NaifIconName } from '@akcelik/naif/icon';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
-import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**

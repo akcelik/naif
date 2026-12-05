@@ -17,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';

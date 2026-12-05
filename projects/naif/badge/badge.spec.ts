@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifStatusDot } from './status-dot';
+import { NaifStatusDot } from '@akcelik/naif/status-dot';
 import { NaifBadge, NaifBadgeStatus } from './badge';
-import { NaifStatusExtra } from './status';
+import { NaifStatusExtra } from '@akcelik/naif/core';
 
 @Component({
   imports: [NaifBadge],

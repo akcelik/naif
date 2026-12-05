@@ -6,8 +6,7 @@
  * they can be read, and tested, alone.
  */
 import { InjectionToken, Provider } from '@angular/core';
-import { ɵnaifIsEmpty as naifIsEmpty } from '@akcelik/naif/core';
-import type { NaifStatus } from '@akcelik/naif/status';
+import { ɵnaifIsEmpty as naifIsEmpty, type NaifStatus } from '@akcelik/naif/core';
 
 /** A row's identity as a page writes it: what selection, focus and live updates hold on to. */
 export type NaifDatagridId = string | number;

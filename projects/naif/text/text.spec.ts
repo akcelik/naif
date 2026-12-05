@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { NaifBreadcrumb } from '@akcelik/naif/breadcrumb';
 import { NaifCard } from '@akcelik/naif/card';
 import { NaifSelect } from '@akcelik/naif/combobox';
-import { NaifModal } from '@akcelik/naif/dialog';
+import { NaifModal } from '@akcelik/naif/modal';
 import { NaifField, NaifCopy } from '@akcelik/naif/field';
 import { NaifMeter } from '@akcelik/naif/meter';
-import { NaifBadge } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifTag } from '@akcelik/naif/tag';
 import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
 

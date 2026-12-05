@@ -19,9 +19,9 @@ import {
   NaifDatagridId,
   NaifDatagridTone,
 } from '@akcelik/naif/datagrid';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
-import { NaifBadge } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NAIF_TOOLTIP_STYLES, NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifChartTime, naifChartTime } from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';

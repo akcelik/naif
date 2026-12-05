@@ -13,7 +13,7 @@ import {
   NaifDropdownTrigger,
   NaifMenuItem,
   NaifMenuService,
-} from './menu';
+} from './dropdown';
 
 @Component({
   imports: [NaifDropdown, NaifDropdownItem, NaifDropdownDivider, NaifDropdownTrigger],

@@ -16,7 +16,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifCheckbox } from '@akcelik/naif/checkbox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import { NaifEmptyState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 

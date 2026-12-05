@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifModal, NaifModalCloseReason } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalCloseReason } from '@akcelik/naif/modal';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { provideNaifText } from '@akcelik/naif/text';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';

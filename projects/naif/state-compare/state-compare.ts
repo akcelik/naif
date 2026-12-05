@@ -25,7 +25,7 @@ import {
   NaifDatagridRowAction,
   NaifDatagridToolbarEnd,
 } from '@akcelik/naif/datagrid';
-import { NaifBadge } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDensityMode } from '@akcelik/naif/theme';
 import { NaifTooltip } from '@akcelik/naif/tooltip';

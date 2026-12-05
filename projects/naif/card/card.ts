@@ -1,3 +1,4 @@
+import { NAIF_STALE, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,7 +19,7 @@ import {
   type InputSignal,
 } from '@angular/core';
 import type { NaifIconKey } from '@akcelik/naif/icon';
-import { NAIF_STALE, NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifGlyph, NaifKind } from '@akcelik/naif/glyph';
 import { NaifTooltips } from '@akcelik/naif/tooltip';

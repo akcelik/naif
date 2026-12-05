@@ -1,9 +1,9 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/menu';
-import { NaifProblem } from '@akcelik/naif/state';
-import { NaifBadge } from '@akcelik/naif/status';
+import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/dropdown';
+import { NaifProblem } from '@akcelik/naif/empty-state';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDatagrid } from './datagrid';
 import { NaifDatagridLabels, provideNaifDatagridText } from './datagrid-text';

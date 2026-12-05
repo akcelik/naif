@@ -1,5 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
-import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/state';
+import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/empty-state';
 
 /**
  * Every word the grid shows or says (UIStruct `StrctDatagridLabels`, K-61),

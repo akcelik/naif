@@ -23,7 +23,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifModal, NaifModalCloseReason, NaifModalFooter } from './dialog';
+import { NaifModal, NaifModalCloseReason, NaifModalFooter } from '@akcelik/naif/modal';
 
 /** One object the action touches: its glyph, its name, where it is. */
 export interface NaifConfirmObject {

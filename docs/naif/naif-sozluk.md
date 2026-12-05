@@ -42,6 +42,7 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
 | Yön | `orientation` | 4 | `vertical` (divider, splitter, wizard) |
 | Açılan katmanın yeri | `placement` | 3 | `position` (signpost) |
 | Süren iş | `loading` | 6 | `busy` (chat) |
+| Parça kendi çerçevesini çizmez | `flush` | 3 | `framed` (tree, ters anlamda) |
 | Neden kullanılamadığı | `disabledReason` | 2 | — |
 
 **Bilerek ayrı tutulanlar.** Bunlar eşanlamlı değildir, ayrı kavramlardır:
@@ -50,6 +51,7 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
 - **Datagrid:** `caption` tablonun adıdır (`<caption>`), değerin altındaki cümle değildir.
 - **Drawer ve splitter:** `side` hangi kenara bağlandıklarını söyler, katmanın yeri değildir.
 - **`density`:** section-menu ve tree'de sık ve rahat arasında bir kip seçer; `dense` ise açık/kapalı bir anahtardır.
+- **`ariaLabelledby`:** başka bir öğenin kimliğidir; `ariaLabel` ise bir addır (K-64).
 
 **Eşsesliler.** Aynı ad farklı kavramları taşır. Uyumu bozmamak için adlar kalır; ama Naif'e özgü yeni bir parça bu adları yalnız ilk anlamıyla kullanır:
 - **`hint`:** field'da kontrolün altındaki yardım satırıdır, ilk anlam budur. Searchbox'ta kısayol çipidir. Dropdown öğesinde satır içi bir nottur; aynı not, öğe pasifken gerekçeyi de taşır.
@@ -63,6 +65,7 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
 - **Biçimlendirici işlev:** `<şey>Format`, örneğin `valueFormat`, `axisFormat`, `timeFormat`.
 - **Kimlik:** `<şey>Id`; kümesi `<şey>Ids`.
 - **Sayaç:** `count`, `countLabel`, `countStatus`.
+- **Sağlayıcı:** varsayılanlar `provideNaif<Parça>Defaults(defaults: Naif<Parça>Defaults)` ile, sözcükler `provideNaif<Parça>Text(text: Partial<Naif<Parça>Text>)` ile verilir (K-64).
 - **Slot:** `[naif<Parça><Bölge>]`. Bölgeler: `Actions`, `Meta`, `Leading`, `Trailing`, `Description`, `Footer`, `Note`. Uyum adı: `[naifRibbonActions]`; kanonik ad `[naifStateRibbonActions]`.
 
 ## 4. Her parçada aynı yoldan
@@ -74,6 +77,7 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
   - Hiçbiri yoksa sözcük `NaifText`'ten gelir.
 - **Kullanılamazlık:**
   - `disabled` ile `disabledReason` birlikte gelir: `aria-disabled="true"` ve gerekçe Naif tooltip'inde (K-13).
+  - `disabled` karar verir, `disabledReason` açıklar. Gerekçe tek başına parçayı kilitlemez (K-64).
   - `disabled` özniteliği tooltip'i öldürür; kullanılmaz.
 - **Boş, yükleniyor, hata, eski veri:** `naif-empty-state` (§19) parçanın yerinde çizilir. Parçanın `emptyText`'i onun cümlesidir. Spinner ve iskelet yoktur.
 - **Boyut ve yoğunluk:** her parçada `size` (`sm`/`md`/`lg`) ve `dense`. Sayfanın genel yoğunluğu `NaifDensity`'dedir.

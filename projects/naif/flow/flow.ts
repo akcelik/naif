@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -20,7 +21,7 @@ import {
   signal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import type { NaifStatus } from '@akcelik/naif/status';
+
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**

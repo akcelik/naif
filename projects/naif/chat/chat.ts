@@ -20,7 +20,7 @@ import {
 import { NaifAvatar } from '@akcelik/naif/avatar';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 

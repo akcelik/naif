@@ -7,9 +7,9 @@ import {
   computed,
   inject,
   input,
+  type InputSignal,
 } from '@angular/core';
-import { NAIF_STALE } from './stale';
-import type { NaifStatusExtra } from './status';
+import { NAIF_STALE, type NaifStatusExtra } from '@akcelik/naif/core';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -207,7 +207,9 @@ export class NaifBadge {
    * The state, in UIStruct's words; the words are projected. Naif's own
    * states (`off`, `pending`, `unknown`) are taken here too.
    */
-  readonly status = input<NaifBadgeStatus | NaifStatusExtra>('neutral');
+  readonly status: InputSignal<NaifBadgeStatus | NaifStatusExtra> = input<
+    NaifBadgeStatus | NaifStatusExtra
+  >('neutral');
   /** UIStruct's filled chip. Taken, not drawn: a badge is a dot and a word, never a block. */
   readonly solid = input(false, { transform: booleanAttribute });
   /** UIStruct's colour of the app's own. Taken, not drawn: colour is state (spec §9). */

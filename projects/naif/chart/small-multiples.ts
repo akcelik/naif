@@ -12,7 +12,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';

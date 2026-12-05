@@ -17,10 +17,17 @@ are UIStruct's words everywhere (`neutral`, `accent`, `success`,
 `warning`, `critical`; `sm`, `md`, `lg`), drawn as before. What UIStruct
 asks for and a visual rule refuses is accepted and drawn the Naif way;
 the transition table (`docs/naif/naif-gecis.md`) lists each case. Naif
-is used nowhere yet, so the renames are made outright, without aliases.
+is used nowhere yet, so Naif's own old names are renamed outright, without
+aliases.
 
 ### Breaking changes
 
+- **Entry points (K-64):** each entry point is named after its part, as
+  UIStruct names its folders: `@akcelik/naif/advisory` → `alert`,
+  `dialog` → `modal` and `confirm`, `menu` → `dropdown`, `state` →
+  `empty-state`, `status` → `badge` and `status-dot`, `loading` →
+  `loading-line`. `NaifStatus`, `NaifStatusExtra` and `NAIF_STALE` are
+  in `@akcelik/naif/core`. Imports from `@akcelik/naif` are unchanged.
 - **Status (K-61):** `naif-status` is UIStruct's badge, `naif-badge`
   (`NaifBadge`: `state` → `status`, `srLabel` → `label`; adds `solid`,
   `tone`). `NaifStatus` is UIStruct's status type
@@ -31,7 +38,9 @@ is used nowhere yet, so the renames are made outright, without aliases.
   `NaifChartStatus`, and `watch` → `warning`, `ok` → `success`, `info` →
   `accent` in the card, property, tab count, gauge, heatmap, alarm
   summary, datagrid tone and scopes, segmented options, flow, wiring,
-  legend and tree.
+  legend and tree. The datagrid's tone class is
+  `naif-datagrid__tone--warning`, and a bulk action's `tone` is
+  `critical`.
 - **Empty state:** `naif-state` is `naif-empty-state` (`NaifEmptyState`):
   `state` → `variant` (`forbidden` → `denied`, `not-found` → `notfound`),
   `heading` → `title`, `headingLevel` → `titleLevel`, `sentence` →
@@ -49,7 +58,8 @@ is used nowhere yet, so the renames are made outright, without aliases.
   `[naifModalContent]`, `naif-dialog-footer` → `naif-modal-footer` and
   `[naifModalFooter]`. Esc and the scrim close only a `dismissible` modal
   (or with `closeOnEscape` / `closeOnBackdrop`), as in UIStruct; the
-  confirm dialog keeps Esc as Cancel.
+  confirm dialog keeps Esc as Cancel. `NaifConfirmOptions.danger` →
+  `tone` (`NaifConfirmTone`: `default | critical`, UIStruct's words).
 - **Alert:** `naif-advisory` → `naif-alert` (`NaifAlert`): `tone` →
   `type` (`info | success | warning | critical`), the action slot is
   `[naifAlertActions]`, `NaifText.advisory` → `NaifText.alert`.

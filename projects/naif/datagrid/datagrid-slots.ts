@@ -1,5 +1,5 @@
 import { DestroyRef, Directive, ElementRef, TemplateRef, inject, signal } from '@angular/core';
-import { NaifDropdown } from '@akcelik/naif/menu';
+import { NaifDropdown } from '@akcelik/naif/dropdown';
 import { NaifDatagridGroup, NaifDatagridSection } from './datagrid-model';
 
 /** Why the grid has no rows to show. */

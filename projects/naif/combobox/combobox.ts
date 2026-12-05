@@ -22,7 +22,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { ɵNAIF_PLATE_STYLES as NAIF_PLATE_STYLES, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NAIF_LISTBOX_STYLES, NaifOption, naifOptionOff, naifOptionRows } from './option';

@@ -21,8 +21,8 @@ import {
   ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifIsEmpty as naifIsEmpty,
 } from '@akcelik/naif/core';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
-import { NaifEmptyState } from '@akcelik/naif/state';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A column of the table: its key in the row, its header word, its alignment and width. */

@@ -1,5 +1,5 @@
+import { type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
 import { NaifKind } from '@akcelik/naif/glyph';
-import type { NaifStatus, NaifStatusExtra } from '@akcelik/naif/status';
 
 /** A node's identity: unique within one tree, the same for one object in every view (§18). */
 export type NaifTreeId = string;

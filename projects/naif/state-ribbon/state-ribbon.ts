@@ -1,3 +1,4 @@
+import { type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,8 +13,8 @@ import {
   signal,
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
-import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifBadge } from '@akcelik/naif/badge';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 
 /** Controls at the ribbon's end: a live indicator, a "Read now" button. */
 @Directive({ selector: '[naifRibbonActions]' })

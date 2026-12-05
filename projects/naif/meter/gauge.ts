@@ -1,3 +1,4 @@
+import { NAIF_STALE } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,7 @@ import {
   inject,
   input,
 } from '@angular/core';
-import { NAIF_STALE } from '@akcelik/naif/status';
+
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**

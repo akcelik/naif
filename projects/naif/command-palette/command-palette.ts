@@ -23,14 +23,15 @@ import {
   ɵnaifOnScrim as naifOnScrim,
   ɵnaifUnlockScroll as naifUnlockScroll,
   ɵnaifWrapTab as naifWrapTab,
+  type NaifStatus,
 } from '@akcelik/naif/core';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifKbd } from '@akcelik/naif/kbd';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
-import { NaifEmptyState } from '@akcelik/naif/state';
-import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifTag } from '@akcelik/naif/tag';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 

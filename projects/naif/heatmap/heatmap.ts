@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifEmptyState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 

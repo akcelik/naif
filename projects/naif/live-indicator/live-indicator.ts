@@ -1,3 +1,4 @@
+import { type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { NAIF_TEXT, NaifText } from '@akcelik/naif/text';
-import { NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/badge';
 
 /** What a live view is doing. */
 export type NaifLiveState = 'live' | 'connecting' | 'reconnecting' | 'paused' | 'stale';

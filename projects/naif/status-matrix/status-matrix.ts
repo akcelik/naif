@@ -13,7 +13,7 @@ import {
   signal,
 } from '@angular/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
-import { NaifEmptyState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**

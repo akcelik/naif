@@ -16,7 +16,7 @@ import { naifMoment } from '@akcelik/naif/text';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
+import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading-line';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';

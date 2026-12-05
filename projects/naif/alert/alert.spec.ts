@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifAlert, NaifAlertActions, NaifAlertType } from './advisory';
+import { NaifAlert, NaifAlertActions, NaifAlertType } from './alert';
 
 @Component({
   imports: [NaifAlert, NaifAlertActions, NaifButton],

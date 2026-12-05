@@ -1,3 +1,4 @@
+import { type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,10 +24,10 @@ import {
   NaifDatagridSectionHeader,
   ɵnaifDatagridStateText as naifDatagridStateText,
 } from '@akcelik/naif/datagrid';
-import { NaifLoadingLine } from '@akcelik/naif/loading';
+import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NaifMeter } from '@akcelik/naif/meter';
-import { NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
-import { NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
+import { NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
+import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import {

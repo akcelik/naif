@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifEmptyState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 

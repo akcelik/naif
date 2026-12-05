@@ -24,8 +24,8 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifDropdown } from '@akcelik/naif/menu';
-import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
+import { NaifDropdown } from '@akcelik/naif/dropdown';
+import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
 import { NAIF_KINDS } from '@akcelik/naif/glyph';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';

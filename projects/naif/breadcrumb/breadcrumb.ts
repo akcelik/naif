@@ -14,7 +14,7 @@ import {
   NaifRouterLink,
   ɵnaifLinkParts as naifLinkParts,
 } from '@akcelik/naif/core';
-import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/menu';
+import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/dropdown';
 import { ActivatedRoute, Params, Router, RouterLink, UrlTree } from '@angular/router';
 
 /**

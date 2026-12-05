@@ -18,7 +18,7 @@ import {
   NaifDropdownDivider,
   NaifMenuFocus,
   NaifDropdownItem,
-} from '@akcelik/naif/menu';
+} from '@akcelik/naif/dropdown';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 

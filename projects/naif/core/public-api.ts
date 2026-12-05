@@ -4,6 +4,8 @@
  */
 export type { NaifRouterLink } from './link';
 export type { NaifShellRegion } from './shell-regions';
+export type { NaifStatus, NaifStatusExtra } from './status';
+export { NAIF_STALE } from './stale';
 
 export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
 export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';
