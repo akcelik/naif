@@ -5,7 +5,19 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 0.10.0 — 2026-12-05
+
+The rest of UIStruct. Pickers and the rest of the form (a date, a time
+range, a tree select, chips, a searchbox, inline edit and a check's
+state), the content parts (avatar, kbd, markdown, QR code, log viewer,
+steps and more), the table's neighbours (a simple table, pagination, a
+filter bar, transfer, reorder, heatmap, diff), the app's furniture
+(toolbar, menubar, splitter, window, chat, notification center), the
+remaining controls and charts (knob, rating, colour picker, sparkline,
+donut, gauge, flow, wiring), and the general chart's columns, stacks,
+log axis and zoom inside the time series. Every UIStruct component now
+has its place in Naif. Nothing is removed or renamed: everything 0.9
+exports is still there.
 
 ### Added
 
@@ -266,7 +278,6 @@ change what was there.
   `hexColor`, `gauge`, `noConnection`, `flow`, `flowAlone`, `noWiring`,
   `notWired`, `wiring` and `linkState`; `NaifChartText` has `sparkline`,
   `donut`, `share` and `slice`.
-
 - **The general chart** from UIStruct, inside the time series (decision
   K-57): `naif-time-series` takes `type` (`line` or `bar`: a column for
   each bucket, the part past the guardrail cut off in the status colour),
