@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { NaifTab, NaifTabPanel, NaifTabs } from './tabs';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
+import { NaifTab, NaifTabItem, NaifTabPanel, NaifTabs } from './tabs';
 
-const SECTIONS: NaifTab[] = [
+const SECTIONS: NaifTabItem[] = [
   { id: 'overview', label: 'Overview', link: '/vg/01' },
   { id: 'config', label: 'Configuration', href: '/vg/01/config' },
   { id: 'csvs', label: 'CSVs', count: 4 },
@@ -11,11 +12,16 @@ const SECTIONS: NaifTab[] = [
     id: 'recs',
     label: 'Recommendations',
     count: 1,
-    countTone: 'warning',
+    countStatus: 'warning',
     countLabel: '1 open',
   },
-  { id: 'perm', label: 'Permissions', disabledReason: 'Requires Storage Admin role' },
-  { id: 'activity', label: 'Activity History', count: 1284, countTone: 'critical' },
+  {
+    id: 'perm',
+    label: 'Permissions',
+    disabled: true,
+    disabledReason: 'Requires Storage Admin role',
+  },
+  { id: 'activity', label: 'Activity History', count: 1284, countStatus: 'critical' },
 ];
 
 @Component({
@@ -24,7 +30,7 @@ const SECTIONS: NaifTab[] = [
     <naif-tabs
       #bar
       aria-label="Volume group sections"
-      [tabs]="tabs()"
+      [items]="tabs()"
       [mode]="mode()"
       [(activeId)]="active"
     />
@@ -34,7 +40,7 @@ const SECTIONS: NaifTab[] = [
   `,
 })
 class Host {
-  tabs = signal<NaifTab[]>(SECTIONS);
+  tabs = signal<NaifTabItem[]>(SECTIONS);
   mode = signal<'links' | 'tablist'>('links');
   active = signal<string | null>('overview');
 }
@@ -52,10 +58,10 @@ function setup(mode: 'links' | 'tablist' = 'links') {
 
 @Component({
   imports: [NaifTabs],
-  template: `<naif-tabs aria-label="Host" [tabs]="tabs" [(activeId)]="active" />`,
+  template: `<naif-tabs aria-label="Host" [items]="tabs" [(activeId)]="active" />`,
 })
 class Guarded {
-  tabs: NaifTab[] = [
+  tabs: NaifTabItem[] = [
     { id: 'summary', label: 'Summary', link: '/summary' },
     { id: 'settings', label: 'Settings', link: '/settings' },
   ];
@@ -203,6 +209,40 @@ describe('NaifTabs — links', () => {
     fixture.detectChanges();
     expect(host.active()).toBe('overview');
   });
+
+  it('disabled decides and the reason only explains (K-64)', () => {
+    vi.useFakeTimers();
+    const { fixture, host, tabs } = setup();
+    const tips = TestBed.inject(NaifTooltips);
+    // A reason alone does not lock the tab: it opens, and nothing is said.
+    host.tabs.set(SECTIONS.map((t) => (t.id === 'perm' ? { ...t, disabled: false } : t)));
+    fixture.detectChanges();
+    let perm = tabs()[4];
+    expect(perm.getAttribute('aria-disabled')).toBeNull();
+    expect(perm.classList).not.toContain('naif-tab--off');
+    perm.dispatchEvent(new MouseEvent('pointerenter'));
+    vi.advanceTimersByTime(400);
+    const shown = tips.element && !tips.element.hidden ? tips.element.textContent : '';
+    expect(shown, 'no reason while it is open').not.toContain('Requires Storage Admin role');
+    perm.dispatchEvent(new MouseEvent('pointerleave', { relatedTarget: document.body }));
+    perm.click();
+    fixture.detectChanges();
+    expect(host.active()).toBe('perm');
+    // Disabled with no reason: locked all the same, with nothing to say.
+    host.active.set('overview');
+    host.tabs.set(
+      SECTIONS.map((t) =>
+        t.id === 'perm' ? { id: 'perm', label: 'Permissions', disabled: true } : t,
+      ),
+    );
+    fixture.detectChanges();
+    perm = tabs()[4];
+    expect(perm.getAttribute('aria-disabled')).toBe('true');
+    perm.click();
+    fixture.detectChanges();
+    expect(host.active()).toBe('overview');
+    vi.useRealTimers();
+  });
 });
 
 describe('NaifTabs — tablist', () => {
@@ -283,5 +323,126 @@ describe('NaifTabs — tablist', () => {
     fixture.detectChanges();
     expect(root.querySelector('[naifTabPanel]')).toBeNull();
     expect(tabs()[0].hasAttribute('aria-controls'), 'its panel is gone').toBe(false);
+  });
+});
+
+describe('NaifTabs — written in place (UIStruct’s tabs)', () => {
+  @Component({
+    imports: [NaifTabs, NaifTab],
+    template: `
+      <naif-tabs aria-label="VLAN 1200" [(selectedIndex)]="open" [keepAlive]="keep()">
+        <naif-tab label="Summary"><p class="summary">Eight hosts</p></naif-tab>
+        <naif-tab label="Addresses"><input class="filter" aria-label="Filter" /></naif-tab>
+        <naif-tab label="Audit" disabled disabledReason="Needs the auditor role">
+          <p class="audit">Changes</p>
+        </naif-tab>
+        <naif-tab label="Hosts"><p class="hosts">HV-DC2-N03</p></naif-tab>
+      </naif-tabs>
+    `,
+  })
+  class Written {
+    open = signal(0);
+    keep = signal(false);
+  }
+
+  function build() {
+    const fixture = TestBed.createComponent(Written);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const buttons = () => Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const panels = () => Array.from(el.querySelectorAll<HTMLElement>('naif-tab'));
+    return { fixture, el, host: fixture.componentInstance, buttons, panels };
+  }
+
+  it('draws a tablist of its tabs’ labels, each button controlling its panel', () => {
+    const { el, buttons, panels } = build();
+    const bar = el.querySelector('[role="tablist"]')!;
+    expect(bar.getAttribute('aria-label')).toBe('VLAN 1200');
+    expect(buttons().map((b) => b.textContent?.trim())).toEqual([
+      'Summary',
+      'Addresses',
+      'Audit',
+      'Hosts',
+    ]);
+    buttons().forEach((b, i) => {
+      expect(b.getAttribute('aria-controls')).toBe(panels()[i].id);
+      expect(panels()[i].getAttribute('aria-labelledby')).toBe(b.id);
+      expect(panels()[i].getAttribute('role')).toBe('tabpanel');
+    });
+  });
+
+  it('opens the selected index: its panel shown and drawn, the others hidden and empty', () => {
+    const { buttons, panels } = build();
+    expect(buttons()[0].getAttribute('aria-selected')).toBe('true');
+    expect(buttons()[0].getAttribute('tabindex')).toBe('0');
+    expect(buttons()[1].getAttribute('tabindex')).toBe('-1');
+    expect(panels()[0].hidden).toBe(false);
+    expect(panels()[0].querySelector('.summary')).not.toBeNull();
+    expect(panels()[1].hidden).toBe(true);
+    expect(panels()[1].querySelector('.filter')).toBeNull();
+  });
+
+  it('a click opens a tab, two-way', () => {
+    const { fixture, host, buttons, panels } = build();
+    buttons()[3].click();
+    fixture.detectChanges();
+    expect(host.open()).toBe(3);
+    expect(panels()[3].hidden).toBe(false);
+    expect(panels()[0].hidden).toBe(true);
+    host.open.set(1);
+    fixture.detectChanges();
+    expect(buttons()[1].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('a disabled tab says so, gives its reason, and does not open', () => {
+    const { fixture, host, buttons } = build();
+    const audit = buttons()[2];
+    expect(audit.hasAttribute('disabled'), 'stays reachable for its reason').toBe(false);
+    expect(audit.getAttribute('aria-disabled')).toBe('true');
+    expect(audit.classList).toContain('naif-tab--off');
+    audit.click();
+    fixture.detectChanges();
+    expect(host.open()).toBe(0);
+  });
+
+  it('select(index) is public and skips a disabled tab', () => {
+    const { fixture, host } = build();
+    const bar = fixture.debugElement.query((d) => d.name === 'naif-tabs').injector.get(NaifTabs);
+    bar.select(2);
+    expect(host.open()).toBe(0);
+    bar.select(1);
+    expect(host.open()).toBe(1);
+  });
+
+  it('← → move and open, a disabled tab only visited; Home and End go to the ends', () => {
+    const { fixture, host, buttons } = build();
+    key(buttons()[0], 'ArrowRight');
+    fixture.detectChanges();
+    expect(host.open()).toBe(1);
+    expect(document.activeElement).toBe(buttons()[1]);
+    key(buttons()[1], 'ArrowRight');
+    fixture.detectChanges();
+    expect(host.open(), 'the disabled tab is not opened').toBe(1);
+    expect(buttons()[2].getAttribute('tabindex')).toBe('0');
+    key(buttons()[2], 'End');
+    fixture.detectChanges();
+    expect(host.open()).toBe(3);
+    key(buttons()[3], 'Home');
+    fixture.detectChanges();
+    expect(host.open()).toBe(0);
+  });
+
+  it('keepAlive keeps a closed tab’s content, and what was typed in it', () => {
+    const { fixture, host, panels } = build();
+    host.keep.set(true);
+    host.open.set(1);
+    fixture.detectChanges();
+    const filter = panels()[1].querySelector<HTMLInputElement>('.filter')!;
+    filter.value = '172.16';
+    host.open.set(0);
+    fixture.detectChanges();
+    expect(panels()[1].hidden).toBe(true);
+    expect(panels()[1].querySelector('.filter')).toBe(filter);
+    expect(filter.value).toBe('172.16');
   });
 });

@@ -10,7 +10,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifCopy } from '@akcelik/naif/field';
+import { NaifCopy } from '@akcelik/naif/copy';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** One line of a computed line diff. */
@@ -154,7 +154,7 @@ export function naifComputeDiff(before: string, after: string): NaifDiffRow[] {
         <span class="naif-diff__stat naif-diff__stat--del">−{{ delCount() }}</span>
       </span>
       @if (copyable()) {
-        <naif-copy [text]="after()" [label]="copyAfterLabel() || words.copyAfter" />
+        <naif-copy [text]="after()" [ariaLabel]="copyAfterLabel() || words.copyAfter" />
       }
     </div>
     @if (mode() === 'split') {

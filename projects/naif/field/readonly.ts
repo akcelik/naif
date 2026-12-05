@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
-import { NaifCopy } from './copy';
+import { NaifCopy } from '@akcelik/naif/copy';
 
 /**
  * A value that is read, not edited (spec §8, as revised in K-8): a label and
@@ -34,7 +34,7 @@ import { NaifCopy } from './copy';
       @if (copy()) {
         <naif-copy
           [text]="copyText"
-          [label]="copyLabel() || words.copy(label())"
+          [ariaLabel]="copyLabel() || words.copy(label())"
           [copiedLabel]="copiedLabel()"
         />
       }

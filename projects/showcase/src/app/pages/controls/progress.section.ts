@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   NaifList,
-  NaifListDetail,
+  NaifListItemDescription,
   NaifListItem,
-  NaifListMeta,
+  NaifListItemMeta,
   NaifProgress,
   NaifSheet,
   NaifBadge,
@@ -20,9 +20,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
     Demo,
     ApiTable,
     NaifList,
-    NaifListDetail,
+    NaifListItemDescription,
     NaifListItem,
-    NaifListMeta,
+    NaifListItemMeta,
     NaifProgress,
     NaifSheet,
     NaifBadge,
@@ -67,7 +67,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Ad solda, pay sağda; payın yanında başka sözlerle ne kadar olduğu, altında şimdi ne yapıldığı ve ne kadar kaldığı. Çok küçük bir pay bile en az 2 px çizilir."
       >
         <ng-template>
-          <naif-sheet class="box" heading="Update bundle">
+          <naif-sheet class="box" title="Update bundle">
             <div class="pad bars">
               <naif-progress
                 label="Uploading"
@@ -109,27 +109,27 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Bir listenin ya da tablonun satırında 56 px'lik çizgi ve ardından pay; adı ekran okuyucuya söylenir. İş bitince çizgi gider, yerine sonucun sözü gelir: Done ya da Failed, durum noktasıyla."
       >
         <ng-template>
-          <naif-sheet class="box" heading="Restores">
+          <naif-sheet class="box" title="Restores">
             <ul naif-list>
               @for (r of restores; track r[0]) {
                 <li naif-list-item mono>
                   {{ r[0] }}
-                  <span naifListDetail>{{ r[1] }}</span>
+                  <span naifListItemDescription>{{ r[1] }}</span>
                   @switch (r[2]) {
                     @case ('done') {
-                      <naif-badge naifListMeta status="success">Done</naif-badge>
+                      <naif-badge naifListItemMeta status="success">Done</naif-badge>
                     }
                     @case ('failed') {
-                      <naif-badge naifListMeta status="critical"
+                      <naif-badge naifListItemMeta status="critical"
                         >Failed · stopped at 61%</naif-badge
                       >
                     }
                     @case ('running') {
-                      <naif-progress naifListMeta inline [label]="'Restore of ' + r[0]" />
+                      <naif-progress naifListItemMeta inline [label]="'Restore of ' + r[0]" />
                     }
                     @default {
                       <naif-progress
-                        naifListMeta
+                        naifListItemMeta
                         inline
                         [label]="'Restore of ' + r[0]"
                         [value]="+r[2]"

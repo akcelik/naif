@@ -444,7 +444,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifBreadcrumb naif-breadcrumb path iz',
+    keys: 'NaifBreadcrumb NaifBreadcrumbItem naif-breadcrumb naif-breadcrumb-item regionLabel path iz',
   },
   {
     name: 'Page header',
@@ -452,7 +452,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifPageHeader naif-page-header title başlık',
+    keys: 'NaifPageHeader NaifPageHeaderCrumbs NaifPageHeaderActions NaifPageHeaderTitleMeta naif-page-header title description subtitle divider pane başlık',
   },
   {
     name: 'Tabs',
@@ -460,7 +460,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifTabs NaifTabPanel naif-tabs tab sekme',
+    keys: 'NaifTabs NaifTab NaifTabItem NaifTabPanel NaifTabCountStatus naif-tabs naif-tab selectedIndex keepAlive tab sekme',
   },
   {
     name: 'Stat strip',
@@ -575,12 +575,20 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifSheet NaifSheetRow NaifSheetFooter NaifSheetActions naif-sheet panel kâğıt',
   },
   {
+    name: 'Card',
+    section: '§6',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifCard NaifCardHeader NaifCardBlock NaifCardFooter NaifCardHeaderLeading NaifCardHeaderMeta NaifCardHeaderNote NaifCardHeaderActions NaifCardGrid naif-card naif-card-header naif-card-block naif-card-footer strct-card panel collapsible kart pano katla',
+  },
+  {
     name: 'Object card',
     section: '§11',
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifCard NaifCardGrid NaifCardMeasure NaifCardContext NaifCardActions naif-card card kart',
+    keys: 'NaifObjectCard NaifObjectCardMeasure NaifObjectCardContext NaifObjectCardActions NaifCardGrid naif-object-card object card nesne kartı',
   },
   {
     name: 'Property sheet',
@@ -588,7 +596,15 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifPropertySheet NaifProperty NaifPropertyGrid NaifPropertyAction naif-property-sheet key value description list özellik',
+    keys: 'NaifPropertySheet NaifPropertyGrid naif-property-sheet property sheet settings configuration özellik yapılandırma',
+  },
+  {
+    name: 'Description list',
+    section: '§13',
+    phase: '3',
+    progress: 'done',
+    path: '/kartlar',
+    keys: 'NaifDescriptionList NaifDesc NaifDescItem NaifDescAlign NaifDescActions naif-description-list naif-desc div[naifDesc] strct-description-list strct-desc dl dt dd key value label tanım listesi ad değer',
   },
   {
     name: 'List',
@@ -596,7 +612,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifList NaifListItem NaifListLink NaifListLead NaifListDetail NaifListMeta NaifListAction ul[naif-list] li[naif-list-item] list item alarms liste döküm',
+    keys: 'NaifList NaifListItem NaifListLink NaifListItemLeading NaifListItemDescription NaifListItemMeta NaifListItemTrailing naif-list naif-list-item ul[naif-list] li[naif-list-item] list item interactive activated alarms liste döküm',
   },
   {
     name: 'Code',
@@ -604,7 +620,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifCode naif-code code block snippet pre config yaml json command certificate kod kutusu yapılandırma komut',
+    keys: 'NaifCode NaifCodeInline naif-code naifCode inline collapsible maxHeight code block snippet pre config yaml json command certificate kod kutusu yapılandırma komut',
   },
   {
     name: 'Accordion',
@@ -612,7 +628,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kartlar',
-    keys: 'NaifAccordion NaifAccordionPanel NaifAccordionMeta naif-accordion naif-accordion-panel accordion disclosure collapse expand fold details akordeon kıvrım katla aç kapa',
+    keys: 'NaifAccordion NaifAccordionPanel NaifAccordionPanelMeta NaifAccordionPanelVariant naif-accordion naif-accordion-panel boxed quiet accordion disclosure collapse expand fold details akordeon kıvrım katla aç kapa',
   },
   {
     name: 'Avatar',
@@ -829,7 +845,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'NaifTimeline NaifTimelineItem naif-timeline steps rollout zaman çizgisi adım',
+    keys: 'NaifTimeline NaifTimelineItem naif-timeline naif-timeline-item steps rollout zaman çizgisi adım',
   },
   {
     name: 'Change',

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   NaifButton,
-  NaifCard,
-  NaifCardActions,
-  NaifCardContext,
+  NaifObjectCard,
+  NaifObjectCardActions,
+  NaifObjectCardContext,
   NaifCardGrid,
-  NaifCardMeasure,
+  NaifObjectCardMeasure,
   NaifMeter,
   NaifStatus,
   NaifStatusExtra,
@@ -69,7 +69,7 @@ interface Compact {
   summary: string;
   cpu: number;
   mem: number;
-  memTone: 'neutral' | 'warning';
+  memStatus: 'neutral' | 'warning';
 }
 
 /** §11's object card: another object, introduced the way every object is. */
@@ -80,10 +80,10 @@ interface Compact {
     Demo,
     ApiTable,
     NaifButton,
-    NaifCard,
-    NaifCardMeasure,
-    NaifCardContext,
-    NaifCardActions,
+    NaifObjectCard,
+    NaifObjectCardMeasure,
+    NaifObjectCardContext,
+    NaifObjectCardActions,
     NaifCardGrid,
     NaifMeter,
   ],
@@ -139,7 +139,7 @@ interface Compact {
       >
         <ng-template>
           <naif-card-grid [columns]="4">
-            <naif-card
+            <naif-object-card
               kind="cluster"
               name="DC2.Prd.CL.01"
               context="DC2"
@@ -148,10 +148,16 @@ interface Compact {
               href="#object-card"
               (opened)="stay($event)"
             >
-              <div naif-card-measure label="Hosts" [value]="8"></div>
-              <div naif-card-measure label="VMs" [value]="231"></div>
-              <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
-              <div naifCardContext>
+              <div naif-object-card-measure label="Hosts" [value]="8"></div>
+              <div naif-object-card-measure label="VMs" [value]="231"></div>
+              <div
+                naif-object-card-measure
+                label="Memory"
+                [value]="74"
+                unit="%"
+                status="warning"
+              ></div>
+              <div naifObjectCardContext>
                 <svg
                   class="spark"
                   viewBox="0 0 240 40"
@@ -183,13 +189,13 @@ interface Compact {
                   <span>Memory · 24 h</span><span>above 70% since 08:10</span>
                 </p>
               </div>
-              <div naifCardActions>
+              <div naifObjectCardActions>
                 <button naif-button>Review plan</button>
                 <a naif-button variant="flat" href="#object-card">Open</a>
               </div>
-            </naif-card>
+            </naif-object-card>
 
-            <naif-card
+            <naif-object-card
               kind="host"
               name="HV-DC2-N03"
               context="DC2.TnD.CL.01"
@@ -198,20 +204,20 @@ interface Compact {
               href="#object-card"
               (opened)="stay($event)"
             >
-              <div naif-card-measure label="VMs" [value]="31"></div>
-              <div naif-card-measure label="Cores" [value]="64"></div>
-              <div naif-card-measure label="RAM" value="1.0" unit="TB"></div>
-              <div naifCardContext class="meters">
+              <div naif-object-card-measure label="VMs" [value]="31"></div>
+              <div naif-object-card-measure label="Cores" [value]="64"></div>
+              <div naif-object-card-measure label="RAM" value="1.0" unit="TB"></div>
+              <div naifObjectCardContext class="meters">
                 <naif-meter label="CPU" [value]="48" [threshold]="70" />
                 <naif-meter label="Memory" [value]="66" [threshold]="70" />
               </div>
-              <div naifCardActions>
+              <div naifObjectCardActions>
                 <a naif-button href="#object-card">Open host</a>
                 <button naif-button variant="flat">Drain roles</button>
               </div>
-            </naif-card>
+            </naif-object-card>
 
-            <naif-card
+            <naif-object-card
               kind="vm"
               name="SQL-PRD-01"
               status="success"
@@ -219,10 +225,16 @@ interface Compact {
               href="#object-card"
               (opened)="stay($event)"
             >
-              <div naif-card-measure label="vCPU" [value]="16"></div>
-              <div naif-card-measure label="Memory" value="128" unit="GB"></div>
-              <div naif-card-measure label="CPU" [value]="71" unit="%" tone="warning"></div>
-              <dl naifCardContext class="relations">
+              <div naif-object-card-measure label="vCPU" [value]="16"></div>
+              <div naif-object-card-measure label="Memory" value="128" unit="GB"></div>
+              <div
+                naif-object-card-measure
+                label="CPU"
+                [value]="71"
+                unit="%"
+                status="warning"
+              ></div>
+              <dl naifObjectCardContext class="relations">
                 <div>
                   <dt>Host</dt>
                   <dd><a class="mono" href="#object-card">HV-DC2-N03</a></dd>
@@ -239,13 +251,13 @@ interface Compact {
                   <dd>Windows Server 2022</dd>
                 </div>
               </dl>
-              <div naifCardActions>
+              <div naifObjectCardActions>
                 <button naif-button>Console</button>
                 <button naif-button variant="flat">Live migrate</button>
               </div>
-            </naif-card>
+            </naif-object-card>
 
-            <naif-card
+            <naif-object-card
               kind="csv"
               name="DC2.CSV.Prd.Int.T01.L001"
               context="Volume1"
@@ -254,18 +266,18 @@ interface Compact {
               href="#object-card"
               (opened)="stay($event)"
             >
-              <div naif-card-measure label="Used" value="147" unit="GB"></div>
-              <div naif-card-measure label="Free" value="5.86" unit="TB"></div>
-              <div naif-card-measure label="VMs" [value]="14"></div>
-              <div naifCardContext class="volume">
+              <div naif-object-card-measure label="Used" value="147" unit="GB"></div>
+              <div naif-object-card-measure label="Free" value="5.86" unit="TB"></div>
+              <div naif-object-card-measure label="VMs" [value]="14"></div>
+              <div naifObjectCardContext class="volume">
                 <naif-meter label="Used · limit 80%" [value]="2.4" [threshold]="80" />
                 <p class="mono quiet path">C:\\ClusterStorage\\Volume1 · owner N03</p>
               </div>
-              <div naifCardActions>
+              <div naifObjectCardActions>
                 <a naif-button href="#object-card">Open volume</a>
                 <button naif-button variant="flat">Move owner</button>
               </div>
-            </naif-card>
+            </naif-object-card>
           </naif-card-grid>
         </ng-template>
       </app-demo>
@@ -279,7 +291,7 @@ interface Compact {
           <naif-card-grid class="states">
             @for (s of states; track s.key) {
               <div class="state">
-                <naif-card
+                <naif-object-card
                   [kind]="'cluster'"
                   [name]="s.name"
                   [context]="s.context"
@@ -293,14 +305,14 @@ interface Compact {
                   (opened)="stay($event)"
                 >
                   @if (s.stale) {
-                    <div naifCardContext class="meters">
+                    <div naifObjectCardContext class="meters">
                       <p class="line">{{ s.line }}</p>
                       <naif-meter label="CPU at last poll" [value]="82" [threshold]="70" />
                     </div>
                   } @else {
-                    <p naifCardContext class="line">{{ s.line }}</p>
+                    <p naifObjectCardContext class="line">{{ s.line }}</p>
                   }
-                </naif-card>
+                </naif-object-card>
                 <p class="nf-label state__name" lang="tr">{{ s.label }}</p>
               </div>
             }
@@ -319,7 +331,7 @@ interface Compact {
           </p>
           <naif-card-grid>
             @for (c of compact; track c.name) {
-              <naif-card
+              <naif-object-card
                 variant="compact"
                 kind="cluster"
                 [name]="c.name"
@@ -329,24 +341,29 @@ interface Compact {
                 href="#object-card"
                 (opened)="stay($event)"
               >
-                <div naif-card-measure label="CPU" [value]="c.cpu" unit="%"></div>
+                <div naif-object-card-measure label="CPU" [value]="c.cpu" unit="%"></div>
                 <div
-                  naif-card-measure
+                  naif-object-card-measure
                   label="Mem"
                   [value]="c.mem"
                   unit="%"
-                  [tone]="c.memTone"
+                  [status]="c.memStatus"
                 ></div>
-              </naif-card>
+              </naif-object-card>
             }
           </naif-card-grid>
         </ng-template>
       </app-demo>
 
       <app-api-table
-        of="NaifCard"
+        of="NaifObjectCard"
         [rows]="[
-          ['naif-card', 'component', '—', 'Kimlik, ölçüler, bağlam, eylemler; line-frame çerçeve'],
+          [
+            'naif-object-card',
+            'component',
+            '—',
+            'Kimlik, ölçüler, bağlam, eylemler; line-frame çerçeve',
+          ],
           [
             'kind',
             'cluster | host | vm | csv | vg | datacenter | vswitch',
@@ -374,13 +391,18 @@ interface Compact {
           ['icon', 'ikon adı', '—', 'Türün glifi yerine'],
           ['(opened)', 'MouseEvent', '—', 'Bağlantı izlendi; preventDefault() ile router'],
           [
-            'div[naif-card-measure]',
+            'div[naif-object-card-measure]',
             'component',
             '—',
-            'label, value (number | string), unit, tone, toneLabel',
+            'label, value (number | string), unit, status, statusLabel',
           ],
-          ['[naifCardContext]', 'directive', '—', 'Bağlam bölgesi; kalan yüksekliği alır'],
-          ['[naifCardActions]', 'directive', '—', 'Bir neutral + bir flat; kartı article yapar'],
+          ['[naifObjectCardContext]', 'directive', '—', 'Bağlam bölgesi; kalan yüksekliği alır'],
+          [
+            '[naifObjectCardActions]',
+            'directive',
+            '—',
+            'Bir neutral + bir flat; kartı article yapar',
+          ],
           [
             'naif-card-grid',
             'component',
@@ -578,7 +600,7 @@ export class ObjectCardSection {
       summary: '8 hosts · 214 VMs',
       cpu: 41,
       mem: 63,
-      memTone: 'neutral',
+      memStatus: 'neutral',
     },
     {
       name: 'DC1.Prd.CL.02',
@@ -587,7 +609,7 @@ export class ObjectCardSection {
       summary: '8 hosts · 197 VMs',
       cpu: 36,
       mem: 59,
-      memTone: 'neutral',
+      memStatus: 'neutral',
     },
     {
       name: 'DC1.TnD.CL.01',
@@ -596,7 +618,7 @@ export class ObjectCardSection {
       summary: '6 hosts · 162 VMs',
       cpu: 22,
       mem: 48,
-      memTone: 'neutral',
+      memStatus: 'neutral',
     },
     {
       name: 'DC2.Prd.CL.01',
@@ -605,7 +627,7 @@ export class ObjectCardSection {
       summary: '231 VMs',
       cpu: 52,
       mem: 74,
-      memTone: 'warning',
+      memStatus: 'warning',
     },
     {
       name: 'DC2.Prd.CL.02',
@@ -614,7 +636,7 @@ export class ObjectCardSection {
       summary: '8 hosts · 205 VMs',
       cpu: 44,
       mem: 62,
-      memTone: 'neutral',
+      memStatus: 'neutral',
     },
     {
       name: 'DC2.TnD.CL.01',
@@ -623,7 +645,7 @@ export class ObjectCardSection {
       summary: '7 of 8 hosts',
       cpu: 61,
       mem: 68,
-      memTone: 'neutral',
+      memStatus: 'neutral',
     },
   ];
 

@@ -9,6 +9,8 @@ import {
   NaifDropdownItem,
   NaifDropdownTrigger,
   NaifPageHeader,
+  NaifPageHeaderActions,
+  NaifPageHeaderTitleMeta,
   NaifStat,
   NaifStatStrip,
   NaifBadge,
@@ -37,6 +39,8 @@ import { VG_SECTIONS } from './tabs.section';
     NaifDropdownItem,
     NaifDropdownTrigger,
     NaifPageHeader,
+    NaifPageHeaderActions,
+    NaifPageHeaderTitleMeta,
     NaifStat,
     NaifStatStrip,
     NaifBadge,
@@ -144,12 +148,15 @@ import { VG_SECTIONS } from './tabs.section';
         <ng-template>
           <div class="head">
             <naif-breadcrumb [items]="trail" aria-label="Breadcrumb, DC2.TnD.VG.01" />
-            <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-              <naif-badge status="success">Healthy</naif-badge>
-              <button naif-button icon="refresh">Rescan</button>
-              <button naif-button variant="primary" icon="plus">Add CSV</button>
+            <naif-page-header kind="vg" context="DC2" title="DC2.TnD.VG.01" [level]="4">
+              <naif-badge naifPageHeaderTitleMeta status="success">Healthy</naif-badge>
+              <button naif-button naifPageHeaderActions icon="refresh">Rescan</button>
+              <button naif-button naifPageHeaderActions variant="primary" icon="plus">
+                Add CSV
+              </button>
               <button
                 naif-button
+                naifPageHeaderActions
                 variant="flat"
                 icon="more"
                 iconOnly
@@ -157,7 +164,7 @@ import { VG_SECTIONS } from './tabs.section';
                 [naifDropdownTrigger]="more"
               ></button>
             </naif-page-header>
-            <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
+            <naif-tabs aria-label="Volume group sections" [items]="sections" [(activeId)]="open" />
             <naif-stat-strip aria-label="Volume group summary">
               <div
                 naif-stat

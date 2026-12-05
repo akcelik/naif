@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifButton, NaifCode, NaifModal, NaifModalFooter } from '@akcelik/naif';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { NaifButton, NaifCode, NaifCodeInline, NaifModal, NaifModalFooter } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -41,7 +41,16 @@ const KEY =
 @Component({
   selector: 'app-code-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, ForceState, NaifButton, NaifCode, NaifModal, NaifModalFooter],
+  imports: [
+    Demo,
+    ApiTable,
+    ForceState,
+    NaifButton,
+    NaifCode,
+    NaifCodeInline,
+    NaifModal,
+    NaifModalFooter,
+  ],
   template: `
     <section class="component" id="code" aria-labelledby="code-h">
       <div class="component__label nf-cetvel" lang="en">§19 · Code</div>
@@ -74,13 +83,21 @@ const KEY =
         </p>
         <p class="nf-note">
           <b>Uzun</b>satır yana kayar, numaralar yerinde kalır; <code>wrap</code> her yerden kırar,
-          numarasız. <code>maxLines</code> kadar satırdan sonra kayar
+          numarasız. <code>maxLines</code> kadar satırdan, <code>maxHeight</code> kadar pikselden
+          sonra kayar
+        </p>
+        <p class="nf-note">
+          <b>Katlanır</b>şeridin başında ağacın dönen oku, 140 ms; katlıyken yalnız şerit
+        </p>
+        <p class="nf-note">
+          <b>Satır içi</b><code>[naifCode]</code>: cümlenin içinde mono, kutusuz; satır aralığı
+          değişmez; <code>copyable</code> ardına kopyala koyar
         </p>
         <p class="nf-note">
           <b>Odak</b>sığmayan metin klavyeyle kaydırılsın diye odak alır: içe dönük hâle (K-14)
         </p>
         <p class="nf-note"><b>Yön</b>kod her dilde soldan sağa; baş ve kopyala sayfanın yönünde</p>
-        <p class="nf-note"><b>Kaynak</b>spec §4, §5, §19; K-45</p>
+        <p class="nf-note"><b>Kaynak</b>spec §4, §5, §19; K-45, K-61</p>
       </div>
 
       <app-demo
@@ -92,7 +109,7 @@ const KEY =
           <naif-code
             class="wide"
             [code]="cloudInit"
-            label="cloud-init.yaml"
+            title="cloud-init.yaml"
             language="yaml"
             lineNumbers
           />
@@ -126,12 +143,36 @@ const KEY =
             <naif-code
               class="log"
               [code]="log"
-              label="Migration 7f3c"
+              title="Migration 7f3c"
               language="log"
               lineNumbers
               [maxLines]="6"
             />
-            <naif-code [code]="key" label="authorized_keys" wrap />
+            <naif-code [code]="key" title="authorized_keys" wrap />
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Katlanır kod ve cümlenin içindeki kod"
+        description="Uzun bir yapılandırma katlı başlar: şeridin başındaki ok onu açar, collapsed iki yönlüdür. Açılınca 160 px'ten sonra kayar (maxHeight). Altta bir cümlenin içinde komut ve kimlik naifCode ile yazılır: satır aralığı değişmez; kopyalanabilen kimliğin ardında kendi adıyla bir kopyala durur."
+      >
+        <ng-template>
+          <div class="stack">
+            <naif-code
+              [code]="cloudInit"
+              title="cloud-init.yaml"
+              language="yaml"
+              collapsible
+              [(collapsed)]="folded"
+              [maxHeight]="160"
+            />
+            <p class="say">
+              Run <code naifCode>Get-ClusterSharedVolume</code> on HV-DC2-N03, then compare the
+              owner with
+              <code naifCode copyable copyLabel="Copy object ID">01JDZ8K4T6R2M9V3QX5HB7C1NE</code>.
+            </p>
           </div>
         </ng-template>
       </app-demo>
@@ -141,12 +182,27 @@ const KEY =
         [rows]="[
           ['naif-code', 'component', '—', 'Yazıldığı gibi okunacak metin; mono, zeminin tonunda'],
           ['code', 'string', 'zorunlu', 'Metin; kopyala onu olduğu gibi kopyalar'],
-          ['label', 'string', '—', 'Şeritteki ad: dosya adı, Request body; kendi harfiyle'],
+          ['title', 'string', '—', 'Şeritteki ad: dosya adı, Request body; kendi harfiyle'],
           ['language', 'string', '—', 'Şeritteki dil, LABEL: yaml, json, powershell'],
           ['copyable', 'boolean', 'true', 'Kopyala butonu'],
           ['wrap', 'boolean', 'false', 'Satırı kenarda, her yerden kırar; numarasız'],
           ['lineNumbers', 'boolean', 'false', 'Satır numaraları; çizilir, kopyalanmaz'],
           ['maxLines', 'number | null', 'null', 'Bu kadar satırdan sonra kayar'],
+          ['maxHeight', 'number | null', 'null', 'Bu kadar pikselden sonra kayar'],
+          ['collapsible', 'boolean', 'false', 'Şeridin başında ok; katlanır'],
+          ['collapsed', 'boolean (model)', 'false', 'Katlı; iki yönlü'],
+          ['collapseLabel / expandLabel', 'string', 'Collapse / Expand', 'Okun sözü'],
+          ['ariaLabel', 'string', '—', 'Metnin adı; yoksa ad, dil ya da Code'],
+        ]"
+      />
+      <app-api-table
+        of="NaifCodeInline"
+        [rows]="[
+          ['[naifCode]', 'directive', '—', 'Cümlenin içinde kod: mono, kutusuz'],
+          ['copyable', 'boolean', 'false', 'Ardında kopyala butonu'],
+          ['value', 'string', '—', 'Kopyalanan; yoksa öğenin sözü'],
+          ['copyLabel', 'string', 'Copy', 'Kopyala butonunun adı'],
+          ['wrap', 'boolean', 'false', 'Uzun kimlik her yerden kırılır'],
         ]"
       />
     </section>
@@ -165,6 +221,11 @@ const KEY =
       .ask {
         margin: 0 0 12px;
       }
+      .say {
+        margin: 0;
+        font: var(--nf-type-body);
+        color: var(--nf-text-secondary);
+      }
       code {
         font: var(--nf-type-mono);
       }
@@ -176,4 +237,5 @@ export class CodeSection {
   protected readonly join = JOIN;
   protected readonly log = LOG;
   protected readonly key = KEY;
+  protected readonly folded = signal(true);
 }

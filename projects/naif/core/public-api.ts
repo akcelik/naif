@@ -9,6 +9,10 @@ export { NAIF_STALE } from './stale';
 
 export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
 export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';
+export {
+  NaifEditGroup as ɵNaifEditGroup,
+  type NaifEditingRow as ɵNaifEditingRow,
+} from './edit-group';
 export { naifBreakable as ɵnaifBreakable, naifIsEmpty as ɵnaifIsEmpty } from './text-parts';
 export {
   naifBrowserMenu as ɵnaifBrowserMenu,

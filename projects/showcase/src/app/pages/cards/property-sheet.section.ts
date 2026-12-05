@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, LOCALE_ID, inject, signal } from '@angular/core';
 import {
   NaifButton,
-  NaifProperty,
-  NaifPropertyAction,
+  NaifDesc,
+  NaifDescActions,
   NaifPropertyGrid,
   NaifPropertySheet,
   NaifTag,
@@ -20,8 +20,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
     ApiTable,
     NaifButton,
     NaifPropertySheet,
-    NaifProperty,
-    NaifPropertyAction,
+    NaifDesc,
+    NaifDescActions,
     NaifPropertyGrid,
     NaifTag,
   ],
@@ -80,20 +80,20 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <naif-property-grid>
-            <naif-property-sheet heading="General" editable>
-              <div naif-property label="Name"><span class="strong">DC2.TnD.VG.01</span></div>
-              <div naif-property label="Object ID" mono copy copyLabel="Copy object ID">
+            <naif-property-sheet title="General" editable>
+              <div naifDesc label="Name"><span class="strong">DC2.TnD.VG.01</span></div>
+              <div naifDesc label="Object ID" mono copyable copyLabel="Copy object ID">
                 01JDZ8K4T6R2M9V3QX5HB7C1NE
               </div>
-              <div naif-property label="Datacenter">DC2</div>
-              <div naif-property label="Cluster">
+              <div naifDesc label="Datacenter">DC2</div>
+              <div naifDesc label="Cluster">
                 <a href="#property-sheet">DC2.TnD.CL.01</a>
               </div>
-              <div naif-property label="Created">
+              <div naifDesc label="Created">
                 14 Mar 2026, 09:22 <span class="quiet">· by </span>
                 <span class="mono">svc-orchestrator</span>
               </div>
-              <div naif-property label="Tags">
+              <div naifDesc label="Tags">
                 <span class="tags">
                   <naif-tag>tnd</naif-tag><naif-tag>internal</naif-tag><naif-tag>refs</naif-tag>
                 </span>
@@ -101,35 +101,35 @@ import { SECTION_STYLES } from '../../ui/section.css';
             </naif-property-sheet>
 
             <div class="stack">
-              <naif-property-sheet heading="Capacity policy" editable>
-                <div naif-property label="Utilization limit" editable [value]="80" unit="%">
+              <naif-property-sheet title="Capacity policy" editable>
+                <div naifDesc label="Utilization limit" editable [value]="80" unit="%">
                   <span class="strong">80%</span>
                   <span class="quiet"> of volume size · guardrail</span>
                 </div>
                 <div
-                  naif-property
+                  naifDesc
                   label="Rebalance above"
                   inputLabel="Spread threshold in points"
                   editable
                   [value]="15"
                   unit="pts"
-                  helper="spread now 2.0"
+                  hint="spread now 2.0"
                   inputmode="decimal"
                   data-naif-state="focus"
                   [(editing)]="shownEditing"
                 >
                   15 pts
                 </div>
-                <div naif-property label="Storage QoS" tone="warning">
+                <div naifDesc label="Storage QoS" status="warning">
                   None
-                  <button naif-button size="sm" naifPropertyAction>Assign</button>
+                  <button naif-button size="sm" naifDescActions>Assign</button>
                 </div>
-                <div naif-property label="Alert on redirected I/O" editable value="On">On</div>
+                <div naifDesc label="Alert on redirected I/O" editable value="On">On</div>
               </naif-property-sheet>
 
-              <naif-property-sheet heading="Placement" editable>
-                <div naif-property label="Preferred owners" mono>HV-DC2-N01 … N04</div>
-                <div naif-property label="On owner failure">Move to the least-loaded node</div>
+              <naif-property-sheet title="Placement" editable>
+                <div naifDesc label="Preferred owners" mono>HV-DC2-N01 … N04</div>
+                <div naifDesc label="On owner failure">Move to the least-loaded node</div>
               </naif-property-sheet>
             </div>
           </naif-property-grid>
@@ -143,9 +143,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="live">
-            <naif-property-sheet heading="Capacity policy">
+            <naif-property-sheet title="Capacity policy">
               <div
-                naif-property
+                naifDesc
                 label="Utilization limit"
                 editable
                 [value]="limit()"
@@ -158,12 +158,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <span class="quiet"> of volume size · guardrail</span>
               </div>
               <div
-                naif-property
+                naifDesc
                 label="Rebalance above"
                 editable
                 [value]="spread()"
                 unit="pts"
-                helper="spread now 2.0"
+                hint="spread now 2.0"
                 inputmode="decimal"
                 (saved)="setSpread($event)"
                 (canceled)="said('Rebalance above · canceled')"
@@ -171,7 +171,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 {{ number.format(spread()) }} pts
               </div>
               <div
-                naif-property
+                naifDesc
                 label="Owner on failure"
                 editable
                 [value]="owner()"
@@ -197,15 +197,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="narrow">
             <naif-property-grid>
-              <naif-property-sheet heading="Placement">
-                <div naif-property label="Preferred owners" mono>HV-DC2-N01 … N04</div>
-                <div naif-property label="On owner failure">Move to the least-loaded node</div>
+              <naif-property-sheet title="Placement">
+                <div naifDesc label="Preferred owners" mono>HV-DC2-N01 … N04</div>
+                <div naifDesc label="On owner failure">Move to the least-loaded node</div>
               </naif-property-sheet>
-              <naif-property-sheet heading="General">
-                <div naif-property label="Object ID" mono copy copyLabel="Copy object ID">
+              <naif-property-sheet title="General">
+                <div naifDesc label="Object ID" mono copyable copyLabel="Copy object ID">
                   01JDZ8K4T6R2M9V3QX5HB7C1NE
                 </div>
-                <div naif-property label="Cluster">
+                <div naifDesc label="Cluster">
                   <a href="#property-sheet">DC2.TnD.CL.01</a>
                 </div>
               </naif-property-sheet>
@@ -217,9 +217,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-api-table
         of="NaifPropertySheet"
         [rows]="[
-          ['naif-property-sheet', 'component', '—', 'Sheet + band; satırlar bir dl'],
-          ['heading', 'string', '—', 'Grup adı, LABEL text-primary; zorunlu'],
-          ['headingLevel', '2 | 3 | 4 | 5 | 6', '3', 'Başlığın düzeyi'],
+          ['naif-property-sheet', 'component', '—', 'Sheet + band; satırlar naifDesc, bir dl'],
+          ['title', 'string', '—', 'Grup adı, LABEL text-primary; zorunlu'],
+          ['level', '2 | 3 | 4 | 5 | 6', '3', 'Başlığın düzeyi'],
           ['editable', 'boolean', 'false', 'Bandda flat Edit (28 px), adı Edit General'],
           ['(editRequested)', 'void', '—', 'Bandın Edit’i: grubu sayfa düzenler'],
           ['editLabel / editingNote', 'string', 'Edit / 1 field editing', 'Bandın sözleri'],
@@ -229,30 +229,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
             '—',
             '2 kolon, aralık 24; ≤900 px tek kolon, ad 130 px',
           ],
-          ['naif-copy', 'component', '—', 'text, label, copiedLabel; readonly ile ortak'],
         ]"
       />
       <app-api-table
-        of="NaifProperty"
+        of="NaifDesc · yerinde düzenleme"
         [rows]="[
-          ['div[naif-property]', 'component', '—', 'dt + dd; içerik değerin kendisi'],
-          ['label', 'string', '—', 'dt, text-tertiary; zorunlu'],
-          [
-            'mono / copy / copyLabel',
-            'boolean / boolean / string',
-            'false',
-            'Mono 13; 28 px flat kopyala',
-          ],
-          [
-            'tone / toneLabel',
-            'neutral | warning | critical / string',
-            'neutral',
-            'Durum rengi 600 + görünmez söz',
-          ],
-          ['[naifPropertyAction]', 'directive', '—', 'Sağda eylem: 28 px neutral Assign'],
+          ['[naifDescActions]', 'directive', '—', 'Sağda eylem: 28 px neutral Assign'],
           ['editable', 'boolean', 'false', 'Sağda 28 px flat kalem; yerinde düzenleme'],
           [
-            'value / unit / helper',
+            'value / unit / hint',
             'string | number / string / string',
             '—',
             'Alanın değeri, soneki, yanındaki söz',

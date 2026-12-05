@@ -161,10 +161,10 @@ import { ForceState } from '../shell/tabs.section';
       <div class="component__label nf-cetvel" lang="en">§6 · Divider</div>
       <h2 id="divider-h" class="component__title">Divider</h2>
       <p class="component__lead">
-        İki içerik akışını ayıran çizgi. Yataydır; <code>vertical</code> onu satır içi şeylerin
-        arasına dikine koyar. İçine bir söz yazılırsa sözcük ortada, iki çizginin arasında bir LABEL
-        olarak durur: iki giriş yolunun arasındaki "or" gibi. Çizgi, listeninki gibi, durduğu yerden
-        gelir.
+        İki içerik akışını ayıran çizgi. Yataydır; <code>orientation="vertical"</code> onu satır içi
+        şeylerin arasına dikine koyar. İçine bir söz yazılırsa sözcük ortada, iki çizginin arasında
+        bir LABEL olarak durur: iki giriş yolunun arasındaki "or" gibi. Çizgi, listeninki gibi,
+        durduğu yerden gelir.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -194,7 +194,7 @@ import { ForceState } from '../shell/tabs.section';
               <naif-divider>or</naif-divider>
               <p class="prose">Use a recovery code.</p>
             </div>
-            <naif-sheet heading="HV-DC2-N04">
+            <naif-sheet title="HV-DC2-N04">
               <div class="column pad">
                 <p class="prose">8 VMs · 62% CPU</p>
                 <naif-divider />
@@ -214,9 +214,9 @@ import { ForceState } from '../shell/tabs.section';
           <div class="row">
             <button naif-button size="sm">Start</button>
             <button naif-button size="sm">Stop</button>
-            <naif-divider vertical />
+            <naif-divider orientation="vertical" />
             <button naif-button size="sm" icon="snapshot">Snapshot</button>
-            <naif-divider vertical />
+            <naif-divider orientation="vertical" />
             <naif-badge status="success">Running</naif-badge>
           </div>
         </ng-template>
@@ -226,7 +226,12 @@ import { ForceState } from '../shell/tabs.section';
         of="NaifDivider"
         [rows]="[
           ['naif-divider', 'component', '—', 'Ayıran çizgi; içine yazılan söz ortada durur'],
-          ['vertical', 'boolean', 'false', 'Satır içi şeylerin arasında dikine'],
+          [
+            'orientation',
+            'horizontal | vertical',
+            'horizontal',
+            'vertical: satır içi şeylerin arasında dikine',
+          ],
         ]"
       />
     </section>
@@ -249,9 +254,7 @@ import { ForceState } from '../shell/tabs.section';
         <p class="nf-note">
           <b>Aralık</b>üstte 24, altta 10 px; <code>divider</code> altına <code>line-rule</code>
         </p>
-        <p class="nf-note">
-          <b>Erişim</b><code>headingLevel</code> 2–6; görünüş düzeyi değiştirmez
-        </p>
+        <p class="nf-note"><b>Erişim</b><code>level</code> 2–6; görünüş düzeyi değiştirmez</p>
         <p class="nf-note"><b>Kaynak</b>spec §5, §10; K-54</p>
       </div>
 
@@ -263,9 +266,9 @@ import { ForceState } from '../shell/tabs.section';
         <ng-template>
           <div class="column column--wide" [appForceState]="{ '.edit': 'focus' }">
             <naif-section-header
-              heading="Proxy"
+              title="Proxy"
               description="How the appliance reaches the internet."
-              [headingLevel]="3"
+              [level]="3"
               divider
             >
               <naif-badge naifSectionHeaderMeta status="success">Tested</naif-badge>
@@ -275,9 +278,9 @@ import { ForceState } from '../shell/tabs.section';
             </naif-section-header>
             <p class="prose">http://proxy.corp.example:3128 · bypass *.corp.example</p>
             <naif-section-header
-              heading="Certificates"
+              title="Certificates"
               description="Three certificates, one expires in 21 days."
-              [headingLevel]="3"
+              [level]="3"
             >
               <naif-badge naifSectionHeaderMeta status="warning">Expiring</naif-badge>
               <button naif-button naifSectionHeaderActions size="sm">Renew…</button>
@@ -293,11 +296,7 @@ import { ForceState } from '../shell/tabs.section';
       >
         <ng-template>
           <div class="column column--wide">
-            <naif-section-header
-              heading="Recent activity"
-              appearance="overline"
-              [headingLevel]="3"
-            />
+            <naif-section-header title="Recent activity" variant="overline" [level]="3" />
             <p class="prose">HV-DC2-N04 entered maintenance · 14:02</p>
           </div>
         </ng-template>
@@ -307,10 +306,10 @@ import { ForceState } from '../shell/tabs.section';
         of="NaifSectionHeader"
         [rows]="[
           ['naif-section-header', 'component', '—', 'Bölüm başlığı; zeminde, çerçevesiz'],
-          ['heading', 'string', 'zorunlu', 'Başlığın sözü'],
+          ['title', 'string', '—', 'Başlığın sözü'],
           ['description', 'string', '—', 'Başlığın altındaki bir satır'],
-          ['headingLevel', '2–6', '2', 'Başlık düzeyi (UIStruct level)'],
-          ['appearance', 'title | overline', 'title', 'Görünüş; düzeyi değiştirmez'],
+          ['level', '2–6', '2', 'Başlık düzeyi'],
+          ['variant', 'title | overline', 'title', 'Görünüş; düzeyi değiştirmez'],
           ['divider', 'boolean', 'false', 'Altına sayfanın çizgisi'],
           ['[naifSectionHeaderMeta]', 'slot', '—', 'Başlığın yanında: durum, sayı'],
           ['[naifSectionHeaderActions]', 'slot', '—', 'Satırın sonunda: eylemler'],

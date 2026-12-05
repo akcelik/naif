@@ -1,297 +1,319 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifMeter } from '@akcelik/naif/meter';
-import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasure } from './card';
+import type { NaifStatus } from '@akcelik/naif/core';
+import {
+  NaifCard,
+  NaifCardBlock,
+  NaifCardFooter,
+  NaifCardHeader,
+  NaifCardHeaderActions,
+  NaifCardHeaderLeading,
+  NaifCardHeaderMeta,
+  NaifCardHeaderNote,
+  type NaifCardHeaderLevel,
+} from './card';
 
 @Component({
-  imports: [NaifCard, NaifCardMeasure, NaifCardContext, NaifCardActions, NaifCardGrid],
+  imports: [NaifCard, NaifCardHeader, NaifCardBlock, NaifCardFooter],
   template: `
-    <naif-card-grid [columns]="4">
-      <naif-card
-        class="whole"
-        kind="cluster"
-        name="DC1.Prd.CL.01"
-        context="DC1"
-        status="success"
-        statusText="Healthy"
-        href="/clusters/dc1-prd-cl-01"
-        [selected]="selected()"
-        (opened)="open($event)"
-      >
-        <div naif-card-measure label="Hosts" [value]="8"></div>
-        <div naif-card-measure label="VMs" [value]="1214"></div>
-        <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
-        <p naifCardContext>8 hosts · 214 VMs · CPU 41%</p>
-      </naif-card>
-
-      <naif-card
-        class="article"
-        kind="host"
-        name="HV-DC2-N03"
-        context="DC2.TnD.CL.01"
-        status="success"
-        statusText="Up"
-        href="/hosts/hv-dc2-n03"
-      >
-        <div naif-card-measure label="RAM" value="1.0" unit="TB"></div>
-        <div naifCardActions>
-          <button type="button" class="act">Maintenance mode</button>
-        </div>
-      </naif-card>
-
-      <naif-card class="plain" kind="vm" name="SQL-PRD-01" status="warning" statusText="Watch" />
-
-      <naif-card
-        class="compact-ok"
-        variant="compact"
-        kind="cluster"
-        name="DC1.Prd.CL.02"
-        status="success"
-        statusText="Healthy"
-        summary="8 hosts · 197 VMs"
-        href="/clusters/dc1-prd-cl-02"
-      >
-        <div naif-card-measure label="CPU" [value]="36" unit="%"></div>
-        <div naif-card-measure label="Mem" [value]="59" unit="%"></div>
-      </naif-card>
-
-      <naif-card
-        class="compact-warning"
-        variant="compact"
-        kind="cluster"
-        name="DC2.Prd.CL.01"
-        status="warning"
-        statusText="Watch"
-        summary="231 VMs"
-      />
-
-      <naif-card
-        class="stale"
-        kind="csv"
-        name="DC2.CSV.Prd.Int.T01.L001"
-        status="success"
-        statusText="Unknown"
-        stale
-        asOf="2026-12-02T08:46:00Z"
-      >
-        <div naif-card-measure label="Used" value="147" unit="GB"></div>
-      </naif-card>
-    </naif-card-grid>
-  `,
-})
-class Host {
-  selected = signal(false);
-  opens = 0;
-  open(event: MouseEvent) {
-    event.preventDefault();
-    this.opens++;
-  }
-}
-
-function setup() {
-  const fixture = TestBed.createComponent(Host);
-  fixture.detectChanges();
-  const el = fixture.nativeElement as HTMLElement;
-  const card = (name: string) => el.querySelector(`naif-card.${name}`) as HTMLElement;
-  return { fixture, el, card };
-}
-
-const INTERACTIVE = 'a[href], button, input, select, textarea, [tabindex]';
-
-/** Every interactive element in `root` with another interactive element around it. */
-function nested(root: HTMLElement): Element[] {
-  return Array.from(root.querySelectorAll(INTERACTIVE)).filter(
-    (el) =>
-      el.parentElement?.closest(INTERACTIVE) &&
-      root.contains(el.parentElement.closest(INTERACTIVE)),
-  );
-}
-
-describe('NaifCard', () => {
-  it('with no buttons inside, the whole card is one link', () => {
-    const { card } = setup();
-    const surface = card('whole').querySelector('.naif-card__surface') as HTMLAnchorElement;
-    expect(surface.tagName, 'the card is an <a>').toBe('A');
-    expect(surface.getAttribute('href')).toBe('/clusters/dc1-prd-cl-01');
-    expect(card('whole').querySelector('article')).toBeNull();
-    expect(card('whole').classList).toContain('naif-card--whole');
-    expect(
-      card('whole').querySelector('.naif-card__name')?.tagName,
-      'the name is not a link of its own',
-    ).toBe('SPAN');
-  });
-
-  it('with actions, the card is an article named by its name, and the name alone links', () => {
-    const { card } = setup();
-    const surface = card('article').querySelector('.naif-card__surface') as HTMLElement;
-    expect(surface.tagName).toBe('ARTICLE');
-    const name = card('article').querySelector('.naif-card__name') as HTMLAnchorElement;
-    expect(name.tagName).toBe('A');
-    expect(name.getAttribute('href')).toBe('/hosts/hv-dc2-n03');
-    expect(surface.getAttribute('aria-labelledby'), 'named by its name').toBe(name.id);
-    expect(card('article').querySelector('.naif-card__actions button')?.textContent?.trim()).toBe(
-      'Maintenance mode',
-    );
-  });
-
-  it('never puts one interactive element inside another (mandatory)', () => {
-    const { el } = setup();
-    for (const c of Array.from(el.querySelectorAll('naif-card')) as HTMLElement[])
-      expect(nested(c), c.className).toEqual([]);
-  });
-
-  it('without a link it is a plain article, the name plain text', () => {
-    const { card } = setup();
-    expect(card('plain').querySelector('.naif-card__surface')?.tagName).toBe('ARTICLE');
-    expect(card('plain').querySelector('a')).toBeNull();
-  });
-
-  it('introduces the object: glyph, LABEL "KIND · context", name, status', () => {
-    const { card } = setup();
-    const whole = card('whole');
-    expect(whole.querySelector('naif-glyph')?.getAttribute('aria-hidden')).toBe('true');
-    expect(whole.querySelector('.naif-card__label')?.textContent?.trim()).toBe('Cluster · DC1');
-    const kind = whole.querySelector('.naif-card__label .naif-card__kind') as HTMLElement;
-    expect(kind.textContent, 'the kind word is the uppercase LABEL').toBe('Cluster');
-    expect(kind.getAttribute('lang'), 'an English word: uppercased as English').toBe('en');
-    expect(
-      card('article').querySelector('.naif-card__label .naif-card__where')?.textContent?.trim(),
-      'the context is its own span, kept in its own case',
-    ).toBe('· DC2.TnD.CL.01');
-    expect(whole.querySelector('.naif-card__name')?.textContent?.trim()).toBe('DC1.Prd.CL.01');
-    const status = whole.querySelector('.naif-card__status naif-badge') as HTMLElement;
-    expect(status.classList).toContain('naif-badge--success');
-    expect(status.textContent?.trim()).toBe('Healthy');
-    expect(
-      card('plain').querySelector('.naif-card__label')?.textContent?.trim(),
-      'no context: the kind alone',
-    ).toBe('Virtual machine');
-  });
-
-  it('names a host in mono', () => {
-    const { card } = setup();
-    expect(card('article').classList).toContain('naif-card--mono');
-    expect(card('whole').classList).not.toContain('naif-card--mono');
-  });
-
-  it('holds the measures in a <dl>: LABEL over value, the unit its own span', () => {
-    const { card } = setup();
-    const dl = card('whole').querySelector('dl.naif-card__measures') as HTMLElement;
-    expect(dl).not.toBeNull();
-    const measures = dl.querySelectorAll(':scope > .naif-card-measure');
-    expect(measures.length).toBe(3);
-    expect(measures[0].querySelector('dt')?.textContent?.trim()).toBe('Hosts');
-    expect(
-      measures[1].querySelector('.naif-card-measure__number')?.textContent,
-      'a number by Intl.NumberFormat',
-    ).toBe(new Intl.NumberFormat('en-US').format(1214));
-    const memory = measures[2];
-    expect(memory.querySelector('.naif-card-measure__unit')?.textContent).toBe('%');
-    expect(memory.classList).toContain('naif-card-measure--warning');
-    expect(
-      memory.querySelector('.naif-card-measure__sr')?.textContent?.trim(),
-      'the colour is never alone',
-    ).toBe(', warning');
-    const ram = card('article').querySelector('.naif-card-measure') as HTMLElement;
-    expect(ram.querySelector('.naif-card-measure__number')?.textContent).toBe('1.0');
-    expect(ram.querySelector('.naif-card-measure__unit')?.textContent).toBe(' TB');
-  });
-
-  it('parts its regions with dividers, only between regions that are there', () => {
-    const { card } = setup();
-    expect(card('whole').querySelectorAll('.naif-card__divider').length).toBe(2);
-    expect(card('article').querySelectorAll('.naif-card__divider').length).toBe(1);
-    expect(card('plain').querySelectorAll('.naif-card__divider').length).toBe(0);
-    expect(card('whole').querySelector('.naif-card__context')?.textContent?.trim()).toBe(
-      '8 hosts · 214 VMs · CPU 41%',
-    );
-  });
-
-  it('selected: the double line, said as aria-current', () => {
-    const { fixture, card } = setup();
-    const surface = () => card('whole').querySelector('.naif-card__surface') as HTMLElement;
-    expect(card('whole').classList).not.toContain('naif-card--selected');
-    expect(surface().hasAttribute('aria-current')).toBe(false);
-    fixture.componentInstance.selected.set(true);
-    fixture.detectChanges();
-    expect(card('whole').classList).toContain('naif-card--selected');
-    expect(surface().getAttribute('aria-current')).toBe('true');
-  });
-
-  it('tells the page when its link is followed, so it can route', () => {
-    const { fixture, card } = setup();
-    (card('whole').querySelector('.naif-card__surface') as HTMLElement).click();
-    expect(fixture.componentInstance.opens).toBe(1);
-  });
-
-  it('compact: one line, no LABEL; the normal state keeps its word for the screen reader', () => {
-    const { card } = setup();
-    const ok = card('compact-ok');
-    expect(ok.classList).toContain('naif-card--compact');
-    expect(ok.querySelector('.naif-card__label')).toBeNull();
-    const status = ok.querySelector('.naif-card__summary naif-badge') as HTMLElement;
-    expect(status.querySelector('.naif-badge__text')?.textContent?.trim()).toBe(
-      '8 hosts · 197 VMs',
-    );
-    expect(status.querySelector('.naif-badge__sr')?.textContent?.trim()).toBe('Healthy:');
-    expect(ok.querySelectorAll('.naif-card-measure').length).toBe(2);
-  });
-
-  it('compact: any other state says its word first, in its colour', () => {
-    const { card } = setup();
-    const status = card('compact-warning').querySelector('.naif-card__summary naif-badge')!;
-    expect(status.classList).toContain('naif-badge--warning');
-    expect(status.querySelector('.naif-badge__text')?.textContent?.trim()).toBe('Watch · 231 VMs');
-    expect(status.querySelector('.naif-badge__sr')).toBeNull();
-  });
-
-  it('stale data is never healthy: the dashed ring and "as of"', () => {
-    const { card } = setup();
-    expect(card('stale').classList).toContain('naif-card--stale');
-    const status = card('stale').querySelector('.naif-card__status naif-badge')!;
-    expect(status.classList).toContain('naif-badge--unknown');
-    expect(status.classList).not.toContain('naif-badge--success');
-    expect(status.querySelector('.naif-badge__as-of')?.textContent).toContain('as of');
-  });
-});
-
-/** A stale host card with meters in its context (review R-41). */
-@Component({
-  imports: [NaifCard, NaifCardContext, NaifMeter],
-  template: `
-    <naif-card kind="host" name="HV-DC2-N05" status="warning" [stale]="stale()">
-      <div naifCardContext>
-        <naif-meter label="CPU" [value]="82" [threshold]="70" />
-        <p class="note">Memory pressure since 11:40</p>
-      </div>
+    <naif-card
+      [status]="status()"
+      [interactive]="interactive()"
+      [selected]="selected()"
+      [dense]="dense()"
+      [loading]="loading()"
+      [collapsible]="collapsible()"
+      [(collapsed)]="collapsed"
+    >
+      <naif-card-header icon="host" title="HV-DC2-N03" />
+      <naif-card-block>Two hosts are 4 minutes apart.</naif-card-block>
+      <naif-card-footer><button type="button">Apply</button></naif-card-footer>
     </naif-card>
   `,
 })
-class StaleContext {
-  stale = signal(true);
+class Rich {
+  status = signal<NaifStatus>('neutral');
+  interactive = signal(false);
+  selected = signal(false);
+  dense = signal(false);
+  loading = signal(false);
+  collapsible = signal(false);
+  collapsed = signal(false);
 }
 
-describe('NaifCard context (R-41)', () => {
-  it('a stale card greys its context: meters read stale, no amber, and say so', () => {
-    const fixture = TestBed.createComponent(StaleContext);
+function rich() {
+  const fixture = TestBed.createComponent(Rich);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const card = el.querySelector('naif-card') as HTMLElement;
+  return { fixture, host: fixture.componentInstance, el, card };
+}
+
+describe('NaifCard', () => {
+  it('is a sheet in its frame: header, block and footer in order', () => {
+    const { card } = rich();
+    expect(card.classList).toContain('naif-card');
+    const parts = Array.from(card.children).map((c) => c.tagName.toLowerCase());
+    expect(parts).toEqual(['naif-card-header', 'naif-card-block', 'naif-card-footer']);
+    expect(card.querySelector('naif-card-block')?.classList).toContain('naif-card-block');
+    expect(card.querySelector('naif-card-footer')?.classList).toContain('naif-card-footer');
+  });
+
+  it('says its state with the dot before the title, and its word', () => {
+    const { fixture, host, card } = rich();
+    expect(card.querySelector('naif-status-dot'), 'neutral: no dot').toBeNull();
+    expect(card.hasAttribute('data-status')).toBe(false);
+    host.status.set('warning');
     fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    const meter = el.querySelector('naif-meter')!;
-    expect(meter.classList).toContain('naif-meter--stale');
-    expect(meter.classList, 'a stale value is no breach').not.toContain('naif-meter--over');
-    expect(meter.getAttribute('aria-valuetext')).toBe('82%, out of date');
-    fixture.componentInstance.stale.set(false);
+    const dot = card.querySelector('.naif-card-header__main naif-status-dot') as HTMLElement;
+    expect(dot.classList).toContain('naif-status-dot--warning');
+    expect(dot.textContent?.trim()).toBe('Warning');
+    expect(card.getAttribute('data-status')).toBe('warning');
+  });
+
+  it('marks interactive, selected and dense on its host', () => {
+    const { fixture, host, card } = rich();
+    host.interactive.set(true);
+    host.selected.set(true);
+    host.dense.set(true);
     fixture.detectChanges();
-    expect(meter.classList, 'live again').not.toContain('naif-meter--stale');
-    expect(meter.getAttribute('aria-valuetext')).toContain('above the 70% threshold');
+    expect(card.classList).toContain('naif-card--interactive');
+    expect(card.classList).toContain('naif-card--selected');
+    expect(card.classList).toContain('naif-card--dense');
+  });
+
+  it('loading: busy for assistive technology, with the loading line on its top', () => {
+    const { fixture, host, card } = rich();
+    expect(card.querySelector('naif-loading-line')).toBeNull();
+    host.loading.set(true);
+    fixture.detectChanges();
+    expect(card.getAttribute('aria-busy')).toBe('true');
+    expect(card.classList).toContain('naif-card--loading');
+    expect(card.querySelector(':scope > naif-loading-line')).not.toBeNull();
+  });
+
+  it('renders the header icon', () => {
+    const { card } = rich();
+    expect(card.querySelector('.naif-card-header__icon')).not.toBeNull();
+  });
+
+  it('collapsible: a named arrow folds it, two-way', () => {
+    const { fixture, host, card } = rich();
+    expect(card.querySelector('.naif-card-header__toggle'), 'plain: no arrow').toBeNull();
+    host.collapsible.set(true);
+    fixture.detectChanges();
+    const arrow = card.querySelector('.naif-card-header__toggle') as HTMLButtonElement;
+    expect(arrow.getAttribute('type')).toBe('button');
+    expect(arrow.getAttribute('aria-expanded')).toBe('true');
+    expect(arrow.getAttribute('aria-label')).toBe('Collapse');
+    arrow.click();
+    fixture.detectChanges();
+    expect(host.collapsed()).toBe(true);
+    expect(card.classList).toContain('naif-card--collapsed');
+    expect(arrow.getAttribute('aria-expanded')).toBe('false');
+    expect(arrow.getAttribute('aria-label')).toBe('Expand');
+  });
+
+  it('toggle() is public', () => {
+    const { fixture, host, card } = rich();
+    host.collapsible.set(true);
+    fixture.detectChanges();
+    const instance = fixture.debugElement
+      .query((d) => d.nativeElement === card)
+      .injector.get(NaifCard);
+    instance.toggle();
+    fixture.detectChanges();
+    expect(host.collapsed()).toBe(true);
   });
 });
 
-describe('NaifCardGrid', () => {
-  it('lays the cards in the columns it is given, 16px apart', () => {
-    const { el } = setup();
-    const cells = el.querySelector('.naif-card-grid__cells') as HTMLElement;
-    expect(cells.style.getPropertyValue('--naif-card-columns')).toBe('4');
-    expect(cells.style.getPropertyValue('--naif-card-columns-m'), 'two when narrow').toBe('2');
+describe('NaifCardHeader — title, meta, note, actions', () => {
+  @Component({
+    imports: [
+      NaifCard,
+      NaifCardHeader,
+      NaifCardHeaderMeta,
+      NaifCardHeaderNote,
+      NaifCardHeaderActions,
+    ],
+    template: `
+      <naif-card>
+        <naif-card-header icon="storage" title="Capacity" variant="overline">
+          <span naifCardHeaderMeta class="meta">92% used</span>
+          <span naifCardHeaderNote class="note">read 2 min ago</span>
+          <button type="button" naifCardHeaderActions class="act">Rename…</button>
+        </naif-card-header>
+      </naif-card>
+      <naif-card class="uistruct">
+        <naif-card-header heading="Volumes" appearance="overline" />
+      </naif-card>
+      <naif-card class="legacy">
+        <naif-card-header><span class="words">Hosts</span></naif-card-header>
+      </naif-card>
+    `,
+  })
+  class Slots {}
+
+  function build() {
+    const fixture = TestBed.createComponent(Slots);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('orders icon · title · meta, then the note and actions at the end', () => {
+    const el = build();
+    const main = el.querySelector('.naif-card-header__main')!;
+    const end = el.querySelector('.naif-card-header__end')!;
+    expect(main.querySelector('.naif-card-header__icon')).not.toBeNull();
+    expect(main.querySelector('.naif-card-header__title')?.textContent?.trim()).toBe('Capacity');
+    expect(main.querySelector('.meta')).not.toBeNull();
+    expect(end.querySelector('.note')?.classList).toContain('naif-card-header__note');
+    expect(end.querySelector('.act')?.classList).toContain('naif-card-header__actions');
+    expect(el.querySelector('naif-card-header')?.classList).toContain('naif-card-header--overline');
+  });
+
+  it('takes UIStruct’s names: heading for title, appearance for variant', () => {
+    const el = build();
+    const header = el.querySelector('.uistruct naif-card-header') as HTMLElement;
+    expect(header.querySelector('.naif-card-header__title')?.textContent?.trim()).toBe('Volumes');
+    expect(header.classList).toContain('naif-card-header--overline');
+  });
+
+  it('leaves no native tooltip: the title is the header’s words (K-13)', () => {
+    const el = build();
+    expect(el.querySelector('naif-card-header')?.hasAttribute('title')).toBe(false);
+  });
+
+  it('a header that only projects its words renders them, with no title of its own', () => {
+    const el = build();
+    const header = el.querySelector('.legacy naif-card-header') as HTMLElement;
+    expect(header.querySelector('.naif-card-header__main .words')).not.toBeNull();
+    expect(header.querySelector('.naif-card-header__title')).toBeNull();
+    expect(header.classList).not.toContain('naif-card-header--overline');
+  });
+});
+
+describe('NaifCard — level, wrap, leading slot, fill', () => {
+  @Component({
+    imports: [NaifCard, NaifCardHeader, NaifCardHeaderLeading],
+    template: `
+      <naif-card [fill]="fill()">
+        <naif-card-header title="Host Update Manager" [level]="level()" [wrap]="wrap()">
+          <span naifCardHeaderLeading class="grip">⠿</span>
+        </naif-card-header>
+      </naif-card>
+    `,
+  })
+  class Host {
+    level = signal<NaifCardHeaderLevel>(null);
+    wrap = signal(false);
+    fill = signal(false);
+  }
+
+  function build() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    return { fixture, host: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('a span by default, the real heading at a level', () => {
+    const { fixture, host, el } = build();
+    const title = () => el.querySelector('.naif-card-header__title')!;
+    expect(title().tagName).toBe('SPAN');
+    for (const level of [2, 3, 4, 5, 6] as const) {
+      host.level.set(level);
+      fixture.detectChanges();
+      expect(title().tagName).toBe('H' + level);
+    }
+  });
+
+  it('wrap is opt-in and marks the header', () => {
+    const { fixture, host, el } = build();
+    const header = el.querySelector('naif-card-header')!;
+    expect(header.classList).not.toContain('naif-card-header--wrap');
+    host.wrap.set(true);
+    fixture.detectChanges();
+    expect(header.classList).toContain('naif-card-header--wrap');
+  });
+
+  it('leads with the leading slot, and fill marks the card', () => {
+    const { fixture, host, el } = build();
+    const main = el.querySelector('.naif-card-header__main')!;
+    expect(main.firstElementChild?.classList).toContain('grip');
+    const card = el.querySelector('naif-card')!;
+    expect(card.classList).not.toContain('naif-card--fill');
+    host.fill.set(true);
+    fixture.detectChanges();
+    expect(card.classList).toContain('naif-card--fill');
+  });
+});
+
+describe('NaifCard — the whole header toggles (opt-in)', () => {
+  @Component({
+    imports: [NaifCard, NaifCardHeader, NaifCardBlock],
+    template: `
+      <naif-card collapsible [headerToggles]="opt()" [(collapsed)]="closed">
+        <naif-card-header title="Cluster time">
+          <button type="button" class="act" (click)="runs = runs + 1">Re-run</button>
+        </naif-card-header>
+        <naif-card-block>Two hosts are 4 minutes apart.</naif-card-block>
+      </naif-card>
+    `,
+  })
+  class Host {
+    opt = signal(true);
+    closed = signal(false);
+    runs = 0;
+  }
+
+  function build() {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      el,
+      host: fixture.componentInstance,
+      header: el.querySelector('naif-card-header') as HTMLElement,
+      title: el.querySelector('.naif-card-header__title') as HTMLElement,
+      arrow: el.querySelector('.naif-card-header__toggle') as HTMLButtonElement,
+    };
+  }
+
+  it('folds from a click on the title, and offers the pointer that says so', () => {
+    const { fixture, host, header, title } = build();
+    expect(header.classList).toContain('naif-card-header--toggles');
+    title.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(host.closed()).toBe(true);
+    title.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(host.closed()).toBe(false);
+  });
+
+  it('folds once when the arrow is used, not twice', () => {
+    const { fixture, host, arrow } = build();
+    arrow.click();
+    fixture.detectChanges();
+    expect(host.closed()).toBe(true);
+    expect(arrow.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('leaves a button in the header its own click', () => {
+    const { fixture, el, host } = build();
+    (el.querySelector('button.act') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(host.runs).toBe(1);
+    expect(host.closed()).toBe(false);
+  });
+
+  it('does nothing without the opt-in', () => {
+    const { fixture, host, header, title } = build();
+    host.opt.set(false);
+    fixture.detectChanges();
+    expect(header.classList).not.toContain('naif-card-header--toggles');
+    title.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    fixture.detectChanges();
+    expect(host.closed()).toBe(false);
   });
 });

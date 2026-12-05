@@ -7,7 +7,9 @@ import { NaifDivider } from './divider';
   template: `
     <naif-divider class="plain" />
     <naif-divider class="word">or</naif-divider>
-    <naif-divider class="up" vertical />
+    <naif-divider class="up" orientation="vertical" />
+    <naif-divider class="uistruct" vertical />
+    <naif-divider class="both" vertical orientation="horizontal" />
   `,
 })
 class Host {}
@@ -33,9 +35,16 @@ describe('NaifDivider', () => {
     expect(word.querySelector('.naif-divider__label')?.textContent).toBe('or');
   });
 
-  it('stands upright with vertical', () => {
+  it('stands upright with orientation="vertical"', () => {
     const up = setup()('up');
     expect(up.classList).toContain('naif-divider--vertical');
     expect(up.getAttribute('aria-orientation')).toBe('vertical');
+  });
+
+  it('takes UIStruct’s vertical; orientation, when given, wins', () => {
+    const divider = setup();
+    expect(divider('uistruct').getAttribute('aria-orientation')).toBe('vertical');
+    expect(divider('both').getAttribute('aria-orientation')).toBe('horizontal');
+    expect(divider('both').classList).not.toContain('naif-divider--vertical');
   });
 });

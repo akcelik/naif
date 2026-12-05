@@ -6,7 +6,14 @@ import {
   NaifDropdownItem,
   NaifDropdownTrigger,
   NaifPageHeader,
+  NaifPageHeaderActions,
+  NaifPageHeaderCrumbs,
+  NaifPageHeaderTitleMeta,
   NaifBadge,
+  NaifBreadcrumb,
+  NaifStatStrip,
+  NaifStat,
+  type NaifCrumb,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -20,7 +27,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
     Demo,
     ApiTable,
     NaifPageHeader,
+    NaifPageHeaderActions,
+    NaifPageHeaderCrumbs,
+    NaifPageHeaderTitleMeta,
     NaifBadge,
+    NaifBreadcrumb,
+    NaifStatStrip,
+    NaifStat,
     NaifButton,
     NaifDropdown,
     NaifDropdownItem,
@@ -34,7 +47,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <p class="component__lead">
         Nesne kendini tanıtır: türünün glifi, TÜR · BAĞLAM etiketi, adı ve durumu. Her kart ve her
         sayfa aynı kimlikle açılır; operatör hangi nesnenin başında durduğunu adı okumadan da bilir.
-        Ad sayfanın başlığıdır ve en büyük yazıdır; durum onun yanında, aynı satırda söylenir. Sağda
+        Ad sayfanın başlığıdır ve en büyük yazıdır; durum onun yanında, aynı satırda söylenir. Sonda
         sayfanın eylemleri durur: en çok bir primary, yanında neutral ve bir "daha fazla" menüsü.
         Sayfa daralınca eylemler adın altına iner; hiçbiri saklanmaz.
       </p>
@@ -56,7 +69,19 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Etiket</b>tür sözü <code>NAIF_KINDS</code>'tan, İngilizce, <code>lang="en"</code>;
           <code>label</code> hepsinin yerine geçer
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §10, §2, §11</p>
+        <p class="nf-note">
+          <b>Yerler</b>breadcrumb üstte, 8 px; durum adın yanında; eylemler satırın sonunda; geri
+          kalan içerik satırın altında, 16 px
+        </p>
+        <p class="nf-note">
+          <b>Cümle · çizgi</b>adın altında 6 px, <code>type-body</code>,
+          <code>text-secondary</code>; <code>divider</code> altta 16 px sonra
+          <code>line-rule</code>
+        </p>
+        <p class="nf-note">
+          <b>Bölme</b><code>size="pane"</code>: ad 20/600 (<code>type-section</code>), glif 32
+        </p>
+        <p class="nf-note"><b>Kaynak</b>spec §10, §2, §11; K-61</p>
       </div>
 
       <app-demo
@@ -65,12 +90,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Bir birim grubunun başlığı: glif, VOLUME GROUP · DC2, ad, durum; sağda Rescan, Add CSV ve More actions menüsü. Bu kitapta başlık h4'tür (level), çünkü sayfanın kendi h1'i var."
       >
         <ng-template>
-          <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-            <naif-badge status="success">Healthy</naif-badge>
-            <button naif-button icon="refresh">Rescan</button>
-            <button naif-button variant="primary" icon="plus">Add CSV</button>
+          <naif-page-header kind="vg" context="DC2" title="DC2.TnD.VG.01" [level]="4">
+            <naif-badge naifPageHeaderTitleMeta status="success">Healthy</naif-badge>
+            <button naif-button naifPageHeaderActions icon="refresh">Rescan</button>
+            <button naif-button naifPageHeaderActions variant="primary" icon="plus">Add CSV</button>
             <button
               naif-button
+              naifPageHeaderActions
               variant="flat"
               icon="more"
               iconOnly
@@ -94,14 +120,16 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="stack">
-            <naif-page-header kind="cluster" context="DC2" heading="DC2.TnD.CL.01" [level]="4">
-              <naif-badge status="success">Healthy</naif-badge>
+            <naif-page-header kind="cluster" context="DC2" title="DC2.TnD.CL.01" [level]="4">
+              <naif-badge naifPageHeaderTitleMeta status="success">Healthy</naif-badge>
             </naif-page-header>
-            <naif-page-header kind="host" context="DC2.TnD.CL.01" heading="HV-DC2-N03" [level]="4">
-              <naif-badge status="accent">Paused · drained</naif-badge>
+            <naif-page-header kind="host" context="DC2.TnD.CL.01" title="HV-DC2-N03" [level]="4">
+              <naif-badge naifPageHeaderTitleMeta status="accent">Paused · drained</naif-badge>
             </naif-page-header>
-            <naif-page-header kind="vm" context="HV-DC2-N03" heading="SQL-PRD-01" [level]="4">
-              <naif-badge status="success" stale [asOf]="lastSeen">Running</naif-badge>
+            <naif-page-header kind="vm" context="HV-DC2-N03" title="SQL-PRD-01" [level]="4">
+              <naif-badge naifPageHeaderTitleMeta status="success" stale [asOf]="lastSeen"
+                >Running</naif-badge
+              >
             </naif-page-header>
           </div>
         </ng-template>
@@ -114,12 +142,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="narrow">
-            <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-              <naif-badge status="success">Healthy</naif-badge>
-              <button naif-button icon="refresh">Rescan</button>
-              <button naif-button variant="primary" icon="plus">Add CSV</button>
+            <naif-page-header kind="vg" context="DC2" title="DC2.TnD.VG.01" [level]="4">
+              <naif-badge naifPageHeaderTitleMeta status="success">Healthy</naif-badge>
+              <button naif-button naifPageHeaderActions icon="refresh">Rescan</button>
+              <button naif-button naifPageHeaderActions variant="primary" icon="plus">
+                Add CSV
+              </button>
               <button
                 naif-button
+                naifPageHeaderActions
                 variant="flat"
                 icon="more"
                 iconOnly
@@ -130,10 +161,51 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Breadcrumb, cümle, çizgi ve bölme"
+        description="Breadcrumb başlığın üstünde durur; adın altında tek bir cümle; içerik başlığın satırının altına iner (burada bir stat strip); divider başlığı sayfanın cetveliyle kapatır. Sağda aynı başlık bir yan bölmenin boyunda: size=pane adı küçültür, düzeyi değiştirmez."
+      >
+        <ng-template>
+          <div class="pair">
+            <naif-page-header
+              kind="vswitch"
+              context="DC2"
+              title="VLAN 1200"
+              description="Storage traffic for the four CSVs of DC2.TnD.CL.01."
+              divider
+              [level]="4"
+            >
+              <naif-breadcrumb
+                naifPageHeaderCrumbs
+                [items]="trail"
+                aria-label="Breadcrumb, VLAN 1200"
+              />
+              <naif-badge naifPageHeaderTitleMeta status="success">Up</naif-badge>
+              <button naif-button naifPageHeaderActions icon="pencil">Edit</button>
+              <naif-stat-strip aria-label="VLAN 1200 summary">
+                <div naif-stat label="Hosts" [value]="8"></div>
+                <div naif-stat label="Free addresses" [value]="1204"></div>
+              </naif-stat-strip>
+            </naif-page-header>
+            <naif-page-header
+              kind="csv"
+              title="CSV-DC2-03"
+              description="Four paths, two down."
+              size="pane"
+              [level]="4"
+            >
+              <naif-badge naifPageHeaderTitleMeta status="critical">Offline</naif-badge>
+            </naif-page-header>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifPageHeader"
         [rows]="[
-          ['heading', 'string', '—', 'Nesnenin adı; sayfanın başlığı (zorunlu)'],
+          ['title', 'string', '—', 'Nesnenin adı; sayfanın başlığı (zorunlu)'],
+          ['description', 'string', '—', 'Adın altında tek cümle'],
           ['kind', 'NaifKind', '—', 'Glif ve etiketin ilk sözü (NAIF_KINDS)'],
           [
             'icon',
@@ -144,8 +216,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['context', 'string', '—', 'Türden sonra: VOLUME GROUP · DC2'],
           ['label', 'string', '—', 'Etiketin tamamı; tür ve bağlamın yerine'],
           ['level', '1 | 2 | 3 | 4', '1', 'Başlık düzeyi; nesne sayfasında h1'],
-          ['<naif-badge>', 'içerik', '—', 'Adın yanında durum'],
-          ['<ng-content>', 'içerik', '—', 'Geri kalan her öğe sağda bir eylem'],
+          ['size', 'page | pane', 'page', 'pane: yan bölmenin küçük başlığı'],
+          ['divider', 'boolean', 'false', 'Altta sayfanın cetveli'],
+          ['[naifPageHeaderCrumbs]', 'directive', '—', 'Üstte breadcrumb'],
+          ['[naifPageHeaderTitleMeta]', 'directive', '—', 'Adın yanında durum, sürüm'],
+          ['[naifPageHeaderActions]', 'directive', '—', 'Satırın sonunda eylemler'],
+          ['<ng-content>', 'içerik', '—', 'Başlığın satırının altında'],
         ]"
       />
     </section>
@@ -157,6 +233,17 @@ import { SECTION_STYLES } from '../../ui/section.css';
         display: flex;
         flex-direction: column;
         gap: 32px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 32px;
+        align-items: start;
+      }
+      @media (max-width: 760px) {
+        .pair {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
       .narrow {
         width: 420px;
@@ -170,4 +257,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
 })
 export class PageHeaderSection {
   protected readonly lastSeen = new Date(Date.UTC(2026, 11, 2, 8, 46, 0));
+  protected readonly trail: NaifCrumb[] = [
+    { label: 'DC2', href: '#page-header' },
+    { label: 'Networks', href: '#page-header' },
+    { label: 'VLAN 1200' },
+  ];
 }

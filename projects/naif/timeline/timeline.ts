@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   ViewEncapsulation,
   computed,
   inject,
@@ -14,7 +15,8 @@ export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 
 /**
  * A run of steps in time, read down (UIStruct `strct-timeline`, decision
  * K-53): a rail with a mark at each entry, the entry's title and its words.
- * Native list:
+ * A `naif-timeline` with `naif-timeline-item`s, as UIStruct writes it, or a
+ * native list:
  *
  *   <ol naif-timeline>
  *     <li naif-timeline-item title="Deployed to production" state="success">14:02 · ops-compute</li>
@@ -27,7 +29,7 @@ export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 
  * window — and where it stands.
  */
 @Component({
-  selector: 'ol[naif-timeline], ul[naif-timeline]',
+  selector: 'naif-timeline, ol[naif-timeline], ul[naif-timeline]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '<ng-content />',
@@ -159,7 +161,7 @@ export class NaifTimeline {}
  * done"); the current entry is `aria-current="step"`.
  */
 @Component({
-  selector: 'li[naif-timeline-item]',
+  selector: 'naif-timeline-item, li[naif-timeline-item]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `<span class="naif-timeline-item__rail" aria-hidden="true">
@@ -177,6 +179,8 @@ export class NaifTimeline {}
     </div>`,
   host: {
     class: 'naif-timeline-item',
+    // A naif-timeline-item element says it is an item; an li already does.
+    '[attr.role]': "element ? 'listitem' : null",
     // The title is an input, not the element's own tooltip (no native title, K-13).
     '[attr.title]': 'null',
     '[attr.aria-current]': "state() === 'current' ? 'step' : null",
@@ -189,6 +193,8 @@ export class NaifTimeline {}
 })
 export class NaifTimelineItem {
   private readonly words = inject(NAIF_TEXT);
+  protected readonly element =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName !== 'LI';
 
   /** The entry's title. */
   readonly title = input.required<string>();

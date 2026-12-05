@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { NaifBreadcrumb, NaifCrumb } from './breadcrumb';
+import { NaifBreadcrumb, NaifBreadcrumbItem, NaifCrumb } from './breadcrumb';
 
 @Component({
   imports: [NaifBreadcrumb],
@@ -161,5 +161,66 @@ describe('NaifBreadcrumb', () => {
     const menu = el.querySelector('.naif-dropdown__panel')!;
     expect(menu.querySelectorAll('[naifDropdownItem]').length, 'two levels folded').toBe(2);
     expect(items(el).length).toBe(6);
+  });
+});
+
+describe('NaifBreadcrumb — written in place (UIStruct’s breadcrumb)', () => {
+  @Component({
+    imports: [NaifBreadcrumb, NaifBreadcrumbItem],
+    template: `
+      <naif-breadcrumb regionLabel="Folders">
+        <naif-breadcrumb-item class="root"><a href="#dc2">DC2</a></naif-breadcrumb-item>
+        <naif-breadcrumb-item class="act" interactive (activated)="opened = opened + 1">
+          Volumes
+        </naif-breadcrumb-item>
+        <naif-breadcrumb-item class="here" current>CSV-DC2-03</naif-breadcrumb-item>
+      </naif-breadcrumb>
+      <naif-breadcrumb class="both" aria-label="Path" regionLabel="ignored" />
+    `,
+  })
+  class Written {
+    opened = 0;
+  }
+
+  function build() {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(Written);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    return { fixture, root, host: fixture.componentInstance };
+  }
+
+  it('takes UIStruct’s regionLabel for its name; aria-label goes first', () => {
+    const { root } = build();
+    expect(root.querySelector('naif-breadcrumb nav')?.getAttribute('aria-label')).toBe('Folders');
+    expect(root.querySelector('.both nav')?.getAttribute('aria-label')).toBe('Path');
+  });
+
+  it('holds its items in the ordered list, each one a list item', () => {
+    const { root } = build();
+    const list = root.querySelector('naif-breadcrumb ol')!;
+    const levels = Array.from(list.querySelectorAll('naif-breadcrumb-item'));
+    expect(levels.length).toBe(3);
+    expect(levels.every((l) => l.getAttribute('role') === 'listitem')).toBe(true);
+    expect(list.querySelector('.root a')?.getAttribute('href')).toBe('#dc2');
+  });
+
+  it('current is the page itself, as words', () => {
+    const { root } = build();
+    const here = root.querySelector('.here') as HTMLElement;
+    expect(here.getAttribute('aria-current')).toBe('page');
+    expect(here.querySelector('.naif-breadcrumb__current')?.textContent?.trim()).toBe('CSV-DC2-03');
+    expect(root.querySelector('.root')?.hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('interactive: a native button that emits activated', () => {
+    const { fixture, root, host } = build();
+    const button = root.querySelector('.act button') as HTMLButtonElement;
+    expect(button.getAttribute('type')).toBe('button');
+    expect(button.textContent?.trim()).toBe('Volumes');
+    button.click();
+    fixture.detectChanges();
+    expect(host.opened).toBe(1);
+    expect(root.querySelector('.root button'), 'not interactive: no button').toBeNull();
   });
 });

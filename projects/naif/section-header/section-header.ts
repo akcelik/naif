@@ -4,9 +4,13 @@ import {
   Directive,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   input,
 } from '@angular/core';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
+
+/** A section header's look: a sentence-case `title`, or an `overline` LABEL. */
+export type NaifSectionHeaderVariant = 'title' | 'overline';
 
 /** Follows the heading on its line: a status, a tag, a count. */
 @Directive({ selector: '[naifSectionHeaderMeta]' })
@@ -22,13 +26,13 @@ export class NaifSectionHeaderActions {}
  * `h1` and a sheet's band heads a sheet; this heads what lies between —
  * "Proxy", "Time", "Certificates" on a settings page.
  *
- *   <naif-section-header heading="Proxy" description="How the appliance reaches the internet.">
+ *   <naif-section-header title="Proxy" description="How the appliance reaches the internet.">
  *     <naif-badge naifSectionHeaderMeta status="success">Tested</naif-badge>
  *     <button naif-button naifSectionHeaderActions size="sm">Edit proxy…</button>
  *   </naif-section-header>
  *
- * - A real heading, `h2` to `h6` (`headingLevel`, 2 by default); the look
- *   (`appearance`) is apart from the level, so the outline stays right.
+ * - A real heading, `h2` to `h6` (`level`, 2 by default); the look
+ *   (`variant`) is apart from the level, so the outline stays right.
  * - `title`: 16/600 in the primary ink. `overline`: a LABEL — capitals,
  *   10.5/600, `text-tertiary`; its holder carries the right `lang`.
  * - One line under it (`description`), 12.5 in the secondary ink.
@@ -44,21 +48,21 @@ export class NaifSectionHeaderActions {}
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="naif-section-header__row">
-      @switch (headingLevel()) {
+      @switch (level()) {
         @case (3) {
-          <h3 class="naif-section-header__heading">{{ heading() }}</h3>
+          <h3 class="naif-section-header__heading">{{ shownTitle() }}</h3>
         }
         @case (4) {
-          <h4 class="naif-section-header__heading">{{ heading() }}</h4>
+          <h4 class="naif-section-header__heading">{{ shownTitle() }}</h4>
         }
         @case (5) {
-          <h5 class="naif-section-header__heading">{{ heading() }}</h5>
+          <h5 class="naif-section-header__heading">{{ shownTitle() }}</h5>
         }
         @case (6) {
-          <h6 class="naif-section-header__heading">{{ heading() }}</h6>
+          <h6 class="naif-section-header__heading">{{ shownTitle() }}</h6>
         }
         @default {
-          <h2 class="naif-section-header__heading">{{ heading() }}</h2>
+          <h2 class="naif-section-header__heading">{{ shownTitle() }}</h2>
         }
       }
       <div class="naif-section-header__meta"><ng-content select="[naifSectionHeaderMeta]" /></div>
@@ -73,7 +77,9 @@ export class NaifSectionHeaderActions {}
   `,
   host: {
     class: 'naif-section-header',
-    '[class.naif-section-header--overline]': "appearance() === 'overline'",
+    // `title` is the heading's words, not the browser's tooltip (K-13).
+    '[attr.title]': 'null',
+    '[class.naif-section-header--overline]': "shownVariant() === 'overline'",
     '[class.naif-section-header--divider]': 'divider()',
   },
   styles: [
@@ -138,13 +144,20 @@ export class NaifSectionHeaderActions {}
 })
 export class NaifSectionHeader {
   /** The section's name. */
-  readonly heading = input.required<string>();
+  readonly title = input('');
+  /** UIStruct's name for {@link title}. */
+  readonly heading = input('');
   /** One line under the heading. */
   readonly description = input('');
   /** The heading's level, `h2` to `h6`: the outline, apart from the look. */
-  readonly headingLevel = input<NaifHeadingLevel>(2);
+  readonly level = input<NaifHeadingLevel>(2);
   /** `title`, sentence case; `overline`, a LABEL in capitals. */
-  readonly appearance = input<'title' | 'overline'>('title');
+  readonly variant = input<NaifSectionHeaderVariant | undefined>(undefined);
+  /** UIStruct's name for {@link variant}. */
+  readonly appearance = input<NaifSectionHeaderVariant | undefined>(undefined);
   /** The page's rule under the header. */
   readonly divider = input(false, { transform: booleanAttribute });
+
+  protected readonly shownTitle = computed(() => this.title() || this.heading());
+  protected readonly shownVariant = computed(() => this.variant() ?? this.appearance() ?? 'title');
 }

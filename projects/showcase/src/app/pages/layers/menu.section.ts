@@ -5,10 +5,10 @@ import {
   NaifContextMenuTrigger,
   NaifIcon,
   NaifList,
-  NaifListAction,
+  NaifListItemTrailing,
   NaifListItem,
-  NaifListLead,
-  NaifListMeta,
+  NaifListItemLeading,
+  NaifListItemMeta,
   NaifDropdown,
   NaifDropdownDivider,
   NaifDropdownGroup,
@@ -50,9 +50,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifSheet,
     NaifList,
     NaifListItem,
-    NaifListLead,
-    NaifListMeta,
-    NaifListAction,
+    NaifListItemLeading,
+    NaifListItemMeta,
+    NaifListItemTrailing,
     NaifBadge,
   ],
   template: `
@@ -258,7 +258,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         description="Bir satıra sağ tıklayın: satırın ⋯ menüsü imlecin olduğu yerde açılır. Klavyede ⋯'ye gelip Shift+F10 ya da Menu tuşu da açar. Sağ tık görünmez ve dokunmatik ekranda bulunmaz; bu yüzden aynı menü hep görünür ⋯ ile de açılır. Bir adı seçip sağ tıklayan tarayıcının menüsünü bulur: seçili metin kopyalanabilsin. Shift'le sağ tık da tarayıcınındır."
       >
         <ng-template>
-          <naif-sheet class="vms" heading="Virtual machines">
+          <naif-sheet class="vms" title="Virtual machines">
             <ul naif-list>
               @for (vm of vms; track vm.name) {
                 <li
@@ -267,16 +267,16 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   [naifContextMenu]="vmMenu"
                   (contextmenu)="vmShown.set(vm.name)"
                 >
-                  <naif-badge naifListLead [status]="vm.state">{{ vm.said }}</naif-badge>
+                  <naif-badge naifListItemLeading [status]="vm.state">{{ vm.said }}</naif-badge>
                   {{ vm.name }}
-                  <span naifListMeta>{{ vm.host }}</span>
+                  <span naifListItemMeta>{{ vm.host }}</span>
                   <button
                     naif-button
                     variant="flat"
                     size="sm"
                     icon="more"
                     iconOnly
-                    naifListAction
+                    naifListItemTrailing
                     [attr.aria-label]="'Actions for ' + vm.name"
                     [naifDropdownTrigger]="vmMenu"
                     (click)="vmShown.set(vm.name)"

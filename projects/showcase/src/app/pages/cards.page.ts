@@ -3,7 +3,9 @@ import { COMPONENTS } from '../catalog';
 import { Fihrist } from '../ui/fihrist';
 import { Page } from '../ui/page';
 import { SheetSection } from './cards/sheet.section';
+import { CardSection } from './cards/card.section';
 import { ObjectCardSection } from './cards/object-card.section';
+import { DescriptionListSection } from './cards/description-list.section';
 import { PropertySheetSection } from './cards/property-sheet.section';
 import { ListSection } from './cards/list.section';
 import { CodeSection } from './cards/code.section';
@@ -30,7 +32,9 @@ import { LogViewerSection } from './cards/log-viewer.section';
     Page,
     Fihrist,
     SheetSection,
+    CardSection,
     ObjectCardSection,
+    DescriptionListSection,
     PropertySheetSection,
     ListSection,
     CodeSection,
@@ -56,7 +60,9 @@ import { LogViewerSection } from './cards/log-viewer.section';
       </div>
       <app-fihrist route="kartlar" [entries]="entries" />
       <app-sheet-section />
+      <app-card-section />
       <app-object-card-section />
+      <app-description-list-section />
       <app-property-sheet-section />
       <app-list-section />
       <app-code-section />

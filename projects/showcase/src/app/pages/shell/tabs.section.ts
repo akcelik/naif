@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifTab, NaifTabPanel, NaifTabs } from '@akcelik/naif';
+import { NaifTab, NaifTabItem, NaifTabPanel, NaifTabs } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -33,11 +33,11 @@ export class ForceState {
 }
 
 /** The sections of a volume group page, as in the reference overview. */
-export const VG_SECTIONS: NaifTab[] = [
+export const VG_SECTIONS: NaifTabItem[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'config', label: 'Configuration' },
   { id: 'csvs', label: 'CSVs', count: 4 },
-  { id: 'recs', label: 'Recommendations', count: 1, countTone: 'warning', countLabel: '1 open' },
+  { id: 'recs', label: 'Recommendations', count: 1, countStatus: 'warning', countLabel: '1 open' },
   { id: 'perm', label: 'Permissions' },
   { id: 'activity', label: 'Activity History' },
 ];
@@ -46,7 +46,7 @@ export const VG_SECTIONS: NaifTab[] = [
 @Component({
   selector: 'app-tabs-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifTabs, NaifTabPanel, ForceState],
+  imports: [Demo, ApiTable, NaifTabs, NaifTab, NaifTabPanel, ForceState],
   template: `
     <section class="component" id="tabs" aria-labelledby="tabs-h">
       <div class="component__label nf-cetvel" lang="en">§10 · Tabs</div>
@@ -93,7 +93,7 @@ export const VG_SECTIONS: NaifTab[] = [
         description="Bir birim grubunun bölümleri. Tıklayın: açık sekme değişir, yanındakiler yerinden oynamaz. CSVs'in sayacı sessiz, Recommendations'ınki bir bakış istediği için kehribar. Gerçek sayfada her sekmenin bir link'i ya da href'i olur; burada sayfa değişmesin diye yerinde değişir."
       >
         <ng-template>
-          <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
+          <naif-tabs aria-label="Volume group sections" [items]="sections" [(activeId)]="open" />
           <p class="said" aria-live="polite">
             <span class="said__key" lang="tr">Açık</span>
             <span class="mono">{{ open() }}</span>
@@ -121,7 +121,7 @@ export const VG_SECTIONS: NaifTab[] = [
                 </p>
                 <naif-tabs
                   [aria-label]="s.name"
-                  [tabs]="[s.tab]"
+                  [items]="[s.tab]"
                   [activeId]="s.active ? s.tab.id : null"
                   [appForceState]="s.force ? { '.naif-tab': s.force } : {}"
                 />
@@ -140,7 +140,7 @@ export const VG_SECTIONS: NaifTab[] = [
           <div class="narrow">
             <naif-tabs
               aria-label="Volume group sections, narrow"
-              [tabs]="sections"
+              [items]="sections"
               [(activeId)]="narrowOpen"
             />
           </div>
@@ -157,7 +157,7 @@ export const VG_SECTIONS: NaifTab[] = [
             #capacity
             mode="tablist"
             aria-label="Capacity views"
-            [tabs]="views"
+            [items]="views"
             [(activeId)]="view"
           />
           @switch (view()) {
@@ -180,11 +180,35 @@ export const VG_SECTIONS: NaifTab[] = [
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="E"
+        heading="Yerinde yazılan sekmeler"
+        description="Sekmeler naif-tab çocuklarıyla da yazılır: her birinin label'ı çubuktaki sözü, içeriği paneli olur; açık olan selectedIndex'tir. Çubuk tablist'tir, okla gezilir. Kilitli sekme ziyaret edilir, açılmaz, gerekçesini tooltip'te söyler. keepAlive kapanan panelin içeriğini sayfada tutar: süzgece yazılan kalır."
+      >
+        <ng-template>
+          <naif-tabs aria-label="VLAN 1200" [(selectedIndex)]="vlanTab" keepAlive>
+            <naif-tab label="Summary">
+              <p class="panel">Eight hosts on 172.16.75.0/24; MTU 9000.</p>
+            </naif-tab>
+            <naif-tab label="Addresses">
+              <p class="panel">1,204 of 1,254 addresses are free.</p>
+            </naif-tab>
+            <naif-tab label="Audit" disabled disabledReason="Needs the auditor role">
+              <p class="panel">Changes to VLAN 1200.</p>
+            </naif-tab>
+          </naif-tabs>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTabs"
         [rows]="[
-          ['tabs', 'NaifTab[]', '—', 'Sekmeler, sırayla (zorunlu)'],
-          ['activeId', 'model<string | null>', 'null', 'Açık sekme; tıklama ve oklar da yazar'],
+          ['naif-tab', 'content', '—', 'Yerinde yazılan sekmeler: tablist + paneller'],
+          ['selectedIndex', 'model<number>', '0', 'Açık naif-tab; tıklama ve oklar da yazar'],
+          ['keepAlive', 'boolean', 'false', 'Kapanan panelin içeriği sayfada kalır'],
+          ['select(index)', 'method', '—', 'Açar; kilitliyse açmaz'],
+          ['items', 'NaifTabItem[]', '[]', 'Ya da sekmeler bir diziden, kimlikle'],
+          ['activeId', 'model<string | null>', 'null', 'Açık öğe; tıklama ve oklar da yazar'],
           ['mode', 'links | tablist', 'links', 'Bağlantılı nav ya da tablist + panel'],
           ['aria-label', 'string', 'Sections', 'Çubuğun adı'],
           ['tabId(id) · panelId(id)', 'string', '—', 'Panel bağlamak için kimlikler'],
@@ -193,13 +217,27 @@ export const VG_SECTIONS: NaifTab[] = [
       <app-api-table
         of="NaifTab"
         [rows]="[
+          ['naif-tab', 'component', '—', 'Bir sekme ve paneli; içerik açıkken çizilir'],
+          ['label', 'string', 'zorunlu', 'Çubuktaki söz'],
+          [
+            'disabled / disabledReason',
+            'boolean / string',
+            'false / —',
+            'Açılmaz; gerekçe yalnız disabled iken tooltip’te',
+          ],
+        ]"
+      />
+      <app-api-table
+        of="NaifTabItem"
+        [rows]="[
           ['id · label', 'string', '—', 'Kimlik ve söz'],
           ['count', 'number | string', '—', 'Sözden sonra mono sayaç; sayı Intl ile'],
-          ['countTone', 'neutral | warning | critical', 'neutral', 'Sayacın rengi'],
+          ['countStatus', 'neutral | warning | critical', 'neutral', 'Sayacın rengi'],
           ['countLabel', 'string', '—', 'Ekran okuyucu için sayacın sözü (1 open)'],
           ['link', 'string | any[]', '—', 'routerLink; href’ten önce gelir'],
           ['href', 'string', '—', 'Düz bağlantı'],
-          ['disabledReason', 'string', '—', 'Yetkisiz: aria-disabled, gerekçe ipucunda'],
+          ['disabled', 'boolean', 'false', 'Açılmaz: aria-disabled; oklar uğrar, açmaz'],
+          ['disabledReason', 'string', '—', 'Gerekçe; yalnız disabled iken tooltip’te'],
         ]"
       />
       <app-api-table
@@ -255,7 +293,8 @@ export class TabsSection {
   protected readonly open = signal<string | null>('overview');
   protected readonly narrowOpen = signal<string | null>('activity');
   protected readonly view = signal<string | null>('summary');
-  protected readonly views: NaifTab[] = [
+  protected readonly vlanTab = signal(0);
+  protected readonly views: NaifTabItem[] = [
     { id: 'summary', label: 'Summary' },
     { id: 'trend', label: 'Trend' },
     { id: 'forecast', label: 'Forecast' },
@@ -263,7 +302,7 @@ export class TabsSection {
   protected readonly states: {
     id: string;
     name: string;
-    tab: NaifTab;
+    tab: NaifTabItem;
     active?: boolean;
     force?: string;
   }[] = [
@@ -281,18 +320,23 @@ export class TabsSection {
     {
       id: 'off',
       name: 'Yetkisiz',
-      tab: { id: 'f', label: 'Permissions', disabledReason: 'Requires Storage Admin role' },
+      tab: {
+        id: 'f',
+        label: 'Permissions',
+        disabled: true,
+        disabledReason: 'Requires Storage Admin role',
+      },
     },
     { id: 'neutral', name: 'Sayaç', tab: { id: 'g', label: 'CSVs', count: 4 } },
     {
       id: 'warning',
       name: 'Sayaç · warning',
-      tab: { id: 'h', label: 'Recommendations', count: 1, countTone: 'warning' },
+      tab: { id: 'h', label: 'Recommendations', count: 1, countStatus: 'warning' },
     },
     {
       id: 'critical',
       name: 'Sayaç · critical',
-      tab: { id: 'i', label: 'Alerts', count: 2, countTone: 'critical' },
+      tab: { id: 'i', label: 'Alerts', count: 2, countStatus: 'critical' },
     },
   ];
 }

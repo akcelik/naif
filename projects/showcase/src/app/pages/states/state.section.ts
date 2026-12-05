@@ -9,9 +9,9 @@ import {
 import {
   NaifBreadcrumb,
   NaifButton,
-  NaifCard,
+  NaifObjectCard,
   NaifCardGrid,
-  NaifCardMeasure,
+  NaifObjectCardMeasure,
   NaifCellDef,
   NaifCrumb,
   NaifDatagrid,
@@ -188,9 +188,9 @@ const byId = (r: { id: string }) => r.id;
     ApiTable,
     NaifBreadcrumb,
     NaifButton,
-    NaifCard,
+    NaifObjectCard,
     NaifCardGrid,
-    NaifCardMeasure,
+    NaifObjectCardMeasure,
     NaifCellDef,
     NaifDatagrid,
     NaifDatagridEmpty,
@@ -426,9 +426,9 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <naif-sheet
             class="narrow"
-            heading="Volumes"
+            title="Volumes"
             context="DC2.TnD.VG.01"
-            [note]="refreshing() ? 'Refreshing…' : ''"
+            [description]="refreshing() ? 'Refreshing…' : ''"
           >
             @if (refreshing()) {
               <naif-empty-state variant="refreshing" />
@@ -457,7 +457,7 @@ const byId = (r: { id: string }) => r.id;
         description="Bazı kaynaklar yanıt vermedi. Gelen veri gösterilir; üstünde status-watch bir satır hangi kaynağın ne zamandan beri susduğunu ve neyin eksik kaldığını söyler, Retry now ile yeniden sorulur. Saatin UTC karşılığı ipucunda."
       >
         <ng-template>
-          <naif-sheet heading="Virtual machines" context="DC2.TnD.CL.01">
+          <naif-sheet title="Virtual machines" context="DC2.TnD.CL.01">
             <naif-empty-state
               variant="partial"
               source="HV-DC2-N05"
@@ -527,7 +527,7 @@ const byId = (r: { id: string }) => r.id;
       >
         <ng-template>
           <div data-naif-density="compact">
-            <naif-sheet heading="Hosts" context="DC2.TnD.CL.01">
+            <naif-sheet title="Hosts" context="DC2.TnD.CL.01">
               <naif-empty-state
                 variant="stale"
                 source="HV-DC2-N05"
@@ -615,7 +615,7 @@ const byId = (r: { id: string }) => r.id;
             </naif-field>
             <naif-card-grid>
               @for (c of shownClusters(); track c.name) {
-                <naif-card
+                <naif-object-card
                   variant="compact"
                   kind="cluster"
                   [name]="c.name"
@@ -625,9 +625,9 @@ const byId = (r: { id: string }) => r.id;
                   href="#empty-state"
                   (opened)="stay($event)"
                 >
-                  <div naif-card-measure label="CPU" [value]="c.cpu" unit="%"></div>
-                  <div naif-card-measure label="Mem" [value]="c.mem" unit="%"></div>
-                </naif-card>
+                  <div naif-object-card-measure label="CPU" [value]="c.cpu" unit="%"></div>
+                  <div naif-object-card-measure label="Mem" [value]="c.mem" unit="%"></div>
+                </naif-object-card>
               } @empty {
                 <naif-empty-state
                   variant="no-match"
@@ -658,7 +658,7 @@ const byId = (r: { id: string }) => r.id;
       >
         <ng-template>
           <div class="trio">
-            <naif-sheet heading="Snapshots" context="SQL-PRD-01">
+            <naif-sheet title="Snapshots" context="SQL-PRD-01">
               <naif-empty-state
                 variant="empty"
                 size="sm"
@@ -669,7 +669,7 @@ const byId = (r: { id: string }) => r.id;
                 <button naif-button variant="primary" icon="plus">Take snapshot</button>
               </naif-empty-state>
             </naif-sheet>
-            <naif-sheet heading="Hosts" context="DC2.TnD.CL.01">
+            <naif-sheet title="Hosts" context="DC2.TnD.CL.01">
               <naif-empty-state
                 variant="denied"
                 size="sm"
@@ -678,7 +678,7 @@ const byId = (r: { id: string }) => r.id;
                 [level]="null"
               />
             </naif-sheet>
-            <naif-sheet heading="Backups" context="SQL-PRD-01">
+            <naif-sheet title="Backups" context="SQL-PRD-01">
               <naif-empty-state
                 variant="empty"
                 size="sm"

@@ -3,23 +3,40 @@ import { TestBed } from '@angular/core/testing';
 import { NaifKind } from '@akcelik/naif/glyph';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
-import { NaifPageHeader } from './page-header';
+import {
+  NaifPageHeader,
+  NaifPageHeaderActions,
+  NaifPageHeaderCrumbs,
+  NaifPageHeaderTitleMeta,
+} from './page-header';
 
 @Component({
-  imports: [NaifPageHeader, NaifBadge],
+  imports: [
+    NaifPageHeader,
+    NaifPageHeaderActions,
+    NaifPageHeaderCrumbs,
+    NaifPageHeaderTitleMeta,
+    NaifBadge,
+  ],
   template: `
     <naif-page-header
       [kind]="kind()"
       [context]="context()"
       [label]="label()"
       [level]="level()"
-      heading="DC2.TnD.VG.01"
+      [size]="size()"
+      [divider]="divider()"
+      [description]="description()"
+      subtitle="Four volumes, 214 VMs"
+      title="DC2.TnD.VG.01"
     >
-      <naif-badge status="success">Healthy</naif-badge>
-      <button type="button" id="rescan">Rescan</button>
-      <button type="button" id="add">Add CSV</button>
+      <nav naifPageHeaderCrumbs id="crumbs">DC2</nav>
+      <naif-badge naifPageHeaderTitleMeta status="success">Healthy</naif-badge>
+      <button type="button" naifPageHeaderActions id="rescan">Rescan</button>
+      <button type="button" naifPageHeaderActions id="add">Add CSV</button>
+      <p id="below">Last scan 11:46</p>
     </naif-page-header>
-    <naif-page-header id="bare" heading="Untitled" />
+    <naif-page-header id="bare" title="Untitled" />
   `,
 })
 class Host {
@@ -27,6 +44,9 @@ class Host {
   context = signal('DC2');
   label = signal('');
   level = signal<1 | 2 | 3 | 4>(1);
+  size = signal<'page' | 'pane'>('page');
+  divider = signal(false);
+  description = signal('');
 }
 
 function setup() {
@@ -102,7 +122,7 @@ describe('NaifPageHeader', () => {
     expect(el.querySelector('h2')!.textContent!.trim()).toBe('DC2.TnD.VG.01');
   });
 
-  it('the status sits beside the name, the rest are actions on the right', () => {
+  it('the title meta sits beside the name, the actions at the end of its row', () => {
     const { el } = setup();
     const name = el.querySelector('.naif-page-header__name')!;
     expect(name.querySelector('naif-badge'), 'status on the name’s line').toBeTruthy();
@@ -114,12 +134,48 @@ describe('NaifPageHeader', () => {
     expect(actions.querySelector('naif-badge'), 'the status is not an action').toBeNull();
   });
 
+  it('the crumbs stand over it, anything else under its row', () => {
+    const { el } = setup();
+    expect(el.firstElementChild?.querySelector('#crumbs'), 'the crumbs come first').not.toBeNull();
+    const body = el.querySelector('.naif-page-header__body')!;
+    expect(body.querySelector('#below')).not.toBeNull();
+    expect(el.lastElementChild, 'the body comes after the bar').toBe(body);
+    expect(el.querySelector('.naif-page-header__actions #below')).toBeNull();
+  });
+
+  it('a sentence under the title: description, or UIStruct’s subtitle', () => {
+    const { fixture, host, el } = setup();
+    const said = () => el.querySelector('.naif-page-header__description')?.textContent;
+    expect(said()).toBe('Four volumes, 214 VMs');
+    host.description.set('Rescanned 11:46');
+    fixture.detectChanges();
+    expect(said(), 'the canonical name wins').toBe('Rescanned 11:46');
+  });
+
+  it('divider and pane mark the header; pane takes the smaller glyph', () => {
+    const { fixture, host, el } = setup();
+    expect(el.classList).not.toContain('naif-page-header--divider');
+    host.divider.set(true);
+    host.size.set('pane');
+    fixture.detectChanges();
+    expect(el.classList).toContain('naif-page-header--divider');
+    expect(el.classList).toContain('naif-page-header--pane');
+    expect(el.querySelector('naif-glyph')!.classList).not.toContain('naif-glyph--l');
+  });
+
+  it('leaves no native tooltip: the title is the header’s words (K-13)', () => {
+    const { el } = setup();
+    expect(el.hasAttribute('title')).toBe(false);
+  });
+
   it('a header with no kind, icon, label or actions draws only its name', () => {
     const { root } = setup();
     const bare = root.querySelector('#bare')!;
     expect(bare.querySelector('naif-glyph')).toBeNull();
     expect(bare.querySelector('.naif-page-header__label')).toBeNull();
     expect(bare.querySelector('.naif-page-header__actions')!.children.length).toBe(0);
+    expect(bare.querySelector('.naif-page-header__description')).toBeNull();
+    expect(bare.querySelector('.naif-page-header__body')!.children.length).toBe(0);
     expect(bare.querySelector('h1')!.textContent!.trim()).toBe('Untitled');
   });
 

@@ -57,7 +57,7 @@ export class NaifSheetFooter {}
  * `text-primary`, a real heading — with its actions at the right; a band
  * footer may close it. The rows inside run edge to edge on `line-row`.
  *
- *   <naif-sheet heading="Recent activity">
+ *   <naif-sheet title="Recent activity">
  *     <a naif-button variant="flat" size="sm" naifSheetActions href="/activity">View all</a>
  *     <ul> <li naifSheetRow>…</li> … </ul>
  *     <naif-sheet-footer>3 of 128</naif-sheet-footer>
@@ -67,8 +67,8 @@ export class NaifSheetFooter {}
  * the page's own data surface; a layer that opens over the page (menu,
  * dialog, toast) is a lineless sheet with a mat instead (K-9), not this.
  *
- * The band head shows when there is a heading or something in
- * `naifSheetActions` (import the directive with the sheet). `note` is a
+ * The band head shows when there is a title or something in
+ * `naifSheetActions` (import the directive with the sheet). `description` is a
  * quiet word in the band, left of the actions — "1 field editing",
  * "Refreshing…" — said politely to assistive technology when it changes.
  */
@@ -79,14 +79,14 @@ export class NaifSheetFooter {}
   imports: [NgTemplateOutlet],
   template: `@if (band()) {
       <ng-template #words
-        >{{ heading() }}
+        >{{ title() }}
         @if (context()) {
           <span class="naif-sheet__context">{{ ' · ' + context() }}</span>
         }
       </ng-template>
       <div class="naif-sheet__band">
-        @if (heading()) {
-          @switch (headingLevel()) {
+        @if (title()) {
+          @switch (level()) {
             @case (2) {
               <h2 class="naif-sheet__heading"><ng-container *ngTemplateOutlet="words" /></h2>
             }
@@ -105,14 +105,15 @@ export class NaifSheetFooter {}
           }
         }
         <div class="naif-sheet__aside">
-          <span class="naif-sheet__note" aria-live="polite">{{ note() }}</span>
+          <span class="naif-sheet__description" aria-live="polite">{{ description() }}</span>
           <ng-content select="[naifSheetActions]" />
         </div>
       </div>
     }
     <ng-content />
     <ng-content select="naif-sheet-footer" />`,
-  host: { class: 'naif-sheet' },
+  // `title` is the band's heading, not the browser's tooltip (K-13).
+  host: { class: 'naif-sheet', '[attr.title]': 'null' },
   styles: [
     `
       /* The data surface: one tone off the ground, closed on four sides by
@@ -160,7 +161,7 @@ export class NaifSheetFooter {}
         gap: 8px;
         margin-inline-start: auto;
       }
-      .naif-sheet__note {
+      .naif-sheet__description {
         font: var(--nf-type-small);
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--nf-text-tertiary);
@@ -215,15 +216,17 @@ export class NaifSheetFooter {}
 })
 export class NaifSheet {
   /** The group's name in the band head. Empty: no heading. */
-  readonly heading = input('');
+  readonly title = input('');
   /** What it belongs to, after the name and in its own case: "Hosts · DC2.TnD.CL.01". */
   readonly context = input('');
   /** The heading's level; `h3` by default. */
-  readonly headingLevel = input<NaifHeadingLevel>(3);
+  readonly level = input<NaifHeadingLevel>(3);
   /** A quiet word in the band, left of the actions: "1 field editing". */
-  readonly note = input('');
+  readonly description = input('');
 
   private readonly actions = contentChild(NaifSheetActions);
   /** The band head shows when it has something to say. */
-  protected readonly band = computed(() => !!this.heading() || !!this.actions() || !!this.note());
+  protected readonly band = computed(
+    () => !!this.title() || !!this.actions() || !!this.description(),
+  );
 }

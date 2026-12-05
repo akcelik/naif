@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Directive,
   ViewEncapsulation,
+  booleanAttribute,
   computed,
   inject,
   input,
@@ -13,18 +15,29 @@ import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
 import { NaifIconKey } from '@akcelik/naif/icon';
 import { NgTemplateOutlet } from '@angular/common';
 
+/** The breadcrumb over the header: `<naif-breadcrumb naifPageHeaderCrumbs … />`. */
+@Directive({ selector: '[naifPageHeaderCrumbs]' })
+export class NaifPageHeaderCrumbs {}
+
+/** The page's actions, at the end of the title's row; 8px apart. */
+@Directive({ selector: '[naifPageHeaderActions]' })
+export class NaifPageHeaderActions {}
+
+/** Beside the title, on its baseline: a state, a version. */
+@Directive({ selector: '[naifPageHeaderTitleMeta]' })
+export class NaifPageHeaderTitleMeta {}
+
 /**
  * The object introduces itself (spec §10, §2 rule 4): the second part of an
  * object page — its kind's glyph in the 48 px tile, the KIND · CONTEXT label,
- * its name as the page's heading, its state beside the name, and the page's
- * actions on the right.
+ * its name as the page's heading, its state beside the name, a sentence
+ * under it, and the page's actions at the end.
  *
- *   <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01">
- *     <naif-badge status="success">Healthy</naif-badge>
- *     <button naif-button icon="refresh">Rescan</button>
- *     <button naif-button variant="primary" icon="plus">Add CSV</button>
- *     <button naif-button variant="flat" icon="more" iconOnly aria-label="More actions"
- *             [naifDropdownTrigger]="more"></button>
+ *   <naif-page-header kind="vg" context="DC2" title="DC2.TnD.VG.01">
+ *     <naif-breadcrumb naifPageHeaderCrumbs [items]="crumbs" />
+ *     <naif-badge naifPageHeaderTitleMeta status="success">Healthy</naif-badge>
+ *     <button naif-button naifPageHeaderActions icon="refresh">Rescan</button>
+ *     <button naif-button naifPageHeaderActions variant="primary" icon="plus">Add CSV</button>
  *   </naif-page-header>
  *
  * - The label is the kind's word (`provideNaifText`'s `kinds`; English unless given, so it carries
@@ -32,10 +45,13 @@ import { NgTemplateOutlet } from '@angular/common';
  *   context is a name and keeps its own case (DC2.TnD.CL.01 stays so).
  *   `label` replaces the whole label, in capitals.
  * - A long name breaks after a dot, a dash or a slash, not inside a part.
- * - A projected `naif-badge` sits after the name, on its baseline. Every
- *   other projected element is an action: 8 px apart, on the right; on a
- *   narrow page they wrap under the name.
+ * - `[naifPageHeaderCrumbs]` stands over it, `[naifPageHeaderTitleMeta]`
+ *   beside the name on its baseline, `[naifPageHeaderActions]` at the end
+ *   of the name's row (on a narrow page they wrap under it). Anything else
+ *   goes under the header's row: a stat strip, a line of states.
  * - The name is an `h1`; `level` lowers it where the page already has one.
+ *   `size="pane"` is the smaller header a side pane wants; the level and the
+ *   size move apart.
  * - No width of its own: the page's column decides.
  */
 @Component({
@@ -43,10 +59,17 @@ import { NgTemplateOutlet } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NgTemplateOutlet, NaifGlyph],
-  template: `<header class="naif-page-header__bar">
+  template: `<div class="naif-page-header__crumbs">
+      <ng-content select="[naifPageHeaderCrumbs]" />
+    </div>
+    <header class="naif-page-header__bar">
       <div class="naif-page-header__id">
         @if (kind() || icon()) {
-          <naif-glyph [kind]="kind()" [icon]="icon()" size="l" />
+          <naif-glyph
+            [kind]="kind()"
+            [icon]="icon() || null"
+            [size]="size() === 'pane' ? 'm' : 'l'"
+          />
         }
         <div class="naif-page-header__names">
           @if (label() || kindWord() || context()) {
@@ -68,38 +91,50 @@ import { NgTemplateOutlet } from '@angular/common';
           <div class="naif-page-header__name">
             @switch (level()) {
               @case (2) {
-                <h2 class="naif-page-header__heading">
+                <h2 class="naif-page-header__title">
                   <ng-container *ngTemplateOutlet="name" />
                 </h2>
               }
               @case (3) {
-                <h3 class="naif-page-header__heading">
+                <h3 class="naif-page-header__title">
                   <ng-container *ngTemplateOutlet="name" />
                 </h3>
               }
               @case (4) {
-                <h4 class="naif-page-header__heading">
+                <h4 class="naif-page-header__title">
                   <ng-container *ngTemplateOutlet="name" />
                 </h4>
               }
               @default {
-                <h1 class="naif-page-header__heading">
+                <h1 class="naif-page-header__title">
                   <ng-container *ngTemplateOutlet="name" />
                 </h1>
               }
             }
-            <ng-content select="naif-badge" />
+            <span class="naif-page-header__title-meta"
+              ><ng-content select="[naifPageHeaderTitleMeta]"
+            /></span>
           </div>
+          @if (shownDescription()) {
+            <p class="naif-page-header__description">{{ shownDescription() }}</p>
+          }
         </div>
       </div>
-      <div class="naif-page-header__actions"><ng-content /></div>
+      <div class="naif-page-header__actions"><ng-content select="[naifPageHeaderActions]" /></div>
     </header>
+    <div class="naif-page-header__body"><ng-content /></div>
     <ng-template #name>
-      @for (part of headingParts(); track $index) {
+      @for (part of titleParts(); track $index) {
         <span>{{ part }}</span><wbr />
       }
     </ng-template>`,
-  host: { class: 'naif-page-header' },
+  host: {
+    class: 'naif-page-header',
+    '[class.naif-page-header--divider]': 'divider()',
+    '[class.naif-page-header--pane]': "size() === 'pane'",
+    // The title is the header's words, never a native tooltip (K-13).
+    '[attr.title]': 'null',
+  },
   styles: [
     `
       .naif-page-header {
@@ -143,13 +178,46 @@ import { NgTemplateOutlet } from '@angular/common';
         gap: 2px 12px;
         margin-top: 3px;
       }
-      .naif-page-header__heading {
+      .naif-page-header__title {
         min-width: 0;
         margin: 0;
         font: var(--nf-type-title);
         letter-spacing: var(--nf-type-title-tracking);
         color: var(--nf-text-primary);
         overflow-wrap: anywhere;
+      }
+      .naif-page-header--pane .naif-page-header__title {
+        font: var(--nf-type-section);
+        letter-spacing: var(--nf-type-section-tracking);
+      }
+      .naif-page-header__title-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      /* One sentence under the name: the body's size, quiet. */
+      .naif-page-header__description {
+        max-width: 72ch;
+        margin: 6px 0 0;
+        font: var(--nf-type-body);
+        letter-spacing: var(--nf-type-body-tracking);
+        color: var(--nf-text-secondary);
+      }
+      .naif-page-header__crumbs {
+        margin-block-end: 8px;
+      }
+      .naif-page-header__body {
+        margin-block-start: 16px;
+      }
+      .naif-page-header__crumbs:empty,
+      .naif-page-header__title-meta:empty,
+      .naif-page-header__body:empty {
+        display: none;
+      }
+      /* divider: the page's rule under the header, 16px below its last line. */
+      .naif-page-header--divider {
+        padding-block-end: 16px;
+        border-block-end: 1px solid var(--nf-line-rule);
       }
       .naif-page-header__actions {
         display: flex;
@@ -167,15 +235,23 @@ export class NaifPageHeader {
   /** The object's kind: its glyph, and the first word of the label. */
   readonly kind = input<NaifKind | null>(null);
   /** A glyph by name, when the object is not one of the kinds. Wins over `kind`'s glyph. */
-  readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
+  readonly icon: InputSignal<NaifIconKey | '' | null> = input<NaifIconKey | '' | null>(null);
   /** Where it is, after the kind: "DC2" in "VOLUME GROUP · DC2". */
   readonly context = input('');
   /** The whole label, in place of the kind's word and the context. */
   readonly label = input('');
   /** The object's name: the page's heading. */
-  readonly heading = input.required<string>();
+  readonly title = input.required<string>();
+  /** One sentence under the title. */
+  readonly description = input('');
+  /** UIStruct's name for {@link description}. */
+  readonly subtitle = input('');
+  /** A line under the header, on the page's rule. */
+  readonly divider = input(false, { transform: booleanAttribute });
   /** The heading's level: 1 on an object page, lower where the page has its own. */
   readonly level = input<1 | 2 | 3 | 4>(1);
+  /** `page`, or `pane`: the smaller header a side pane wants. */
+  readonly size = input<'page' | 'pane'>('page');
 
   /** The kind's word, "Volume group", in the app's words (`provideNaifText`). */
   protected readonly words = inject(NAIF_TEXT);
@@ -183,7 +259,8 @@ export class NaifPageHeader {
     const kind = this.kind();
     return kind ? this.words.kinds[kind] : '';
   });
+  protected readonly shownDescription = computed(() => this.description() || this.subtitle());
 
   /** The name in pieces that may break after a dot, a dash or a slash, never inside one. */
-  protected readonly headingParts = computed(() => naifBreakable(this.heading()));
+  protected readonly titleParts = computed(() => naifBreakable(this.title()));
 }

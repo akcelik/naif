@@ -54,7 +54,7 @@ interface Operation {
         <p class="nf-note">
           <b>Band</b><code>surface-band</code>, en az 40 px, iç boşluk 0 12 0 16; altında
           <code>line-frame</code>. Grup adı LABEL, <code>text-primary</code>, gerçek bir başlık
-          (h3); not 12 <code>text-tertiary</code>, eylemler sağda
+          (h3); açıklama 12 <code>text-tertiary</code>, eylemler sağda
         </p>
         <p class="nf-note">
           <b>Satır</b>en az 44 px, iç boşluk 6 16; altında <code>line-row</code>, sonuncuda yok
@@ -78,7 +78,7 @@ interface Operation {
         description="Son işlemler bir veri listesidir: sheet'e çıkar. Band grubun adını ve sağda bir eylemi taşır; satırlar kenardan kenara line-row ile ayrılır, sonuncunun altını çerçeve kapatır; alt band kaçta kaç olduğunu söyler."
       >
         <ng-template>
-          <naif-sheet class="activity" heading="Recent operations">
+          <naif-sheet class="activity" title="Recent operations">
             <a naif-button variant="flat" size="sm" naifSheetActions href="#sheet">View all</a>
             <ol class="list">
               @for (op of operations; track op.at) {
@@ -106,7 +106,7 @@ interface Operation {
       >
         <ng-template>
           <div class="pair">
-            <naif-sheet heading="Cluster shared volumes" note="Refreshing…">
+            <naif-sheet title="Cluster shared volumes" description="Refreshing…">
               <button
                 naif-button
                 variant="flat"
@@ -147,9 +147,9 @@ interface Operation {
         of="NaifSheet"
         [rows]="[
           ['naif-sheet', 'component', '—', 'Veri yüzeyi: surface-sheet + line-frame'],
-          ['heading', 'string', '—', 'Band başlığı, LABEL text-primary; boşsa başlık yok'],
-          ['headingLevel', '2 | 3 | 4 | 5 | 6', '3', 'Başlığın düzeyi'],
-          ['note', 'string', '—', 'Bandda sessiz söz; aria-live polite'],
+          ['title', 'string', '—', 'Band başlığı, LABEL text-primary; boşsa başlık yok'],
+          ['level', '2 | 3 | 4 | 5 | 6', '3', 'Başlığın düzeyi'],
+          ['description', 'string', '—', 'Bandda sessiz söz; aria-live polite'],
           ['[naifSheetActions]', 'directive', '—', 'Bandın sağ ucu; band onunla da görünür'],
           ['[naifSheetRow]', 'directive', '—', 'Kenardan kenara satır, line-row; sonuncuda yok'],
           ['naif-sheet-footer', 'component', '—', 'Alt band: surface-band, üstte line-frame'],

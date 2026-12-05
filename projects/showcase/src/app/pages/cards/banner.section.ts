@@ -74,22 +74,22 @@ import { ForceState } from '../shell/tabs.section';
       >
         <ng-template>
           <div class="stack" [appForceState]="{ '.switch-over': 'focus' }">
-            <naif-hero status="success" icon="shield" heading="High availability is on">
+            <naif-hero status="success" icon="shield" title="High availability is on">
               The standby node takes over within 30 s if this one fails. Last tested on 1 December.
               <naif-tag naifHeroMeta>HA on</naif-tag>
               <button naif-button naifHeroActions size="sm" class="switch-over">
                 Switch over…
               </button>
             </naif-hero>
-            <naif-hero status="warning" heading="Two hosts are behind on updates">
+            <naif-hero status="warning" title="Two hosts are behind on updates">
               HV-DC2-N05 and HV-DC2-N06 miss 6 updates; they install in the next window.
               <button naif-button naifHeroActions size="sm">Show hosts</button>
             </naif-hero>
-            <naif-hero status="critical" icon="backup" heading="Backup is failing">
+            <naif-hero status="critical" icon="backup" title="Backup is failing">
               The last three runs of SQL-PRD-01 failed: the repository on DC2.BKP.01 is full.
               <button naif-button naifHeroActions size="sm" variant="critical">Open the job</button>
             </naif-hero>
-            <naif-hero status="neutral" heading="No policy applies to this cluster" dense>
+            <naif-hero status="neutral" title="No policy applies to this cluster" dense>
               VMs here are placed by the default rules.
             </naif-hero>
           </div>
@@ -107,7 +107,7 @@ import { ForceState } from '../shell/tabs.section';
             'İkonun rengi; kritikte plaka',
           ],
           ['icon', 'NaifIconKey', 'durumun', 'Glif kutusundaki ikon'],
-          ['heading', 'string', 'zorunlu', 'Hüküm: başlık; hero adını ondan alır'],
+          ['title', 'string', '—', 'Hüküm: başlık; hero adını ondan alır'],
           ['dense', 'boolean', 'false', 'Sayfanın ilk şeyi olmayan hero için sık'],
           ['live', 'boolean | polite | assertive', 'false', 'Kendini nasıl söyler'],
           ['[naifHeroMeta]', 'slot', '—', 'Sonda: etiketler, ölçüler'],
