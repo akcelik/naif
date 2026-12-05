@@ -1,27 +1,41 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/menu';
 import { NaifProblem } from '@akcelik/naif/state';
 import { NaifStatus } from '@akcelik/naif/status';
+import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDatagrid } from './datagrid';
-import { provideNaifDatagridText } from './datagrid-text';
+import { NaifDatagridLabels, provideNaifDatagridText } from './datagrid-text';
 import {
   NaifDatagridBulkEvent,
+  NaifDatagridCellEdit,
   NaifDatagridColumn,
-  NaifDatagridFilter,
-  NaifDatagridGroup,
-  NaifDatagridId,
-  NaifDatagridMode,
-  NaifDatagridQuery,
-  NaifDatagridSort,
+  NaifDatagridColumnState,
+  NaifDatagridFilters,
+  NaifDatagridFiltering,
+  NaifDatagridGrouping,
+  NaifDatagridLazyState,
+  NaifDatagridPane,
+  NaifDatagridPaging,
+  NaifDatagridScope,
+  NaifDatagridSection,
+  NaifDatagridSelection,
+  NaifDatagridState,
+  NaifDatagridVirtual,
+  NaifRowId,
+  provideNaifDatagridDefaults,
 } from './datagrid-model';
 import {
-  NaifDatagridCell,
+  NaifDatagridActionBar,
+  NaifDatagridActionBarCaption,
   NaifDatagridEmpty,
   NaifDatagridFooter,
   NaifDatagridRowAction,
   NaifDatagridRowMenu,
+  NaifDetailPaneMeta,
+  NaifGroupHeaderDef,
+  NaifRowDetailDef,
 } from './datagrid-slots';
 
 interface Vm {
@@ -34,6 +48,7 @@ interface Vm {
   cpu: number | null;
   memory: number;
   day?: string;
+  children?: Vm[];
 }
 
 const make = (n: number, over: Partial<Vm> = {}): Vm => ({
@@ -57,7 +72,7 @@ const FIVE: Vm[] = [
 ];
 
 const COLUMNS: NaifDatagridColumn<Vm>[] = [
-  { key: 'name', label: 'Name', sortable: true, strong: true, sub: (r) => r.os },
+  { key: 'name', label: 'Name', sortable: true, strong: true, description: (r) => r.os },
   { key: 'state', label: 'State' },
   { key: 'host', label: 'Host', mono: true, sortable: true },
   { key: 'vcpu', label: 'vCPU', group: 'Compute', numeric: true, sortable: true },
@@ -65,7 +80,7 @@ const COLUMNS: NaifDatagridColumn<Vm>[] = [
   { key: 'memory', label: 'Assigned', group: 'Memory', numeric: true, unit: 'GB', threshold: 64 },
 ];
 
-const FILTERS: NaifDatagridFilter<Vm>[] = [
+const SCOPES: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
   { id: 'off', label: 'Stopped', tone: 'watch', predicate: (r) => r.state === 'Off' },
@@ -74,7 +89,7 @@ const FILTERS: NaifDatagridFilter<Vm>[] = [
 @Component({
   imports: [
     NaifDatagrid,
-    NaifDatagridCell,
+    NaifCellDef,
     NaifDatagridRowAction,
     NaifDatagridRowMenu,
     NaifDatagridFooter,
@@ -83,41 +98,42 @@ const FILTERS: NaifDatagridFilter<Vm>[] = [
   ],
   template: `
     <naif-datagrid
-      label="Virtual machines"
+      ariaLabel="Virtual machines"
       noun="virtual machines"
       [columns]="columns()"
       [rows]="rows()"
-      [trackBy]="byId"
-      [selectable]="selectable()"
-      [(selection)]="selection"
+      [rowId]="rowId()"
+      [labels]="labels()"
+      [selection]="selection()"
+      [(selectedIds)]="selectedIds"
+      (selectionChange)="changes.push($event)"
       [bulkActions]="[
         { id: 'migrate', label: 'Live migrate' },
         { id: 'shutdown', label: 'Shut down', tone: 'danger' },
         { id: 'remove', label: 'Remove', disabledReason: 'Requires Compute Admin role' },
       ]"
       (bulkAction)="bulk.push($event)"
-      [searchable]="searchable()"
-      searchLabel="Filter virtual machines"
-      [filters]="filters()"
-      [(filter)]="filter"
-      [(search)]="search"
-      [(sort)]="sort"
+      [filtering]="filtering()"
+      [(quickFilter)]="quickFilter"
+      [scopes]="scopes()"
+      [(scope)]="scope"
       [(page)]="page"
-      [pageSize]="pageSize()"
-      [total]="total()"
-      [mode]="mode()"
-      (query)="queries.push($event)"
+      [paging]="{ pageSize: pageSize(), total: total(), lazy: lazy() }"
+      (lazyLoad)="queries.push($event)"
       [loading]="loading()"
-      [(density)]="density"
-      [groupBy]="groupBy()"
+      [compact]="compact()"
+      [densityToggle]="tools()"
+      [columnChooser]="tools()"
+      [(columnState)]="columnState"
+      [sections]="sections()"
       [verticalAlign]="valign()"
       [sortMark]="sortMark()"
-      [activatable]="activatable()"
+      [interactionMode]="interactionMode()"
       (rowActivate)="activated.push($event.id)"
       [rowTone]="rowTone"
     >
-      <ng-template naifDatagridCell="state" let-vm let-selected="selected">
-        <span class="state-cell" [class.picked]="selected">{{ vm.state }}</span>
+      <ng-template naifCell="state" let-vm let-value="value">
+        <span class="state-cell" [attr.data-row]="vm.id">{{ value }}</span>
       </ng-template>
       @if (withActions()) {
         <ng-template naifDatagridRowAction let-vm>
@@ -131,30 +147,34 @@ const FILTERS: NaifDatagridFilter<Vm>[] = [
   `,
 })
 class Host {
+  readonly grid = viewChild.required(NaifDatagrid);
   columns = signal(COLUMNS);
   rows = signal<Vm[]>(FIVE);
-  byId = (r: Vm) => r.id;
-  selectable = signal(true);
-  selection = signal<ReadonlySet<NaifDatagridId>>(new Set());
-  searchable = signal(true);
-  filters = signal(FILTERS);
-  filter = signal<string | null>(null);
-  search = signal('');
-  sort = signal<NaifDatagridSort | null>(null);
+  rowId = signal<NaifRowId<Vm> | null>('id');
+  labels = signal<Partial<NaifDatagridLabels>>({});
+  selection = signal<NaifDatagridSelection<Vm>>({ enabled: true });
+  selectedIds = signal<readonly unknown[] | null>([]);
+  filtering = signal<NaifDatagridFiltering>({ quick: true });
+  quickFilter = signal('');
+  scopes = signal(SCOPES);
+  scope = signal<string | null>(null);
   page = signal(1);
   pageSize = signal(0);
   total = signal<number | null>(null);
-  mode = signal<NaifDatagridMode>('auto');
+  lazy = signal<boolean | undefined>(undefined);
   loading = signal(false);
-  density = signal<'comfortable' | 'compact' | undefined>(undefined);
-  groupBy = signal<((r: Vm) => NaifDatagridGroup | null) | null>(null);
+  compact = signal(false);
+  tools = signal(true);
+  columnState = signal<NaifDatagridColumnState | null>(null);
+  sections = signal<((r: Vm) => NaifDatagridSection | null) | null>(null);
   valign = signal<'middle' | 'top'>('middle');
   sortMark = signal(true);
-  activatable = signal(false);
+  interactionMode = signal<'table' | 'grid'>('table');
   withActions = signal(true);
   rowTone = (r: Vm) => (r.state === 'Off' ? ('muted' as const) : null);
   bulk: NaifDatagridBulkEvent[] = [];
-  queries: NaifDatagridQuery[] = [];
+  queries: NaifDatagridLazyState[] = [];
+  changes: Vm[][] = [];
   activated: string[] = [];
   ran: string[] = [];
 }
@@ -163,13 +183,13 @@ class Host {
   imports: [NaifDatagrid, NaifDatagridEmpty],
   template: `
     <naif-datagrid
-      label="Virtual machines"
+      ariaLabel="Virtual machines"
       noun="virtual machines"
       [columns]="columns"
       [rows]="rows()"
-      [trackBy]="byId"
-      searchable
-      [(search)]="search"
+      rowId="id"
+      [filtering]="{ quick: true }"
+      [(quickFilter)]="search"
     >
       <ng-template naifDatagridEmpty let-reason let-search="search" let-clear="clear">
         <p>own: {{ reason }}{{ search ? ' ' + search : '' }}</p>
@@ -182,7 +202,6 @@ class EmptyHost {
   columns = COLUMNS;
   rows = signal<Vm[]>([]);
   search = signal('');
-  byId = (r: Vm) => r.id;
 }
 
 function setup(init: (host: Host) => void = () => undefined) {
@@ -228,7 +247,7 @@ function setup(init: (host: Host) => void = () => undefined) {
 @Component({
   imports: [NaifDatagrid],
   template: `<naif-datagrid
-    label="Virtual machines"
+    ariaLabel="Virtual machines"
     [columns]="columns"
     [rows]="rows"
     maxHeight="120px"
@@ -241,16 +260,17 @@ class Short {
 
 /** A grid whose read fails, or answers in part (review R-29). */
 @Component({
-  imports: [NaifDatagrid, NaifDatagridCell, NaifStatus],
+  imports: [NaifDatagrid, NaifCellDef, NaifStatus],
   template: `<naif-datagrid
-    label="Virtual machines"
+    ariaLabel="Virtual machines"
     noun="virtual machines"
     [columns]="columns"
     [rows]="rows()"
     [problem]="problem()"
+    [error]="error()"
     (retry)="retried = retried + 1"
   >
-    <ng-template naifDatagridCell="state" let-vm>
+    <ng-template naifCell="state" let-vm>
       <naif-status [state]="vm.state === 'Off' ? 'off' : 'ok'">{{ vm.state }}</naif-status>
     </ng-template>
   </naif-datagrid>`,
@@ -259,18 +279,19 @@ class Failing {
   columns = COLUMNS;
   rows = signal<Vm[]>([]);
   problem = signal<NaifProblem | null>(null);
+  error = signal<string | null>(null);
   retried = 0;
 }
 
-/** A grid of 600 rows whose page never listens to (query). */
+/** A grid of 600 rows whose page never listens to (lazyLoad). */
 @Component({
   imports: [NaifDatagrid],
   template: `<naif-datagrid
-    label="Virtual machines"
+    ariaLabel="Virtual machines"
     noun="virtual machines"
     [columns]="columns"
     [rows]="rows"
-    [pageSize]="8"
+    [paging]="{ pageSize: 8 }"
   />`,
 })
 class Unasked {
@@ -278,8 +299,133 @@ class Unasked {
   rows = Array.from({ length: 600 }, (_, i) => make(600 - i));
 }
 
-const key = (target: Element, k: string) => {
-  const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+/** UIStruct's features, one grid with each of them a signal away. */
+@Component({
+  imports: [
+    NaifDatagrid,
+    NaifRowDetailDef,
+    NaifDetailPaneMeta,
+    NaifDatagridActionBar,
+    NaifDatagridActionBarCaption,
+    NaifGroupHeaderDef,
+  ],
+  template: `<naif-datagrid
+    [caption]="caption()"
+    noun="virtual machines"
+    [columns]="columns()"
+    [rows]="rows()"
+    rowId="id"
+    [selection]="selection()"
+    [(selectedIds)]="selectedIds"
+    [(selectedId)]="selectedId"
+    (selectionChange)="changes.push($event)"
+    [paging]="paging()"
+    (loadMore)="more = more + 1"
+    [filtering]="filtering()"
+    [(quickFilter)]="quickFilter"
+    [(filters)]="filters"
+    [state]="state()"
+    (syncChange)="synced = synced + 1"
+    [(columnState)]="columnState"
+    [expandable]="expandable()"
+    [pane]="pane()"
+    [(activeRowId)]="activeRowId"
+    [grouping]="grouping()"
+    [(collapsedGroups)]="collapsedGroups"
+    [resizable]="resizable()"
+    [reorderable]="reorderable()"
+    [editHint]="editHint()"
+    (cellEdit)="edits.push($event)"
+    [virtual]="virtual()"
+    [singleLine]="singleLine()"
+    [emptyText]="emptyText()"
+    [error]="error()"
+    [toolbarSize]="toolbarSize()"
+    [interactionMode]="interactionMode()"
+    (rowActivate)="activated.push($event.id)"
+    [maxHeight]="maxHeight()"
+  >
+    @if (bar()) {
+      <span naifDatagridActionBarCaption>Updated every 30 s</span>
+    }
+    @if (bar()) {
+      <button type="button" naifDatagridActionBar class="bar-button">Live migrate</button>
+    }
+    @if (ownGroupHeader()) {
+      <ng-template naifGroupHeader let-group let-count="count">
+        <span class="own-group">{{ group.label }} · {{ count }}</span>
+      </ng-template>
+    }
+    <span naifDetailPaneMeta class="pane-meta">On HV-DC2-N01</span>
+    <ng-template naifRowDetail let-vm>
+      <p class="detail">Detail of {{ vm.name }}</p>
+    </ng-template>
+  </naif-datagrid>`,
+})
+class Feature {
+  readonly grid = viewChild.required(NaifDatagrid);
+  caption = signal('');
+  columns = signal<NaifDatagridColumn<Vm>[]>(COLUMNS);
+  rows = signal<Vm[]>(FIVE);
+  selection = signal<NaifDatagridSelection<Vm>>({});
+  selectedIds = signal<readonly unknown[] | null>(null);
+  selectedId = signal<unknown>(null);
+  changes: Vm[][] = [];
+  paging = signal<'pages' | 'more' | NaifDatagridPaging>('pages');
+  more = 0;
+  filtering = signal<NaifDatagridFiltering>({});
+  quickFilter = signal('');
+  filters = signal<NaifDatagridFilters>({});
+  state = signal<NaifDatagridState>({});
+  synced = 0;
+  columnState = signal<NaifDatagridColumnState | null>(null);
+  expandable = signal(false);
+  pane = signal<boolean | NaifDatagridPane>(false);
+  activeRowId = signal<unknown>(null);
+  grouping = signal<NaifDatagridGrouping>({});
+  collapsedGroups = signal<readonly unknown[]>([]);
+  resizable = signal(false);
+  reorderable = signal(false);
+  editHint = signal(false);
+  edits: NaifDatagridCellEdit<Vm>[] = [];
+  virtual = signal<boolean | NaifDatagridVirtual>(false);
+  singleLine = signal(false);
+  emptyText = signal('');
+  error = signal<string | null>(null);
+  toolbarSize = signal<'sm' | 'md' | 'lg' | undefined>(undefined);
+  interactionMode = signal<'table' | 'grid'>('table');
+  activated: string[] = [];
+  maxHeight = signal<number | 'fill' | string | null | undefined>(undefined);
+  bar = signal(false);
+  ownGroupHeader = signal(false);
+}
+
+function feature(init: (host: Feature) => void = () => undefined) {
+  const fixture = TestBed.createComponent(Feature);
+  init(fixture.componentInstance);
+  fixture.detectChanges();
+  TestBed.tick();
+  const grid = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('naif-datagrid')!;
+  const render = () => {
+    fixture.detectChanges();
+    TestBed.tick();
+  };
+  const rows = () => [...grid.querySelectorAll<HTMLTableRowElement>('tr.naif-datagrid__row')];
+  const names = () =>
+    rows().map((r) => r.querySelector('th[scope="row"] .naif-datagrid__value')?.textContent);
+  const th = (label: string) =>
+    [...grid.querySelectorAll<HTMLElement>('.naif-datagrid__head > th')].find(
+      (h) => h.getAttribute('data-col') === label,
+    )!;
+  const button = (label: string) =>
+    [...grid.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === label,
+    )!;
+  return { fixture, host: fixture.componentInstance, grid, render, rows, names, th, button };
+}
+
+const key = (target: Element, k: string, init: KeyboardEventInit = {}) => {
+  const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init });
   target.dispatchEvent(event);
   return event;
 };
@@ -327,8 +473,7 @@ describe('NaifDatagrid', () => {
     it('is a named region in the tab order when the columns run past the sheet — focusable cells or not', () => {
       const restore = withLayout({ scrollWidth: 1100, scrollHeight: 400 });
       try {
-        const { grid, host } = setup();
-        expect(host.selectable(), 'checkboxes, sort buttons and row menus inside').toBe(true);
+        const { grid } = setup();
         const scroll = grid.querySelector<HTMLElement>('.naif-datagrid__scroll')!;
         expect(scroll.getAttribute('role')).toBe('region');
         expect(scroll.getAttribute('tabindex'), 'the keyboard can scroll it').toBe('0');
@@ -399,16 +544,68 @@ describe('NaifDatagrid', () => {
     });
 
     it('can be small: no toolbar, no footer, no selection', () => {
-      const { grid, fixture } = setup((h) => {
-        h.searchable.set(false);
-        h.filters.set([]);
-        h.selectable.set(false);
+      const { grid } = setup((h) => {
+        h.filtering.set({});
+        h.scopes.set([]);
+        h.selection.set({});
         h.withActions.set(false);
+        h.tools.set(false);
       });
-      // The footer slot is the only thing that asked for a footer; take it away too.
-      fixture.nativeElement.querySelector('[naifDatagridFooter]')?.remove();
       expect(grid.querySelector('.naif-datagrid__toolbar')).toBeNull();
       expect(grid.querySelectorAll('naif-checkbox')).toHaveLength(0);
+      expect(grid.querySelector('table')?.hasAttribute('role'), 'a plain table').toBe(false);
+    });
+
+    it('takes a caption: drawn over the head, it names the table and its regions', () => {
+      const { grid, render, host } = feature((h) => {
+        h.caption.set('Virtual machines');
+        h.paging.set({ pageSize: 2 });
+      });
+      const caption = grid.querySelector('table > caption')!;
+      expect(caption.textContent?.trim()).toBe('Virtual machines');
+      expect(grid.querySelector('table')?.hasAttribute('aria-label'), 'the caption names it').toBe(
+        false,
+      );
+      expect(grid.querySelector('.naif-datagrid__pager')?.getAttribute('aria-label')).toBe(
+        'Virtual machines Pagination',
+      );
+      host.caption.set('');
+      render();
+      expect(grid.querySelector('caption')).toBeNull();
+    });
+
+    it('puts the action bar and its caption in the toolbar, the caption first', () => {
+      const { grid } = feature((h) => h.bar.set(true));
+      const toolbar = grid.querySelector('.naif-datagrid__toolbar')!;
+      const slots = [...toolbar.querySelectorAll('.naif-datagrid__slot')];
+      expect(slots.map((s) => s.textContent?.trim())).toEqual([
+        'Updated every 30 s',
+        'Live migrate',
+      ]);
+      expect(slots[0].classList).toContain('naif-datagrid__caption-note');
+    });
+  });
+
+  describe('identity (rowId)', () => {
+    it('takes a key or a function; a row is followed by it across a refresh', () => {
+      const { rows, render, host } = setup((h) => h.rowId.set((r: Vm) => r.name));
+      rows()[2].querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+      render();
+      expect(host.selectedIds()).toEqual(['VM-03']);
+      host.rows.set(FIVE.map((r) => ({ ...r })));
+      render();
+      expect(rows()[2].classList, 'a fresh object, the same row').toContain(
+        'naif-datagrid__row--selected',
+      );
+      expect(rows()[2].getAttribute('data-naif-id')).toBe('VM-03');
+    });
+
+    it('without one, a row is its object', () => {
+      const { rows, render, host } = setup((h) => h.rowId.set(null));
+      rows()[0].querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
+      render();
+      expect(host.selectedIds()).toEqual([FIVE[0]]);
+      expect(rows()[0].getAttribute('data-naif-id')).toMatch(/^naif-row-\d+$/);
     });
   });
 
@@ -427,19 +624,7 @@ describe('NaifDatagrid', () => {
       expect(offCells[5].querySelector('.naif-datagrid__empty')?.textContent, 'no meter').toBe('—');
     });
 
-    it('reads a value in its own direction, a number with its unit left to right (D-3, K-58)', () => {
-      const { rows } = setup();
-      const cells = rows()[0].querySelectorAll<HTMLElement>('th, td');
-      const figure = (i: number) => cells[i].querySelector('.naif-datagrid__figure');
-      expect(figure(1)?.getAttribute('dir'), 'a name is data').toBe('auto');
-      expect(figure(3)?.getAttribute('dir'), 'a host too').toBe('auto');
-      expect(figure(6)?.getAttribute('dir'), '16 GB').toBe('ltr');
-      expect(cells[1].querySelector('.naif-datagrid__sub > bdi')?.textContent, 'its sub-line').toBe(
-        'Windows Server 2022',
-      );
-    });
-
-    it('draws the name at 500 with its sub-line', () => {
+    it('draws the name at 500 with its description under it', () => {
       const { rows } = setup();
       const name = rows()[0].querySelector('th[scope="row"]')!;
       expect(name.classList).toContain('naif-datagrid__strong');
@@ -469,18 +654,58 @@ describe('NaifDatagrid', () => {
       expect(cell.querySelector('.naif-datagrid__sr')?.textContent).toContain('threshold of 64');
     });
 
-    it('draws a cell template for its key, with the row and its selection', () => {
-      const { rows, render, host } = setup();
-      expect(rows()[1].querySelector('.state-cell')?.textContent).toBe('Off');
-      host.selection.set(new Set(['vm-2']));
-      render();
-      expect(rows()[1].querySelector('.state-cell')?.classList).toContain('picked');
+    it('draws a naifCell template for its key, with the row and the value', () => {
+      const { rows } = setup();
+      const cell = rows()[1].querySelector('.state-cell')!;
+      expect(cell.textContent).toBe('Off');
+      expect(cell.getAttribute('data-row')).toBe('vm-2');
     });
 
     it('gives a row its tone', () => {
       const { rows } = setup();
       expect(rows()[1].classList).toContain('naif-datagrid__tone--muted');
       expect(rows()[0].classList).not.toContain('naif-datagrid__tone--muted');
+    });
+
+    it('reads UIStruct’s column fields: muted, center, emptyText and its label, descriptionKey', () => {
+      const { rows } = feature((h) =>
+        h.columns.set([
+          { key: 'name', label: 'Name', descriptionKey: 'os' },
+          { key: 'state', label: 'State', align: 'center', muted: true },
+          { key: 'host', label: 'Host', emptyText: 'unplaced', emptyLabel: 'Not placed on a host' },
+        ]),
+      );
+      const [first, off] = rows();
+      expect(first.querySelector('th .naif-datagrid__sub')?.textContent).toBe(
+        'Windows Server 2022',
+      );
+      const state = first.querySelectorAll('td')[0];
+      expect(state.classList).toContain('naif-datagrid__center');
+      expect(state.classList).toContain('naif-datagrid__muted');
+      const empty = off.querySelectorAll('td')[1].querySelector('.naif-datagrid__empty')!;
+      expect(empty.textContent).toBe('unplaced');
+      expect(empty.getAttribute('aria-label')).toBe('Not placed on a host');
+    });
+
+    it('starts with a column’s hidden: true put away', () => {
+      const { grid } = feature((h) =>
+        h.columns.set([COLUMNS[0], { ...COLUMNS[2], hidden: true }, COLUMNS[3]]),
+      );
+      expect(
+        [...grid.querySelectorAll('.naif-datagrid__head > th')].map((t) =>
+          t.getAttribute('data-col'),
+        ),
+      ).toEqual(['name', 'vcpu']);
+    });
+
+    it('singleLine keeps a wrapping column on one line', () => {
+      const columns = [COLUMNS[0], { key: 'os', label: 'Note', wrap: true }];
+      const { grid, render, host } = feature((h) => h.columns.set(columns));
+      expect(grid.querySelectorAll('.naif-datagrid__wrapbox')).toHaveLength(5);
+      host.singleLine.set(true);
+      render();
+      expect(grid.classList).toContain('naif-datagrid--single-line');
+      expect(grid.querySelectorAll('.naif-datagrid__wrapbox')).toHaveLength(0);
     });
   });
 
@@ -490,10 +715,10 @@ describe('NaifDatagrid', () => {
       const cpu = th('CPU');
       const sortButton = cpu.querySelector<HTMLButtonElement>('button.naif-datagrid__sort')!;
       expect(sortButton.type).toBe('button');
-      expect(cpu.hasAttribute('aria-sort')).toBe(false);
+      expect(cpu.getAttribute('aria-sort')).toBe('none');
       sortButton.click();
       render();
-      expect(host.sort()).toEqual({ key: 'cpu', dir: 'asc' });
+      expect(host.columnState()).toMatchObject({ sortKey: 'cpu', sortDir: 'asc' });
       expect(th('CPU').getAttribute('aria-sort')).toBe('ascending');
       expect(th('CPU').classList).toContain('naif-datagrid__sorted');
       expect(names(), 'empty last').toEqual(['VM-05', 'VM-04', 'VM-01', 'VM-03', 'VM-02']);
@@ -501,12 +726,19 @@ describe('NaifDatagrid', () => {
       render();
       expect(th('CPU').getAttribute('aria-sort')).toBe('descending');
       expect(names()).toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
+      th('CPU').querySelector<HTMLButtonElement>('button')!.click();
+      render();
+      expect(th('CPU').getAttribute('aria-sort'), 'a third press gives the order back').toBe(
+        'none',
+      );
+      expect(host.columnState()?.sortKey).toBeNull();
+      expect(names()).toEqual(['VM-01', 'VM-02', 'VM-03', 'VM-04', 'VM-05']);
       expect(th('State').querySelector('button'), 'not sortable: plain words').toBeNull();
     });
 
     it('sorts without marking the head when the order is not the user’s choice', () => {
       const { th, names, render, host } = setup((h) => h.sortMark.set(false));
-      host.sort.set({ key: 'cpu', dir: 'desc' });
+      host.columnState.set({ sortKey: 'cpu', sortDir: 'desc' });
       render();
       expect(names(), 'still in order').toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
       expect(th('CPU').classList).not.toContain('naif-datagrid__sorted');
@@ -517,15 +749,35 @@ describe('NaifDatagrid', () => {
 
     it('puts the arrow before the words of a right-aligned column, so they do not move', () => {
       const { th, render, host } = setup();
-      host.sort.set({ key: 'vcpu', dir: 'desc' });
+      host.columnState.set({ sortKey: 'vcpu', sortDir: 'desc' });
       render();
       const parts = [...th('vCPU').querySelectorAll('button > span')].map((s) => s.textContent);
       expect(parts).toEqual(['↓', 'vCPU']);
     });
+
+    it('sorts by sortValue, or by the comparator over it', () => {
+      const { names, grid, render } = feature((h) =>
+        h.columns.set([
+          { key: 'name', label: 'Name', sortable: true, sortValue: (r) => -Number(r.id.slice(3)) },
+          {
+            key: 'host',
+            label: 'Host',
+            sortable: true,
+            comparator: (a, b) => String(a.host).length - String(b.host).length,
+          },
+        ]),
+      );
+      grid.querySelector<HTMLButtonElement>('th[data-col="name"] button')!.click();
+      render();
+      expect(names()).toEqual(['VM-05', 'VM-04', 'VM-03', 'VM-02', 'VM-01']);
+      grid.querySelector<HTMLButtonElement>('th[data-col="host"] button')!.click();
+      render();
+      expect(names()[0], 'the shortest host, "null"').toBe('VM-02');
+    });
   });
 
   describe('filter and search', () => {
-    it('counts the filters on the client and colours a troubled one', () => {
+    it('counts the scopes on the client and colours a troubled one', () => {
       const { grid } = setup();
       const segments = [...grid.querySelectorAll<HTMLElement>('.naif-segmented__segment')];
       expect(segments.map((s) => s.textContent?.replace(/\s+/g, ''))).toEqual([
@@ -544,21 +796,75 @@ describe('NaifDatagrid', () => {
       const radios = grid.querySelectorAll<HTMLInputElement>('.naif-segmented input');
       radios[1].click();
       render();
-      expect(host.filter()).toBe('running');
+      expect(host.scope()).toBe('running');
       expect(host.page(), 'back to the first page').toBe(1);
       expect(names()).toEqual(['VM-01', 'VM-03']);
       const search = grid.querySelector<HTMLInputElement>('input[type="search"]')!;
+      expect(search.getAttribute('placeholder')).toBe('Quick filter');
       search.value = 'vm-04';
       search.dispatchEvent(new Event('input'));
       render();
-      expect(host.search()).toBe('vm-04');
+      expect(host.quickFilter()).toBe('vm-04');
       expect(names()).toEqual(['VM-04']);
+      expect(grid.querySelector('.naif-datagrid__filter-note')?.textContent).toBe('1 / 5');
+    });
+
+    it('searches only the fields it is given', () => {
+      const { names, render, host } = feature((h) =>
+        h.filtering.set({ quick: true, fields: ['host'] }),
+      );
+      host.quickFilter.set('n04');
+      render();
+      expect(names()).toEqual(['VM-03']);
+      host.quickFilter.set('vm-01');
+      render();
+      expect(names(), 'the name is not one of them').toEqual([]);
+    });
+
+    it('sizes the quick filter with toolbarSize', () => {
+      const { grid } = feature((h) => {
+        h.filtering.set({ quick: true });
+        h.toolbarSize.set('sm');
+      });
+      expect(grid.querySelector('naif-field')?.getAttribute('data-naif-size')).toBe('sm');
+    });
+
+    it('a header filter: a list of checkboxes or a field, two-way through filters', () => {
+      const { grid, names, render, host } = feature((h) =>
+        h.columns.set([
+          COLUMNS[0],
+          { key: 'state', label: 'State', filterOptions: ['Running', 'Off'] },
+          { key: 'host', label: 'Host', filterable: true },
+        ]),
+      );
+      const trigger = grid.querySelector<HTMLButtonElement>(
+        'th[data-col="state"] .naif-datagrid__filter-button',
+      )!;
+      expect(trigger.getAttribute('aria-label')).toBe('Filter: State');
+      const boxes = grid.querySelectorAll<HTMLInputElement>(
+        'th[data-col="state"] .naif-datagrid__filter-panel input[type="checkbox"]',
+      );
+      boxes[1].click();
+      render();
+      expect(host.filters()).toEqual({ state: ['Off'] });
+      expect(names()).toEqual(['VM-02']);
+      expect(trigger.classList).toContain('naif-datagrid__filter-button--on');
+      [...grid.querySelectorAll<HTMLButtonElement>('th[data-col="state"] button')]
+        .find((b) => b.textContent?.trim() === 'Clear filter')!
+        .click();
+      render();
+      expect(host.filters()).toEqual({});
+      const field = grid.querySelector<HTMLInputElement>('th[data-col="host"] input')!;
+      field.value = 'n02';
+      field.dispatchEvent(new Event('input'));
+      render();
+      expect(names()).toEqual(['VM-01', 'VM-05']);
     });
 
     it('says when nothing matches, and Clear filter brings every row back', () => {
       const { grid, names, render, host, button } = setup((h) => {
-        h.search.set('zzz');
-        h.filter.set('running');
+        h.quickFilter.set('zzz');
+        h.scope.set('running');
       });
       const message = grid.querySelector<HTMLElement>('.naif-datagrid__message')!;
       expect(message.getAttribute('aria-live')).toBe('polite');
@@ -568,8 +874,8 @@ describe('NaifDatagrid', () => {
       expect(grid.querySelector('thead'), 'the header stays').not.toBeNull();
       button('Clear filter').click();
       render();
-      expect(host.search()).toBe('');
-      expect(host.filter()).toBe('all');
+      expect(host.quickFilter()).toBe('');
+      expect(host.scope()).toBe('all');
       expect(names()).toHaveLength(5);
     });
 
@@ -582,6 +888,16 @@ describe('NaifDatagrid', () => {
       expect(state.querySelector('.naif-state__box'), 'the glyph box').not.toBeNull();
       expect(state.hasAttribute('aria-live'), 'the message is the live region').toBe(false);
       expect(grid.querySelector('thead'), 'the head row stays').not.toBeNull();
+    });
+
+    it('says emptyText in the rows’ place when it is given', () => {
+      const { grid } = feature((h) => {
+        h.rows.set([]);
+        h.emptyText.set('No machines in this pool');
+      });
+      expect(grid.querySelector('.naif-datagrid__message')?.textContent?.trim()).toBe(
+        'No machines in this pool',
+      );
     });
 
     it('a page’s naifDatagridEmpty template takes the place, with the reason and Clear', () => {
@@ -613,14 +929,14 @@ describe('NaifDatagrid', () => {
         vi.advanceTimersByTime(600);
         render();
         expect(said()).toBe('Sorted by CPU, ascending.');
-        host.search.set('vm-0');
+        host.quickFilter.set('vm-0');
         render();
-        host.search.set('vm-01');
+        host.quickFilter.set('vm-01');
         render();
         vi.advanceTimersByTime(600);
         render();
-        expect(said(), 'once, for the settled search').toBe('1 of 5 virtual machines.');
-        host.search.set('');
+        expect(said(), 'once, for the settled search').toBe('1 of 5 rows match.');
+        host.quickFilter.set('');
         render();
         vi.advanceTimersByTime(600);
         render();
@@ -655,6 +971,25 @@ describe('NaifDatagrid', () => {
       expect(footer()).toContain('5–5 of 5');
       expect(button('Next page').getAttribute('aria-disabled')).toBe('true');
     });
+
+    it('paging as more: says what it shows and asks for the next slice', () => {
+      const { grid, render, host, button } = feature((h) =>
+        h.paging.set({ mode: 'more', hasMore: true, moreTotal: 40 }),
+      );
+      const footer = grid.querySelector('.naif-datagrid__footer')!;
+      expect(footer.textContent).toContain('Showing the latest 5 of 40');
+      expect(footer.querySelector('.naif-datagrid__pager'), 'no pages').toBeNull();
+      button('Load more').click();
+      expect(host.more).toBe(1);
+      host.paging.set({ mode: 'more', hasMore: true, loadingMore: true });
+      render();
+      expect(footer.textContent).toContain('Showing 5');
+      button('Load more').click();
+      expect(host.more, 'not while the slice is on its way').toBe(1);
+      host.paging.set({ mode: 'more', hasMore: false });
+      render();
+      expect(button('Load more'), 'nothing more to ask').toBeUndefined();
+    });
   });
 
   describe('words', () => {
@@ -662,13 +997,13 @@ describe('NaifDatagrid', () => {
       TestBed.configureTestingModule({
         providers: [
           provideNaifDatagridText({
-            selected: (n) => `${n} seçili`,
+            selected: 'seçili',
             clearSelection: 'Seçimi kaldır',
-            select: (name) => `${name} seç`,
+            selectRowFor: (name) => `${name} seç`,
           }),
         ],
       });
-      const { grid, rows, render, host } = setup((h) => h.selection.set(new Set(['vm-1', 'vm-2'])));
+      const { grid, rows, render, host } = setup((h) => h.selectedIds.set(['vm-1', 'vm-2']));
       render();
       const band = grid.querySelector<HTMLElement>('.naif-datagrid__band')!;
       expect(band.textContent?.replace(/\s+/g, ' ').trim()).toContain('2 seçili');
@@ -678,7 +1013,25 @@ describe('NaifDatagrid', () => {
       expect(band.textContent).toContain('Seçimi kaldır');
       const box = rows()[0].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
       expect(box.getAttribute('aria-label')).toBe('VM-01 seç');
-      expect(host.selection().size).toBe(2);
+      expect(host.selectedIds()).toHaveLength(2);
+    });
+
+    it('takes a grid’s own labels over the app’s', () => {
+      const { grid, rows } = setup((h) => {
+        h.selectedIds.set(['vm-1']);
+        h.labels.set({
+          clearSelection: 'Clear these',
+          selectRowFor: (n) => `Pick ${n}`,
+          actions: 'Apply',
+        });
+      });
+      expect(grid.querySelector('.naif-datagrid__band')?.textContent).toContain('Clear these');
+      expect(rows()[0].querySelector('input[type="checkbox"]')?.getAttribute('aria-label')).toBe(
+        'Pick VM-01',
+      );
+      expect(grid.querySelector('thead th.naif-datagrid__action')?.textContent?.trim()).toBe(
+        'Apply',
+      );
     });
 
     it('gives its words to the state component in the rows’ place', () => {
@@ -695,7 +1048,7 @@ describe('NaifDatagrid', () => {
       const said = () => grid.querySelector('.naif-datagrid__message')?.textContent?.trim();
       expect(said()).toBe('Henüz virtual machines yok');
       host.rows.set(FIVE);
-      host.search.set('zzz');
+      host.quickFilter.set('zzz');
       render();
       expect(said()).toContain('“zzz” bulunamadı.');
       expect(button('Filtreyi temizle')).toBeTruthy();
@@ -716,11 +1069,13 @@ describe('NaifDatagrid', () => {
       boxes[0].click();
       boxes[2].click();
       render();
-      expect([...host.selection()]).toEqual(['vm-1', 'vm-3']);
+      expect(host.selectedIds()).toEqual(['vm-1', 'vm-3']);
+      expect(host.changes.at(-1)?.map((r) => r.id)).toEqual(['vm-1', 'vm-3']);
       const band = grid.querySelector<HTMLElement>('.naif-datagrid__band')!;
       expect(band.textContent?.replace(/\s+/g, ' ')).toContain('2 selected');
       expect(band.querySelector('.naif-datagrid__count-n')?.textContent).toBe('2');
       expect(rows()[0].classList).toContain('naif-datagrid__row--selected');
+      expect(rows()[0].getAttribute('aria-selected')).toBe('true');
     });
 
     it('rows with no id, or an id already taken, never merge: one box picks one row', () => {
@@ -732,10 +1087,10 @@ describe('NaifDatagrid', () => {
       boxes()[0].click();
       render();
       expect(boxes().map((b) => b.checked)).toEqual([true, false, false]);
-      expect(host.selection().size).toBe(1);
+      expect(host.selectedIds()).toHaveLength(1);
       expect(grid.querySelector('.naif-datagrid__count-n')?.textContent).toBe('1');
 
-      host.selection.set(new Set());
+      host.selectedIds.set([]);
       host.rows.set([FIVE[0], { ...FIVE[1], id: 'vm-1' }, FIVE[2]]);
       render();
       boxes()[1].click();
@@ -745,7 +1100,7 @@ describe('NaifDatagrid', () => {
         'the repeat is a row of its own',
       ).toEqual([false, true, false]);
       expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
-        /\[naif-datagrid\].*3 rows have no id.*\n.*\[naif-datagrid\].*vm-1/,
+        /\[naif-datagrid\] rowId does not resolve for 3 rows[\s\S]*\[naif-datagrid\] Row ids must be unique.*vm-1/,
       );
       warn.mockRestore();
     });
@@ -753,22 +1108,105 @@ describe('NaifDatagrid', () => {
     it('the header box selects the shown page and goes indeterminate for some', () => {
       const { grid, rows, render, host } = setup((h) => h.pageSize.set(2));
       const all = () => grid.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;
-      expect(all().getAttribute('aria-label')).toBe('Select all virtual machines on this page');
+      expect(all().getAttribute('aria-label')).toBe('Select all rows on this page');
       rows()[0].querySelector<HTMLInputElement>('input')!.click();
       render();
       expect(all().indeterminate).toBe(true);
       all().click();
       render();
-      expect([...host.selection()].sort(), 'the page, not every row').toEqual(['vm-1', 'vm-2']);
+      expect([...host.selectedIds()!].sort(), 'the page, not every row').toEqual(['vm-1', 'vm-2']);
       expect(all().checked).toBe(true);
       expect(all().indeterminate).toBe(false);
       all().click();
       render();
-      expect(host.selection().size).toBe(0);
+      expect(host.selectedIds()).toHaveLength(0);
+    });
+
+    it('with the page picked, the band offers every row; then says they all are', () => {
+      const { grid, render, host, button } = setup((h) => h.pageSize.set(2));
+      grid.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.click();
+      render();
+      const hint = () =>
+        grid.querySelector('.naif-datagrid__hint')?.textContent?.replace(/\s+/g, ' ');
+      expect(hint()).toContain('All 2 rows on this page are selected.');
+      button('Select all 5').click();
+      render();
+      expect(host.selectedIds()).toHaveLength(5);
+      expect(hint()).toContain('All 5 rows are selected.');
+    });
+
+    it('Shift with a box carries its state across the rows from the last one', () => {
+      const { rows, render, host } = setup();
+      const box = (i: number) =>
+        rows()[i].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      box(0).click();
+      render();
+      box(3).dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: true }),
+      );
+      render();
+      expect(host.selectedIds()).toEqual(['vm-1', 'vm-2', 'vm-3', 'vm-4']);
+    });
+
+    it('a row that may not be picked says why, and the header box leaves it', () => {
+      const { grid, rows, render, host } = setup((h) =>
+        h.selection.set({
+          enabled: true,
+          rowSelectable: (r) => r.state === 'Running' || 'Stopped machines stay where they are',
+        }),
+      );
+      const locked = rows()[1].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      expect(locked.getAttribute('aria-disabled')).toBe('true');
+      expect(locked.hasAttribute('disabled'), 'it keeps its tooltip').toBe(false);
+      expect(rows()[1].getAttribute('aria-disabled')).toBe('true');
+      grid.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.click();
+      render();
+      expect(host.selectedIds()).toEqual(['vm-1', 'vm-3', 'vm-4', 'vm-5']);
+    });
+
+    it('selection.initial picks rows on the first render', () => {
+      const { rows } = feature((h) =>
+        h.selection.set({ enabled: true, initial: ['vm-2', 'vm-4'] }),
+      );
+      expect(rows().map((r) => r.classList.contains('naif-datagrid__row--selected'))).toEqual([
+        false,
+        true,
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    it('single: a radio group; the row picks, selectedId says which', () => {
+      const { grid, rows, render, host } = feature((h) =>
+        h.selection.set({
+          mode: 'single',
+          rowSelectable: (r) => r.state === 'Running' || 'Stopped',
+        }),
+      );
+      const radios = () =>
+        rows().map((r) => r.querySelector<HTMLInputElement>('input[type="radio"]')!);
+      expect(radios()).toHaveLength(5);
+      expect(new Set(radios().map((r) => r.name)).size, 'one group').toBe(1);
+      expect(radios()[0].getAttribute('aria-label')).toBe('Select VM-01');
+      expect(grid.querySelector('thead naif-checkbox'), 'no select-all').toBeNull();
+      rows()[2].querySelector('td')!.click();
+      render();
+      expect(host.selectedId()).toBe('vm-3');
+      expect(host.changes.at(-1)?.map((r) => r.id)).toEqual(['vm-3']);
+      expect(radios()[2].checked).toBe(true);
+      expect(grid.querySelector('.naif-datagrid__band'), 'no band for one').toBeNull();
+      rows()[1].querySelector('td')!.click();
+      render();
+      expect(host.selectedId(), 'a locked row stays out').toBe('vm-3');
+      host.selectedId.set('vm-5');
+      render();
+      expect(radios()[4].checked).toBe(true);
+      expect(radios()[2].checked).toBe(false);
     });
 
     it('runs bulk actions on the selection; the unauthorised one stays, says why and does not run', () => {
-      const { render, host, button } = setup((h) => h.selection.set(new Set(['vm-1', 'vm-4'])));
+      const { render, host, button } = setup((h) => h.selectedIds.set(['vm-1', 'vm-4']));
       button('Live migrate').click();
       button('Shut down').click();
       const remove = button('Remove');
@@ -784,14 +1222,21 @@ describe('NaifDatagrid', () => {
     });
 
     it('Clear selection clears it and gives the focus to the header box', () => {
-      const { grid, render, host, button } = setup((h) => h.selection.set(new Set(['vm-1'])));
+      const { grid, render, host, button } = setup((h) => h.selectedIds.set(['vm-1']));
       const clear = button('Clear selection');
       clear.focus();
       clear.click();
       render();
-      expect(host.selection().size).toBe(0);
+      expect(host.selectedIds()).toHaveLength(0);
       expect(grid.querySelector('.naif-datagrid__band')).toBeNull();
       expect(document.activeElement).toBe(grid.querySelector('thead input[type="checkbox"]'));
+    });
+
+    it('a pick does not outlive its row', () => {
+      const { render, host } = setup((h) => h.selectedIds.set(['vm-1', 'vm-2']));
+      host.rows.set(FIVE.slice(1));
+      render();
+      expect(host.selectedIds()).toEqual(['vm-2']);
     });
   });
 
@@ -856,16 +1301,10 @@ describe('NaifDatagrid', () => {
     });
 
     it('Shift+F10 on a row that takes the focus opens its menu beside the ⋯', () => {
-      const { rows, render } = setup((h) => h.activatable.set(true));
+      const { rows, render } = setup((h) => h.interactionMode.set('grid'));
       render();
       rows()[0].focus();
-      const event = new KeyboardEvent('keydown', {
-        key: 'F10',
-        shiftKey: true,
-        bubbles: true,
-        cancelable: true,
-      });
-      rows()[0].dispatchEvent(event);
+      const event = key(rows()[0], 'F10', { shiftKey: true });
       render();
       expect(event.defaultPrevented).toBe(true);
       const menu = rows()[0].querySelector<HTMLElement>('.naif-dropdown__panel')!;
@@ -883,47 +1322,54 @@ describe('NaifDatagrid', () => {
   });
 
   describe('large data (mandatory)', () => {
-    it('on the server: shows the rows it is given and asks with one (query)', () => {
+    it('on the server: shows the rows it is given and asks with one (lazyLoad)', () => {
       const { names, render, host, th, grid } = setup((h) => {
-        h.mode.set('server');
+        h.lazy.set(true);
         h.pageSize.set(2);
         h.total.set(1284);
         h.rows.set([FIVE[4], FIVE[0]]);
       });
       expect(host.queries).toEqual([
-        { sort: null, filter: 'all', search: '', page: 1, pageSize: 2 },
+        {
+          page: 1,
+          pageSize: 2,
+          sortKey: null,
+          sortDir: 'asc',
+          filters: {},
+          quickFilter: '',
+          scope: 'all',
+        },
       ]);
       expect(names(), 'as given, not sorted or cut').toEqual(['VM-05', 'VM-01']);
       expect(grid.querySelector('.naif-datagrid__footer')?.textContent).toContain('of 1,284');
+      expect(grid.querySelector('table')?.getAttribute('aria-rowcount'), 'all, and the head').toBe(
+        '1285',
+      );
       th('Name').querySelector('button')!.click();
       render();
-      expect(host.queries.at(-1)).toEqual({
-        sort: { key: 'name', dir: 'asc' },
-        filter: 'all',
-        search: '',
-        page: 1,
-        pageSize: 2,
-      });
+      expect(host.queries.at(-1)).toMatchObject({ sortKey: 'name', sortDir: 'asc', page: 1 });
       expect(names(), 'still as given').toEqual(['VM-05', 'VM-01']);
       render();
-      expect(host.queries, 'one query per change').toHaveLength(2);
+      expect(host.queries, 'one ask per change').toHaveLength(2);
     });
 
     it('goes to the server by itself above 500 rows', () => {
       const many = Array.from({ length: 501 }, (_, i) => make(i + 1));
       const { host } = setup((h) => {
+        h.columns.set(COLUMNS.slice(0, 1));
         h.rows.set(many.slice(0, 501));
         h.withActions.set(false);
         h.pageSize.set(10);
       });
       expect(host.queries).toHaveLength(1);
       const few = setup((h) => {
+        h.columns.set(COLUMNS.slice(0, 1));
         h.rows.set(many.slice(0, 500));
         h.withActions.set(false);
         h.pageSize.set(10);
       });
       expect(few.host.queries, 'up to 500 the client does it').toHaveLength(0);
-      // Two grids of 500 rows each: generous time for a busy machine.
+      // Two grids of 500 rows, one column each: generous time for a busy machine.
     }, 20_000);
 
     it('auto: once on the server it stays there, though a filtered answer is small', () => {
@@ -934,24 +1380,24 @@ describe('NaifDatagrid', () => {
         h.rows.set(page(1));
       });
       expect(host.queries).toHaveLength(1);
-      host.filter.set('off');
+      host.scope.set('off');
       render();
-      expect(host.queries.at(-1)?.filter).toBe('off');
+      expect(host.queries.at(-1)?.scope).toBe('off');
       // The server answers: nine stopped machines.
       host.total.set(9);
       host.rows.set(page(1));
       render();
-      host.filter.set('all');
+      host.scope.set('all');
       render();
-      expect(host.queries.at(-1)?.filter, 'still asks the server').toBe('all');
-      host.search.set('sql');
+      expect(host.queries.at(-1)?.scope, 'still asks the server').toBe('all');
+      host.quickFilter.set(' SQL ');
       render();
-      expect(host.queries.at(-1)?.search).toBe('sql');
+      expect(host.queries.at(-1)?.quickFilter, 'trimmed, in lower case').toBe('sql');
     });
 
     it('on the server: a last page that empties goes back one page and asks for it', () => {
       const { host, render } = setup((h) => {
-        h.mode.set('server');
+        h.lazy.set(true);
         h.pageSize.set(8);
         h.total.set(33);
         h.page.set(5);
@@ -966,7 +1412,19 @@ describe('NaifDatagrid', () => {
       expect(host.queries.at(-1)?.page).toBe(4);
     });
 
-    it('auto: with nobody listening to (query), 600 rows stay on the client — and it says so (R-28)', () => {
+    it('lazy: false keeps 600 rows on the client, and nobody is asked', () => {
+      const many = Array.from({ length: 600 }, (_, i) => make(i + 1));
+      const { host, rows } = setup((h) => {
+        h.lazy.set(false);
+        h.rows.set(many);
+        h.withActions.set(false);
+        h.pageSize.set(10);
+      });
+      expect(host.queries).toHaveLength(0);
+      expect(rows()).toHaveLength(10);
+    }, 20_000);
+
+    it('auto: with nobody listening to (lazyLoad), 600 rows stay on the client — and it says so (R-28)', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const fixture = TestBed.createComponent(Unasked);
       fixture.detectChanges();
@@ -993,26 +1451,49 @@ describe('NaifDatagrid', () => {
         'sorted on the client: the second page of VM-01…VM-600 starts at VM-09',
       ).toBe('VM-09');
       expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
-        /\[naif-datagrid\] 600 rows.*nobody listens to \(query\)/,
+        /\[naif-datagrid\] 600 rows.*nobody listens to \(lazyLoad\)/,
       );
       warn.mockRestore();
     }, 20_000);
 
     it('on the server: a page asked before the total is known is asked as given', () => {
       const { host } = setup((h) => {
-        h.mode.set('server');
+        h.lazy.set(true);
         h.pageSize.set(8);
         h.page.set(3);
       });
       expect(host.queries.at(-1)?.page).toBe(3);
       expect(host.page()).toBe(3);
     });
+
+    it('virtual: draws the rows in view and spacers for the rest', () => {
+      const many = Array.from({ length: 1000 }, (_, i) => make(i + 1));
+      const { grid, rows, render } = feature((h) => {
+        h.rows.set(many);
+        h.paging.set({ lazy: false });
+        h.virtual.set({ viewportHeight: 200, rowHeight: 20 });
+      });
+      expect(rows().length, 'the window, not 1000').toBe(22);
+      const table = grid.querySelector('table')!;
+      expect(table.getAttribute('aria-rowcount')).toBe('1001');
+      expect(rows()[0].getAttribute('aria-rowindex')).toBe('2');
+      const scroll = grid.querySelector<HTMLElement>('.naif-datagrid__scroll')!;
+      expect(scroll.style.maxHeight).toBe('200px');
+      expect(scroll.classList).toContain('naif-datagrid__scroll--fixed');
+      const spacer = grid.querySelector<HTMLElement>('tbody.naif-datagrid__spacer td')!;
+      expect(spacer.style.height).toBe(`${(1000 - 22) * 20}px`);
+      Object.defineProperty(scroll, 'scrollTop', { value: 2000, configurable: true });
+      scroll.dispatchEvent(new Event('scroll'));
+      render();
+      expect(rows()[0].getAttribute('aria-rowindex'), 'from row 94 on').toBe('96');
+      expect(grid.querySelector('.naif-datagrid__footer')?.textContent).toContain('1,000');
+    }, 20_000);
   });
 
   describe('small findings (review §6)', () => {
     it('a filter that matches nothing says so while a refresh runs — never “Loading…”', () => {
       const { grid, render, host } = setup();
-      host.search.set('zzz');
+      host.quickFilter.set('zzz');
       host.loading.set(true);
       render();
       const state = grid.querySelector('.naif-datagrid__message naif-state')!;
@@ -1028,7 +1509,7 @@ describe('NaifDatagrid', () => {
 
     it('says how the rows are ordered, by a column the user may not sort', () => {
       const { th, render, host } = setup();
-      host.sort.set({ key: 'state', dir: 'desc' });
+      host.columnState.set({ sortKey: 'state', sortDir: 'desc' });
       render();
       expect(th('State').getAttribute('aria-sort')).toBe('descending');
     });
@@ -1041,6 +1522,29 @@ describe('NaifDatagrid', () => {
       )!;
       expect(scroll.classList).toContain('naif-datagrid__scroll--fixed');
       expect(scroll.style.maxHeight).toBe('120px');
+    });
+  });
+
+  describe('height', () => {
+    it('takes a number of px', () => {
+      const { grid } = feature((h) => h.maxHeight.set(300));
+      expect(grid.querySelector<HTMLElement>('.naif-datagrid__scroll')!.style.maxHeight).toBe(
+        '300px',
+      );
+    });
+
+    it('takes the app’s default; a grid’s null opts out of it', () => {
+      TestBed.configureTestingModule({
+        providers: [provideNaifDatagridDefaults({ maxHeight: 240 })],
+      });
+      const { grid, render, host } = feature();
+      const scroll = grid.querySelector<HTMLElement>('.naif-datagrid__scroll')!;
+      expect(scroll.style.maxHeight).toBe('240px');
+      expect(host.grid().maxHeight()).toBe(240);
+      host.maxHeight.set(null);
+      render();
+      expect(scroll.style.maxHeight).toBe('');
+      expect(scroll.classList).not.toContain('naif-datagrid__scroll--fixed');
     });
   });
 
@@ -1068,6 +1572,22 @@ describe('NaifDatagrid', () => {
       expect(state.textContent).toContain('Couldn’t load virtual machines');
       [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
       expect(host.retried).toBe(1);
+    });
+
+    it('takes UIStruct’s error as the sentence of a failed read', () => {
+      const { el, fixture, host } = failing((h) => h.error.set('The hosts did not answer.'));
+      const state = el.querySelector('.naif-datagrid__message naif-state')!;
+      expect(state.classList).toContain('naif-state--error');
+      expect(state.textContent).toContain('The hosts did not answer.');
+      host.rows.set(FIVE);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(el.querySelector('.naif-datagrid__problem naif-state')?.classList).toContain(
+        'naif-state--stale',
+      );
+      expect(el.querySelector('tr.naif-datagrid__row')?.classList).toContain(
+        'naif-datagrid__tone--muted',
+      );
     });
 
     it('with rows on screen, a failed refresh keeps them, grey, under a stale line with Retry now', () => {
@@ -1107,7 +1627,7 @@ describe('NaifDatagrid', () => {
 
   describe('live updates (mandatory)', () => {
     it('keeps the selection, the row elements and the focus when new rows come', () => {
-      const { rows, render, host } = setup((h) => h.selection.set(new Set(['vm-3'])));
+      const { rows, render, host } = setup((h) => h.selectedIds.set(['vm-3']));
       const before = rows()[2];
       const box = before.querySelector<HTMLInputElement>('input')!;
       box.focus();
@@ -1120,7 +1640,9 @@ describe('NaifDatagrid', () => {
     });
 
     it('does not move rows under the pointer; the sort comes back when it leaves', () => {
-      const { grid, names, render, host } = setup((h) => h.sort.set({ key: 'cpu', dir: 'desc' }));
+      const { grid, names, render, host } = setup((h) =>
+        h.columnState.set({ sortKey: 'cpu', sortDir: 'desc' }),
+      );
       expect(names()).toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
       const scroll = grid.querySelector('.naif-datagrid__scroll')!;
       scroll.dispatchEvent(new Event('pointerenter'));
@@ -1138,7 +1660,7 @@ describe('NaifDatagrid', () => {
       const own = FIVE.map((r) => ({ ...r }));
       const { grid, names, render, host } = setup((h) => {
         h.rows.set(own);
-        h.sort.set({ key: 'cpu', dir: 'desc' });
+        h.columnState.set({ sortKey: 'cpu', sortDir: 'desc' });
       });
       const cpuOf = (name: string) =>
         [...grid.querySelectorAll('tr.naif-datagrid__row')]
@@ -1151,7 +1673,7 @@ describe('NaifDatagrid', () => {
       render();
       expect(names()[0], 'sorted by the new value').toBe('VM-04');
       expect(cpuOf('VM-04'), 'and it says it').toContain('99');
-      host.search.set('ubuntu');
+      host.quickFilter.set('ubuntu');
       render();
       expect(names()).toEqual(['VM-04']);
     });
@@ -1230,20 +1752,19 @@ describe('NaifDatagrid', () => {
       expect(grid.querySelectorAll('.naif-datagrid__wrapbox')).toHaveLength(rows().length);
     });
 
-    it('writes its density on itself, and the density button switches it', () => {
-      const { grid, render, host, button } = setup((h) => h.density.set('compact'));
+    it('compact writes the density on itself; the density button switches it', () => {
+      const { grid, render, button } = setup((h) => h.compact.set(true));
       expect(grid.getAttribute('data-naif-density')).toBe('compact');
       const toggle = button('Compact rows');
       expect(toggle.getAttribute('aria-pressed')).toBe('true');
       toggle.click();
       render();
-      expect(host.density()).toBe('comfortable');
-      expect(grid.getAttribute('data-naif-density')).toBe('comfortable');
+      expect(grid.hasAttribute('data-naif-density'), 'the page’s density').toBe(false);
       expect(toggle.getAttribute('aria-pressed')).toBe('false');
     });
 
     it('lists the columns the user may put away as checkable items, and hides them', () => {
-      const { grid, headers, render, button } = setup();
+      const { grid, headers, render, button, host } = setup();
       button('Choose columns').click();
       render();
       const items = [...grid.querySelectorAll<HTMLButtonElement>('.naif-datagrid__column-item')];
@@ -1257,6 +1778,7 @@ describe('NaifDatagrid', () => {
       render();
       expect(headers()).not.toContain('Host');
       expect(items[1].getAttribute('aria-checked')).toBe('false');
+      expect(host.columnState()?.hidden).toEqual(['host']);
     });
 
     it('holds the header over 20 rows', () => {
@@ -1268,19 +1790,19 @@ describe('NaifDatagrid', () => {
       expect(scroll.classList).toContain('naif-datagrid__scroll--fixed');
     });
 
-    it('cuts rows into groups under a row header spanning the table', () => {
+    it('cuts rows into sections under a row header spanning the table', () => {
       const { grid } = setup((h) =>
-        h.groupBy.set((r) =>
+        h.sections.set((r) =>
           Number(r.id.slice(3)) < 3
-            ? { key: 'today', label: 'Today', meta: '1 Dec 2026' }
-            : { key: 'yesterday', label: 'Yesterday', meta: '30 Nov 2026' },
+            ? { key: 'today', title: 'Today', description: '1 Dec 2026' }
+            : { key: 'yesterday', title: 'Yesterday', description: '30 Nov 2026' },
         ),
       );
       const bodies = grid.querySelectorAll('tbody');
       expect(bodies).toHaveLength(2);
       const head = bodies[0].querySelector<HTMLElement>('th[scope="rowgroup"]')!;
       expect(head.getAttribute('colspan'), 'check + 6 columns + actions').toBe('8');
-      expect(head.querySelector('.naif-datagrid__group-label')?.textContent).toBe('Today');
+      expect(head.querySelector('.naif-datagrid__section-label')?.textContent).toBe('Today');
       expect(head.textContent).toContain('1 Dec 2026');
       expect(bodies[1].querySelectorAll('tr.naif-datagrid__row')).toHaveLength(3);
     });
@@ -1289,12 +1811,404 @@ describe('NaifDatagrid', () => {
       const { grid } = setup((h) => h.valign.set('top'));
       expect(grid.classList).toContain('naif-datagrid--top');
     });
+
+    it('resizes a column from its edge with the keys; Home gives the width back', () => {
+      const { grid, render, host, th } = feature((h) => h.resizable.set(true));
+      const edge = th('name').querySelector<HTMLElement>('.naif-datagrid__resize')!;
+      expect(edge.getAttribute('role')).toBe('separator');
+      expect(edge.getAttribute('aria-label')).toBe('Resize Name');
+      key(edge, 'ArrowRight');
+      key(edge, 'ArrowRight');
+      render();
+      expect(host.columnState()?.widths).toEqual({ name: 56 });
+      expect(edge.getAttribute('aria-valuenow')).toBe('56');
+      expect(grid.querySelector<HTMLElement>('colgroup col:not([class])')!.style.width).toBe(
+        '56px',
+      );
+      key(edge, 'ArrowLeft', { shiftKey: true });
+      render();
+      expect(host.columnState()?.widths).toEqual({ name: 52 });
+      key(edge, 'Home');
+      render();
+      expect(host.columnState()?.widths).toEqual({});
+    });
+
+    it('moves a column when its header is dropped on another', () => {
+      const { grid, render, host, th } = feature((h) => h.reorderable.set(true));
+      const drag = (target: Element, type: string) => {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        target.dispatchEvent(event);
+        render();
+        return event;
+      };
+      expect(th('host').getAttribute('draggable')).toBe('true');
+      drag(th('host'), 'dragstart');
+      expect(drag(th('name'), 'dragover').defaultPrevented, 'a drop target').toBe(true);
+      expect(th('name').classList).toContain('naif-datagrid__drop');
+      drag(th('name'), 'drop');
+      expect(
+        [...grid.querySelectorAll('.naif-datagrid__head > th')].map((t) =>
+          t.getAttribute('data-col'),
+        ),
+      ).toEqual(['host', 'name', 'state', 'vcpu', 'cpu', 'memory']);
+      expect(host.columnState()?.order).toEqual(['host', 'name', 'state', 'vcpu', 'cpu', 'memory']);
+    });
+  });
+
+  describe('column state', () => {
+    beforeEach(() => localStorage.clear());
+    afterEach(() => localStorage.clear());
+
+    it('restores a bound columnState: hidden, order, sort', () => {
+      const { grid, rows } = feature((h) =>
+        h.columnState.set({
+          hidden: ['host'],
+          order: ['vcpu', 'name'],
+          sortKey: 'cpu',
+          sortDir: 'desc',
+        }),
+      );
+      expect(
+        [...grid.querySelectorAll('.naif-datagrid__head > th')].map((t) =>
+          t.getAttribute('data-col'),
+        ),
+      ).toEqual(['vcpu', 'name', 'state', 'cpu', 'memory']);
+      expect(
+        rows().map(
+          (r) => r.querySelectorAll('td')[0].querySelector('.naif-datagrid__value')?.textContent,
+        ),
+        'by CPU, highest first',
+      ).toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
+    });
+
+    it('keeps the columns under state.key, and reads them back', () => {
+      const first = feature((h) => h.state.set({ key: 'vms' }));
+      first.host.grid().toggleColumn('host', false);
+      first.render();
+      expect(JSON.parse(localStorage.getItem('naif-dg:vms')!)).toMatchObject({ hidden: ['host'] });
+      first.fixture.destroy();
+      const again = feature((h) => h.state.set({ key: 'vms' }));
+      expect(again.th('host'), 'put away, as the user left it').toBeUndefined();
+    });
+
+    it('state.sync draws the refresh button; it sends syncChange', () => {
+      const { button, host } = feature((h) => h.state.set({ sync: true }));
+      button('Refresh data').click();
+      expect(host.synced).toBe(1);
+    });
+  });
+
+  describe('detail', () => {
+    it('expandable: a row opens its naifRowDetail under it', () => {
+      const { grid, rows, render } = feature((h) => h.expandable.set(true));
+      const toggle = rows()[0].querySelector<HTMLButtonElement>('.naif-datagrid__expand')!;
+      expect(toggle.getAttribute('aria-label')).toBe('Toggle detail');
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(grid.querySelector('.naif-datagrid__detail-row')).toBeNull();
+      toggle.click();
+      render();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      const detail = grid.querySelector('.naif-datagrid__detail-row td')!;
+      expect(detail.getAttribute('colspan'), 'expand + 6 columns').toBe('7');
+      expect(detail.textContent?.trim()).toBe('Detail of VM-01');
+    });
+
+    it('pane: a row opens its detail beside the list, activeRowId says which', () => {
+      const { grid, rows, render, host } = feature((h) =>
+        h.columns.set([COLUMNS[0], COLUMNS[1], { ...COLUMNS[2], keepInPane: true }]),
+      );
+      host.pane.set(true);
+      render();
+      const open = rows()[2].querySelector<HTMLButtonElement>('.naif-datagrid__detail-button')!;
+      expect(open.getAttribute('aria-label')).toBe('Open detail');
+      open.click();
+      render();
+      expect(host.activeRowId()).toBe('vm-3');
+      const pane = grid.querySelector<HTMLElement>('aside.naif-datagrid__pane')!;
+      expect(pane.getAttribute('aria-label')).toBe('VM-03');
+      expect(pane.querySelector('.naif-datagrid__pane-title')?.textContent?.trim()).toBe('VM-03');
+      expect(pane.querySelector('.pane-meta'), 'the meta slot').not.toBeNull();
+      expect(pane.querySelector('.detail')?.textContent).toBe('Detail of VM-03');
+      expect(
+        [...grid.querySelectorAll('.naif-datagrid__head > th[data-col]')].map((t) =>
+          t.getAttribute('data-col'),
+        ),
+        'the list keeps what the pane keeps',
+      ).toEqual(['@detail', 'host']);
+      expect(rows()[2].classList).toContain('naif-datagrid__row--active');
+      pane.querySelector<HTMLButtonElement>('.naif-datagrid__pane-close')!.click();
+      render();
+      expect(host.activeRowId()).toBeNull();
+      expect(grid.querySelector('.naif-datagrid__pane')).toBeNull();
+    });
+
+    it('pane: the keys open a row, move the pane with the arrows and close it with Esc', () => {
+      const { rows, render, host } = feature((h) => h.pane.set(true));
+      rows()[0].focus();
+      key(rows()[0], 'Enter');
+      render();
+      expect(host.activeRowId()).toBe('vm-1');
+      key(rows()[0], 'ArrowDown');
+      render();
+      expect(host.activeRowId()).toBe('vm-2');
+      expect(document.activeElement).toBe(rows()[1]);
+      key(rows()[1], 'Escape');
+      render();
+      expect(host.activeRowId()).toBeNull();
+    });
+  });
+
+  describe('grouping', () => {
+    const grouping: NaifDatagridGrouping = {
+      by: 'state',
+      groups: [
+        { value: 'Off', label: 'Stopped', status: 'warning', note: 'Needs a look' },
+        { value: 'Running', collapsed: true },
+      ],
+    };
+
+    it('draws each group under a header that folds, in the declared order', () => {
+      const { grid, rows, render, host } = feature((h) => h.grouping.set(grouping));
+      const heads = () => [...grid.querySelectorAll<HTMLElement>('tr.naif-datagrid__group')];
+      expect(heads().map((h) => h.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+        'Stopped, 1 row. Needs a look',
+        'Running, 4 rows',
+      ]);
+      expect(
+        heads()[0].querySelector('.naif-datagrid__ink--warning'),
+        'colour is state',
+      ).not.toBeNull();
+      expect(host.collapsedGroups(), 'Running starts folded').toEqual(['Running']);
+      expect(rows()).toHaveLength(1);
+      const fold = heads()[1].querySelector<HTMLButtonElement>('button')!;
+      expect(fold.getAttribute('aria-expanded')).toBe('false');
+      fold.click();
+      render();
+      expect(host.collapsedGroups()).toEqual([]);
+      expect(rows()).toHaveLength(5);
+      expect(fold.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('a group header checkbox picks the group (groupSelect)', () => {
+      const { grid, render, host } = feature((h) => {
+        h.grouping.set({ by: 'state' });
+        h.selection.set({ enabled: true, groupSelect: true });
+        h.selectedIds.set([]);
+      });
+      const box = grid.querySelector<HTMLInputElement>(
+        'tr.naif-datagrid__group input[type="checkbox"]',
+      )!;
+      expect(box.getAttribute('aria-label')).toBe('Select all in Running');
+      box.click();
+      render();
+      expect(host.selectedIds()).toEqual(['vm-1', 'vm-3', 'vm-4', 'vm-5']);
+    });
+
+    it('takes the page’s naifGroupHeader inside the grid’s button', () => {
+      const { grid } = feature((h) => {
+        h.grouping.set({ by: 'state' });
+        h.ownGroupHeader.set(true);
+      });
+      const own = [...grid.querySelectorAll('tr.naif-datagrid__group button .own-group')];
+      expect(own.map((o) => o.textContent)).toEqual(['Running · 4', 'Off · 1']);
+    });
+
+    it('a tree: children under their parent, by childrenKey', () => {
+      const tree: Vm[] = [
+        make(1, { name: 'DC2', children: [make(2, { name: 'HV-1' }), make(3, { name: 'HV-2' })] }),
+        make(4, { name: 'DC3' }),
+      ];
+      const { grid, rows, names, render } = feature((h) => {
+        h.columns.set([{ key: 'name', label: 'Name' }]);
+        h.rows.set(tree);
+        h.grouping.set({ childrenKey: 'children' });
+      });
+      expect(grid.querySelector('table')?.getAttribute('role')).toBe('treegrid');
+      expect(names()).toEqual(['DC2', 'DC3']);
+      expect(rows()[0].getAttribute('aria-level')).toBe('1');
+      expect(rows()[0].getAttribute('aria-expanded')).toBe('false');
+      expect(rows()[1].hasAttribute('aria-expanded'), 'a leaf').toBe(false);
+      rows()[0].querySelector<HTMLButtonElement>('.naif-datagrid__expand')!.click();
+      render();
+      expect(names()).toEqual(['DC2', 'HV-1', 'HV-2', 'DC3']);
+      expect(rows()[1].getAttribute('aria-level')).toBe('2');
+      rows()[0].focus();
+      key(rows()[0], 'ArrowLeft');
+      render();
+      expect(names(), '← folds it').toEqual(['DC2', 'DC3']);
+    });
+  });
+
+  describe('editing', () => {
+    const editable: NaifDatagridColumn<Vm>[] = [
+      { key: 'name', label: 'Name', editable: true },
+      {
+        key: 'state',
+        label: 'State',
+        editable: true,
+        editor: 'select',
+        editorOptions: [
+          { value: 'Running', label: 'Running' },
+          { value: 'Off', label: 'Stopped' },
+        ],
+      },
+      {
+        key: 'vcpu',
+        label: 'vCPU',
+        numeric: true,
+        editable: true,
+        editor: 'number',
+        editorMin: 1,
+        editorMax: 64,
+      },
+    ];
+    const cell = (grid: HTMLElement, row: number, col: number) =>
+      grid
+        .querySelectorAll<HTMLElement>('tr.naif-datagrid__row')
+        [row].querySelectorAll<HTMLElement>('[data-edit]')[col];
+
+    it('a select column reads as its option’s words', () => {
+      const { grid } = feature((h) => h.columns.set(editable));
+      expect(cell(grid, 1, 1).textContent?.trim()).toBe('Stopped');
+    });
+
+    it('edits text: Enter commits, and the grid says so without changing the row', () => {
+      const { grid, render, host } = feature((h) => {
+        h.columns.set(editable);
+        h.editHint.set(true);
+      });
+      expect(cell(grid, 0, 0).getAttribute('tabindex'), 'one tab stop').toBe('0');
+      expect(cell(grid, 0, 1).getAttribute('tabindex')).toBe('-1');
+      expect(cell(grid, 0, 0).querySelector('.naif-datagrid__pencil')).not.toBeNull();
+      cell(grid, 0, 0).dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      render();
+      const input = cell(grid, 0, 0).querySelector<HTMLInputElement>(
+        'input.naif-datagrid__editor',
+      )!;
+      expect(input.value).toBe('VM-01');
+      input.value = 'VM-10';
+      key(input, 'Enter');
+      render();
+      expect(host.edits).toHaveLength(1);
+      expect(host.edits[0]).toMatchObject({
+        value: 'VM-10',
+        typedValue: 'VM-10',
+        previous: 'VM-01',
+      });
+      expect(host.edits[0].row).toBe(FIVE[0]);
+      expect(host.edits[0].column.key).toBe('name');
+      expect(cell(grid, 0, 0).querySelector('input'), 'closed').toBeNull();
+    });
+
+    it('a number editor keeps to its bounds; Esc cancels', () => {
+      const { grid, render, host } = feature((h) => h.columns.set(editable));
+      const vcpu = cell(grid, 0, 2);
+      vcpu.focus();
+      key(vcpu, 'Enter');
+      render();
+      const input = vcpu.querySelector<HTMLInputElement>('input[type="number"]')!;
+      expect(input.getAttribute('max')).toBe('64');
+      input.value = '100';
+      key(input, 'Enter');
+      render();
+      expect(host.edits[0]).toMatchObject({ value: '64', typedValue: 64, previous: 4 });
+      key(vcpu, 'F2');
+      render();
+      key(vcpu.querySelector('input')!, 'Escape');
+      render();
+      expect(host.edits, 'nothing more').toHaveLength(1);
+      expect(vcpu.querySelector('input')).toBeNull();
+    });
+
+    it('a select editor commits the option chosen', () => {
+      const { grid, render, host } = feature((h) => h.columns.set(editable));
+      const state = cell(grid, 0, 1);
+      state.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      render();
+      const select = state.querySelector<HTMLSelectElement>('select')!;
+      select.value = '1';
+      select.dispatchEvent(new Event('change'));
+      render();
+      expect(host.edits[0]).toMatchObject({ value: 'Off', typedValue: 'Off', previous: 'Running' });
+    });
+
+    it('the arrows move between editable cells', () => {
+      const { grid } = feature((h) => h.columns.set(editable));
+      cell(grid, 0, 0).focus();
+      key(cell(grid, 0, 0), 'ArrowRight');
+      expect(document.activeElement).toBe(cell(grid, 0, 1));
+      key(cell(grid, 0, 1), 'ArrowDown');
+      expect(document.activeElement).toBe(cell(grid, 1, 1));
+    });
+  });
+
+  describe('export', () => {
+    const columns: NaifDatagridColumn<Vm>[] = [
+      { key: 'name', label: 'Name' },
+      { key: 'host', label: 'Host', hidden: true },
+      { key: 'cpu', label: 'CPU', sortable: true },
+      { key: 'memory', label: 'Memory', exportValue: (r) => r.memory * 1024 },
+    ];
+
+    it('toCSV: the shown columns, every row in order, quoted and kept from formulas', () => {
+      const { host, render } = feature((h) => {
+        h.columns.set(columns);
+        h.rows.set([
+          ...FIVE.slice(0, 2),
+          make(6, { name: '=SUM(A1)' }),
+          make(7, { name: 'a, "b"' }),
+        ]);
+        h.paging.set({ pageSize: 2 });
+        h.columnState.set({ sortKey: 'cpu', sortDir: 'asc' });
+      });
+      render();
+      expect(host.grid().toCSV().split('\n'), 'every row, not the page').toEqual([
+        'Name,CPU,Memory',
+        "'=SUM(A1),2,16384",
+        '"a, ""b""",19,16384',
+        'VM-01,34,16384',
+        'VM-02,,16384',
+      ]);
+    });
+
+    it('toXLSX: a workbook with no dependency, numbers as numbers', () => {
+      const { host } = feature((h) => h.columns.set(columns));
+      const bytes = host.grid().toXLSX();
+      expect(String.fromCharCode(bytes[0], bytes[1]), 'a zip').toBe('PK');
+      const text = new TextDecoder().decode(bytes);
+      expect(text).toContain('xl/worksheets/sheet1.xml');
+      expect(text).toContain('<v>16384</v>');
+      expect(text).toContain('VM-01');
+    });
+
+    it('downloads a file of either kind', () => {
+      const { host } = feature((h) => h.columns.set(columns));
+      const url = URL as unknown as { createObjectURL?: unknown; revokeObjectURL?: unknown };
+      const had = [url.createObjectURL, url.revokeObjectURL];
+      url.createObjectURL = vi.fn(() => 'blob:grid');
+      url.revokeObjectURL = vi.fn();
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+        this: HTMLAnchorElement,
+      ) {
+        saved.push(this.download);
+      });
+      const saved: string[] = [];
+      try {
+        host.grid().downloadCSV('vms.csv');
+        host.grid().downloadXLSX();
+        expect(saved).toEqual(['vms.csv', 'datagrid.xlsx']);
+      } finally {
+        click.mockRestore();
+        [url.createObjectURL, url.revokeObjectURL] = had;
+      }
+    });
   });
 
   describe('rows that take the focus (K-14)', () => {
-    it('one tab stop; arrows move, Enter activates, Space selects', () => {
-      const { rows, render, host } = setup((h) => h.activatable.set(true));
+    it('grid: one tab stop; arrows move, Enter activates, Space selects', () => {
+      const { grid, rows, render, host } = setup((h) => h.interactionMode.set('grid'));
       render();
+      expect(grid.querySelector('table')?.getAttribute('role')).toBe('grid');
       expect(rows().map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1', '-1']);
       rows()[0].focus();
       key(rows()[0], 'ArrowDown');
@@ -1307,14 +2221,20 @@ describe('NaifDatagrid', () => {
       key(rows()[4], ' ');
       render();
       expect(host.activated).toEqual(['vm-5']);
-      expect([...host.selection()]).toEqual(['vm-5']);
+      expect(host.selectedIds()).toEqual(['vm-5']);
       // Keys on a control in the row are the control's.
       key(rows()[4].querySelector('input')!, 'Enter');
       expect(host.activated).toHaveLength(1);
     });
 
+    it('a double-click activates a row', () => {
+      const { rows, host } = feature();
+      rows()[1].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      expect(host.activated).toEqual(['vm-2']);
+    });
+
     it('a live update that deletes the focused row gives the focus to the row in its place', () => {
-      const { rows, render, host, names } = setup((h) => h.activatable.set(true));
+      const { rows, render, host, names } = setup((h) => h.interactionMode.set('grid'));
       render();
       rows()[2].focus();
       render();

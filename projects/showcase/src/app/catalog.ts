@@ -331,7 +331,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifDropdown NaifDropdownTrigger NaifDropdownItem NaifDropdownGroup NaifDropdownDivider NaifDropdownItemAction NaifDropdownItemIcon NaifDropdownItemLabel NaifDropdownItemDescription NaifMenuItem NaifMenuService NaifMenuOpenOptions NaifContextMenuTrigger naif-dropdown naif-dropdown-item naifDropdownTrigger naifContextMenu strct-dropdown StrctMenuService menu context menu right click popover sağ tık bağlam menüsü menü açılır',
+    keys: 'NaifDropdown NaifDropdownTrigger NaifDropdownItem NaifDropdownGroup NaifDropdownDivider NaifDropdownItemAction NaifDropdownItemIcon NaifDropdownItemLabel NaifDropdownItemDescription NaifDropdownItem NaifMenuService NaifMenuOpenOptions NaifContextMenuTrigger naif-dropdown naif-dropdown-item naifDropdownTrigger naifContextMenu strct-dropdown StrctMenuService menu context menu right click popover sağ tık bağlam menüsü menü açılır',
   },
   {
     name: 'Select panel',
@@ -716,7 +716,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'NaifDatagrid NaifDatagridToolbar NaifDatagridRowMenu naif-datagrid table grid tablo',
+    keys: 'NaifDatagrid NaifDatagridActionBar NaifRowDetailDef NaifDatagridRowMenu naif-datagrid strct-datagrid table grid tablo',
   },
   {
     name: 'Ledger',
@@ -781,7 +781,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'NaifTable NaifTableCell naif-table simple table basit tablo',
+    keys: 'NaifTable NaifCellDef NaifColumn naif-table strct-table simple table basit tablo',
   },
   {
     name: 'Pagination',

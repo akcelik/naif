@@ -6,9 +6,9 @@ import {
   NaifRatePipe,
   NaifSiPipe,
   NaifTable,
-  NaifTableCell,
-  NaifTableColumn,
-  NaifTableRow,
+  NaifCellDef,
+  NaifColumn,
+  NaifRow,
   naifCapacity,
   naifDuration,
   naifRate,
@@ -26,7 +26,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     Demo,
     ApiTable,
     NaifTable,
-    NaifTableCell,
+    NaifCellDef,
     NaifCapacityPipe,
     NaifDurationPipe,
     NaifRatePipe,
@@ -61,10 +61,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <naif-table label="Formatted values" [columns]="columns" [rows]="rows">
-            <ng-template naifTableCell="input" let-value="value">
+            <ng-template naifCell="input" let-value="value">
               <span dir="ltr">{{ value }}</span>
             </ng-template>
-            <ng-template naifTableCell="parts" let-value="value">
+            <ng-template naifCell="parts" let-value="value">
               @let p = $any(value);
               <span dir="ltr">
                 @for (part of p; track $index) {
@@ -75,7 +75,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 }
               </span>
             </ng-template>
-            <ng-template naifTableCell="said" let-row="row">
+            <ng-template naifCell="said" let-row="row">
               @let r = $any(row);
               <span class="said" dir="ltr">
                 @switch (r.kind) {
@@ -127,13 +127,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
 })
 export class FormatSection {
   private readonly locale = inject(LOCALE_ID);
-  protected readonly columns: NaifTableColumn[] = [
+  protected readonly columns: NaifColumn[] = [
     { key: 'input', label: 'Input' },
     { key: 'parts', label: 'On the page', align: 'end' },
     { key: 'said', label: 'In words' },
   ];
 
-  protected readonly rows: NaifTableRow[] = [
+  protected readonly rows: NaifRow[] = [
     this.row(
       '157840048128 B',
       157_840_048_128,
@@ -153,7 +153,7 @@ export class FormatSection {
     this.row('3960000 ms', 3_960_000, naifDuration(3_960_000, this.locale), 'duration'),
   ];
 
-  private row(input: string, raw: number, parts: NaifDatagridValue[], kind: string): NaifTableRow {
+  private row(input: string, raw: number, parts: NaifDatagridValue[], kind: string): NaifRow {
     return { input, raw, parts, kind, said: '' };
   }
 }

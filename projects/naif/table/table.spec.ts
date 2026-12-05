@@ -1,21 +1,21 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifTable, NaifTableCell, type NaifTableColumn, type NaifTableRow } from './table';
+import { NaifTable, NaifCellDef, type NaifColumn, type NaifRow } from './table';
 
-const COLUMNS: NaifTableColumn[] = [
+const COLUMNS: NaifColumn[] = [
   { key: 'name', label: 'Host' },
   { key: 'vms', label: 'VMs' },
   { key: 'state', label: 'State', align: 'center' },
   { key: 'note', label: 'Note', width: '30%' },
 ];
 
-const ROWS: NaifTableRow[] = [
+const ROWS: NaifRow[] = [
   { name: 'HV-DC2-N01', vms: 1824, state: 'Up', note: null },
   { name: 'HV-DC2-N02', vms: 22, state: 'Paused', note: 'draining' },
 ];
 
 @Component({
-  imports: [NaifTable, NaifTableCell],
+  imports: [NaifTable, NaifCellDef],
   template: `
     <naif-table
       class="hosts"
@@ -26,7 +26,7 @@ const ROWS: NaifTableRow[] = [
       [loading]="loading()"
       [rowState]="rowState"
     >
-      <ng-template naifTableCell="state" let-row let-value="value">
+      <ng-template naifCell="state" let-row let-value="value">
         <b class="custom">{{ value }} · {{ row['name'] }}</b>
       </ng-template>
     </naif-table>
@@ -39,7 +39,7 @@ class Host {
   rows = signal(ROWS);
   hover = signal(false);
   loading = signal(false);
-  rowState = (_r: NaifTableRow, i: number) => (i === 1 ? 'hover' : null);
+  rowState = (_r: NaifRow, i: number) => (i === 1 ? 'hover' : null);
 }
 
 function setup() {

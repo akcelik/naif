@@ -20,13 +20,13 @@ import {
   NaifDatagridColumn,
   NaifDatagridId,
   NaifDatagridValue,
-  NaifDatagridCell,
+  NaifDatagridActionBar,
   NaifDatagridFooter,
   NaifDatagridRowAction,
-  NaifDatagridToolbar,
   NaifDatagridToolbarEnd,
 } from '@akcelik/naif/datagrid';
 import { NaifStatus } from '@akcelik/naif/status';
+import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDensityMode } from '@akcelik/naif/theme';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
@@ -152,31 +152,30 @@ const ACTION = 'naif-state-compare__act';
   imports: [
     NgTemplateOutlet,
     NaifButton,
+    NaifCellDef,
     NaifDatagrid,
-    NaifDatagridCell,
+    NaifDatagridActionBar,
     NaifDatagridFooter,
     NaifDatagridRowAction,
-    NaifDatagridToolbar,
     NaifDatagridToolbarEnd,
     NaifStatus,
     NaifTooltip,
   ],
   template: `<naif-datagrid
-      [label]="label()"
-      [labelledby]="labelledby()"
+      [ariaLabel]="label()"
+      [ariaLabelledby]="labelledby()"
       [noun]="text.noun"
       [columns]="columns"
       [rows]="rows()"
-      [trackBy]="byId"
+      [rowId]="byId"
       [rowName]="nameOf"
       [rowState]="shownState()"
-      [tools]="false"
-      [density]="density()"
+      [compact]="density() === 'compact'"
       [loading]="loading()"
-      [framed]="framed()"
-      [actionsLabel]="text.columns.action"
+      [flush]="!framed()"
+      [labels]="{ actions: text.columns.action }"
     >
-      <span naifDatagridToolbar class="naif-state-compare__summary" aria-live="polite">
+      <span naifDatagridActionBar class="naif-state-compare__summary" aria-live="polite">
         @let s = summary();
         <span
           class="naif-state-compare__count"
@@ -212,19 +211,19 @@ const ACTION = 'naif-state-compare__act';
         </button>
       </div>
 
-      <ng-template naifDatagridCell="property" let-r>
+      <ng-template naifCell="property" let-r>
         <span class="naif-state-compare__name">{{ r.property.name }}</span>
         @if (r.property.technical) {
           <span class="naif-state-compare__technical">{{ r.property.technical }}</span>
         }
       </ng-template>
-      <ng-template naifDatagridCell="desired" let-r>
+      <ng-template naifCell="desired" let-r>
         <ng-container
           [ngTemplateOutlet]="value"
           [ngTemplateOutletContext]="{ $implicit: r.desired }"
         />
       </ng-template>
-      <ng-template naifDatagridCell="configured" let-r>
+      <ng-template naifCell="configured" let-r>
         @if (r.comparison.highlight.configured) {
           <span class="naif-state-compare__not-applied">{{ text.notApplied }}</span>
           @if (r.hasConfigured) {
@@ -242,7 +241,7 @@ const ACTION = 'naif-state-compare__act';
           />
         }
       </ng-template>
-      <ng-template naifDatagridCell="observed" let-r>
+      <ng-template naifCell="observed" let-r>
         @if (r.comparison.highlight.observed) {
           <span class="naif-state-compare__drift"
             ><ng-container
@@ -260,7 +259,7 @@ const ACTION = 'naif-state-compare__act';
           }
         }
       </ng-template>
-      <ng-template naifDatagridCell="status" let-r>
+      <ng-template naifCell="status" let-r>
         @switch (r.comparison.state) {
           @case ('drift') {
             <naif-status state="watch"

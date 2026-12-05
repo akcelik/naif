@@ -5,7 +5,7 @@
  * component so a page that draws its own `naif-datagrid` can use them too.
  */
 import { InjectionToken, Provider } from '@angular/core';
-import { NaifDatagridGroup, NaifDatagridId, NaifDatagridValue } from '@akcelik/naif/datagrid';
+import { NaifDatagridId, NaifDatagridSection, NaifDatagridValue } from '@akcelik/naif/datagrid';
 
 /** Where an operation is: still running, done, failed, or cancelled before it ended. */
 export type NaifLedgerState = 'running' | 'done' | 'failed' | 'cancelled';
@@ -130,40 +130,40 @@ function daysBefore(at: Date, now: Date): number {
 }
 
 /**
- * The day an entry falls on, as a group of the datagrid (spec §12): "Today",
+ * The day an entry falls on, as a section of the datagrid (spec §12): "Today",
  * "Yesterday", then the weekday — and the date beside it, all in the user's
  * time zone and the app's locale (`Intl`). Make it once, call it per row:
  *
  *   const day = naifLedgerDays({ locale: 'en-GB' });
- *   day(new Date())   →  { key: '2026-12-01', label: 'Today', meta: '1 Dec 2026' }
+ *   day(new Date())   →  { key: '2026-12-01', title: 'Today', description: '1 Dec 2026' }
  *
  * `now` is the instant the days are counted from; the current time by default.
  */
 export function naifLedgerDays(
   options: { locale?: string; now?: Date } = {},
-): (at: Date) => NaifDatagridGroup {
+): (at: Date) => NaifDatagridSection {
   const { locale } = options;
   const now = options.now ?? new Date();
   const near = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' });
   const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const lang = locale ?? near.resolvedOptions().locale;
-  const seen = new Map<string, NaifDatagridGroup>();
+  const seen = new Map<string, NaifDatagridSection>();
   return (at) => {
-    if (Number.isNaN(at.getTime())) return { key: 'unknown', label: '—' };
+    if (Number.isNaN(at.getTime())) return { key: 'unknown', title: '—' };
     const key = naifLedgerDayKey(at);
     const known = seen.get(key);
     if (known) return known;
     const days = daysBefore(at, now);
     // Today, yesterday (and tomorrow, for a clock that runs ahead) in words; the rest by weekday.
     const word = Math.abs(days) <= 1 ? near.format(-days, 'day') : weekday.format(at);
-    const group: NaifDatagridGroup = {
+    const section: NaifDatagridSection = {
       key,
-      label: word.charAt(0).toLocaleUpperCase(lang) + word.slice(1),
-      meta: date.format(at),
+      title: word.charAt(0).toLocaleUpperCase(lang) + word.slice(1),
+      description: date.format(at),
     };
-    seen.set(key, group);
-    return group;
+    seen.set(key, section);
+    return section;
   };
 }
 

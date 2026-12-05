@@ -15,19 +15,19 @@ import {
 import {
   NaifDatagrid,
   NaifDatagridColumn,
-  NaifDatagridGroup,
+  NaifDatagridColumnState,
   NaifDatagridId,
-  NaifDatagridSort,
+  NaifDatagridSection,
   NaifDatagridValue,
-  NaifDatagridCell,
   NaifDatagridEmpty,
-  NaifDatagridGroupHeader,
+  NaifDatagridSectionHeader,
   ɵnaifDatagridStateText as naifDatagridStateText,
 } from '@akcelik/naif/datagrid';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
 import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import {
   NAIF_LEDGER_COLUMNS,
@@ -63,7 +63,7 @@ const STATUS: Record<Exclude<NaifLedgerState, 'running'>, NaifStatusState> = {
 };
 
 /** Newest first: a ledger reads down from now. */
-const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
+const NEWEST_FIRST: NaifDatagridColumnState = { sortKey: 'at', sortDir: 'desc' };
 
 /**
  * The ledger (spec §12, "Ledger varyantı"): the activity history — what was
@@ -100,10 +100,10 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [
+    NaifCellDef,
     NaifDatagrid,
-    NaifDatagridCell,
     NaifDatagridEmpty,
-    NaifDatagridGroupHeader,
+    NaifDatagridSectionHeader,
     NaifLoadingLine,
     NaifMeter,
     NaifState,
@@ -112,38 +112,37 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
   ],
   viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `<naif-datagrid
-    density="compact"
+    compact
     verticalAlign="top"
     [columns]="gridColumns()"
-    [hiddenColumns]="hiddenColumns()"
+    [columnState]="order()"
     [rows]="entries()"
-    [trackBy]="idOf"
+    [rowId]="idOf"
     [rowName]="nameOf"
-    [sort]="order"
     [sortMark]="false"
-    [groupBy]="days() ? dayOf() : null"
-    [label]="label()"
-    [labelledby]="labelledby()"
+    [sections]="days() ? dayOf() : null"
+    [ariaLabel]="label()"
+    [ariaLabelledby]="labelledby()"
     [noun]="noun()"
     [loading]="loading()"
-    [framed]="framed()"
+    [flush]="!framed()"
     [fixedHeader]="fixedHeader()"
-    [maxHeight]="maxHeight()"
+    [maxHeight]="maxHeight() || null"
     [minWidth]="minWidth()"
     [rowState]="rowState()"
   >
-    <ng-template naifDatagridGroup let-day>
-      <span class="naif-ledger__day" [attr.lang]="locale">{{ day.label }}</span>
-      @if (day.meta) {
+    <ng-template naifDatagridSection let-day>
+      <span class="naif-ledger__day" [attr.lang]="locale">{{ day.title }}</span>
+      @if (day.description) {
         <span class="naif-ledger__sr">{{ ' ' }}</span>
-        <span class="naif-ledger__date">{{ day.meta }}</span>
+        <span class="naif-ledger__date">{{ day.description }}</span>
       }
     </ng-template>
-    <ng-template naifDatagridCell="at" let-e>
+    <ng-template naifCell="at" let-e>
       @let v = view(e);
       <time [attr.datetime]="v.iso || null" [naifTooltip]="v.iso">{{ v.local }}</time>
     </ng-template>
-    <ng-template naifDatagridCell="event" let-e>
+    <ng-template naifCell="event" let-e>
       <span class="naif-ledger__event">{{ e.event }}</span>
       @if (e.detail) {
         <span
@@ -153,7 +152,7 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
         >
       }
     </ng-template>
-    <ng-template naifDatagridCell="result" let-e>
+    <ng-template naifCell="result" let-e>
       @let v = view(e);
       @if (e.state === 'running') {
         <span class="naif-ledger__running">
@@ -176,7 +175,7 @@ const NEWEST_FIRST: NaifDatagridSort = { key: 'at', dir: 'desc' };
         <naif-status [state]="statusOf(e.state)">{{ v.words }}</naif-status>
       }
     </ng-template>
-    <ng-template naifDatagridCell="duration" let-e>
+    <ng-template naifCell="duration" let-e>
       <span dir="ltr">
         @for (part of view(e).duration; track $index; let first = $first) {
           <span class="naif-ledger__value">{{ (first ? '' : ' ') + part.value }}</span><span
@@ -336,10 +335,9 @@ export class NaifLedger {
   );
   protected readonly dayOf = computed(() => {
     const day = this.day();
-    return (entry: NaifLedgerEntry): NaifDatagridGroup => day(naifLedgerDate(entry.at));
+    return (entry: NaifLedgerEntry): NaifDatagridSection => day(naifLedgerDate(entry.at));
   });
 
-  protected readonly order = NEWEST_FIRST;
   protected readonly gridColumns = computed<NaifDatagridColumn<NaifLedgerEntry>[]>(() => {
     const t = this.text().columns;
     const all: Record<NaifLedgerColumn, NaifDatagridColumn<NaifLedgerEntry>> = {
@@ -366,9 +364,11 @@ export class NaifLedger {
     if (!this.columns().includes('at')) chosen.push(all.at);
     return chosen;
   });
-  protected readonly hiddenColumns = computed<readonly string[]>(() =>
-    this.columns().includes('at') ? [] : ['at'],
-  );
+  /** Newest first, by the time column, which stays (put away) when the page leaves it out. */
+  protected readonly order = computed<NaifDatagridColumnState>(() => ({
+    ...NEWEST_FIRST,
+    hidden: this.columns().includes('at') ? [] : ['at'],
+  }));
 
   private readonly clock = new Intl.DateTimeFormat(this.locale, {
     hour: '2-digit',

@@ -242,15 +242,14 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
       @if (table()) {
         <naif-datagrid
           class="naif-chart__table"
-          [label]="tableLabel()"
+          [ariaLabel]="tableLabel()"
           [noun]="noun()"
           [columns]="columns()"
           [rows]="rows()"
-          [trackBy]="trackBy()"
+          [rowId]="trackBy()"
           [rowTone]="rowTone()"
-          [pageSize]="pageSize"
-          [framed]="false"
-          [tools]="false"
+          [paging]="{ pageSize: pageSize }"
+          flush
           [loading]="loading()"
         />
       } @else {

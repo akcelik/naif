@@ -334,21 +334,25 @@ describe('NaifLedger', () => {
 describe('naifLedgerDays', () => {
   it('names today, yesterday, then the weekday, with the date', () => {
     const day = naifLedgerDays({ locale: 'en-GB', now: NOW });
-    expect(day(at(1, 0, 0, 1))).toEqual({ key: '2026-12-01', label: 'Today', meta: '1 Dec 2026' });
+    expect(day(at(1, 0, 0, 1))).toEqual({
+      key: '2026-12-01',
+      title: 'Today',
+      description: '1 Dec 2026',
+    });
     expect(day(at(1, 23, 59)).key).toBe('2026-12-01');
     expect(day(nov(30, 23, 59))).toEqual({
       key: '2026-11-30',
-      label: 'Yesterday',
-      meta: '30 Nov 2026',
+      title: 'Yesterday',
+      description: '30 Nov 2026',
     });
-    expect(day(nov(25, 9, 0)).label).toBe('Wednesday');
+    expect(day(nov(25, 9, 0)).title).toBe('Wednesday');
   });
 
   it('speaks the locale, capitalised in its own language', () => {
     const day = naifLedgerDays({ locale: 'tr', now: NOW });
-    expect(day(at(1, 9, 0)).label).toBe('Bugün');
-    expect(day(nov(30, 9, 0)).label).toBe('Dün');
-    expect(day(nov(27, 9, 0)).label).toBe('Cuma');
+    expect(day(at(1, 9, 0)).title).toBe('Bugün');
+    expect(day(nov(30, 9, 0)).title).toBe('Dün');
+    expect(day(nov(27, 9, 0)).title).toBe('Cuma');
   });
 });
 

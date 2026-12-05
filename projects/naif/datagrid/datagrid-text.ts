@@ -2,28 +2,84 @@ import { InjectionToken, Provider, inject } from '@angular/core';
 import { NAIF_STATE_TEXT, NaifStateText } from '@akcelik/naif/state';
 
 /**
- * The datagrid's own words — its tools, the selection band, the pager, the
- * loading and empty sentences, the names a screen reader hears. English by
- * default; an app in another language gives its own with
- * `provideNaifDatagridText()`. `noun` is the grid's `noun` input ("virtual
- * machines"); counts and pages arrive already formatted (`Intl.NumberFormat`).
+ * Every word the grid shows or says (UIStruct `StrctDatagridLabels`, K-61),
+ * English by default. A grid's `[labels]` overrides any of them; an app in
+ * another language gives its own once with `provideNaifDatagridText()`.
  */
-export interface NaifDatagridText {
-  /** The search field's name, the filter segmented's name, the actions column's hidden head. */
-  search: string;
-  filterBy: string;
-  actions: string;
+export interface NaifDatagridLabels {
+  row: string;
+  /** The rows region's name (after the caption, if any). */
+  rows: string;
+  /** The pager's name (after the caption, if any). */
+  pagination: string;
+  selected: string;
+  selectAll: string;
+  /** The row checkbox's word; `selectRowFor` adds the row's name. */
+  selectRow: string;
+  /** A row checkbox's name, with the row's name (or "row 2" for a row with none). */
+  selectRowFor: (id: string) => string;
+  /** A group header's checkbox (`selection.groupSelect`). */
+  selectAllInGroup: (group: string) => string;
+  openDetail: string;
+  toggleDetail: string;
+  closeDetail: string;
+  /** The pane's way back to the list, when it has taken the list's place. */
+  backToList: string;
+  rowActions: string;
   chooseColumns: string;
+  refresh: string;
+  actions: string;
+  filterColumn: string;
+  filterPlaceholder: string;
+  clearFilter: string;
+  editCell: string;
+  /** How an editable cell tells assistive technology that it can be edited. */
+  editCellInstructions: string;
+  /** The names of the utility columns, heard but not seen. */
+  detailColumn: string;
+  expandColumn: string;
+  selectColumn: string;
+  toggleChildren: string;
+  quickFilter: string;
+  /** `paging.mode: 'more'`: the button that asks for the next slice. */
+  loadMore: string;
+  /** `paging.mode: 'more'`: what the footer says it shows. */
+  showing: (shown: number, total?: number) => string;
+  /** A resize handle's name, per column. */
+  resizeColumn: (column: string) => string;
+  noMatches: string;
+  /** The name of the line that says a read failed. */
+  readFailed: string;
+  noMatchesFor: (query: string) => string;
+  clearFilters: string;
+  /** The page is selected, not everything: the band says so and offers the rest. */
+  pageSelected: (shown: number) => string;
+  selectAllCount: (total: number) => string;
+  allSelected: (total: number) => string;
+  clearSelection: string;
+  sortedAscending: (column: string) => string;
+  sortedDescending: (column: string) => string;
+  sortCleared: string;
+  pageOf: (page: number, pages: number) => string;
+  rowsMatch: (shown: number, total: number) => string;
+}
+
+/**
+ * The grid's words: UIStruct's labels and Naif's own — the scopes, the
+ * band, the density button, the pager's buttons, and what the state
+ * component says in the rows' place. `noun` is the grid's `noun` input
+ * ("virtual machines").
+ */
+export interface NaifDatagridText extends NaifDatagridLabels {
+  /** The scope segmented's name. */
+  filterBy: string;
+  /** The column chooser menu's name. */
   columns: string;
   compactRows: string;
+  /** The selection band's name. */
   selection: string;
-  selected: (count: string) => string;
-  clearSelection: string;
-  select: (name: string) => string;
   /** A row with nothing to be called by, named by its place: "row 2". */
   rowAt: (place: string) => string;
-  selectAll: (noun: string) => string;
-  selectAllOnPage: (noun: string) => string;
   actionsFor: (name: string) => string;
   /** The sentence in place of the rows: "Loading virtual machines…". */
   loading: (noun: string) => string;
@@ -43,38 +99,65 @@ export interface NaifDatagridText {
     query: string;
     tail: string;
   };
-  clearFilter: string;
   /** "1–8 of 214": the range is set in its own ink before the rest. */
   rangeOf: (count: string) => string;
-  pages: string;
   previousPage: string;
   nextPage: string;
   firstPage: string;
   lastPage: string;
-  pageOf: (page: string, pages: string) => string;
   aboveThreshold: (threshold: string) => string;
-  /** Heard when the order changes: "Sorted by CPU, descending." */
-  sortedBy: (column: string, dir: 'asc' | 'desc') => string;
-  /** Heard when the sort is taken off. */
-  unsorted: string;
-  /** Heard when a filter or search settles: "3 of 214 virtual machines." */
-  matching: (count: string, all: string, noun: string) => string;
 }
 
 export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
-  search: 'Filter',
-  filterBy: 'Filter by state',
-  actions: 'Actions',
+  row: 'row',
+  rows: 'rows',
+  pagination: 'Pagination',
+  selected: 'selected',
+  selectAll: 'Select all rows on this page',
+  selectRow: 'Select row',
+  selectRowFor: (id) => `Select ${id}`,
+  selectAllInGroup: (group) => `Select all in ${group}`,
+  openDetail: 'Open detail',
+  toggleDetail: 'Toggle detail',
+  closeDetail: 'Close detail',
+  backToList: 'Back to the list',
+  rowActions: 'Row actions',
   chooseColumns: 'Choose columns',
+  refresh: 'Refresh data',
+  actions: 'Actions',
+  filterColumn: 'Filter',
+  filterPlaceholder: 'Filter…',
+  clearFilter: 'Clear filter',
+  editCell: 'Edit',
+  editCellInstructions: 'Editable cell. Press Enter or F2 to edit, arrow keys to move.',
+  detailColumn: 'Open detail',
+  expandColumn: 'Expand row',
+  selectColumn: 'Select row',
+  toggleChildren: 'Toggle children',
+  quickFilter: 'Quick filter',
+  loadMore: 'Load more',
+  showing: (shown, total) =>
+    total === undefined ? `Showing ${shown}` : `Showing the latest ${shown} of ${total}`,
+  resizeColumn: (column) => `Resize ${column}`,
+  noMatches: 'No rows match the filter',
+  readFailed: 'Read failed',
+  noMatchesFor: (query) => `Nothing matches “${query}”.`,
+  clearFilters: 'Clear filters',
+  pageSelected: (shown) => `All ${shown} rows on this page are selected.`,
+  selectAllCount: (total) => `Select all ${total}`,
+  allSelected: (total) => `All ${total} rows are selected.`,
+  clearSelection: 'Clear selection',
+  sortedAscending: (column) => `Sorted by ${column}, ascending`,
+  sortedDescending: (column) => `Sorted by ${column}, descending`,
+  sortCleared: 'Sorting cleared',
+  pageOf: (page, pages) => `Page ${page} of ${pages}`,
+  rowsMatch: (shown, total) => `${shown} of ${total} rows match`,
+
+  filterBy: 'Filter by state',
   columns: 'Columns',
   compactRows: 'Compact rows',
   selection: 'Selection',
-  selected: (n) => `${n} selected`,
-  clearSelection: 'Clear selection',
-  select: (name) => `Select ${name}`,
   rowAt: (place) => `row ${place}`,
-  selectAll: (noun) => `Select all ${noun}`,
-  selectAllOnPage: (noun) => `Select all ${noun} on this page`,
   actionsFor: (name) => `Actions for ${name}`,
   loading: (noun) => `Loading ${noun}…`,
   loadingLine: (noun) => `Loading ${noun}`,
@@ -86,19 +169,12 @@ export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
     query: search ? `“${search}”` : '',
     tail: `${filter ? ` in ${filter}` : ''}.`,
   }),
-  clearFilter: 'Clear filter',
   rangeOf: (n) => ` of ${n}`,
-  pages: 'Pages',
   previousPage: 'Previous page',
   nextPage: 'Next page',
   firstPage: 'Already on the first page',
   lastPage: 'Already on the last page',
-  pageOf: (page, pages) => `Page ${page} of ${pages}`,
   aboveThreshold: (t) => `, above the threshold of ${t}`,
-  sortedBy: (column, dir) => `Sorted by ${column}, ${dir === 'asc' ? 'ascending' : 'descending'}.`,
-  unsorted: 'In the original order.',
-  matching: (count, all, noun) =>
-    count === all ? `${count} ${noun}.` : `${count} of ${all} ${noun}.`,
 };
 
 export const NAIF_DATAGRID_TEXT = new InjectionToken<NaifDatagridText>('NAIF_DATAGRID_TEXT', {

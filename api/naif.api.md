@@ -1227,6 +1227,7 @@ export declare class NaifControlDescription {
 
 ```ts
 export type NaifDatagridId = string | number;
+export type NaifRowId<T = any> = string | ((row: T) => unknown);
 export type NaifDatagridTone = 'muted' | 'accent' | 'watch' | 'critical';
 export type NaifDatagridSortDir = 'asc' | 'desc';
 export interface NaifDatagridSort {
@@ -1240,16 +1241,43 @@ export interface NaifDatagridValue {
 export interface NaifDatagridColumn<T = any> {
     key: string;
     label: string;
-    group?: string;
-    align?: 'start' | 'end';
-    numeric?: boolean;
-    mono?: boolean;
-    width?: string;
     sortable?: boolean;
+    align?: 'start' | 'center' | 'end';
+    width?: string;
+    resizable?: boolean;
+    sticky?: boolean;
+    filterable?: boolean;
+    filterOptions?: unknown[];
+    editable?: boolean;
+    editor?: 'text' | 'number' | 'select';
+    sortValue?: (row: T) => unknown;
+    comparator?: (a: T, b: T) => number;
+    exportValue?: (row: T) => unknown;
+    keepInPane?: boolean;
+    hidden?: boolean;
+    editorOptions?: readonly {
+        value: unknown;
+        label: string;
+        disabled?: boolean;
+    }[] | ((row: T) => readonly {
+        value: unknown;
+        label: string;
+        disabled?: boolean;
+    }[]);
+    editorMin?: number;
+    editorMax?: number;
+    editorStep?: number;
+    mono?: boolean;
+    muted?: boolean;
+    numeric?: boolean;
+    emptyText?: string;
+    emptyLabel?: string;
+    descriptionKey?: string;
+    group?: string;
     value?: (row: T) => unknown;
     format?: (value: unknown, row: T) => string | NaifDatagridValue | null | undefined;
     unit?: string;
-    sub?: (row: T) => string | null | undefined;
+    description?: (row: T) => string | null | undefined;
     strong?: boolean;
     tone?: (row: T) => NaifDatagridTone | null | undefined;
     meter?: boolean;
@@ -1258,9 +1286,88 @@ export interface NaifDatagridColumn<T = any> {
     wrap?: boolean;
     hideable?: boolean;
     labelHidden?: boolean;
-    compare?: (a: T, b: T) => number;
 }
-export interface NaifDatagridFilter<T = any> {
+export type NaifDatagridFilters = Record<string, string | unknown[]>;
+export interface NaifDatagridSelection<T = any> {
+    enabled?: boolean;
+    mode?: 'none' | 'multiple' | 'single';
+    column?: 'auto' | 'none';
+    rowSelectable?: (row: T) => boolean | string;
+    groupSelect?: boolean;
+    initial?: readonly unknown[] | null;
+}
+export interface NaifDatagridPaging {
+    mode?: 'pages' | 'more';
+    pageSize?: number;
+    hasMore?: boolean;
+    loadingMore?: boolean;
+    moreTotal?: number | null;
+    lazy?: boolean;
+    total?: number | null;
+}
+export interface NaifDatagridPane {
+    enabled?: boolean;
+    listWidth?: string;
+    takeoverWidth?: number;
+}
+export interface NaifDatagridVirtual {
+    enabled?: boolean;
+    viewportHeight?: number;
+    rowHeight?: number;
+}
+export interface NaifDatagridGrouping {
+    by?: string | null;
+    groups?: readonly NaifDatagridGroup[] | null;
+    showEmpty?: boolean;
+    childrenKey?: string | null;
+}
+export interface NaifDatagridFiltering {
+    quick?: boolean;
+    fields?: string[] | null;
+    align?: 'start' | 'end';
+}
+export interface NaifDatagridState {
+    key?: string | null;
+    sync?: boolean;
+}
+export interface NaifDatagridLazyState {
+    page: number;
+    pageSize: number;
+    sortKey: string | null;
+    sortDir: NaifDatagridSortDir;
+    filters: NaifDatagridFilters;
+    quickFilter: string;
+    scope?: string | null;
+}
+export interface NaifDatagridGroup {
+    value: unknown;
+    label?: string;
+    status?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+    note?: string;
+    collapsed?: boolean;
+    count?: number;
+}
+export interface NaifDatagridColumnState {
+    widths?: Record<string, number>;
+    hidden?: string[];
+    order?: string[];
+    sortKey?: string | null;
+    sortDir?: 'asc' | 'desc';
+}
+export interface NaifDatagridCellEdit<T = any> {
+    row: T;
+    column: NaifDatagridColumn<T>;
+    value: string;
+    typedValue: unknown;
+    previous: unknown;
+}
+export interface NaifDatagridDefaults {
+    maxHeight?: number | 'fill' | null;
+    fillMin?: number;
+}
+export declare const NAIF_DATAGRID_DEFAULTS: InjectionToken<NaifDatagridDefaults>;
+export declare function provideNaifDatagridDefaults(defaults: NaifDatagridDefaults): Provider;
+export interface NaifDatagridScope<T = any> {
     id: string;
     label: string;
     count?: number;
@@ -1275,43 +1382,66 @@ export interface NaifDatagridBulkAction {
 }
 export interface NaifDatagridBulkEvent {
     id: string;
-    ids: NaifDatagridId[];
+    ids: unknown[];
 }
-export interface NaifDatagridQuery {
-    sort: NaifDatagridSort | null;
-    filter: string | null;
-    search: string;
-    page: number;
-    pageSize: number;
-}
-export interface NaifDatagridGroup {
+export interface NaifDatagridSection {
     key: string;
-    label: string;
-    meta?: string;
+    title: string;
+    description?: string;
 }
-export type NaifDatagridMode = 'auto' | 'client' | 'server';
 export declare const NAIF_DATAGRID_CLIENT_LIMIT = 500;
 export declare function naifDatagridSort<T>(rows: readonly T[], sort: NaifDatagridSort | null, columns: readonly NaifDatagridColumn<T>[], collator: Intl.Collator): T[];
-interface NaifDatagridSegment<T> {
-    key: string;
-    group: NaifDatagridGroup | null;
-    rows: T[];
-}
 export declare function naifCapacity(bytes: number, locale?: string): NaifDatagridValue;
-export interface NaifDatagridText {
-    search: string;
-    filterBy: string;
-    actions: string;
+export interface NaifDatagridLabels {
+    row: string;
+    rows: string;
+    pagination: string;
+    selected: string;
+    selectAll: string;
+    selectRow: string;
+    selectRowFor: (id: string) => string;
+    selectAllInGroup: (group: string) => string;
+    openDetail: string;
+    toggleDetail: string;
+    closeDetail: string;
+    backToList: string;
+    rowActions: string;
     chooseColumns: string;
+    refresh: string;
+    actions: string;
+    filterColumn: string;
+    filterPlaceholder: string;
+    clearFilter: string;
+    editCell: string;
+    editCellInstructions: string;
+    detailColumn: string;
+    expandColumn: string;
+    selectColumn: string;
+    toggleChildren: string;
+    quickFilter: string;
+    loadMore: string;
+    showing: (shown: number, total?: number) => string;
+    resizeColumn: (column: string) => string;
+    noMatches: string;
+    readFailed: string;
+    noMatchesFor: (query: string) => string;
+    clearFilters: string;
+    pageSelected: (shown: number) => string;
+    selectAllCount: (total: number) => string;
+    allSelected: (total: number) => string;
+    clearSelection: string;
+    sortedAscending: (column: string) => string;
+    sortedDescending: (column: string) => string;
+    sortCleared: string;
+    pageOf: (page: number, pages: number) => string;
+    rowsMatch: (shown: number, total: number) => string;
+}
+export interface NaifDatagridText extends NaifDatagridLabels {
+    filterBy: string;
     columns: string;
     compactRows: string;
     selection: string;
-    selected: (count: string) => string;
-    clearSelection: string;
-    select: (name: string) => string;
     rowAt: (place: string) => string;
-    selectAll: (noun: string) => string;
-    selectAllOnPage: (noun: string) => string;
     actionsFor: (name: string) => string;
     loading: (noun: string) => string;
     loadingLine: (noun: string) => string;
@@ -1323,37 +1453,16 @@ export interface NaifDatagridText {
         query: string;
         tail: string;
     };
-    clearFilter: string;
     rangeOf: (count: string) => string;
-    pages: string;
     previousPage: string;
     nextPage: string;
     firstPage: string;
     lastPage: string;
-    pageOf: (page: string, pages: string) => string;
     aboveThreshold: (threshold: string) => string;
-    sortedBy: (column: string, dir: 'asc' | 'desc') => string;
-    unsorted: string;
-    matching: (count: string, all: string, noun: string) => string;
 }
 export declare const NAIF_DATAGRID_TEXT_EN: NaifDatagridText;
 export declare const NAIF_DATAGRID_TEXT: InjectionToken<NaifDatagridText>;
 export declare function provideNaifDatagridText(text: Partial<NaifDatagridText>): Provider;
-export interface NaifDatagridCellContext<T = any> {
-    $implicit: T;
-    row: T;
-    value: unknown;
-    column: NaifDatagridColumn<T>;
-    selected: boolean;
-    tone: NaifDatagridTone | null;
-}
-@Directive
-  selector: "ng-template[naifDatagridCell]"
-  input naifDatagridCell (key) required
-export declare class NaifDatagridCell {
-    readonly key: import("@angular/core").InputSignal<string>;
-    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridCellContext;
-}
 export type NaifDatagridEmptyReason = 'empty' | 'no-match';
 export interface NaifDatagridEmptyContext {
     $implicit: NaifDatagridEmptyReason;
@@ -1370,7 +1479,7 @@ export declare class NaifDatagridEmpty {
 export interface NaifDatagridRowActionContext<T = any> {
     $implicit: T;
     row: T;
-    id: NaifDatagridId;
+    id: unknown;
     name: string;
     label: string;
 }
@@ -1379,15 +1488,54 @@ export interface NaifDatagridRowActionContext<T = any> {
 export declare class NaifDatagridRowAction {
     static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridRowActionContext;
 }
-export interface NaifDatagridGroupContext<T = any> {
-    $implicit: NaifDatagridGroup;
-    group: NaifDatagridGroup;
+export interface NaifDatagridSectionContext<T = any> {
+    $implicit: NaifDatagridSection;
+    section: NaifDatagridSection;
     rows: T[];
 }
 @Directive
-  selector: "ng-template[naifDatagridGroup]"
-export declare class NaifDatagridGroupHeader {
-    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridGroupContext;
+  selector: "ng-template[naifDatagridSection]"
+export declare class NaifDatagridSectionHeader {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifDatagridSectionContext;
+}
+export interface NaifDatagridGroupView {
+    key: unknown;
+    label: string;
+    count: number;
+    collapsed: boolean;
+    status?: NaifDatagridGroup['status'];
+    note?: string;
+}
+export interface NaifGroupHeaderContext {
+    $implicit: NaifDatagridGroupView;
+    group: NaifDatagridGroupView;
+    count: number;
+}
+@Directive
+  selector: "ng-template[naifGroupHeader]"
+export declare class NaifGroupHeaderDef {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifGroupHeaderContext;
+}
+export interface NaifRowDetailContext<T = any> {
+    $implicit: T;
+    row: T;
+}
+@Directive
+  selector: "[naifRowDetail]"
+export declare class NaifRowDetailDef {
+    static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifRowDetailContext;
+}
+@Directive
+  selector: "[naifDetailPaneTitle]"
+export declare class NaifDetailPaneTitle {
+}
+@Directive
+  selector: "[naifDetailPaneMeta]"
+export declare class NaifDetailPaneMeta {
+}
+@Directive
+  selector: "[naifDetailPaneActions]"
+export declare class NaifDetailPaneActions {
 }
 @Directive
   selector: "[naifDatagridActionCell]"
@@ -1400,8 +1548,12 @@ export declare class NaifDatagridRowMenu {
     constructor();
 }
 @Directive
-  selector: "[naifDatagridToolbar]"
-export declare class NaifDatagridToolbar {
+  selector: "[naifDatagridActionBar]"
+export declare class NaifDatagridActionBar {
+}
+@Directive
+  selector: "[naifDatagridActionBarCaption]"
+export declare class NaifDatagridActionBarCaption {
 }
 @Directive
   selector: "[naifDatagridToolbarEnd]"
@@ -1424,107 +1576,185 @@ interface ColumnRun<T> {
     group: string | null;
     columns: NaifDatagridColumn<T>[];
 }
+interface BodyItem<T> {
+    key: unknown;
+    row?: T;
+    group?: NaifDatagridGroupView;
+}
+interface BodySegment<T> {
+    key: string;
+    section: NaifDatagridSection | null;
+    items: BodyItem<T>[];
+    rows: T[];
+}
 @Component
   selector: "naif-datagrid"
   input columns
   input rows
-  input trackBy
+  input rowId
+  input labels
+  input caption
   input rowName
-  input label
-  input labelledby
+  input ariaLabel
+  input ariaLabelledby
   input noun
-  input selectable
-  input selection
-  input bulkActions
-  input searchable
-  input search
-  input searchLabel
-  input searchPlaceholder
-  input filters
-  input filter
-  input filterLabel
-  input tools
-  input hiddenColumns
-  input density
-  input sort
-  input page
-  input pageSize
-  input total
-  input mode
-  input loading
-  input problem
-  input fixedHeader
-  input maxHeight
-  input minWidth
+  input compact
+  input singleLine
+  input flush
+  input toolbarSize
+  input emptyText
   input verticalAlign
   input sortMark
-  input framed
   input rowTone
   input rowState
-  input groupBy
-  input actionsLabel
-  input activatable
-  output selectionChange (selection)
-  output bulkAction
-  output searchChange (search)
-  output filterChange (filter)
-  output hiddenColumnsChange (hiddenColumns)
-  output densityChange (density)
-  output sortChange (sort)
-  output pageChange (page)
-  output query
+  input sections
+  input fixedHeader
+  input maxHeight (maxHeightInput)
+  input fillMin (fillMinInput)
+  input minWidth
+  input densityToggle
+  input loading
+  input error
+  input problem (problemInput)
+  input state
+  input columnChooser
+  input footerActionsDisabled
+  input columnState
+  input selection
+  input selectedIds
+  input selectedId
+  input bulkActions
+  input filtering
+  input quickFilter
+  input filters
+  input scopes
+  input scope
+  input scopeAriaLabel
+  input paging (pagingInput)
+  input page
+  input virtual (virtualInput)
+  input expandable
+  input pane (paneInput)
+  input activeRowId
+  input grouping
+  input collapsedGroups
+  input resizable
+  input reorderable
+  input editHint
+  input interactionMode
   output retry
+  output syncChange
+  output columnStateChange (columnState)
+  output selectedIdsChange (selectedIds)
+  output selectedIdChange (selectedId)
+  output selectionChange
+  output bulkAction
+  output quickFilterChange (quickFilter)
+  output filtersChange (filters)
+  output scopeChange (scope)
+  output pageChange (page)
+  output lazyLoad
+  output loadMore
+  output activeRowIdChange (activeRowId)
+  output collapsedGroupsChange (collapsedGroups)
+  output cellEdit
   output rowActivate
-  content [naifDatagridToolbar]
+  content [naifDatagridActionBarCaption]
+  content [naifDatagridActionBar]
   content [naifDatagridToolbarEnd]
+  content [naifDetailPaneTitle]
+  content [naifDetailPaneMeta]
+  content [naifDetailPaneActions]
   content [naifDatagridFooter]
 export declare class NaifDatagrid<T = any> {
     readonly columns: import("@angular/core").InputSignal<readonly NaifDatagridColumn<T>[]>;
     readonly rows: import("@angular/core").InputSignal<readonly T[]>;
-    readonly trackBy: import("@angular/core").InputSignal<(row: T) => NaifDatagridId>;
+    readonly rowId: import("@angular/core").InputSignal<NaifRowId<T> | null>;
+    readonly labels: import("@angular/core").InputSignal<Partial<NaifDatagridLabels>>;
+    readonly caption: import("@angular/core").InputSignal<string>;
     readonly rowName: import("@angular/core").InputSignal<((row: T) => string) | null>;
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly labelledby: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
     readonly noun: import("@angular/core").InputSignal<string>;
-    readonly selectable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly selection: import("@angular/core").ModelSignal<ReadonlySet<NaifDatagridId>>;
-    readonly bulkActions: import("@angular/core").InputSignal<readonly NaifDatagridBulkAction[]>;
-    readonly bulkAction: import("@angular/core").OutputEmitterRef<NaifDatagridBulkEvent>;
-    readonly searchable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly search: import("@angular/core").ModelSignal<string>;
-    readonly searchLabel: import("@angular/core").InputSignal<string>;
-    readonly searchPlaceholder: import("@angular/core").InputSignal<string>;
-    readonly filters: import("@angular/core").InputSignal<readonly NaifDatagridFilter<T>[]>;
-    readonly filter: import("@angular/core").ModelSignal<string | null>;
-    readonly filterLabel: import("@angular/core").InputSignal<string>;
-    readonly tools: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly hiddenColumns: import("@angular/core").ModelSignal<readonly string[]>;
-    readonly density: import("@angular/core").ModelSignal<NaifDensityMode | undefined>;
-    readonly sort: import("@angular/core").ModelSignal<NaifDatagridSort | null>;
-    readonly page: import("@angular/core").ModelSignal<number>;
-    readonly pageSize: import("@angular/core").InputSignal<number>;
-    readonly total: import("@angular/core").InputSignal<number | null>;
-    readonly mode: import("@angular/core").InputSignal<NaifDatagridMode>;
-    readonly query: import("@angular/core").OutputRef<NaifDatagridQuery>;
-    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
-    readonly retry: import("@angular/core").OutputEmitterRef<void>;
-    readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
-    readonly maxHeight: import("@angular/core").InputSignal<string>;
-    readonly minWidth: import("@angular/core").InputSignal<string>;
+    readonly compact: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly singleLine: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly toolbarSize: import("@angular/core").InputSignal<"sm" | "md" | "lg" | undefined>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly verticalAlign: import("@angular/core").InputSignal<"middle" | "top">;
     readonly sortMark: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly rowTone: import("@angular/core").InputSignal<((row: T) => NaifDatagridTone | null | undefined) | null>;
     readonly rowState: import("@angular/core").InputSignal<((row: T) => string | null | undefined) | null>;
-    readonly groupBy: import("@angular/core").InputSignal<((row: T) => NaifDatagridGroup | null | undefined) | null>;
-    readonly actionsLabel: import("@angular/core").InputSignal<string>;
-    readonly activatable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly sections: import("@angular/core").InputSignal<((row: T) => NaifDatagridSection | null | undefined) | null>;
+    readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
+    readonly maxHeightInput: import("@angular/core").InputSignalWithTransform<string | number | null | undefined, string | number | null | undefined>;
+    readonly fillMinInput: import("@angular/core").InputSignal<number | null>;
+    readonly minWidth: import("@angular/core").InputSignal<string>;
+    readonly densityToggle: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly error: import("@angular/core").InputSignal<string | null>;
+    readonly problemInput: import("@angular/core").InputSignal<NaifProblem | null>;
+    readonly retry: import("@angular/core").OutputEmitterRef<void>;
+    readonly state: import("@angular/core").InputSignal<NaifDatagridState>;
+    readonly syncChange: import("@angular/core").OutputEmitterRef<void>;
+    readonly columnChooser: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly footerActionsDisabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly columnState: import("@angular/core").ModelSignal<NaifDatagridColumnState | null>;
+    readonly selection: import("@angular/core").InputSignal<NaifDatagridSelection<T>>;
+    readonly selectedIds: import("@angular/core").ModelSignal<readonly unknown[] | null>;
+    readonly selectedId: import("@angular/core").ModelSignal<unknown>;
+    readonly selectionChange: import("@angular/core").OutputEmitterRef<T[]>;
+    readonly bulkActions: import("@angular/core").InputSignal<readonly NaifDatagridBulkAction[]>;
+    readonly bulkAction: import("@angular/core").OutputEmitterRef<NaifDatagridBulkEvent>;
+    readonly filtering: import("@angular/core").InputSignal<NaifDatagridFiltering>;
+    readonly quickFilter: import("@angular/core").ModelSignal<string>;
+    readonly filters: import("@angular/core").ModelSignal<NaifDatagridFilters>;
+    readonly scopes: import("@angular/core").InputSignal<readonly NaifDatagridScope<T>[]>;
+    readonly scope: import("@angular/core").ModelSignal<string | null>;
+    readonly scopeAriaLabel: import("@angular/core").InputSignal<string>;
+    readonly pagingInput: import("@angular/core").InputSignal<NaifDatagridPaging | "pages" | "more">;
+    readonly page: import("@angular/core").ModelSignal<number>;
+    readonly lazyLoad: import("@angular/core").OutputRef<NaifDatagridLazyState>;
+    readonly loadMore: import("@angular/core").OutputEmitterRef<void>;
+    readonly virtualInput: import("@angular/core").InputSignalWithTransform<boolean | NaifDatagridVirtual, boolean | "" | NaifDatagridVirtual | null | undefined>;
+    readonly expandable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly paneInput: import("@angular/core").InputSignalWithTransform<boolean | NaifDatagridPane, boolean | "" | NaifDatagridPane | null | undefined>;
+    readonly activeRowId: import("@angular/core").ModelSignal<unknown>;
+    readonly grouping: import("@angular/core").InputSignal<NaifDatagridGrouping>;
+    readonly collapsedGroups: import("@angular/core").ModelSignal<readonly unknown[]>;
+    readonly resizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly reorderable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly editHint: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly cellEdit: import("@angular/core").OutputEmitterRef<NaifDatagridCellEdit<T>>;
+    readonly interactionMode: import("@angular/core").InputSignal<"table" | "grid">;
     readonly rowActivate: import("@angular/core").OutputEmitterRef<T>;
+    readonly pageSize: import("@angular/core").Signal<number>;
+    readonly total: import("@angular/core").Signal<number | null>;
+    readonly virtual: import("@angular/core").Signal<boolean>;
+    readonly maxHeight: import("@angular/core").Signal<number | null>;
+    readonly sort: import("@angular/core").Signal<NaifDatagridSort | null>;
     readonly shownRows: import("@angular/core").Signal<readonly T[]>;
     constructor();
+    sortBy(key: string): void;
     clearFilters(): void;
+    toggleColumn(key: string, visible: boolean): void;
+    moveColumn(from: string, to: string): void;
+    lockedReason(row: T): string | null;
+    toggleRow(row: T): void;
+    toggleAll(): void;
+    selectAllFiltered(): void;
     clearSelection(): void;
+    selectSingle(row: T): void;
+    toggleGroup(key: unknown): void;
+    toggleExpand(row: T): void;
+    openDetail(row: T, event?: Event): void;
+    closePane(): void;
+    toggleTreeRow(row: T): void;
+    startEdit(row: T, c: NaifDatagridColumn<T>): void;
+    toCSV(): string;
+    toXLSX(): Uint8Array;
+    downloadXLSX(filename?: string): void;
+    downloadCSV(filename?: string): void;
 }
 ```
 
@@ -2668,7 +2898,7 @@ export declare function provideNaifLedgerText(text: NaifLedgerTextOverrides): Pr
 export declare function naifLedgerDays(options?: {
     locale?: string;
     now?: Date;
-}): (at: Date) => NaifDatagridGroup;
+}): (at: Date) => NaifDatagridSection;
 export declare function naifDuration(ms: number, locale?: string, units?: NaifLedgerText['units']): NaifDatagridValue[];
 interface EntryView {
     local: string;
@@ -4824,23 +5054,23 @@ export declare class NaifSteps {
 ## @akcelik/naif/table
 
 ```ts
-export interface NaifTableColumn {
+export interface NaifColumn {
     key: string;
     label: string;
     align?: 'start' | 'center' | 'end';
     width?: string;
 }
-export type NaifTableRow = Record<string, unknown>;
-export interface NaifTableCellContext {
-    $implicit: NaifTableRow;
-    row: NaifTableRow;
+export type NaifRow = Record<string, unknown>;
+export interface NaifCellContext {
+    $implicit: NaifRow;
+    row: NaifRow;
     value: unknown;
-    column: NaifTableColumn;
+    column: NaifColumn;
 }
 @Directive
-  selector: "[naifTableCell]"
-  input naifTableCell (key) required
-export declare class NaifTableCell {
+  selector: "[naifCell]"
+  input naifCell (key) required
+export declare class NaifCellDef {
     readonly key: import("@angular/core").InputSignal<string>;
 }
 @Component
@@ -4854,14 +5084,14 @@ export declare class NaifTableCell {
   input label
   input rowState
 export declare class NaifTable {
-    readonly columns: import("@angular/core").InputSignal<NaifTableColumn[]>;
-    readonly rows: import("@angular/core").InputSignal<NaifTableRow[]>;
+    readonly columns: import("@angular/core").InputSignal<NaifColumn[]>;
+    readonly rows: import("@angular/core").InputSignal<NaifRow[]>;
     readonly striped: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly hover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly label: import("@angular/core").InputSignal<string>;
-    readonly rowState: import("@angular/core").InputSignal<((row: NaifTableRow, index: number) => string | null) | null>;
+    readonly rowState: import("@angular/core").InputSignal<((row: NaifRow, index: number) => string | null) | null>;
     constructor();
 }
 ```

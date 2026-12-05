@@ -239,12 +239,12 @@ export function chartSeriesTable(o: {
       value: (r) => r.t,
       format: (v) => o.format.moment(v as number, o.long),
       // Stale once, in words, on the row's own header; the row is muted.
-      sub: (r) => (r.stale ? o.text.staleValue : null),
+      description: (r) => (r.stale ? o.text.staleValue : null),
     },
   ];
   o.lines.forEach((l, i) => {
     const tone = (r: ChartTableRow) => (r.over[i] ? o.level : null);
-    const sub = (r: ChartTableRow) => (r.over[i] ? o.above : null);
+    const description = (r: ChartTableRow) => (r.over[i] ? o.above : null);
     if (o.sampled) {
       columns.push(
         {
@@ -265,7 +265,7 @@ export function chartSeriesTable(o: {
           value: (r) => r.cells[i]?.max ?? null,
           format: value,
           tone,
-          sub,
+          description,
         },
       );
     } else {
@@ -277,7 +277,7 @@ export function chartSeriesTable(o: {
         value: (r) => r.cells[i]?.max ?? null,
         format: value,
         tone,
-        sub,
+        description,
       });
     }
   });
