@@ -303,18 +303,20 @@ const UNITS = `(() => {
   if (bar) add('bar', bar);
   const article = document.querySelector('main article');
   for (const child of article ? article.children : []) {
-    const section = child.matches('section.component[id]')
-      ? child
-      : child.querySelector(':scope > section.component[id]');
-    if (!section) { add(name(child), child); continue; }
-    for (const part of section.children) {
-      const tag = part.tagName.toLowerCase();
-      let key = name(part);
-      if (tag === 'app-demo')
-        key = (part.querySelector('.cap__no') || part.querySelector('.cap__title') || part).textContent.trim();
-      else if (tag === 'app-api-table') key = 'künye ' + (part.getAttribute('of') || '');
-      add(section.id + ' · ' + key, part);
-    }
+    // A section, or a host holding several: every one of them, not only the first.
+    const sections = child.matches('section.component[id]')
+      ? [child]
+      : [...child.querySelectorAll(':scope > section.component[id]')];
+    if (!sections.length) { add(name(child), child); continue; }
+    for (const section of sections)
+      for (const part of section.children) {
+        const tag = part.tagName.toLowerCase();
+        let key = name(part);
+        if (tag === 'app-demo')
+          key = (part.querySelector('.cap__no') || part.querySelector('.cap__title') || part).textContent.trim();
+        else if (tag === 'app-api-table') key = 'künye ' + (part.getAttribute('of') || '');
+        add(section.id + ' · ' + key, part);
+      }
   }
   const foot = document.querySelector('footer.ketebe');
   if (foot) add('ketebe', foot);
