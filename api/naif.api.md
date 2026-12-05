@@ -214,30 +214,35 @@ export declare class NaifBreadcrumb {
 ## @akcelik/naif/button
 
 ```ts
-export type NaifButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost';
-export type NaifButtonSize = 's' | 'm' | 'l';
+export type NaifButtonVariant = 'primary' | 'critical' | 'outline' | 'flat' | 'neutral' | 'link';
+export type NaifButtonSize = 'sm' | 'md' | 'lg' | 'mini';
+export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
 @Component
   selector: "button[naif-button], a[naif-button]"
   input variant
   input size
+  input solid
   input icon
   input iconPosition
   input iconOnly
-  input busy
+  input loading
   input disabled
   input disabledReason
+  input disabledReasonPosition
   input type
   input block
   content *
 export declare class NaifButton {
     readonly variant: InputSignal<NaifButtonVariant>;
     readonly size: InputSignal<NaifButtonSize>;
+    readonly solid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly icon: InputSignal<NaifIconKey | undefined>;
     readonly iconPosition: InputSignal<"start" | "end">;
     readonly iconOnly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly busy: InputSignal<number | boolean>;
+    readonly loading: InputSignal<number | boolean>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: InputSignal<string>;
+    readonly disabledReasonPosition: InputSignal<NaifButtonReasonPosition>;
     readonly type: InputSignal<"button" | "submit" | "reset">;
     readonly block: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
@@ -254,7 +259,7 @@ export declare class NaifButtonGroup {
 ## @akcelik/naif/card
 
 ```ts
-export type NaifCardTone = 'neutral' | 'watch' | 'critical';
+export type NaifCardTone = 'neutral' | 'warning' | 'critical';
 export type NaifCardVariant = 'default' | 'compact';
 @Component
   selector: "div[naif-card-measure]"
@@ -302,7 +307,7 @@ export declare class NaifCard {
     readonly icon: InputSignal<NaifIconKey | null>;
     readonly name: InputSignal<string>;
     readonly context: InputSignal<string>;
-    readonly status: InputSignal<NaifStatusState>;
+    readonly status: InputSignal<NaifStatus | NaifStatusExtra>;
     readonly statusText: InputSignal<string>;
     readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly asOf: InputSignal<string | Date | null | undefined>;
@@ -401,12 +406,12 @@ export interface NaifChartSeries {
 export interface NaifChartEvent {
     t: NaifChartTime;
     label: string;
-    level?: NaifChartLevel | 'note';
+    level?: NaifChartStatus | 'note';
 }
 export type NaifChartType = 'line' | 'bar';
 export type NaifChartRange = '24h' | '7d' | '30d';
 export type NaifChartUnit = 'percent' | 'bytes' | 'rate' | 'count' | 'duration';
-export type NaifChartLevel = 'watch' | 'critical';
+export type NaifChartStatus = 'accent' | 'success' | 'warning' | 'critical';
 export declare const NAIF_CHART_RANGES: Readonly<Record<NaifChartRange, {
     span: number;
     bucket: number;
@@ -594,7 +599,7 @@ export declare class NaifTimeSeries {
     readonly series: import("@angular/core").InputSignal<readonly NaifChartSeries[]>;
     readonly unit: import("@angular/core").InputSignal<NaifChartUnit>;
     readonly guardrail: import("@angular/core").InputSignal<number | null>;
-    readonly guardrailLevel: import("@angular/core").InputSignal<NaifChartLevel>;
+    readonly guardrailLevel: import("@angular/core").InputSignal<NaifChartStatus>;
     readonly events: import("@angular/core").InputSignal<readonly NaifChartEvent[]>;
     readonly range: import("@angular/core").ModelSignal<NaifChartRange>;
     readonly ranges: import("@angular/core").InputSignal<readonly NaifChartRange[]>;
@@ -665,7 +670,7 @@ export declare class NaifBarRanking {
     readonly context: import("@angular/core").InputSignal<string>;
     readonly items: import("@angular/core").InputSignal<readonly NaifBarItem[]>;
     readonly limit: import("@angular/core").InputSignal<number | null>;
-    readonly limitLevel: import("@angular/core").InputSignal<NaifChartLevel>;
+    readonly limitLevel: import("@angular/core").InputSignal<NaifChartStatus>;
     readonly noun: import("@angular/core").InputSignal<string>;
     readonly summary: import("@angular/core").InputSignal<string>;
     readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -723,7 +728,7 @@ export declare class NaifSmallMultiples {
     readonly series: import("@angular/core").InputSignal<readonly NaifChartSeries[]>;
     readonly unit: import("@angular/core").InputSignal<NaifChartUnit>;
     readonly threshold: import("@angular/core").InputSignal<number | null>;
-    readonly thresholdLevel: import("@angular/core").InputSignal<NaifChartLevel>;
+    readonly thresholdLevel: import("@angular/core").InputSignal<NaifChartStatus>;
     readonly range: import("@angular/core").InputSignal<NaifChartRange>;
     readonly now: import("@angular/core").InputSignal<NaifChartTime | null>;
     readonly interval: import("@angular/core").InputSignal<number | null>;
@@ -754,7 +759,7 @@ export declare class NaifSmallMultiples {
   input stale
 export declare class NaifSparkline {
     readonly data: import("@angular/core").InputSignal<readonly (number | null)[]>;
-    readonly status: import("@angular/core").InputSignal<NaifChartLevel | null>;
+    readonly status: import("@angular/core").InputSignal<NaifChartStatus | null>;
     readonly area: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly width: import("@angular/core").InputSignal<number>;
     readonly height: import("@angular/core").InputSignal<number>;
@@ -770,7 +775,7 @@ export type NaifChartInk = 1 | 2 | 3 | 4;
 export interface NaifLegendItem {
     label: string;
     value?: string | number;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     ink?: NaifChartInk;
     shape?: 'square' | 'dot' | 'line' | 'dash';
     muted?: boolean;
@@ -796,7 +801,7 @@ export declare class NaifLegend {
 export interface NaifDonutSegment {
     value: number;
     label?: string;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     ink?: NaifChartInk;
 }
 @Component
@@ -1858,7 +1863,7 @@ export declare class NaifFlowNodeTemplate {
 export interface NaifFlowEdge {
     from: string;
     to: string;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     style?: 'solid' | 'dashed';
     animated?: boolean;
     label?: string;
@@ -1872,7 +1877,7 @@ export interface NaifFlowNode {
     label: string;
     sublabel?: string;
     role?: string;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     icon?: NaifIconKey;
     column?: number;
     emphasis?: 'border' | 'surface';
@@ -1928,7 +1933,7 @@ export declare class NaifFlow {
     readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly direction: import("@angular/core").InputSignal<NaifFlowDirection>;
     readonly label: import("@angular/core").InputSignal<string>;
-    readonly status: import("@angular/core").InputSignal<NaifStatusState | null>;
+    readonly status: import("@angular/core").InputSignal<NaifStatus | null>;
     readonly orientation: import("@angular/core").InputSignal<NaifFlowOrientation>;
     readonly layout: import("@angular/core").InputSignal<"chain" | "fan-out" | "tree">;
     readonly edges: import("@angular/core").InputSignal<readonly NaifFlowEdge[] | null>;
@@ -2004,7 +2009,7 @@ export interface NaifHeatmapThresholds {
     critical?: number;
 }
 export type NaifHeatmapStatus = 'accent' | 'success' | 'warning' | 'critical';
-type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'ok' | 'watch' | 'critical';
+type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'success' | 'warning' | 'critical';
 interface CellView {
     key: string;
     row: string;
@@ -2984,9 +2989,9 @@ export declare class NaifProgress {
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly surface: import("@angular/core").InputSignal<NaifMeterSurface>;
 }
-export type NaifGaugeStatus = 'watch' | 'critical';
+export type NaifGaugeStatus = 'accent' | 'success' | 'warning' | 'critical';
 export interface NaifGaugeThresholds {
-    watch?: number | null;
+    warning?: number | null;
     critical?: number | null;
 }
 @Component
@@ -3138,7 +3143,7 @@ export declare class NaifLayer {
   input label
   input heading required
   input level
-  content naif-status
+  content naif-badge
   content *
 export declare class NaifPageHeader {
     readonly kind: InputSignal<NaifKind | null>;
@@ -3254,7 +3259,7 @@ export interface NaifProductItem {
     shortLabel?: string;
     icon?: NaifIconKey;
     description?: string;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     tone?: string;
     accent?: string;
     headerTone?: string;
@@ -3288,7 +3293,7 @@ export declare class NaifProductSwitcher {
 ## @akcelik/naif/property-sheet
 
 ```ts
-export type NaifPropertyTone = 'neutral' | 'watch' | 'critical';
+export type NaifPropertyTone = 'neutral' | 'warning' | 'critical';
 @Directive
   selector: "[naifPropertyAction]"
 export declare class NaifPropertyAction {
@@ -3736,7 +3741,7 @@ export interface NaifShellText {
     stateFailed: string;
     alarms: string;
     critical: (count: string) => string;
-    watch: (count: string) => string;
+    warning: (count: string) => string;
     noAlarms: string;
     allTasks: string;
     showTasks: string;
@@ -3916,7 +3921,7 @@ export declare class NaifShellNav {
 }
 export interface NaifAlarmSummary {
     critical: number;
-    watch: number;
+    warning: number;
 }
 @Component
   selector: "footer[naif-taskbar]"
@@ -4104,7 +4109,7 @@ export declare class NaifStackItem {
 ## @akcelik/naif/stat-strip
 
 ```ts
-export type NaifStatTone = 'neutral' | 'ok' | 'watch' | 'critical';
+export type NaifMetricStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 declare const MOST: {
     readonly l: 6;
     readonly m: 3;
@@ -4129,7 +4134,7 @@ export declare class NaifStatStrip {
   input unit
   input format
   input tone
-  input srLabel
+  input toneLabel
   input sub
   input subMono
   input stale
@@ -4140,8 +4145,8 @@ export declare class NaifStat {
     readonly value: import("@angular/core").InputSignal<string | number | null | undefined>;
     readonly unit: import("@angular/core").InputSignal<string>;
     readonly format: import("@angular/core").InputSignal<Intl.NumberFormatOptions>;
-    readonly tone: import("@angular/core").InputSignal<NaifStatTone>;
-    readonly srLabel: import("@angular/core").InputSignal<string>;
+    readonly tone: import("@angular/core").InputSignal<NaifMetricStatus>;
+    readonly toneLabel: import("@angular/core").InputSignal<string>;
     readonly sub: import("@angular/core").InputSignal<string>;
     readonly subMono: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -4331,7 +4336,7 @@ export declare class NaifStateRibbon {
 ## @akcelik/naif/state
 
 ```ts
-export interface NaifStateText {
+export interface NaifEmptyStateText {
     empty: (noun: string) => string;
     noMatch: (noun: string, query: string, filter: string | null) => {
         head: string;
@@ -4351,19 +4356,20 @@ export interface NaifStateText {
     copyDetails: string;
     copied: string;
     request: (id: string) => string;
-    forbidden: (object: string) => string;
-    forbiddenRole: (role: string) => string;
-    notFound: (object: string) => string;
+    denied: (object: string) => string;
+    deniedRole: (role: string) => string;
+    notfound: (object: string) => string;
     lastKnown: (place: string) => string;
     backTo: (parent: string) => string;
 }
-export declare const NAIF_STATE_TEXT_EN: NaifStateText;
-export declare const NAIF_STATE_TEXT: InjectionToken<NaifStateText>;
-export declare function provideNaifStateText(text: Partial<NaifStateText>): Provider;
-export type NaifStateKind = 'empty' | 'no-match' | 'loading' | 'refreshing' | 'partial' | 'error' | 'stale' | 'forbidden' | 'not-found';
+export declare const NAIF_EMPTY_STATE_TEXT_EN: NaifEmptyStateText;
+export declare const NAIF_EMPTY_STATE_TEXT: InjectionToken<NaifEmptyStateText>;
+export declare function provideNaifEmptyStateText(text: Partial<NaifEmptyStateText>): Provider;
+export type NaifEmptyVariant = 'empty' | 'denied' | 'error' | 'notfound' | 'loading';
+export type NaifEmptyVariantExtra = 'no-match' | 'refreshing' | 'partial' | 'stale';
 export interface NaifProblem {
     kind: 'error' | 'partial';
-    sentence?: string;
+    description?: string;
     source?: string;
     errorKind?: string;
     requestId?: string;
@@ -4371,7 +4377,6 @@ export interface NaifProblem {
     since?: Date | string | number | null;
     asOf?: Date | string | number | null;
 }
-export type NaifStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 interface Part {
     text: string;
     kind: 'words' | 'source' | 'time';
@@ -4381,13 +4386,15 @@ interface Moment {
     iso: string;
 }
 @Component
-  selector: "naif-state"
-  input state
+  selector: "naif-empty-state"
+  input variant
   input noun
-  input heading
-  input headingLevel
-  input sentence
+  input title
+  input titleLevel
+  input description
   input icon
+  input tone
+  input size
   input query
   input filter
   input source
@@ -4407,13 +4414,15 @@ interface Moment {
   output clear
   output retry
   content *
-export declare class NaifState {
-    readonly state: InputSignal<NaifStateKind>;
+export declare class NaifEmptyState {
+    readonly variant: InputSignal<NaifEmptyVariant | NaifEmptyVariantExtra>;
     readonly noun: InputSignal<string>;
-    readonly heading: InputSignal<string>;
-    readonly headingLevel: InputSignal<NaifStateHeadingLevel | null>;
-    readonly sentence: InputSignal<string>;
-    readonly icon: InputSignal<NaifIconKey | null>;
+    readonly title: InputSignal<string>;
+    readonly titleLevel: InputSignal<2 | 3 | 4 | 5 | 6 | null>;
+    readonly description: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly tone: InputSignal<string>;
+    readonly size: InputSignal<"md" | "sm">;
     readonly query: InputSignal<string>;
     readonly filter: InputSignal<string | null>;
     readonly source: InputSignal<string>;
@@ -4503,21 +4512,42 @@ export declare class NaifStatusMatrix {
 ## @akcelik/naif/status
 
 ```ts
-export type NaifStatusState = 'ok' | 'info' | 'pending' | 'off' | 'watch' | 'critical' | 'unknown';
+export type NaifStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+export type NaifStatusExtra = 'off' | 'pending' | 'unknown';
+export type NaifBadgeStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 @Component
-  selector: "naif-status"
-  input state
+  selector: "naif-badge"
+  input status
+  input solid
+  input tone
   input rollup
   input stale
   input asOf
-  input srLabel
+  input label
   content *
-export declare class NaifStatus {
-    readonly state: import("@angular/core").InputSignal<NaifStatusState>;
+export declare class NaifBadge {
+    readonly status: import("@angular/core").InputSignal<NaifStatusExtra | NaifBadgeStatus>;
+    readonly solid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly tone: import("@angular/core").InputSignal<string>;
     readonly rollup: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly stale: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly asOf: import("@angular/core").InputSignal<string | Date | null | undefined>;
-    readonly srLabel: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string>;
+}
+export type NaifStatusDotSize = 'sm' | 'md';
+@Component
+  selector: "naif-status-dot"
+  input status
+  input label
+  input size
+  input pulse
+  input variant
+export declare class NaifStatusDot {
+    readonly status: import("@angular/core").InputSignal<NaifStatus | NaifStatusExtra>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<NaifStatusDotSize>;
+    readonly pulse: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly variant: import("@angular/core").InputSignal<"solid" | "ring">;
 }
 export declare const NAIF_STALE: InjectionToken<Signal<boolean>>;
 ```
@@ -4644,7 +4674,7 @@ export declare class NaifTable {
 ## @akcelik/naif/tabs
 
 ```ts
-export type NaifTabCountTone = 'neutral' | 'watch' | 'critical';
+export type NaifTabCountTone = 'neutral' | 'warning' | 'critical';
 export interface NaifTab {
     id: string;
     label: string;
@@ -4921,15 +4951,8 @@ export interface NaifText {
     noWiring: string;
     notWired: string;
     wiring: (devices: number, ports: number, links: number) => string;
-    linkState: {
-        ok: string;
-        info: string;
-        pending: string;
-        off: string;
-        watch: string;
-        critical: string;
-        unknown: string;
-    };
+    linkState: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical', string>;
+    statusLabel: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'off' | 'pending' | 'unknown', string>;
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -5282,7 +5305,7 @@ export interface NaifTreeNode {
     readonly id: NaifTreeId;
     readonly kind: NaifKind | 'group' | (string & {});
     readonly name: string;
-    readonly status?: NaifStatusState;
+    readonly status?: NaifStatus | NaifStatusExtra;
     readonly statusText?: string;
     readonly count?: number;
     readonly meta?: string;
@@ -5342,7 +5365,7 @@ export interface NaifTreeText {
     clearFilter: string;
     state: (words: string) => string;
     stateWords: {
-        watch: string;
+        warning: string;
         critical: string;
         unknown: string;
     };
@@ -5384,9 +5407,9 @@ interface Drawn {
     selected: boolean;
     active: boolean;
     state: string | null;
-    mark: 'watch' | 'critical' | 'unknown' | null;
+    mark: 'warning' | 'critical' | 'unknown' | null;
     ring: boolean;
-    inside: 'watch' | 'critical' | null;
+    inside: 'warning' | 'critical' | null;
     busy: boolean;
     menu: boolean;
     said: string;
@@ -5599,7 +5622,7 @@ export interface NaifWiringPort {
     id: string;
     label: string;
     meta?: string;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     detail?: NaifWiringDetail;
     unlinked?: string;
 }
@@ -5626,7 +5649,7 @@ export interface NaifWiringLink {
     id: string;
     from: string;
     to: string;
-    status?: NaifStatusState;
+    status?: NaifStatus;
     style?: 'solid' | 'dashed';
     label?: string;
 }

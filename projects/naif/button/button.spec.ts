@@ -228,6 +228,8 @@ describe('NaifButton', () => {
     @Component({
       imports: [NaifButton],
       template: `
+        <!-- The parent only listens, to show the refused click never reaches it. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <div (click)="outer = outer + 1">
           <button
             naif-button
