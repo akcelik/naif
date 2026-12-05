@@ -7,8 +7,60 @@ change what was there.
 
 ## Unreleased
 
+The surface 0.10 added, made consistent before it freezes at 1.0
+(decision K-59): a rule, a bug or a leak in each case; UIStruct's names
+stay everywhere else. Nothing looks different.
+
+### Breaking changes
+
+- **States in Naif's words.** The 0.10 components that took UIStruct's
+  words now take the ones `naif-status`, the gauge and the charts take:
+  `success` → `ok`, `warning` → `watch`, `accent` → `info`. In
+  `NaifAvatarTone`, `NaifHeroStatus`, `NaifHeatmapStatus` (default `info`),
+  `NaifMenuLinkStatus`, `NaifStateRibbonTone`, `NaifMatrixState` and
+  `NaifTimelineState`; `NaifHeatmapThresholds.warning` is `watch`.
+  `NaifValidationStatus`: `warning` → `watch`, `accent` (something
+  offered, the accent's dot) → `info`, `info` (a plain note) → `note`;
+  `error` stays. `NaifText.timeline` and `NaifText.matrix.states` are
+  keyed the same way; their words are unchanged.
+- **Filter bar:** `(search)` → `(searched)`, as the searchbox says it;
+  `search` is a native DOM event.
+- **Time series:** `(brushChange)` → `(brushed)`; beside the input
+  `brush`, Angular read the two as a two-way pair.
+- **No longer public:** `isDisabled` on the cascade select, chips,
+  datepicker, datetime picker, inline edit, searchbox and tree select;
+  `NaifDatetimePicker.date`, `hour` and `minute`;
+  `NaifTreeSelect.expandedIds`; `NaifMarkdownToken.template`; the
+  markdown's `inheritedTokens` input (a nested view finds its templates
+  through the injector). `open` on the colour picker, the speed dial and
+  the notification center is a read-only `Signal`: `toggle()` and
+  `close()` open and close them, with the layer placed and the focus
+  kept.
+
+### Added
+
+- **`disabledReason`** on the cascade select, colour picker, datepicker,
+  datetime picker and tree select: the trigger stays focusable and
+  `aria-disabled`, says why in Naif's tooltip and does not open, as the
+  combobox does (K-13). Plain `disabled` keeps the native attribute.
+- **`NaifTransferItem.disabledReason`** and
+  **`NaifMenubarEntry.disabledReason`**: an item that cannot move or run
+  says why; a reason alone makes it unavailable. The menubar's `hint`
+  stays, UIStruct's tooltip, and the reason when none is given.
+- **Words:** `provideNaifText` takes `NaifTextOverrides`, down to one word
+  of a group (`{ matrix: { states: { watch: 'uyarı' } } }`); the words
+  left out stay English, siblings included.
+- **Menu:** `selected` takes the bare attribute.
+
+### Changed
+
+- **Markdown:** `NAIF_MD_LIMITS` holds numbers, not its values as literal
+  types, so a limit can be retuned without a type change.
+
 ### Fixed
 
+- **Diff:** `title` no longer leaves a native tooltip over the whole box
+  (K-13).
 - **Datagrid, table:** a value reads in its own direction in a right-to-left
   page, as the tree's names do: "web-01 (old)" keeps its brackets where
   they are. A datagrid value is `dir="auto"` (a number with its unit stays
