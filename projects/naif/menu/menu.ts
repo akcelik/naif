@@ -380,7 +380,11 @@ export class NaifMenu implements OnInit, OnDestroy {
    * px) — for `opener`, which focus goes back to when it closes. Opened
    * again from the same opener, it moves to the new point.
    */
-  openAt(opener: HTMLElement, point: { x: number; y: number }, focus: NaifMenuFocus = 'first'): void {
+  openAt(
+    opener: HTMLElement,
+    point: { x: number; y: number },
+    focus: NaifMenuFocus = 'first',
+  ): void {
     this.show(opener, focus, null, point);
   }
 
@@ -682,9 +686,12 @@ export class NaifMenuItem {
   readonly naifSubmenu = input<NaifMenu | null | undefined>(undefined);
   /**
    * One of a set (K-55): bound, the item is a `menuitemradio`, and the
-   * chosen one (`true`) is 500 with a check at its end. Unbound, a plain item.
+   * chosen one (`true`, or the bare attribute) is 500 with a check at its
+   * end. Unbound (or `null`), a plain item.
    */
-  readonly selected = input<boolean | null>(null);
+  readonly selected = input<boolean | null, unknown>(null, {
+    transform: (v: unknown) => (v === null || v === undefined ? null : booleanAttribute(v)),
+  });
 
   /**
    * It cannot run.

@@ -250,7 +250,11 @@ export function naifComputeDiff(before: string, after: string): NaifDiffRow[] {
         · {{ foldWords(row.count) }} ·
       </button>
     </ng-template>`,
-  host: { class: 'naif-diff' },
+  host: {
+    class: 'naif-diff',
+    // `title` is the band's heading, not a native tooltip over the whole diff (K-13).
+    '[attr.title]': 'null',
+  },
   styles: [
     `
       /* The code box (K-45): the ground's tone in the frame. */

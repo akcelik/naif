@@ -66,6 +66,9 @@ describe('NaifDiff', () => {
     const { diff } = setup();
     const head = diff('unified').querySelector('.naif-diff__head') as HTMLElement;
     expect(head.querySelector('.naif-diff__title')?.textContent).toBe('vm.yaml');
+    expect(diff('unified').hasAttribute('title'), 'no native tooltip over the box (K-13)').toBe(
+      false,
+    );
     expect(head.querySelector('.naif-diff__language')?.textContent).toBe('yaml');
     expect(head.querySelector('.naif-diff__stat--add')?.textContent).toBe('+2');
     expect(head.querySelector('.naif-diff__stat--del')?.textContent).toBe('−1');

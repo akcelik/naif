@@ -25,11 +25,16 @@ export interface NaifMenubarEntry {
   icon?: NaifIconKey;
   /** A destructive action: the critical word and icon. */
   critical?: boolean;
-  /** It cannot run. It stays in the menu and reachable; give `hint` to say why. */
+  /** It cannot run. It stays in the menu and reachable; give `disabledReason` to say why. */
   disabled?: boolean;
   /**
-   * A few words more. On an entry that cannot run it is the reason, written
-   * on the right as every Naif menu writes it; on one that can, a tooltip.
+   * Why it cannot run, written on the right as every Naif menu writes it
+   * (K-13). Given alone, it makes the entry unavailable too (K-59).
+   */
+  disabledReason?: string;
+  /**
+   * A few words more: a tooltip on an entry that can run. On one that
+   * cannot, the reason when `disabledReason` is not given (UIStruct's use).
    */
   hint?: string;
   /** A line between groups in place of an entry. */
@@ -70,8 +75,8 @@ let nextId = 0;
  * - In an open menu the menu's own keys hold (↑ ↓, Home End, a letter, Esc
  *   back to the bar, Tab on past it); → and ← move to the next or previous
  *   menu of the bar, unless an entry's submenu takes them.
- * - An entry that cannot run stays and says why on its right (`hint`), as
- *   every Naif menu does. `picked` says which entry ran, after its `action`.
+ * - An entry that cannot run stays and says why on its right
+ *   (`disabledReason`, or UIStruct's `hint`), as every Naif menu does. `picked` says which entry ran, after its `action`.
  */
 @Component({
   selector: 'naif-menubar',
@@ -114,8 +119,8 @@ let nextId = 0;
               [icon]="item.icon"
               [danger]="!!item.critical"
               [disabled]="!!item.disabled"
-              [disabledReason]="item.disabled ? (item.hint ?? '') : ''"
-              [naifTooltip]="item.disabled ? '' : (item.hint ?? '')"
+              [disabledReason]="reasonOf(item)"
+              [naifTooltip]="unavailable(item) ? '' : (item.hint ?? '')"
               [naifSubmenu]="item.children?.length ? sub(m, i) : null"
               (click)="pick(menu, item)"
             >
@@ -136,8 +141,8 @@ let nextId = 0;
                   [icon]="child.icon"
                   [danger]="!!child.critical"
                   [disabled]="!!child.disabled"
-                  [disabledReason]="child.disabled ? (child.hint ?? '') : ''"
-                  [naifTooltip]="child.disabled ? '' : (child.hint ?? '')"
+                  [disabledReason]="reasonOf(child)"
+                  [naifTooltip]="unavailable(child) ? '' : (child.hint ?? '')"
                   (click)="pick(menu, child)"
                 >
                   {{ child.label }}
@@ -249,9 +254,20 @@ export class NaifMenubar {
     this.panel(at)?.open(top, focus);
   }
 
+  /** An entry that cannot run: `disabled`, or a reason given alone. */
+  protected unavailable(item: NaifMenubarEntry): boolean {
+    return !!item.disabled || !!item.disabledReason;
+  }
+
+  /** Why an entry cannot run: its reason, else UIStruct's `hint`. */
+  protected reasonOf(item: NaifMenubarEntry): string {
+    if (item.disabledReason) return item.disabledReason;
+    return item.disabled ? (item.hint ?? '') : '';
+  }
+
   protected pick(menu: NaifMenubarItem, item: NaifMenubarEntry): void {
     // An entry with a submenu opens it; one that cannot run never gets here.
-    if (item.disabled || item.children?.length) return;
+    if (this.unavailable(item) || item.children?.length) return;
     item.action?.(item.data);
     this.picked.emit({ menu, item });
   }

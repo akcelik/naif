@@ -98,7 +98,7 @@ const START: NaifFilterChip[] = [
           ['placeholder', 'string', 'Search', 'Arama alanının adı ve yer tutucusu'],
           ['countLabel', 'string', 'results', 'Sayıdan sonraki söz: 12 results'],
           ['clearLabel / removeLabel', 'string', 'Clear filters / Remove filter', 'Sözler'],
-          ['(search)', 'string', '—', 'Enter'],
+          ['(searched)', 'string', '—', 'Enter'],
           ['(removed) / (cleared)', 'NaifFilterChip / void', '—', 'Bir süzgeç; hepsi'],
           ['ng-content', 'slot', '—', 'Süzgeçlerden sonra, sayıdan önce'],
         ]"

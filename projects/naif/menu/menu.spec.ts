@@ -485,7 +485,7 @@ describe('NaifContextMenu (K-46)', () => {
 @Component({
   imports: [NaifMenu, NaifMenuItem, NaifMenuItemDescription],
   template: `<naif-menu inline aria-label="Products">
-    <a naif-menu-item href="/backup" [selected]="true" (click)="$event.preventDefault()">
+    <a naif-menu-item href="/backup" selected (click)="$event.preventDefault()">
       Backup
       <span naifMenuItemDescription>2 VMs past RPO</span>
     </a>
@@ -513,7 +513,7 @@ describe('NaifMenuItem as a link and one of a set (K-55)', () => {
     expect(signOut.getAttribute('role')).toBe('menuitem');
   });
 
-  it('selected makes a radio item, checked on the chosen one', () => {
+  it('selected makes a radio item, checked on the chosen one; the bare attribute too', () => {
     const [backup, recovery, admin] = chooser();
     expect(backup.getAttribute('role')).toBe('menuitemradio');
     expect(backup.getAttribute('aria-checked')).toBe('true');

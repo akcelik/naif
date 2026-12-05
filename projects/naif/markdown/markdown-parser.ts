@@ -16,8 +16,17 @@
  * Every loop is bounded, because the input is a remote model's output.
  */
 
-/** Hard limits, so hostile input costs a known amount of work. */
-export const NAIF_MD_LIMITS = {
+/**
+ * Hard limits, so hostile input costs a known amount of work. Numbers, not
+ * their values, are the contract: a limit may be retuned (K-59).
+ */
+export const NAIF_MD_LIMITS: Readonly<{
+  source: number;
+  lines: number;
+  depth: number;
+  delimiters: number;
+  scan: number;
+}> = {
   /** Characters of source read at all. */
   source: 256 * 1024,
   /** Lines read at all. */
@@ -33,7 +42,7 @@ export const NAIF_MD_LIMITS = {
    * every token.
    */
   scan: 4096,
-} as const;
+};
 
 export type NaifMdAlign = 'start' | 'center' | 'end' | null;
 

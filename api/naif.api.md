@@ -583,7 +583,7 @@ interface Mark {
   output scrubChange (scrub)
   output tableChange (table)
   output zoomedChange (zoomed)
-  output brushChange
+  output brushed
   output retry
   content [naifChartState]
 export declare class NaifTimeSeries {
@@ -615,7 +615,7 @@ export declare class NaifTimeSeries {
         number,
         number
     ] | null>;
-    readonly brushChange: import("@angular/core").OutputEmitterRef<readonly [
+    readonly brushed: import("@angular/core").OutputEmitterRef<readonly [
         number,
         number
     ] | null>;
@@ -1829,7 +1829,7 @@ export interface NaifFilterChip {
   input clearLabel
   input removeLabel
   output queryChange (query)
-  output search
+  output searched
   output removed
   output cleared
   content *
@@ -1841,7 +1841,7 @@ export declare class NaifFilterBar {
     readonly countLabel: import("@angular/core").InputSignal<string>;
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly removeLabel: import("@angular/core").InputSignal<string>;
-    readonly search: import("@angular/core").OutputEmitterRef<string>;
+    readonly searched: import("@angular/core").OutputEmitterRef<string>;
     readonly removed: import("@angular/core").OutputEmitterRef<NaifFilterChip>;
     readonly cleared: import("@angular/core").OutputEmitterRef<void>;
 }
@@ -2697,13 +2697,13 @@ export declare class NaifLogViewer {
 ## @akcelik/naif/markdown
 
 ```ts
-export declare const NAIF_MD_LIMITS: {
-    readonly source: number;
-    readonly lines: 20000;
-    readonly depth: 8;
-    readonly delimiters: 2000;
-    readonly scan: 4096;
-};
+export declare const NAIF_MD_LIMITS: Readonly<{
+    source: number;
+    lines: number;
+    depth: number;
+    delimiters: number;
+    scan: number;
+}>;
 export type NaifMdAlign = 'start' | 'center' | 'end' | null;
 export type NaifMdInline = {
     kind: 'text';
@@ -2780,7 +2780,6 @@ export declare function naifClassifyHref(href: string, options?: {
   input naifMarkdownToken
 export declare class NaifMarkdownToken {
     readonly naifMarkdownToken: import("@angular/core").InputSignal<string>;
-    readonly template: TemplateRef<any>;
 }
 @Component
   selector: "naif-markdown"
@@ -2792,7 +2791,6 @@ export declare class NaifMarkdownToken {
   input tokens
   input breaks
   input newTabLabel
-  input inheritedTokens
   output navigate
 export declare class NaifMarkdown {
     readonly source: import("@angular/core").InputSignal<string>;
@@ -2884,7 +2882,7 @@ export declare class NaifMenuItem {
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: InputSignal<string>;
     readonly naifSubmenu: InputSignal<NaifMenu | null | undefined>;
-    readonly selected: InputSignal<boolean | null>;
+    readonly selected: import("@angular/core").InputSignalWithTransform<boolean | null, unknown>;
     constructor();
 }
 @Directive
@@ -2918,6 +2916,7 @@ export interface NaifMenubarEntry {
     icon?: NaifIconKey;
     critical?: boolean;
     disabled?: boolean;
+    disabledReason?: string;
     hint?: string;
     divider?: boolean;
     children?: NaifMenubarEntry[];

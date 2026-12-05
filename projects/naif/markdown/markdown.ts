@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  type Signal,
   TemplateRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -34,7 +35,12 @@ import {
 export class NaifMarkdownToken {
   /** Which token kind this template draws. */
   readonly naifMarkdownToken = input('');
-  readonly template = inject(TemplateRef);
+  /**
+   * The template itself: its context is the token's text (`$implicit`) and
+   * its `data`.
+   * @internal
+   */
+  readonly template = inject<TemplateRef<{ $implicit: string; data: unknown }>>(TemplateRef);
 }
 
 /**
@@ -223,7 +229,6 @@ export class NaifMarkdownToken {
           [tokens]="tokens()"
           [breaks]="breaks()"
           [newTabLabel]="newTabLabel()"
-          [inheritedTokens]="allTokenDefs()"
           (navigate)="navigate.emit($event)"
         />
       }
@@ -479,20 +484,24 @@ export class NaifMarkdown {
   readonly breaks = input(false, { transform: booleanAttribute });
   /** What a screen reader hears after an external link; empty, the words' `newTab`. */
   readonly newTabLabel = input('');
-  /**
-   * @internal The token templates of the view that nested this one: a list
-   * item or a quote is drawn by a nested view, with no projected content.
-   */
-  readonly inheritedTokens = input<readonly NaifMarkdownToken[]>([]);
   /** An in-app link was followed; the consumer routes it. */
   readonly navigate = output<string>();
 
   private readonly ownTokenDefs = contentChildren(NaifMarkdownToken);
+  /**
+   * The view that nested this one: a list item or a quote is drawn by a
+   * nested view, with no projected content, and draws with its templates.
+   * Handed down through the injector, not an input, so the public surface
+   * does not carry it (K-59).
+   */
+  private readonly outer = inject(NaifMarkdown, { optional: true, skipSelf: true });
   /** This view's own templates, or the ones handed down to it. */
-  protected readonly allTokenDefs = computed<readonly NaifMarkdownToken[]>(() => {
-    const own = this.ownTokenDefs();
-    return own.length ? own : this.inheritedTokens();
-  });
+  protected readonly allTokenDefs: Signal<readonly NaifMarkdownToken[]> = computed(
+    (): readonly NaifMarkdownToken[] => {
+      const own = this.ownTokenDefs();
+      return own.length ? own : (this.outer?.allTokenDefs() ?? []);
+    },
+  );
 
   protected readonly blocks = computed<NaifMdBlock[]>(() => {
     const given = this.tree();

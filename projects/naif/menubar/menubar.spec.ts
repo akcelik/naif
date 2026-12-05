@@ -27,7 +27,14 @@ const MENUS: NaifMenubarItem[] = [
       { label: 'Refresh', icon: 'refresh', hint: 'Reads every host again' },
     ],
   },
-  { id: 'help', label: 'Help', items: [{ label: 'Keyboard shortcuts' }] },
+  {
+    id: 'help',
+    label: 'Help',
+    items: [
+      { label: 'Keyboard shortcuts' },
+      { label: 'Send feedback', disabledReason: 'Feedback is off for this console' },
+    ],
+  },
 ];
 
 @Component({
@@ -192,6 +199,18 @@ describe('NaifMenubar', () => {
     settle();
     expect(host.picks.length).toBe(0);
     expect(items(0)[3].classList).toContain('naif-menu-item--danger');
+  });
+
+  it('takes a reason given alone as unavailable, as Naif’s data says it (K-59)', () => {
+    const { tops, settle, items, host } = setup();
+    tops()[2].click();
+    settle();
+    const off = items(2)[1];
+    expect(off.getAttribute('aria-disabled')).toBe('true');
+    expect(off.textContent).toContain('Feedback is off for this console');
+    off.click();
+    settle();
+    expect(host.picks.length).toBe(0);
   });
 
   it('gives an entry with a submenu no pick of its own', () => {

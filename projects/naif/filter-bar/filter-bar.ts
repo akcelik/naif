@@ -38,7 +38,7 @@ export interface NaifFilterChip {
  *                    (removed)="drop($event)" (cleared)="reset()" />
  *
  * The search is `naif-field` with a native search input (Esc empties it,
- * Enter sends `(search)`); the filters are `naif-tag`s; "Clear filters" is a
+ * Enter sends `(searched)`); the filters are `naif-tag`s; "Clear filters" is a
  * quiet button; the count is said politely (`aria-live`) as it changes.
  * When a tag's remove button takes its tag away, the focus goes to the
  * remove button now in its place, else to the search field — never to
@@ -62,8 +62,7 @@ export interface NaifFilterChip {
         [placeholder]="placeholder() || words.search"
         [value]="query()"
         (input)="query.set($any($event.target).value)"
-        (keydown.enter)="search.emit(query())"
-        (search)="$event.stopPropagation()"
+        (keydown.enter)="searched.emit(query())"
       />
     </naif-field>
     @for (chip of filters(); track chip.id) {
@@ -131,12 +130,11 @@ export class NaifFilterBar {
   /** The word before a tag's words in its remove button's name. Empty: "Remove filter …". */
   readonly removeLabel = input('');
   /**
-   * Enter in the search field, with its text. UIStruct's name (K-53); the
-   * field's own native `search` event is stopped inside, so a listener here
-   * hears this output only.
+   * Enter in the search field, with its text. UIStruct's `(search)`, which
+   * is a native DOM event's name; `naif-searchbox` says `(searched)` too
+   * (K-59).
    */
-  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name; the native event is stopped in the field
-  readonly search = output<string>();
+  readonly searched = output<string>();
   /** A tag's remove button was pressed. */
   readonly removed = output<NaifFilterChip>();
   /** "Clear filters" was pressed. */
