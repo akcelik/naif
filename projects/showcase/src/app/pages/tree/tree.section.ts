@@ -6,8 +6,10 @@ import {
   NaifKind,
   NaifStatus,
   NaifStatusExtra,
+  NaifBadge,
   NaifTree,
   NaifTreeId,
+  NaifTreeNode,
   NaifTreeNodeData,
   NaifDropdown,
   NaifDropdownItem,
@@ -160,6 +162,8 @@ const NORMAL: Record<string, string> = {
     Demo,
     ApiTable,
     NaifTree,
+    NaifTreeNode,
+    NaifBadge,
     NaifTreePanel,
     NaifTreeRowAction,
     NaifTreeRowMenu,
@@ -446,6 +450,65 @@ if (d &gt; 0)
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="I"
+        heading="İçerikle yazılmış"
+        description="Şekil H'nin ağacı, bu kez veriyle değil işaretlemeyle: naif-tree'nin içinde iç içe naif-tree-node'lar. Ağaç onları veri olarak okur ve nodes'u çizdiği gibi çizer; satırlar, işaretler, klavye, seçim ve menü aynıdır. Her düğümün [(expanded)]'ı kendi satırınındır, seçilen düğüm (activated) der, [naifTreeTrailing] satırın sonuna konur. HV-DC1-N02'nin çocukları burada yazılıdır; kapalıyken rollup'ı halkadır."
+      >
+        <ng-template>
+          <div class="estate">
+            <div>
+              <naif-tree
+                aria-label="Estate, written as content"
+                framed
+                [maxHeight]="240"
+                [nodeMenu]="estateMenu"
+                (nodeMenuSelect)="writtenSaid.set($event.item.label + ': ' + $event.node.label)"
+              >
+                <naif-tree-node
+                  label="DC1"
+                  icon="datacenter"
+                  [(expanded)]="writtenOpen"
+                  (activated)="writtenSaid.set('activated: DC1')"
+                >
+                  <naif-tree-node
+                    label="HV-DC1-N01"
+                    icon="host"
+                    mode="maintenance"
+                    status="warning"
+                    [expanded]="true"
+                    (activated)="writtenSaid.set('activated: HV-DC1-N01')"
+                  >
+                    <naif-tree-node
+                      label="APP-PRD-01"
+                      icon="vm"
+                      (activated)="writtenSaid.set('activated: APP-PRD-01')"
+                    >
+                      <naif-badge naifTreeTrailing status="accent">new</naif-badge>
+                    </naif-tree-node>
+                    <naif-tree-node label="APP-PRD-02" icon="vm" power="off" />
+                    <naif-tree-node label="APP-PRD-03" icon="vm" reach="unreachable" />
+                  </naif-tree-node>
+                  <naif-tree-node label="HV-DC1-N02" icon="host" [rollup]="{ warning: 3 }">
+                    @for (vm of writtenVms; track vm) {
+                      <naif-tree-node [label]="vm" icon="vm" status="warning" />
+                    }
+                  </naif-tree-node>
+                  <naif-tree-node
+                    label="HV-DC1-N03"
+                    icon="host"
+                    mode="maintenanceEntering"
+                    status="unknown"
+                  />
+                </naif-tree-node>
+              </naif-tree>
+              <p class="readout" lang="tr" aria-live="polite">{{ writtenSaid() }}</p>
+            </div>
+            <pre class="algo written" dir="ltr">{{ writtenMarkup }}</pre>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTree"
         [rows]="[
@@ -455,6 +518,12 @@ if (d &gt; 0)
             'NaifTreeNodeData[] | null',
             'null',
             'Kökler; children altında. Anahtar (id, yoksa label) ağaçta tektir',
+          ],
+          [
+            'içerik',
+            'naif-tree-node',
+            '—',
+            'nodes verilmezse içine yazılan düğümler, yazıldığı gibi iç içe; nodes verilirse o geçer',
           ],
           [
             'expandedIds',
@@ -578,6 +647,67 @@ if (d &gt; 0)
           ],
           ['active / expanded', 'boolean', 'false', 'Seçili olan; ilk görüşte açık'],
           ['data', 'unknown', '—', 'Uygulamanın; düğümle geri gelir'],
+        ]"
+      />
+      <app-api-table
+        of="NaifTreeNode"
+        [rows]="[
+          [
+            'naif-tree-node',
+            'component',
+            '—',
+            'Ağacın içine yazılan düğüm; ağaç onu veri olarak okur, nodes gibi çizer. Ağaç dışında kendi ağacını çizer',
+          ],
+          ['label / icon', 'string', '“” / —', 'Satırdaki ad; glifin adı'],
+          [
+            'status',
+            'NaifStatus | unknown',
+            '—',
+            'Kendi durumu: warning, critical nokta; unknown kesik halka',
+          ],
+          ['badge / mode', 'NaifIconBadge / NaifIconMode', 'none', 'İkon durumu; bakım glifi'],
+          [
+            'power / reach',
+            'NaifTreePower / NaifTreeReach',
+            'on / ok',
+            'Kapalı, askıda, ulaşılamayan: ad geri çekilir, söylenir',
+          ],
+          ['rollup', 'NaifTreeRollup | null', 'null', 'Kapalıyken alttakilerin en kötüsü: halka'],
+          ['stateLabel', 'string', '—', 'Durum için söylenenin tümü; “” hiçbir şey'],
+          ['active', 'boolean', 'false', 'Seçili olan'],
+          ['expanded', 'model<boolean>', 'false', 'Satırı açık; ok, → ve ← geri yazar'],
+          ['(activated)', 'output<void>', '—', 'Seçildi: tık, Enter, Space'],
+          [
+            'nodeMenu / (nodeMenuSelect)',
+            '(node) => NaifMenuItem[]',
+            'null',
+            'Kendi menüsü; yoksa ağacınki',
+          ],
+          [
+            'node / (nodeActivate)',
+            'NaifTreeNodeData | null',
+            'null',
+            'Veri düğümü: children’ıyla çizilir, içine yazılan çizilmez; satırlarının seçimi',
+          ],
+          ['[naifTreeTrailing]', 'slot', '—', 'Satırın sonunda, sinyalden sonra'],
+          [
+            'toggle() / isOpen() / hasChildren()',
+            'method',
+            '—',
+            'Aç ya da kapa; açık mı; altı var mı',
+          ],
+          [
+            'parent / level / contentChildNodes()',
+            'NaifTreeNode / number / NaifTreeNode[]',
+            '—',
+            'Yazıldığı düğüm; derinlik, kökte 1; içine doğrudan yazılanlar',
+          ],
+          [
+            'rowEl() / typeaheadLabel()',
+            'HTMLElement | null / string',
+            '—',
+            'Çizilen satır (odak ağaçtadır); harfle aramanın adı',
+          ],
         ]"
       />
       <app-api-table
@@ -759,6 +889,10 @@ if (d &gt; 0)
         align-items: start;
         gap: 24px;
       }
+      /* Figure I: the markup beside the tree it writes. */
+      .written {
+        margin: 0;
+      }
     `,
   ],
 })
@@ -861,6 +995,32 @@ export class TreeSection {
       : target.mode === 'maintenanceEntering'
         ? `${target.label} is entering maintenance`
         : true;
+
+  // I · the same tree, written as content
+  protected readonly writtenOpen = signal(true);
+  protected readonly writtenSaid = signal('');
+  protected readonly writtenVms = ['APP-TND-010', 'APP-TND-011', 'APP-TND-012'];
+  protected readonly writtenMarkup = [
+    '<naif-tree aria-label="Estate" framed [nodeMenu]="menu">',
+    '  <naif-tree-node label="DC1" icon="datacenter"',
+    '                  [(expanded)]="open">',
+    '    <naif-tree-node label="HV-DC1-N01" icon="host"',
+    '        mode="maintenance" status="warning">',
+    '      <naif-tree-node label="APP-PRD-01" icon="vm"',
+    '                      (activated)="show()">',
+    '        <naif-badge naifTreeTrailing',
+    '                    status="accent">new</naif-badge>',
+    '      </naif-tree-node>',
+    '      <naif-tree-node label="APP-PRD-02" icon="vm"',
+    '                      power="off" />',
+    '      …',
+    '    </naif-tree-node>',
+    '    <naif-tree-node label="HV-DC1-N02" icon="host"',
+    '        [rollup]="{ warning: 3 }"> … </naif-tree-node>',
+    '    …',
+    '  </naif-tree-node>',
+    '</naif-tree>',
+  ].join('\n');
 
   protected readonly signals = SIGNALS;
   protected readonly signalsOpen = [...SIGNALS_OPEN];

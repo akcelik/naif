@@ -6,14 +6,19 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  InjectionToken,
   Injector,
   LOCALE_ID,
+  Signal,
+  TemplateRef,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
+  contentChildren,
   effect,
+  forwardRef,
   inject,
   input,
   linkedSignal,
@@ -25,24 +30,29 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifBadge, type NaifBadgeStatus } from '@akcelik/naif/badge';
-import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import { type NaifStatus, type NaifStatusExtra, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifDropdown, NaifMenuService } from '@akcelik/naif/dropdown';
 import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
 import { NAIF_KINDS } from '@akcelik/naif/glyph';
-import { NaifIcon } from '@akcelik/naif/icon';
+import { NaifIcon, type NaifIconBadge, type NaifIconMode } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NAIF_TREE_ROW_MENU, NaifTreeRowAction } from './tree-slots';
 import {
   NaifTreeDropEvent,
   NaifTreeDropRefusal,
+  NaifTreeHealth,
   NaifTreeId,
   NaifTreeIndex,
   NaifTreeMenuEvent,
   NaifTreeNodeData,
   NaifTreeNodeMenuFn,
+  NaifTreePower,
+  NaifTreeReach,
+  NaifTreeRollup,
   NaifTreeRow,
   NaifTreeStateWords,
   naifTreeIndex,
+  naifTreeKey,
   naifTreeOwnState,
   naifTreePending,
   naifTreeQuery,
@@ -76,6 +86,26 @@ const TYPEAHEAD_RESET = 500;
 const PAGE_UNMEASURED = 10;
 /** `--nf-tree-row` until the theme has been read. */
 const ROW = 30;
+
+/**
+ * A node standing alone, outside a tree, draws itself in a tree of its own:
+ * the node gives itself to that tree, and to nothing written in it.
+ */
+const NAIF_TREE_NODE_ALONE = new InjectionToken<NaifTreeNode>('NAIF_TREE_NODE_ALONE');
+
+/** Content mode: the nodes written in a tree, read as the data the tree draws. */
+interface Written {
+  /** The roots, as data. */
+  readonly roots: readonly NaifTreeNodeData[];
+  /** Every key a node component wrote — its own row, or one under its `node` — and that component. */
+  readonly by: ReadonlyMap<NaifTreeId, NaifTreeNode>;
+  /** The rows that are a component's own: its `[naifTreeTrailing]` is drawn there. */
+  readonly own: ReadonlyMap<NaifTreeId, NaifTreeNode>;
+  /** The components written without `node`: their `expanded` is their row's. */
+  readonly plain: ReadonlyMap<NaifTreeId, NaifTreeNode>;
+}
+
+const NOTHING_WRITTEN: Written = { roots: [], by: new Map(), own: new Map(), plain: new Map() };
 
 /**
  * A name that the row's width cuts short says itself whole in the Naif
@@ -135,6 +165,8 @@ interface Drawn {
   menu: boolean;
   /** What a screen reader hears after the name: ", Degraded", ", issue inside". */
   said: string;
+  /** A written node's `[naifTreeTrailing]`, drawn at the row's end. */
+  trailing: TemplateRef<unknown> | null;
   count: string | null;
   /** The name around the filter's match. */
   parts: { before: string; hit: string; after: string } | null;
@@ -193,6 +225,11 @@ interface Drawn {
  * - `stale` says the whole tree is out of date: once, above the rows and on
  *   the tree for a screen reader; every name steps back and every mark is
  *   the unknown's ring.
+ * - Content mode (UIStruct): without `nodes`, the `naif-tree-node`s written
+ *   in the tree are its nodes, nested as written. The tree reads them as
+ *   data and draws them as it draws `nodes` — the same rows, marks,
+ *   keyboard, selection and menu; each node's `[(expanded)]` is its row's.
+ *   `nodes`, when given, wins.
  *
  * Its scroll area keeps 4 px above the first row and 8 px under the last
  * (`--naif-tree-pad`, the block padding; a holder drawing single rows sets
@@ -347,6 +384,9 @@ interface Drawn {
                   }
                 </span>
               }
+              @if (d.trailing; as t) {
+                <span class="naif-tree__trailing"><ng-container [ngTemplateOutlet]="t" /></span>
+              }
               @if (d.menu) {
                 <button
                   type="button"
@@ -406,7 +446,10 @@ interface Drawn {
           (clear)="clearFilter(true)"
         />
       }
-    </div>`,
+    </div>
+    <!-- The nodes written in the tree (naif-tree-node) are read, not set
+         down here: the tree draws their rows as it draws nodes. -->
+    <ng-template><ng-content /></ng-template>`,
   host: {
     class: 'naif-tree',
     '[class.naif-tree--framed]': 'framedNow()',
@@ -647,6 +690,18 @@ interface Drawn {
         align-items: center;
         gap: 8px;
         margin-inline-start: 10px;
+      }
+      /* A written node's own words at the row's end ([naifTreeTrailing]):
+         after the signal, as far from the name; nothing written, nothing. */
+      .naif-tree__trailing {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 8px;
+        margin-inline-start: 10px;
+      }
+      .naif-tree__trailing:empty {
+        display: none;
       }
       /* The objects' menu, for the pointer (D-5): a quiet ⋯ at the row's end,
          on the row under the pointer and on the active one; never a tab
@@ -933,8 +988,54 @@ export class NaifTree {
    */
   readonly problem = input<NaifProblem | null>(null);
   readonly retry = output<void>();
-  /** The roots, `[]` for none. */
-  protected readonly list = computed(() => this.nodes() ?? []);
+
+  // ── content mode (UIStruct's strct-tree-node) ──
+  /** Every node written in the tree, at any depth, in the order written. */
+  private readonly projected = contentChildren<NaifTreeNode>(
+    forwardRef(() => NaifTreeNode),
+    { descendants: true },
+  );
+  /** The node this tree draws for, when it stands alone outside a tree. */
+  private readonly alone = inject(NAIF_TREE_NODE_ALONE, { optional: true });
+  /**
+   * The written nodes as data — the roots, then each node's own nested in
+   * it — and the component behind every key. Nothing while `nodes` is given.
+   * A node's `expanded` is not in its data, so opening one draws again
+   * without reading the tree anew.
+   */
+  private readonly written = computed<Written>(() => {
+    if (this.nodes() != null) return NOTHING_WRITTEN;
+    const roots = this.alone ? [this.alone] : this.projected().filter((n) => !n.parent);
+    if (!roots.length) return NOTHING_WRITTEN;
+    const by = new Map<NaifTreeId, NaifTreeNode>();
+    const own = new Map<NaifTreeId, NaifTreeNode>();
+    const plain = new Map<NaifTreeId, NaifTreeNode>();
+    const below = (data: NaifTreeNodeData, writer: NaifTreeNode) => {
+      const key = naifTreeKey(data);
+      if (!by.has(key)) by.set(key, writer);
+      for (const child of data.children ?? []) below(child, writer);
+    };
+    const visit = (node: NaifTreeNode) => {
+      const key = node.key();
+      if (!own.has(key)) own.set(key, node);
+      const data = node.node();
+      if (data) return below(data, node);
+      if (!by.has(key)) by.set(key, node);
+      plain.set(key, node);
+      for (const child of node.contentChildNodes()) visit(child);
+    };
+    for (const root of roots) visit(root);
+    return { roots: roots.map((r) => r.drawnData()), by, own, plain };
+  });
+  /** The written nodes that say `expanded`. */
+  private readonly writtenOpen = computed(() => {
+    const open = new Set<NaifTreeId>();
+    for (const [id, node] of this.written().plain) if (node.expanded()) open.add(id);
+    return open;
+  });
+
+  /** The roots — `nodes`, else the nodes written in the tree — `[]` for none. */
+  protected readonly list = computed(() => this.nodes() ?? this.written().roots);
   /** A refresh failed with the tree on screen, or the tree is stale: every state is unknown. */
   protected readonly failed = computed(
     () => (this.problem()?.kind === 'error' && this.list().length > 0) || !!this.stale(),
@@ -952,11 +1053,15 @@ export class NaifTree {
   protected readonly index = computed(() => naifTreeIndex(this.list()));
   /** What the user opened or closed, over what the data says (`expanded`), while `expandedIds` is unset. */
   private readonly overrides = signal<ReadonlyMap<NaifTreeId, boolean>>(new Map());
-  /** The open branches: `expandedIds`, else the data's `expanded` and the user's changes. */
+  /**
+   * The open branches: `expandedIds`, else the data's `expanded` — and the
+   * written nodes' — with the user's changes.
+   */
   protected readonly open = computed<ReadonlySet<NaifTreeId>>(() => {
     const ids = this.expandedIds();
     if (ids != null) return new Set(ids);
     const set = new Set(this.index().expanded);
+    for (const id of this.writtenOpen()) set.add(id);
     for (const [id, on] of this.overrides()) {
       if (on) set.add(id);
       else set.delete(id);
@@ -1061,7 +1166,9 @@ export class NaifTree {
     const state = this.rowState();
     const h = this.rowHeight();
     const failed = this.failed();
-    const hasMenu = !!this.rowAction() || !!this.nodeMenu();
+    const rowAction = !!this.rowAction();
+    const treeMenu = !!this.nodeMenu();
+    const { by: writers, own: written } = this.written();
     const canDrag = this.canDrag();
     const target = this.dropTarget();
     const words = this.words();
@@ -1150,8 +1257,9 @@ export class NaifTree {
         ring,
         inside,
         busy: !!node.loading || (row.branch && row.open && naifTreePending(node)),
-        menu: hasMenu && object,
+        menu: object && (rowAction || treeMenu || !!writers.get(row.id)?.nodeMenu()),
         said,
+        trailing: written.get(row.id)?.trailing() ?? null,
         count: closed && node.count !== undefined ? this.numbers.format(node.count) : null,
         parts: m
           ? {
@@ -1306,6 +1414,35 @@ export class NaifTree {
     return true;
   }
 
+  /**
+   * @internal Whether a node is open (UIStruct: what a node asks its tree).
+   */
+  isNodeOpen(node: NaifTreeNodeData): boolean {
+    return this.open().has(naifTreeKey(node));
+  }
+
+  /**
+   * @internal Open or close a branch, as its arrow does, and say so
+   * (UIStruct: a node's `toggle()`). A leaf has nothing to open.
+   */
+  toggleNode(node: NaifTreeNodeData): void {
+    const id = naifTreeKey(node);
+    const known = this.index().entries.get(id)?.node;
+    if (!known || !(known.children?.length || naifTreePending(known))) return;
+    const open = new Set(this.open());
+    const expanded = !open.has(id);
+    if (expanded) open.add(id);
+    else open.delete(id);
+    this.setOpen(open);
+    this.nodeToggled.emit({ node: known, expanded });
+  }
+
+  /** @internal The row drawn for a key, or `null` while it is not drawn (closed away, out of view). */
+  rowElOf(id: NaifTreeId): HTMLElement | null {
+    const key = this.keyOf.get(id);
+    return key === undefined ? null : this.host.querySelector<HTMLElement>(`#${this.uid}-${key}`);
+  }
+
   /** Close every branch ("collapse all"). The active row climbs to its root. */
   collapseAll(): void {
     if (this.open().size) this.setOpen(new Set());
@@ -1457,13 +1594,21 @@ export class NaifTree {
   /** The right button on a row: its menu, where the pointer pressed (K-46). */
   protected onContextMenu(event: MouseEvent): void {
     const row = this.rowOf(event.target);
-    if (!row || !this.hasMenu() || row.waiting || row.node.kind === 'group') return;
+    if (!row || !this.hasMenu(row.id) || row.waiting || row.node.kind === 'group') return;
     event.preventDefault();
     this.openMenu(row, null, { x: event.clientX, y: event.clientY });
   }
 
-  private hasMenu(): boolean {
-    return !!this.rowAction() || !!this.nodeMenu();
+  private hasMenu(id: NaifTreeId): boolean {
+    return !!this.rowAction() || !!this.menuFrom(id);
+  }
+
+  /**
+   * A row's menu from data: the `nodeMenu` of the node that wrote it, else
+   * — unless a `naifTreeRowAction` template is the tree's menu — the tree's.
+   */
+  private menuFrom(id: NaifTreeId): NaifTreeNodeMenuFn | null {
+    return this.written().by.get(id)?.nodeMenu() ?? (this.rowAction() ? null : this.nodeMenu());
   }
 
   /**
@@ -1477,14 +1622,15 @@ export class NaifTree {
     anchor: HTMLElement | null,
     point: { x: number; y: number } | null = null,
   ): void {
-    if (!this.hasMenu() || row.waiting || row.node.kind === 'group') return;
+    if (!this.hasMenu(row.id) || row.waiting || row.node.kind === 'group') return;
     this.activeId.set(row.id);
-    const fn = this.rowAction() ? null : this.nodeMenu();
+    const fn = this.menuFrom(row.id);
     if (fn) {
       // A menu from data: the menu service's, at the pointer or beside the row.
       const node = row.node;
       const items = fn(node);
       const dom = this.domId(row.id);
+      const writer = this.written().by.get(row.id);
       this.afterRender(() => {
         const at = anchor?.isConnected ? anchor : this.host.querySelector<HTMLElement>(`#${dom}`);
         this.menus.ɵopen(
@@ -1492,7 +1638,10 @@ export class NaifTree {
             ...(point ? point : { anchor: at ?? undefined }),
             items,
             data: node,
-            onSelect: (item) => this.nodeMenuSelect.emit({ node, item }),
+            onSelect: (item) => {
+              writer?.menuChosen({ node, item });
+              this.nodeMenuSelect.emit({ node, item });
+            },
           },
           this.scrollRef()?.nativeElement ?? null,
         );
@@ -1579,27 +1728,29 @@ export class NaifTree {
 
   private toggle(row: NaifTreeRow): void {
     if (!row.branch || this.query()) return;
-    const open = new Set(this.open());
-    if (row.open) open.delete(row.id);
-    else open.add(row.id);
-    this.setOpen(open);
-    this.nodeToggled.emit({ node: row.node, expanded: !row.open });
+    this.toggleNode(row.node);
   }
 
   /**
    * The open branches change: written to `expandedIds` when it is given,
-   * else kept as the user's changes over the data's `expanded`; said with
+   * else kept as the user's changes over the data's `expanded`; a written
+   * node's own `expanded` follows its row either way. Said with
    * `(expandedChange)`.
    */
   private setOpen(next: ReadonlySet<NaifTreeId>): void {
     const list = [...next];
+    const plain = this.written().plain;
     if (this.expandedIds() != null) this.expandedIds.set(list);
     else {
       const seeded = this.index().expanded;
       const overrides = new Map<NaifTreeId, boolean>();
-      for (const id of next) if (!seeded.has(id)) overrides.set(id, true);
-      for (const id of seeded) if (!next.has(id)) overrides.set(id, false);
+      for (const id of next) if (!seeded.has(id) && !plain.has(id)) overrides.set(id, true);
+      for (const id of seeded) if (!next.has(id) && !plain.has(id)) overrides.set(id, false);
       this.overrides.set(overrides);
+    }
+    for (const [id, node] of plain) {
+      const on = next.has(id);
+      if (node.expanded() !== on) node.expanded.set(on);
     }
     this.expandedChange.emit(list);
   }
@@ -1613,6 +1764,8 @@ export class NaifTree {
       return;
     }
     this.selectedId.set(row.id);
+    // The node that wrote the row hears it first, as a node's event rises to its tree.
+    this.written().by.get(row.id)?.chosen(row.node);
     this.nodeActivate.emit(row.node);
     this.nodeActivated.emit(row.node);
   }
@@ -1822,5 +1975,206 @@ export class NaifTree {
     )
       return;
     this.view.set({ top, height });
+  }
+}
+
+/**
+ * A node written in the tree (UIStruct `strct-tree-node`, its content mode):
+ * the tree is told as markup, not data.
+ *
+ *   <naif-tree ariaLabel="Estate">
+ *     <naif-tree-node label="DC1" icon="datacenter" [(expanded)]="open">
+ *       <naif-tree-node label="HV-DC1-N01" icon="host" status="warning" (activated)="show()">
+ *         <naif-badge naifTreeTrailing status="accent">new</naif-badge>
+ *       </naif-tree-node>
+ *     </naif-tree-node>
+ *   </naif-tree>
+ *
+ * The tree reads its nodes as data and draws them as it draws its `nodes`:
+ * the same rows, joining lines, marks, receded rows and rollups, the same
+ * keyboard, selection and menu. A node's inputs are a data node's fields:
+ *
+ * - `status` is its own state (`health`, UIStruct's name, in its four
+ *   words); `badge`, `mode`, `reach`, `power`, `rollup` and `stateLabel` as
+ *   in `NaifTreeNodeData`.
+ * - `[(expanded)]` is its row's: the arrow, → and ← write it back.
+ * - `active` makes it the selected one. Choosing it — a click, Enter,
+ *   Space — says `(activated)`.
+ * - `nodeMenu` gives its own menu (else the tree's); `(nodeMenuSelect)` says
+ *   what was chosen.
+ * - `[naifTreeTrailing]` is set at the end of its row, after the signal.
+ * - `node` makes it a data node (UIStruct's data mode): it draws that
+ *   node and its `children`, not what is written in it, and says
+ *   `(nodeActivate)` for each of its rows.
+ *
+ * Its rows are flat treeitems of the tree's one `role="tree"`, the level,
+ * set size and position counted as written. A node standing alone, outside
+ * a tree, draws itself — and what is written in it — in a tree of its own.
+ */
+@Component({
+  selector: 'naif-tree-node',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [NaifTree],
+  viewProviders: [{ provide: NAIF_TREE_NODE_ALONE, useExisting: forwardRef(() => NaifTreeNode) }],
+  template: `<ng-template #trailing><ng-content select="[naifTreeTrailing]" /></ng-template>
+    <ng-template><ng-content /></ng-template>
+    @if (alone) {
+      <naif-tree [ariaLabel]="typeaheadLabel() || null" />
+    }`,
+  host: { class: 'naif-tree-node' },
+  styles: [
+    `
+      /* Written in a tree, a node is read, never set down: only a node
+         standing alone shows, as the tree it draws. */
+      .naif-tree-node {
+        display: block;
+      }
+    `,
+  ],
+})
+export class NaifTreeNode {
+  private static next = 0;
+  private readonly uid = `naif-tree-node-${NaifTreeNode.next++}`;
+
+  /** A data node (UIStruct's data mode): it is drawn with its `children`; what is written in it is not. */
+  readonly node = input<NaifTreeNodeData | null>(null);
+  /** The name on the row. */
+  readonly label = input('');
+  /** The glyph's name (`host`, `vm`, `datacenter` …); none, no glyph. */
+  readonly icon = input<string | undefined>(undefined);
+  /** The icon's state (UIStruct): off and paused step the row back; warning, critical, unknown mark it. */
+  readonly badge = input<NaifIconBadge>('none');
+  /** The mode the operator put it in: the maintenance glyph. */
+  readonly mode = input<NaifIconMode>('none');
+  /** All a screen reader hears of its states after the name; `''` says nothing. */
+  readonly stateLabel = input<string | undefined>(undefined);
+  /** Whether it can be reached: anything but `ok` steps the row back. */
+  readonly reach = input<NaifTreeReach>('ok');
+  /** Its own power: `off` and `suspended` step the row back. */
+  readonly power = input<NaifTreePower>('on');
+  /** Its own state: warning and critical a filled dot, unknown a dashed ring; the rest draw nothing. */
+  readonly status = input<NaifStatus | NaifStatusExtra | undefined>(undefined);
+  /** UIStruct's name for {@link status}, in its four words (`ok` draws nothing). */
+  readonly health = input<NaifTreeHealth | undefined>(undefined);
+  /** What the alarms under it say while it is closed: the worst, as a ring. */
+  readonly rollup = input<NaifTreeRollup | null>(null);
+  /** It is the selected node. */
+  readonly active = input(false, { transform: booleanAttribute });
+  /** Two-way: `[(expanded)]`, its row is open. */
+  readonly expanded = model(false);
+  /** Its menu from data (the ⋯, the right button, Shift+F10); unset, the tree's. */
+  readonly nodeMenu = input<NaifTreeNodeMenuFn | null>(null);
+  /** It was chosen: a click, Enter or Space on its row. */
+  readonly activated = output<void>();
+  /** A row of its `node` was chosen, with that row's node. */
+  readonly nodeActivate = output<NaifTreeNodeData>();
+  /** UIStruct's name for {@link nodeActivate}; both are emitted. */
+  readonly nodeActivated = output<NaifTreeNodeData>();
+  /** An entry of its menu — or of a row of its `node` — was chosen. */
+  readonly nodeMenuSelect = output<NaifTreeMenuEvent>();
+
+  /** The node it is written in; `null` for a root. */
+  readonly parent: NaifTreeNode | null = inject(NaifTreeNode, { optional: true, skipSelf: true });
+  /** Its depth, from 1 for a root: its row's `aria-level`. */
+  readonly level: number = (this.parent?.level ?? 0) + 1;
+
+  private readonly tree = inject(NaifTree, { optional: true });
+  /** Outside a tree and outside another node: it draws a tree of its own. */
+  protected readonly alone = !this.tree && !this.parent;
+  private readonly own = viewChild(NaifTree);
+  /** The tree that draws it: the one it is written in, else the one it — or its root — stands alone in. */
+  private readonly drawer: Signal<NaifTree | null> = computed(
+    () => this.tree ?? (this.parent ? this.parent.drawer() : (this.own() ?? null)),
+  );
+  private readonly descendants = contentChildren(NaifTreeNode, { descendants: true });
+  /** The nodes written right in it, in order, through any wrapper. */
+  private readonly children: Signal<readonly NaifTreeNode[]> = computed(() =>
+    this.descendants().filter((n) => n.parent === this),
+  );
+
+  /** @internal Its `[naifTreeTrailing]`, for the tree to set at the row's end. */
+  readonly trailing = viewChild<TemplateRef<unknown>>('trailing');
+  /** @internal Its key in the tree: its `node`'s, else one of its own. */
+  readonly key = computed(() => {
+    const data = this.node();
+    return data ? naifTreeKey(data) : this.uid;
+  });
+  /** @internal What the tree draws for it: `node`, else its inputs and the nodes written in it. */
+  readonly drawnData: Signal<NaifTreeNodeData> = computed(() => {
+    const data = this.node();
+    if (data) return data;
+    const children = this.children().map((c) => c.drawnData());
+    const rollup = this.rollup();
+    return {
+      id: this.uid,
+      label: this.label(),
+      icon: this.icon(),
+      status: this.status(),
+      health: this.health(),
+      badge: this.badge(),
+      mode: this.mode(),
+      stateLabel: this.stateLabel(),
+      reach: this.reach(),
+      power: this.power(),
+      ...(rollup ? { rollup } : {}),
+      active: this.active(),
+      ...(children.length ? { children } : {}),
+    };
+  });
+
+  /** It has nodes under it: written in it, or its `node`'s (`hasChildren` too). */
+  readonly hasChildren = computed(() => {
+    const data = this.node();
+    if (!data) return this.children().length > 0;
+    const count = data.children?.length ?? 0;
+    return data.hasChildren !== undefined ? data.hasChildren || count > 0 : count > 0;
+  });
+
+  /** Its row is open: its tree's word, else its own `expanded`. */
+  readonly isOpen = computed(() => {
+    const tree = this.drawer();
+    if (tree) return tree.isNodeOpen(this.drawnData());
+    return this.node()?.expanded ?? this.expanded();
+  });
+
+  /** Open or close it, as its arrow does. */
+  toggle(): void {
+    const tree = this.drawer();
+    if (tree) tree.toggleNode(this.drawnData());
+    else this.expanded.update((open) => !open);
+  }
+
+  /** The nodes written right in it, in order (UIStruct: its siblings' count, for the tree). */
+  contentChildNodes(): readonly NaifTreeNode[] {
+    return this.children();
+  }
+
+  /** The name the tree's typeahead matches. */
+  typeaheadLabel(): string {
+    return this.node()?.label ?? this.label();
+  }
+
+  /**
+   * Its row as drawn, or `null` while it is not (closed away, out of view).
+   * The row is not a tab stop: the tree is, and names its active row.
+   */
+  rowEl(): HTMLElement | null {
+    return this.drawer()?.rowElOf(this.key()) ?? null;
+  }
+
+  /** @internal Its tree chose a row it wrote: its own, or one of its `node`'s. */
+  chosen(row: NaifTreeNodeData): void {
+    if (!this.node()) {
+      this.activated.emit();
+      return;
+    }
+    this.nodeActivate.emit(row);
+    this.nodeActivated.emit(row);
+  }
+
+  /** @internal An entry of the menu of a row it wrote was chosen. */
+  menuChosen(event: NaifTreeMenuEvent): void {
+    this.nodeMenuSelect.emit(event);
   }
 }
