@@ -13,7 +13,12 @@ import {
 } from '@angular/core';
 import { NaifButton } from '@akcelik/naif/button';
 import type { NaifIconKey } from '@akcelik/naif/icon';
-import { NaifMenu, NaifMenuDivider, NaifMenuFocus, NaifMenuItem } from '@akcelik/naif/menu';
+import {
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifMenuFocus,
+  NaifDropdownItem,
+} from '@akcelik/naif/menu';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -60,7 +65,7 @@ let nextId = 0;
 /**
  * An application's menu strip — File · Edit · View — for a console dense
  * with tools (UIStruct `strct-menubar`, decision K-55). Its menus are Naif's
- * own (`naif-menu`), built from the data:
+ * own (`naif-dropdown`), built from the data:
  *
  *   <naif-menubar aria-label="Console menu" [menus]="menus" (picked)="run($event)" />
  *
@@ -77,7 +82,7 @@ let nextId = 0;
   selector: 'naif-menubar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifMenu, NaifMenuItem, NaifMenuDivider, NaifTooltip],
+  imports: [NaifButton, NaifDropdown, NaifDropdownItem, NaifDropdownDivider, NaifTooltip],
   template: `<div
       class="naif-menubar__bar"
       role="menubar"
@@ -104,15 +109,15 @@ let nextId = 0;
       }
     </div>
     @for (menu of menus(); track menu.id; let m = $index) {
-      <naif-menu [id]="menuId(m)">
+      <naif-dropdown [id]="menuId(m)">
         @for (item of menu.items; track $index; let i = $index) {
           @if (item.divider) {
-            <naif-menu-divider />
+            <naif-dropdown-divider />
           } @else {
             <button
-              naif-menu-item
+              naifDropdownItem
               [icon]="item.icon"
-              [danger]="!!item.critical"
+              [critical]="!!item.critical"
               [disabled]="!!item.disabled"
               [disabledReason]="item.disabled ? (item.hint ?? '') : ''"
               [naifTooltip]="item.disabled ? '' : (item.hint ?? '')"
@@ -123,18 +128,18 @@ let nextId = 0;
             </button>
           }
         }
-      </naif-menu>
+      </naif-dropdown>
       @for (item of menu.items; track $index; let i = $index) {
         @if (!item.divider && item.children?.length) {
-          <naif-menu [id]="subId(m, i)">
+          <naif-dropdown [id]="subId(m, i)">
             @for (child of item.children; track $index) {
               @if (child.divider) {
-                <naif-menu-divider />
+                <naif-dropdown-divider />
               } @else {
                 <button
-                  naif-menu-item
+                  naifDropdownItem
                   [icon]="child.icon"
-                  [danger]="!!child.critical"
+                  [critical]="!!child.critical"
                   [disabled]="!!child.disabled"
                   [disabledReason]="child.disabled ? (child.hint ?? '') : ''"
                   [naifTooltip]="child.disabled ? '' : (child.hint ?? '')"
@@ -144,7 +149,7 @@ let nextId = 0;
                 </button>
               }
             }
-          </naif-menu>
+          </naif-dropdown>
         }
       }
     }`,
@@ -197,10 +202,10 @@ export class NaifMenubar {
 
   /** The title that holds the bar's one tab stop. */
   protected readonly focusIndex = signal(0);
-  private readonly panels = viewChildren(NaifMenu);
+  private readonly panels = viewChildren(NaifDropdown);
   /** The menu open now, by its place in the bar; null while none is. */
   protected readonly openIndex = computed(() => {
-    const open = this.panels().find((p) => p.isOpen() && this.isTop(p.id()));
+    const open = this.panels().find((p) => p.open() && this.isTop(p.id()));
     return open ? Number(open.id().slice(`${this.uid}-menu-`.length)) : null;
   });
 
@@ -218,11 +223,11 @@ export class NaifMenubar {
   }
 
   /** The submenu of entry `i` of menu `m`. */
-  protected sub(m: number, i: number): NaifMenu | null {
+  protected sub(m: number, i: number): NaifDropdown | null {
     const id = this.subId(m, i);
     return this.panels().find((p) => p.id() === id) ?? null;
   }
-  private panel(i: number): NaifMenu | undefined {
+  private panel(i: number): NaifDropdown | undefined {
     const id = this.menuId(i);
     return this.panels().find((p) => p.id() === id);
   }
@@ -246,7 +251,7 @@ export class NaifMenubar {
     const top = this.top(at);
     if (!top) return;
     this.focusIndex.set(at);
-    this.panel(at)?.open(top, focus);
+    this.panel(at)?.openFrom(top, focus);
   }
 
   protected pick(menu: NaifMenubarItem, item: NaifMenubarEntry): void {
@@ -305,7 +310,8 @@ export class NaifMenubar {
    */
   protected onMenuKey(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!(event.target instanceof Element) || !event.target.closest('.naif-menu')) return;
+    if (!(event.target instanceof Element) || !event.target.closest('.naif-dropdown__panel'))
+      return;
     const open = this.openIndex();
     if (open === null) return;
     const next = this.turned() ? 'ArrowLeft' : 'ArrowRight';

@@ -8,8 +8,8 @@ import {
   NaifTree,
   NaifTreeId,
   NaifTreeNode,
-  NaifMenu,
-  NaifMenuItem,
+  NaifDropdown,
+  NaifDropdownItem,
   NaifProblem,
   NaifTreePanel,
   NaifTreeRowAction,
@@ -161,8 +161,8 @@ const NORMAL: Record<string, string> = {
     NaifTreePanel,
     NaifTreeRowAction,
     NaifTreeRowMenu,
-    NaifMenu,
-    NaifMenuItem,
+    NaifDropdown,
+    NaifDropdownItem,
     NaifCard,
     NaifCardContext,
   ],
@@ -371,14 +371,14 @@ if (d &gt; 0)
               (loadChildren)="fetchChildren($event)"
             >
               <ng-template naifTreeRowAction let-node>
-                <naif-menu naifTreeRowMenu [context]="node.name">
-                  <button naif-menu-item icon="refresh" (click)="did('Refresh', node)">
+                <naif-dropdown naifTreeRowMenu [title]="node.name">
+                  <button naifDropdownItem icon="refresh" (click)="did('Refresh', node)">
                     Refresh
                   </button>
-                  <button naif-menu-item (click)="did('Put in maintenance', node)">
+                  <button naifDropdownItem (click)="did('Put in maintenance', node)">
                     Put in maintenance
                   </button>
-                </naif-menu>
+                </naif-dropdown>
               </ng-template>
             </naif-tree>
           </naif-tree-panel>

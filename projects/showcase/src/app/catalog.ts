@@ -326,12 +326,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifLayer naifPlace popover position katman',
   },
   {
-    name: 'Menu',
+    name: 'Dropdown',
     section: '§17',
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifMenu NaifMenuItem NaifMenuTrigger NaifContextMenu naif-menu naifContextMenu context menu right click sağ tık bağlam menüsü menü',
+    keys: 'NaifDropdown NaifDropdownTrigger NaifDropdownItem NaifDropdownGroup NaifDropdownDivider NaifDropdownItemAction NaifDropdownItemIcon NaifDropdownItemLabel NaifDropdownItemDescription NaifMenuItem NaifMenuService NaifMenuOpenOptions NaifContextMenuTrigger naif-dropdown naif-dropdown-item naifDropdownTrigger naifContextMenu strct-dropdown StrctMenuService menu context menu right click popover sağ tık bağlam menüsü menü açılır',
   },
   {
     name: 'Select panel',

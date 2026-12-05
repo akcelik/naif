@@ -51,7 +51,7 @@ function setup() {
   const tops = () => [...el.querySelectorAll<HTMLButtonElement>('.naif-menubar__top')];
   const menu = (i: number) =>
     el.querySelector<HTMLElement>(`#${tops()[i].getAttribute('aria-controls')}`)!;
-  const items = (i: number) => [...menu(i).querySelectorAll<HTMLElement>('[naif-menu-item]')];
+  const items = (i: number) => [...menu(i).querySelectorAll<HTMLElement>('[naifDropdownItem]')];
   return { fixture, host: fixture.componentInstance, el, settle, tops, menu, items };
 }
 
@@ -123,7 +123,7 @@ describe('NaifMenubar', () => {
     expect(active()).toBe(tops()[0]);
     key('ArrowUp');
     settle();
-    expect(words(active().querySelector('.naif-menu-item__label'))).toBe('Delete');
+    expect(words(active().querySelector('.naif-dropdown-item__label'))).toBe('Delete');
     key('Escape');
     settle();
     const enter = key('Enter');
@@ -191,7 +191,7 @@ describe('NaifMenubar', () => {
     off.click();
     settle();
     expect(host.picks.length).toBe(0);
-    expect(items(0)[3].classList).toContain('naif-menu-item--danger');
+    expect(items(0)[3].classList).toContain('naif-dropdown-item--critical');
   });
 
   it('gives an entry with a submenu no pick of its own', () => {

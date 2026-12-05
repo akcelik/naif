@@ -20,11 +20,11 @@ import {
 } from '@akcelik/naif/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import {
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
-  NaifMenuItemDescription,
-  NaifMenuTrigger,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
+  NaifDropdownItemDescription,
+  NaifDropdownTrigger,
 } from '@akcelik/naif/menu';
 import { NaifStatus, type NaifStatusState } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
@@ -92,11 +92,11 @@ export interface NaifProductItem {
     RouterLink,
     NaifButton,
     NaifIcon,
-    NaifMenu,
-    NaifMenuDivider,
-    NaifMenuItem,
-    NaifMenuItemDescription,
-    NaifMenuTrigger,
+    NaifDropdown,
+    NaifDropdownDivider,
+    NaifDropdownItem,
+    NaifDropdownItemDescription,
+    NaifDropdownTrigger,
     NaifStatus,
   ],
   template: `
@@ -117,7 +117,7 @@ export interface NaifProductItem {
         icon="chev-d"
         iconPosition="end"
         [attr.aria-label]="chipName()"
-        [naifMenuTrigger]="menu"
+        [naifDropdownTrigger]="menu"
       >
         <ng-container *ngTemplateOutlet="chipBody" />
       </button>
@@ -126,13 +126,13 @@ export interface NaifProductItem {
         <ng-container *ngTemplateOutlet="chipBody" />
       </span>
     }
-    <naif-menu #menu (opened)="opened.emit()">
+    <naif-dropdown #menu (opened)="opened.emit()">
       <!-- The lines are written inside the menu, so the menu finds them, and
            whole in each branch, so the description reaches its slot. -->
       <ng-template #row let-item>
         @if (item.routerLink !== undefined && !item.disabled) {
           <a
-            naif-menu-item
+            naifDropdownItem
             [icon]="item.icon"
             [selected]="item.id === current()"
             [routerLink]="routes().get(item)!.commands"
@@ -143,16 +143,16 @@ export interface NaifProductItem {
           >
             {{ item.name }}
             @if (item.description && item.status) {
-              <naif-status naifMenuItemDescription [state]="item.status">{{
+              <naif-status naifDropdownItemDescription [state]="item.status">{{
                 item.description
               }}</naif-status>
             } @else if (item.description) {
-              <span naifMenuItemDescription>{{ item.description }}</span>
+              <span naifDropdownItemDescription>{{ item.description }}</span>
             }
           </a>
         } @else if (item.href && !item.disabled) {
           <a
-            naif-menu-item
+            naifDropdownItem
             [icon]="item.icon"
             [selected]="item.id === current()"
             [attr.href]="item.href"
@@ -161,16 +161,16 @@ export interface NaifProductItem {
           >
             {{ item.name }}
             @if (item.description && item.status) {
-              <naif-status naifMenuItemDescription [state]="item.status">{{
+              <naif-status naifDropdownItemDescription [state]="item.status">{{
                 item.description
               }}</naif-status>
             } @else if (item.description) {
-              <span naifMenuItemDescription>{{ item.description }}</span>
+              <span naifDropdownItemDescription>{{ item.description }}</span>
             }
           </a>
         } @else {
           <button
-            naif-menu-item
+            naifDropdownItem
             [icon]="item.icon"
             [selected]="item.id === current()"
             [disabled]="!!item.disabled"
@@ -180,11 +180,11 @@ export interface NaifProductItem {
           >
             {{ item.name }}
             @if (item.description && item.status) {
-              <naif-status naifMenuItemDescription [state]="item.status">{{
+              <naif-status naifDropdownItemDescription [state]="item.status">{{
                 item.description
               }}</naif-status>
             } @else if (item.description) {
-              <span naifMenuItemDescription>{{ item.description }}</span>
+              <span naifDropdownItemDescription>{{ item.description }}</span>
             }
           </button>
         }
@@ -194,12 +194,12 @@ export interface NaifProductItem {
         <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
       }
       @if (footerItems().length) {
-        <naif-menu-divider />
+        <naif-dropdown-divider />
         @for (item of footerItems(); track item.id) {
           <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
         }
       }
-    </naif-menu>
+    </naif-dropdown>
   `,
   host: { class: 'naif-product-switcher' },
   styles: [

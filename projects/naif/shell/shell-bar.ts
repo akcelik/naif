@@ -29,7 +29,7 @@ import { NaifShell } from './shell';
  *     </naif-field>
  *     <button naif-button variant="ghost" size="s" (click)="tasks.showPanel(true)">2 tasks running</button>
  *     <button naif-button variant="ghost" icon="bell" iconOnly aria-label="Notifications"></button>
- *     <button naif-button variant="ghost" size="s" icon="user" [naifMenuTrigger]="user">ops-compute</button>
+ *     <button naif-button variant="ghost" size="s" icon="user" [naifDropdownTrigger]="user">ops-compute</button>
  *   </header>
  *
  * Under 720 px a menu button takes the rail's place: it opens the drawer

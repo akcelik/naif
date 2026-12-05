@@ -4,10 +4,10 @@ import {
   NaifAlertActions,
   NaifBreadcrumb,
   NaifButton,
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
-  NaifMenuTrigger,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
+  NaifDropdownTrigger,
   NaifPageHeader,
   NaifStat,
   NaifStatStrip,
@@ -32,10 +32,10 @@ import { VG_SECTIONS } from './tabs.section';
     NaifAlertActions,
     NaifBreadcrumb,
     NaifButton,
-    NaifMenu,
-    NaifMenuDivider,
-    NaifMenuItem,
-    NaifMenuTrigger,
+    NaifDropdown,
+    NaifDropdownDivider,
+    NaifDropdownItem,
+    NaifDropdownTrigger,
     NaifPageHeader,
     NaifStat,
     NaifStatStrip,
@@ -154,7 +154,7 @@ import { VG_SECTIONS } from './tabs.section';
                 icon="more"
                 iconOnly
                 aria-label="More actions"
-                [naifMenuTrigger]="more"
+                [naifDropdownTrigger]="more"
               ></button>
             </naif-page-header>
             <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
@@ -201,12 +201,12 @@ import { VG_SECTIONS } from './tabs.section';
               </span>
             </naif-alert>
           </div>
-          <naif-menu #more context="Volume group · DC2.TnD.VG.01">
-            <button naif-menu-item icon="download">Export inventory</button>
-            <button naif-menu-item icon="pencil">Rename…</button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="trash" danger>Remove volume group…</button>
-          </naif-menu>
+          <naif-dropdown #more title="Volume group · DC2.TnD.VG.01">
+            <button naifDropdownItem icon="download">Export inventory</button>
+            <button naifDropdownItem icon="pencil">Rename…</button>
+            <naif-dropdown-divider />
+            <button naifDropdownItem icon="trash" critical>Remove volume group…</button>
+          </naif-dropdown>
         </ng-template>
       </app-demo>
 

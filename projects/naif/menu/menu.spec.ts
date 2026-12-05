@@ -1,38 +1,44 @@
-import { Component, signal } from '@angular/core';
+import { ApplicationRef, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
-  NaifContextMenu,
-  NaifMenu,
-  NaifMenuDivider,
+  NaifContextMenuTrigger,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownGroup,
+  NaifDropdownItem,
+  NaifDropdownItemAction,
+  NaifDropdownItemDescription,
+  NaifDropdownItemIcon,
+  NaifDropdownItemLabel,
+  NaifDropdownTrigger,
   NaifMenuItem,
-  NaifMenuItemDescription,
-  NaifMenuTrigger,
+  NaifMenuService,
 } from './menu';
 
 @Component({
-  imports: [NaifMenu, NaifMenuItem, NaifMenuDivider, NaifMenuTrigger],
+  imports: [NaifDropdown, NaifDropdownItem, NaifDropdownDivider, NaifDropdownTrigger],
   template: `
-    <button id="trigger" [naifMenuTrigger]="actions">Actions</button>
-    <naif-menu #actions id="actions" context="VM · SQL-PRD-01" (closed)="closings = closings + 1">
-      <button naif-menu-item icon="console" shortcut="Ctrl+↵" (click)="ran('console')">
+    <button id="trigger" [naifDropdownTrigger]="actions">Actions</button>
+    <naif-dropdown #actions id="actions" title="VM · SQL-PRD-01" (closed)="closings = closings + 1">
+      <button naifDropdownItem icon="console" shortcut="Ctrl+↵" (click)="ran('console')">
         Open console
       </button>
-      <button naif-menu-item icon="migrate" [naifSubmenu]="hosts">Live migrate to</button>
-      <button naif-menu-item icon="ckpt" (click)="ran('checkpoint')">Create checkpoint</button>
-      <naif-menu-divider />
-      <button naif-menu-item icon="power" danger (click)="ran('shutdown')">Shut down…</button>
-      <button naif-menu-item icon="stop" disabledReason="operator only" (click)="ran('turnoff')">
+      <button naifDropdownItem icon="migrate" [naifSubmenu]="hosts">Live migrate to</button>
+      <button naifDropdownItem icon="ckpt" (click)="ran('checkpoint')">Create checkpoint</button>
+      <naif-dropdown-divider />
+      <button naifDropdownItem icon="power" critical (click)="ran('shutdown')">Shut down…</button>
+      <button naifDropdownItem icon="stop" disabledReason="operator only" (click)="ran('turnoff')">
         Turn off
       </button>
-    </naif-menu>
-    <naif-menu #hosts id="hosts" aria-label="Hosts">
-      <button naif-menu-item (click)="ran('n02')">HV-DC2-N02</button>
-      <button naif-menu-item note="current" disabled>HV-DC2-N03</button>
-      <button naif-menu-item (click)="ran('n04')">HV-DC2-N04</button>
-    </naif-menu>
-    <naif-menu inline aria-label="Row actions">
-      <button naif-menu-item>Open console</button>
-    </naif-menu>
+    </naif-dropdown>
+    <naif-dropdown #hosts id="hosts" aria-label="Hosts">
+      <button naifDropdownItem (click)="ran('n02')">HV-DC2-N02</button>
+      <button naifDropdownItem hint="current" disabled>HV-DC2-N03</button>
+      <button naifDropdownItem (click)="ran('n04')">HV-DC2-N04</button>
+    </naif-dropdown>
+    <naif-dropdown inline aria-label="Row actions">
+      <button naifDropdownItem>Open console</button>
+    </naif-dropdown>
     <button id="outside">Elsewhere</button>
   `,
 })
@@ -52,7 +58,7 @@ const key = (k: string, target: Element | null = document.activeElement) => {
 const press = (el: Element) => el.dispatchEvent(new Event('pointerdown', { bubbles: true }));
 const active = () => document.activeElement as HTMLElement;
 const words = (el: Element | null) =>
-  (el?.querySelector('.naif-menu-item__label')?.textContent ?? '').trim();
+  (el?.querySelector('.naif-dropdown-item__label')?.textContent ?? '').trim();
 
 function setup() {
   const fixture = TestBed.createComponent(Host);
@@ -61,8 +67,8 @@ function setup() {
   const trigger = el.querySelector<HTMLButtonElement>('#trigger')!;
   const menu = el.querySelector<HTMLElement>('#actions')!;
   const sub = el.querySelector<HTMLElement>('#hosts')!;
-  const items = [...menu.querySelectorAll<HTMLButtonElement>('[naif-menu-item]')];
-  const subItems = [...sub.querySelectorAll<HTMLButtonElement>('[naif-menu-item]')];
+  const items = [...menu.querySelectorAll<HTMLButtonElement>('[naifDropdownItem]')];
+  const subItems = [...sub.querySelectorAll<HTMLButtonElement>('[naifDropdownItem]')];
   const settle = () => fixture.detectChanges();
   return {
     fixture,
@@ -77,7 +83,7 @@ function setup() {
   };
 }
 
-describe('NaifMenu', () => {
+describe('NaifDropdown', () => {
   it('speaks ARIA: a menu button, a menu, its items and a separator', () => {
     const { el, trigger, menu, items, sub } = setup();
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
@@ -85,25 +91,25 @@ describe('NaifMenu', () => {
     expect(trigger.getAttribute('aria-controls')).toBe('actions');
     expect(menu.getAttribute('role')).toBe('menu');
     expect(menu.classList).toContain('naif-layer');
-    const context = menu.querySelector('.naif-menu__context')!;
+    const context = menu.querySelector('.naif-dropdown__title')!;
     expect(context.textContent?.trim()).toBe('VM · SQL-PRD-01');
     expect(
-      context.querySelector('.naif-menu__context-name')?.textContent,
+      context.querySelector('.naif-dropdown__title-name')?.textContent,
       'the name apart, out of the LABEL’s uppercase (K-16)',
     ).toBe('SQL-PRD-01');
-    expect(menu.getAttribute('aria-labelledby'), 'named by its context').toBe(context.id);
+    expect(menu.getAttribute('aria-labelledby'), 'named by its title').toBe(context.id);
     expect(sub.hasAttribute('aria-labelledby'), 'its own aria-label names it').toBe(false);
     for (const item of items) {
       expect(item.getAttribute('role')).toBe('menuitem');
       expect(item.getAttribute('tabindex')).toBe('-1');
       expect(item.getAttribute('type')).toBe('button');
     }
-    expect(el.querySelector('naif-menu-divider')!.getAttribute('role')).toBe('separator');
+    expect(el.querySelector('naif-dropdown-divider')!.getAttribute('role')).toBe('separator');
     expect(items[1].getAttribute('aria-haspopup')).toBe('menu');
     expect(items[1].getAttribute('aria-expanded')).toBe('false');
     expect(items[1].getAttribute('aria-controls')).toBe('hosts');
-    expect(items[0].querySelector('.naif-menu-item__aside--key')?.textContent).toBe('Ctrl+↵');
-    expect(items[3].classList).toContain('naif-menu-item--danger');
+    expect(items[0].querySelector('.naif-dropdown-item__aside--key')?.textContent).toBe('Ctrl+↵');
+    expect(items[3].classList).toContain('naif-dropdown-item--critical');
   });
 
   it('an unauthorised item stays, says why and is not hidden', () => {
@@ -111,7 +117,7 @@ describe('NaifMenu', () => {
     const off = items[4];
     expect(off.getAttribute('aria-disabled')).toBe('true');
     expect(off.disabled, 'never the native attribute').toBe(false);
-    const reason = off.querySelector('.naif-menu-item__aside')!;
+    const reason = off.querySelector('.naif-dropdown-item__aside')!;
     expect(reason.textContent?.trim()).toBe('operator only');
     expect(off.getAttribute('aria-describedby')).toBe(reason.id);
   });
@@ -320,7 +326,7 @@ describe('NaifMenu', () => {
 
   it('inline: drawn open in the page, with no layer', () => {
     const { el } = setup();
-    const inline = el.querySelectorAll<HTMLElement>('naif-menu')[2];
+    const inline = el.querySelectorAll<HTMLElement>('.naif-dropdown__panel')[2];
     expect(inline.classList).toContain('naif-layer--inline');
     expect(inline.hidden).toBe(false);
     expect(inline.hasAttribute('popover')).toBe(false);
@@ -329,9 +335,9 @@ describe('NaifMenu', () => {
 
   it('a menu named by nothing else is named by what opened it', () => {
     @Component({
-      imports: [NaifMenu, NaifMenuItem, NaifMenuTrigger],
-      template: `<button [naifMenuTrigger]="m">More</button>
-        <naif-menu #m><button naif-menu-item>Rename</button></naif-menu>`,
+      imports: [NaifDropdown, NaifDropdownItem, NaifDropdownTrigger],
+      template: `<button [naifDropdownTrigger]="m">More</button>
+        <naif-dropdown #m><button naifDropdownItem>Rename</button></naif-dropdown>`,
     })
     class Plain {}
     const fixture = TestBed.createComponent(Plain);
@@ -339,25 +345,25 @@ describe('NaifMenu', () => {
     const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
     button.click();
     fixture.detectChanges();
-    const menu = (fixture.nativeElement as HTMLElement).querySelector('naif-menu')!;
+    const menu = (fixture.nativeElement as HTMLElement).querySelector('.naif-dropdown__panel')!;
     expect(button.id).toBeTruthy();
     expect(menu.getAttribute('aria-labelledby')).toBe(button.id);
   });
 });
 
 @Component({
-  imports: [NaifMenu, NaifMenuItem, NaifMenuTrigger, NaifContextMenu],
+  imports: [NaifDropdown, NaifDropdownItem, NaifDropdownTrigger, NaifContextMenuTrigger],
   template: `
     <div id="row" [naifContextMenu]="on() ? vm : null">
       <a id="link" href="#vm">SQL-PRD-01</a>
       <span id="plain">Running on HV-DC2-N04</span>
       <input id="field" aria-label="Note" />
     </div>
-    <button id="more" aria-label="Actions for SQL-PRD-01" [naifMenuTrigger]="vm"></button>
-    <naif-menu #vm id="vm" context="VM · SQL-PRD-01">
-      <button naif-menu-item (click)="log.push('console')">Open console</button>
-      <button naif-menu-item (click)="log.push('checkpoint')">Create checkpoint</button>
-    </naif-menu>
+    <button id="more" aria-label="Actions for SQL-PRD-01" [naifDropdownTrigger]="vm"></button>
+    <naif-dropdown #vm id="vm" title="VM · SQL-PRD-01">
+      <button naifDropdownItem (click)="log.push('console')">Open console</button>
+      <button naifDropdownItem (click)="log.push('checkpoint')">Create checkpoint</button>
+    </naif-dropdown>
   `,
 })
 class ContextHost {
@@ -365,7 +371,7 @@ class ContextHost {
   log: string[] = [];
 }
 
-describe('NaifContextMenu (K-46)', () => {
+describe('NaifContextMenuTrigger (K-46)', () => {
   function context() {
     const fixture = TestBed.createComponent(ContextHost);
     fixture.detectChanges();
@@ -383,7 +389,7 @@ describe('NaifContextMenu (K-46)', () => {
       fixture.detectChanges();
       return event;
     };
-    const items = [...q('#vm').querySelectorAll<HTMLButtonElement>('[naif-menu-item]')];
+    const items = [...q('#vm').querySelectorAll<HTMLButtonElement>('[naifDropdownItem]')];
     return { fixture, host: fixture.componentInstance, q, right, items, menu: q('#vm') };
   }
   afterEach(() => document.getSelection()?.removeAllRanges());
@@ -483,25 +489,25 @@ describe('NaifContextMenu (K-46)', () => {
 });
 
 @Component({
-  imports: [NaifMenu, NaifMenuItem, NaifMenuItemDescription],
-  template: `<naif-menu inline aria-label="Products">
-    <a naif-menu-item href="/backup" [selected]="true" (click)="$event.preventDefault()">
+  imports: [NaifDropdown, NaifDropdownItem, NaifDropdownItemDescription],
+  template: `<naif-dropdown inline aria-label="Products">
+    <a naifDropdownItem href="/backup" [selected]="true" (click)="$event.preventDefault()">
       Backup
-      <span naifMenuItemDescription>2 VMs past RPO</span>
+      <span naifDropdownItemDescription>2 VMs past RPO</span>
     </a>
-    <a naif-menu-item href="/recovery" [selected]="false">Site Recovery</a>
-    <a naif-menu-item href="/admin" disabledReason="Administrators only">Administration</a>
-    <button naif-menu-item>Sign out</button>
-  </naif-menu>`,
+    <a naifDropdownItem href="/recovery" [selected]="false">Site Recovery</a>
+    <a naifDropdownItem href="/admin" disabledReason="Administrators only">Administration</a>
+    <button naifDropdownItem>Sign out</button>
+  </naif-dropdown>`,
 })
 class Chooser {}
 
-describe('NaifMenuItem as a link and one of a set (K-55)', () => {
+describe('NaifDropdownItem as a link and one of a set (K-55)', () => {
   function chooser() {
     const fixture = TestBed.createComponent(Chooser);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    return [...el.querySelectorAll<HTMLElement>('[naif-menu-item]')];
+    return [...el.querySelectorAll<HTMLElement>('[naifDropdownItem]')];
   }
 
   it('a link is an item that goes somewhere, with no button type', () => {
@@ -517,20 +523,20 @@ describe('NaifMenuItem as a link and one of a set (K-55)', () => {
     const [backup, recovery, admin] = chooser();
     expect(backup.getAttribute('role')).toBe('menuitemradio');
     expect(backup.getAttribute('aria-checked')).toBe('true');
-    expect(backup.classList).toContain('naif-menu-item--selected');
-    expect(backup.querySelector('.naif-menu-item__check')).not.toBeNull();
+    expect(backup.classList).toContain('naif-dropdown-item--selected');
+    expect(backup.querySelector('.naif-dropdown-item__check')).not.toBeNull();
     expect(recovery.getAttribute('role')).toBe('menuitemradio');
     expect(recovery.getAttribute('aria-checked')).toBe('false');
-    expect(recovery.querySelector('.naif-menu-item__check')).toBeNull();
+    expect(recovery.querySelector('.naif-dropdown-item__check')).toBeNull();
     expect(admin.getAttribute('role')).toBe('menuitem');
     expect(admin.hasAttribute('aria-checked')).toBe(false);
   });
 
   it('a second line sits under the words, outside them', () => {
     const [backup] = chooser();
-    const line = backup.querySelector('.naif-menu-item__description')!;
+    const line = backup.querySelector('.naif-dropdown-item__description')!;
     expect(line.textContent).toContain('2 VMs past RPO');
-    expect(backup.querySelector('.naif-menu-item__label')!.textContent!.trim()).toBe('Backup');
+    expect(backup.querySelector('.naif-dropdown-item__label')!.textContent!.trim()).toBe('Backup');
   });
 
   it('a link that cannot run follows no click, middle or not', () => {
@@ -542,5 +548,392 @@ describe('NaifMenuItem as a link and one of a set (K-55)', () => {
     const middle = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 });
     admin.dispatchEvent(middle);
     expect(middle.defaultPrevented).toBe(true);
+  });
+});
+
+@Component({
+  imports: [
+    NaifDropdown,
+    NaifDropdownItem,
+    NaifDropdownTrigger,
+    NaifDropdownDivider,
+    NaifDropdownGroup,
+    NaifDropdownItemAction,
+    NaifDropdownItemIcon,
+    NaifDropdownItemLabel,
+    NaifDropdownItemDescription,
+  ],
+  template: `
+    <naif-dropdown align="end" id="views" aria-label="Saved views">
+      <button id="open-views" naifDropdownTrigger>Views</button>
+      <naif-dropdown-group label="Saved">
+        <naif-dropdown-item id="last-week" (click)="log.push('open')">
+          <span naifDropdownItemIcon tone="var(--app-tone)">◆</span>
+          <span naifDropdownItemLabel>Last week</span>
+          <span naifDropdownItemDescription>12 alarms</span>
+          <button id="forget" naifDropdownItemAction (click)="log.push('forget')">×</button>
+        </naif-dropdown-item>
+        <naif-dropdown-item id="clone" disabled hint="Power off the VM to clone it">
+          Clone
+        </naif-dropdown-item>
+      </naif-dropdown-group>
+      <naif-dropdown-divider />
+      <naif-dropdown-group label="Manage">
+        <naif-dropdown-item id="delete" critical (click)="log.push('delete')">
+          Delete
+        </naif-dropdown-item>
+      </naif-dropdown-group>
+    </naif-dropdown>
+    <naif-dropdown popover popoverLabel="Filters" [focusable]="focusable()">
+      <button id="open-filters" naifDropdownTrigger>Filters</button>
+      <label>Severity <input id="severity" /></label>
+      <naif-dropdown-item id="only-mine">Only mine</naif-dropdown-item>
+    </naif-dropdown>
+  `,
+})
+class Shaped {
+  log: string[] = [];
+  focusable = signal(false);
+}
+
+describe('NaifDropdown, as UIStruct writes it', () => {
+  function shaped() {
+    const fixture = TestBed.createComponent(Shaped);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const q = <T extends HTMLElement = HTMLElement>(s: string) => el.querySelector(s) as T;
+    const settle = () => fixture.detectChanges();
+    const panels = [...el.querySelectorAll<HTMLElement>('.naif-dropdown__panel')];
+    const dropdowns = fixture.debugElement
+      .queryAll((d) => d.name === 'naif-dropdown')
+      .map((d) => d.componentInstance as NaifDropdown);
+    return { fixture, host: fixture.componentInstance, el, q, settle, panels, dropdowns };
+  }
+
+  it('takes its trigger inside it; the panel, not the host, carries the id and the name', () => {
+    const { el, q, panels } = shaped();
+    const trigger = q('#open-views');
+    const host = el.querySelector('naif-dropdown')!;
+    expect(host.hasAttribute('id')).toBe(false);
+    expect(host.hasAttribute('aria-label')).toBe(false);
+    expect(panels[0].id).toBe('views');
+    expect(panels[0].getAttribute('aria-label')).toBe('Saved views');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-controls')).toBe('views');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('a click on the trigger opens it on its first item; open() says so', () => {
+    const { q, settle, panels, dropdowns } = shaped();
+    q('#open-views').click();
+    settle();
+    expect(dropdowns[0].open()).toBe(true);
+    expect(panels[0].hidden).toBe(false);
+    expect(q('#open-views').getAttribute('aria-expanded')).toBe('true');
+    expect(active()).toBe(q('#last-week'));
+    dropdowns[0].close(true);
+    settle();
+    expect(dropdowns[0].open()).toBe(false);
+    expect(active()).toBe(q('#open-views'));
+  });
+
+  it('toggle() and openMenu() open it from its trigger; ↓ on the trigger too', () => {
+    const { q, settle, dropdowns } = shaped();
+    const [views] = dropdowns;
+    views.toggle();
+    settle();
+    expect(views.open()).toBe(true);
+    expect(views.openedFrom()).toBe(q('#open-views'));
+    views.toggle();
+    expect(views.open()).toBe(false);
+    views.openMenu();
+    views.openMenu();
+    expect(views.open()).toBe(true);
+    views.close();
+    q('#open-views').focus();
+    expect(key('ArrowDown').defaultPrevented).toBe(true);
+    expect(active()).toBe(q('#last-week'));
+  });
+
+  it('Enter and Space run an item that is neither a button nor a link, and close it', () => {
+    const { host, q, dropdowns } = shaped();
+    q('#open-views').click();
+    q('#delete').focus();
+    const event = key('Enter');
+    expect(event.defaultPrevented).toBe(true);
+    expect(host.log).toEqual(['delete']);
+    expect(dropdowns[0].open()).toBe(false);
+    expect(active()).toBe(q('#open-views'));
+    q('#open-views').click();
+    q('#delete').focus();
+    key(' ');
+    expect(host.log).toEqual(['delete', 'delete']);
+  });
+
+  it('a disabled item with a hint is reached, says why at its end, and does not run', () => {
+    const { host, q, dropdowns } = shaped();
+    const clone = q('#clone');
+    expect(clone.getAttribute('aria-disabled')).toBe('true');
+    const hint = clone.querySelector('.naif-dropdown-item__aside')!;
+    expect(hint.textContent?.trim()).toBe('Power off the VM to clone it');
+    expect(clone.getAttribute('aria-describedby')).toBe(hint.id);
+    expect(clone.hasAttribute('title'), 'never a native tooltip (K-13)').toBe(false);
+    q('#open-views').click();
+    key('ArrowDown');
+    expect(active(), 'the arrows reach it').toBe(clone);
+    key('Enter');
+    expect(host.log).toEqual([]);
+    expect(dropdowns[0].open()).toBe(true);
+  });
+
+  it('a named group: role group, named by its LABEL; the arrows pass the label by', () => {
+    const { el, q } = shaped();
+    const groups = [...el.querySelectorAll('naif-dropdown-group')];
+    expect(groups.map((g) => g.getAttribute('role'))).toEqual(['group', 'group']);
+    const label = document.getElementById(groups[0].getAttribute('aria-labelledby')!);
+    expect(label?.textContent?.trim()).toBe('Saved');
+    q('#open-views').click();
+    key('ArrowUp');
+    expect(active(), 'round to the last item, in the second group').toBe(q('#delete'));
+    expect(q('#delete').classList).toContain('naif-dropdown-item--critical');
+  });
+
+  it('the slots: an icon in the item’s ink, the label read before its second line', () => {
+    const { q } = shaped();
+    const item = q('#last-week');
+    const lead = item.querySelector<HTMLElement>('[naifDropdownItemIcon]')!;
+    expect(lead.classList).toContain('naif-dropdown-item__lead');
+    expect(lead.style.color, 'tone is taken, not drawn: colour is state').toBe('');
+    const text = item.querySelector('.naif-dropdown-item__text')!.textContent!;
+    expect(text.indexOf('Last week')).toBe(0);
+    expect(text.indexOf('12 alarms')).toBeGreaterThan(0);
+  });
+
+  it('a second action: its click is its own; → reaches it, ← comes back, Delete presses it', () => {
+    const { host, q, dropdowns } = shaped();
+    const forget = q('#forget');
+    expect(forget.getAttribute('tabindex')).toBe('-1');
+    q('#open-views').click();
+    forget.click();
+    expect(host.log, 'the item did not run').toEqual(['forget']);
+    expect(dropdowns[0].open(), 'the menu stays open').toBe(true);
+    expect(active()).toBe(q('#last-week'));
+    key('ArrowRight');
+    expect(active()).toBe(forget);
+    key('ArrowLeft');
+    expect(active()).toBe(q('#last-week'));
+    key('Delete');
+    expect(host.log).toEqual(['forget', 'forget']);
+  });
+
+  it('popover: a dialog named by popoverLabel that a press inside never closes', () => {
+    const { q, settle, panels, dropdowns } = shaped();
+    const trigger = q('#open-filters');
+    const panel = panels[1];
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(panel.getAttribute('role')).toBe('dialog');
+    expect(panel.getAttribute('aria-label')).toBe('Filters');
+    trigger.focus();
+    expect(key('ArrowDown').defaultPrevented, 'the arrows are not the trigger’s').toBe(false);
+    trigger.click();
+    settle();
+    expect(dropdowns[1].open()).toBe(true);
+    expect(active(), 'the focus stays on the trigger').toBe(trigger);
+    q('#severity').focus();
+    q('#only-mine').click();
+    expect(dropdowns[1].open(), 'a press inside').toBe(true);
+    expect(key('ArrowDown').defaultPrevented, 'the field keeps its keys').toBe(false);
+    key('Escape');
+    expect(dropdowns[1].open()).toBe(false);
+    expect(active()).toBe(trigger);
+  });
+
+  it('popover focusable: its items keep a tab stop', () => {
+    const { host, q, settle } = shaped();
+    expect(q('#only-mine').getAttribute('tabindex')).toBe('-1');
+    host.focusable.set(true);
+    settle();
+    expect(q('#only-mine').getAttribute('tabindex')).toBe('0');
+  });
+});
+
+@Component({ template: `<button id="anchor">Actions</button>` })
+class Anchors {}
+
+describe('NaifMenuService: menus from data (UIStruct StrctMenuService)', () => {
+  let menus: NaifMenuService;
+  let log: string[];
+  let items: NaifMenuItem[];
+  beforeEach(() => {
+    menus = TestBed.inject(NaifMenuService);
+    log = [];
+    items = [
+      { label: 'Open console', icon: 'console', action: (d) => log.push(`console ${d}`) },
+      {
+        label: 'Clone',
+        disabled: true,
+        hint: 'Power off the VM to clone it',
+        action: () => log.push('clone'),
+      },
+      { divider: true },
+      {
+        label: 'Move to',
+        children: [
+          { label: 'HV-DC2-N02', action: (d) => log.push(`n02 ${d}`) },
+          { label: 'HV-DC2-N04', action: (d) => log.push(`n04 ${d}`) },
+        ],
+      },
+      { label: 'Delete', critical: true, action: () => log.push('delete') },
+    ];
+  });
+  afterEach(() => menus.close());
+
+  const panel = () =>
+    document.querySelector<HTMLElement>(
+      'body > naif-menu-panel > naif-dropdown > .naif-dropdown__panel',
+    );
+  const entries = (root: Element | null = panel()) => [
+    ...(root?.querySelectorAll<HTMLButtonElement>(':scope > [naifDropdownItem]') ?? []),
+  ];
+
+  it('opens beside its anchor, on its first entry; choosing one runs it with the data', () => {
+    const fixture = TestBed.createComponent(Anchors);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const anchor = el.querySelector<HTMLButtonElement>('#anchor')!;
+    const chosen: NaifMenuItem[] = [];
+    menus.open({
+      anchor,
+      placement: 'bottom-end',
+      items,
+      data: 'SQL-PRD-01',
+      onSelect: (i) => chosen.push(i),
+    });
+    const menu = panel()!;
+    expect(menu.hidden).toBe(false);
+    expect(menu.getAttribute('role')).toBe('menu');
+    expect(menu.getAttribute('data-naif-side')).toBe('below');
+    expect(menu.querySelector('naif-dropdown-divider')).not.toBeNull();
+    const [console, clone, move, del] = entries();
+    expect(active()).toBe(console);
+    expect(clone.getAttribute('aria-disabled')).toBe('true');
+    expect(clone.querySelector('.naif-dropdown-item__aside')?.textContent?.trim()).toBe(
+      'Power off the VM to clone it',
+    );
+    expect(move.getAttribute('aria-haspopup')).toBe('menu');
+    expect(del.classList).toContain('naif-dropdown-item--critical');
+    clone.click();
+    expect(log, 'an entry that cannot run').toEqual([]);
+    console.click();
+    expect(log).toEqual(['console SQL-PRD-01']);
+    expect(chosen).toEqual([items[0]]);
+    expect(panel(), 'closed and gone').toBeNull();
+    expect(active(), 'the focus back on the anchor').toBe(anchor);
+  });
+
+  it('a submenu from children: → opens it, its entry runs and both close', () => {
+    menus.open({ x: 40, y: 50, items, data: 7 });
+    const [, , move] = entries();
+    move.focus();
+    key('ArrowRight');
+    const sub = document.getElementById(move.getAttribute('aria-controls')!)!;
+    expect(sub.hidden).toBe(false);
+    TestBed.inject(ApplicationRef).tick();
+    expect(move.getAttribute('aria-expanded')).toBe('true');
+    const [n02] = entries(sub);
+    expect(active()).toBe(n02);
+    n02.click();
+    expect(log).toEqual(['n02 7']);
+    expect(panel()).toBeNull();
+  });
+
+  it('opens at a point: the mat’s corner on it', () => {
+    menus.open({ x: 120, y: 80, items });
+    expect(panel()!.style.left).toBe('126px');
+    expect(panel()!.style.top).toBe('86px');
+  });
+
+  it('one at a time; Esc and close() close it', () => {
+    menus.open({ x: 10, y: 10, items });
+    menus.open({ x: 30, y: 30, items });
+    expect(document.querySelectorAll('body > naif-menu-panel').length).toBe(1);
+    key('Escape');
+    expect(panel()).toBeNull();
+    menus.open({ x: 10, y: 10, items });
+    menus.close();
+    expect(panel()).toBeNull();
+  });
+
+  it('no entries, no menu', () => {
+    menus.open({ x: 10, y: 10, items: [] });
+    expect(panel()).toBeNull();
+  });
+});
+
+@Component({
+  imports: [NaifContextMenuTrigger],
+  template: `<div
+    id="row"
+    [naifContextMenu]="items"
+    [naifContextMenuData]="'SQL-PRD-01'"
+    (menuSelect)="chosen.push($event.label!)"
+  >
+    <a id="link" href="#vm">SQL-PRD-01</a>
+  </div>`,
+})
+class DataContext {
+  chosen: string[] = [];
+  log: string[] = [];
+  items: NaifMenuItem[] = [
+    { label: 'Open console', action: (d) => this.log.push(`console ${d}`) },
+    { label: 'Create checkpoint', action: (d) => this.log.push(`checkpoint ${d}`) },
+  ];
+}
+
+describe('[naifContextMenu] with entries (UIStruct StrctContextMenuTrigger)', () => {
+  afterEach(() => TestBed.inject(NaifMenuService).close());
+  const panel = () =>
+    document.querySelector<HTMLElement>(
+      'body > naif-menu-panel > naif-dropdown > .naif-dropdown__panel',
+    );
+
+  it('the right button opens the entries where it pressed; choosing says which, with the data', () => {
+    const fixture = TestBed.createComponent(DataContext);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector<HTMLElement>('#link')!;
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 200,
+      clientY: 100,
+    });
+    link.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(panel()!.style.left).toBe('206px');
+    panel()!.querySelectorAll<HTMLElement>('[naifDropdownItem]')[1].click();
+    const host = fixture.componentInstance;
+    expect(host.log).toEqual(['checkpoint SQL-PRD-01']);
+    expect(host.chosen).toEqual(['Create checkpoint']);
+    expect(active(), 'the focus back on what was pressed').toBe(link);
+  });
+
+  it('Shift+F10 opens it beside the focused element', () => {
+    const fixture = TestBed.createComponent(DataContext);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#link')!;
+    link.focus();
+    const event = new KeyboardEvent('keydown', {
+      key: 'F10',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    link.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(panel()!.getAttribute('data-naif-side')).toBe('below');
+    key('Escape');
+    expect(panel()).toBeNull();
+    expect(active()).toBe(link);
   });
 });

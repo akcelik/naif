@@ -23,10 +23,10 @@ import {
   NaifIcon,
   NaifInput,
   NaifKind,
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
-  NaifMenuTrigger,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
+  NaifDropdownTrigger,
   NaifPageHeader,
   NaifShell,
   NaifShellBar,
@@ -210,10 +210,10 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifStatStrip,
     NaifStat,
     NaifTooltip,
-    NaifMenu,
-    NaifMenuItem,
-    NaifMenuDivider,
-    NaifMenuTrigger,
+    NaifDropdown,
+    NaifDropdownItem,
+    NaifDropdownDivider,
+    NaifDropdownTrigger,
     NaifTree,
     NaifToastOutlet,
   ],
@@ -251,17 +251,17 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             size="s"
             icon="user"
             aria-label="ops-compute"
-            [naifMenuTrigger]="userMenu"
+            [naifDropdownTrigger]="userMenu"
           >
             <span class="mono user__name">ops-compute</span>
             <naif-icon name="chev-d" [size]="12" />
           </button>
-          <naif-menu #userMenu context="ops-compute">
-            <button naif-menu-item icon="user">Profile</button>
-            <button naif-menu-item icon="tune">Preferences</button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="logout">Sign out</button>
-          </naif-menu>
+          <naif-dropdown #userMenu title="ops-compute">
+            <button naifDropdownItem icon="user">Profile</button>
+            <button naifDropdownItem icon="tune">Preferences</button>
+            <naif-dropdown-divider />
+            <button naifDropdownItem icon="logout">Sign out</button>
+          </naif-dropdown>
         </header>
       }
       @if (nav()) {

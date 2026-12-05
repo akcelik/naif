@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
   NaifMenubar,
   NaifMenubarItem,
   NaifMenubarPick,
@@ -46,7 +46,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
 @Component({
   selector: 'app-menubar-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifMenu, NaifMenuDivider, NaifMenuItem, NaifMenubar],
+  imports: [Demo, ApiTable, NaifDropdown, NaifDropdownDivider, NaifDropdownItem, NaifMenubar],
   template: `
     <section class="component" id="menubar" aria-labelledby="menubar-h">
       <div class="component__label nf-cetvel" lang="en">§18 · Menubar</div>
@@ -63,7 +63,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
           <b>Başlık</b>hayalet s buton, 13/400 <code>text-primary</code>; açık olanın
           <code>fill-plate</code> plakası
         </p>
-        <p class="nf-note"><b>Menü</b><code>naif-menu</code>: sheet + paspartu, 32 px öğe</p>
+        <p class="nf-note"><b>Menü</b><code>naif-dropdown</code>: sheet + paspartu, 32 px öğe</p>
         <p class="nf-note">
           <b>Erişim</b><code>role="menubar"</code>, başlıklar <code>menuitem</code> +
           <code>aria-haspopup</code>, <code>aria-expanded</code>
@@ -90,17 +90,17 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
         description="File menüsü açıkken nasıl durur: simgeli öğeler, bir dışa aktarmanın notu, yetkisi olmayana kalan ve nedenini söyleyen öğe, en sonda kritik eylem. Sayfa içinde çizildi (inline)."
       >
         <ng-template>
-          <naif-menu inline aria-label="File">
-            <button naif-menu-item icon="plus">New virtual machine</button>
-            <button naif-menu-item icon="console">Open console</button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="download" note="CSV">Export inventory</button>
-            <button naif-menu-item icon="power" disabledReason="operator only">
+          <naif-dropdown inline aria-label="File">
+            <button naifDropdownItem icon="plus">New virtual machine</button>
+            <button naifDropdownItem icon="console">Open console</button>
+            <naif-dropdown-divider />
+            <button naifDropdownItem icon="download" hint="CSV">Export inventory</button>
+            <button naifDropdownItem icon="power" disabledReason="operator only">
               Turn off host
             </button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="trash" danger>Remove from inventory</button>
-          </naif-menu>
+            <naif-dropdown-divider />
+            <button naifDropdownItem icon="trash" critical>Remove from inventory</button>
+          </naif-dropdown>
         </ng-template>
       </app-demo>
 

@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifMenu } from '@akcelik/naif/menu';
+import { NaifDropdown } from '@akcelik/naif/menu';
 import {
   NaifDatagridColumn,
   NaifDatagridGroup,
@@ -114,14 +114,14 @@ export interface NaifDatagridRowActionContext<T = any> {
 }
 
 /**
- * The row's action, in its last column (spec §12). Put a `naif-menu` in it
+ * The row's action, in its last column (spec §12). Put a `naif-dropdown` in it
  * with `naifDatagridRowMenu` and the grid draws the 28 px ghost ⋯ that opens
  * it, named "Actions for <name>":
  *
  *   <ng-template naifDatagridRowAction let-vm>
- *     <naif-menu naifDatagridRowMenu [context]="'VM · ' + vm.name">
- *       <button naif-menu-item icon="console" (click)="open(vm)">Open console</button>
- *     </naif-menu>
+ *     <naif-dropdown naifDatagridRowMenu [title]="'VM · ' + vm.name">
+ *       <button naifDropdownItem icon="console" (click)="open(vm)">Open console</button>
+ *     </naif-dropdown>
  *   </ng-template>
  *
  * Anything else is drawn as written, right-aligned — a 28 px secondary
@@ -176,7 +176,7 @@ export class NaifDatagridActionCell {
    * The menu written in this row's action template, if any.
    * @internal
    */
-  readonly menu = signal<NaifMenu | null>(null);
+  readonly menu = signal<NaifDropdown | null>(null);
   /**
    * The cell, where its ⋯ is: the right button on the row opens its menu.
    * @internal
@@ -185,14 +185,14 @@ export class NaifDatagridActionCell {
 }
 
 /**
- * Marks a `naif-menu` in a row action template as the row's menu: the grid
+ * Marks a `naif-dropdown` in a row action template as the row's menu: the grid
  * draws the ⋯ ghost button for it, `aria-label="Actions for <name>"`.
  */
-@Directive({ selector: 'naif-menu[naifDatagridRowMenu]' })
+@Directive({ selector: 'naif-dropdown[naifDatagridRowMenu]' })
 export class NaifDatagridRowMenu {
   constructor() {
     const cell = inject(NaifDatagridActionCell, { optional: true });
-    const menu = inject(NaifMenu);
+    const menu = inject(NaifDropdown);
     cell?.menu.set(menu);
     inject(DestroyRef).onDestroy(() => {
       if (cell?.menu() === menu) cell.menu.set(null);

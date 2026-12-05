@@ -1,21 +1,29 @@
 import {
+  ApplicationRef,
   ChangeDetectionStrategy,
   Component,
+  ComponentRef,
   DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
+  EnvironmentInjector,
+  HostAttributeToken,
+  Injectable,
   OnDestroy,
-  OnInit,
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChild,
   contentChildren,
+  createComponent,
   effect,
   inject,
   input,
   output,
   signal,
+  viewChild,
+  viewChildren,
   type InputSignal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
@@ -30,307 +38,392 @@ export type NaifMenuFocus = 'first' | 'last' | null;
 /** Clears the type-ahead after this long without a key (ms). */
 const TYPEAHEAD_RESET = 500;
 
+/** What can take the focus back when a menu closes. */
+const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
+
+/** How a dropdown opens and what it holds (spec §17, decision K-9). */
+const DROPDOWN_STYLES = `
+  naif-dropdown {
+    display: contents;
+  }
+  /* The sheet: as wide as its words, between the two measures. Two
+     classes, so the layer's own rules never undo these, whatever order
+     the stylesheets come in. */
+  .naif-dropdown__panel.naif-layer {
+    min-width: var(--nf-menu-min-w);
+    max-width: var(--nf-menu-max-w);
+    padding: 4px 0;
+  }
+  /* A submenu rises by its own padding, so its first item sits level
+     with the item that opened it. */
+  .naif-dropdown__panel--sub.naif-layer {
+    margin-top: -4px;
+  }
+  /* A popover holds controls, not actions: the popover's own inset. */
+  .naif-dropdown__panel--popover.naif-layer {
+    padding: 12px 16px;
+  }
+  .naif-dropdown__panel.naif-layer--inline {
+    display: block;
+    width: max-content;
+  }
+  /* The title: what the actions are for, in the book's small capitals. */
+  .naif-dropdown__title,
+  .naif-dropdown-group__label {
+    padding: 8px 12px 6px;
+    overflow: hidden;
+    font: var(--nf-type-label);
+    letter-spacing: var(--nf-type-label-tracking);
+    text-transform: uppercase;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--nf-text-tertiary);
+  }
+  /* The name after the kind keeps its own case: "DC2.TnD.VG.01" uppercased
+     would be another name (K-16). */
+  .naif-dropdown__title-name {
+    text-transform: none;
+  }
+  /* A named group; the next one starts under a divider. */
+  .naif-dropdown-group {
+    display: block;
+  }
+  .naif-dropdown-group + .naif-dropdown-group::before {
+    content: '';
+    display: block;
+    margin: 4px 12px;
+    border-top: 1px solid var(--nf-line-divider);
+  }
+
+  /* An item: a line of the sheet. The pointer tints it; the keyboard
+     draws the accent inside it, as on a row of the tree. */
+  .naif-dropdown-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: var(--nf-menu-item-h);
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--nf-text-primary);
+    font: var(--nf-type-control);
+    font-weight: 400;
+    letter-spacing: var(--nf-type-control-tracking);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    --naif-icon-size: var(--nf-icon-m);
+  }
+  .naif-dropdown-item > .naif-icon,
+  .naif-dropdown-item__lead {
+    flex: none;
+    color: var(--nf-text-secondary);
+  }
+  .naif-dropdown-item__lead {
+    display: inline-flex;
+    align-items: center;
+  }
+  .naif-dropdown-item__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* A second line under the words (K-55): the row grows to hold it, the
+     words and the line are one column. Without one, the wrapper makes
+     no box and the row is as it always was. */
+  .naif-dropdown-item__text {
+    display: contents;
+  }
+  .naif-dropdown-item:has(.naif-dropdown-item__description) {
+    height: auto;
+    min-height: var(--nf-menu-item-h);
+    padding-block: 6px;
+  }
+  .naif-dropdown-item:has(.naif-dropdown-item__description) > .naif-dropdown-item__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .naif-dropdown-item__description {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--nf-type-small);
+    letter-spacing: var(--nf-type-small-tracking);
+    text-overflow: ellipsis;
+    color: var(--nf-text-tertiary);
+  }
+  /* The chosen one of a set: 500, a check at the end, as a select's option. */
+  .naif-dropdown-item--selected {
+    font-weight: 500;
+  }
+  .naif-dropdown-item > .naif-dropdown-item__check {
+    flex: none;
+    color: var(--nf-text-primary);
+  }
+  /* The end: a shortcut in mono, a hint, or why it cannot run. */
+  .naif-dropdown-item__aside {
+    flex: none;
+    font: var(--nf-type-small);
+    letter-spacing: var(--nf-type-small-tracking);
+    color: var(--nf-text-tertiary);
+  }
+  .naif-dropdown-item__aside--key {
+    font-family: var(--nf-font-mono);
+  }
+  /* A second action at the end of the item: out of the Tab order. */
+  .naif-dropdown-item__action {
+    flex: none;
+  }
+  .naif-dropdown-item > .naif-dropdown-item__more {
+    color: var(--nf-text-tertiary);
+  }
+  .naif-dropdown-item__more:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .naif-dropdown-item:not(.naif-dropdown-item--off):is(:hover, [data-naif-state~='hover']),
+  .naif-dropdown-item[aria-expanded='true'] {
+    background: var(--nf-surface-hover);
+  }
+  /* Keyboard focus is the soft halo turned inward, no line (K-14). */
+  .naif-dropdown-item:is(:focus-visible, [data-naif-state~='focus']) {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    box-shadow: var(--nf-focus-halo-inset);
+  }
+  /* critical: the critical word and its icon */
+  .naif-dropdown-item--critical,
+  .naif-dropdown-item--critical > .naif-icon,
+  .naif-dropdown-item--critical > .naif-dropdown-item__lead {
+    color: var(--nf-status-critical);
+  }
+  /* unauthorised: on the sheet, in the disabled ink, saying why */
+  .naif-dropdown-item--off,
+  .naif-dropdown-item--off > .naif-icon,
+  .naif-dropdown-item--off > .naif-dropdown-item__lead {
+    color: var(--nf-text-disabled);
+    cursor: default;
+  }
+
+  /* A divider parts the groups, 12 px in from both sides. */
+  .naif-dropdown-divider {
+    display: block;
+    height: 0;
+    margin: 4px 12px;
+    border: 0;
+    border-top: 1px solid var(--nf-line-divider);
+  }
+
+  /* Forced colours: the halo is gone, an outline says the focus;
+     the pointer's item, and the one whose submenu is open, take the
+     highlight — every word on it the highlight's text, the outline too
+     when the keyboard is there as well. */
+  @media (forced-colors: active) {
+    .naif-dropdown-item:is(:focus-visible, [data-naif-state~='focus']) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    .naif-dropdown-item:not(.naif-dropdown-item--off):is(:hover, [data-naif-state~='hover']),
+    .naif-dropdown-item[aria-expanded='true'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .naif-dropdown-item:not(.naif-dropdown-item--off):is(:hover, [data-naif-state~='hover'])
+      > :is(.naif-icon, .naif-dropdown-item__lead, .naif-dropdown-item__aside, .naif-dropdown-item__more),
+    .naif-dropdown-item[aria-expanded='true']
+      > :is(.naif-icon, .naif-dropdown-item__lead, .naif-dropdown-item__aside, .naif-dropdown-item__more) {
+      color: HighlightText;
+    }
+    .naif-dropdown-item:not(.naif-dropdown-item--off):is(
+        :hover,
+        [data-naif-state~='hover'],
+        [aria-expanded='true']
+      ):is(:focus-visible, [data-naif-state~='focus']) {
+      outline-color: HighlightText;
+      box-shadow: none;
+    }
+    .naif-dropdown-item--off,
+    .naif-dropdown-item--off > * {
+      color: GrayText;
+    }
+    .naif-dropdown-divider,
+    .naif-dropdown-group + .naif-dropdown-group::before {
+      border-top-color: CanvasText;
+    }
+  }
+`;
+
 /**
- * A menu (spec §17, decision K-9): a sheet of actions laid on the page with
- * its mat, no edge. Written in the template, opened by a trigger:
+ * A dropdown (spec §17, decision K-9; UIStruct `strct-dropdown`): a sheet
+ * of actions laid on the page with its mat, no edge, opened by its trigger.
+ * The trigger is written inside it, as in UIStruct:
  *
- *   <button naif-button variant="ghost" icon="more" iconOnly aria-label="Actions for SQL-PRD-01"
- *           [naifMenuTrigger]="actions"></button>
- *   <naif-menu #actions context="VM · SQL-PRD-01">
- *     <button naif-menu-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</button>
- *     <button naif-menu-item icon="migrate" [naifSubmenu]="hosts">Live migrate to</button>
- *     <naif-menu-divider />
- *     <button naif-menu-item icon="power" danger (click)="confirmShutDown()">Shut down…</button>
- *     <button naif-menu-item icon="stop" disabledReason="operator only">Turn off</button>
- *   </naif-menu>
- *   <naif-menu #hosts> <button naif-menu-item (click)="move('N02')">HV-DC2-N02</button> … </naif-menu>
+ *   <naif-dropdown align="end" title="VM · SQL-PRD-01">
+ *     <button naif-button naifDropdownTrigger>Actions</button>
+ *     <naif-dropdown-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</naif-dropdown-item>
+ *     <naif-dropdown-item icon="migrate" [naifSubmenu]="hosts">Live migrate to</naif-dropdown-item>
+ *     <naif-dropdown-divider />
+ *     <naif-dropdown-item icon="power" critical (click)="confirmShutDown()">Shut down…</naif-dropdown-item>
+ *     <naif-dropdown-item icon="stop" disabledReason="operator only">Turn off</naif-dropdown-item>
+ *   </naif-dropdown>
+ *   <naif-dropdown #hosts> <naif-dropdown-item (click)="move('N02')">HV-DC2-N02</naif-dropdown-item> … </naif-dropdown>
+ *
+ * or outside it, naming it: `<button [naifDropdownTrigger]="menu">` and
+ * `<naif-dropdown #menu>` anywhere on the page — one menu for several
+ * triggers, a menu bar, a row's ⋯.
  *
  * - The panel is `role="menu"`, between 200 and 320 px wide, as wide as its
- *   words. `context` is the optional LABEL row on top — the kind and the name
+ *   words. `title` is the optional LABEL row on top — the kind and the name
  *   (`VM · SQL-PRD-01`), or the count in a bulk action (`3 VMs`) — and, when
  *   given, the menu's accessible name; without it the menu is named by
- *   `aria-label`, or else by what opened it.
- * - It opens below its trigger, at its start (`placement`), in the browser's
- *   top layer (`NaifLayer`); a press outside it or a scroll of the page
- *   closes it.
+ *   `ariaLabel` (or the HTML `aria-label`), or else by what opened it.
+ * - It opens below its trigger, at its start — `align="end"` at its end,
+ *   `placement` for any side — in the browser's top layer (`NaifLayer`); a
+ *   press outside it or a scroll of the page closes it.
  * - Keyboard: ↑ ↓ go round, Home and End to the ends, Enter and Space run the
  *   item, a letter goes to the next item that begins with it, Esc closes and
  *   gives focus back to the trigger, Tab closes and moves on from the
  *   trigger. Running an item closes the menu and gives focus back to the
  *   trigger; the item's own `(click)` is the action.
- * - A submenu, one level only: `[naifSubmenu]` on an item names another
- *   `naif-menu`, written beside this one (not inside it). It opens on the
- *   after side with → or the pointer, closes back to its item with ← or Esc.
+ * - A submenu: `[naifSubmenu]` on an item names another `naif-dropdown`,
+ *   written beside this one (not inside it). It opens on the after side with
+ *   → or the pointer, closes back to its item with ← or Esc.
+ * - `popover`: the panel holds controls, not actions — a filter, a setting.
+ *   It is a `role="dialog"` named by `popoverLabel` (else by its trigger);
+ *   a press inside never closes it, only Esc, the trigger and a press
+ *   outside do, and the arrow keys are the controls' own.
  * - `inline` draws the menu open in the flow of the page, with no trigger and
  *   no layer — for documentation and tests.
  */
 @Component({
-  selector: 'naif-menu',
+  selector: 'naif-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  template: `@if (context()) {
-      <div class="naif-menu__context" [id]="contextId()" aria-hidden="true">
-        {{ contextParts().kind
-        }}<span class="naif-menu__context-name">{{ contextParts().name }}</span>
-      </div>
-    }
-    <ng-content />`,
+  template: `<ng-content select="[naifDropdownTrigger]" />
+    <div
+      #panel
+      class="naif-layer naif-dropdown__panel"
+      [class.naif-dropdown__panel--sub]="isSub()"
+      [class.naif-dropdown__panel--popover]="popover()"
+      [class.naif-layer--inline]="inline()"
+      [attr.hidden]="inline() ? null : ''"
+      [id]="id()"
+      [attr.role]="popover() ? 'dialog' : 'menu'"
+      [attr.tabindex]="popover() ? '-1' : null"
+      [attr.aria-label]="name()"
+      [attr.aria-labelledby]="labelledBy()"
+    >
+      @if (title()) {
+        <div class="naif-dropdown__title" [id]="titleId()" aria-hidden="true">
+          {{ titleParts().kind
+          }}<span class="naif-dropdown__title-name">{{ titleParts().name }}</span>
+        </div>
+      }
+      <ng-content />
+    </div>`,
   host: {
-    class: 'naif-layer naif-menu',
-    role: 'menu',
-    '[id]': 'id()',
-    '[class.naif-layer--inline]': 'inline()',
-    '[class.naif-menu--sub]': 'isSub()',
-    '[attr.aria-labelledby]': 'labelledBy()',
+    // The panel carries the id, the name and the title; the host is only
+    // where the dropdown is written, never a tooltip (K-13).
+    '[attr.id]': 'null',
+    '[attr.aria-label]': 'null',
+    '[attr.title]': 'null',
     '(keydown)': 'onKeydown($event)',
     '(click)': 'onClick($event)',
-    // The right button in an open menu opens nothing over it; nor does the
-    // browser's contextmenu event that follows the Menu key (K-46).
-    '(contextmenu)': '$event.preventDefault()',
+    '(contextmenu)': 'onContextMenu($event)',
   },
-  styles: [
-    NAIF_LAYER_STYLES,
-    `
-      /* The sheet: as wide as its words, between the two measures. Two
-         classes, so the layer's own rules never undo these, whatever order
-         the stylesheets come in. */
-      .naif-menu.naif-layer {
-        min-width: var(--nf-menu-min-w);
-        max-width: var(--nf-menu-max-w);
-        padding: 4px 0;
-      }
-      /* A submenu rises by its own padding, so its first item sits level
-         with the item that opened it. */
-      .naif-menu--sub.naif-layer {
-        margin-top: -4px;
-      }
-      .naif-menu.naif-layer--inline {
-        display: block;
-        width: max-content;
-      }
-      /* The context: what the actions are for, in the book's small capitals. */
-      .naif-menu__context {
-        padding: 8px 12px 6px;
-        overflow: hidden;
-        font: var(--nf-type-label);
-        letter-spacing: var(--nf-type-label-tracking);
-        text-transform: uppercase;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        color: var(--nf-text-tertiary);
-      }
-      /* The name after the kind keeps its own case: "DC2.TnD.VG.01" uppercased
-         would be another name (K-16). */
-      .naif-menu__context-name {
-        text-transform: none;
-      }
-
-      /* An item: a line of the sheet. The pointer tints it; the keyboard
-         draws the accent inside it, as on a row of the tree. */
-      .naif-menu-item {
-        box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        height: var(--nf-menu-item-h);
-        margin: 0;
-        padding: 0 12px;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        color: var(--nf-text-primary);
-        font: var(--nf-type-control);
-        font-weight: 400;
-        letter-spacing: var(--nf-type-control-tracking);
-        text-align: start;
-        text-decoration: none;
-        white-space: nowrap;
-        cursor: pointer;
-        --naif-icon-size: var(--nf-icon-m);
-      }
-      .naif-menu-item > .naif-icon {
-        color: var(--nf-text-secondary);
-      }
-      .naif-menu-item__label {
-        flex: 1 1 auto;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      /* A second line under the words (K-55): the row grows to hold it, the
-         words and the line are one column. Without one, the wrapper makes
-         no box and the row is as it always was. */
-      .naif-menu-item__text {
-        display: contents;
-      }
-      .naif-menu-item:has(.naif-menu-item__description) {
-        height: auto;
-        min-height: var(--nf-menu-item-h);
-        padding-block: 6px;
-      }
-      .naif-menu-item:has(.naif-menu-item__description) > .naif-menu-item__text {
-        display: flex;
-        flex: 1 1 auto;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      .naif-menu-item__description {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        min-width: 0;
-        overflow: hidden;
-        font: var(--nf-type-small);
-        letter-spacing: var(--nf-type-small-tracking);
-        text-overflow: ellipsis;
-        color: var(--nf-text-tertiary);
-      }
-      /* The chosen one of a set: 500, a check at the end, as a select's option. */
-      .naif-menu-item--selected {
-        font-weight: 500;
-      }
-      .naif-menu-item > .naif-menu-item__check {
-        flex: none;
-        color: var(--nf-text-primary);
-      }
-      /* The right side: a shortcut in mono, a note, or why it cannot run. */
-      .naif-menu-item__aside {
-        flex: none;
-        font: var(--nf-type-small);
-        letter-spacing: var(--nf-type-small-tracking);
-        color: var(--nf-text-tertiary);
-      }
-      .naif-menu-item__aside--key {
-        font-family: var(--nf-font-mono);
-      }
-      .naif-menu-item > .naif-menu-item__more {
-        color: var(--nf-text-tertiary);
-      }
-      .naif-menu-item__more:dir(rtl) {
-        transform: scaleX(-1);
-      }
-      .naif-menu-item:not(.naif-menu-item--off):is(:hover, [data-naif-state~='hover']),
-      .naif-menu-item[aria-expanded='true'] {
-        background: var(--nf-surface-hover);
-      }
-      /* Keyboard focus is the soft halo turned inward, no line (K-14). */
-      .naif-menu-item:is(:focus-visible, [data-naif-state~='focus']) {
-        outline: 1px solid transparent;
-        outline-offset: -1px;
-        box-shadow: var(--nf-focus-halo-inset);
-      }
-      /* danger: the critical word and its icon */
-      .naif-menu-item--danger,
-      .naif-menu-item--danger > .naif-icon {
-        color: var(--nf-status-critical);
-      }
-      /* unauthorised: on the sheet, in the disabled ink, saying why */
-      .naif-menu-item--off,
-      .naif-menu-item--off > .naif-icon {
-        color: var(--nf-text-disabled);
-        cursor: default;
-      }
-
-      /* A divider parts the groups, 12 px in from both sides. */
-      .naif-menu-divider {
-        display: block;
-        height: 0;
-        margin: 4px 12px;
-        border: 0;
-        border-top: 1px solid var(--nf-line-divider);
-      }
-
-      /* Forced colours: the halo is gone, an outline says the focus;
-         the pointer's item, and the one whose submenu is open, take the
-         highlight — every word on it the highlight's text, the outline too
-         when the keyboard is there as well. */
-      @media (forced-colors: active) {
-        .naif-menu-item:is(:focus-visible, [data-naif-state~='focus']) {
-          outline: 1px solid Highlight;
-          outline-offset: -1px;
-        }
-        .naif-menu-item:not(.naif-menu-item--off):is(:hover, [data-naif-state~='hover']),
-        .naif-menu-item[aria-expanded='true'] {
-          forced-color-adjust: none;
-          background: Highlight;
-          color: HighlightText;
-        }
-        .naif-menu-item:not(.naif-menu-item--off):is(:hover, [data-naif-state~='hover'])
-          > :is(.naif-icon, .naif-menu-item__aside, .naif-menu-item__more),
-        .naif-menu-item[aria-expanded='true']
-          > :is(.naif-icon, .naif-menu-item__aside, .naif-menu-item__more) {
-          color: HighlightText;
-        }
-        .naif-menu-item:not(.naif-menu-item--off):is(
-            :hover,
-            [data-naif-state~='hover'],
-            [aria-expanded='true']
-          ):is(:focus-visible, [data-naif-state~='focus']) {
-          outline-color: HighlightText;
-          box-shadow: none;
-        }
-        .naif-menu-item--off,
-        .naif-menu-item--off > * {
-          color: GrayText;
-        }
-        .naif-menu-divider {
-          border-top-color: CanvasText;
-        }
-      }
-    `,
-  ],
+  styles: [NAIF_LAYER_STYLES, DROPDOWN_STYLES],
 })
-export class NaifMenu implements OnInit, OnDestroy {
+export class NaifDropdown implements OnDestroy {
   private readonly doc = inject(DOCUMENT);
+  private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
+  private readonly panelRef = viewChild.required<ElementRef<HTMLElement>>('panel');
+
   /**
    * The panel element.
    * @internal
    */
-  readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  get panel(): HTMLElement {
+    return this.panelRef().nativeElement;
+  }
 
+  /** The panel opens at the trigger's start or its end (UIStruct). */
+  readonly align = input<'start' | 'end'>('start');
+  /**
+   * The panel holds controls, not actions: a `role="dialog"` that a press
+   * inside never closes, its keys the controls' own.
+   */
+  readonly popover = input(false, { transform: booleanAttribute });
+  /** The popover's accessible name. Empty: named by its trigger. */
+  readonly popoverLabel = input('');
+  /**
+   * With `popover`: its items are controls of their own and keep a tab stop,
+   * where a menu's items are reached with the arrows.
+   */
+  readonly focusable = input(false, { transform: booleanAttribute });
   /** The panel's id, for the trigger's `aria-controls`. */
-  readonly id = input(`naif-menu-${nextId++}`);
+  readonly id = input(`naif-dropdown-${nextId++}`);
   /** The LABEL row on top: `VM · SQL-PRD-01`, or `3 VMs` for a bulk action. */
-  readonly context = input('');
+  readonly title = input('');
+  /** The menu's accessible name where there is no title; the HTML `aria-label` is read too. */
+  readonly ariaLabel = input('');
   /** Drawn open in the flow of the page, with no layer: for documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
-  /** Where it opens from its trigger; below, at the start, by default. A submenu opens after. */
-  readonly placement = input<NaifPlacement>({ side: 'below', align: 'start' });
+  /**
+   * Where it opens from its trigger: below, at `align`, by default. A
+   * submenu opens after its item.
+   */
+  readonly placement = input<NaifPlacement>({});
 
   /** It opened. */
   readonly opened = output<void>();
   /** It closed — an item ran, Esc, Tab, a press outside or a scroll. */
   readonly closed = output<void>();
 
-  private readonly items = contentChildren(NaifMenuItem, { descendants: true });
+  private readonly items = contentChildren(NaifDropdownItem, { descendants: true });
+  private readonly trigger = contentChild(NaifDropdownTrigger, { read: ElementRef });
   /** What opened it — a trigger, or an item of the parent menu; null while closed. */
   private readonly opener = signal<HTMLElement | null>(null);
+  /** What names it and takes the focus back, when not its opener. */
+  private readonly namer = signal<HTMLElement | null>(null);
   /**
    * The element that opened it now; null while closed.
    * @internal
    */
   readonly openedFrom = this.opener.asReadonly();
-  readonly isOpen = computed(() => this.opener() !== null);
+  /** Open or closed. Open it with `toggle()` or `openMenu()`, close it with `close()`. */
+  readonly open = computed(() => this.opener() !== null);
 
-  protected readonly contextId = computed(() => `${this.id()}-context`);
+  protected readonly titleId = computed(() => `${this.id()}-title`);
   /**
    * "VM · SQL-PRD-01": the kind (a LABEL, uppercase) and, after the first
-   * " · ", the name in its own case. A context without a name ("3 VMs") is
+   * " · ", the name in its own case. A title without a name ("3 VMs") is
    * all kind.
    */
-  protected readonly contextParts = computed(() => {
-    const context = this.context();
-    const at = context.indexOf(' · ');
+  protected readonly titleParts = computed(() => {
+    const title = this.title();
+    const at = title.indexOf(' · ');
     return at < 0
-      ? { kind: context, name: '' }
-      : { kind: context.slice(0, at + 3), name: context.slice(at + 3) };
+      ? { kind: title, name: '' }
+      : { kind: title.slice(0, at + 3), name: title.slice(at + 3) };
   });
+  protected readonly name = computed(
+    () => (this.popover() && this.popoverLabel()) || this.ariaLabel() || this.ownLabel || null,
+  );
   protected readonly labelledBy = computed(() => {
-    if (this.context()) return this.contextId();
-    if (this.host.hasAttribute('aria-label')) return null;
-    return this.opener()?.id || null;
+    if (this.title()) return this.titleId();
+    if (this.name()) return null;
+    return this.namer()?.id || null;
   });
 
   /** Open beside an item of another menu. */
@@ -339,26 +432,12 @@ export class NaifMenu implements OnInit, OnDestroy {
   private layerPlacement: NaifPlacement = {};
   /** Where a context menu opened (`openAt`); null beside its opener. */
   private point: { x: number; y: number } | null = null;
-  private parent: NaifMenu | null = null;
-  private child: NaifMenu | null = null;
+  private restore: HTMLElement | null = null;
+  private lastOpener: HTMLElement | null = null;
+  private parent: NaifDropdown | null = null;
+  private child: NaifDropdown | null = null;
   private typed = '';
   private typedAt = 0;
-
-  ngOnInit(): void {
-    if (this.inline()) return;
-    // The layer reads the placement of each opening: below for a menu, after for a submenu.
-    const placement = () => this.layerPlacement;
-    this.layer = new NaifLayer(this.host, {
-      anchor: () => this.opener(),
-      at: () => this.point,
-      get placement() {
-        return placement();
-      },
-      dismiss: () => this.close(),
-      // A press in the open submenu is not outside.
-      inside: () => (this.child ? [this.child.host] : []),
-    });
-  }
 
   ngOnDestroy(): void {
     this.child?.close();
@@ -366,13 +445,48 @@ export class NaifMenu implements OnInit, OnDestroy {
     if (this.parent?.child === this) this.parent.child = null;
   }
 
+  /** The layer, made at the first opening; none for an inline menu. */
+  private layerOf(): NaifLayer | null {
+    if (this.inline()) return null;
+    // The layer reads the placement of each opening: below for a menu, after for a submenu.
+    const placement = () => this.layerPlacement;
+    this.layer ??= new NaifLayer(this.panel, {
+      anchor: () => this.opener(),
+      at: () => this.point,
+      get placement() {
+        return placement();
+      },
+      dismiss: () => this.close(),
+      // A press in the open submenu is not outside.
+      inside: () => (this.child ? [this.child.panel] : []),
+    });
+    return this.layer;
+  }
+
+  /** Open it if closed, close it if open (UIStruct). */
+  toggle(): void {
+    if (this.open()) this.close(true);
+    else this.openMenu();
+  }
+
+  /** Open it from its trigger, focus on its first item (UIStruct; ↓ on the trigger). */
+  openMenu(): void {
+    if (this.open()) return;
+    const from = this.trigger()?.nativeElement ?? this.lastOpener;
+    if (from instanceof HTMLElement) this.openFrom(from, 'first');
+  }
+
   /**
    * Open next to `anchor` and give focus to the first or last item (or to
-   * none, when the pointer opened it). The trigger and a submenu's item call
+   * none, when the pointer opened it). A trigger and a submenu's item call
    * this; `parent` is the menu a submenu opens from.
    */
-  open(anchor: HTMLElement, focus: NaifMenuFocus = 'first', parent: NaifMenu | null = null): void {
-    this.show(anchor, focus, parent, null);
+  openFrom(
+    anchor: HTMLElement,
+    focus: NaifMenuFocus = 'first',
+    parent: NaifDropdown | null = null,
+  ): void {
+    this.ɵshow(anchor, { focus, parent });
   }
 
   /**
@@ -380,54 +494,75 @@ export class NaifMenu implements OnInit, OnDestroy {
    * px) — for `opener`, which focus goes back to when it closes. Opened
    * again from the same opener, it moves to the new point.
    */
-  openAt(opener: HTMLElement, point: { x: number; y: number }, focus: NaifMenuFocus = 'first'): void {
-    this.show(opener, focus, null, point);
+  openAt(
+    opener: HTMLElement,
+    point: { x: number; y: number },
+    focus: NaifMenuFocus = 'first',
+  ): void {
+    this.ɵshow(opener, { focus, point });
   }
 
-  private show(
+  /**
+   * Open next to `anchor`, or at `point`; `restore` takes the focus back and
+   * names the menu, the anchor by default.
+   * @internal
+   */
+  ɵshow(
     anchor: HTMLElement,
-    focus: NaifMenuFocus,
-    parent: NaifMenu | null,
-    point: { x: number; y: number } | null,
+    options: {
+      focus?: NaifMenuFocus;
+      parent?: NaifDropdown | null;
+      point?: { x: number; y: number } | null;
+      placement?: NaifPlacement;
+      restore?: HTMLElement | null;
+    } = {},
   ): void {
-    const layer = this.layer;
+    const layer = this.layerOf();
     if (!layer) return;
+    const focus = options.focus === undefined ? 'first' : options.focus;
+    const parent = options.parent ?? null;
     if (this.opener() && this.opener() !== anchor) this.close();
     if (parent) {
       if (parent.child && parent.child !== this) parent.child.close();
       parent.child = this;
       this.parent = parent;
     }
-    if (!anchor.id) anchor.id = `${this.id()}-opener`;
+    const restore = options.restore === undefined ? anchor : options.restore;
+    if (restore && restore !== this.doc.body && !restore.id) restore.id = `${this.id()}-opener`;
     this.layerPlacement = parent
       ? // Beside its item, one mat's width away, so the two sheets keep their mats.
         { side: 'after', align: 'start', offset: this.matWidth() }
-      : this.placement();
-    const wasOpen = this.isOpen();
+      : (options.placement ?? { side: 'below', align: this.align(), ...this.placement() });
+    const wasOpen = this.open();
     this.isSub.set(!!parent);
-    this.point = point;
+    this.point = options.point ?? null;
+    this.restore = restore;
+    this.namer.set(restore);
+    this.lastOpener = anchor;
     this.opener.set(anchor);
     layer.open();
-    if (focus) this.focusAt(focus === 'first' ? 0 : this.ownItems().length - 1);
+    if (focus && !this.popover()) this.focusAt(focus === 'first' ? 0 : this.ownItems().length - 1);
     if (!wasOpen) this.opened.emit();
   }
 
   /**
    * Close, with its submenu. Focus that was in it goes back to what opened
-   * it; `returnFocus` sends it there in any case (Esc).
+   * it; `restoreFocus` sends it there in any case (Esc).
    */
-  close(returnFocus = false): void {
+  close(restoreFocus = false): void {
     const anchor = this.opener();
     if (!anchor) return;
     this.child?.close();
     const active = this.doc.activeElement;
-    const hadFocus = !!active && this.host.contains(active);
+    const hadFocus = !!active && this.panel.contains(active);
     this.layer?.close();
     this.point = null;
+    const back = this.restore;
+    this.restore = null;
     this.opener.set(null);
     if (this.parent?.child === this) this.parent.child = null;
     this.parent = null;
-    if (returnFocus || hadFocus) anchor.focus({ preventScroll: true });
+    if ((restoreFocus || hadFocus) && back) back.focus({ preventScroll: true });
     this.closed.emit();
   }
 
@@ -435,25 +570,25 @@ export class NaifMenu implements OnInit, OnDestroy {
    * Close this menu and the one it opened from: an item ran, or Tab.
    * @internal
    */
-  closeAll(returnFocus = false): void {
-    if (this.parent) this.parent.closeAll(returnFocus);
-    else this.close(returnFocus);
+  closeAll(restoreFocus = false): void {
+    if (this.parent) this.parent.closeAll(restoreFocus);
+    else this.close(restoreFocus);
   }
 
   /**
    * The pointer came onto an item: focus follows it, and its submenu opens.
    * @internal
    */
-  hovered(item: NaifMenuItem): void {
-    if (!this.isOpen()) return;
+  hovered(item: NaifDropdownItem): void {
+    if (!this.open() || this.popover()) return;
     item.host.focus({ preventScroll: true });
     const sub = item.naifSubmenu();
     if (this.child && this.child !== sub) this.child.close();
-    if (sub && !item.off()) sub.open(item.host, null, this);
+    if (sub && !item.off()) sub.openFrom(item.host, null, this);
   }
 
   /** The items of this menu, in order — not those of a menu written inside it. */
-  private ownItems(): NaifMenuItem[] {
+  private ownItems(): NaifDropdownItem[] {
     return this.items().filter((item) => item.menu === this);
   }
 
@@ -470,7 +605,7 @@ export class NaifMenu implements OnInit, OnDestroy {
    */
   private focusItem(el: HTMLElement): void {
     el.focus({ preventScroll: true });
-    const menu = this.host;
+    const menu = this.panel;
     if (menu.scrollHeight <= menu.clientHeight) return;
     const top = el.offsetTop;
     const bottom = top + el.offsetHeight;
@@ -482,19 +617,32 @@ export class NaifMenu implements OnInit, OnDestroy {
   /** The width of the mat, `--nf-overlay-mat`; 6 px without a theme. */
   private matWidth(): number {
     const view = this.doc.defaultView;
-    const raw = view ? view.getComputedStyle(this.host).getPropertyValue('--nf-overlay-mat') : '';
+    const raw = view ? view.getComputedStyle(this.panel).getPropertyValue('--nf-overlay-mat') : '';
     const px = parseFloat(raw);
     return Number.isFinite(px) ? px : 6;
   }
 
+  /** The event came from inside this panel, not from its trigger or a menu written inside it. */
+  private mine(target: EventTarget | null): target is Element {
+    return target instanceof Element && target.closest('.naif-dropdown__panel') === this.panel;
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
-    // A menu written inside this one handles its own keys.
-    if (!(event.target instanceof Element) || event.target.closest('.naif-menu') !== this.host)
+    if (!this.mine(event.target) || event.defaultPrevented) return;
+    const target = event.target;
+    if (this.popover()) {
+      // A popover's keys are its controls'; Esc closes it.
+      if (event.key !== 'Escape' || !this.open()) return;
+      this.close(true);
+      event.stopPropagation();
+      event.preventDefault();
       return;
+    }
     const items = this.ownItems();
-    const at = items.findIndex((item) => item.host.contains(event.target as Node));
+    const at = items.findIndex((item) => item.host.contains(target));
     const item = at >= 0 ? items[at] : null;
-    const rtl = this.doc.defaultView?.getComputedStyle(this.host).direction === 'rtl';
+    const onItem = !!item && target === item.host;
+    const rtl = this.doc.defaultView?.getComputedStyle(this.panel).direction === 'rtl';
     const into = rtl ? 'ArrowLeft' : 'ArrowRight';
     const back = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -512,39 +660,64 @@ export class NaifMenu implements OnInit, OnDestroy {
       case 'End':
         this.focusAt(-1);
         break;
+      case 'Enter':
+      case ' ':
+        // A button runs itself, a link follows itself on Enter; an item
+        // that is neither is run here.
+        if (!item || !onItem || item.kind === 'button') return;
+        if (item.kind === 'link' && event.key === 'Enter') return;
+        item.host.click();
+        break;
       case into: {
-        const sub = item?.naifSubmenu();
-        if (!item || !sub || item.off()) return;
-        sub.open(item.host, 'first', this);
+        if (!item) return;
+        const sub = item.naifSubmenu();
+        if (sub && !item.off()) {
+          sub.openFrom(item.host, 'first', this);
+          break;
+        }
+        // The item's second action, from the item.
+        const action = item.action();
+        if (!action || !onItem) return;
+        action.focus();
         break;
       }
       case back:
+        if (item && !onItem && item.action()?.contains(target)) {
+          item.host.focus();
+          break;
+        }
         if (!this.parent) return;
         this.close(true);
         break;
+      case 'Delete': {
+        const action = item?.action();
+        if (!action || !onItem) return;
+        action.click();
+        break;
+      }
       case 'Escape':
-        if (!this.isOpen()) return;
+        if (!this.open()) return;
         this.close(true);
         event.stopPropagation();
         break;
       case 'Tab':
         // Back to the trigger without stopping the key: the browser then moves
         // on from the trigger, forwards or back.
-        if (this.isOpen()) this.closeAll(true);
+        if (this.open()) this.closeAll(true);
         return;
       default:
-        if (event.key.length !== 1 || event.key === ' ') return;
+        if (event.key.length !== 1) return;
         this.typeahead(event.key, at, items);
     }
     event.preventDefault();
   }
 
   /** A letter goes to the next item that begins with it; quick letters spell. */
-  private typeahead(key: string, at: number, items: NaifMenuItem[]): void {
+  private typeahead(key: string, at: number, items: NaifDropdownItem[]): void {
     const now = Date.now();
     if (now - this.typedAt > TYPEAHEAD_RESET) this.typed = '';
     this.typedAt = now;
-    const lang = this.host.closest('[lang]')?.getAttribute('lang') || undefined;
+    const lang = this.panel.closest('[lang]')?.getAttribute('lang') || undefined;
     this.typed += key.toLocaleLowerCase(lang);
     // The same letter again goes round the items that begin with it.
     const same = [...this.typed].every((c) => c === this.typed[0]);
@@ -560,126 +733,287 @@ export class NaifMenu implements OnInit, OnDestroy {
   }
 
   protected onClick(event: MouseEvent): void {
-    if (!(event.target instanceof Node)) return;
+    if (this.popover() || !this.mine(event.target)) return;
     const item = this.ownItems().find((it) => it.host.contains(event.target as Node));
-    // A disabled item swallows its own click before it gets here.
+    // A disabled item swallows its own click before it gets here; so does
+    // the item's second action.
     if (!item || item.off()) return;
     const sub = item.naifSubmenu();
     if (sub) {
       // Enter or Space (a click with no pointer) goes into it; the pointer only opens it.
-      sub.open(item.host, event.detail === 0 ? 'first' : null, this);
+      sub.openFrom(item.host, event.detail === 0 ? 'first' : null, this);
       return;
     }
     this.closeAll(true);
   }
+
+  /**
+   * The right button in an open menu opens nothing over it; nor does the
+   * browser's contextmenu event that follows the Menu key (K-46).
+   */
+  protected onContextMenu(event: MouseEvent): void {
+    if (this.mine(event.target)) event.preventDefault();
+  }
 }
 
 /**
- * An item of a menu, a native button — or a link, when it goes somewhere:
+ * Opens a dropdown (spec §17): put it on the button the menu belongs to.
+ * Written inside the `naif-dropdown`, it is that dropdown's trigger
+ * (UIStruct `[strctDropdownTrigger]`); written anywhere else, it names the
+ * dropdown it opens:
  *
- *   <button naif-menu-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</button>
- *   <button naif-menu-item icon="migrate" note="2 hosts">Live migrate…</button>
- *   <button naif-menu-item icon="power" danger>Shut down…</button>
- *   <button naif-menu-item icon="stop" disabledReason="operator only">Turn off</button>
- *   <a naif-menu-item routerLink="/backup" [selected]="product === 'backup'">Backup</a>
+ *   <naif-dropdown> <button naif-button naifDropdownTrigger>Actions</button> … </naif-dropdown>
+ *   <button naif-button icon="more" iconOnly aria-label="Actions" [naifDropdownTrigger]="menu"></button>
+ *
+ * Sets `aria-haspopup` (`menu`, or `dialog` for a popover), `aria-expanded`
+ * and `aria-controls`. A click (or Enter, Space) opens the menu with focus
+ * on its first item and closes it again; ↓ opens it on the first item, ↑ on
+ * the last. A trigger that says it cannot act (`aria-disabled`, a
+ * `disabledReason`) opens nothing.
+ */
+@Directive({
+  selector: '[naifDropdownTrigger]',
+  host: {
+    '[attr.aria-haspopup]': 'target() ? (target()!.popover() ? "dialog" : "menu") : null',
+    '[attr.aria-expanded]': 'target() ? (expanded() ? "true" : "false") : null',
+    '[attr.aria-controls]': 'target()?.id() ?? null',
+    '(click)': 'toggle()',
+    '(keydown)': 'onKeydown($event)',
+  },
+})
+export class NaifDropdownTrigger {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** The dropdown it is written in, if any. */
+  private readonly around = inject(NaifDropdown, { optional: true });
+  /** The dropdown it opens; empty (the bare attribute), the one it is written in. */
+  readonly dropdown = input<NaifDropdown | '' | null | undefined>('', {
+    alias: 'naifDropdownTrigger',
+  });
+  protected readonly target = computed(() => {
+    const dropdown = this.dropdown();
+    return dropdown === '' ? this.around : (dropdown ?? null);
+  });
+  protected readonly expanded = computed(() => this.target()?.openedFrom() === this.host);
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.expanded()) this.target()?.close();
+    });
+  }
+
+  private off(): boolean {
+    return (
+      this.host.getAttribute('aria-disabled') === 'true' ||
+      (this.host as HTMLButtonElement).disabled === true
+    );
+  }
+
+  protected toggle(): void {
+    const dropdown = this.target();
+    if (!dropdown || this.off()) return;
+    if (this.expanded()) dropdown.close(true);
+    else dropdown.openFrom(this.host, 'first');
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    const dropdown = this.target();
+    if (!dropdown || this.off() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Escape' && this.expanded()) {
+      event.preventDefault();
+      dropdown.close(true);
+      return;
+    }
+    if (dropdown.popover()) return;
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    dropdown.openFrom(this.host, event.key === 'ArrowDown' ? 'first' : 'last');
+  }
+}
+
+/**
+ * A second action at the end of an item — "delete this saved view" beside
+ * "open it" (UIStruct `[strctDropdownItemAction]`). Its click stays its
+ * own: the item does not run and the menu stays open. It is out of the Tab
+ * order: → reaches it from its item, ← goes back, Delete on the item
+ * presses it.
+ *
+ *   <naif-dropdown-item> Last week’s alarms
+ *     <button naif-button naifDropdownItemAction variant="ghost" size="s" icon="trash" iconOnly
+ *             aria-label="Delete the view" (click)="forget(view)"></button>
+ *   </naif-dropdown-item>
+ */
+@Directive({
+  selector: '[naifDropdownItemAction]',
+  host: {
+    class: 'naif-dropdown-item__action',
+    tabindex: '-1',
+    '(click)': '$event.stopPropagation()',
+  },
+})
+export class NaifDropdownItemAction {}
+
+/**
+ * An icon of the page's own at the start of an item (UIStruct
+ * `[strctDropdownItemIcon]`), where the `icon` input is not enough:
+ *
+ *   <naif-icon naifDropdownItemIcon name="shield" />
+ *
+ * It is drawn in the item's ink: colour says state in Naif, so `tone` is
+ * taken and not drawn.
+ */
+@Directive({
+  selector: '[naifDropdownItemIcon]',
+  host: { class: 'naif-dropdown-item__lead' },
+})
+export class NaifDropdownItemIcon {
+  /** UIStruct's colour for the icon: taken, not drawn — colour is state (K-61). */
+  readonly tone = input('');
+}
+
+/**
+ * An item's words, marked, when the item has a second line too (UIStruct
+ * `[strctDropdownItemLabel]`): they come first in what the item is called.
+ * Unmarked words are the label as well.
+ */
+@Directive({ selector: '[naifDropdownItemLabel]' })
+export class NaifDropdownItemLabel {}
+
+/**
+ * A second line under an item's words, in the small tertiary ink (K-55;
+ * UIStruct `[strctDropdownItemDescription]`):
+ *
+ *   <a naifDropdownItem routerLink="/recovery" [selected]="true">
+ *     <span naifDropdownItemLabel>Site Recovery</span>
+ *     <naif-status naifDropdownItemDescription state="watch">2 VMs past RPO</naif-status>
+ *   </a>
+ */
+@Directive({
+  selector: '[naifDropdownItemDescription]',
+  host: { class: 'naif-dropdown-item__description' },
+})
+export class NaifDropdownItemDescription {}
+
+/**
+ * An item of a dropdown (UIStruct `strct-dropdown-item`): an element of its
+ * own, a link when it goes somewhere, or a native button:
+ *
+ *   <naif-dropdown-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</naif-dropdown-item>
+ *   <naif-dropdown-item icon="migrate" hint="2 hosts">Live migrate…</naif-dropdown-item>
+ *   <naif-dropdown-item icon="power" critical>Shut down…</naif-dropdown-item>
+ *   <naif-dropdown-item icon="stop" disabledReason="operator only">Turn off</naif-dropdown-item>
+ *   <a naifDropdownItem routerLink="/backup" [selected]="product === 'backup'">Backup</a>
+ *   <button naifDropdownItem (click)="signOut()">Sign out</button>
  *
  * A link opens in a new tab with the modified click, as any link does; one
  * of a set takes `selected` and is a `menuitemradio` (K-55).
  *
  * 32 px high, 12 px in from both sides; the 14 px icon 10 px before the
- * words, 13/400. On the right, 12 px `text-tertiary`: a shortcut in mono, a
- * note, or the reason it cannot run. An action that asks for confirmation
+ * words, 13/400. At the end, 12 px `text-tertiary`: a shortcut in mono, the
+ * hint, or the reason it cannot run. An action that asks for confirmation
  * ends its words with "…".
  *
- * An unauthorised item is not hidden (spec §9): `disabledReason` (or plain
- * `disabled`) sets `aria-disabled`, draws it in the disabled ink and writes
- * the reason on the right, as its description. It stays focusable — the
- * keyboard reaches it and hears why — but its click is swallowed before any
- * `(click)` the page bound.
+ * An unauthorised item is not hidden (spec §9): `disabledReason` (or
+ * `disabled` with a `hint`) sets `aria-disabled`, draws it in the disabled
+ * ink and writes the reason at the end, as its description. It stays
+ * focusable — the keyboard reaches it and hears why — but its click is
+ * swallowed before any `(click)` the page bound.
  *
  * `data-naif-state="hover|focus"` shows a state without the pointer or the
  * keyboard — for documentation and visual tests, never for real UI.
  */
 @Component({
-  selector: 'button[naif-menu-item], a[naif-menu-item]',
+  selector: 'naif-dropdown-item, a[naifDropdownItem], button[naifDropdownItem]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon],
   template: `@if (icon()) {
       <naif-icon [name]="icon()!" />
     }
-    <span class="naif-menu-item__text"
-      ><span #label class="naif-menu-item__label"><ng-content /></span
-      ><ng-content select="[naifMenuItemDescription]"
+    <ng-content select="[naifDropdownItemIcon]" />
+    <span class="naif-dropdown-item__text"
+      ><span class="naif-dropdown-item__label"
+        ><ng-content select="[naifDropdownItemLabel]" /><ng-content /></span
+      ><ng-content select="[naifDropdownItemDescription]"
     /></span>
     @if (disabledReason()) {
-      <span class="naif-menu-item__aside" [id]="reasonId" aria-hidden="true">{{
+      <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
         disabledReason()
       }}</span>
     } @else if (shortcut()) {
-      <span class="naif-menu-item__aside naif-menu-item__aside--key">{{ shortcut() }}</span>
-    } @else if (note()) {
-      <span class="naif-menu-item__aside">{{ note() }}</span>
+      <span class="naif-dropdown-item__aside naif-dropdown-item__aside--key">{{ shortcut() }}</span>
+      @if (hint()) {
+        <span [id]="asideId" hidden>{{ hint() }}</span>
+      }
+    } @else if (hint()) {
+      <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{ hint() }}</span>
     }
+    <ng-content select="[naifDropdownItemAction]" />
     @if (selected()) {
-      <naif-icon class="naif-menu-item__check" name="check" [size]="14" />
+      <naif-icon class="naif-dropdown-item__check" name="check" [size]="14" />
     }
     @if (naifSubmenu()) {
-      <naif-icon class="naif-menu-item__more" name="chev-r" [size]="12" />
+      <naif-icon class="naif-dropdown-item__more" name="chev-r" [size]="12" />
     }`,
   host: {
-    class: 'naif-menu-item',
-    tabindex: '-1',
+    class: 'naif-dropdown-item',
     role: 'menuitem',
     // A link goes somewhere and opens in a new tab (K-55). One of a set is
     // a radio item, its role and check written by `selected` itself, so a
     // page's own role (a checkbox item) is never undone.
-    '[attr.type]': 'isButton ? "button" : null',
-    '[class.naif-menu-item--selected]': 'selected() === true',
+    '[attr.type]': 'kind === "button" ? "button" : null',
+    '[attr.tabindex]': 'tabStop()',
+    '[class.naif-dropdown-item--selected]': 'selected() === true',
     // Written `disabled`, the item is still never natively disabled: a
     // disabled button takes no focus and strands the arrow keys (UIStruct
     // 4262053). The static attribute is taken off; aria-disabled says it.
     '[attr.disabled]': 'null',
-    '[class.naif-menu-item--danger]': 'danger()',
-    '[class.naif-menu-item--off]': 'off()',
+    '[class.naif-dropdown-item--critical]': 'critical()',
+    '[class.naif-dropdown-item--off]': 'off()',
     '[attr.aria-disabled]': 'off() ? "true" : null',
-    '[attr.aria-describedby]': 'disabledReason() ? reasonId : null',
+    '[attr.aria-describedby]': 'disabledReason() || hint() ? asideId : null',
     '[attr.aria-haspopup]': 'naifSubmenu() ? "menu" : null',
     '[attr.aria-expanded]': 'naifSubmenu() ? (expanded() ? "true" : "false") : null',
     '[attr.aria-controls]': 'naifSubmenu()?.id() ?? null',
     '(pointerenter)': 'menu?.hovered(this)',
   },
 })
-export class NaifMenuItem {
+export class NaifDropdownItem {
   private static next = 0;
   /**
-   * The item's button.
+   * The item's element.
    * @internal
    */
-  readonly host =
-    inject<ElementRef<HTMLButtonElement | HTMLAnchorElement>>(ElementRef).nativeElement;
-  protected readonly isButton = this.host.tagName === 'BUTTON';
+  readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /**
+   * A native button, a link, or an element of its own that the menu runs.
+   * @internal
+   */
+  readonly kind: 'button' | 'link' | 'element' =
+    this.host.tagName === 'BUTTON' ? 'button' : this.host.tagName === 'A' ? 'link' : 'element';
   /**
    * The menu it is written in.
    * @internal
    */
-  readonly menu = inject(NaifMenu, { optional: true });
-  protected readonly reasonId = `naif-menu-item-${NaifMenuItem.next++}-reason`;
+  readonly menu = inject(NaifDropdown, { optional: true });
+  protected readonly asideId = `naif-dropdown-item-${NaifDropdownItem.next++}-aside`;
 
   /** A Naif icon name, drawn at 14 px before the words. */
   readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
-  /** A keyboard shortcut on the right, in mono (`Ctrl+↵`). */
+  /** A keyboard shortcut at the end, in mono (`Ctrl+↵`). */
   readonly shortcut = input('');
-  /** A short note on the right, in the tertiary ink. */
-  readonly note = input('');
+  /**
+   * A short line at the end in the tertiary ink, and the item's
+   * description (UIStruct); with `disabled`, why it cannot run.
+   */
+  readonly hint = input<string | null | undefined>('');
   /** A destructive action: the critical word and icon, in the last group. */
-  readonly danger = input(false, { transform: booleanAttribute });
-  /** Unavailable, with no reason given. Prefer `disabledReason`. */
+  readonly critical = input(false, { transform: booleanAttribute });
+  /** Unavailable; say why with `hint`, or with `disabledReason`. */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Unavailable and why (`operator only`): written on the right, stays focusable. */
+  /** Unavailable and why (`operator only`): written at the end, stays focusable. */
   readonly disabledReason = input('');
-  /** A menu that opens beside this item: one level only. */
-  readonly naifSubmenu = input<NaifMenu | null | undefined>(undefined);
+  /** A dropdown that opens beside this item. */
+  readonly naifSubmenu = input<NaifDropdown | null | undefined>(undefined);
   /**
    * One of a set (K-55): bound, the item is a `menuitemradio`, and the
    * chosen one (`true`) is 500 with a check at its end. Unbound, a plain item.
@@ -692,6 +1026,10 @@ export class NaifMenuItem {
    */
   readonly off = computed(() => this.disabled() || !!this.disabledReason());
   protected readonly expanded = computed(() => this.naifSubmenu()?.openedFrom() === this.host);
+  /** A menu's items are reached with the arrows; a focusable popover's keep a tab stop. */
+  protected readonly tabStop = computed(() =>
+    this.menu?.popover() && this.menu.focusable() ? '0' : '-1',
+  );
 
   constructor() {
     // One of a set: a radio item, checked on the chosen one. Unbound, the
@@ -728,99 +1066,289 @@ export class NaifMenuItem {
    * @internal
    */
   text(): string {
-    const label = this.host.querySelector('.naif-menu-item__label');
+    const label = this.host.querySelector('.naif-dropdown-item__label');
     return (label?.textContent ?? '').trim();
+  }
+
+  /**
+   * The item's second action, if it has one.
+   * @internal
+   */
+  action(): HTMLElement | null {
+    return this.host.querySelector<HTMLElement>('.naif-dropdown-item__action');
   }
 }
 
 /**
- * A second line under a menu item's words, in the small tertiary ink (K-55):
+ * A named group of items — "Create" over the create actions, where a
+ * divider alone leaves the group unsaid (UIStruct `strct-dropdown-group`).
+ * The name is a LABEL, not an item: the arrows pass it by. A group after a
+ * group starts under a divider.
  *
- *   <a naif-menu-item routerLink="/recovery" [selected]="true">
- *     Site Recovery
- *     <naif-status naifMenuItemDescription state="watch">2 VMs past RPO</naif-status>
- *   </a>
+ *   <naif-dropdown-group label="Create"> <naif-dropdown-item>…</naif-dropdown-item> </naif-dropdown-group>
  */
-@Directive({
-  selector: '[naifMenuItemDescription]',
-  host: { class: 'naif-menu-item__description' },
-})
-export class NaifMenuItemDescription {}
-
-/** A line between groups of a menu: `line-divider`, 12 px in from both sides. */
 @Component({
-  selector: 'naif-menu-divider',
+  selector: 'naif-dropdown-group',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  template: `@if (label()) {
+      <div class="naif-dropdown-group__label" [id]="labelId" aria-hidden="true">
+        {{ label() }}
+      </div>
+    }
+    <ng-content />`,
+  host: {
+    class: 'naif-dropdown-group',
+    role: 'group',
+    '[attr.aria-labelledby]': 'label() ? labelId : null',
+  },
+})
+export class NaifDropdownGroup {
+  private static next = 0;
+  /** What the group is: read when a screen reader enters it. */
+  readonly label = input('');
+  protected readonly labelId = `naif-dropdown-group-${NaifDropdownGroup.next++}`;
+}
+
+/** A line between groups of a dropdown: `line-divider`, 12 px in from both sides. */
+@Component({
+  selector: 'naif-dropdown-divider',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '',
-  host: { class: 'naif-menu-divider', role: 'separator' },
+  host: { class: 'naif-dropdown-divider', role: 'separator' },
 })
-export class NaifMenuDivider {}
+export class NaifDropdownDivider {}
+
+/** One entry of a menu built from data (UIStruct `StrctMenuItem`). */
+export interface NaifMenuItem {
+  /** The words; none for a divider. */
+  label?: string;
+  /** A Naif icon name, before the words. */
+  icon?: NaifIconKey;
+  /** A destructive action: the critical word and icon. */
+  critical?: boolean;
+  /** Unavailable: reached, said, never run. Say why with `hint`. */
+  disabled?: boolean;
+  /** A short line at the end and the entry's description; with `disabled`, why. */
+  hint?: string;
+  /** A divider in place of an entry. */
+  divider?: boolean;
+  /** A submenu. */
+  children?: NaifMenuItem[];
+  /** Run on choosing it, with the menu's `data`. */
+  action?: (data?: unknown) => void;
+  /** Anything of the page's own. */
+  data?: unknown;
+}
+
+/** Where a menu opened from data sits against its anchor (UIStruct `StrctMenuPlacement`). */
+export type NaifMenuPlacement =
+  'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right-start' | 'left-start';
+
+/** What `NaifMenuService.open` takes (UIStruct `StrctMenuOpenOptions`). */
+export interface NaifMenuOpenOptions {
+  /** The point to open at (viewport px), where there is no anchor. */
+  x?: number;
+  y?: number;
+  /** The control the menu belongs to, or its box: the menu opens beside it, never over it. */
+  anchor?: Element | DOMRect;
+  /** The side and the end of the anchor; turned at the edge of the screen. */
+  placement?: NaifMenuPlacement;
+  /** The gap to the anchor, px; the mat's width by default (K-13). */
+  offset?: number;
+  /** The entries. */
+  items: NaifMenuItem[];
+  /** Given to each entry's `action`. */
+  data?: unknown;
+  /** Called with the chosen entry, after its `action`. */
+  onSelect?: (item: NaifMenuItem) => void;
+}
+
+/** UIStruct's sides in Naif's: right and left are the after and before sides (D-3). */
+const PLACEMENTS: Record<NaifMenuPlacement, NaifPlacement> = {
+  'bottom-start': { side: 'below', align: 'start' },
+  'bottom-end': { side: 'below', align: 'end' },
+  'top-start': { side: 'above', align: 'start' },
+  'top-end': { side: 'above', align: 'end' },
+  'right-start': { side: 'after', align: 'start' },
+  'left-start': { side: 'before', align: 'start' },
+};
 
 /**
- * Opens a menu (spec §17): put it on the button that the menu belongs to.
- *
- *   <button naif-button icon="more" iconOnly aria-label="Actions" [naifMenuTrigger]="menu"></button>
- *
- * Sets `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`. A click
- * (or Enter, Space) opens the menu with focus on its first item and closes
- * it again; ↓ opens it on the first item, ↑ on the last. A trigger that says
- * it cannot act (`aria-disabled`, a `disabledReason`) opens nothing.
+ * A menu drawn from data: a `naif-dropdown` of its entries, and one of its
+ * own for each submenu. The menu service and `[naifContextMenu]` make it.
+ * @internal
  */
-@Directive({
-  selector: '[naifMenuTrigger]',
-  host: {
-    'aria-haspopup': 'menu',
-    '[attr.aria-expanded]': 'expanded() ? "true" : "false"',
-    '[attr.aria-controls]': 'menu().id()',
-    '(click)': 'toggle()',
-    '(keydown)': 'onKeydown($event)',
-  },
+@Component({
+  selector: 'naif-menu-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [NaifDropdown, NaifDropdownItem, NaifDropdownDivider],
+  template: `<span #anchor class="naif-menu-panel__anchor" aria-hidden="true"></span>
+    <naif-dropdown>
+      @for (item of items(); track $index) {
+        @if (item.divider) {
+          <naif-dropdown-divider />
+        } @else {
+          <button
+            naifDropdownItem
+            [icon]="item.icon"
+            [critical]="!!item.critical"
+            [disabled]="!!item.disabled"
+            [hint]="item.hint ?? ''"
+            [naifSubmenu]="subAt($index)"
+            (click)="run(item)"
+          >
+            {{ item.label }}
+          </button>
+        }
+      }
+    </naif-dropdown>
+    @for (item of items(); track $index) {
+      @if (item.children?.length) {
+        <naif-menu-panel [items]="item.children!" [at]="$index" (picked)="picked.emit($event)" />
+      }
+    }`,
+  host: { class: 'naif-menu-panel' },
+  styles: `
+    .naif-menu-panel {
+      display: contents;
+    }
+    /* Where a menu opened at a point or a box is placed from: it draws nothing. */
+    .naif-menu-panel__anchor {
+      position: fixed;
+      pointer-events: none;
+    }
+  `,
 })
-export class NaifMenuTrigger {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  /** The menu it opens. */
-  readonly menu = input.required<NaifMenu>({ alias: 'naifMenuTrigger' });
-  protected readonly expanded = computed(() => this.menu().openedFrom() === this.host);
+class NaifMenuPanel {
+  /** The entries. */
+  readonly items = input.required<readonly NaifMenuItem[]>();
+  /** The entry of the parent menu this submenu opens from. */
+  readonly at = input(-1);
+  /** An entry was chosen, here or in a submenu. */
+  readonly picked = output<NaifMenuItem>();
+  /** Its dropdown. */
+  readonly dropdown = viewChild.required(NaifDropdown);
+  /** The empty element a menu at a point or a box is placed from. */
+  readonly anchor = viewChild.required<ElementRef<HTMLElement>>('anchor');
+  private readonly subs = viewChildren(NaifMenuPanel);
 
-  constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      if (this.expanded()) this.menu().close();
-    });
-  }
-
-  private off(): boolean {
+  protected subAt(index: number): NaifDropdown | null {
     return (
-      this.host.getAttribute('aria-disabled') === 'true' ||
-      (this.host as HTMLButtonElement).disabled === true
+      this.subs()
+        .find((sub) => sub.at() === index)
+        ?.dropdown() ?? null
     );
   }
 
-  protected toggle(): void {
-    if (this.off()) return;
-    if (this.expanded()) this.menu().close(true);
-    else this.menu().open(this.host, 'first');
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    if (this.off() || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    event.preventDefault();
-    this.menu().open(this.host, event.key === 'ArrowDown' ? 'first' : 'last');
+  protected run(item: NaifMenuItem): void {
+    if (item.disabled || item.children?.length) return;
+    this.picked.emit(item);
   }
 }
 
-/** What can take the focus back when the menu closes. */
-const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]';
+/**
+ * Opens a menu built from data (UIStruct `StrctMenuService`): one at a
+ * time, in `<body>`, at a point or beside its anchor. Choosing an entry runs
+ * its `action` with `data`, then `onSelect`, and closes the menu; the focus
+ * goes back to the anchor, or to what had it before.
+ *
+ *   this.menus.open({ anchor: button, placement: 'bottom-end', items, data: vm });
+ *
+ * The menu is Naif's `naif-dropdown`: its keys, its submenus, an entry that
+ * cannot run reached and said, never run.
+ */
+@Injectable({ providedIn: 'root' })
+export class NaifMenuService {
+  private readonly appRef = inject(ApplicationRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly doc = inject(DOCUMENT);
+  private ref: ComponentRef<NaifMenuPanel> | null = null;
+
+  /** Open a menu of `items`; one already open closes first. */
+  open(options: NaifMenuOpenOptions): void {
+    this.ɵopen(options);
+  }
+
+  /**
+   * As `open`; `restore` takes the focus back in place of what had it.
+   * @internal
+   */
+  ɵopen(options: NaifMenuOpenOptions, restore?: HTMLElement | null): void {
+    this.close();
+    if (!options.items?.length) return;
+    const active = this.doc.activeElement;
+    const before = active instanceof HTMLElement && active !== this.doc.body ? active : null;
+    const ref = createComponent(NaifMenuPanel, {
+      environmentInjector: this.environmentInjector,
+    });
+    ref.setInput('items', options.items);
+    this.appRef.attachView(ref.hostView);
+    this.doc.body.appendChild(ref.location.nativeElement);
+    ref.changeDetectorRef.detectChanges();
+    this.ref = ref;
+    const panel = ref.instance;
+    panel.picked.subscribe((item) => {
+      item.action?.(options.data);
+      options.onSelect?.(item);
+    });
+    const dropdown = panel.dropdown();
+    dropdown.closed.subscribe(() => {
+      if (this.ref === ref) this.close();
+    });
+
+    const placement = {
+      ...PLACEMENTS[options.placement ?? 'bottom-start'],
+      ...(options.offset === undefined ? {} : { offset: options.offset }),
+    };
+    const anchor = options.anchor;
+    if (anchor instanceof HTMLElement) {
+      const back = restore !== undefined ? restore : anchor.matches(FOCUSABLE) ? anchor : before;
+      dropdown.ɵshow(anchor, { placement, restore: back });
+      return;
+    }
+    // A box, a point: placed from the panel's empty anchor.
+    const box = anchor
+      ? anchor instanceof Element
+        ? anchor.getBoundingClientRect()
+        : anchor
+      : null;
+    const proxy = panel.anchor().nativeElement;
+    const back = restore !== undefined ? restore : before;
+    if (box) {
+      Object.assign(proxy.style, {
+        top: `${box.top}px`,
+        left: `${box.left}px`,
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+      });
+      dropdown.ɵshow(proxy, { placement, restore: back });
+    } else {
+      dropdown.ɵshow(proxy, { point: { x: options.x ?? 0, y: options.y ?? 0 }, restore: back });
+    }
+  }
+
+  /** Close the open menu, if any. */
+  close(): void {
+    const ref = this.ref;
+    if (!ref) return;
+    this.ref = null;
+    ref.instance.dropdown().close();
+    this.appRef.detachView(ref.hostView);
+    ref.destroy();
+  }
+}
 
 /**
  * Opens a menu from the right button, or from the keyboard's Shift+F10 and
- * Menu key, on any element (K-46):
+ * Menu key, on any element (K-46; UIStruct `[strctContextMenu]`). The menu
+ * is built from data, or is a `naif-dropdown` of the page:
  *
+ *   <div [naifContextMenu]="itemsFor(vm)" [naifContextMenuData]="vm" (menuSelect)="log($event)">…</div>
  *   <a [routerLink]="vm.link" [naifContextMenu]="actions">{{ vm.name }}</a>
- *   <button naif-button icon="more" iconOnly aria-label="Actions for SQL-PRD-01"
- *           [naifMenuTrigger]="actions"></button>
- *   <naif-menu #actions context="VM · SQL-PRD-01"> … </naif-menu>
+ *   <naif-dropdown #actions title="VM · SQL-PRD-01"> … </naif-dropdown>
  *
  * The right button opens the menu where the pointer pressed; the keys open
  * it beside the element that has the focus, on its first item. What
@@ -833,7 +1361,8 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]
  *
  * The browser keeps its own menu where it is wanted: on selected text (to
  * copy it), in a field (to paste), and with Shift held (to open a link in a
- * new tab, to inspect). With `null` the menu is the browser's everywhere.
+ * new tab, to inspect). With `null` or no entries the menu is the
+ * browser's everywhere.
  */
 @Directive({
   selector: '[naifContextMenu]',
@@ -842,10 +1371,23 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, summary, [tabindex]
     '(keydown)': 'onKeydown($event)',
   },
 })
-export class NaifContextMenu {
+export class NaifContextMenuTrigger {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  /** The menu it opens; null leaves the browser's own. */
-  readonly menu = input.required<NaifMenu | null | undefined>({ alias: 'naifContextMenu' });
+  private readonly menus = inject(NaifMenuService);
+  /** The entries, or a dropdown of the page; null or none leaves the browser's own. */
+  readonly items = input.required<readonly NaifMenuItem[] | NaifDropdown | null | undefined>({
+    alias: 'naifContextMenu',
+  });
+  /** Given to each entry's `action`. */
+  readonly data = input<unknown>(undefined, { alias: 'naifContextMenuData' });
+  /** An entry was chosen. */
+  readonly menuSelect = output<NaifMenuItem>();
+
+  private menu(): readonly NaifMenuItem[] | NaifDropdown | null {
+    const items = this.items();
+    if (!items) return null;
+    return items instanceof NaifDropdown || items.length ? items : null;
+  }
 
   protected onContextMenu(event: MouseEvent): void {
     const menu = this.menu();
@@ -853,7 +1395,10 @@ export class NaifContextMenu {
     if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
     if (!menu || ɵnaifBrowserMenu(event)) return;
     event.preventDefault();
-    menu.openAt(this.openerOf(event.target), { x: event.clientX, y: event.clientY });
+    const opener = this.openerOf(event.target);
+    const point = { x: event.clientX, y: event.clientY };
+    if (menu instanceof NaifDropdown) menu.openAt(opener, point);
+    else this.menus.ɵopen({ ...point, ...this.from(menu) }, opener);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -863,7 +1408,19 @@ export class NaifContextMenu {
     // The browser's contextmenu event, if one still follows, finds the
     // focus on the menu's first item, and the menu keeps it.
     event.preventDefault();
-    menu.open(this.openerOf(event.target), 'first');
+    const opener = this.openerOf(event.target);
+    if (menu instanceof NaifDropdown) menu.openFrom(opener, 'first');
+    else this.menus.ɵopen({ anchor: opener, ...this.from(menu) }, opener);
+  }
+
+  private from(
+    items: readonly NaifMenuItem[],
+  ): Pick<NaifMenuOpenOptions, 'items' | 'data' | 'onSelect'> {
+    return {
+      items: [...items],
+      data: this.data(),
+      onSelect: (item) => this.menuSelect.emit(item),
+    };
   }
 
   /** The link or button pressed, inside this element; else this element. */
