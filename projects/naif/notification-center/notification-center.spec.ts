@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { NaifTask, NaifTasks } from '@akcelik/naif/shell';
 import { NaifNotificationCenter } from './notification-center';
 
@@ -53,6 +54,21 @@ describe('NaifNotificationCenter', () => {
     const heading = el.querySelector(`#${panel().getAttribute('aria-labelledby')}`)!;
     expect(heading.textContent!.trim()).toBe('Results');
     expect(heading.getAttribute('lang')).toBe('en');
+  });
+
+  it('says whether it is open, read-only: toggle() and close() open and close it', async () => {
+    const { fixture, bell, settle } = await setup();
+    const center = fixture.debugElement
+      .query(By.directive(NaifNotificationCenter))
+      .injector.get(NaifNotificationCenter);
+    expect('set' in center.open, 'not opened from outside, past its layer').toBe(false);
+    center.toggle();
+    settle();
+    expect(center.open()).toBe(true);
+    expect(bell().getAttribute('aria-expanded')).toBe('true');
+    center.close();
+    settle();
+    expect(center.open()).toBe(false);
   });
 
   it('counts the ended work not yet seen, never the running', async () => {

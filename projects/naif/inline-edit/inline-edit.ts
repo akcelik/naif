@@ -188,7 +188,7 @@ export class NaifInlineEdit implements ControlValueAccessor {
   /** The last thing said, in the live region. */
   protected readonly said = signal('');
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   protected readonly shownEditLabel = computed(() => this.editLabel() || this.words.edit);
 
   private onChange: (value: string) => void = () => undefined;

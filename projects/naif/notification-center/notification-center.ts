@@ -352,8 +352,9 @@ export class NaifNotificationCenter {
   /** A result was pressed (and marked read); the panel closed. */
   readonly activated = output<NaifTask>();
 
+  private readonly opened = signal(false);
   /** The panel is open. */
-  readonly open = signal(false);
+  readonly open = this.opened.asReadonly();
   private layer: NaifLayer | null = null;
   private readonly numbers = new Intl.NumberFormat(this.locale);
 
@@ -382,7 +383,7 @@ export class NaifNotificationCenter {
   constructor() {
     afterNextRender(() => {
       if (this.inline()) {
-        this.open.set(true);
+        this.opened.set(true);
         this.panel().nativeElement.hidden = false;
         return;
       }
@@ -406,7 +407,7 @@ export class NaifNotificationCenter {
     if (this.inline()) this.panel().nativeElement.hidden = false;
     else if (this.layer) this.layer.open();
     else return;
-    this.open.set(true);
+    this.opened.set(true);
     this.focusIn();
   }
 
@@ -419,7 +420,7 @@ export class NaifNotificationCenter {
   /** Close the panel; with `returnFocus`, focus goes back to the bell. */
   close(returnFocus = false): void {
     if (!this.open()) return;
-    this.open.set(false);
+    this.opened.set(false);
     const panel = this.panel().nativeElement;
     const hadFocus = panel.contains(this.doc.activeElement);
     if (this.inline()) panel.hidden = true;

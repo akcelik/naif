@@ -92,6 +92,21 @@ describe('NaifSpeedDial', () => {
     expect(panel().hidden).toBe(true);
   });
 
+  it('says whether it is open, read-only: toggle() and close() open and close it', async () => {
+    const { fixture, fab, settle } = await setup();
+    const dial = fixture.debugElement
+      .query(By.directive(NaifSpeedDial))
+      .injector.get(NaifSpeedDial);
+    expect('set' in dial.open, 'not opened from outside, past its layer').toBe(false);
+    dial.toggle();
+    settle();
+    expect(dial.open()).toBe(true);
+    expect(fab().getAttribute('aria-expanded')).toBe('true');
+    dial.close();
+    settle();
+    expect(dial.open()).toBe(false);
+  });
+
   it('closes when an action runs, focus back on the button', async () => {
     const { fab, actions, settle, host } = await setup();
     fab().click();

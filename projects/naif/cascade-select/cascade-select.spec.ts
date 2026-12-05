@@ -2,6 +2,7 @@ import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifCascadeOption, NaifCascadeSelect } from './cascade-select';
 
 const SWITCHES: NaifCascadeOption[] = [
@@ -31,6 +32,18 @@ const SWITCHES: NaifCascadeOption[] = [
 class Host {
   options = SWITCHES;
   group = new FormControl<unknown>('pg-220');
+  readonly select = viewChild.required(NaifCascadeSelect);
+}
+
+/** A cascade the user may not change, and why (review R-37). */
+@Component({
+  imports: [NaifField, NaifCascadeSelect],
+  template: `<naif-field label="Port group">
+    <naif-cascade-select [options]="options" disabledReason="Requires Network Admin role" />
+  </naif-field>`,
+})
+class Reasoned {
+  options = SWITCHES;
   readonly select = viewChild.required(NaifCascadeSelect);
 }
 
@@ -177,7 +190,34 @@ describe('NaifCascadeSelect', () => {
     host.group.disable();
     await render();
     expect(trigger.disabled).toBe(true);
+    expect(
+      trigger.getAttribute('aria-disabled'),
+      'no reason: the native attribute alone',
+    ).toBeNull();
     host.select().toggle();
     expect(host.select().open()).toBe(false);
+  });
+});
+
+describe('NaifCascadeSelect with a reason (R-37)', () => {
+  it('keeps the trigger focusable, says why and does not open', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const trigger = el.querySelector('.naif-cascade-select__trigger') as HTMLButtonElement;
+    expect(trigger.disabled, 'never natively disabled: it keeps the focus and the tooltip').toBe(
+      false,
+    );
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    const tip = TestBed.inject(NaifTooltips).id;
+    expect(trigger.getAttribute('aria-describedby')?.split(' ')).toContain(tip);
+    expect(el.querySelector('.naif-field__plate')?.getAttribute('aria-disabled')).toBe('true');
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.componentInstance.select().open()).toBe(false);
   });
 });

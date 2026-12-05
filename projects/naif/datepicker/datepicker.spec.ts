@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifDatepicker } from './datepicker';
 import { NaifDatetimePicker } from './datetime-picker';
 
@@ -13,6 +14,37 @@ import { NaifDatetimePicker } from './datetime-picker';
 })
 class Host {
   day = new FormControl<string>('2026-03-04');
+}
+
+/** The pickers the user may not change, and why (review R-37). */
+@Component({
+  imports: [NaifField, NaifDatepicker, NaifDatetimePicker],
+  template: `<naif-field label="Maintenance starts">
+      <naif-datepicker disabledReason="Requires Maintenance Admin role" />
+    </naif-field>
+    <naif-field label="Run the backup at">
+      <naif-datetime-picker disabledReason="Requires Backup Admin role" />
+    </naif-field>`,
+})
+class Reasoned {}
+
+/** Each picker's input and calendar button, and the datetime picker's two lists. */
+function reasoned() {
+  const fixture = TestBed.createComponent(Reasoned);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  const [date, datetime] = Array.from(el.querySelectorAll<HTMLElement>('naif-field'));
+  const parts = (field: HTMLElement) => ({
+    input: field.querySelector('input') as HTMLInputElement,
+    button: field.querySelector('.naif-datepicker__open') as HTMLButtonElement,
+    plate: field.querySelector('.naif-field__plate') as HTMLElement,
+  });
+  return {
+    fixture,
+    date: parts(date),
+    datetime: parts(datetime),
+    lists: Array.from(datetime.querySelectorAll('select')),
+  };
 }
 
 function setup() {
@@ -132,6 +164,7 @@ describe('NaifDatepicker', () => {
     fixture.detectChanges();
     expect(input.disabled).toBe(true);
     expect(button.disabled).toBe(true);
+    expect(input.getAttribute('aria-disabled'), 'no reason: the native attribute alone').toBeNull();
     expect(el.querySelector('.naif-field__plate')?.getAttribute('aria-disabled')).toBe('true');
   });
 
@@ -199,5 +232,36 @@ describe('NaifDatetimePicker', () => {
     hour.value = '10';
     hour.dispatchEvent(new Event('change'));
     expect(host.at.value).toBe('');
+  });
+});
+
+describe('The date pickers with a reason (R-37)', () => {
+  it('keep both triggers focusable, say why and do not open', () => {
+    const { fixture, date, datetime } = reasoned();
+    const tip = TestBed.inject(NaifTooltips).id;
+    for (const { input, button, plate } of [date, datetime]) {
+      expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(tip);
+      for (const trigger of [input, button]) {
+        expect(
+          trigger.disabled,
+          'never natively disabled: it keeps the focus and the tooltip',
+        ).toBe(false);
+        trigger.focus();
+        expect(document.activeElement).toBe(trigger);
+        expect(trigger.getAttribute('aria-disabled')).toBe('true');
+      }
+      expect(plate.getAttribute('aria-disabled'), 'the plate says so').toBe('true');
+      input.click();
+      button.click();
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      fixture.detectChanges();
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+    }
+  });
+
+  it('the datetime picker’s hour and minute, after them, stay off', () => {
+    const { lists } = reasoned();
+    expect(lists.length).toBe(2);
+    expect(lists.every((list) => list.disabled)).toBe(true);
   });
 });

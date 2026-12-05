@@ -18,6 +18,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
+import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifCalendar, NaifDatePanel, pad, parseIso, todayIso } from './calendar';
 import { PICKER_PANEL_STYLES } from './datepicker';
 
@@ -36,6 +37,11 @@ let next = 0;
  * A time chosen before a day keeps the value empty until the day comes.
  * The calendar's keys are the date picker's. The time reads left to right
  * in every language (§9).
+ *
+ * `disabledReason` keeps the date's input and the calendar button focusable
+ * and `aria-disabled`, says why in the Naif tooltip and does not open; the
+ * hour and the minute, after them, are natively disabled. Plain `disabled`,
+ * and a form's, use the native attribute throughout (review R-37).
  */
 @Component({
   selector: 'naif-datetime-picker',
@@ -53,12 +59,13 @@ let next = 0;
       class="naif-input naif-datepicker__input"
       aria-haspopup="dialog"
       [attr.id]="id() || null"
-      [attr.aria-describedby]="describedBy()"
+      [attr.aria-describedby]="inputDescribedBy()"
+      [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [value]="display()"
       [placeholder]="placeholder() || words.selectDate"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onInputKeydown($event)"
     />
@@ -73,7 +80,8 @@ let next = 0;
       [attr.aria-label]="openLabel() || words.openCalendar"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
+      [disabledReason]="disabledReason()"
       (click)="toggle()"
     ></button>
     <span class="naif-datetime-picker__time" dir="ltr">
@@ -215,24 +223,36 @@ export class NaifDatetimePicker extends NaifFieldControl implements ControlValue
   /** The two lists' names; empty: the words' ("Hour", "Minute"). */
   readonly hourLabel = input('');
   readonly minuteLabel = input('');
-  /** Unavailable; forms' `setDisabledState` sets it too. */
+  /** Unavailable, natively, the time too. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable and why ("Requires Backup Admin role"): the date's input and
+   * the calendar button stay focusable and `aria-disabled`, the Naif tooltip
+   * says why, the calendar does not open (review R-37).
+   */
+  readonly disabledReason = input('');
   /** Draw the calendar open in place, with no layer — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
   /** The value, `yyyy-mm-ddTHH:mm`; '' until a day is chosen. */
   readonly value = signal('');
   /** The day, `yyyy-mm-dd`. */
-  readonly date = signal('');
+  protected readonly date = signal('');
   /** The hour and the minute, two digits. */
-  readonly hour = signal('00');
-  readonly minute = signal('00');
+  protected readonly hour = signal('00');
+  protected readonly minute = signal('00');
   private readonly opened = signal(false);
   /** The calendar is open. */
   readonly open = this.opened.asReadonly();
   protected readonly focused = signal('');
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(
+    () => this.disabled() || this.formsDisabled() || !!this.disabledReason(),
+  );
+  /** Plain `disabled`, or a form's: the native attribute. A reason keeps the focus. */
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formsDisabled()) && !this.disabledReason(),
+  );
   protected readonly expanded = computed(() => this.inline() || this.opened());
 
   protected readonly hours = Array.from({ length: 24 }, (_, h) => pad(h));
@@ -258,6 +278,17 @@ export class NaifDatetimePicker extends NaifFieldControl implements ControlValue
   });
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
+  /** The reason is said in the Naif tooltip of the input; the button says it in its own. */
+  private readonly tipId = injectNaifTooltip(
+    () => this.input().nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
+  protected readonly inputDescribedBy = computed(
+    () =>
+      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
+      null,
+  );
   private readonly panelRef = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly calendar = viewChild.required(NaifCalendar);
   private readonly panel = new NaifDatePanel(

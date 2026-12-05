@@ -147,8 +147,9 @@ export class NaifSpeedDial {
   readonly direction = input<NaifSpeedDialDirection>('up');
   /** The actions drawn open in the flow of the page, not over it — for documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
+  private readonly opened = signal(false);
   /** The actions are open. */
-  readonly open = signal(false);
+  readonly open = this.opened.asReadonly();
 
   private layer: NaifLayer | null = null;
   private readonly placement = computed(() => PLACEMENT[this.direction()] ?? PLACEMENT.up);
@@ -156,7 +157,7 @@ export class NaifSpeedDial {
   constructor() {
     afterNextRender(() => {
       if (this.inline()) {
-        this.open.set(true);
+        this.opened.set(true);
         this.panel().nativeElement.hidden = false;
         return;
       }
@@ -177,10 +178,10 @@ export class NaifSpeedDial {
   toggle(): void {
     if (this.open()) this.close(false);
     else if (this.inline()) {
-      this.open.set(true);
+      this.opened.set(true);
       this.panel().nativeElement.hidden = false;
     } else if (this.layer) {
-      this.open.set(true);
+      this.opened.set(true);
       this.layer.open();
     }
   }
@@ -188,7 +189,7 @@ export class NaifSpeedDial {
   /** Close the actions; with `returnFocus`, focus goes back to the button. */
   close(returnFocus = false): void {
     if (!this.open()) return;
-    this.open.set(false);
+    this.opened.set(false);
     if (this.inline()) this.panel().nativeElement.hidden = true;
     else this.layer?.close();
     if (returnFocus) (this.fab().nativeElement as HTMLElement).focus();

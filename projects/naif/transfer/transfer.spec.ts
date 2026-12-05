@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifTransfer, type NaifTransferItem, type NaifTransferMove } from './transfer';
 
 const ITEMS: NaifTransferItem[] = [
@@ -93,6 +94,30 @@ describe('NaifTransfer', () => {
   it('does not pick a disabled item', () => {
     const { box } = setup();
     expect(box(0, 2).disabled).toBe(true);
+  });
+
+  it('keeps an item that says why it cannot move focusable, says why, and does not pick it', () => {
+    const { fixture, box, moves, host } = setup();
+    host.items.set([
+      ...ITEMS,
+      { id: 'v750', label: 'VLAN 750', disabledReason: 'In use by 3 VMs' },
+    ]);
+    fixture.detectChanges();
+    const kept = box(0, 3);
+    expect(kept.disabled, 'never natively disabled: it keeps the focus and the tooltip').toBe(
+      false,
+    );
+    expect(kept.getAttribute('aria-disabled')).toBe('true');
+    expect(kept.getAttribute('aria-describedby')?.split(' ')).toContain(
+      TestBed.inject(NaifTooltips).id,
+    );
+    kept.click();
+    fixture.detectChanges();
+    expect(kept.checked).toBe(false);
+    expect(moves()[0].getAttribute('aria-disabled'), 'nothing picked: no move').toBe('true');
+    moves()[0].click();
+    fixture.detectChanges();
+    expect(host.moves).toEqual([]);
   });
 
   it('searches each side on its own, and says when nothing matches', () => {

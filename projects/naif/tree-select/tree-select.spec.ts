@@ -2,6 +2,7 @@ import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifTreeId, NaifTreeNode } from '@akcelik/naif/tree';
 import { NaifTreeSelect } from './tree-select';
 
@@ -28,6 +29,18 @@ const INVENTORY: NaifTreeNode[] = [
 class Host {
   nodes = INVENTORY;
   place = new FormControl<NaifTreeId | null>('HV-N02');
+  readonly select = viewChild.required(NaifTreeSelect);
+}
+
+/** A tree select the user may not change, and why (review R-37). */
+@Component({
+  imports: [NaifField, NaifTreeSelect],
+  template: `<naif-field label="Place in">
+    <naif-tree-select [nodes]="nodes" disabledReason="Requires Compute Operator role" clearable />
+  </naif-field>`,
+})
+class Reasoned {
+  nodes = INVENTORY;
   readonly select = viewChild.required(NaifTreeSelect);
 }
 
@@ -148,6 +161,10 @@ describe('NaifTreeSelect', () => {
     host.place.disable();
     await render();
     expect(trigger.disabled).toBe(true);
+    expect(
+      trigger.getAttribute('aria-disabled'),
+      'no reason: the native attribute alone',
+    ).toBeNull();
     expect(el.querySelector('.naif-tree-select__clear')).toBeNull();
     host.select().toggle();
     expect(host.select().open()).toBe(false);
@@ -157,5 +174,28 @@ describe('NaifTreeSelect', () => {
     const { el, render } = setup((h) => (h.nodes = []));
     await render();
     expect(el.querySelector('.naif-tree-select__empty')?.textContent?.trim()).toBe('No items');
+  });
+});
+
+describe('NaifTreeSelect with a reason (R-37)', () => {
+  it('keeps the trigger focusable, says why and does not open', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const trigger = el.querySelector('.naif-tree-select__trigger') as HTMLButtonElement;
+    expect(trigger.disabled, 'never natively disabled: it keeps the focus and the tooltip').toBe(
+      false,
+    );
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    const tip = TestBed.inject(NaifTooltips).id;
+    expect(trigger.getAttribute('aria-describedby')?.split(' ')).toContain(tip);
+    expect(el.querySelector('.naif-field__plate')?.getAttribute('aria-disabled')).toBe('true');
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.componentInstance.select().open()).toBe(false);
   });
 });

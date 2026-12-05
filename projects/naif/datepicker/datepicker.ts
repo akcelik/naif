@@ -18,6 +18,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
+import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifCalendar, NaifDatePanel, parseIso, todayIso } from './calendar';
 
 let next = 0;
@@ -47,6 +48,10 @@ export const PICKER_PANEL_STYLES = `
  * choice or Esc gives it back to the input. A press outside or a scroll of
  * the page puts it away.
  *
+ * `disabledReason` keeps the input and the calendar button focusable and
+ * `aria-disabled`, says why in the Naif tooltip and does not open; plain
+ * `disabled`, and a form's, use the native attribute (review R-37).
+ *
  * `inline` draws the calendar open in place, with no layer — for
  * documentation and tests.
  */
@@ -66,12 +71,13 @@ export const PICKER_PANEL_STYLES = `
       class="naif-input naif-datepicker__input"
       aria-haspopup="dialog"
       [attr.id]="id() || null"
-      [attr.aria-describedby]="describedBy()"
+      [attr.aria-describedby]="inputDescribedBy()"
+      [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [value]="display()"
       [placeholder]="placeholder() || words.selectDate"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onInputKeydown($event)"
     />
@@ -86,7 +92,8 @@ export const PICKER_PANEL_STYLES = `
       [attr.aria-label]="openLabel() || words.openCalendar"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
+      [disabledReason]="disabledReason()"
       (click)="toggle()"
     ></button>
     <div
@@ -129,7 +136,7 @@ export const PICKER_PANEL_STYLES = `
       .naif-datepicker__input {
         cursor: pointer;
       }
-      .naif-datepicker__input:disabled {
+      .naif-datepicker__input:is(:disabled, [aria-disabled='true']) {
         cursor: default;
       }
       .naif-datepicker__open.naif-button {
@@ -167,8 +174,14 @@ export class NaifDatepicker extends NaifFieldControl implements ControlValueAcce
   readonly nextMonthLabel = input('');
   /** The calendar button's name; empty: the words' ("Open calendar"). */
   readonly openLabel = input('');
-  /** Unavailable; forms' `setDisabledState` sets it too. */
+  /** Unavailable, natively: the input and the button. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable and why ("Requires Maintenance Admin role"): the input and
+   * the calendar button stay focusable and `aria-disabled`, the Naif tooltip
+   * says why, the calendar does not open (review R-37).
+   */
+  readonly disabledReason = input('');
   /** Draw the calendar open in place, with no layer — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
@@ -180,7 +193,13 @@ export class NaifDatepicker extends NaifFieldControl implements ControlValueAcce
   /** The keyboard's day in the calendar. */
   protected readonly focused = signal('');
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(
+    () => this.disabled() || this.formsDisabled() || !!this.disabledReason(),
+  );
+  /** Plain `disabled`, or a form's: the native attribute. A reason keeps the focus. */
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formsDisabled()) && !this.disabledReason(),
+  );
   protected readonly expanded = computed(() => this.inline() || this.opened());
 
   protected readonly display = computed(() => {
@@ -196,6 +215,17 @@ export class NaifDatepicker extends NaifFieldControl implements ControlValueAcce
   });
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
+  /** The reason is said in the Naif tooltip of the input; the button says it in its own. */
+  private readonly tipId = injectNaifTooltip(
+    () => this.input().nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
+  protected readonly inputDescribedBy = computed(
+    () =>
+      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
+      null,
+  );
   private readonly panelRef = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly calendar = viewChild.required(NaifCalendar);
   private readonly panel = new NaifDatePanel(

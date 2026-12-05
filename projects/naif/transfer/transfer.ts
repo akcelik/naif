@@ -28,6 +28,12 @@ export interface NaifTransferItem {
   icon?: NaifIconKey;
   /** Shown, never moved. */
   disabled?: boolean;
+  /**
+   * Shown, never moved, and why ("In use by 3 VMs"): its checkbox stays
+   * focusable and `aria-disabled`, the Naif tooltip says why. A reason
+   * makes the item unavailable by itself, as an option's does.
+   */
+  disabledReason?: string;
   data?: unknown;
 }
 
@@ -153,6 +159,7 @@ let nextTransfer = 0;
                 <naif-checkbox
                   [checked]="picked().has(item.id)"
                   [disabled]="item.disabled ?? false"
+                  [disabledReason]="item.disabledReason ?? ''"
                   [aria-label]="item.label + ', ' + name"
                   (checkedChange)="toggle(picked, item.id)"
                 >

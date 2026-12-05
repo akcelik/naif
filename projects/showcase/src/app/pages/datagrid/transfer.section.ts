@@ -8,7 +8,7 @@ const NETWORKS: NaifTransferItem[] = [
   { id: 'v711', label: 'VLAN 711 · DC2.mVS.Prd.Int.Gen.1' },
   { id: 'v712', label: 'VLAN 712 · DC2.mVS.Prd.Int.Gen.2' },
   { id: 'v720', label: 'VLAN 720 · DC2.mVS.Prd.Dmz.Web' },
-  { id: 'v730', label: 'VLAN 730 · DC2.mVS.Prd.Bck' },
+  { id: 'v730', label: 'VLAN 730 · DC2.mVS.Prd.Bck', disabledReason: 'In use by 3 VMs' },
   { id: 'v740', label: 'VLAN 740 · DC2.mVS.Prd.Mgmt', disabled: true },
   { id: 'v750', label: 'VLAN 750 · DC2.mVS.Tst.Int' },
   { id: 'v760', label: 'VLAN 760 · DC2.mVS.Tst.Dmz' },
@@ -49,7 +49,7 @@ const NETWORKS: NaifTransferItem[] = [
       <app-demo
         letter="A"
         heading="Host ağları"
-        description="Yedi VLAN, ikisi atanmış; biri değiştirilemez (disabled). Soldan seçip sağa geçirin, aramayla daraltın. Altta atanmış kimlikler."
+        description="Yedi VLAN, ikisi atanmış; biri değiştirilemez (disabled). Atanmış biri kullanımda olduğu için geri alınamaz; odak alır, nedenini Naif tooltip'inde söyler (disabledReason). Soldan seçip sağa geçirin, aramayla daraltın. Altta atanmış kimlikler."
       >
         <ng-template>
           <naif-transfer
@@ -85,7 +85,12 @@ const NETWORKS: NaifTransferItem[] = [
         of="NaifTransfer"
         [rows]="[
           ['naif-transfer', 'component', '—', 'İki liste, iki taşıma butonu'],
-          ['items', 'NaifTransferItem[]', '—', '{ id, label, icon?, disabled?, data? }'],
+          [
+            'items',
+            'NaifTransferItem[]',
+            '—',
+            '{ id, label, icon?, disabled?, disabledReason?, data? }',
+          ],
           ['assigned', 'model<string[]>', '[]', 'Sağdaki kimlikler'],
           ['sourceLabel / targetLabel', 'string', 'Available / Assigned', 'Listelerin adı'],
           ['searchPlaceholder', 'string', 'Search', 'Aramaların adı'],
