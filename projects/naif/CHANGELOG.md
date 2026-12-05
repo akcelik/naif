@@ -5,20 +5,20 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
-## Unreleased
+## 1.0.0-rc.0 — 2026-12-05
 
-UIStruct is the measure (decisions K-60, K-61): an application built on
-UIStruct moves to Naif by its prefix (`strct-` → `naif-`, `Strct` →
-`Naif`). Where UIStruct names a component, input, output, slot, type or
-value, Naif now names it the same, and takes the part's whole API; where
-UIStruct departs from its own vocabulary, Naif keeps one canonical name
-and accepts UIStruct's as well (K-62, `docs/naif/naif-sozluk.md`). Values
-are UIStruct's words everywhere (`neutral`, `accent`, `success`,
-`warning`, `critical`; `sm`, `md`, `lg`), drawn as before. What UIStruct
-asks for and a visual rule refuses is accepted and drawn the Naif way;
-the transition table (`docs/naif/naif-gecis.md`) lists each case. Naif
-is used nowhere yet, so Naif's own old names are renamed outright, without
-aliases.
+The first release candidate for 1.0. UIStruct is the measure (decisions
+K-60, K-61): an application built on UIStruct moves to Naif by its prefix
+(`strct-` → `naif-`, `Strct` → `Naif`). Where UIStruct names a component,
+input, output, slot, type or value, Naif now names it the same, and takes
+the part's whole API; where UIStruct departs from its own vocabulary, Naif
+keeps one canonical name and accepts UIStruct's as well (K-62,
+`docs/naif/naif-sozluk.md`). Values are UIStruct's words everywhere
+(`neutral`, `accent`, `success`, `warning`, `critical`; `sm`, `md`, `lg`),
+drawn as before. What UIStruct asks for and a visual rule refuses is
+accepted and drawn the Naif way; the transition table
+(`docs/naif/naif-gecis.md`) lists each case. Naif is used nowhere yet, so
+Naif's own old names are renamed outright, without aliases.
 
 ### Breaking changes
 
