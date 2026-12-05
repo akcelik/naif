@@ -276,6 +276,15 @@ change what was there.
   (`NaifResizeHandle`): it looks and works as before, and Shift with an
   arrow now moves it four steps. Decision K-55.
 
+### Fixed
+
+- **Meter:** a value never read is a picture named with it ("CPU, Not
+  read"), not a meter without a value, which ARIA does not allow; read
+  again, it is a meter. The gauge does the same.
+- **Field:** the development warning for a control outside a field waits
+  for its inputs, and a control that names itself (a knob's `label`, a
+  rating's `ariaLabel`) stands alone without it.
+
 ## 0.9.0 — 2026-12-04
 
 The layers UIStruct has and Naif lacked: a drawer at an edge of the

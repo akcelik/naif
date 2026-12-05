@@ -135,12 +135,17 @@ describe('NaifMeter', () => {
     fixture.detectChanges();
     expect(q('.naif-meter__value').textContent).toBe('—');
     expect(meter.getAttribute('aria-valuenow'), 'no number to say').toBeNull();
-    expect(meter.getAttribute('aria-valuetext')).toBe('Not read');
+    expect(meter.getAttribute('role'), 'a meter must have a value').toBe('img');
+    expect(meter.getAttribute('aria-valuetext')).toBeNull();
+    expect(meter.getAttribute('aria-label')).toMatch(/Not read$/);
     expect(q('.naif-meter__fill').style.width).toBe('0%');
     expect(meter.classList).toContain('naif-meter--unread');
     host.value.set(Number.NaN);
     fixture.detectChanges();
-    expect(meter.getAttribute('aria-valuetext')).toBe('Not read');
+    expect(meter.getAttribute('aria-label')).toMatch(/Not read$/);
+    host.value.set(42);
+    fixture.detectChanges();
+    expect(meter.getAttribute('role'), 'read again: a meter').toBe('meter');
   });
 
   it('a stale value is never read as an alarm', () => {

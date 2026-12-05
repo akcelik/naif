@@ -60,7 +60,7 @@ describe('provideNaifText (R-42)', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('naif-tag button')?.getAttribute('aria-label')).toBe('Üretim kaldır');
     expect(el.querySelector('naif-copy button')?.getAttribute('aria-label')).toBe('Kopyala');
-    expect(el.querySelector('naif-meter')?.getAttribute('aria-valuetext')).toBe('Okunmadı');
+    expect(el.querySelector('naif-meter')?.getAttribute('aria-label')).toBe('Okunmadı');
     expect(el.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· eski');
     expect(el.querySelector('naif-breadcrumb nav')?.getAttribute('aria-label')).toBe('Konum');
     expect(el.querySelector('.naif-combobox__value')?.textContent?.trim()).toBe('Seçin…');

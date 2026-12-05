@@ -1054,8 +1054,17 @@ export class NaifFlow {
     const ro = new ResizeObserver(() => this.measure());
     ro.observe(fan);
     for (const box of fan.querySelectorAll('.naif-flow__box')) ro.observe(box);
-    this.destroyRef.onDestroy(() => ro.disconnect());
+    let gone = false;
+    this.destroyRef.onDestroy(() => {
+      gone = true;
+      ro.disconnect();
+    });
     this.measure();
+    // The labels are placed from their width, which the page's faces change
+    // once they arrive and no box resizes for: measure again then.
+    this.host.nativeElement.ownerDocument.fonts?.ready.then(() => {
+      if (!gone) this.measure();
+    });
   }
 
   /**

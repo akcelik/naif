@@ -96,12 +96,13 @@ const NOTCH = 5;
     </span>`,
   host: {
     class: 'naif-gauge',
-    role: 'meter',
-    'aria-valuemin': '0',
-    'aria-valuemax': '100',
+    // A meter has a value; one never read is a picture that says so.
+    '[attr.role]': "unread() ? 'img' : 'meter'",
+    '[attr.aria-valuemin]': "unread() ? null : '0'",
+    '[attr.aria-valuemax]': "unread() ? null : '100'",
     '[attr.aria-valuenow]': 'unread() ? null : clamped()',
-    '[attr.aria-valuetext]': 'valueText()',
-    '[attr.aria-label]': 'ariaLabel() || label() || words.gauge',
+    '[attr.aria-valuetext]': 'unread() ? null : valueText()',
+    '[attr.aria-label]': 'spoken()',
     '[class.naif-gauge--watch]': "level() === 'watch'",
     '[class.naif-gauge--critical]': "level() === 'critical'",
     '[class.naif-gauge--stale]': 'old()',
@@ -292,6 +293,12 @@ export class NaifGauge {
   protected readonly formatted = computed(() =>
     this.unread() ? '—' : this.number().format(this.read()),
   );
+  /** Its name; never read, the name and "Not read". */
+  protected readonly spoken = computed(() => {
+    const name = this.ariaLabel() || this.label() || this.words.gauge;
+    return this.unread() ? `${name}, ${this.words.notRead}` : name;
+  });
+
   protected readonly valueText = computed(() => {
     if (this.unread()) return this.words.notRead;
     const text = `${this.formatted()}%`;

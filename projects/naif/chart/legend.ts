@@ -196,6 +196,12 @@ export interface NaifLegendItem {
         box-shadow: none;
         background: var(--nf-line-dashed);
       }
+      /* In a picker each row is a control: a small control's height, the
+         rows apart, so each is a target of its own (WCAG 2.5.8). */
+      .naif-legend--picker .naif-legend__hit {
+        min-height: var(--nf-control-s);
+        margin-block: 0;
+      }
       /* Off in a picker: not picked, plain; the check marks the picked ones. */
       .naif-legend--picker .naif-legend__hit--off {
         color: var(--nf-text-secondary);

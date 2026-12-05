@@ -85,7 +85,9 @@ describe('NaifGauge', () => {
     const { gauge, set } = setup();
     set((h) => h.value.set(null));
     expect(gauge.getAttribute('aria-valuenow')).toBeNull();
-    expect(gauge.getAttribute('aria-valuetext')).toBe('Not read');
+    expect(gauge.getAttribute('role'), 'a meter must have a value').toBe('img');
+    expect(gauge.getAttribute('aria-valuetext')).toBeNull();
+    expect(gauge.getAttribute('aria-label')).toMatch(/, Not read$/);
     expect(gauge.querySelector('.naif-gauge__value')?.textContent).toBe('—');
     set((h) => {
       h.value.set(95);

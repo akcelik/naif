@@ -60,12 +60,13 @@ export type NaifMeterSurface = 'sheet' | 'ground';
     </div>`,
   host: {
     class: 'naif-meter',
-    role: 'meter',
-    'aria-valuemin': '0',
-    'aria-valuemax': '100',
+    // A meter has a value; one never read is a picture that says so.
+    '[attr.role]': "unread() ? 'img' : 'meter'",
+    '[attr.aria-valuemin]': "unread() ? null : '0'",
+    '[attr.aria-valuemax]': "unread() ? null : '100'",
     '[attr.aria-valuenow]': 'unread() ? null : percent()',
-    '[attr.aria-valuetext]': 'valueText()',
-    '[attr.aria-label]': 'label() || null',
+    '[attr.aria-valuetext]': 'unread() ? null : valueText()',
+    '[attr.aria-label]': 'spoken()',
     '[class.naif-meter--over]': 'over()',
     '[class.naif-meter--quiet]': 'quiet()',
     '[class.naif-meter--progress]': 'progress()',
@@ -237,6 +238,13 @@ export class NaifMeter {
     this.unread() ? '—' : this.number().format(this.read()),
   );
   private readonly words = inject(NAIF_TEXT);
+  /** Its name; never read, the name and "Not read" (a picture has no value to say). */
+  protected readonly spoken = computed(() => {
+    const label = this.label();
+    if (!this.unread()) return label || null;
+    return label ? `${label}, ${this.words.notRead}` : this.words.notRead;
+  });
+
   protected readonly valueText = computed(() => {
     if (this.unread()) return this.words.notRead;
     const text = `${this.formatted()}%`;
