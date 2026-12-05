@@ -351,8 +351,9 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
         flex: none;
         color: var(--nf-text-secondary);
       }
-      .naif-radio--off .naif-radio__icon,
-      .naif-radio--off.naif-radio--card .naif-radio__description {
+      /* The description keeps its ink, as the checkbox's does: the row's
+         disabled label and plate say the radio is unavailable. */
+      .naif-radio--off .naif-radio__icon {
         color: var(--nf-text-disabled);
       }
 

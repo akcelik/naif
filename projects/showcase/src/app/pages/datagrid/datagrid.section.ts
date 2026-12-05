@@ -1170,6 +1170,7 @@ const nameOf = (r: Vm) => r.name;
       .failures,
       .stack {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
       }
       .facts {

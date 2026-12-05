@@ -755,7 +755,7 @@ if (d &gt; 0)
       /* Figure H: two trees side by side, each as wide as its column. */
       .estate {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
         align-items: start;
         gap: 24px;
       }
