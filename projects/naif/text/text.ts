@@ -79,6 +79,8 @@ export interface NaifText {
   more: (count: string) => string;
   /** The LABEL of a warning or critical alert: the object page's advisory. */
   alert: string;
+  /** The alert bar's words (`naif-alert-bar`; its `labels` and `provideNaifAlertBarText` override them). */
+  alertBar: NaifAlertBarLabels;
   /** A sign-in page's band, to a screen reader: what kind of install this is. */
   environment: string;
   /** A password's eye: shows what was typed while pressed. */
@@ -355,6 +357,32 @@ export interface NaifText {
   >;
 }
 
+/**
+ * The alert bar's words (UIStruct `StrctAlertBarLabels`): the group
+ * `NaifText.alertBar`. Its defaults are `NAIF_ALERT_BAR_LABELS`; the bar's
+ * `labels` input and `provideNaifAlertBarText` lay theirs over them.
+ */
+export interface NaifAlertBarLabels {
+  /** The bar's name while it pages: "Alerts". */
+  region: string;
+  /** The group of severity counts: "Jump to severity". */
+  ledger: string;
+  /** The two page buttons. */
+  prev: string;
+  next: string;
+  /** The ×. */
+  dismiss: string;
+  /** Where the reader is, to a screen reader: "Alert 2 of 5". */
+  position: (n: number, total: number) => string;
+  /** A severity's count, to a screen reader: "Critical, 1 of 5"; `name` is its word below. */
+  severity: (name: string, count: number, total: number) => string;
+  /** Each severity's word. */
+  info: string;
+  success: string;
+  warning: string;
+  critical: string;
+}
+
 export const NAIF_TEXT_EN: NaifText = {
   lang: 'en',
   asOf: { head: 'as of ', tail: '' },
@@ -392,6 +420,19 @@ export const NAIF_TEXT_EN: NaifText = {
   typeToConfirm: { head: 'Type ', tail: ' to confirm' },
   more: (count) => `+${count} more`,
   alert: 'Advisory',
+  alertBar: {
+    region: 'Alerts',
+    ledger: 'Jump to severity',
+    prev: 'Previous alert',
+    next: 'Next alert',
+    dismiss: 'Dismiss',
+    position: (n, total) => `Alert ${n} of ${total}`,
+    severity: (name, count, total) => `${name}, ${count} of ${total}`,
+    info: 'Info',
+    success: 'Resolved',
+    warning: 'Warning',
+    critical: 'Critical',
+  },
   environment: 'Environment',
   showPassword: 'Show password',
   capsLock: 'Caps Lock is on',

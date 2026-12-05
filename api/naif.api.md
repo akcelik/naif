@@ -187,6 +187,37 @@ export declare class NaifAlert {
     readonly label: import("@angular/core").InputSignal<string | null>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
 }
+export interface NaifAlertBarItem {
+    id?: string | number;
+    text: string;
+    type?: NaifAlertType;
+}
+export declare const NAIF_ALERT_BAR_LABELS: NaifAlertBarLabels;
+export declare function provideNaifAlertBarText(text: Partial<NaifAlertBarLabels>): Provider;
+interface Ledger {
+    type: NaifAlertType;
+    count: number;
+    first: number;
+    active: boolean;
+    label: string;
+}
+@Component
+  selector: "naif-alert-bar"
+  input alerts
+  input dismissible
+  input closable
+  input labels
+  output dismissed
+  output shown
+export declare class NaifAlertBar {
+    readonly alerts: import("@angular/core").InputSignal<readonly NaifAlertBarItem[]>;
+    readonly dismissible: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly closable: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly labels: import("@angular/core").InputSignal<Partial<NaifAlertBarLabels>>;
+    readonly dismissed: import("@angular/core").OutputEmitterRef<NaifAlertBarItem>;
+    readonly shown: import("@angular/core").OutputEmitterRef<NaifAlertBarItem>;
+    constructor();
+}
 ```
 
 ## @akcelik/naif/avatar
@@ -5233,7 +5264,10 @@ interface ShellSearch {
   output navWidthChange (navWidth)
   output navCollapsedChange (navCollapsed)
   output drawerOpenChange (drawerOpen)
+  content naif-header, header[naif-shell-bar]
+  content naif-state-ribbon
   content *
+  content naif-footer, footer[naif-taskbar]
 export declare class NaifShell implements OnInit {
     readonly navWidth: import("@angular/core").ModelSignal<number | null>;
     readonly navCollapsed: import("@angular/core").ModelSignal<boolean>;
@@ -6143,6 +6177,7 @@ export interface NaifText {
     };
     more: (count: string) => string;
     alert: string;
+    alertBar: NaifAlertBarLabels;
     environment: string;
     showPassword: string;
     capsLock: string;
@@ -6322,6 +6357,19 @@ export interface NaifText {
     wiring: (devices: number, ports: number, links: number) => string;
     linkState: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical', string>;
     statusLabel: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'off' | 'pending' | 'unknown', string>;
+}
+export interface NaifAlertBarLabels {
+    region: string;
+    ledger: string;
+    prev: string;
+    next: string;
+    dismiss: string;
+    position: (n: number, total: number) => string;
+    severity: (name: string, count: number, total: number) => string;
+    info: string;
+    success: string;
+    warning: string;
+    critical: string;
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
@@ -7379,7 +7427,7 @@ export declare function provideNaifWizardDefaults(defaults: NaifWizardDefaults):
   output finished
   output cancelled
   output stepChange
-  content naif-step
+  content *
   content [naifWizardAside]
 export declare class NaifWizard {
     readonly current: import("@angular/core").ModelSignal<number>;

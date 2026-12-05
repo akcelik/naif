@@ -143,6 +143,9 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
  *   head; a dialog's own title is enough otherwise.
  * - **The pane** shows the open step under its name (`contentHeader`).
  *   Content of every step is kept: going back finds what was typed.
+ *   Whatever else the wizard holds — not a step, not the aside — stands in
+ *   the pane on every step, where it is written among the steps: a note
+ *   that holds for the whole task (UIStruct's default slot).
  * - **The footer** is the dialog's band: Cancel, Back (past the first
  *   step), then Next — on the last step the action, named by `finishLabel`
  *   ("Create switch"). Next that cannot go on is unavailable with its reason
@@ -265,7 +268,7 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
             <div class="naif-wizard__lede">{{ line }}</div>
           }
         }
-        <ng-content select="naif-step" />
+        <div class="naif-wizard__content"><ng-content /></div>
       </div>
 
       @if (aside()) {
@@ -459,9 +462,16 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
         letter-spacing: var(--nf-type-body-tracking);
         color: var(--nf-text-secondary);
       }
+      /* The content: the open step and whatever else the wizard holds, in
+         the order written, 18 px apart; a hidden step takes no room. */
+      .naif-wizard__content {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 18px;
+      }
       .naif-wizard-step {
         display: block;
-        margin-top: 18px;
       }
       .naif-wizard-step[hidden] {
         display: none;

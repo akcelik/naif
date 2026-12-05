@@ -9,6 +9,7 @@ import { TabsSection } from './shell/tabs.section';
 import { StatStripSection } from './shell/stat-strip.section';
 import { MetricTileSection } from './shell/metric-tile.section';
 import { AdvisorySection } from './shell/advisory.section';
+import { AlertBarSection } from './shell/alert-bar.section';
 import { LoginSection } from './shell/login.section';
 import { ToolbarSection } from './shell/toolbar.section';
 import { MenubarSection } from './shell/menubar.section';
@@ -38,6 +39,7 @@ import { ChatSection } from './shell/chat.section';
     StatStripSection,
     MetricTileSection,
     AdvisorySection,
+    AlertBarSection,
     LoginSection,
     ToolbarSection,
     MenubarSection,
@@ -74,6 +76,7 @@ import { ChatSection } from './shell/chat.section';
       <app-stat-strip-section />
       <app-metric-tile-section />
       <app-advisory-section />
+      <app-alert-bar-section />
       <app-login-section />
       <app-toolbar-section />
       <app-menubar-section />
