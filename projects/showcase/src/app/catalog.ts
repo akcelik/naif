@@ -118,6 +118,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifButton NaifButtonGroup NaifButtonVariant NaifButtonSize button[naif-button] strct-button split loading link mini buton düğme',
   },
   {
+    name: 'Split button',
+    section: '§7',
+    phase: '2',
+    progress: 'done',
+    path: '/kontroller',
+    keys: 'NaifSplitButton naif-split-button strct-split-button action variants chevron bölünmüş buton eylem çeşitleri',
+  },
+  {
     name: 'Text field',
     section: '§8',
     phase: '2',
@@ -219,7 +227,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifCascadeSelect naif-cascade-select NaifCascadeOption strct-cascade-select kademeli seçim iç içe',
+    keys: 'NaifCascadeSelect naif-cascade-select NaifCascadeOption NaifCascadeColumn NaifCascadeHost naif-cascade-column strct-cascade-select strct-cascade-column kademeli seçim iç içe sütun',
   },
   {
     name: 'Chips',
@@ -331,7 +339,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifLayer naifPlace popover position katman',
+    keys: 'NaifLayer naifPlace NaifOverlay NaifOverlayPlacement naifOverlay strctOverlay popover position katman',
   },
   {
     name: 'Dropdown',
@@ -339,7 +347,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifDropdown NaifDropdownTrigger NaifDropdownItem NaifDropdownGroup NaifDropdownDivider NaifDropdownItemAction NaifDropdownItemIcon NaifDropdownItemLabel NaifDropdownItemDescription NaifDropdownItem NaifMenuService NaifMenuOpenOptions NaifContextMenuTrigger naif-dropdown naif-dropdown-item naifDropdownTrigger naifContextMenu strct-dropdown StrctMenuService menu context menu right click popover sağ tık bağlam menüsü menü açılır',
+    keys: 'NaifDropdown NaifDropdownTrigger NaifDropdownItem NaifDropdownGroup NaifDropdownDivider NaifDropdownItemAction NaifDropdownItemIcon NaifDropdownItemLabel NaifDropdownItemDescription NaifDropdownItem NaifMenuService NaifMenuOpenOptions NaifContextMenuTrigger NaifMenuPanel NaifSubmenu naif-dropdown naif-dropdown-item naif-menu-panel naif-submenu naifDropdownTrigger naifContextMenu naifSubmenuLabel strct-dropdown strct-menu-panel strct-submenu StrctMenuService menu context menu right click popover submenu sağ tık bağlam menüsü menü açılır alt menü',
   },
   {
     name: 'Select panel',
@@ -517,6 +525,14 @@ export const COMPONENTS: Entry[] = [
     progress: 'done',
     path: '/kabuk',
     keys: 'NaifMenubar NaifMenubarItem NaifMenubarEntry NaifMenubarPick naif-menubar strct-menubar menu bar file edit view menü çubuğu',
+  },
+  {
+    name: 'Nav',
+    section: '§18',
+    phase: '3',
+    progress: 'done',
+    path: '/kabuk',
+    keys: 'NaifNav NaifNavItem naif-nav naif-nav-item strct-nav strct-nav-item sidebar icon tabs yan çubuk sekmeler',
   },
   {
     name: 'Splitter',

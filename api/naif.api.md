@@ -26,6 +26,7 @@ export * from "@akcelik/naif/status-dot";
 export * from "@akcelik/naif/meter";
 export * from "@akcelik/naif/overlay";
 export * from "@akcelik/naif/dropdown";
+export * from "@akcelik/naif/split-button";
 export * from "@akcelik/naif/combobox";
 export * from "@akcelik/naif/modal";
 export * from "@akcelik/naif/confirm";
@@ -54,6 +55,7 @@ export * from "@akcelik/naif/input-mask";
 export * from "@akcelik/naif/file";
 export * from "@akcelik/naif/range";
 export * from "@akcelik/naif/shell";
+export * from "@akcelik/naif/nav";
 export * from "@akcelik/naif/loading-line";
 export * from "@akcelik/naif/datagrid";
 export * from "@akcelik/naif/state-compare";
@@ -474,6 +476,35 @@ export interface NaifCascadeOption {
     value?: unknown;
     children?: readonly NaifCascadeOption[];
 }
+export declare abstract class NaifCascadeHost {
+    abstract pick(value: unknown): void;
+    abstract isSelected(value: unknown): boolean;
+}
+@Component
+  selector: "naif-cascade-column"
+  input items required
+  input submenu
+  input focusOnOpen
+  input id
+  input ariaLabelledby
+  input emptyText
+  input inline
+  output closed
+  output close
+  output back
+export declare class NaifCascadeColumn {
+    readonly items: import("@angular/core").InputSignal<readonly NaifCascadeOption[]>;
+    readonly submenu: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly focusOnOpen: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly id: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    readonly close: import("@angular/core").OutputEmitterRef<void>;
+    readonly back: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+}
 @Component
   selector: "naif-cascade-select"
   input options
@@ -482,20 +513,25 @@ export interface NaifCascadeOption {
   input disabled
   input disabledReason
   input compareWith
+  input size
   input inline
-export declare class NaifCascadeSelect extends NaifFieldControl implements ControlValueAccessor {
+export declare class NaifCascadeSelect extends NaifFieldControl implements ControlValueAccessor, NaifCascadeHost {
     readonly options: import("@angular/core").InputSignal<readonly NaifCascadeOption[]>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly compareWith: import("@angular/core").InputSignal<(a: unknown, b: unknown) => boolean>;
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<unknown>;
     readonly open: import("@angular/core").Signal<boolean>;
     constructor();
+    isSelected(value: unknown): boolean;
     toggle(): void;
+    openPanel(): void;
     close(returnFocus?: boolean): void;
+    closePanel(): void;
     pick(value: unknown): void;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: unknown) => void): void;
@@ -2524,6 +2560,7 @@ export type NaifMenuFocus = 'first' | 'last' | null;
   content [naifDropdownTrigger]
   content *
 export declare class NaifDropdown implements OnDestroy {
+    constructor();
     readonly align: InputSignal<"end" | "start">;
     readonly popover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly popoverLabel: InputSignal<string>;
@@ -2629,6 +2666,47 @@ export interface NaifMenuOpenOptions {
     items: NaifMenuItem[];
     data?: unknown;
     onSelect?: (item: NaifMenuItem) => void;
+}
+@Component
+  selector: "naif-menu-panel"
+  input items required
+  input data
+  input x
+  input y
+  input submenu
+  input anchorRect
+  input placement
+  input offset
+  output select
+  output closed
+  output close
+  output back
+export declare class NaifMenuPanel {
+    readonly items: InputSignal<readonly NaifMenuItem[]>;
+    readonly data: InputSignal<unknown>;
+    readonly x: InputSignal<number>;
+    readonly y: InputSignal<number>;
+    readonly submenu: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly anchorRect: InputSignal<DOMRect | null>;
+    readonly placement: InputSignal<NaifMenuPlacement>;
+    readonly offset: InputSignal<number | undefined>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifMenuItem>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    readonly close: import("@angular/core").OutputEmitterRef<void>;
+    readonly back: import("@angular/core").OutputEmitterRef<void>;
+    constructor();
+}
+@Component
+  selector: "naif-submenu"
+  input label
+  input icon
+  content [naifSubmenuLabel]
+  content *
+export declare class NaifSubmenu {
+    readonly label: InputSignal<string>;
+    readonly icon: InputSignal<NaifIconKey | undefined>;
+    readonly open: import("@angular/core").WritableSignal<boolean>;
+    constructor();
 }
 export declare class NaifMenuService {
     open(options: NaifMenuOpenOptions): void;
@@ -4402,6 +4480,25 @@ export declare class NaifModalFooter {
 }
 ```
 
+## @akcelik/naif/nav
+
+```ts
+@Component
+  selector: "naif-nav"
+  content *
+export declare class NaifNav {
+}
+@Component
+  selector: "naif-nav-item"
+  input active
+  input label
+  content *
+export declare class NaifNavItem {
+    readonly active: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly label: import("@angular/core").InputSignal<string>;
+}
+```
+
 ## @akcelik/naif/notification-center
 
 ```ts
@@ -4582,6 +4679,21 @@ export declare class NaifLayer {
     reposition(): NaifPlaced | null;
     close(): void;
     destroy(): void;
+}
+export type NaifOverlayPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right' | 'left';
+@Directive
+  selector: "[naifOverlay]"
+  input naifOverlay (anchor) required
+  input naifOverlayPlacement (placement)
+  input naifOverlayMatchWidth (matchWidth)
+  input naifOverlayGap (gap)
+export declare class NaifOverlay {
+    readonly anchor: import("@angular/core").InputSignal<HTMLElement>;
+    readonly placement: import("@angular/core").InputSignal<NaifOverlayPlacement>;
+    readonly matchWidth: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly gap: import("@angular/core").InputSignal<number | undefined>;
+    constructor();
+    position(): void;
 }
 ```
 
@@ -5555,6 +5667,35 @@ export declare class NaifSpeedDial {
 }
 ```
 
+## @akcelik/naif/split-button
+
+```ts
+@Component
+  selector: "naif-split-button"
+  input label required
+  input items
+  input icon
+  input solid
+  input disabled
+  input disabledReason
+  input menuLabel
+  output action
+  output select
+  output picked
+export declare class NaifSplitButton {
+    readonly label: InputSignal<string>;
+    readonly items: InputSignal<readonly NaifMenuItem[]>;
+    readonly icon: InputSignal<NaifIconKey | undefined>;
+    readonly solid: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: InputSignal<string>;
+    readonly menuLabel: InputSignal<string>;
+    readonly action: import("@angular/core").OutputEmitterRef<void>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifMenuItem>;
+    readonly picked: import("@angular/core").OutputEmitterRef<NaifMenuItem>;
+}
+```
+
 ## @akcelik/naif/splitter
 
 ```ts
@@ -6351,6 +6492,7 @@ export interface NaifText {
     toolbarSelected: (count: string) => string;
     toolbarClear: string;
     menubarLabel: string;
+    moreActions: string;
     splitterLabel: string;
     splitterCollapsed: string;
     productSwitch: string;

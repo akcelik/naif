@@ -283,6 +283,8 @@ export interface NaifText {
   toolbarClear: string;
   /** A menubar's name. */
   menubarLabel: string;
+  /** A split button's chevron, before the action it varies: "More actions: Deploy". */
+  moreActions: string;
   /** A splitter's gutter, its name. */
   splitterLabel: string;
   /** A collapsed pane, as its gutter or handle says it. */
@@ -586,6 +588,7 @@ export const NAIF_TEXT_EN: NaifText = {
   toolbarSelected: (count) => `${count} selected`,
   toolbarClear: 'Clear selection',
   menubarLabel: 'Application menu',
+  moreActions: 'More actions',
   splitterLabel: 'Resize panes',
   splitterCollapsed: 'Collapsed',
   productSwitch: 'switch product',

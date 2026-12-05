@@ -12,16 +12,17 @@ import {
   Injectable,
   OnDestroy,
   ViewEncapsulation,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
-  contentChildren,
   createComponent,
   effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
   viewChildren,
   type InputSignal,
@@ -31,6 +32,15 @@ import { ɵnaifBrowserMenu, ɵnaifInField, ɵnaifMenuKey } from '@akcelik/naif/c
 import { NAIF_LAYER_STYLES, NaifLayer, NaifPlacement } from '@akcelik/naif/overlay';
 
 let nextId = 0;
+
+/**
+ * Each dropdown by its element, and each item by its own: an item belongs
+ * to the menu whose panel it is drawn in. A `naif-submenu` writes its items
+ * inside the menu it opens from, so where an item was written does not say
+ * which menu it is in; where it is drawn does.
+ */
+const DROPDOWNS = new WeakMap<Element, NaifDropdown>();
+const ITEMS = new WeakMap<Element, NaifDropdownItem>();
 
 /** Where focus goes when a menu opens: its first item, its last, or nowhere (a hover). */
 export type NaifMenuFocus = 'first' | 'last' | null;
@@ -349,6 +359,10 @@ export class NaifDropdown implements OnDestroy {
   private readonly ownLabel = inject(new HostAttributeToken('aria-label'), { optional: true });
   private readonly panelRef = viewChild.required<ElementRef<HTMLElement>>('panel');
 
+  constructor() {
+    DROPDOWNS.set(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, this);
+  }
+
   /**
    * The panel element.
    * @internal
@@ -390,7 +404,6 @@ export class NaifDropdown implements OnDestroy {
   /** It closed — an item ran, Esc, Tab, a press outside or a scroll. */
   readonly closed = output<void>();
 
-  private readonly items = contentChildren(NaifDropdownItem, { descendants: true });
   private readonly trigger = contentChild(NaifDropdownTrigger, { read: ElementRef });
   /** What opened it — a trigger, or an item of the parent menu; null while closed. */
   private readonly opener = signal<HTMLElement | null>(null);
@@ -580,16 +593,22 @@ export class NaifDropdown implements OnDestroy {
    * @internal
    */
   hovered(item: NaifDropdownItem): void {
-    if (!this.open() || this.popover()) return;
+    if ((!this.open() && !this.inline()) || this.popover()) return;
     item.host.focus({ preventScroll: true });
     const sub = item.naifSubmenu();
     if (this.child && this.child !== sub) this.child.close();
     if (sub && !item.off()) sub.openFrom(item.host, null, this);
   }
 
-  /** The items of this menu, in order — not those of a menu written inside it. */
+  /** The items drawn in this menu, in order — not those of a menu drawn inside it. */
   private ownItems(): NaifDropdownItem[] {
-    return this.items().filter((item) => item.menu === this);
+    const panel = this.panel;
+    const out: NaifDropdownItem[] = [];
+    for (const el of panel.querySelectorAll('.naif-dropdown-item')) {
+      const item = ITEMS.get(el);
+      if (item && el.closest('.naif-dropdown__panel') === panel) out.push(item);
+    }
+    return out;
   }
 
   private focusAt(index: number): void {
@@ -991,11 +1010,17 @@ export class NaifDropdownItem {
    */
   readonly kind: 'button' | 'link' | 'element' =
     this.host.tagName === 'BUTTON' ? 'button' : this.host.tagName === 'A' ? 'link' : 'element';
+  /** The menu it is written in. */
+  private readonly writtenIn = inject(NaifDropdown, { optional: true });
   /**
-   * The menu it is written in.
+   * The menu it is drawn in: the one it is written in, unless a
+   * `naif-submenu` between them draws it in its own.
    * @internal
    */
-  readonly menu = inject(NaifDropdown, { optional: true });
+  get menu(): NaifDropdown | null {
+    const owner = this.host.closest('.naif-dropdown__panel')?.parentElement;
+    return (owner && DROPDOWNS.get(owner)) || this.writtenIn;
+  }
   protected readonly asideId = `naif-dropdown-item-${NaifDropdownItem.next++}-aside`;
 
   /** A Naif icon name, drawn at 14 px before the words. */
@@ -1041,6 +1066,7 @@ export class NaifDropdownItem {
   );
 
   constructor() {
+    ITEMS.set(this.host, this);
     // One of a set: a radio item, checked on the chosen one. Unbound, the
     // item keeps whatever role and check its page gave it.
     let wrote = false;
@@ -1185,9 +1211,27 @@ const PLACEMENTS: Record<NaifMenuPlacement, NaifPlacement> = {
 };
 
 /**
- * A menu drawn from data: a `naif-dropdown` of its entries, and one of its
- * own for each submenu. The menu service and `[naifContextMenu]` make it.
- * @internal
+ * A menu drawn from data (UIStruct `strct-menu-panel`): a `naif-dropdown`
+ * of its entries, and one of its own beside each entry with `children`.
+ * The menu service and `[naifContextMenu]` make it; a page may write it too:
+ *
+ *   @if (menuAt(); as at) {
+ *     <naif-menu-panel [items]="actions" [x]="at.x" [y]="at.y"
+ *                      (select)="run($event)" (closed)="menuAt.set(null)" />
+ *   }
+ *
+ * Written, it opens as it is drawn, in the browser's top layer: at `x`, `y`
+ * (viewport px), or beside `anchorRect` on the `placement` side, `offset`
+ * away — the mat's width unless given (K-13). Its first entry that can run
+ * takes the focus, and the focus goes back where it was when it closes.
+ * `submenu` draws it in the flow of the page instead; there ← (→ right to
+ * left) asks the page to put it away (`back`).
+ *
+ * Choosing an entry says which (`select`); the panel does not run the
+ * entry's `action` — the menu service does. A menu in a layer then closes,
+ * as Esc, Tab, a press outside and a scroll of the page close it, and says
+ * so (`closed`): the page removes the panel. An entry with `children` opens
+ * them beside it, with → or the pointer; ← and Esc close only that submenu.
  */
 @Component({
   selector: 'naif-menu-panel',
@@ -1195,7 +1239,7 @@ const PLACEMENTS: Record<NaifMenuPlacement, NaifPlacement> = {
   encapsulation: ViewEncapsulation.None,
   imports: [NaifDropdown, NaifDropdownItem, NaifDropdownDivider],
   template: `<span #anchor class="naif-menu-panel__anchor" aria-hidden="true"></span>
-    <naif-dropdown>
+    <naif-dropdown [inline]="submenu() && !parent" (closed)="onClosed()">
       @for (item of items(); track $index) {
         @if (item.divider) {
           <naif-dropdown-divider />
@@ -1207,7 +1251,7 @@ const PLACEMENTS: Record<NaifMenuPlacement, NaifPlacement> = {
             [disabled]="!!item.disabled"
             [hint]="item.hint ?? ''"
             [naifSubmenu]="subAt($index)"
-            (click)="run(item)"
+            (click)="choose(item)"
           >
             {{ item.label }}
           </button>
@@ -1216,10 +1260,10 @@ const PLACEMENTS: Record<NaifMenuPlacement, NaifPlacement> = {
     </naif-dropdown>
     @for (item of items(); track $index) {
       @if (item.children?.length) {
-        <naif-menu-panel [items]="item.children!" [at]="$index" (picked)="picked.emit($event)" />
+        <naif-menu-panel [items]="item.children!" [data]="data()" (select)="chosen($event)" />
       }
     }`,
-  host: { class: 'naif-menu-panel' },
+  host: { class: 'naif-menu-panel', '(keydown)': 'onKeydown($event)' },
   styles: `
     .naif-menu-panel {
       display: contents;
@@ -1231,30 +1275,247 @@ const PLACEMENTS: Record<NaifMenuPlacement, NaifPlacement> = {
     }
   `,
 })
-class NaifMenuPanel {
+export class NaifMenuPanel {
+  private readonly doc = inject(DOCUMENT);
+  /** The panel this one is a submenu of, drawn by it; null for a menu of its own. */
+  protected readonly parent = inject(NaifMenuPanel, { optional: true, skipSelf: true });
+
   /** The entries. */
   readonly items = input.required<readonly NaifMenuItem[]>();
-  /** The entry of the parent menu this submenu opens from. */
-  readonly at = input(-1);
+  /** Given on to the submenus; the menu service gives it to each entry's `action`. */
+  readonly data = input<unknown>(undefined);
+  /** Where it opens, in viewport px, when it has no `anchorRect`. */
+  readonly x = input(0);
+  readonly y = input(0);
+  /** Drawn in the flow of the page, not in a layer; ← asks for `back`. */
+  readonly submenu = input(false, { transform: booleanAttribute });
+  /** The box of the control it belongs to: it opens beside it, never over it. */
+  readonly anchorRect = input<DOMRect | null>(null);
+  /** The side and the end of `anchorRect`; turned at the edge of the screen. */
+  readonly placement = input<NaifMenuPlacement>('bottom-start');
+  /** The gap to `anchorRect`, px. Unset: the mat's width (K-13). */
+  readonly offset = input<number | undefined>(undefined);
+
   /** An entry was chosen, here or in a submenu. */
-  readonly picked = output<NaifMenuItem>();
-  /** Its dropdown. */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name (K-61); the panel holds no field whose native event could reach it
+  readonly select = output<NaifMenuItem>();
+  /** It closed: an entry ran, Esc, Tab, a press outside or a scroll. */
+  readonly closed = output<void>();
+  /** UIStruct's name for {@link closed}. */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name (K-62); the panel is no dialog
+  readonly close = output<void>();
+  /** ← (→ right to left) in a `submenu` panel: the page should put it away. */
+  readonly back = output<void>();
+
+  /**
+   * Its dropdown.
+   * @internal
+   */
   readonly dropdown = viewChild.required(NaifDropdown);
   /** The empty element a menu at a point or a box is placed from. */
-  readonly anchor = viewChild.required<ElementRef<HTMLElement>>('anchor');
+  private readonly anchor = viewChild.required<ElementRef<HTMLElement>>('anchor');
   private readonly subs = viewChildren(NaifMenuPanel);
+  /** Opened by the menu service, or by itself once drawn. */
+  private shown = false;
 
-  protected subAt(index: number): NaifDropdown | null {
-    return (
-      this.subs()
-        .find((sub) => sub.at() === index)
-        ?.dropdown() ?? null
-    );
+  constructor() {
+    afterNextRender(() => {
+      if (this.parent || this.shown) return;
+      if (this.submenu()) {
+        this.focusFirst();
+        return;
+      }
+      const rect = this.anchorRect();
+      this.ɵshow(rect ? { box: rect } : {});
+    });
   }
 
-  protected run(item: NaifMenuItem): void {
+  /** The submenu of the entry at `index`: the k-th panel drawn for an entry with children. */
+  protected subAt(index: number): NaifDropdown | null {
+    const items = this.items();
+    if (!items[index]?.children?.length) return null;
+    const k = items.slice(0, index).filter((item) => item.children?.length).length;
+    return this.subs()[k]?.dropdown() ?? null;
+  }
+
+  protected choose(item: NaifMenuItem): void {
     if (item.disabled || item.children?.length) return;
-    this.picked.emit(item);
+    this.select.emit(item);
+  }
+
+  protected chosen(item: NaifMenuItem): void {
+    this.select.emit(item);
+  }
+
+  /** A submenu closing is not the menu closing; the menu's own closing is said. */
+  protected onClosed(): void {
+    if (this.parent) return;
+    this.closed.emit();
+    this.close.emit();
+  }
+
+  /** A panel in the flow has no layer to close: Esc, Tab and ← are said to the page. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.parent || !this.submenu() || event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const view = this.doc.defaultView;
+    const rtl = view?.getComputedStyle(this.dropdown().panel).direction === 'rtl';
+    switch (event.key) {
+      case 'Escape':
+        event.preventDefault();
+        event.stopPropagation();
+        this.onClosedInFlow();
+        break;
+      case 'Tab':
+        this.onClosedInFlow();
+        break;
+      case rtl ? 'ArrowRight' : 'ArrowLeft':
+        event.preventDefault();
+        event.stopPropagation();
+        this.back.emit();
+        break;
+    }
+  }
+
+  private onClosedInFlow(): void {
+    this.closed.emit();
+    this.close.emit();
+  }
+
+  /**
+   * Open in its layer beside an element, a box, or at the panel's `x`, `y`.
+   * The menu service calls it; a panel written in a page, once drawn.
+   * `element` counts as inside and takes the focus back if it can; `box` is
+   * a box on the screen; `restore` is where the focus goes back
+   * (`undefined` lets the panel choose).
+   * @internal
+   */
+  ɵshow(anchor: {
+    element?: HTMLElement | null;
+    box?: { top: number; left: number; width: number; height: number } | null;
+    restore?: HTMLElement | null;
+  }): void {
+    this.shown = true;
+    const active = this.doc.activeElement;
+    const before = active instanceof HTMLElement && active !== this.doc.body ? active : null;
+    const dropdown = this.dropdown();
+    const offset = this.offset();
+    const placement = {
+      ...PLACEMENTS[this.placement()],
+      ...(offset === undefined ? {} : { offset }),
+    };
+    const element = anchor.element;
+    if (element) {
+      const back =
+        anchor.restore !== undefined
+          ? anchor.restore
+          : element.matches(FOCUSABLE)
+            ? element
+            : before;
+      dropdown.ɵshow(element, { placement, restore: back, focus: null });
+    } else {
+      // A box, a point: placed from the panel's empty anchor.
+      const proxy = this.anchor().nativeElement;
+      const back = anchor.restore !== undefined ? anchor.restore : before;
+      const box = anchor.box;
+      if (box) {
+        Object.assign(proxy.style, {
+          top: `${box.top}px`,
+          left: `${box.left}px`,
+          width: `${box.width}px`,
+          height: `${box.height}px`,
+        });
+        dropdown.ɵshow(proxy, { placement, restore: back, focus: null });
+      } else {
+        dropdown.ɵshow(proxy, {
+          point: { x: this.x(), y: this.y() },
+          restore: back,
+          focus: null,
+        });
+      }
+    }
+    this.focusFirst();
+  }
+
+  /** The focus on the first entry that can run; on the first entry when none can (UIStruct). */
+  private focusFirst(): void {
+    const panel = this.dropdown().panel;
+    const first =
+      panel.querySelector<HTMLElement>(
+        ':scope > .naif-dropdown-item:not([aria-disabled="true"])',
+      ) ?? panel.querySelector<HTMLElement>(':scope > .naif-dropdown-item');
+    first?.focus({ preventScroll: true });
+  }
+}
+
+/**
+ * A submenu written inside a dropdown (UIStruct `strct-submenu`): an item
+ * that opens, beside it, a menu of the items written in it.
+ *
+ *   <naif-dropdown>
+ *     <button naif-button naifDropdownTrigger>Actions</button>
+ *     <naif-submenu label="Power" icon="power">
+ *       <naif-dropdown-item (click)="start()">Start</naif-dropdown-item>
+ *       <naif-dropdown-item (click)="shutDown()">Shut down…</naif-dropdown-item>
+ *     </naif-submenu>
+ *   </naif-dropdown>
+ *
+ * Its items are the dropdown's own: the same sheet, keys and reasons. It
+ * opens with the pointer, a press, Enter, Space and → (← right to left),
+ * the focus then on its first item; ← and Esc close it and give the focus
+ * back to its item. Its menu sits on the after side of the item, turned at
+ * the edge of the screen. `[naifSubmenuLabel]` adds to the item's words;
+ * `open` says whether the submenu is open, and set, opens or closes it.
+ */
+@Component({
+  selector: 'naif-submenu',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [NaifDropdown, NaifDropdownItem],
+  template: `<button naifDropdownItem [icon]="icon()" [naifSubmenu]="sub">
+      {{ label() }}<ng-content select="[naifSubmenuLabel]" />
+    </button>
+    <naif-dropdown #sub (opened)="open.set(true)" (closed)="open.set(false)">
+      <ng-content />
+    </naif-dropdown>`,
+  host: { class: 'naif-submenu' },
+  styles: `
+    .naif-submenu {
+      display: contents;
+    }
+  `,
+})
+export class NaifSubmenu {
+  /** The item's words. */
+  readonly label = input('');
+  /** A Naif icon name, before the words. */
+  readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
+  /** The submenu is open; set, it opens or closes the submenu while its menu is open. */
+  readonly open = signal(false);
+
+  private readonly item = viewChild.required(NaifDropdownItem);
+  private readonly menu = viewChild.required(NaifDropdown);
+
+  constructor() {
+    effect(() => {
+      const want = this.open();
+      untracked(() => {
+        const menu = this.menu();
+        if (want === menu.open()) return;
+        if (!want) {
+          menu.close();
+          return;
+        }
+        const item = this.item();
+        const parent = item.menu;
+        // A submenu opens beside its item, so only while the item is shown.
+        if (parent && !parent.open() && !parent.inline()) {
+          this.open.set(false);
+          return;
+        }
+        menu.openFrom(item.host, null, parent);
+      });
+    });
   }
 }
 
@@ -1288,55 +1549,34 @@ export class NaifMenuService {
   ɵopen(options: NaifMenuOpenOptions, restore?: HTMLElement | null): void {
     this.close();
     if (!options.items?.length) return;
-    const active = this.doc.activeElement;
-    const before = active instanceof HTMLElement && active !== this.doc.body ? active : null;
     const ref = createComponent(NaifMenuPanel, {
       environmentInjector: this.environmentInjector,
     });
     ref.setInput('items', options.items);
+    ref.setInput('data', options.data);
+    ref.setInput('x', options.x ?? 0);
+    ref.setInput('y', options.y ?? 0);
+    ref.setInput('placement', options.placement ?? 'bottom-start');
+    ref.setInput('offset', options.offset);
     this.appRef.attachView(ref.hostView);
     this.doc.body.appendChild(ref.location.nativeElement);
     ref.changeDetectorRef.detectChanges();
     this.ref = ref;
     const panel = ref.instance;
-    panel.picked.subscribe((item) => {
+    panel.select.subscribe((item) => {
       item.action?.(options.data);
       options.onSelect?.(item);
     });
-    const dropdown = panel.dropdown();
-    dropdown.closed.subscribe(() => {
+    panel.closed.subscribe(() => {
       if (this.ref === ref) this.close();
     });
-
-    const placement = {
-      ...PLACEMENTS[options.placement ?? 'bottom-start'],
-      ...(options.offset === undefined ? {} : { offset: options.offset }),
-    };
     const anchor = options.anchor;
-    if (anchor instanceof HTMLElement) {
-      const back = restore !== undefined ? restore : anchor.matches(FOCUSABLE) ? anchor : before;
-      dropdown.ɵshow(anchor, { placement, restore: back });
-      return;
-    }
-    // A box, a point: placed from the panel's empty anchor.
-    const box = anchor
-      ? anchor instanceof Element
-        ? anchor.getBoundingClientRect()
-        : anchor
-      : null;
-    const proxy = panel.anchor().nativeElement;
-    const back = restore !== undefined ? restore : before;
-    if (box) {
-      Object.assign(proxy.style, {
-        top: `${box.top}px`,
-        left: `${box.left}px`,
-        width: `${box.width}px`,
-        height: `${box.height}px`,
+    if (anchor instanceof HTMLElement) panel.ɵshow({ element: anchor, restore });
+    else
+      panel.ɵshow({
+        box: anchor ? (anchor instanceof Element ? anchor.getBoundingClientRect() : anchor) : null,
+        restore,
       });
-      dropdown.ɵshow(proxy, { placement, restore: back });
-    } else {
-      dropdown.ɵshow(proxy, { point: { x: options.x ?? 0, y: options.y ?? 0 }, restore: back });
-    }
   }
 
   /** Close the open menu, if any. */

@@ -12,7 +12,9 @@ import {
   NaifDropdownItemLabel,
   NaifDropdownTrigger,
   NaifMenuItem,
+  NaifMenuPanel,
   NaifMenuService,
+  NaifSubmenu,
 } from './dropdown';
 
 @Component({
@@ -951,5 +953,320 @@ describe('[naifContextMenu] with entries (UIStruct StrctContextMenuTrigger)', ()
     key('Escape');
     expect(panel()).toBeNull();
     expect(active()).toBe(link);
+  });
+});
+
+@Component({
+  imports: [NaifMenuPanel],
+  template: `<button id="opener">Actions</button>
+    @if (at(); as a) {
+      <naif-menu-panel
+        [items]="items"
+        [x]="a.x"
+        [y]="a.y"
+        [anchorRect]="a.rect"
+        placement="bottom-end"
+        [offset]="a.offset"
+        (select)="log.push('select ' + $event.label)"
+        (closed)="log.push('closed'); at.set(null)"
+        (close)="log.push('close')"
+      />
+    }`,
+})
+class WrittenPanel {
+  readonly at = signal<{ x: number; y: number; rect: DOMRect | null; offset?: number } | null>(
+    null,
+  );
+  log: string[] = [];
+  items: NaifMenuItem[] = [
+    { label: 'Clone', disabled: true, hint: 'Power off the VM to clone it' },
+    { label: 'Open console', action: () => this.log.push('ran') },
+    {
+      label: 'Move to',
+      children: [{ label: 'HV-DC2-N02' }, { label: 'HV-DC2-N04' }],
+    },
+  ];
+}
+
+describe('NaifMenuPanel written in a page (UIStruct strct-menu-panel)', () => {
+  function written(at: { x: number; y: number; rect: DOMRect | null; offset?: number }) {
+    const fixture = TestBed.createComponent(WrittenPanel);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const opener = el.querySelector<HTMLElement>('#opener')!;
+    opener.focus();
+    fixture.componentInstance.at.set(at);
+    fixture.detectChanges();
+    TestBed.tick();
+    const panel = () =>
+      el.querySelector<HTMLElement>('naif-menu-panel > naif-dropdown > .naif-dropdown__panel');
+    const entries = (root: Element | null = panel()) => [
+      ...(root?.querySelectorAll<HTMLElement>(':scope > [naifDropdownItem]') ?? []),
+    ];
+    return { fixture, host: fixture.componentInstance, el, opener, panel, entries };
+  }
+
+  it('opens as it is drawn, at its point, on its first entry that can run', () => {
+    const { panel, entries } = written({ x: 120, y: 80, rect: null });
+    const menu = panel()!;
+    expect(menu.hidden).toBe(false);
+    expect(menu.getAttribute('role')).toBe('menu');
+    expect(menu.style.left).toBe('126px');
+    expect(menu.style.top).toBe('86px');
+    const [clone, console] = entries();
+    expect(clone.getAttribute('aria-disabled')).toBe('true');
+    expect(active(), 'past the one that cannot run').toBe(console);
+  });
+
+  it('beside anchorRect, on the placement side, offset away', () => {
+    // The box is laid on the panel's empty anchor, a fixed element; jsdom
+    // has no layout, so its box is read back from its style.
+    const real = HTMLElement.prototype.getBoundingClientRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (!this.classList.contains('naif-menu-panel__anchor')) return real.call(this);
+      const [top, left, width, height] = ['top', 'left', 'width', 'height'].map(
+        (side) => parseFloat(this.style.getPropertyValue(side)) || 0,
+      );
+      return { top, left, width, height, bottom: top + height, right: left + width } as DOMRect;
+    });
+    try {
+      const rect = { top: 100, left: 100, width: 200, height: 30, bottom: 130, right: 300 };
+      const { panel } = written({ x: 0, y: 0, rect: rect as DOMRect, offset: 4 });
+      expect(panel()!.getAttribute('data-naif-side')).toBe('below');
+      expect(panel()!.style.top).toBe('134px');
+      expect(panel()!.style.left, 'bottom-end: at the box’s end').toBe('300px');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('choosing says which, then that it closed; the page runs nothing, the focus goes back', () => {
+    const { fixture, host, opener, panel, entries } = written({ x: 10, y: 10, rect: null });
+    entries()[1].click();
+    fixture.detectChanges();
+    expect(host.log).toEqual(['select Open console', 'closed', 'close']);
+    expect(panel(), 'the page removed it').toBeNull();
+    expect(active()).toBe(opener);
+  });
+
+  it('Esc closes it and says so, closed then close', () => {
+    const { fixture, host, opener, panel } = written({ x: 10, y: 10, rect: null });
+    key('Escape');
+    fixture.detectChanges();
+    expect(host.log).toEqual(['closed', 'close']);
+    expect(panel()).toBeNull();
+    expect(active()).toBe(opener);
+  });
+
+  it('an entry with children opens them beside it; their choice is said by the panel', () => {
+    const { fixture, host, entries } = written({ x: 10, y: 10, rect: null });
+    const move = entries()[2];
+    expect(move.getAttribute('aria-haspopup')).toBe('menu');
+    move.focus();
+    key('ArrowRight');
+    const sub = document.getElementById(move.getAttribute('aria-controls')!)!;
+    expect(sub.hidden).toBe(false);
+    expect(words(active())).toBe('HV-DC2-N02');
+    key('Escape');
+    expect(sub.hidden, 'Esc closes only the submenu').toBe(true);
+    expect(host.log).toEqual([]);
+    key('ArrowRight', move);
+    entries(sub)[1].click();
+    fixture.detectChanges();
+    expect(host.log).toEqual(['select HV-DC2-N04', 'closed', 'close']);
+  });
+});
+
+@Component({
+  imports: [NaifMenuPanel],
+  template: `<div id="flow">
+    <naif-menu-panel
+      submenu
+      [items]="items"
+      (select)="log.push('select ' + $event.label)"
+      (closed)="log.push('closed')"
+      (close)="log.push('close')"
+      (back)="log.push('back')"
+    />
+  </div>`,
+})
+class FlowPanel {
+  log: string[] = [];
+  items: NaifMenuItem[] = [
+    { label: 'Clone', disabled: true },
+    { label: 'Open console' },
+    { label: 'Create checkpoint' },
+  ];
+}
+
+describe('NaifMenuPanel submenu: drawn in the flow of the page', () => {
+  function flow() {
+    const fixture = TestBed.createComponent(FlowPanel);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const panel = el.querySelector<HTMLElement>('.naif-dropdown__panel')!;
+    const entries = [...panel.querySelectorAll<HTMLElement>(':scope > [naifDropdownItem]')];
+    return { fixture, host: fixture.componentInstance, el, panel, entries };
+  }
+
+  it('shown in the page, no layer, its first entry that can run focused', () => {
+    const { panel, entries } = flow();
+    expect(panel.hidden).toBe(false);
+    expect(panel.classList).toContain('naif-layer--inline');
+    expect(active()).toBe(entries[1]);
+  });
+
+  it('↓ ↑ go round; choosing says which', () => {
+    const { host, entries } = flow();
+    key('ArrowDown');
+    expect(active()).toBe(entries[2]);
+    active().click();
+    expect(host.log).toEqual(['select Create checkpoint']);
+  });
+
+  it('← asks for back; Esc and Tab say it closed', () => {
+    const { host } = flow();
+    const left = key('ArrowLeft');
+    expect(left.defaultPrevented).toBe(true);
+    expect(host.log).toEqual(['back']);
+    const esc = key('Escape');
+    expect(esc.defaultPrevented).toBe(true);
+    expect(host.log).toEqual(['back', 'closed', 'close']);
+    const tab = key('Tab');
+    expect(tab.defaultPrevented, 'Tab moves on').toBe(false);
+    expect(host.log).toEqual(['back', 'closed', 'close', 'closed', 'close']);
+  });
+
+  it('right to left, → asks for back', () => {
+    const { host, panel } = flow();
+    panel.style.direction = 'rtl';
+    key('ArrowLeft');
+    expect(host.log).toEqual([]);
+    key('ArrowRight');
+    expect(host.log).toEqual(['back']);
+  });
+});
+
+@Component({
+  imports: [NaifDropdown, NaifDropdownItem, NaifDropdownTrigger, NaifSubmenu],
+  template: `
+    <button id="trigger" [naifDropdownTrigger]="menu">Actions</button>
+    <naif-dropdown #menu id="menu">
+      <naif-dropdown-item (click)="log.push('console')">Open console</naif-dropdown-item>
+      <naif-submenu label="Power" icon="power">
+        <span naifSubmenuLabel> · 2</span>
+        <naif-dropdown-item (click)="log.push('start')">Start</naif-dropdown-item>
+        <naif-dropdown-item disabled disabledReason="operator only" (click)="log.push('off')"
+          >Turn off</naif-dropdown-item
+        >
+      </naif-submenu>
+      <naif-dropdown-item (click)="log.push('checkpoint')">Create checkpoint</naif-dropdown-item>
+    </naif-dropdown>
+  `,
+})
+class Submenus {
+  log: string[] = [];
+}
+
+describe('NaifSubmenu (UIStruct strct-submenu)', () => {
+  function submenus() {
+    const fixture = TestBed.createComponent(Submenus);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const trigger = el.querySelector<HTMLElement>('#trigger')!;
+    const menu = el.querySelector<HTMLElement>('#menu')!;
+    const power = el.querySelector<HTMLElement>('naif-submenu > [naifDropdownItem]')!;
+    const sub = el.querySelector<HTMLElement>('naif-submenu .naif-dropdown__panel')!;
+    const subItems = [...sub.querySelectorAll<HTMLElement>('naif-dropdown-item')];
+    const submenu = fixture.debugElement.query((d) => d.name === 'naif-submenu')
+      .componentInstance as NaifSubmenu;
+    return {
+      fixture,
+      host: fixture.componentInstance,
+      trigger,
+      menu,
+      power,
+      sub,
+      subItems,
+      submenu,
+    };
+  }
+
+  it('an item of its menu that opens a menu; [naifSubmenuLabel] adds to its words', () => {
+    const { power, sub } = submenus();
+    expect(power.getAttribute('role')).toBe('menuitem');
+    expect(power.getAttribute('aria-haspopup')).toBe('menu');
+    expect(power.getAttribute('aria-controls')).toBe(sub.id);
+    expect(words(power)).toBe('Power · 2');
+    expect(power.querySelector('naif-icon')).not.toBeNull();
+    expect(sub.getAttribute('role')).toBe('menu');
+  });
+
+  it('its items are its own menu’s, not the outer one’s', () => {
+    const { trigger, power } = submenus();
+    trigger.click();
+    key('ArrowDown');
+    expect(active()).toBe(power);
+    key('ArrowDown');
+    expect(words(active())).toBe('Create checkpoint');
+    key('ArrowDown');
+    expect(words(active()), 'round, past the submenu’s items').toBe('Open console');
+  });
+
+  it('→ opens it on its first item; ← and Esc close it back to its item', () => {
+    const { fixture, trigger, menu, power, sub, subItems, submenu } = submenus();
+    trigger.click();
+    power.focus();
+    key('ArrowRight');
+    fixture.detectChanges();
+    expect(sub.hidden).toBe(false);
+    expect(submenu.open()).toBe(true);
+    expect(sub.getAttribute('data-naif-side')).toBe('after');
+    expect(active()).toBe(subItems[0]);
+    key('ArrowDown');
+    expect(active(), 'the item that cannot run is reached').toBe(subItems[1]);
+    key('ArrowLeft');
+    expect(sub.hidden).toBe(true);
+    expect(submenu.open()).toBe(false);
+    expect(active()).toBe(power);
+    key('ArrowRight');
+    key('Escape');
+    expect(sub.hidden).toBe(true);
+    expect(menu.hidden, 'the menu stays').toBe(false);
+    expect(active()).toBe(power);
+  });
+
+  it('Enter opens it; running its item closes both and gives the focus to the trigger', () => {
+    const { host, trigger, menu, power, sub, subItems } = submenus();
+    trigger.click();
+    power.focus();
+    power.click();
+    expect(sub.hidden).toBe(false);
+    expect(active()).toBe(subItems[0]);
+    subItems[1].click();
+    expect(host.log, 'the item that cannot run').toEqual([]);
+    subItems[0].click();
+    expect(host.log).toEqual(['start']);
+    expect(sub.hidden).toBe(true);
+    expect(menu.hidden).toBe(true);
+    expect(active()).toBe(trigger);
+  });
+
+  it('open, set, opens and closes it while its menu is open, and only then', () => {
+    const { fixture, trigger, sub, submenu } = submenus();
+    submenu.open.set(true);
+    fixture.detectChanges();
+    expect(sub.hidden, 'its menu is closed').toBe(true);
+    expect(submenu.open()).toBe(false);
+    trigger.click();
+    submenu.open.set(true);
+    fixture.detectChanges();
+    expect(sub.hidden).toBe(false);
+    submenu.open.set(false);
+    fixture.detectChanges();
+    expect(sub.hidden).toBe(true);
   });
 });

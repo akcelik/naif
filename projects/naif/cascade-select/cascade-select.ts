@@ -12,14 +12,16 @@ import {
   forwardRef,
   inject,
   input,
+  linkedSignal,
+  output,
   signal,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ɵNAIF_PLATE_STYLES as NAIF_PLATE_STYLES, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NAIF_LAYER_STYLES, NaifLayer, NaifPlacement } from '@akcelik/naif/overlay';
+import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -30,26 +32,460 @@ export interface NaifCascadeOption {
   children?: readonly NaifCascadeOption[];
 }
 
+/**
+ * What a cascade's columns ask of the control that holds them (UIStruct
+ * `StrctCascadeHost`). `naif-cascade-select` is one; a page that draws
+ * `naif-cascade-column`s itself provides its own:
+ *
+ *   providers: [{ provide: NaifCascadeHost, useExisting: PortGroupPicker }]
+ */
+export abstract class NaifCascadeHost {
+  /** A leaf was chosen: take its value, and put the columns away. */
+  abstract pick(value: unknown): void;
+  /** Whether a leaf's value is the one chosen: its row is checked. */
+  abstract isSelected(value: unknown): boolean;
+}
+
 let next = 0;
+
+/** The look of a cascade's columns: a menu's sheet and rows (spec §17). */
+const CASCADE_COLUMN_STYLES = `
+  /* A column: a menu's sheet; a group's column opens beside its row, one
+     mat away, its first row level with the row (its padding risen). */
+  .naif-cascade-column.naif-layer {
+    display: block;
+    min-width: var(--nf-menu-min-w);
+    max-width: var(--nf-menu-max-w);
+    max-height: var(--nf-listbox-max-h);
+    padding: 4px 0;
+    overflow-y: auto;
+  }
+  .naif-cascade-column--sub.naif-layer {
+    margin-top: -4px;
+  }
+  /* Drawn in place (documentation): nothing scrolls, so the column beside
+     shows; it stands two mats after its column, level with its top. */
+  .naif-cascade-column.naif-layer--inline {
+    max-height: none;
+    overflow: visible;
+  }
+  .naif-cascade-column--sub.naif-layer--inline {
+    position: absolute;
+    top: 0;
+    inset-inline-start: calc(100% + var(--nf-overlay-mat) * 2);
+    margin-top: 0;
+  }
+
+  /* A row: the menu's item. The pointer tints it, and the group whose
+     column is open; the keyboard turns the halo inward (K-14); the
+     chosen leaf is 500 with a check, as a chosen option is. */
+  .naif-cascade-column__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: var(--nf-menu-item-h);
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--nf-text-primary);
+    font: var(--nf-type-control);
+    font-weight: 400;
+    letter-spacing: var(--nf-type-control-tracking);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .naif-cascade-column__item:is(:hover, [data-naif-state~='hover']),
+  .naif-cascade-column__item--open {
+    background: var(--nf-surface-hover);
+  }
+  .naif-cascade-column__item:is(:focus-visible, [data-naif-state~='focus']) {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    box-shadow: var(--nf-focus-halo-inset);
+  }
+  .naif-cascade-column__item--chosen {
+    font-weight: 500;
+  }
+  .naif-cascade-column__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .naif-cascade-column__more {
+    flex: none;
+    color: var(--nf-text-tertiary);
+  }
+  .naif-cascade-column__more:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .naif-cascade-column__empty {
+    margin: 0;
+    padding: 0 12px;
+    font: var(--nf-type-control);
+    font-weight: 400;
+    line-height: var(--nf-menu-item-h);
+    color: var(--nf-text-tertiary);
+  }
+
+  @media (forced-colors: active) {
+    .naif-cascade-column__item:is(:focus-visible, [data-naif-state~='focus']) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+    .naif-cascade-column__item:is(:hover, [data-naif-state~='hover']),
+    .naif-cascade-column__item--open {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .naif-cascade-column__item:is(
+        :hover,
+        [data-naif-state~='hover'],
+        .naif-cascade-column__item--open
+      )
+      > .naif-icon {
+      color: HighlightText;
+    }
+  }
+`;
+
+/**
+ * One column of a cascade (UIStruct `strct-cascade-column`): its rows, and
+ * beside the open group's row the column of that group — any depth. A
+ * `naif-cascade-select` draws them; a page may too, under a
+ * `NaifCascadeHost` of its own, placed with `[naifOverlay]`:
+ *
+ *   <naif-cascade-column [naifOverlay]="button" [items]="switches" (closed)="open.set(false)" />
+ *
+ * The column is a menu, the sheet of a layer: a group is a `menuitem` that
+ * opens a menu, a leaf a `menuitemradio`, checked when its host says it is
+ * chosen. ↑ ↓ go round, Home and End to the ends, → (← right to left)
+ * opens a group's column and goes into it, ← closes it again — and in a
+ * `submenu` column asks its parent to put it away (`back`) — Enter and Space
+ * open a group or choose a leaf, Esc and Tab close the whole cascade
+ * (`closed`). The pointer opens a group's column as it comes onto it, and
+ * a press on a group opens or closes it. A group's column is a layer of its
+ * own, beside its row; `focusOnOpen` puts the focus on its first row as it
+ * opens — the keys' way in.
+ */
+@Component({
+  selector: 'naif-cascade-column',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+  imports: [NaifIcon, forwardRef(() => NaifCascadeColumn)],
+  template: `@for (option of items(); track $index; let i = $index) {
+      @if (option.children?.length) {
+        <button
+          type="button"
+          role="menuitem"
+          class="naif-cascade-column__item"
+          aria-haspopup="menu"
+          [id]="rowId(i)"
+          [class.naif-cascade-column__item--open]="openAt() === i"
+          [attr.aria-expanded]="openAt() === i ? 'true' : 'false'"
+          [attr.aria-controls]="openAt() === i ? subId() : null"
+          [attr.tabindex]="active() === i ? 0 : -1"
+          (click)="onItemClick(i)"
+          (mouseenter)="onHover(i)"
+          (keydown)="onKeydown($event, i)"
+        >
+          <span class="naif-cascade-column__label">{{ option.label }}</span>
+          <naif-icon class="naif-cascade-column__more" name="chev-r" [size]="12" />
+        </button>
+      } @else {
+        <button
+          type="button"
+          role="menuitemradio"
+          class="naif-cascade-column__item"
+          [id]="rowId(i)"
+          [class.naif-cascade-column__item--chosen]="chosen(option)"
+          [attr.aria-checked]="chosen(option) ? 'true' : 'false'"
+          [attr.tabindex]="active() === i ? 0 : -1"
+          (click)="onItemClick(i)"
+          (mouseenter)="onHover(i)"
+          (keydown)="onKeydown($event, i)"
+        >
+          <span class="naif-cascade-column__label">{{ option.label }}</span>
+          @if (chosen(option)) {
+            <naif-icon class="naif-cascade-column__check" name="check" [size]="14" />
+          }
+        </button>
+      }
+    } @empty {
+      <p class="naif-cascade-column__empty">{{ emptyText() || words.noItems }}</p>
+    }
+    @for (group of openGroup(); track group) {
+      <naif-cascade-column
+        submenu
+        [id]="subId()"
+        [ariaLabelledby]="rowId(openAt() ?? 0)"
+        [items]="group.children ?? []"
+        [focusOnOpen]="subFocus"
+        [inline]="inline()"
+        [emptyText]="emptyText()"
+        (back)="onSubBack()"
+        (closed)="onSubClosed()"
+      />
+    }`,
+  host: {
+    class: 'naif-layer naif-cascade-column',
+    role: 'menu',
+    '[class.naif-layer--inline]': 'inline()',
+    '[class.naif-cascade-column--sub]': 'submenu()',
+    '[attr.id]': 'id()',
+    '[attr.aria-labelledby]': 'ariaLabelledby() || null',
+  },
+  styles: [NAIF_LAYER_STYLES, CASCADE_COLUMN_STYLES],
+})
+export class NaifCascadeColumn {
+  private readonly cascade = inject(NaifCascadeHost);
+  private readonly doc = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** The column this one opened from, when it is a group's column. */
+  private readonly parent = inject(NaifCascadeColumn, { optional: true, skipSelf: true });
+  protected readonly words = inject(NAIF_TEXT);
+
+  /** The rows: leaves, and groups of them. */
+  readonly items = input.required<readonly NaifCascadeOption[]>();
+  /** A group's column, beside its row: ← asks the parent to put it away (`back`). */
+  readonly submenu = input(false, { transform: booleanAttribute });
+  /** Put the focus on the first row as it opens — the keys open it so; the pointer does not. */
+  readonly focusOnOpen = input(true, { transform: booleanAttribute });
+  /** The column's id. */
+  readonly id = input(`naif-cascade-column-${next++}`);
+  /** The id of what names it: the trigger, or the group's row. */
+  readonly ariaLabelledby = input('');
+  /** The line when there is nothing to choose; empty: the words' ("No items"). */
+  readonly emptyText = input('');
+  /** Drawn open in the flow of the page, with no layer: documentation and tests. */
+  readonly inline = input(false, { transform: booleanAttribute });
+
+  /** Esc or Tab: the whole cascade should close, from any depth. */
+  readonly closed = output<void>();
+  /** UIStruct's name for {@link closed}. */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name (K-62); the column is no dialog
+  readonly close = output<void>();
+  /** ← (→ right to left) in a group's column with none open: put this column away. */
+  readonly back = output<void>();
+
+  /** The keyboard's row. */
+  protected readonly active = signal(0);
+  /**
+   * The group whose column is open beside it. Drawn in place, the column
+   * opens the way to the chosen leaf.
+   */
+  protected readonly openAt = linkedSignal<number | null>(() =>
+    this.inline() ? this.chosenGroup() : null,
+  );
+  protected readonly openGroup = computed(() => {
+    const at = this.openAt();
+    const option = at === null ? undefined : this.items()[at];
+    return option?.children?.length ? [option] : [];
+  });
+  protected readonly subId = computed(() => `${this.id()}-sub`);
+  /** The column opening now takes the focus (the keys), or not (the pointer). */
+  protected subFocus = false;
+  private readonly sub = viewChild(NaifCascadeColumn);
+  private layer: NaifLayer | null = null;
+
+  constructor() {
+    afterNextRender(() => {
+      if (this.parent && !this.inline()) this.openLayer();
+      if (this.focusOnOpen()) this.focusRow(0);
+    });
+    inject(DestroyRef).onDestroy(() => this.layer?.destroy());
+  }
+
+  protected rowId(index: number): string {
+    return `${this.id()}-row-${index}`;
+  }
+
+  /** A leaf whose value the host holds. */
+  protected chosen(option: NaifCascadeOption): boolean {
+    return (
+      !option.children?.length &&
+      option.value !== undefined &&
+      this.cascade.isSelected(option.value)
+    );
+  }
+
+  private chosenGroup(): number | null {
+    const at = this.items().findIndex((option) => option.children?.length && this.holds(option));
+    return at < 0 ? null : at;
+  }
+
+  private holds(option: NaifCascadeOption): boolean {
+    return option.children?.length
+      ? option.children.some((child) => this.holds(child))
+      : this.chosen(option);
+  }
+
+  /** A group's column is a layer of its own, beside its row, one mat away. */
+  private openLayer(): void {
+    const parent = this.parent;
+    if (!parent) return;
+    this.layer = new NaifLayer(this.el, {
+      anchor: () => parent.openRow(),
+      placement: { side: 'after', align: 'start', offset: this.matWidth() },
+      // It follows its row; the cascade's own layer closes on a scroll.
+      closeOnScroll: false,
+    });
+    this.layer.open();
+  }
+
+  /** The row whose group's column is open. */
+  private openRow(): HTMLElement | null {
+    const at = this.openAt();
+    return at === null ? null : this.doc.getElementById(this.rowId(at));
+  }
+
+  /** The width of the mat, `--nf-overlay-mat`; 6 px without a theme. */
+  private matWidth(): number {
+    const view = this.doc.defaultView;
+    const raw = view ? view.getComputedStyle(this.el).getPropertyValue('--nf-overlay-mat') : '';
+    const px = parseFloat(raw);
+    return Number.isFinite(px) ? px : 6;
+  }
+
+  private focusRow(index: number): void {
+    this.active.set(index);
+    const row = this.doc.getElementById(this.rowId(index));
+    if (row) row.focus({ preventScroll: true });
+    else
+      afterNextRender(
+        () => this.doc.getElementById(this.rowId(index))?.focus({ preventScroll: true }),
+        { injector: this.injector },
+      );
+  }
+
+  /** Open a group's column beside its row; `focus` goes into it (the keys). */
+  private openSub(index: number, focus: boolean): void {
+    this.active.set(index);
+    if (this.openAt() === index) {
+      if (focus) this.sub()?.focusRow(0);
+      return;
+    }
+    this.subFocus = focus;
+    this.openAt.set(index);
+  }
+
+  private shut(): void {
+    this.closed.emit();
+    this.close.emit();
+  }
+
+  protected onSubBack(): void {
+    const at = this.openAt();
+    this.openAt.set(null);
+    if (at !== null) this.focusRow(at);
+  }
+
+  protected onSubClosed(): void {
+    this.shut();
+  }
+
+  protected onKeydown(event: KeyboardEvent, at: number): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const items = this.items();
+    const option = items[at];
+    // The writing direction is read only for the keys it turns round.
+    const sideways = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+    const rtl = sideways && this.doc.defaultView?.getComputedStyle(this.el).direction === 'rtl';
+    const into = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        if (!items.length) break;
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        this.openAt.set(null);
+        this.focusRow((at + step + items.length) % items.length);
+        break;
+      }
+      case 'Home':
+        this.openAt.set(null);
+        this.focusRow(0);
+        break;
+      case 'End':
+        this.openAt.set(null);
+        this.focusRow(items.length - 1);
+        break;
+      case into:
+        if (!option?.children?.length) return;
+        this.openSub(at, true);
+        break;
+      case back:
+        if (this.openAt() !== null) this.openAt.set(null);
+        else if (this.submenu()) this.back.emit();
+        else return;
+        break;
+      case 'Enter':
+      case ' ':
+        if (option?.children?.length) this.openSub(at, true);
+        else if (option) this.cascade.pick(option.value);
+        break;
+      case 'Escape':
+        // Consumed: a dialog round the cascade stays open.
+        event.stopPropagation();
+        this.shut();
+        break;
+      case 'Tab':
+        // Back to what opened it, and on from there: Shift+Tab stops on it.
+        if (event.shiftKey) event.preventDefault();
+        this.shut();
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+
+  protected onItemClick(index: number): void {
+    const option = this.items()[index];
+    if (!option) return;
+    if (option.children?.length) {
+      // A group's row opens or closes its column; the focus stays on the row.
+      if (this.openAt() === index) this.openAt.set(null);
+      else this.openSub(index, false);
+      this.focusRow(index);
+    } else this.cascade.pick(option.value);
+  }
+
+  /** The pointer on a row: a group shows its column, a leaf puts a deeper one away. */
+  protected onHover(index: number): void {
+    this.active.set(index);
+    const option = this.items()[index];
+    if (option?.children?.length) {
+      if (this.openAt() !== index) this.openSub(index, false);
+    } else this.openAt.set(null);
+  }
+}
 
 /**
  * A leaf from nested groups, on a field's plate (UIStruct
  * `strct-cascade-select`, decision K-51): a port group under its virtual
  * switch, a host under its cluster. The trigger shows the chosen leaf's
- * words; its panel is a column of the groups, each group opening its own
- * column beside it — any depth, each a layer with its mat (spec §17).
+ * words; its panel is a `naif-cascade-column` of the groups, each group
+ * opening its own column beside it — any depth, each a layer with its mat
+ * (spec §17).
  *
  *   <naif-field label="Port group">
  *     <naif-cascade-select [options]="switches" [(ngModel)]="portGroup" />
  *   </naif-field>
  *
- * The columns are menus: a group is a `menuitem` that opens a menu, a leaf
- * a `menuitemradio`, checked when chosen. Keys, as UIStruct had them: ↓,
- * Enter and Space open from the trigger, the focus on the first row; ↑ ↓
- * go round a column, Home and End to its ends, → (← right to left) opens a
- * group's column and goes into it, ← comes back, Enter and Space open a
- * group or choose a leaf, Esc closes and gives the focus back, Tab closes
- * and goes on. The pointer opens a group's column as it comes onto it.
+ * The columns are menus (see `naif-cascade-column` for their keys). ↓,
+ * Enter and Space open from the trigger, the focus on the first row; Esc
+ * closes and gives the focus back, Tab closes and goes on. The select is
+ * its columns' `NaifCascadeHost`.
+ *
+ * `size` is its height, the buttons' three; unset, its field's or a
+ * `[naifControlSize]`'s. Outside a field it draws the field's plate itself.
  *
  * `disabled` with a `disabledReason` keeps the trigger focusable and
  * `aria-disabled`, says why in the Naif tooltip and does not open; `disabled`
@@ -63,9 +499,10 @@ let next = 0;
   selector: 'naif-cascade-select',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon],
+  imports: [NaifIcon, NaifCascadeColumn],
   providers: [
     { provide: NaifFieldControl, useExisting: forwardRef(() => NaifCascadeSelect) },
+    { provide: NaifCascadeHost, useExisting: forwardRef(() => NaifCascadeSelect) },
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifCascadeSelect), multi: true },
   ],
   template: `<button
@@ -80,7 +517,7 @@ let next = 0;
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
-      [attr.aria-controls]="expanded() ? columnId(0) : null"
+      [attr.aria-controls]="expanded() ? columnId : null"
       [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onTriggerKeydown($event)"
@@ -93,78 +530,32 @@ let next = 0;
       <naif-icon class="naif-cascade-select__chevron" name="chev-d" [size]="12" />
     </button>
     @if (expanded()) {
-      <div
-        class="naif-cascade-select__columns"
-        [class.naif-cascade-select__columns--inline]="inline()"
-      >
-        @for (column of columns(); track $index; let level = $index) {
-          <div
-            #column
-            class="naif-layer naif-cascade-select__column"
-            role="menu"
-            [id]="columnId(level)"
-            [class.naif-layer--inline]="inline()"
-            [class.naif-cascade-select__column--sub]="level > 0"
-            [attr.hidden]="inline() ? null : ''"
-            [attr.aria-labelledby]="
-              level === 0 ? id() || triggerId : itemId(level - 1, trail()[level - 1])
-            "
-          >
-            @for (option of column; track $index; let i = $index) {
-              @if (option.children?.length) {
-                <button
-                  type="button"
-                  role="menuitem"
-                  class="naif-cascade-select__item"
-                  aria-haspopup="menu"
-                  [id]="itemId(level, i)"
-                  [class.naif-cascade-select__item--open]="trail()[level] === i"
-                  [attr.aria-expanded]="trail()[level] === i ? 'true' : 'false'"
-                  [attr.aria-controls]="trail()[level] === i ? columnId(level + 1) : null"
-                  [attr.tabindex]="activeAt(level) === i ? 0 : -1"
-                  (click)="onItemClick(level, i)"
-                  (mouseenter)="onHover(level, i)"
-                  (keydown)="onKeydown($event, level)"
-                >
-                  <span class="naif-cascade-select__label">{{ option.label }}</span>
-                  <naif-icon class="naif-cascade-select__more" name="chev-r" [size]="12" />
-                </button>
-              } @else {
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  class="naif-cascade-select__item"
-                  [id]="itemId(level, i)"
-                  [class.naif-cascade-select__item--chosen]="isSelected(option)"
-                  [attr.aria-checked]="isSelected(option) ? 'true' : 'false'"
-                  [attr.tabindex]="activeAt(level) === i ? 0 : -1"
-                  (click)="onItemClick(level, i)"
-                  (mouseenter)="onHover(level, i)"
-                  (keydown)="onKeydown($event, level)"
-                >
-                  <span class="naif-cascade-select__label">{{ option.label }}</span>
-                  @if (isSelected(option)) {
-                    <naif-icon class="naif-cascade-select__check" name="check" [size]="14" />
-                  }
-                </button>
-              }
-            } @empty {
-              <p class="naif-cascade-select__empty">{{ emptyText() || words.noItems }}</p>
-            }
-          </div>
-        }
-      </div>
+      <naif-cascade-column
+        #column
+        class="naif-cascade-select__panel"
+        [id]="columnId"
+        [ariaLabelledby]="id() || triggerId"
+        [items]="options()"
+        [inline]="inline()"
+        [focusOnOpen]="false"
+        [emptyText]="emptyText()"
+        (closed)="close()"
+      />
     }`,
   host: {
     class: 'naif-cascade-select',
     '[class.naif-cascade-select--open]': 'expanded()',
+    '[class.naif-alone]': '!field',
+    '[class.naif-alone--off]': '!field && isDisabled()',
+    '[attr.data-naif-size]': '!field ? aloneSize() || null : null',
     '(focusout)': 'onFocusOut($event)',
   },
   styles: [
-    NAIF_LAYER_STYLES,
+    NAIF_PLATE_STYLES,
     `
       /* The trigger is the field's control: transparent and edgeless, the
-         plate is its box (K-8); all of it opens the cascade. */
+         plate is its box (K-8); all of it opens the cascade. Alone, the
+         host is the plate. */
       .naif-cascade-select {
         position: relative;
         display: flex;
@@ -172,6 +563,10 @@ let next = 0;
         align-self: stretch;
         min-width: 0;
         margin: 0 -10px;
+      }
+      .naif-cascade-select.naif-alone {
+        margin: 0;
+        padding: 0;
       }
       .naif-cascade-select__trigger {
         display: flex;
@@ -210,7 +605,8 @@ let next = 0;
       }
       /* Open: the plate takes the focus tone, the chevron turns up (K-9). */
       .naif-field > .naif-field__plate:has(> .naif-cascade-select--open),
-      .naif-field[data-naif-state~='open'] > .naif-field__plate:has(> .naif-cascade-select) {
+      .naif-field[data-naif-state~='open'] > .naif-field__plate:has(> .naif-cascade-select),
+      .naif-cascade-select--open.naif-alone {
         background: var(--nf-fill-accent-plate-hover);
         --naif-field-quiet: var(--nf-text-secondary);
       }
@@ -218,116 +614,25 @@ let next = 0;
       [data-naif-state~='open'] .naif-cascade-select__chevron {
         transform: rotate(180deg);
       }
-
-      /* A column: a menu's sheet; a group's column opens beside its row, one
-         mat away, its first row level with the row (its padding risen). */
-      .naif-cascade-select__column.naif-layer {
-        min-width: var(--nf-menu-min-w);
-        max-width: var(--nf-menu-max-w);
-        max-height: var(--nf-listbox-max-h);
-        padding: 4px 0;
-        overflow-y: auto;
-      }
-      .naif-cascade-select__column--sub.naif-layer {
-        margin-top: -4px;
-      }
-      .naif-cascade-select__columns--inline {
+      /* Drawn in place: the first column under the trigger, the mat's width away. */
+      .naif-cascade-select__panel.naif-layer--inline {
         position: absolute;
         top: calc(100% + var(--nf-overlay-offset));
         inset-inline-start: 0;
-        display: flex;
-        align-items: flex-start;
-        gap: calc(var(--nf-overlay-mat) * 2);
-      }
-      .naif-cascade-select__columns--inline .naif-cascade-select__column--sub.naif-layer {
-        margin-top: 0;
-      }
-
-      /* A row: the menu's item. The pointer tints it, and the group whose
-         column is open; the keyboard turns the halo inward (K-14); the
-         chosen leaf is 500 with a check, as a chosen option is. */
-      .naif-cascade-select__item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        height: var(--nf-menu-item-h);
-        margin: 0;
-        padding: 0 12px;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        color: var(--nf-text-primary);
-        font: var(--nf-type-control);
-        font-weight: 400;
-        letter-spacing: var(--nf-type-control-tracking);
-        text-align: start;
-        white-space: nowrap;
-        cursor: pointer;
-      }
-      .naif-cascade-select__item:is(:hover, [data-naif-state~='hover']),
-      .naif-cascade-select__item--open {
-        background: var(--nf-surface-hover);
-      }
-      .naif-cascade-select__item:is(:focus-visible, [data-naif-state~='focus']) {
-        outline: 1px solid transparent;
-        outline-offset: -1px;
-        box-shadow: var(--nf-focus-halo-inset);
-      }
-      .naif-cascade-select__item--chosen {
-        font-weight: 500;
-      }
-      .naif-cascade-select__label {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .naif-cascade-select__more {
-        flex: none;
-        color: var(--nf-text-tertiary);
-      }
-      .naif-cascade-select__more:dir(rtl) {
-        transform: scaleX(-1);
-      }
-      .naif-cascade-select__empty {
-        margin: 0;
-        padding: 0 12px;
-        font: var(--nf-type-control);
-        font-weight: 400;
-        line-height: var(--nf-menu-item-h);
-        color: var(--nf-text-tertiary);
-      }
-
-      @media (forced-colors: active) {
-        .naif-cascade-select__item:is(:focus-visible, [data-naif-state~='focus']) {
-          outline: 1px solid Highlight;
-          outline-offset: -1px;
-        }
-        .naif-cascade-select__item:is(:hover, [data-naif-state~='hover']),
-        .naif-cascade-select__item--open {
-          forced-color-adjust: none;
-          background: Highlight;
-          color: HighlightText;
-        }
-        .naif-cascade-select__item:is(
-            :hover,
-            [data-naif-state~='hover'],
-            .naif-cascade-select__item--open
-          )
-          > .naif-icon {
-          color: HighlightText;
-        }
       }
     `,
   ],
 })
-export class NaifCascadeSelect extends NaifFieldControl implements ControlValueAccessor {
+export class NaifCascadeSelect
+  extends NaifFieldControl
+  implements ControlValueAccessor, NaifCascadeHost
+{
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   protected readonly words = inject(NAIF_TEXT);
   private readonly uid = `naif-cascade-select-${next++}`;
   protected readonly triggerId = `${this.uid}-trigger`;
+  protected readonly columnId = `${this.uid}-column`;
 
   /** @internal */
   readonly kind = 'combobox' as const;
@@ -352,6 +657,13 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   readonly disabledReason = input('');
   /** How a value is matched to a leaf's; `===` by default (objects: compare ids). */
   readonly compareWith = input<(a: unknown, b: unknown) => boolean>((a, b) => a === b);
+  /**
+   * The trigger's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** Draw the columns open in place, the chosen leaf's way open — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
@@ -368,24 +680,12 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   protected readonly nativeOff = computed(() => this.isDisabled() && !this.reason());
   protected readonly expanded = computed(() => this.inline() || this.opened());
 
-  /** The open groups, one index a column: column k+1 is the children of trail[k]. */
-  protected readonly trail = signal<number[]>([]);
-  /** The keyboard's row in each column. */
-  private readonly active = signal<number[]>([]);
-  protected readonly columns = computed(() => {
-    const out: (readonly NaifCascadeOption[])[] = [this.options()];
-    for (const at of this.trail()) {
-      const children = out[out.length - 1][at]?.children;
-      if (!children?.length) break;
-      out.push(children);
-    }
-    return out;
-  });
   protected readonly selectedLabel = computed(
-    () => this.pathTo(this.options(), this.value())?.at(-1)?.option.label ?? '',
+    () => this.pathTo(this.options(), this.value())?.at(-1)?.label ?? '',
   );
 
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly column = viewChild('column', { read: ElementRef });
   /** The reason is said in the Naif tooltip of the trigger. */
   private readonly tipId = injectNaifTooltip(
     () => this.trigger().nativeElement,
@@ -395,12 +695,8 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   protected readonly triggerDescribedBy = computed(
     () => [this.describedBy(), this.reason() ? this.tipId : ''].filter(Boolean).join(' ') || null,
   );
-  private readonly columnEls = viewChildren<ElementRef<HTMLElement>>('column');
-  private layers: NaifLayer[] = [];
-  /** What each layer was last placed beside: a layer is placed again only when that changes. */
-  private placedBy: (Element | null)[] = [];
-  /** The mat's width for this opening, `--nf-overlay-mat`. */
-  private mat: number | null = null;
+  /** The first column's layer, below the trigger; a group's column places its own. */
+  private layer: NaifLayer | null = null;
 
   private onChange: (value: unknown) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -415,34 +711,12 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
 
   constructor() {
     super();
-    inject(DestroyRef).onDestroy(() => this.dropLayers(0));
-    afterNextRender(() => {
-      if (!this.inline()) return;
-      const path = this.pathTo(this.options(), this.value());
-      if (path) this.trail.set(path.slice(0, -1).map((step) => step.index));
-    });
+    inject(DestroyRef).onDestroy(() => this.layer?.destroy());
   }
 
-  protected columnId(level: number): string {
-    return `${this.uid}-column-${level}`;
-  }
-
-  protected itemId(level: number, index: number | undefined): string {
-    return `${this.uid}-item-${level}-${index ?? 0}`;
-  }
-
-  protected activeAt(level: number): number {
-    return this.active()[level] ?? 0;
-  }
-
-  /** True when this leaf holds the value. */
-  protected isSelected(option: NaifCascadeOption): boolean {
-    return (
-      !option.children?.length &&
-      option.value !== undefined &&
-      this.value() !== null &&
-      this.compareWith()(option.value, this.value())
-    );
+  /** True when `value` is the chosen leaf's: its row is checked (`NaifCascadeHost`). */
+  isSelected(value: unknown): boolean {
+    return value !== undefined && this.value() !== null && this.compareWith()(value, this.value());
   }
 
   /** Open the cascade, or put it away. */
@@ -452,17 +726,27 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
     else this.show();
   }
 
+  /** Open the cascade, the focus on its first row (UIStruct). */
+  openPanel(): void {
+    if (this.isDisabled() || this.inline() || this.opened()) return;
+    this.show();
+  }
+
   /** Put the cascade away; `returnFocus` gives the focus back to the trigger. */
   close(returnFocus = true): void {
     if (!this.opened()) return;
     if (returnFocus) this.trigger().nativeElement.focus({ preventScroll: true });
-    this.dropLayers(0);
-    this.trail.set([]);
-    this.active.set([]);
+    this.layer?.close();
+    this.layer = null;
     this.opened.set(false);
   }
 
-  /** Choose a leaf's value, as a press on it does: set it and close. */
+  /** UIStruct's name for {@link close}: put the cascade away, the focus back on the trigger. */
+  closePanel(): void {
+    this.close();
+  }
+
+  /** Choose a leaf's value, as a press on it does: set it and close (`NaifCascadeHost`). */
   pick(value: unknown): void {
     this.value.set(value);
     this.onChange(value);
@@ -471,78 +755,25 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   }
 
   private show(): void {
-    // Read once an opening: the theme may have changed since the last.
-    this.mat = null;
-    this.trail.set([]);
-    this.active.set([0]);
     this.opened.set(true);
-    this.afterRender(() => {
-      this.syncLayers();
-      this.focusItem(0, 0);
-    });
-  }
-
-  // ── the columns' layers ──
-
-  /** Each column drawn has its layer, beside what opened it; the rest are let go. */
-  private syncLayers(): void {
-    if (this.inline() || !this.opened()) return;
-    const els = this.columnEls().map((ref) => ref.nativeElement);
-    this.dropLayers(els.length);
-    els.forEach((el, level) => {
-      let layer = this.layers[level];
-      if (!layer || layer.panel !== el) {
-        layer?.close();
-        layer = this.layers[level] = new NaifLayer(el, {
-          anchor: () =>
-            level === 0
-              ? this.trigger().nativeElement
-              : this.doc.getElementById(this.itemId(level - 1, this.trail()[level - 1])),
-          placement: this.placementOf(level),
+    afterNextRender(
+      () => {
+        const column = this.column()?.nativeElement as HTMLElement | undefined;
+        if (!column || !this.opened()) return;
+        this.layer = new NaifLayer(column, {
+          anchor: () => this.trigger().nativeElement,
+          placement: { side: 'below', align: 'start' },
           dismiss: (reason) =>
-            this.close(reason === 'scroll' && this.columnsHold(this.doc.activeElement)),
-          inside: () => this.columnEls().map((ref) => ref.nativeElement),
+            this.close(reason === 'scroll' && column.contains(this.doc.activeElement)),
         });
-      }
-      const anchor =
-        level === 0
-          ? this.trigger().nativeElement
-          : this.doc.getElementById(this.itemId(level - 1, this.trail()[level - 1]));
-      if (!layer.isOpen || this.placedBy[level] !== anchor) {
-        layer.open();
-        this.placedBy[level] = anchor;
-      }
-    });
+        this.layer.open();
+        column.querySelector<HTMLElement>('.naif-cascade-column__item')?.focus({
+          preventScroll: true,
+        });
+      },
+      { injector: this.injector },
+    );
   }
-
-  private placementOf(level: number): NaifPlacement {
-    return level === 0
-      ? { side: 'below', align: 'start' }
-      : { side: 'after', align: 'start', offset: this.matWidth() };
-  }
-
-  private dropLayers(from: number): void {
-    for (const layer of this.layers.slice(from)) layer.close();
-    this.layers.length = Math.min(this.layers.length, from);
-    this.placedBy.length = Math.min(this.placedBy.length, from);
-  }
-
-  private columnsHold(node: Node | null): boolean {
-    return !!node && this.columnEls().some((ref) => ref.nativeElement.contains(node));
-  }
-
-  /** The width of the mat, `--nf-overlay-mat`; 6 px without a theme. */
-  private matWidth(): number {
-    if (this.mat !== null) return this.mat;
-    const view = this.doc.defaultView;
-    const raw = view
-      ? view.getComputedStyle(this.trigger().nativeElement).getPropertyValue('--nf-overlay-mat')
-      : '';
-    const px = parseFloat(raw);
-    return (this.mat = Number.isFinite(px) ? px : 6);
-  }
-
-  // ── the keys and the pointer ──
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
     if (this.isDisabled()) return;
@@ -557,121 +788,6 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
     }
   }
 
-  protected onKeydown(event: KeyboardEvent, level: number): void {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const column = this.columns()[level] ?? [];
-    const at = this.activeAt(level);
-    const option = column[at];
-    // The writing direction is read only for the keys it turns round.
-    const sideways = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-    const rtl =
-      sideways &&
-      this.doc.defaultView?.getComputedStyle(this.trigger().nativeElement).direction === 'rtl';
-    const into = rtl ? 'ArrowLeft' : 'ArrowRight';
-    const back = rtl ? 'ArrowRight' : 'ArrowLeft';
-    switch (event.key) {
-      case 'ArrowDown':
-      case 'ArrowUp': {
-        if (!column.length) break;
-        const step = event.key === 'ArrowDown' ? 1 : -1;
-        this.cut(level);
-        this.focusItem(level, (at + step + column.length) % column.length);
-        break;
-      }
-      case 'Home':
-        this.cut(level);
-        this.focusItem(level, 0);
-        break;
-      case 'End':
-        this.cut(level);
-        this.focusItem(level, column.length - 1);
-        break;
-      case into:
-        if (!option?.children?.length) return;
-        this.openGroup(level, at, true);
-        break;
-      case back:
-        if (this.trail().length > level) this.cut(level);
-        else if (level > 0) {
-          this.cut(level - 1);
-          this.focusItem(level - 1, this.activeAt(level - 1));
-        } else return;
-        break;
-      case 'Enter':
-      case ' ':
-        if (option?.children?.length) this.openGroup(level, at, true);
-        else if (option) this.pick(option.value);
-        break;
-      case 'Escape':
-        if (!this.opened()) return;
-        // Consumed: a dialog round the field stays open.
-        event.stopPropagation();
-        this.close();
-        break;
-      case 'Tab':
-        // Back to the trigger, and on from there: Shift+Tab stops on it.
-        if (event.shiftKey) event.preventDefault();
-        this.close();
-        return;
-      default:
-        return;
-    }
-    event.preventDefault();
-  }
-
-  protected onItemClick(level: number, index: number): void {
-    const option = this.columns()[level]?.[index];
-    if (!option) return;
-    if (option.children?.length) {
-      // A group's row opens or closes its column; the focus stays on the row.
-      if (this.trail()[level] === index) this.cut(level);
-      else this.openGroup(level, index, false);
-      this.focusItem(level, index);
-    } else this.pick(option.value);
-  }
-
-  /** The pointer on a row: a group shows its column, a leaf puts deeper ones away. */
-  protected onHover(level: number, index: number): void {
-    if (!this.opened() && !this.inline()) return;
-    this.setActive(level, index);
-    const option = this.columns()[level]?.[index];
-    if (option?.children?.length) {
-      if (this.trail()[level] !== index) this.openGroup(level, index, false);
-    } else this.cut(level);
-  }
-
-  /** Open a group's column beside its row; `focus` goes into it (the keys). */
-  private openGroup(level: number, index: number, focus: boolean): void {
-    this.trail.set([...this.trail().slice(0, level), index]);
-    this.setActive(level, index);
-    this.active.set([...this.active().slice(0, level + 1), 0]);
-    this.afterRender(() => {
-      this.syncLayers();
-      if (focus) this.focusItem(level + 1, 0);
-    });
-  }
-
-  /** Close the columns after `level`. */
-  private cut(level: number): void {
-    if (this.trail().length <= level) return;
-    this.trail.set(this.trail().slice(0, level));
-    this.active.set(this.active().slice(0, level + 1));
-    this.afterRender(() => this.syncLayers());
-  }
-
-  private setActive(level: number, index: number): void {
-    const active = [...this.active()];
-    active[level] = index;
-    this.active.set(active);
-  }
-
-  private focusItem(level: number, index: number): void {
-    this.setActive(level, index);
-    this.afterRender(() =>
-      this.doc.getElementById(this.itemId(level, index))?.focus({ preventScroll: true }),
-    );
-  }
-
   protected onFocusOut(event: FocusEvent): void {
     const to = event.relatedTarget;
     if (to instanceof Node && this.host.contains(to)) return;
@@ -679,22 +795,18 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
     if (to) this.close(false);
   }
 
-  private afterRender(fn: () => void): void {
-    afterNextRender(fn, { injector: this.injector });
-  }
-
-  /** The way to the leaf holding `value`: each step's option and its index. */
+  /** The way to the leaf holding `value`, each step's option. */
   private pathTo(
     options: readonly NaifCascadeOption[],
     value: unknown,
-  ): { option: NaifCascadeOption; index: number }[] | null {
+  ): NaifCascadeOption[] | null {
     if (value === null || value === undefined) return null;
-    for (const [index, option] of options.entries()) {
+    for (const option of options) {
       if (option.children?.length) {
         const below = this.pathTo(option.children, value);
-        if (below) return [{ option, index }, ...below];
+        if (below) return [option, ...below];
       } else if (option.value !== undefined && this.compareWith()(option.value, value)) {
-        return [{ option, index }];
+        return [option];
       }
     }
     return null;

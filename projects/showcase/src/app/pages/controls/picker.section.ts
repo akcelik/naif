@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Directive, forwardRef, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
+  NaifCascadeColumn,
+  NaifCascadeHost,
   NaifCascadeOption,
   NaifCascadeSelect,
   NaifDatepicker,
@@ -99,6 +101,27 @@ const NETWORKS: NaifCascadeOption[] = [
 ];
 
 /**
+ * A page's own cascade host (UIStruct's `StrctCascadeHost`): a column drawn
+ * by the page asks it what is chosen and tells it what was picked.
+ */
+@Directive({
+  selector: '[appPortGroupHost]',
+  exportAs: 'portGroupHost',
+  providers: [{ provide: NaifCascadeHost, useExisting: forwardRef(() => PortGroupHost) }],
+})
+export class PortGroupHost extends NaifCascadeHost {
+  readonly chosen = signal<unknown>('pg-vmotion-11');
+
+  pick(value: unknown): void {
+    this.chosen.set(value);
+  }
+
+  isSelected(value: unknown): boolean {
+    return this.chosen() === value;
+  }
+}
+
+/**
  * Decision K-51: the pickers UIStruct has — a date, a date and a time, a
  * chart's time range, a choice from a tree and one from nested groups.
  * Each sits in naif-field as an input does; their panels are layers.
@@ -111,11 +134,13 @@ const NETWORKS: NaifCascadeOption[] = [
     ApiTable,
     ReactiveFormsModule,
     NaifField,
+    NaifCascadeColumn,
     NaifCascadeSelect,
     NaifDatepicker,
     NaifDatetimePicker,
     NaifTimeRangePicker,
     NaifTreeSelect,
+    PortGroupHost,
   ],
   template: `
     <section class="component" id="datepicker" aria-labelledby="datepicker-h">
@@ -564,6 +589,50 @@ const NETWORKS: NaifCascadeOption[] = [
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="C"
+        heading="Boylar"
+        description="Alanın dışında tek başına duran tetikleyici kendi plakasıdır; size butonların üç boyunu alır: sm 28, md 32, lg 40 px. Bir alanın içinde boyu alanınkidir, bir [naifControlSize] içinde onunki."
+      >
+        <ng-template>
+          <div class="sizes" lang="en">
+            @for (z of cascadeSizes; track z.size) {
+              <label class="nf-label" [for]="'cascade-size-' + z.size">{{ z.label }}</label>
+              <naif-cascade-select
+                [id]="'cascade-size-' + z.size"
+                [size]="z.size"
+                [options]="networks"
+                [formControl]="z.control"
+              />
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Sütun tek başına"
+        description="naif-cascade-column seçimin sütunudur; sayfa onu kendi NaifCascadeHost’unun altında da çizebilir. Sütun neyin seçili olduğunu ve neyin seçildiğini host’a sorar ve söyler: isSelected ve pick. Burada sütun yerinde çizildi (inline) ve seçili yaprağın yolu açık; gerçek kullanımda [naifOverlay] ile bir tetikleyicinin yanına konur, grubun sütunu kendi katmanında açılır."
+      >
+        <ng-template>
+          <div class="figure-scroll" role="region" tabindex="0" aria-label="Tek başına sütun">
+            <div class="open open--column" appPortGroupHost #ports="portGroupHost" lang="en">
+              <p id="cascade-column-name" class="nf-label">VS · port group</p>
+              <naif-cascade-column
+                inline
+                ariaLabelledby="cascade-column-name"
+                [items]="networks"
+                [focusOnOpen]="false"
+              />
+            </div>
+          </div>
+          <p class="readout">
+            <span lang="tr">Host’un seçimi</span>
+            <code>{{ ports.chosen() }}</code>
+          </p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifCascadeSelect"
         [rows]="[
@@ -579,8 +648,47 @@ const NETWORKS: NaifCascadeOption[] = [
             '—',
             'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Tek başına plakanın boyu; boşsa alanın ya da [naifControlSize]’ın',
+          ],
           ['inline', 'boolean', 'false', 'Sütunları yerinde açık çizer; belge ve test'],
           ['toggle() / close() / pick(value)', '—', '—', 'Sayfadan'],
+          ['openPanel() / closePanel()', '—', '—', 'Açar, kapatır; closePanel UIStruct’ın adı'],
+          ['isSelected(value)', 'boolean', '—', 'Yaprak seçili mi (NaifCascadeHost)'],
+        ]"
+      />
+
+      <app-api-table
+        of="NaifCascadeColumn · NaifCascadeHost"
+        [rows]="[
+          ['naif-cascade-column', 'component', '—', 'role=menu; açık grubun sütunu yanında'],
+          ['items', 'NaifCascadeOption[]', 'zorunlu', 'Satırlar: yapraklar ve grupları'],
+          ['submenu', 'boolean', 'false', 'Grubun sütunu; ← back ister'],
+          [
+            'focusOnOpen',
+            'boolean',
+            'true',
+            'Açılınca odak ilk satıra: tuşların yolu; işaretçinin değil',
+          ],
+          ['ariaLabelledby', 'string', '—', 'Sütunu adlandıranın id’si'],
+          ['emptyText', 'string', 'No items', 'Satır yokken'],
+          ['inline', 'boolean', 'false', 'Yerinde, katmansız; belge ve test'],
+          [
+            '(closed) · (close)',
+            'void',
+            '—',
+            'Esc ya da Tab: bütün seçim kapanmalı; close UIStruct’ın adı',
+          ],
+          ['(back)', 'void', '—', 'submenu’de ← (sağdan sola →)'],
+          [
+            'NaifCascadeHost',
+            'abstract class',
+            '—',
+            'pick(value), isSelected(value); sütunun üstünde sağlanır',
+          ],
         ]"
       />
     </section>
@@ -626,6 +734,25 @@ const NETWORKS: NaifCascadeOption[] = [
       }
       .open--cascade naif-field {
         max-width: 300px;
+      }
+      .open--column {
+        width: 640px;
+        max-width: none;
+        padding-bottom: 8px;
+      }
+      /* The column's mat is the ground's: its name stands clear of it. */
+      .open--column > .nf-label {
+        margin: 0 0 14px;
+      }
+      /* As wide as its words, as a layer is. */
+      .open--column > naif-cascade-column {
+        width: max-content;
+      }
+      .sizes {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 260px);
+        align-items: center;
+        gap: 12px 16px;
       }
       .row {
         display: flex;
@@ -722,6 +849,11 @@ export class PickerSection {
 
   protected readonly networks = NETWORKS;
   protected readonly portGroup = new FormControl<unknown>('pg-oob-10');
+  protected readonly cascadeSizes = (['sm', 'md', 'lg'] as const).map((size) => ({
+    size,
+    label: `${size} · ${{ sm: 28, md: 32, lg: 40 }[size]} px`,
+    control: new FormControl<unknown>('pg-web-230'),
+  }));
   protected readonly cascades: Shown<unknown>[] = [
     ...states<unknown>(
       'Port group',

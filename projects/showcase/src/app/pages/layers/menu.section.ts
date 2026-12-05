@@ -18,8 +18,10 @@ import {
   NaifDropdownItemLabel,
   NaifDropdownTrigger,
   NaifMenuItem,
+  NaifMenuPanel,
   NaifMenuService,
   NaifSheet,
+  NaifSubmenu,
   NaifBadge,
   NaifStatus,
   NaifStatusExtra,
@@ -47,6 +49,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifDropdownGroup,
     NaifDropdownTrigger,
     NaifContextMenuTrigger,
+    NaifMenuPanel,
+    NaifSubmenu,
     NaifSheet,
     NaifList,
     NaifListItem,
@@ -386,6 +390,104 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="H"
+        heading="Menünün içine yazılan alt menü"
+        description="naif-submenu bir öğedir; içine yazılan öğeler yanında açılan kendi menüsünündür. İşaretçiyle, basışla, Enter, Space ve → ile açılır, odak ilk öğesine geçer; ← ve Esc onu kapatıp odağı öğesine verir. [naifSubmenuLabel] öğenin sözüne eklenir. Menü burada sayfada çizildi (inline); alt menü katmanında, öğesinin yanında açılır."
+      >
+        <ng-template>
+          <div class="live live--top">
+            <naif-dropdown inline ariaLabel="VM actions" lang="en">
+              <naif-dropdown-item icon="console" (click)="ran('Open console')">
+                Open console
+              </naif-dropdown-item>
+              <naif-submenu label="Power" icon="power">
+                <naif-dropdown-item icon="start" (click)="ran('Start')">Start</naif-dropdown-item>
+                <naif-dropdown-item icon="pause" (click)="ran('Pause')">Pause</naif-dropdown-item>
+                <naif-dropdown-item icon="stop" disabled disabledReason="operator only">
+                  Turn off
+                </naif-dropdown-item>
+              </naif-submenu>
+              <naif-submenu label="Live migrate to" icon="migrate">
+                <span naifSubmenuLabel class="count"> · 2 ready</span>
+                @for (h of targets; track h.name) {
+                  <naif-dropdown-item
+                    icon="host"
+                    [disabled]="!!h.reason"
+                    [disabledReason]="h.reason"
+                    [hint]="h.hint"
+                    (click)="ran('Live migrate to ' + h.name)"
+                  >
+                    {{ h.name }}
+                  </naif-dropdown-item>
+                }
+              </naif-submenu>
+              <naif-dropdown-divider />
+              <naif-dropdown-item icon="power" critical (click)="ran('Shut down…')">
+                Shut down…
+              </naif-dropdown-item>
+            </naif-dropdown>
+            <p class="live__last" aria-live="polite">
+              <span class="live__key" lang="tr">Son eylem</span>
+              <span class="mono">{{ last() }}</span>
+            </p>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="I"
+        heading="Sayfaya yazılan menü paneli"
+        description="naif-menu-panel menüyü bir diziden çizer: menü servisinin ve [naifContextMenu]’nün paneli, sayfa da yazabilir. Çizilince açılır: anchorRect verildiyse onun yanında, placement tarafında, offset uzakta; yoksa x · y noktasında. Seçim select ile söylenir, girdinin action’ını sayfa çalıştırır; kapanınca closed der, sayfa onu kaldırır. submenu ile sayfanın akışında çizilir; orada ← sayfadan onu kaldırmasını ister (back)."
+      >
+        <ng-template>
+          <div class="live">
+            <button
+              naif-button
+              icon="chev-d"
+              iconPosition="end"
+              aria-haspopup="menu"
+              [attr.aria-expanded]="panelAt() ? 'true' : 'false'"
+              (click)="openPanel($event)"
+            >
+              Cluster actions
+            </button>
+            <button
+              naif-button
+              [attr.aria-expanded]="flowOpen() ? 'true' : 'false'"
+              (click)="toggleFlow($event)"
+            >
+              In the page
+            </button>
+            <p class="live__last" aria-live="polite">
+              <span class="live__key" lang="tr">Son eylem</span>
+              <span class="mono">{{ last() }}</span>
+            </p>
+          </div>
+          @if (panelAt(); as rect) {
+            <naif-menu-panel
+              lang="en"
+              [items]="clusterItems"
+              [anchorRect]="rect"
+              placement="bottom-start"
+              (select)="ran($event.label + ' · DC2.Prd.CL.01')"
+              (closed)="panelAt.set(null)"
+            />
+          }
+          @if (flowOpen()) {
+            <div class="flow" lang="en">
+              <naif-menu-panel
+                submenu
+                [items]="clusterItems"
+                (select)="ran($event.label + ' · DC2.Prd.CL.01'); closeFlow()"
+                (closed)="closeFlow()"
+                (back)="closeFlow()"
+              />
+            </div>
+          }
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifDropdown"
         [rows]="[
@@ -471,6 +573,37 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'interface',
             '—',
             'label, icon, critical, disabled, hint, divider, children, action, data',
+          ],
+        ]"
+      />
+
+      <app-api-table
+        of="NaifMenuPanel · NaifSubmenu"
+        [rows]="[
+          [
+            'naif-menu-panel',
+            'component',
+            '—',
+            'Diziden menü: naif-dropdown, children için yanında alt menüler',
+          ],
+          ['items', 'NaifMenuItem[]', 'zorunlu', 'Girdiler'],
+          ['data', 'unknown', '—', 'Alt menülere geçer; servis action’a verir'],
+          ['x · y', 'number', '0', 'anchorRect yoksa açıldığı nokta, px'],
+          ['anchorRect', 'DOMRect | null', 'null', 'Yanında açıldığı kutu; üstüne binmez'],
+          ['placement', 'NaifMenuPlacement', 'bottom-start', 'anchorRect’in tarafı; kenarda döner'],
+          ['offset', 'number', 'paspartu, 6', 'anchorRect’e uzaklık, px'],
+          ['submenu', 'boolean', 'false', 'Sayfanın akışında; ← back ister'],
+          ['(select)', 'NaifMenuItem', '—', 'Bir girdi seçildi; action’ı sayfa çalıştırır'],
+          ['(closed) · (close)', 'void', '—', 'Kapandı; close UIStruct’ın adı'],
+          ['(back)', 'void', '—', 'submenu’de ← (sağdan sola →)'],
+          ['naif-submenu', 'component', '—', 'Menünün içinde, yanında menü açan öğe'],
+          ['label · icon', 'string · NaifIconKey', '—', 'Öğenin sözü ve simgesi'],
+          ['[naifSubmenuLabel]', 'yuva', '—', 'Öğenin sözüne eklenir'],
+          [
+            'open',
+            'WritableSignal<boolean>',
+            'false',
+            'Açık mı; yazılınca, menüsü açıkken, açar ya da kapatır',
           ],
         ]"
       />
@@ -576,6 +709,16 @@ import { SECTION_STYLES } from '../../ui/section.css';
       .filters {
         display: grid;
         gap: 12px;
+      }
+      .live--top {
+        align-items: flex-start;
+      }
+      .count {
+        color: var(--nf-text-tertiary);
+      }
+      .flow {
+        width: 260px;
+        margin-top: 16px;
       }
       .said {
         min-height: 1.4em;
@@ -697,6 +840,45 @@ export class MenuSection {
 
   protected ran(action: string): void {
     this.last.set(action);
+  }
+
+  /** A cluster's actions, for the panel written in the page. */
+  protected readonly clusterItems: NaifMenuItem[] = [
+    { label: 'Add host…', icon: 'plus' },
+    {
+      label: 'Rebalance',
+      icon: 'migrate',
+      children: [{ label: 'By memory' }, { label: 'By processor' }],
+    },
+    { label: 'Rescan storage', icon: 'refresh' },
+    { divider: true },
+    {
+      label: 'Enter maintenance',
+      icon: 'maintenance',
+      disabled: true,
+      hint: 'two hosts are draining',
+    },
+  ];
+  /** Where the written panel opens: the box of its button. */
+  protected readonly panelAt = signal<DOMRect | null>(null);
+  protected readonly flowOpen = signal(false);
+
+  /** The button that showed the panel in the page: the focus goes back to it. */
+  private flowButton: HTMLElement | null = null;
+
+  protected openPanel(event: Event): void {
+    this.panelAt.set((event.currentTarget as HTMLElement).getBoundingClientRect());
+  }
+
+  protected toggleFlow(event: Event): void {
+    this.flowButton = event.currentTarget as HTMLElement;
+    this.flowOpen.update((open) => !open);
+  }
+
+  /** The panel in the page goes; the focus back to what showed it. */
+  protected closeFlow(): void {
+    this.flowOpen.set(false);
+    this.flowButton?.focus();
   }
 
   protected openData(event: MouseEvent): void {

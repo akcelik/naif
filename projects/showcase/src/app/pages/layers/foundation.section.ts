@@ -7,7 +7,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NAIF_LAYER_STYLES, NaifButton, NaifLayer, NaifSide } from '@akcelik/naif';
+import {
+  NAIF_LAYER_STYLES,
+  NaifButton,
+  NaifLayer,
+  NaifOverlay,
+  NaifOverlayPlacement,
+  NaifSide,
+} from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -16,8 +23,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
 @Component({
   selector: 'app-layer-foundation-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifButton],
-  host: { '(document:keydown.escape)': 'closeProbe(true)' },
+  imports: [Demo, ApiTable, NaifButton, NaifOverlay],
+  host: { '(document:keydown.escape)': 'closeProbe(true); closeOverlay(true)' },
   template: `
     <section class="component" id="overlay" aria-labelledby="overlay-h">
       <div class="component__label nf-cetvel" lang="en">§17 · Overlay</div>
@@ -87,6 +94,44 @@ import { SECTION_STYLES } from '../../ui/section.css';
           </div>
         </ng-template>
       </app-demo>
+      <app-demo
+        letter="C"
+        heading="Sayfanın kendi paneli: [naifOverlay]"
+        description="[naifOverlay] sayfanın kendi öğesini bir Naif katmanı yapar: üst katmanda, paspartusuyla, tetikleyicinin yanında; sayfa kayarken ve pencere boyutlanırken onu izler. Öğe durdukça açıktır; kapatmak sayfanındır, burada buton ve Esc. right ve left after ve before taraflarıdır: sağdan sola bir sayfada yer değiştirirler (D-3)."
+      >
+        <ng-template>
+          <div class="triggers">
+            @for (p of placements; track p.placement) {
+              <button
+                naif-button
+                [attr.aria-expanded]="overlayPlacement() === p.placement && !!overlayAnchor()"
+                aria-controls="overlay-ports"
+                (click)="toggleOverlay($event, p.placement)"
+              >
+                {{ p.label }}
+              </button>
+            }
+          </div>
+          @if (overlayAnchor(); as anchor) {
+            <div
+              id="overlay-ports"
+              class="ports"
+              lang="en"
+              [naifOverlay]="anchor"
+              [naifOverlayPlacement]="overlayPlacement()"
+            >
+              <p class="nf-label ports__head">VS-Prod · port groups</p>
+              <ul class="ports__list">
+                @for (g of portGroups; track g[0]) {
+                  <li class="ports__row">
+                    <span>{{ g[0] }}</span><span class="mono">{{ g[1] }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </ng-template>
+      </app-demo>
       <div #probe id="layer-probe" class="naif-layer probe" lang="tr" hidden>
         <p class="probe__text">
           6 px uzakta, <code>{{ placedSide() }}</code> tarafında. Ekranın kenarına yaklaşınca karşı
@@ -115,6 +160,22 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['opts.inside', '() => Element[]', '—', 'İçeride sayılan başka öğeler (alt menü)'],
           ['opts.closeOnScroll', 'boolean', 'true', 'false: kayınca kapanmaz, izler'],
           ['naifPlace(anchor, size, view, p)', 'function', '—', 'Saf hesap: top, left, side'],
+        ]"
+      />
+
+      <app-api-table
+        of="NaifOverlay"
+        [rows]="[
+          ['[naifOverlay]', 'HTMLElement', 'zorunlu', 'Yanına konduğu öğe; öğe katman olur'],
+          [
+            'naifOverlayPlacement',
+            'NaifOverlayPlacement',
+            'bottom-start',
+            'bottom-start | bottom-end | top-start | top-end | right | left; kenarda döner',
+          ],
+          ['naifOverlayMatchWidth', 'boolean', 'false', 'En az tetikleyici kadar geniş'],
+          ['naifOverlayGap', 'number', 'paspartu, 6', 'Tetikleyiciye uzaklık, px'],
+          ['position()', 'method', '—', 'Yeniden yerleştirir: içerik ya da tetikleyici değişince'],
         ]"
       />
     </section>
@@ -169,6 +230,27 @@ import { SECTION_STYLES } from '../../ui/section.css';
       .probe {
         width: 280px;
       }
+      .ports {
+        width: 240px;
+        padding: 6px 0;
+      }
+      .ports__head {
+        margin: 0;
+        padding: 6px 12px 8px;
+      }
+      .ports__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .ports__row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 12px;
+        line-height: var(--nf-menu-item-h);
+      }
       .probe__text {
         margin: 0;
         padding: 12px 14px;
@@ -195,6 +277,19 @@ export class LayerFoundationSection implements OnDestroy {
     { side: 'above', label: 'Üstte aç' },
     { side: 'after', label: 'Sonda aç' },
   ];
+  protected readonly placements: { placement: NaifOverlayPlacement; label: string }[] = [
+    { placement: 'bottom-start', label: 'bottom-start' },
+    { placement: 'top-end', label: 'top-end' },
+    { placement: 'right', label: 'right' },
+  ];
+  protected readonly portGroups = [
+    ['PG-App-210', 'VLAN 210'],
+    ['PG-DB-220', 'VLAN 220'],
+    ['PG-Web-230', 'VLAN 230'],
+  ];
+  /** The button the port groups are laid beside, while they are shown. */
+  protected readonly overlayAnchor = signal<HTMLElement | null>(null);
+  protected readonly overlayPlacement = signal<NaifOverlayPlacement>('bottom-start');
   protected readonly probeSide = signal<NaifSide | null>(null);
   protected readonly placedSide = signal<string>('below');
   private readonly probe = viewChild.required<ElementRef<HTMLElement>>('probe');
@@ -234,6 +329,21 @@ export class LayerFoundationSection implements OnDestroy {
     this.layer?.close();
     this.probeSide.set(null);
     if (returnFocus) this.trigger?.focus();
+  }
+
+  protected toggleOverlay(event: Event, placement: NaifOverlayPlacement): void {
+    const button = event.currentTarget as HTMLElement;
+    const shown = this.overlayAnchor() === button;
+    this.overlayAnchor.set(shown ? null : button);
+    this.overlayPlacement.set(placement);
+  }
+
+  /** Esc takes the port groups away and gives the focus back to their button. */
+  protected closeOverlay(returnFocus: boolean): void {
+    const anchor = this.overlayAnchor();
+    if (!anchor) return;
+    this.overlayAnchor.set(null);
+    if (returnFocus) anchor.focus();
   }
 
   ngOnDestroy(): void {
