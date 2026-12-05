@@ -72,7 +72,7 @@ export interface NaifProductItem {
  * `strct-product-switcher`, decision K-55):
  *
  *   <naif-product-switcher [items]="products" [(current)]="productId"
- *     [footerItems]="[admin]" (opened)="loadHealth()" (itemSelect)="go($event)" />
+ *     [footerItems]="[admin]" (opened)="loadHealth()" (select)="go($event)" />
  *
  * - The chip is a flat button in the quiet ink (600, a chevron after it) opening a Naif
  *   menu; its name is the product's and what it does: "Backup — switch
@@ -266,8 +266,12 @@ export class NaifProductSwitcher {
 
   /** The menu opened: read the health lines now, not before. */
   readonly opened = output<void>();
-  /** A product was chosen, by a plain press (UIStruct's `select`). */
-  readonly itemSelect = output<NaifProductItem>();
+  /**
+   * A product was chosen, by a plain press. UIStruct's name; the menu holds
+   * no field, so no native `select` event rises through it.
+   */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- UIStruct's name; nothing inside fires the native event
+  readonly select = output<NaifProductItem>();
 
   private readonly narrow = signal(false);
 
@@ -326,6 +330,6 @@ export class NaifProductSwitcher {
     )
       return;
     this.current.set(item.id);
-    this.itemSelect.emit(item);
+    this.select.emit(item);
   }
 }

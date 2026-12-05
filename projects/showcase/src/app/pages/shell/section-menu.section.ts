@@ -81,10 +81,7 @@ const VM_SETTINGS: NaifMenuSection[] = [
           <b>Erişim</b><code>nav</code>, şu anki <code>aria-current="page"</code>; değerli satırın
           adı “Processor, 8 vCPU”
         </p>
-        <p class="nf-note">
-          <b>Kaynak</b>UIStruct <code>strct-section-menu</code>; <code>select</code> çıktısı
-          <code>itemSelect</code> oldu (native ad); K-55
-        </p>
+        <p class="nf-note"><b>Kaynak</b>UIStruct <code>strct-section-menu</code>; K-55</p>
       </div>
 
       <app-demo
@@ -95,7 +92,7 @@ const VM_SETTINGS: NaifMenuSection[] = [
         <ng-template>
           <div class="column">
             <naif-section-menu
-              aria-label="Virtual machine settings"
+              ariaLabel="Virtual machine settings"
               [sections]="settings"
               [(activeId)]="active"
               [appForceState]="{
@@ -117,7 +114,7 @@ const VM_SETTINGS: NaifMenuSection[] = [
         <ng-template>
           <div class="column">
             <naif-section-menu
-              aria-label="Virtual machine settings, compact"
+              ariaLabel="Virtual machine settings, compact"
               [sections]="settings"
               [collapsible]="false"
               [showIcons]="false"
@@ -142,8 +139,8 @@ const VM_SETTINGS: NaifMenuSection[] = [
             'null',
             'Menünün kendi yoğunluğu; null: sayfanınki',
           ],
-          ['aria-label', 'string', 'Sections', 'Bölgenin adı'],
-          ['(itemSelect)', 'NaifMenuLink', '—', 'Bir satır seçildi (UIStruct select)'],
+          ['ariaLabel', 'string', 'Sections', 'Bölgenin adı; aria-label özniteliği de olur'],
+          ['(select)', 'NaifMenuLink', '—', 'Bir satır seçildi'],
           ['NaifMenuLink.value', 'string', '—', 'Bölümün değeri, sonda sessiz'],
           [
             'NaifMenuLink.badge · badgeStatus',

@@ -68,6 +68,21 @@ describe('NaifToolbar', () => {
     expect(bar.getAttribute('aria-label')).toBe('VM actions');
   });
 
+  it('takes its name from ariaLabel (UIStruct’s input), over the attribute', () => {
+    @Component({
+      imports: [NaifToolbar],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `<naif-toolbar ariaLabel="Host actions" aria-label="VM actions"
+        ><button type="button">Start</button></naif-toolbar
+      >`,
+    })
+    class Named {}
+    const fixture = TestBed.createComponent(Named);
+    fixture.detectChanges();
+    const bar = (fixture.nativeElement as HTMLElement).querySelector('naif-toolbar')!;
+    expect(bar.getAttribute('aria-label')).toBe('Host actions');
+  });
+
   it('shows the count and its × only with a selection; the × emits cleared', () => {
     const { el, host, settle } = setup();
     expect(el.querySelector('.naif-toolbar__selection')).toBeNull();

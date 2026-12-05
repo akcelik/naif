@@ -363,7 +363,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifWizard NaifWizardStep NaifWizardSummary naif-wizard stepper steps sihirbaz adım',
+    keys: 'NaifWizard NaifStep NaifWizardAside provideNaifWizardDefaults naif-wizard naif-step stepper steps sihirbaz adım',
   },
   {
     name: 'Toast',
@@ -436,7 +436,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifShell NaifShellBar NaifShellRail NaifShellNav NaifShellMain NaifShellSearch NaifShellView NaifTaskbar NaifTasks naif-shell layout navigator taskbar kabuk gezgin görev',
+    keys: 'NaifShell NaifShellBar NaifShellRail NaifShellNav NaifShellMain NaifShellSearch NaifShellView NaifTaskbar NaifTasks NaifHeader NaifHeaderAction NaifVerticalNav NaifRail NaifFooter NaifShellService naif-shell naif-header naif-vertical-nav naif-rail naif-footer header rail footer layout navigator taskbar kabuk gezgin görev',
   },
   {
     name: 'Breadcrumb',
@@ -479,12 +479,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifAlert NaifAlertActions NaifAlertType naif-alert naifAlertActions strct-alert advisory banner notice uyarı',
   },
   {
-    name: 'Sign in',
+    name: 'Login',
     section: '§18',
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifSignIn NaifSignInBand NaifSignInMeta NaifSignInArt NaifSignInAbout naif-sign-in sign-in login logon authentication environment band giriş oturum aç kimlik ortam şerit',
+    keys: 'NaifLogin naif-login naifLoginBand naifLoginAside naifLoginMain sign-in login logon authentication environment band giriş oturum aç kimlik ortam şerit',
   },
   {
     name: 'Toolbar',
@@ -748,7 +748,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5',
     progress: 'done',
     path: '/agac',
-    keys: 'NaifTree NaifTreePanel naif-tree hierarchy inventory ağaç',
+    keys: 'NaifTree NaifTreePanel NaifTreeNodeData naif-tree hierarchy inventory ağaç drag drop',
   },
   {
     name: 'Empty state',

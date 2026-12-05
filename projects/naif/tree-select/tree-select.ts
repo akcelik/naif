@@ -21,7 +21,13 @@ import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
-import { NaifTree, NaifTreeId, NaifTreeNode, naifTreePath } from '@akcelik/naif/tree';
+import {
+  NaifTree,
+  NaifTreeId,
+  NaifTreeNodeData,
+  naifTreeKey,
+  naifTreePath,
+} from '@akcelik/naif/tree';
 
 let next = 0;
 
@@ -106,10 +112,10 @@ let next = 0;
         <naif-tree
           (keydown)="onPanelKeydown($event)"
           [nodes]="nodes()"
-          [label]="field?.label() ?? ''"
-          [(expanded)]="expandedIds"
+          [ariaLabel]="field?.label() ?? ''"
+          [(expandedIds)]="expandedIds"
           [selectedId]="value()"
-          (selectionChange)="pick($event)"
+          (nodeActivate)="pick($event)"
         />
       } @else {
         <p class="naif-tree-select__empty">{{ emptyText() || words.noItems }}</p>
@@ -236,8 +242,8 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
-  /** The tree's roots, Naif's tree data (`NaifTreeNode`). */
-  readonly nodes = input<readonly NaifTreeNode[]>([]);
+  /** The tree's roots, Naif's tree data (`NaifTreeNodeData`). */
+  readonly nodes = input<readonly NaifTreeNodeData[]>([]);
   /** The trigger's words while nothing is chosen; empty: the words' ("Select…"). */
   readonly placeholder = input('');
   /** Show an × that empties the value. */
@@ -261,7 +267,7 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   /** The chosen node's id; null for none. */
   readonly value = signal<NaifTreeId | null>(null);
   /** The tree's open branches: the chosen node's way on every opening, then the tree's own. */
-  protected readonly expandedIds = signal<ReadonlySet<NaifTreeId>>(new Set());
+  protected readonly expandedIds = signal<string[]>([]);
   private readonly opened = signal(false);
   /** The panel is open. */
   readonly open = this.opened.asReadonly();
@@ -277,7 +283,7 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   protected readonly selectedLabel = computed(() => {
     const id = this.value();
     const path = id === null ? null : naifTreePath(this.nodes(), id);
-    return path ? path.map((n) => n.name).join(' / ') : '';
+    return path ? path.map((n) => n.label).join(' / ') : '';
   });
   protected readonly showClear = computed(
     () => this.clearable() && this.value() !== null && !this.isDisabled(),
@@ -332,9 +338,9 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   }
 
   /** Choose a node, as the tree does: its id becomes the value, the panel closes. */
-  pick(node: NaifTreeNode): void {
-    this.value.set(node.id);
-    this.onChange(node.id);
+  pick(node: NaifTreeNodeData): void {
+    this.value.set(naifTreeKey(node));
+    this.onChange(naifTreeKey(node));
     this.onTouched();
     this.close();
   }
@@ -377,8 +383,8 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
     const path = id === null ? null : naifTreePath(this.nodes(), id);
     if (path && path.length > 1) {
       const open = new Set(this.expandedIds());
-      for (const node of path.slice(0, -1)) open.add(node.id);
-      this.expandedIds.set(open);
+      for (const node of path.slice(0, -1)) open.add(naifTreeKey(node));
+      this.expandedIds.set([...open]);
     }
   }
 

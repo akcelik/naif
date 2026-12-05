@@ -8,9 +8,10 @@ import {
   NaifStatusExtra,
   NaifTree,
   NaifTreeId,
-  NaifTreeNode,
+  NaifTreeNodeData,
   NaifDropdown,
   NaifDropdownItem,
+  NaifMenuItem,
   NaifProblem,
   NaifTreePanel,
   NaifTreeRowAction,
@@ -27,17 +28,17 @@ const n = new Intl.NumberFormat('en-US');
 const N = (
   id: string,
   kind: string,
-  over: Partial<NaifTreeNode> = {},
-  children?: NaifTreeNode[],
-): NaifTreeNode => ({ id, kind, name: id, ...over, ...(children ? { children } : {}) });
+  over: Partial<NaifTreeNodeData> = {},
+  children?: NaifTreeNodeData[],
+): NaifTreeNodeData => ({ id, kind, label: id, ...over, ...(children ? { children } : {}) });
 
 const vms = (host: string, count: number) =>
   Array.from({ length: count }, (_, i) =>
-    N(`${host}-VM${i}`, 'vm', { name: `APP-TND-0${i + 10}` }),
+    N(`${host}-VM${i}`, 'vm', { label: `APP-TND-0${i + 10}` }),
   );
 
 /** Every case of the joining lines in eleven rows (figure B). */
-const GUIDES: NaifTreeNode[] = [
+const GUIDES: NaifTreeNodeData[] = [
   N('DC2', 'datacenter', {}, [
     N('DC2.Prd.CL.01', 'cluster', { count: 231 }, [N('HV-DC2-A01', 'host')]),
     N('DC2.TnD.CL.01', 'cluster', {}, [
@@ -64,7 +65,7 @@ const GUIDES_OPEN = new Set([
 ]);
 
 /** The signal's rules in one cluster (figure C). */
-const SIGNALS: NaifTreeNode[] = [
+const SIGNALS: NaifTreeNodeData[] = [
   N('Nodes', 'group', {}, [
     N('HV-DC2-N02', 'host', { count: 39 }, vms('S02', 3)),
     N('HV-DC2-N03', 'host', { count: 1 }, [
@@ -72,7 +73,7 @@ const SIGNALS: NaifTreeNode[] = [
     ]),
     N('HV-DC2-N04', 'host', { count: 2 }, [
       N('MQ-PRD-01', 'vm', { status: 'warning', statusText: 'Drift · 2' }),
-      N('BATCH-NGT-07', 'vm', { off: true }),
+      N('BATCH-NGT-07', 'vm', { power: 'off' }),
     ]),
     N('HV-DC2-N05', 'host', { status: 'critical', statusText: 'Unreachable' }),
     N('HV-DC2-N06', 'host', { count: 2 }, [
@@ -91,7 +92,7 @@ const SIGNALS_OPEN = new Set(['Nodes', 'HV-DC2-N04']);
 interface RowState {
   title: string;
   note: string;
-  nodes: NaifTreeNode[];
+  nodes: NaifTreeNodeData[];
   state?: string;
   selected?: string;
   filter?: string;
@@ -136,7 +137,7 @@ const STATES: RowState[] = [
   {
     title: 'Kapalı',
     note: 'Çalışmayan VM’in adı text-tertiary’ye çekilir; ekran okuyucu “Off” duyar.',
-    nodes: [N('BATCH-NGT-07', 'vm', { off: true })],
+    nodes: [N('BATCH-NGT-07', 'vm', { power: 'off' })],
   },
 ];
 
@@ -244,14 +245,14 @@ if (d &gt; 0)
           <div class="inventory">
             <naif-tree-panel
               class="inventory__panel"
-              heading="Hosts & clusters"
+              title="Hosts & clusters"
               [summary]="summary"
               [total]="total"
             >
               <naif-tree
-                label="Hosts and clusters"
+                ariaLabel="Hosts and clusters"
                 [nodes]="hosts"
-                [(expanded)]="open"
+                [(expandedIds)]="open"
                 [(selectedId)]="selected"
                 [(filter)]="filter"
               />
@@ -284,7 +285,7 @@ if (d &gt; 0)
       >
         <ng-template>
           <div class="guides" inert aria-hidden="true">
-            <naif-tree class="guides__tree" [nodes]="guides" [expanded]="guidesOpen" />
+            <naif-tree class="guides__tree" [nodes]="guides" [expandedIds]="guidesOpen" />
             <ol class="callouts" lang="tr">
               @for (c of guideNotes; track $index) {
                 <li>
@@ -303,7 +304,7 @@ if (d &gt; 0)
       >
         <ng-template>
           <div class="guides" inert aria-hidden="true">
-            <naif-tree class="guides__tree" [nodes]="signals" [expanded]="signalsOpen" />
+            <naif-tree class="guides__tree" [nodes]="signals" [expandedIds]="signalsOpen" />
             <ol class="callouts" lang="tr">
               @for (c of signalNotes; track $index) {
                 <li>
@@ -349,11 +350,11 @@ if (d &gt; 0)
         <ng-template>
           <naif-tree-panel
             class="none__panel"
-            heading="Hosts & clusters"
+            title="Hosts & clusters"
             [summary]="summary"
             [total]="total"
           >
-            <naif-tree label="Hosts and clusters" [nodes]="hosts" [(filter)]="noneFilter" />
+            <naif-tree ariaLabel="Hosts and clusters" [nodes]="hosts" [(filter)]="noneFilter" />
           </naif-tree-panel>
         </ng-template>
       </app-demo>
@@ -364,15 +365,15 @@ if (d &gt; 0)
         description="Nesnenin menüsü ağaç için bir kez yazılır (naifTreeRowAction): klavyede etkin satırda Shift+F10 ya da Menu tuşu, imleçte satırın sonundaki sessiz ⋯ ya da sağ tık açar; Esc odağı ağaca geri verir. ⋯ hiçbir zaman sekme durağı değildir. DC3'ün cluster'ları lazy: açılınca (loadChildren) bir kez çıkar, çocuklar gelene kadar yerlerinde sessiz bir Loading… satırı durur."
       >
         <ng-template>
-          <naif-tree-panel class="menu__panel" heading="DC3" summary="2 clusters" total="lazy">
+          <naif-tree-panel class="menu__panel" title="DC3" summary="2 clusters" total="lazy">
             <naif-tree
-              label="DC3"
+              ariaLabel="DC3"
               [nodes]="lazyNodes()"
-              [(expanded)]="lazyOpen"
+              [(expandedIds)]="lazyOpen"
               (loadChildren)="fetchChildren($event)"
             >
               <ng-template naifTreeRowAction let-node>
-                <naif-dropdown naifTreeRowMenu [title]="node.name">
+                <naif-dropdown naifTreeRowMenu [title]="node.label">
                   <button naifDropdownItem icon="refresh" (click)="did('Refresh', node)">
                     Refresh
                   </button>
@@ -394,17 +395,17 @@ if (d &gt; 0)
       >
         <ng-template>
           <div class="failures">
-            <naif-tree-panel heading="Hosts & clusters" [summary]="summary" [total]="total">
+            <naif-tree-panel title="Hosts & clusters" [summary]="summary" [total]="total">
               <naif-tree
-                label="Hosts and clusters, refresh failed"
+                ariaLabel="Hosts and clusters, refresh failed"
                 [nodes]="signals"
-                [expanded]="signalsOpen"
+                [expandedIds]="signalsOpen"
                 [problem]="failedRefresh"
               />
             </naif-tree-panel>
-            <naif-tree-panel heading="Hosts & clusters" summary="—" total="—">
+            <naif-tree-panel title="Hosts & clusters" summary="—" total="—">
               <naif-tree
-                label="Hosts and clusters, first read failed"
+                ariaLabel="Hosts and clusters, first read failed"
                 [nodes]="[]"
                 [problem]="failedFirst"
               />
@@ -413,22 +414,117 @@ if (d &gt; 0)
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="H"
+        heading="UIStruct’ın yazdığı gibi"
+        description="Kimliksiz veri (anahtar label), health, mode, power, reach, rollup ve tag; menü veriden (nodeMenu), sürükle-bırak canDrag ve canDrop ile. VM'leri bir host'a sürükleyin; bakıma giren host cümleyle reddeder. framed çerçeveyi çizer, maxHeight içinde kaydırır. Sağdaki ağacın tümü eski (stale): söz bir kez üstte, işaretler kesik halka, adlar geri çekilir."
+      >
+        <ng-template>
+          <div class="estate">
+            <div>
+              <naif-tree
+                aria-label="Estate"
+                framed
+                [maxHeight]="240"
+                [nodes]="estate"
+                [nodeMenu]="estateMenu"
+                [canDrag]="estateDrag"
+                [canDrop]="estateDrop"
+                (nodeActivated)="estateSaid.set('nodeActivated: ' + $event.label)"
+                (nodeMenuSelect)="estateSaid.set($event.item.label + ': ' + $event.node.label)"
+                (nodeDrop)="estateSaid.set($event.source.label + ' → ' + $event.target.label)"
+              />
+              <p class="readout" lang="tr" aria-live="polite">{{ estateSaid() }}</p>
+            </div>
+            <naif-tree
+              aria-label="Estate, not current"
+              framed
+              [nodes]="estate"
+              stale="Not current since 14:02"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTree"
         [rows]="[
           ['naif-tree', 'component', '—', 'Satırlar ve kendi kaydırması; yalnız görünen satırlar'],
-          ['nodes', 'NaifTreeNode[]', '[]', 'Kökler; children altında. Kimlik ağaçta tektir'],
-          ['expanded', 'model<ReadonlySet<id>>', 'boş', '(expandedChange); açık düğümler'],
-          ['selectedId', 'model<id | null>', 'null', 'Seçili nesne'],
           [
-            '(selectionChange)',
-            'output<NaifTreeNode>',
+            'nodes',
+            'NaifTreeNodeData[] | null',
+            'null',
+            'Kökler; children altında. Anahtar (id, yoksa label) ağaçta tektir',
+          ],
+          [
+            'expandedIds',
+            'model<string[] | null>',
+            'null',
+            'Verilirse açık dalları o tutar; yoksa ağaç tutar, expanded diyenler açık başlar',
+          ],
+          ['(expandedChange)', 'output<string[]>', '—', 'Her değişiklikte açık anahtarların tümü'],
+          [
+            '(nodeToggled)',
+            'output<{ node, expanded }>',
             '—',
-            'Tıklama, Enter, Space; seçili olana yeniden de',
+            'Kullanıcı bir dalı açtı ya da kapadı',
+          ],
+          ['selectedId', 'model<id | null>', 'null', 'Seçili nesne; verideki active onu seçer'],
+          [
+            '(nodeActivate)',
+            'output<NaifTreeNodeData>',
+            '—',
+            'Tıklama, Enter, Space; seçili olana yeniden de. (nodeActivated) UIStruct adı',
           ],
           ['filter', 'model<string>', '“”', '120 ms sonra; Clear filter boşaltır'],
           ['monoKinds', 'string[]', '[host]', 'Adı mono 12.5 olan türler'],
-          ['label', 'string', '“”', 'role=tree adı: görünümün adı'],
+          [
+            'ariaLabel',
+            'string | null',
+            'null',
+            'role=tree adı: görünümün adı; aria-label da olur',
+          ],
+          [
+            'flush',
+            'boolean',
+            'çerçevesiz',
+            'false: line-frame çerçeve. framed UIStruct adı, ters',
+          ],
+          ['maxHeight', 'number | null', 'null', 'En çok bu kadar uzar, px; içinde kayar'],
+          [
+            'density',
+            'comfortable | compact',
+            'sayfanınki',
+            'data-naif-density; satır 30 px kalır',
+          ],
+          [
+            'stale',
+            'string | null',
+            'null',
+            'Ağacın tümü eski: üstte bir kez; işaretler kesik halka',
+          ],
+          [
+            'stateWords',
+            'NaifTreeStateWords',
+            'ağacın sözleri',
+            'Durumların adı: off, maintenance…',
+          ],
+          ['loadingLabel', 'string', 'Loading…', 'Okunan dalın yerindeki sessiz satır'],
+          [
+            'nodeMenu / (nodeMenuSelect)',
+            '(node) => NaifMenuItem[]',
+            'null',
+            'Veriden menü: ⋯, sağ tık, Shift+F10',
+          ],
+          [
+            'canDrag / canDrop',
+            '(node) => boolean / (s, t) => boolean | string',
+            'null',
+            'Sürükle-bırak; kendine ve altına asla. Cümle reddeder, imlecin yanında',
+          ],
+          ['dragExpandDelay', 'number', '700', 'Sürüklerken tutulan kapalı dal açılır, ms'],
+          ['(nodeDrop) / (dropRefused)', 'output', '—', 'Bırakılan; gerekçeli ret'],
+          ['chevronAriaLabel', '(expanded, label) => string', 'UIStruct’ın', 'Alınır, kullanılmaz'],
           ['rowState', '(node) => string', 'null', 'hover, focus: belge için'],
           [
             'reveal(id, { focus? })',
@@ -441,32 +537,47 @@ if (d &gt; 0)
         ]"
       />
       <app-api-table
-        of="NaifTreeNode"
+        of="NaifTreeNodeData"
         [rows]="[
-          ['id', 'string', '—', 'Her görünümde aynı nesne, aynı kimlik (§18)'],
+          ['id', 'string', 'label', 'Her görünümde aynı nesne, aynı kimlik (§18)'],
+          ['label', 'string', '—', 'Taşarsa üç nokta, tamamı ipucunda'],
           [
-            'kind',
+            'kind / icon',
             'NaifKind | group | ikon adı',
             '—',
-            'Kartın glifi; group etiket düğümü (glifsiz, LABEL, seçilmez)',
+            'Kartın glifi; group etiket düğümü (glifsiz, LABEL, seçilmez). icon glifi doğrudan adlar',
           ],
-          ['name', 'string', '—', 'Taşarsa üç nokta, tamamı ipucunda'],
           [
-            'status / statusText',
-            'NaifStatus | NaifStatusExtra / string',
+            'status / health / statusText',
+            'NaifStatus / NaifTreeHealth / string',
             '—',
             'warning, critical nokta; unknown kesik halka; söz ekran okuyucuya',
           ],
-          ['count', 'number', '—', 'Dal kapalıyken, mono 12'],
-          ['meta', 'string', '—', 'Sağda her zaman, mono: VLAN 210'],
-          ['off', 'boolean', 'false', 'Ad text-tertiary; “Off” söylenir'],
-          ['children', 'NaifTreeNode[]', '—', 'Alt düğümler'],
           [
-            'lazy',
+            'badge / mode',
+            'NaifIconBadge / NaifIconMode',
+            'none',
+            'İkon durumu: off, paused geri çekilir; mode bakım glifi',
+          ],
+          [
+            'power / reach',
+            'NaifTreePower / NaifTreeReach',
+            'on / ok',
+            'Kapalı, askıda, ulaşılamayan: ad text-tertiary, söylenir',
+          ],
+          ['rollup', '{ warning, critical, unknown }', '—', 'Görünmeyen altın en kötüsü: halka'],
+          ['stateLabel', 'string', '—', 'Durum için söylenenin tümü; “” hiçbir şey'],
+          ['count', 'number', '—', 'Dal kapalıyken, mono 12'],
+          ['meta / tag', 'string / { label, status }', '—', 'Sağda her zaman: mono söz, rozet'],
+          ['children', 'NaifTreeNodeData[]', '—', 'Alt düğümler'],
+          [
+            'hasChildren / loading',
             'boolean',
             'false',
-            'Çocuklar sonra gelir: dal sayılır, açılınca (loadChildren)',
+            'Çocuklar sonra gelir: dal sayılır, açılınca (loadChildren); [] yaprak yapar',
           ],
+          ['active / expanded', 'boolean', 'false', 'Seçili olan; ilk görüşte açık'],
+          ['data', 'unknown', '—', 'Uygulamanın; düğümle geri gelir'],
         ]"
       />
       <app-api-table
@@ -478,7 +589,7 @@ if (d &gt; 0)
             '—',
             'Sheet + line-frame; band, filtre, ağaç, alt bant. Kabuk dışında',
           ],
-          ['heading / summary / total', 'string', '—', 'Bant LABEL’ı; alt bant sözü ve mono sayı'],
+          ['title / summary / total', 'string', '—', 'Bant LABEL’ı; alt bant sözü ve mono sayı'],
           ['nav[naif-shell-nav]', 'component', '—', 'Kabuktaki aynı panel; ağaç içine konur'],
           [
             'provideNaifTreeText()',
@@ -494,7 +605,7 @@ if (d &gt; 0)
           ],
           [
             'naifTreePath(nodes, id)',
-            'NaifTreeNode[] | null',
+            'NaifTreeNodeData[] | null',
             '—',
             'Düğüm ve ataları: breadcrumb için',
           ],
@@ -641,6 +752,13 @@ if (d &gt; 0)
         width: 340px;
         max-width: 100%;
       }
+      /* Figure H: two trees side by side, each as wide as its column. */
+      .estate {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        align-items: start;
+        gap: 24px;
+      }
     `,
   ],
 })
@@ -649,13 +767,13 @@ export class TreeSection {
   protected readonly vmCount = n.format(VM_COUNT);
   protected readonly summary = `${countOf(HOSTS_AND_CLUSTERS, 'cluster')} clusters · ${countOf(HOSTS_AND_CLUSTERS, 'host')} hosts`;
   protected readonly total = `${n.format(VM_COUNT)} VMs`;
-  protected readonly open = signal<ReadonlySet<NaifTreeId>>(HOSTS_OPEN);
+  protected readonly open = signal<string[] | null>([...HOSTS_OPEN]);
   protected readonly selected = signal<NaifTreeId | null>('vg:DC2.TnD.VG.01');
   protected readonly filter = signal('');
   protected readonly noneFilter = signal('zzz');
 
   protected readonly guides = GUIDES;
-  protected readonly guidesOpen = GUIDES_OPEN;
+  protected readonly guidesOpen = [...GUIDES_OPEN];
   /** Figure B's rows, column by column: · empty, │ vertical, ├ tee, └ elbow. */
   protected readonly guideNotes: [string, string][] = [
     ['—', 'kök: kolon yok'],
@@ -671,16 +789,16 @@ export class TreeSection {
     ['· · · └', 'son yaprak'],
   ];
   // F · the objects' menu, and branches that come later
-  protected readonly lazyNodes = signal<NaifTreeNode[]>([
+  protected readonly lazyNodes = signal<NaifTreeNodeData[]>([
     N('DC3', 'datacenter', {}, [
-      N('DC3.Prd.CL.01', 'cluster', { lazy: true }),
-      N('DC3.TnD.CL.01', 'cluster', { lazy: true }),
+      N('DC3.Prd.CL.01', 'cluster', { hasChildren: true }),
+      N('DC3.TnD.CL.01', 'cluster', { hasChildren: true }),
     ]),
   ]);
-  protected readonly lazyOpen = signal<ReadonlySet<NaifTreeId>>(new Set(['DC3']));
+  protected readonly lazyOpen = signal<string[] | null>(['DC3']);
   protected readonly menuSaid = signal('');
-  protected fetchChildren(node: NaifTreeNode): void {
-    const hosts = [1, 2, 3].map((k) => N(`${node.id.slice(0, 3)}-HV-N0${k}`, 'host'));
+  protected fetchChildren(node: NaifTreeNodeData): void {
+    const hosts = [1, 2, 3].map((k) => N(`${node.id!.slice(0, 3)}-HV-N0${k}`, 'host'));
     setTimeout(() => {
       this.lazyNodes.update((roots) =>
         roots.map((dc) => ({
@@ -690,8 +808,8 @@ export class TreeSection {
       );
     }, 900);
   }
-  protected did(action: string, node: NaifTreeNode): void {
-    this.menuSaid.set(`${action}: ${node.name}`);
+  protected did(action: string, node: NaifTreeNodeData): void {
+    this.menuSaid.set(`${action}: ${node.label}`);
   }
 
   // G · a read that failed
@@ -707,8 +825,45 @@ export class TreeSection {
     errorKind: 'HTTP 503',
   };
 
+  // H · written as UIStruct writes it
+  protected readonly estate: NaifTreeNodeData[] = [
+    {
+      label: 'DC1',
+      icon: 'datacenter',
+      expanded: true,
+      children: [
+        {
+          label: 'HV-DC1-N01',
+          icon: 'host',
+          mode: 'maintenance',
+          health: 'warning',
+          expanded: true,
+          children: [
+            { label: 'APP-PRD-01', icon: 'vm', tag: { label: 'new', status: 'accent' } },
+            { label: 'APP-PRD-02', icon: 'vm', power: 'off' },
+            { label: 'APP-PRD-03', icon: 'vm', reach: 'unreachable' },
+          ],
+        },
+        { label: 'HV-DC1-N02', icon: 'host', hasChildren: true, rollup: { warning: 3 } },
+        { label: 'HV-DC1-N03', icon: 'host', mode: 'maintenanceEntering', health: 'unknown' },
+      ],
+    },
+  ];
+  protected readonly estateSaid = signal('');
+  protected readonly estateMenu = (): NaifMenuItem[] => [
+    { label: 'Open' },
+    { label: 'Migrate…', icon: 'migrate' },
+  ];
+  protected readonly estateDrag = (node: NaifTreeNodeData) => node.icon === 'vm';
+  protected readonly estateDrop = (_source: NaifTreeNodeData, target: NaifTreeNodeData) =>
+    target.icon !== 'host'
+      ? false
+      : target.mode === 'maintenanceEntering'
+        ? `${target.label} is entering maintenance`
+        : true;
+
   protected readonly signals = SIGNALS;
-  protected readonly signalsOpen = SIGNALS_OPEN;
+  protected readonly signalsOpen = [...SIGNALS_OPEN];
   protected readonly signalNotes = [
     'Açık grup: halka ve sayaç yok',
     'Kapalı dal: sayaç 39',
@@ -731,17 +886,18 @@ export class TreeSection {
     const id = this.selected();
     const path = id === null ? null : naifTreePath(HOSTS_AND_CLUSTERS, id);
     const node = path?.at(-1) as InventoryNode | undefined;
-    if (!path || !node || !(node.kind in NAIF_KINDS)) return null;
+    if (!path || !node || !node.kind || !(node.kind in NAIF_KINDS)) return null;
     const above = path.slice(0, -1).filter((p) => p.kind !== 'group');
-    const status: NaifStatus | NaifStatusExtra = node.status ?? (node.off ? 'off' : 'success');
+    const status: NaifStatus | NaifStatusExtra =
+      node.status ?? (node.power === 'off' ? 'off' : 'success');
     return {
       kind: node.kind as NaifKind,
-      name: node.name,
-      context: above.at(-1)?.name ?? '',
+      name: node.label,
+      context: above.at(-1)?.label ?? '',
       status,
-      statusText: node.statusText ?? (node.off ? 'Off' : (NORMAL[node.kind] ?? '')),
+      statusText: node.statusText ?? (node.power === 'off' ? 'Off' : (NORMAL[node.kind] ?? '')),
       info: node.info ?? (node.children ? `${node.children.length} items` : ''),
-      path: above.length ? above.map((p) => p.name).join(' / ') : 'Inventory root',
+      path: above.length ? above.map((p) => p.label).join(' / ') : 'Inventory root',
     };
   });
 }

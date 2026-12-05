@@ -158,7 +158,7 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
           ['switchLabel', 'string', 'switch product', 'Çipin adında ürünün adından sonra'],
           ['shortLabelWidth', 'number', '600', 'Bu genişliğin altında kısa ad'],
           ['(opened)', 'void', '—', 'Menü açıldı'],
-          ['(itemSelect)', 'NaifProductItem', '—', 'Ürün seçildi (UIStruct select)'],
+          ['(select)', 'NaifProductItem', '—', 'Ürün seçildi'],
           ['NaifProductItem.status', 'NaifStatus', '—', 'Sağlık satırının durumu'],
           ['NaifProductItem.routerLink · href', 'NaifRouterLink · string', '—', 'Bağlantı olarak'],
           [

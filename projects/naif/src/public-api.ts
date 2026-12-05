@@ -49,7 +49,7 @@ export * from '@akcelik/naif/property-sheet';
 export * from '@akcelik/naif/list';
 export * from '@akcelik/naif/code';
 export * from '@akcelik/naif/accordion';
-export * from '@akcelik/naif/sign-in';
+export * from '@akcelik/naif/login';
 export * from '@akcelik/naif/password';
 export * from '@akcelik/naif/number';
 export * from '@akcelik/naif/input-otp';

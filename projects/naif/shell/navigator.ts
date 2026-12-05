@@ -34,10 +34,10 @@ const STEP = 10;
  * the tree itself is Naif's §14 component), and a footer band with the
  * summary:
  *
- *   <nav naif-shell-nav heading="Hosts & clusters"
+ *   <nav naif-shell-nav title="Hosts & clusters"
  *        summary="6 clusters · 46 hosts" total="1,284 VMs">
- *     <naif-tree label="Hosts and clusters" [nodes]="inventory"
- *                [(selectedId)]="selected" (selectionChange)="open($event)" />
+ *     <naif-tree ariaLabel="Hosts and clusters" [nodes]="inventory"
+ *                [(selectedId)]="selected" (nodeActivate)="open($event)" />
  *   </nav>
  *
  * A `naif-tree` inside is worked by the navigator, as the tree panel works
@@ -67,7 +67,7 @@ const STEP = 10;
   encapsulation: ViewEncapsulation.None,
   imports: [NaifButton, NaifField, NaifInput, NaifResizeHandle, NaifTooltip],
   template: `<div class="naif-shell-nav__band">
-      <span class="naif-shell-nav__heading">{{ heading() }}</span>
+      <span class="naif-shell-nav__heading">{{ title() }}</span>
       <span class="naif-shell-nav__tools" [attr.lang]="text.lang">
         <button
           naif-button
@@ -139,6 +139,7 @@ const STEP = 10;
     }`,
   host: {
     class: 'naif-shell-nav',
+    '[attr.title]': 'null',
     '[attr.aria-label]': 'label() || text.navigator',
     '[attr.id]': 'id()',
     '(click)': 'onClick($event)',
@@ -268,7 +269,7 @@ export class NaifShellNav {
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
 
   /** The current view's name, as the band's LABEL: "Hosts & clusters". */
-  readonly heading = input('');
+  readonly title = input('');
   /** The landmark's name. */
   readonly label = input('');
   /** The element's id. */
@@ -315,7 +316,7 @@ export class NaifShellNav {
     effect((onCleanup) => {
       const tree = this.tree();
       if (!tree) return;
-      const sub = tree.selectionChange.subscribe(() => this.shell?.objectChosen());
+      const sub = tree.nodeActivate.subscribe(() => this.shell?.objectChosen());
       onCleanup(() => sub.unsubscribe());
     });
     afterNextRender(() => {

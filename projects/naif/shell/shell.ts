@@ -5,9 +5,11 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injectable,
   Injector,
   OnInit,
   ViewEncapsulation,
+  type WritableSignal,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -26,6 +28,8 @@ import {
   ɵNAIF_SHELL_REGIONS as NAIF_SHELL_REGIONS,
   type NaifShellRegion,
 } from '@akcelik/naif/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { NAIF_SHELL_TEXT } from './text';
 
 /**
@@ -49,6 +53,48 @@ export function naifShellTier(width: number): NaifShellTier {
 
 // The regions' type lives in core, beside the token the toast stack asks for.
 export type { NaifShellRegion };
+
+/**
+ * What the shell's parts share (UIStruct `StrctShellService`): the shell
+ * gives its own to everything inside it. `mobileNavOpen` is the shell's
+ * `drawerOpen`; `closeNav()` closes the drawer and gives the focus back.
+ */
+@Injectable()
+export class NaifShellService {
+  private static next = 0;
+  /** The navigation drawer is open: the shell's `drawerOpen`, inside a shell. */
+  readonly mobileNavOpen: WritableSignal<boolean> = signal(false);
+  /** The id of the vertical nav the header's drawer toggle controls. */
+  readonly navId = `naif-vnav-${NaifShellService.next++}`;
+  /** The header's drawer toggle. Inside a shell the shell gives the focus back itself. */
+  drawerToggle: HTMLElement | null = null;
+  /**
+   * UIStruct's widths of the regions before the content, for its ribbon's
+   * dividers. Taken, left empty: Naif's ribbon runs across the frame (K-54).
+   */
+  readonly leadColumns = signal<readonly number[]>([]);
+  /** UIStruct's colour for the line under the header. Taken, not drawn: colour is state. */
+  readonly railTone = signal<string | null>(null);
+  /** A `naif-header` is there. */
+  readonly headerPresent = signal(false);
+  private closer: ((returnFocus: boolean) => void) | null = null;
+
+  /**
+   * The shell takes the service over.
+   * @internal
+   */
+  ɵattach(open: WritableSignal<boolean>, close: (returnFocus: boolean) => void): void {
+    (this as { mobileNavOpen: WritableSignal<boolean> }).mobileNavOpen = open;
+    this.closer = close;
+  }
+
+  /** Close the navigation drawer; inside a shell the focus goes back to what opened it. */
+  closeNav(): void {
+    if (!this.mobileNavOpen()) return;
+    if (this.closer) this.closer(true);
+    else this.mobileNavOpen.set(false);
+  }
+}
 const ORDER: readonly NaifShellRegion[] = ['bar', 'rail', 'nav', 'main', 'tasks', 'toasts'];
 
 /** The measures when the theme cannot be read (spec §18, `--nf-shell-nav*`). */
@@ -65,7 +111,7 @@ interface ShellSearch {
  *
  *   <naif-shell>
  *     <header naif-shell-bar product="Console"> search · jobs · notifications · user </header>
- *     <naif-state-ribbon tone="critical" state="Read-only"> … </naif-state-ribbon>   optional
+ *     <naif-state-ribbon status="critical" state="Read-only"> … </naif-state-ribbon>   optional
  *     <nav naif-shell-rail [(view)]="view"> <button naif-shell-view …> … </nav>
  *     <nav naif-shell-nav [heading]="viewName()"> tree </nav>
  *     <main naifShellMain> … the page … </main>
@@ -97,16 +143,38 @@ interface ShellSearch {
  *   shells share a page).
  * - A `<naif-toast-outlet />` placed inside the shell keeps the toasts 12 px
  *   above the taskbar, and above the task panel while it is open.
+ *
+ * UIStruct's frame is taken as it is written, into the same regions and
+ * the same look: `naif-header` is the bar (with its drawer toggle and its
+ * `*naifHeaderAction`s), `naif-rail` the rail (as wide as its labels, 48 px
+ * collapsed), `naif-vertical-nav` the navigator's column and drawer, a plain
+ * `<main>` the content, `naif-footer` the taskbar's row:
+ *
+ *   <naif-shell skipLinkTarget="main">
+ *     <naif-header> brand · actions </naif-header>
+ *     <naif-vertical-nav closeButton> <naif-rail [items]="items" /> </naif-vertical-nav>
+ *     <main id="main"> … </main>
+ *     <naif-footer> … </naif-footer>
+ *   </naif-shell>
+ *
+ * `NaifShellService` is what they share; a finished navigation closes the
+ * drawer (`closeNavOnNavigate`).
  */
 @Component({
   selector: 'naif-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  providers: [{ provide: NAIF_SHELL_REGIONS, useExisting: forwardRef(() => NaifShell) }],
-  template: `@if (mainId()) {
-      <a class="naif-shell__skip" [attr.href]="'#' + mainId()" (click)="skipToContent($event)">{{
-        skipLabel() || shellText.skip
-      }}</a>
+  providers: [
+    { provide: NAIF_SHELL_REGIONS, useExisting: forwardRef(() => NaifShell) },
+    NaifShellService,
+  ],
+  template: `@if (skipTarget()) {
+      <a
+        class="naif-shell__skip"
+        [attr.href]="'#' + skipTarget()"
+        (click)="skipToContent($event)"
+        >{{ skipLinkLabel() || shellText.skip }}</a
+      >
     }
     <div class="naif-shell__grid">
       <ng-content />
@@ -179,7 +247,7 @@ interface ShellSearch {
       .naif-shell--no-rail > .naif-shell__grid {
         --naif-shell-rail-w: 0px;
       }
-      .naif-shell__grid > .naif-shell-bar {
+      .naif-shell__grid > :is(.naif-shell-bar, .naif-header) {
         grid-area: bar;
       }
       /* A state ribbon (K-54) runs under the bar, across every column; its
@@ -187,19 +255,24 @@ interface ShellSearch {
       .naif-shell__grid > .naif-state-ribbon {
         grid-area: ribbon;
       }
-      .naif-shell__grid > .naif-shell-rail {
+      .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
         grid-area: rail;
       }
-      .naif-shell__grid > .naif-shell-nav {
+      /* UIStruct's rail carries its labels: its column is the navigator's
+         middle width while open, the rail's 48 px collapsed. */
+      .naif-shell__grid:has(> .naif-rail:not(.naif-rail--collapsed)) {
+        --naif-shell-rail-w: var(--nf-shell-nav-mid);
+      }
+      .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
         grid-area: nav;
       }
       .naif-shell__grid > .naif-shell__main {
         grid-area: main;
       }
-      .naif-shell__grid > .naif-taskbar {
+      .naif-shell__grid > :is(.naif-taskbar, .naif-footer) {
         grid-area: tasks;
       }
-      .naif-shell--collapsed > .naif-shell__grid > .naif-shell-nav {
+      .naif-shell--collapsed > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
         display: none;
       }
 
@@ -264,7 +337,7 @@ interface ShellSearch {
         .naif-shell__grid {
           --naif-shell-col: 0px;
         }
-        .naif-shell__grid > .naif-shell-nav {
+        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
           display: none;
           position: absolute;
           z-index: 2;
@@ -276,10 +349,11 @@ interface ShellSearch {
             var(--nf-nav-width, var(--nf-shell-nav)),
             100% - var(--naif-shell-rail-w) - 2 * var(--nf-overlay-mat)
           );
+          max-inline-size: var(--naif-drawer-max, none);
           border-inline-end: 0;
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
         }
-        .naif-shell--drawer > .naif-shell__grid > .naif-shell-nav {
+        .naif-shell--drawer > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
           display: flex;
         }
         .naif-shell--drawer > .naif-shell__grid > .naif-shell__scrim {
@@ -296,10 +370,18 @@ interface ShellSearch {
       /* Under 720: the rail goes into the drawer too, before the navigator;
          the bar's menu button opens them. The two sheets share one mat. */
       @container naif-shell (width < 720px) {
-        .naif-shell__grid {
+        .naif-shell__grid,
+        .naif-shell__grid:has(> .naif-rail:not(.naif-rail--collapsed)) {
           --naif-shell-rail-w: 0px;
         }
-        .naif-shell__grid > .naif-shell-rail {
+        /* UIStruct's rail goes into the drawer as the view rail does: its
+           icons alone. */
+        .naif-shell__grid
+          > .naif-rail
+          :is(.naif-rail__label, .naif-rail__trailing, .naif-rail__toggle-label) {
+          display: none;
+        }
+        .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
           display: none;
           position: absolute;
           z-index: 2;
@@ -314,10 +396,10 @@ interface ShellSearch {
               calc(-1 * var(--nf-overlay-mat))
           );
         }
-        .naif-shell--drawer > .naif-shell__grid > .naif-shell-rail {
+        .naif-shell--drawer > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
           display: flex;
         }
-        .naif-shell__grid > .naif-shell-nav {
+        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
           inset-inline-start: calc(var(--nf-overlay-mat) + var(--nf-shell-rail));
           width: min(
             var(--nf-nav-width, var(--nf-shell-nav)),
@@ -330,13 +412,13 @@ interface ShellSearch {
         }
         /* Right to left the two sheets meet on the other side: each mat is
            cut where they meet (clip-path has no logical sides). */
-        .naif-shell__grid > .naif-shell-rail:dir(rtl) {
+        .naif-shell__grid > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
           clip-path: inset(
             calc(-1 * var(--nf-overlay-mat)) calc(-1 * var(--nf-overlay-mat))
               calc(-1 * var(--nf-overlay-mat)) 0
           );
         }
-        .naif-shell__grid > .naif-shell-nav:dir(rtl) {
+        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav):dir(rtl) {
           clip-path: inset(
             calc(-1 * var(--nf-overlay-mat)) 0 calc(-1 * var(--nf-overlay-mat))
               calc(-1 * var(--nf-overlay-mat))
@@ -356,12 +438,12 @@ interface ShellSearch {
           border: 1px solid ButtonText;
         }
         @container naif-shell (width < 1080px) {
-          .naif-shell__grid > .naif-shell-nav {
+          .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
             border: 1px solid CanvasText;
           }
         }
         @container naif-shell (width < 720px) {
-          .naif-shell__grid > .naif-shell-rail {
+          .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
             border: 1px solid CanvasText;
           }
         }
@@ -370,6 +452,7 @@ interface ShellSearch {
   ],
 })
 export class NaifShell implements OnInit {
+  private static mains = 0;
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -394,8 +477,15 @@ export class NaifShell implements OnInit {
   /** Ctrl K and ⌘K focus the search; off where several shells share a page. */
   readonly searchShortcut = input(true, { transform: booleanAttribute });
   /** The skip link's words. Empty: the words' "Skip to content" (`provideNaifShellText`). */
-  readonly skipLabel = input('');
+  readonly skipLinkLabel = input('');
+  /** The id the skip link goes to; unset, the content region (`naifShellMain`, a plain `<main>`). */
+  readonly skipLinkTarget = input<string | null>(null);
+  /** The name of what closes the navigation drawer, where a part gives none (UIStruct). */
+  readonly closeNavLabel = input('');
+  /** A finished navigation closes the drawer (it needs a `Router`). */
+  readonly closeNavOnNavigate = input(true, { transform: booleanAttribute });
   protected readonly shellText = inject(NAIF_SHELL_TEXT);
+  private readonly service = inject(NaifShellService);
 
   private readonly measured = signal<NaifShellTier | null>(null);
   /** The tier of the shell's width now; `wide` until it is measured. */
@@ -422,6 +512,10 @@ export class NaifShell implements OnInit {
 
   protected readonly regions = signal<Partial<Record<NaifShellRegion, HTMLElement>>>({});
   protected readonly mainId = computed(() => this.regions().main?.id ?? '');
+  /** Where the skip link goes: `skipLinkTarget`, else the content region. */
+  protected readonly skipTarget = computed(() => this.skipLinkTarget() || this.mainId());
+  /** A plain `<main>` the shell took as its content region. */
+  private readonly plainMain = signal<HTMLElement | null>(null);
   private readonly lastFocus = new Map<NaifShellRegion, HTMLElement>();
   private readonly restored = signal(false);
   /** The key whose remembered state the shell has read. */
@@ -448,6 +542,33 @@ export class NaifShell implements OnInit {
           // Storage unavailable: the width lasts for the page.
         }
       });
+    });
+
+    // UIStruct's parts share the service; inside the shell its drawer is this one.
+    this.service.ɵattach(this.drawerOpen, (back) => this.closeDrawer(back));
+
+    // A finished navigation closes the drawer (UIStruct's closeNavOnNavigate).
+    inject(Router, { optional: true })
+      ?.events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (event instanceof NavigationEnd && this.closeNavOnNavigate()) this.objectChosen();
+      });
+
+    // A plain <main> among the regions is the content (UIStruct writes it so):
+    // it takes the content's place, look and id, and is inert under the drawer.
+    afterNextRender(() => {
+      if (this.regions().main) return;
+      const main = this.host.querySelector<HTMLElement>(':scope > .naif-shell__grid > main');
+      if (!main) return;
+      main.classList.add('naif-shell__main');
+      if (!main.id) main.id = `naif-shell-main-${NaifShell.mains++}`;
+      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+      this.plainMain.set(main);
+      this.attachRegion('main', main);
+    });
+    effect(() => {
+      const main = this.plainMain();
+      if (main) main.toggleAttribute('inert', this.drawerOpen() && this.drawerTier());
     });
 
     // No content region: no skip link that goes nowhere, and a word why (§6).
@@ -696,7 +817,11 @@ export class NaifShell implements OnInit {
   protected skipToContent(event: Event): void {
     // The link's href would leave the app (a base href); focus is the jump.
     event.preventDefault();
-    this.regions().main?.focus();
+    const id = this.skipLinkTarget();
+    const target = id ? this.doc.getElementById(id) : this.regions().main;
+    if (!target) return;
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus();
   }
 
   protected onClick(event: MouseEvent): void {

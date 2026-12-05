@@ -7,7 +7,9 @@ export {
   NaifShell,
   NaifShellMain,
   NaifShellSearch,
+  NaifShellService,
 } from './shell';
+export * from './frame';
 export * from './shell-bar';
 export * from './rail';
 export * from './navigator';

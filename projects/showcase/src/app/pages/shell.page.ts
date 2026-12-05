@@ -8,7 +8,7 @@ import { PageHeaderSection } from './shell/page-header.section';
 import { TabsSection } from './shell/tabs.section';
 import { StatStripSection } from './shell/stat-strip.section';
 import { AdvisorySection } from './shell/advisory.section';
-import { SignInSection } from './shell/sign-in.section';
+import { LoginSection } from './shell/login.section';
 import { ToolbarSection } from './shell/toolbar.section';
 import { MenubarSection } from './shell/menubar.section';
 import { SplitterSection } from './shell/splitter.section';
@@ -36,7 +36,7 @@ import { ChatSection } from './shell/chat.section';
     TabsSection,
     StatStripSection,
     AdvisorySection,
-    SignInSection,
+    LoginSection,
     ToolbarSection,
     MenubarSection,
     SplitterSection,
@@ -71,7 +71,7 @@ import { ChatSection } from './shell/chat.section';
       <app-tabs-section />
       <app-stat-strip-section />
       <app-advisory-section />
-      <app-sign-in-section />
+      <app-login-section />
       <app-toolbar-section />
       <app-menubar-section />
       <app-splitter-section />

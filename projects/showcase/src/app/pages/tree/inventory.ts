@@ -1,4 +1,4 @@
-import { NaifTreeNode } from '@akcelik/naif';
+import { NaifTreeNodeData } from '@akcelik/naif';
 
 /**
  * A plausible Hyper-V inventory for the book — the reference's (Ağaç menü):
@@ -6,10 +6,10 @@ import { NaifTreeNode } from '@akcelik/naif';
  * in the four views of spec §18. An object keeps its id in every view, so
  * a view change can reveal the one selected.
  */
-export interface InventoryNode extends NaifTreeNode {
+export interface InventoryNode extends NaifTreeNodeData {
   /** A line about the object, for the card beside the tree. */
   readonly info?: string;
-  readonly children?: readonly InventoryNode[];
+  children?: InventoryNode[];
 }
 
 const ROLES = ['APP', 'WEB', 'SQL', 'RPT', 'MQ', 'FS', 'LOG', 'API', 'ETL', 'BATCH'];
@@ -37,7 +37,14 @@ function build(): Fleet {
   const seq: Record<string, number> = {};
   let made = 0;
   const vm = (name: string, cluster: string, over: Partial<Vm> = {}): Vm => {
-    const node: Vm = { id: `vm:${name}`, kind: 'vm', name, seq: vms.length, cluster, ...over };
+    const node: Vm = {
+      id: `vm:${name}`,
+      kind: 'vm',
+      label: name,
+      seq: vms.length,
+      cluster,
+      ...over,
+    };
     vms.push(node);
     return node;
   };
@@ -48,11 +55,11 @@ function build(): Fleet {
     seq[key] = (seq[key] ?? 0) + 1;
     const windows = i % 5 !== 3;
     return vm(`${role}-${env}-${String(seq[key]).padStart(3, '0')}`, cluster, {
-      off: i % 17 === 9 || undefined,
+      power: i % 17 === 9 ? 'off' : undefined,
       info: `${windows ? 'Windows Server 2022' : 'RHEL 9.4'} · ${[2, 4, 4, 8, 16][i % 5]} vCPU · ${[8, 16, 16, 32, 64][i % 5]} GB`,
     });
   };
-  const byName = (a: InventoryNode, b: InventoryNode) => a.name.localeCompare(b.name);
+  const byName = (a: InventoryNode, b: InventoryNode) => a.label.localeCompare(b.label);
 
   function cluster(
     name: string,
@@ -80,7 +87,7 @@ function build(): Fleet {
       const node: InventoryNode = {
         id: `host:${host}`,
         kind: 'host',
-        name: host,
+        label: host,
         count: list.length,
         info: `${list.length} VMs · Windows Server 2025`,
         ...(list.length ? { children: list } : {}),
@@ -100,14 +107,14 @@ function build(): Fleet {
     const group = (label: string, count: number, children: InventoryNode[]): InventoryNode => ({
       id: `grp:${name}:${label}`,
       kind: 'group',
-      name: label,
+      label,
       count,
       children,
     });
     return {
       id: `cl:${name}`,
       kind: 'cluster',
-      name,
+      label: name,
       count: total,
       info: `${counts.length} hosts · ${n.format(total)} VMs · Windows Server 2025`,
       ...own,
@@ -117,12 +124,12 @@ function build(): Fleet {
           {
             id: `vg:${vg}`,
             kind: 'vg',
-            name: vg,
+            label: vg,
             info: `4 CSVs · ${vgInfo ?? '24.0 TB'}`,
             children: csvs.map((c) => ({
               id: `csv:${c.name}`,
               kind: 'csv',
-              name: c.name,
+              label: c.name,
               info: c.info,
             })),
           },
@@ -134,7 +141,7 @@ function build(): Fleet {
             ['VS-Prod', 'External switch · SET team'],
             ['VS-Mgmt', 'Management OS'],
             ['VS-LiveMigration', 'Live migration'],
-          ].map(([sw, info]) => ({ id: `net:${name}:${sw}`, kind: 'vswitch', name: sw, info })),
+          ].map(([sw, info]) => ({ id: `net:${name}:${sw}`, kind: 'vswitch', label: sw, info })),
         ),
       ],
     };
@@ -170,7 +177,7 @@ function build(): Fleet {
         info: 'RHEL 9.4 · 4 vCPU · 16 GB',
       }),
       vm('BATCH-NGT-07', c, {
-        off: true,
+        power: 'off',
         status: 'warning',
         statusText: 'Off · drift 1',
         info: 'Windows Server 2022 · 4 vCPU · 16 GB',
@@ -209,7 +216,7 @@ function build(): Fleet {
     {
       id: 'dc:DC1',
       kind: 'datacenter',
-      name: 'DC1',
+      label: 'DC1',
       count: 573,
       info: '3 clusters · 22 hosts · 573 VMs',
       children: dc1,
@@ -217,7 +224,7 @@ function build(): Fleet {
     {
       id: 'dc:DC2',
       kind: 'datacenter',
-      name: 'DC2',
+      label: 'DC2',
       count: 711,
       info: '3 clusters · 24 hosts · 711 VMs',
       children: dc2,
@@ -252,29 +259,29 @@ export const WORKLOADS: readonly InventoryNode[] = (() => {
       untagged.push(vm);
       continue;
     }
-    const tag = vm.name.startsWith('CBS-')
+    const tag = vm.label.startsWith('CBS-')
       ? 'app:cbs'
-      : `app:${vm.name.split('-')[0].toLowerCase()}`;
+      : `app:${vm.label.split('-')[0].toLowerCase()}`;
     tags.set(tag, [...(tags.get(tag) ?? []), vm]);
   }
   tags
     .get('app:cbs')
-    ?.push({ id: 'tpl:CBS-APP-TPL', kind: 'tpl', name: 'CBS-APP-TPL', meta: 'template' });
-  const byName = (a: InventoryNode, b: InventoryNode) => a.name.localeCompare(b.name);
+    ?.push({ id: 'tpl:CBS-APP-TPL', kind: 'tpl', label: 'CBS-APP-TPL', meta: 'template' });
+  const byName = (a: InventoryNode, b: InventoryNode) => a.label.localeCompare(b.label);
   return [
     ...[...tags.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([tag, list]) => ({
         id: `tag:${tag}`,
         kind: 'tag',
-        name: tag,
+        label: tag,
         count: list.length,
         children: list.sort(byName),
       })),
     {
       id: 'folder:untagged',
       kind: 'folder',
-      name: 'Untagged',
+      label: 'Untagged',
       count: untagged.length,
       children: untagged.sort(byName),
     },
@@ -286,33 +293,33 @@ export const STORAGE: readonly InventoryNode[] = FLEET.storage.map(({ cluster, v
   const disks: InventoryNode[][] = csvs.map(() => []);
   for (const vm of FLEET.vms.filter((v) => v.cluster === cluster)) {
     const at = vm.seq % csvs.length;
-    disks[at].push({ id: `vhdx:${vm.name}_os`, kind: 'vhdx', name: `${vm.name}_os.vhdx` });
+    disks[at].push({ id: `vhdx:${vm.label}_os`, kind: 'vhdx', label: `${vm.label}_os.vhdx` });
     if (vm.seq % 3 === 0)
       disks[(at + 1) % csvs.length].push({
-        id: `vhdx:${vm.name}_data`,
+        id: `vhdx:${vm.label}_data`,
         kind: 'vhdx',
-        name: `${vm.name}_data.vhdx`,
+        label: `${vm.label}_data.vhdx`,
       });
-    if (vm.seq % 19 === 4 || vm.name === 'SQL-PRD-01')
+    if (vm.seq % 19 === 4 || vm.label === 'SQL-PRD-01')
       disks[at].push({
-        id: `ckpt:${vm.name}_C1`,
+        id: `ckpt:${vm.label}_C1`,
         kind: 'ckpt',
-        name: `${vm.name}_C1.avhdx`,
+        label: `${vm.label}_C1.avhdx`,
         meta: 'checkpoint',
       });
   }
   return {
     id: `vg:${vg}`,
     kind: 'vg',
-    name: vg,
+    label: vg,
     count: csvs.length,
     children: csvs.map((c, i) => ({
       id: `csv:${c.name}`,
       kind: 'csv',
-      name: c.name,
+      label: c.name,
       info: c.info,
       count: disks[i].length,
-      children: disks[i].sort((a, b) => a.name.localeCompare(b.name)),
+      children: disks[i].sort((a, b) => a.label.localeCompare(b.label)),
     })),
   };
 });
@@ -321,25 +328,25 @@ export const STORAGE: readonly InventoryNode[] = FLEET.storage.map(({ cluster, v
 export const NETWORKS: readonly InventoryNode[] = (() => {
   const vlan = (vm: Vm) => 100 + (vm.seq % 12) * 10;
   const prod = FLEET.vms.map((vm) => ({
-    id: `nic:${vm.name}`,
+    id: `nic:${vm.label}`,
     kind: 'nic',
-    name: vm.name,
+    label: vm.label,
     meta: `VLAN ${vlan(vm)}`,
-    off: vm.off,
+    power: vm.power,
   }));
   const host = (vlanId: number, tag: string) =>
     FLEET.hosts.map((h) => ({
       id: `nic:${h.name}:${tag}`,
       kind: 'nic',
-      name: h.name,
+      label: h.name,
       meta: `VLAN ${vlanId}`,
     }));
   const sw = (name: string, children: InventoryNode[]): InventoryNode => ({
     id: `vs:${name}`,
     kind: 'vswitch',
-    name,
+    label: name,
     count: children.length,
-    children: children.sort((a, b) => a.name.localeCompare(b.name)),
+    children: children.sort((a, b) => a.label.localeCompare(b.label)),
   });
   return [
     sw('VS-Prod', prod),
@@ -349,9 +356,9 @@ export const NETWORKS: readonly InventoryNode[] = (() => {
 })();
 
 /** The number of nodes of a kind in a tree, for a footer. */
-export function countOf(nodes: readonly NaifTreeNode[], kind: string): number {
+export function countOf(nodes: readonly NaifTreeNodeData[], kind: string): number {
   let count = 0;
-  const walk = (list: readonly NaifTreeNode[]) => {
+  const walk = (list: readonly NaifTreeNodeData[]) => {
     for (const node of list) {
       if (node.kind === kind) count++;
       if (node.children) walk(node.children);

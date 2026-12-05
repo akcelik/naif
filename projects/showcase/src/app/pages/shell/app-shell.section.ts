@@ -20,6 +20,9 @@ import {
   NaifButton,
   NaifCrumb,
   NaifField,
+  NaifFooter,
+  NaifHeader,
+  NaifHeaderAction,
   NaifIcon,
   NaifInput,
   NaifKind,
@@ -28,6 +31,8 @@ import {
   NaifDropdownItem,
   NaifDropdownTrigger,
   NaifPageHeader,
+  NaifRail,
+  type NaifRailItem,
   NaifShell,
   NaifShellBar,
   NaifShellMain,
@@ -48,8 +53,10 @@ import {
   NaifTooltip,
   NaifTree,
   NaifTreeId,
-  NaifTreeNode,
+  NaifTreeNodeData,
+  naifTreeKey,
   naifTreePath,
+  NaifVerticalNav,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -144,21 +151,22 @@ interface Chosen {
   path: string[];
 }
 
-function chosen(nodes: readonly NaifTreeNode[], id: NaifTreeId): Chosen | null {
+function chosen(nodes: readonly NaifTreeNodeData[], id: NaifTreeId): Chosen | null {
   const path = naifTreePath(nodes, id);
   const node = path?.at(-1);
   if (!path || !node) return null;
-  const naif = node.kind in NAIF_KINDS ? (node.kind as NaifKind) : null;
+  const kind = node.kind ?? '';
+  const naif = kind in NAIF_KINDS ? (kind as NaifKind) : null;
   return {
     id,
-    name: node.name,
-    icon: naif ? NAIF_KINDS[naif].icon : node.kind,
-    kind: naif ? NAIF_KINDS[naif].label : (WORDS[node.kind] ?? node.kind),
+    name: node.label,
+    icon: naif ? NAIF_KINDS[naif].icon : kind,
+    kind: naif ? NAIF_KINDS[naif].label : (WORDS[kind] ?? kind),
     naif,
     path: path
       .slice(0, -1)
       .filter((p) => p.kind !== 'group')
-      .map((p) => p.name),
+      .map((p) => p.label),
   };
 }
 
@@ -278,7 +286,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
         </nav>
         <nav
           naif-shell-nav
-          [heading]="current().label"
+          [title]="current().label"
           [(filter)]="filter"
           [summary]="current().summary"
           [total]="current().total"
@@ -286,13 +294,13 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           (reveal)="revealSelected(true)"
         >
           <naif-tree
-            [label]="current().label"
+            [ariaLabel]="current().label"
             [nodes]="current().nodes"
-            [expanded]="open()"
+            [expandedIds]="openIds()"
             (expandedChange)="setOpen($event)"
             [selectedId]="selected().id"
             [(filter)]="filter"
-            (selectionChange)="choose($event)"
+            (nodeActivate)="choose($event)"
           />
         </nav>
       }
@@ -421,6 +429,7 @@ export class InventoryShell implements OnInit {
     Object.fromEntries(VIEWS.map((v) => [v.id, v.open])),
   );
   protected readonly open = computed(() => this.openByView()[this.view()] ?? new Set());
+  protected readonly openIds = computed(() => [...this.open()]);
   /** The object's place, for the breadcrumb: every level above it. */
   protected readonly crumbs = computed<NaifCrumb[]>(() =>
     this.selected().path.map((label) => ({ label, href: '#' + encodeURIComponent(label) })),
@@ -479,12 +488,13 @@ export class InventoryShell implements OnInit {
     this.timers.add(t);
   }
 
-  protected setOpen(open: ReadonlySet<NaifTreeId>): void {
+  protected setOpen(ids: readonly NaifTreeId[]): void {
+    const open: ReadonlySet<NaifTreeId> = new Set(ids);
     this.openByView.update((all) => ({ ...all, [this.view()]: open }));
   }
 
-  protected choose(node: NaifTreeNode): void {
-    const object = chosen(this.current().nodes, node.id);
+  protected choose(node: NaifTreeNodeData): void {
+    const object = chosen(this.current().nodes, naifTreeKey(node));
     if (object) this.selected.set(object);
   }
 
@@ -586,7 +596,21 @@ export class TaskbarSample {
 @Component({
   selector: 'app-app-shell-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, InventoryShell, TaskbarSample, NaifShellRail, NaifShellView],
+  imports: [
+    Demo,
+    ApiTable,
+    InventoryShell,
+    TaskbarSample,
+    NaifShellRail,
+    NaifShellView,
+    NaifShell,
+    NaifHeader,
+    NaifHeaderAction,
+    NaifVerticalNav,
+    NaifRail,
+    NaifFooter,
+    NaifButton,
+  ],
   template: `
     <section class="component" id="app-shell" aria-labelledby="app-shell-h">
       <div class="component__label nf-cetvel" lang="en">§18 · App shell</div>
@@ -738,6 +762,60 @@ export class TaskbarSample {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="G"
+        heading="UIStruct'ın çerçevesi"
+        description="UIStruct'ın yazdığı kabuk, önek değişince aynı bölgelere ve aynı görünüşe oturur: naif-header üst çubuk, naif-vertical-nav içindeki naif-rail gezgin kolonu, düz main içerik, naif-footer alt satır. Rayın etkin satırı accent'in soluk plakasıdır; sayılar rozet, daraltınca nokta. Altta aynı kabuk 900 px'te: gezgin kolonu çekmeceye çekilir, üst çubuktaki menü düğmesi açar; burada açık, kapatma düğmesi başında. Şekil bir resimdir; sayfanın içinde ikinci bir banner ve main olmasın diye etkileşimsizdir."
+      >
+        <ng-template>
+          <div class="stack" inert aria-hidden="true">
+            @for (w of frames; track w) {
+              <div class="window window--g" [class.window--d900]="w === 'drawer'" lang="en">
+                <naif-shell
+                  [skipLinkTarget]="'frame-main-' + w"
+                  [drawerOpen]="w === 'drawer'"
+                  storageKey=""
+                >
+                  <naif-header>
+                    <span class="frame__brand">Console</span>
+                    <ng-container
+                      *naifHeaderAction="{ label: 'Refresh', icon: 'refresh', run: noop }"
+                    >
+                      <button
+                        naif-button
+                        variant="flat"
+                        icon="refresh"
+                        iconOnly
+                        aria-label="Refresh"
+                      ></button>
+                    </ng-container>
+                    <ng-container
+                      *naifHeaderAction="{ label: 'Alarms', icon: 'bell', overflow: 'never' }"
+                    >
+                      <button
+                        naif-button
+                        variant="flat"
+                        icon="bell"
+                        iconOnly
+                        aria-label="Alarms"
+                      ></button>
+                    </ng-container>
+                  </naif-header>
+                  <naif-vertical-nav closeButton>
+                    <naif-rail ariaLabel="Primary" [items]="railItems" activeId="hosts" />
+                  </naif-vertical-nav>
+                  <main [id]="'frame-main-' + w" class="frame__main">
+                    <p class="frame__title">Hosts</p>
+                    <p>3 hosts need attention.</p>
+                  </main>
+                  <naif-footer>Connected · v1.0</naif-footer>
+                </naif-shell>
+              </div>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifShell"
         [rows]="[
@@ -767,7 +845,15 @@ export class TaskbarSample {
             'localStorage anahtarı; boş dize hiçbir şey hatırlamaz',
           ],
           ['searchShortcut', 'boolean', 'true', 'Ctrl K ve ⌘K aramaya odaklar'],
-          ['skipLabel', 'string', 'Skip to content', 'İlk odaklanan bağlantı'],
+          ['skipLinkLabel', 'string', 'Skip to content', 'İlk odaklanan bağlantı'],
+          ['skipLinkTarget', 'string', '—', 'Bağlantının hedefi bir id; yoksa içerik bölgesi'],
+          ['closeNavLabel', 'string', 'Close navigator', 'Çekmecenin kapatma düğmesinin adı'],
+          [
+            'closeNavOnNavigate',
+            'boolean',
+            'true',
+            'Router bir gezinmeyi bitirince çekmece kapanır',
+          ],
           ['tier', 'Signal<NaifShellTier>', 'wide', 'wide · mid · drawer · narrow'],
           [
             'showNav() / hideNav()',
@@ -803,7 +889,7 @@ export class TaskbarSample {
             'view, icon, end; adı kendi aria-label’ı, ipucunda da söylenir',
           ],
           ['nav[naif-shell-nav]', 'component', '—', 'Gezgin; label Navigator'],
-          ['heading', 'string', '—', 'Bant başlığı: görünümün adı, LABEL'],
+          ['title', 'string', '—', 'Bant başlığı: görünümün adı, LABEL'],
           [
             'filter',
             'model<string>',
@@ -828,6 +914,71 @@ export class TaskbarSample {
             'directive',
             '—',
             'İçerik: kendi kaydırması, skip hedefi, çekmece açıkken inert',
+          ],
+        ]"
+      />
+      <app-api-table
+        of="UIStruct'ın çerçevesi"
+        [rows]="[
+          ['naif-header', 'component', '—', 'Üst çubuk, banner; marka ve araçlar içinde'],
+          [
+            'drawerToggleAriaLabel',
+            'string',
+            'Views and navigator',
+            '1080 px altında çekmeceyi açan düğmenin adı',
+          ],
+          ['overflowBreakpoint / overflowLabel', 'number / string', '600 / More', '“More” menüsü'],
+          ['accent', 'string', '—', 'Alınır, çizilmez: renk durumdur'],
+          [
+            '*naifHeaderAction',
+            'NaifHeaderActionConfig',
+            '—',
+            'label, icon?, run?, overflow phone · never; run yoksa menü bir paneldir',
+          ],
+          [
+            'naif-vertical-nav',
+            'component',
+            '—',
+            'Gezgin kolonu; 1080 px altında çekmece (dialog, Tab içeride)',
+          ],
+          [
+            'closeButton / closeLabel / trapFocus / drawerMaxWidth',
+            'boolean / string / boolean / string',
+            'false / — / true / —',
+            'Çekmecenin kapatma düğmesi, adı, odak tuzağı, en geniş hâli',
+          ],
+          [
+            'naif-rail',
+            'component',
+            '—',
+            'Veriden birincil gezinme; doğrudan kabukta ray kolonunu alır (240, daralınca 48)',
+          ],
+          [
+            'items',
+            'NaifRailItem[]',
+            '—',
+            'id, label, icon, badge?, badgeStatus?, dot?, disabled?, placement?, routerLink?, href?',
+          ],
+          [
+            'activeId / collapsed',
+            'model<string | null> / model<boolean>',
+            'null / false',
+            'Etkin satır (yoksa router’ınki); yalnız ikonlar',
+          ],
+          [
+            'collapsible / ariaLabel / expandAriaLabel / collapseAriaLabel / collapseText',
+            'boolean / string',
+            'true / Views / …',
+            'Daraltma düğmesi ve adları',
+          ],
+          ['(select)', 'output<NaifRailItem>', '—', 'Bir satır seçildi; disabled satır seçilmez'],
+          ['naif-footer', 'component', '—', 'Alt satır, contentinfo; görev çubuğunun yeri'],
+          ['main', 'element', '—', 'Kabuğun düz main’i içerik bölgesidir; id’si yoksa alır'],
+          [
+            'NaifShellService',
+            'service',
+            'naif-shell',
+            'mobileNavOpen (çekmece), navId, closeNav(); headerPresent',
           ],
         ]"
       />
@@ -894,6 +1045,25 @@ export class TaskbarSample {
       .window--f {
         height: 360px;
       }
+      .window--g {
+        height: 360px;
+      }
+      .frame__brand {
+        padding-inline: 6px;
+        font: var(--nf-type-control);
+        font-weight: 600;
+      }
+      .frame__main {
+        padding: 20px 24px;
+        color: var(--nf-text-secondary);
+      }
+      .frame__main p {
+        margin: 0 0 8px;
+      }
+      .frame__title {
+        font: var(--nf-type-heading);
+        color: var(--nf-text-primary);
+      }
       .stack {
         display: flex;
         flex-direction: column;
@@ -936,6 +1106,15 @@ export class TaskbarSample {
   ],
 })
 export class AppShellSection {
+  /** Figure G: the frame wide, and at 900 px with its drawer open. */
+  protected readonly frames = ['wide', 'drawer'];
+  protected readonly railItems: NaifRailItem[] = [
+    { id: 'hosts', label: 'Hosts', icon: 'host', badge: 3, badgeStatus: 'critical' },
+    { id: 'vms', label: 'Virtual machines', icon: 'vm', dot: true, dotStatus: 'warning' },
+    { id: 'reports', label: 'Reports', icon: 'chart' },
+    { id: 'admin', label: 'Administration', icon: 'settings', placement: 'bottom' },
+  ];
+  protected readonly noop = () => undefined;
   protected readonly railStates = [
     {
       title: 'rest',

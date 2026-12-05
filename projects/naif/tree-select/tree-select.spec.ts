@@ -3,17 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifTreeId, NaifTreeNode } from '@akcelik/naif/tree';
+import { NaifTreeId, NaifTreeNodeData } from '@akcelik/naif/tree';
 import { NaifTreeSelect } from './tree-select';
 
-const N = (id: string, kind: string, children?: NaifTreeNode[]): NaifTreeNode => ({
+const N = (id: string, kind: string, children?: NaifTreeNodeData[]): NaifTreeNodeData => ({
   id,
   kind,
-  name: id,
+  label: id,
   ...(children ? { children } : {}),
 });
 
-const INVENTORY: NaifTreeNode[] = [
+const INVENTORY: NaifTreeNodeData[] = [
   N('DC1', 'datacenter', [N('CL-01', 'cluster')]),
   N('DC2', 'datacenter', [
     N('CL-02', 'cluster', [N('Nodes', 'group', [N('HV-N02', 'host'), N('HV-N03', 'host')])]),

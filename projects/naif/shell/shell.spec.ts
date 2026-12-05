@@ -36,7 +36,7 @@ import { NaifTaskbar } from './taskbar';
       </nav>
       <nav
         naif-shell-nav
-        heading="Storage"
+        title="Storage"
         [(filter)]="filter"
         summary="6 volume groups · 24 CSVs"
         total="312 TB"

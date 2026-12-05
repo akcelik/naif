@@ -34,7 +34,7 @@ export interface NaifStepState {
 export type NaifStepsLabels = NaifText['stepState'];
 
 /**
- * A step's own action, for `appearance="cards"`. The template's context is
+ * A step's own action, for `variant="cards"`. The template's context is
  * the step:
  *
  *   <ng-template naifStepAction let-step>
@@ -52,7 +52,7 @@ export class NaifStepAction {}
  * history. Neither says "skipped" or "blocked".
  *
  *   <naif-steps [steps]="run" label="Update HV-DC2-N04" />
- *   <naif-steps [steps]="method" appearance="cards" />
+ *   <naif-steps [steps]="method" variant="cards" />
  *
  * - **Every look says the state by a shape and a word**, never by colour
  *   alone: done a check, failed the critical mark, blocked the warning,
@@ -93,12 +93,12 @@ export class NaifStepAction {}
           [attr.tabindex]="tipOf(step) ? 0 : null"
           [naifTooltip]="tipOf(step)"
         >
-          @if (appearance() === 'rail' && !namesOnly()) {
+          @if (look() === 'rail' && !namesOnly()) {
             <span class="naif-steps__bar" aria-hidden="true"></span>
           }
-          @if (appearance() !== 'rail') {
+          @if (look() !== 'rail') {
             <span class="naif-steps__marker naif-step__mark" aria-hidden="true">
-              @if (appearance() !== 'dots') {
+              @if (look() !== 'dots') {
                 @switch (step.state) {
                   @case ('done') {
                     <naif-icon name="check" [size]="14" />
@@ -113,7 +113,7 @@ export class NaifStepAction {}
                     <naif-icon name="minus" [size]="14" />
                   }
                   @default {
-                    @if (numbered() || appearance() === 'cards') {
+                    @if (numbered() || look() === 'cards') {
                       <span class="naif-step__num">{{ number(i + 1) }}</span>
                     } @else {
                       <span class="naif-steps__dot"></span>
@@ -125,7 +125,7 @@ export class NaifStepAction {}
           }
           <span class="naif-steps__text">
             <span class="naif-steps__label naif-step__name">{{ step.label }}</span>
-            @if (appearance() === 'cards' && step.description) {
+            @if (look() === 'cards' && step.description) {
               <span class="naif-steps__desc naif-step__line">{{ step.description }}</span>
             }
           </span>
@@ -146,14 +146,14 @@ export class NaifStepAction {}
   `,
   host: {
     class: 'naif-steps',
-    '[class.naif-steps--pills]': "appearance() === 'pills'",
+    '[class.naif-steps--pills]': "look() === 'pills'",
     '[class.naif-steps--joined]':
-      "(appearance() === 'pills' && orientation() !== 'vertical') || appearance() === 'dots'",
-    '[class.naif-steps--dots]': "appearance() === 'dots'",
-    '[class.naif-steps--rail]': "appearance() === 'rail'",
-    '[class.naif-steps--rail-quiet]': "appearance() === 'rail' && names() === 'none'",
+      "(look() === 'pills' && orientation() !== 'vertical') || look() === 'dots'",
+    '[class.naif-steps--dots]': "look() === 'dots'",
+    '[class.naif-steps--rail]': "look() === 'rail'",
+    '[class.naif-steps--rail-quiet]': "look() === 'rail' && names() === 'none'",
     '[class.naif-steps--rail-names]': 'namesOnly()',
-    '[class.naif-steps--cards]': "appearance() === 'cards'",
+    '[class.naif-steps--cards]': "look() === 'cards'",
     '[class.naif-steps--vertical]': "orientation() === 'vertical'",
     '[class.naif-steps--numbered]': 'numbered()',
     '[class.naif-steps--dense]': 'dense()',
@@ -513,7 +513,11 @@ export class NaifSteps {
    * method, or `rail` — a segment a step, equal widths, so a run of hosts
    * reads down a column with the names once above it.
    */
-  readonly appearance = input<'pills' | 'dots' | 'cards' | 'rail'>('pills');
+  readonly variant = input<'pills' | 'dots' | 'cards' | 'rail' | undefined>(undefined);
+  /** UIStruct's name for {@link variant}. */
+  readonly appearance = input<'pills' | 'dots' | 'cards' | 'rail' | undefined>(undefined);
+  /** The look drawn: `variant`, else `appearance`, else `pills`. */
+  protected readonly look = computed(() => this.variant() ?? this.appearance() ?? 'pills');
   /**
    * Where a rail's names go: `under` it, `none` for a rail under a shared
    * row of names, or `only` for that row — the same grid with no segments.
@@ -533,14 +537,10 @@ export class NaifSteps {
   readonly labels = input<Partial<NaifStepsLabels>>({});
 
   /** The shared row of names: no segments, no state to hear. */
-  protected readonly namesOnly = computed(
-    () => this.appearance() === 'rail' && this.names() === 'only',
-  );
+  protected readonly namesOnly = computed(() => this.look() === 'rail' && this.names() === 'only');
   /** The looks drawn with the wizard's face. */
   protected readonly faced = computed(
-    () =>
-      this.appearance() === 'cards' ||
-      (this.appearance() === 'pills' && this.orientation() === 'vertical'),
+    () => this.look() === 'cards' || (this.look() === 'pills' && this.orientation() === 'vertical'),
   );
 
   protected readonly actionTpl = contentChild(NaifStepAction, { read: TemplateRef });
@@ -560,6 +560,6 @@ export class NaifSteps {
 
   /** A step's description goes in a tooltip, except on a card, where it is written. */
   protected tipOf(step: NaifStepState): string {
-    return this.appearance() === 'cards' ? '' : (step.description ?? '');
+    return this.look() === 'cards' ? '' : (step.description ?? '');
   }
 }

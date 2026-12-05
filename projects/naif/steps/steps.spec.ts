@@ -30,7 +30,7 @@ const tabTo = (el: HTMLElement) => {
 @Component({
   imports: [NaifSteps, NaifStepAction],
   template: `
-    <naif-steps [steps]="steps" appearance="cards">
+    <naif-steps [steps]="steps" variant="cards">
       <ng-template naifStepAction let-step>
         <button type="button" class="act">{{ step.label }}</button>
       </ng-template>
@@ -92,7 +92,7 @@ describe('NaifSteps', () => {
       el.querySelectorAll('.naif-steps__marker')[3]?.textContent?.trim();
     expect(marker(build().el)).toBe('');
     expect(marker(build({ numbered: true }).el)).toBe('4');
-    expect(marker(build({ appearance: 'cards' }).el)).toBe('4');
+    expect(marker(build({ variant: 'cards' }).el)).toBe('4');
     // A done step keeps its check: done is said by the shape, not the number.
     expect(
       build({ numbered: true }).el.querySelector('.naif-steps__marker naif-icon'),
@@ -117,7 +117,7 @@ describe('NaifSteps', () => {
       vi.useRealTimers();
     }
 
-    const cards = build({ appearance: 'cards' }).el.querySelectorAll('li');
+    const cards = build({ variant: 'cards' }).el.querySelectorAll('li');
     expect(cards[2].getAttribute('tabindex')).toBeNull();
     expect(cards[2].querySelector('.naif-steps__desc')?.textContent).toBe('Host already drained');
   });
@@ -129,15 +129,21 @@ describe('NaifSteps', () => {
     expect([...actions].map((a) => a.textContent)).toEqual(['Baseline', 'Check']);
   });
 
-  it('carries the appearance and orientation on the host', () => {
-    expect(build({ appearance: 'dots' }).el.classList).toContain('naif-steps--dots');
+  it('carries the variant and orientation on the host', () => {
+    expect(build({ variant: 'dots' }).el.classList).toContain('naif-steps--dots');
+    expect(build({ appearance: 'dots' }).el.classList, 'UIStruct’s name').toContain(
+      'naif-steps--dots',
+    );
+    expect(build({ appearance: 'dots', variant: 'rail' }).el.classList, 'variant wins').toContain(
+      'naif-steps--rail',
+    );
     expect(build({ orientation: 'vertical' }).el.classList).toContain('naif-steps--vertical');
     expect(build({ dense: true }).el.classList).toContain('naif-steps--dense');
     expect(build().el.classList).not.toContain('naif-steps--cards');
   });
 
   it("draws cards and a vertical list with the wizard's face", () => {
-    const cards = build({ appearance: 'cards' }).el.querySelectorAll('li');
+    const cards = build({ variant: 'cards' }).el.querySelectorAll('li');
     expect(cards[3].classList).toContain('naif-step');
     expect(cards[3].classList).toContain('naif-step--current');
     expect(cards[0].classList).toContain('naif-step--done');
@@ -193,7 +199,7 @@ describe('NaifSteps — rail', () => {
     { id: 'ver', label: 'Verify', state: 'planned' },
   ];
   const make = (extra: Record<string, unknown> = {}) =>
-    build({ appearance: 'rail', ...extra }, run).el;
+    build({ variant: 'rail', ...extra }, run).el;
 
   it('is one segment per step, and the host says which look it is', () => {
     const host = make();

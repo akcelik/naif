@@ -157,12 +157,12 @@ import { ForceState } from '../shell/tabs.section';
             <naif-state-ribbon state="Maintenance">
               Changes are paused until 18:00 while the appliance is upgraded.
             </naif-state-ribbon>
-            <naif-state-ribbon tone="warning" state="Read-only">
+            <naif-state-ribbon status="warning" state="Read-only">
               Your role can view this cluster but not change it.
             </naif-state-ribbon>
-            <naif-state-ribbon tone="critical" state="Not current" pulse>
+            <naif-state-ribbon status="critical" state="Not current" pulse>
               The appliance has not answered since 15:56.
-              <span naifRibbonActions class="actions">
+              <span naifStateRibbonActions class="actions">
                 <naif-live-indicator state="reconnecting" />
                 <button naif-button size="sm">Read now</button>
               </span>
@@ -176,7 +176,7 @@ import { ForceState } from '../shell/tabs.section';
         [rows]="[
           ['naif-state-ribbon', 'component', '—', 'Çerçevenin hâli; içine ayrıntı'],
           [
-            'tone',
+            'status',
             'neutral | accent | success | warning | critical',
             'neutral',
             'Durum işareti; kritikte plaka',
@@ -186,7 +186,13 @@ import { ForceState } from '../shell/tabs.section';
           ['align', 'content | full', 'content', 'Kabukta sözlerin başladığı yer'],
           ['label', 'string', 'System state', 'Grubun adı'],
           ['announce', 'boolean', 'true', 'Hâlin değişmesini nazikçe söyler'],
-          ['[naifRibbonActions]', 'slot', '—', 'Sonda: gösterge, buton'],
+          ['[naifStateRibbonActions]', 'slot', '—', 'Sonda: gösterge, buton'],
+          [
+            '--naif-ribbon-gutter',
+            'CSS değişkeni',
+            'içeriğin boşluğu',
+            'Sözlerin baştaki boşluğu; sayfa başlığının altına denk getirmek için',
+          ],
         ]"
       />
     </section>

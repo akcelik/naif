@@ -40,7 +40,7 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
     [(current)]="current"
     [shortLabelWidth]="width()"
     (opened)="opens = opens + 1"
-    (itemSelect)="picks.push($event.id)"
+    (select)="picks.push($event.id)"
   />`,
 })
 class Host {

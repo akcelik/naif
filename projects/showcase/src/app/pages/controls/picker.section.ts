@@ -9,7 +9,7 @@ import {
   NaifTimeRange,
   NaifTimeRangePicker,
   NaifTreeId,
-  NaifTreeNode,
+  NaifTreeNodeData,
   NaifTreeSelect,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -51,12 +51,12 @@ function states<T>(
 const N = (
   id: string,
   kind: string,
-  children?: NaifTreeNode[],
-  over: Partial<NaifTreeNode> = {},
-): NaifTreeNode => ({ id, kind, name: id, ...over, ...(children ? { children } : {}) });
+  children?: NaifTreeNodeData[],
+  over: Partial<NaifTreeNodeData> = {},
+): NaifTreeNodeData => ({ id, kind, label: id, ...over, ...(children ? { children } : {}) });
 
 /** Where a VM may be placed: datacenters, clusters, their hosts. */
-const INVENTORY: NaifTreeNode[] = [
+const INVENTORY: NaifTreeNodeData[] = [
   N('DC1', 'datacenter', [
     N('DC1.Prd.CL.01', 'cluster', [N('HV-DC1-A01', 'host'), N('HV-DC1-A02', 'host')]),
   ]),
@@ -435,7 +435,7 @@ const NETWORKS: NaifCascadeOption[] = [
         of="NaifTreeSelect"
         [rows]="[
           ['value', 'NaifTreeId | null', 'null', 'Seçili düğümün id’si; formControl ve ngModel'],
-          ['nodes', 'NaifTreeNode[]', '[]', 'Ağacın kökleri, ağacın verisi'],
+          ['nodes', 'NaifTreeNodeData[]', '[]', 'Ağacın kökleri, ağacın verisi'],
           ['placeholder', 'string', 'Select…', 'Seçim yokken'],
           ['clearable', 'boolean', 'false', 'Değeri boşaltan ×'],
           ['emptyText', 'string', 'No items', 'Düğüm yokken panelin satırı'],

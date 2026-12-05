@@ -20,10 +20,10 @@ import { NAIF_TREE_TEXT } from './tree-text';
  * "collapse all" — a filter field (10 12 of margin), the tree's own scroll
  * area under a `line-row`, and a footer band with the summary:
  *
- *   <naif-tree-panel heading="Hosts & clusters"
+ *   <naif-tree-panel title="Hosts & clusters"
  *                    summary="6 clusters · 46 hosts" total="1,284 VMs">
- *     <naif-tree label="Hosts and clusters" [nodes]="inventory"
- *                [(selectedId)]="selected" [(expanded)]="open" />
+ *     <naif-tree ariaLabel="Hosts and clusters" [nodes]="inventory"
+ *                [(selectedId)]="selected" [(expandedIds)]="open" />
  *   </naif-tree-panel>
  *
  * The panel works its tree: the field writes the tree's `filter` (bind
@@ -38,7 +38,7 @@ import { NAIF_TREE_TEXT } from './tree-text';
   encapsulation: ViewEncapsulation.None,
   imports: [NaifButton, NaifField, NaifInput, NaifTooltip],
   template: `<div class="naif-tree-panel__band">
-      <span class="naif-tree-panel__heading">{{ heading() }}</span>
+      <span class="naif-tree-panel__heading">{{ title() }}</span>
       <span class="naif-tree-panel__tools" [attr.lang]="text.lang">
         <button
           naif-button
@@ -81,7 +81,7 @@ import { NAIF_TREE_TEXT } from './tree-text';
         <span class="naif-tree-panel__total">{{ total() }}</span>
       </div>
     }`,
-  host: { class: 'naif-tree-panel' },
+  host: { class: 'naif-tree-panel', '[attr.title]': 'null' },
   styles: [
     `
       /* A sheet, closed on four sides by the frame. */
@@ -172,7 +172,7 @@ export class NaifTreePanel {
   protected readonly tree = contentChild(NaifTree);
 
   /** The view's name, as the band's LABEL: "Hosts & clusters". */
-  readonly heading = input('');
+  readonly title = input('');
   /** The footer's words on the left: "6 clusters · 46 hosts". */
   readonly summary = input('');
   /** The footer's count on the right, in mono: "1,284 VMs". */

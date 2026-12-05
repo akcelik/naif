@@ -103,6 +103,10 @@ export interface NaifText {
   next: string;
   /** Why a wizard's Back waits while its last step is sent. */
   submitting: string;
+  /** A wizard's last step when the page names no action (UIStruct's default). */
+  finish: string;
+  /** How far a wizard has got, under its title: "2/5 completed". */
+  stepsCompleted: (done: string, count: string) => string;
   /** Each kind's word, as a card's or a page header's LABEL starts ("Cluster · DC2"). */
   kinds: Record<NaifKind, string>;
   // Layers (K-52): drawer, popover, signpost, command palette, tour, hotkeys.
@@ -392,6 +396,8 @@ export const NAIF_TEXT_EN: NaifText = {
   back: 'Back',
   next: 'Next',
   submitting: 'Submitting',
+  finish: 'Finish',
+  stepsCompleted: (done, count) => `${done}/${count} completed`,
   kinds: {
     cluster: 'Cluster',
     host: 'Host',

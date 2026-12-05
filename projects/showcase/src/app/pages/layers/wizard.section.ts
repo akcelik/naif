@@ -8,8 +8,8 @@ import {
   NaifInput,
   NaifToastService,
   NaifWizard,
-  NaifWizardStep,
-  NaifWizardSummary,
+  NaifStep,
+  NaifWizardAside,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -34,8 +34,8 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
     NaifField,
     NaifInput,
     NaifWizard,
-    NaifWizardStep,
-    NaifWizardSummary,
+    NaifStep,
+    NaifWizardAside,
   ],
   template: `
     <section class="component" id="wizard" aria-labelledby="wizard-h">
@@ -80,15 +80,19 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
         <ng-template>
           <div class="figure-scroll" role="region" tabindex="0" aria-label="Pencerede sihirbaz">
             <naif-modal inline title="New virtual machine" size="lg">
-              <naif-wizard finishLabel="Create VM" [current]="1" note="Recorded in the audit log">
-                <naif-wizard-step label="Identity" description="Name and generation">
+              <naif-wizard
+                finishLabel="Create VM"
+                [current]="1"
+                description="Recorded in the audit log"
+              >
+                <naif-step label="Identity" description="Name and generation">
                   <div class="form">
                     <naif-field label="Name">
                       <input naif-input value="SQL-PRD-02" autocomplete="off" />
                     </naif-field>
                   </div>
-                </naif-wizard-step>
-                <naif-wizard-step label="Placement" description="Host and storage">
+                </naif-step>
+                <naif-step label="Placement" description="Host and storage">
                   <div class="form">
                     <naif-field label="Host">
                       <select naif-input>
@@ -105,12 +109,10 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       </select>
                     </naif-field>
                   </div>
-                </naif-wizard-step>
-                <naif-wizard-step label="Network" description="Switch and VLAN">
-                  network
-                </naif-wizard-step>
-                <naif-wizard-step label="Review">review</naif-wizard-step>
-                <dl naifWizardSummary class="summary">
+                </naif-step>
+                <naif-step label="Network" description="Switch and VLAN"> network </naif-step>
+                <naif-step label="Review">review</naif-step>
+                <dl naifWizardAside class="summary">
                   <div>
                     <dt>Name</dt>
                     <dd class="mono">SQL-PRD-02</dd>
@@ -155,11 +157,11 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
             <ng-template naifModalContent>
               <naif-wizard
                 finishLabel="Create VM"
-                note="Recorded in the audit log"
+                description="Recorded in the audit log"
                 [submitting]="creating()"
                 (finished)="createVm(vmDialog)"
               >
-                <naif-wizard-step
+                <naif-step
                   label="Identity"
                   description="Name and generation"
                   [canAdvance]="vmName().trim().length > 0"
@@ -181,8 +183,8 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       </select>
                     </naif-field>
                   </div>
-                </naif-wizard-step>
-                <naif-wizard-step label="Placement" description="Host and storage">
+                </naif-step>
+                <naif-step label="Placement" description="Host and storage">
                   <div class="form">
                     <naif-field label="Host">
                       <select naif-input (change)="vmHost.set(value($event))">
@@ -199,8 +201,8 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       </select>
                     </naif-field>
                   </div>
-                </naif-wizard-step>
-                <naif-wizard-step label="Network" description="Switch and VLAN">
+                </naif-step>
+                <naif-step label="Network" description="Switch and VLAN">
                   <div class="form">
                     <naif-field label="Virtual switch">
                       <select naif-input (change)="vmSwitch.set(value($event))">
@@ -219,8 +221,8 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       />
                     </naif-field>
                   </div>
-                </naif-wizard-step>
-                <naif-wizard-step label="Review" description="Check before creating">
+                </naif-step>
+                <naif-step label="Review" description="Check before creating">
                   <dl class="summary summary--review">
                     <div>
                       <dt>Name</dt>
@@ -245,7 +247,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       </dd>
                     </div>
                   </dl>
-                </naif-wizard-step>
+                </naif-step>
               </naif-wizard>
             </ng-template>
           </naif-modal>
@@ -269,13 +271,9 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                   '.naif-wizard__item:nth-child(2) > .naif-wizard__step': 'focus',
                 }"
               >
-                <naif-wizard-step label="Identity" description="Name and generation">
-                  identity
-                </naif-wizard-step>
-                <naif-wizard-step label="Placement" description="Host and storage">
-                  placement
-                </naif-wizard-step>
-                <naif-wizard-step label="Network" description="Switch and VLAN">
+                <naif-step label="Identity" description="Name and generation"> identity </naif-step>
+                <naif-step label="Placement" description="Host and storage"> placement </naif-step>
+                <naif-step label="Network" description="Switch and VLAN">
                   <div class="form">
                     <naif-field label="Virtual switch">
                       <select naif-input>
@@ -285,14 +283,14 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       </select>
                     </naif-field>
                   </div>
-                </naif-wizard-step>
-                <naif-wizard-step label="Review">review</naif-wizard-step>
+                </naif-step>
+                <naif-step label="Review">review</naif-step>
               </naif-wizard>
             </div>
             <div class="cell">
               <div class="nf-label" lang="en">Next held</div>
               <naif-wizard finishLabel="Join host">
-                <naif-wizard-step
+                <naif-step
                   label="Address"
                   description="Where the host answers"
                   [canAdvance]="false"
@@ -301,17 +299,17 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                   <naif-field label="Address">
                     <input naif-input autocomplete="off" />
                   </naif-field>
-                </naif-wizard-step>
-                <naif-wizard-step label="Credentials">credentials</naif-wizard-step>
-                <naif-wizard-step label="Review">review</naif-wizard-step>
+                </naif-step>
+                <naif-step label="Credentials">credentials</naif-step>
+                <naif-step label="Review">review</naif-step>
               </naif-wizard>
             </div>
             <div class="cell">
               <div class="nf-label" lang="en">Submitting</div>
               <naif-wizard finishLabel="Join host" [current]="2" submitting>
-                <naif-wizard-step label="Address">address</naif-wizard-step>
-                <naif-wizard-step label="Credentials">credentials</naif-wizard-step>
-                <naif-wizard-step label="Review" description="Check before joining">
+                <naif-step label="Address">address</naif-step>
+                <naif-step label="Credentials">credentials</naif-step>
+                <naif-step label="Review" description="Check before joining">
                   <dl class="summary summary--review">
                     <div>
                       <dt>Host</dt>
@@ -322,7 +320,38 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       <dd class="mono">HV-DC2</dd>
                     </div>
                   </dl>
-                </naif-wizard-step>
+                </naif-step>
+              </naif-wizard>
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
+        heading="Başlıklı liste, atlanan adım ve sıra"
+        description="Solda başlıklı dikey liste: başlığın altında ilerlemenin 2 px'lik çizgisi ve sözü; Storage adımı izlenen yolun dışında kaldı, adı çizili, açılmaz. Sağda aynı iş bir sıra olarak: liste bölmenin üstünde, açık adımın işareti altında."
+      >
+        <ng-template>
+          <div class="states">
+            <div class="cell cell--wide">
+              <div class="nf-label" lang="en">Vertical · title</div>
+              <naif-wizard finishLabel="Create VM" title="New virtual machine" [current]="2">
+                <naif-step label="Identity" description="Name and generation">identity</naif-step>
+                <naif-step label="Storage" description="Disks and volumes" skipped>
+                  storage
+                </naif-step>
+                <naif-step label="Network" description="Switch and VLAN">network</naif-step>
+                <naif-step label="Review">review</naif-step>
+              </naif-wizard>
+            </div>
+            <div class="cell cell--wide">
+              <div class="nf-label" lang="en">Horizontal</div>
+              <naif-wizard finishLabel="Create VM" orientation="horizontal" [current]="1">
+                <naif-step label="Identity">identity</naif-step>
+                <naif-step label="Placement">placement</naif-step>
+                <naif-step label="Network">network</naif-step>
+                <naif-step label="Review">review</naif-step>
               </naif-wizard>
             </div>
           </div>
@@ -334,10 +363,16 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
         [rows]="[
           ['current', 'model<number>', '0', 'Açık adım, 0’dan; [(current)]'],
           [
+            'orientation',
+            'vertical · horizontal',
+            'vertical',
+            'Liste başta ya da bölmenin üstünde bir sıra; provideNaifWizardDefaults ile bütün uygulamada',
+          ],
+          [
             'finishLabel',
             'string',
-            '—',
-            'Son adımdaki eylemin adı: “Create VM”; Finish / OK değil',
+            'Finish',
+            'Son adımdaki eylemin adı: “Create VM”; boşsa “Finish” ve geliştirmede bir uyarı',
           ],
           [
             'submitting',
@@ -345,11 +380,38 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
             'false',
             'Eylem gönderildi: çizgisi yürür, Back ve liste bekler',
           ],
-          ['note', 'string', '—', 'Footer’da solda kısa not'],
-          ['headingLevel', '2 – 6', '3', 'Açık adımın başlık düzeyi; pencerenin başlığı 2'],
-          ['(finished)', 'void', '—', 'Son adımda eylem seçildi; her adım hazır'],
           [
-            'naif-wizard-step',
+            'title',
+            'string',
+            '—',
+            'Dikey listenin başında başlık, altında ilerleme çizgisi ve “2/4 completed”',
+          ],
+          [
+            'flush',
+            'boolean',
+            'false',
+            'Sihirbaz yüzeyin kendisi: çerçevesiz, kabının yüksekliğinde',
+          ],
+          ['cancelable', 'boolean', 'pencerede', 'Cancel’ı gösterir; pencerede kendiliğinden'],
+          ['contentHeader', 'boolean', 'true', 'Bölmenin başında açık adımın adı ve satırı'],
+          ['description', 'string', '—', 'Footer’da solda kısa not'],
+          ['level', '2 – 6', '3', 'Açık adımın başlık düzeyi; pencerenin başlığı 2'],
+          [
+            'nextLabel · backLabel · cancelLabel · submittingLabel · progressLabel · stepsLabel · skippedLabel',
+            'string',
+            'NaifText',
+            'Butonların ve listenin sözleri',
+          ],
+          ['(finished) · (cancelled)', 'void', '—', 'Eylem seçildi; Cancel’a basıldı'],
+          ['(stepChange)', 'number', '—', 'Back, Next ya da listeyle açılan adım'],
+          [
+            'next() · back() · goTo() · finish() · focusCurrentTitle()',
+            'yöntem',
+            '—',
+            'Butonların işi; odağı açık adımın başlığına taşır',
+          ],
+          [
+            'naif-step',
             'label · description',
             '—',
             'Listede ve bölmede adın kendisi ve kısa satırı',
@@ -360,10 +422,16 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
             'true · —',
             'Hazır değilken Next pasif; neden boşsa “Complete Identity first”',
           ],
-          ['[naifWizardSummary]', 'öğe', '—', 'Bölmenin yanında canlı özet, “Summary” altında'],
+          [
+            'skipped',
+            'boolean',
+            'false',
+            'İzlenen yolun atladığı adım: çizili, açılmaz, “skipped” okunur',
+          ],
+          ['[naifWizardAside]', 'öğe', '—', 'Bölmenin yanında canlı özet, “Summary” altında'],
           [
             'NaifText',
-            'steps · stepOf · stepDone · incomplete · back · next · submitting',
+            'steps · stepOf · stepDone · incomplete · back · next · submitting · finish · stepsCompleted',
             'İngilizce',
             'provideNaifText ile uygulamanın dilinde',
           ],

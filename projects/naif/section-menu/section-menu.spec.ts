@@ -33,6 +33,32 @@ describe('NaifSectionMenu', () => {
     expect(el.hasAttribute('aria-label')).toBe(false);
     const named = make({ 'aria-label': 'Settings' }).nativeElement as HTMLElement;
     expect(named.querySelector('nav')!.getAttribute('aria-label')).toBe('Settings');
+    const both = make({ 'aria-label': 'Settings', ariaLabel: 'VM settings' })
+      .nativeElement as HTMLElement;
+    expect(both.querySelector('nav')!.getAttribute('aria-label'), 'ariaLabel wins').toBe(
+      'VM settings',
+    );
+  });
+
+  it('says a disabled line’s reason only while it is disabled (K-64)', () => {
+    const list: NaifMenuSection[] = [
+      {
+        label: 'Compute',
+        items: [
+          { id: 'a', label: 'Hosts', disabled: true, disabledReason: 'Read-only role' },
+          { id: 'b', label: 'Clusters', disabledReason: 'Read-only role' },
+        ],
+      },
+    ];
+    const f = make({}, list);
+    const [off, on] = lines(f.nativeElement as HTMLElement);
+    expect(off.getAttribute('aria-disabled')).toBe('true');
+    expect(on.hasAttribute('aria-disabled'), 'a reason alone never disables').toBe(false);
+    let picked = 0;
+    f.componentInstance.select.subscribe(() => picked++);
+    on.click();
+    off.click();
+    expect(picked).toBe(1);
   });
 
   it('draws the categories and only the lines of open ones; a chevron folds them', () => {
@@ -68,7 +94,7 @@ describe('NaifSectionMenu', () => {
     expect(make().nativeElement.querySelectorAll('.naif-section-menu__icon').length).toBe(3);
   });
 
-  it('marks the current line, and a press makes it current and says itemSelect', () => {
+  it('marks the current line, and a press makes it current and says select', () => {
     const f = make({ activeId: 'vms' });
     const el = f.nativeElement as HTMLElement;
     const current = el.querySelectorAll('[aria-current="page"]');
@@ -76,7 +102,7 @@ describe('NaifSectionMenu', () => {
     expect(current[0].classList).toContain('naif-section-menu__item--active');
     expect(current[0].textContent).toContain('Virtual machines');
     let picked: NaifMenuLink | undefined;
-    f.componentInstance.itemSelect.subscribe((i) => (picked = i));
+    f.componentInstance.select.subscribe((i) => (picked = i));
     lines(el)[0].click();
     f.detectChanges();
     expect(picked?.id).toBe('hosts');
@@ -105,7 +131,7 @@ describe('NaifSectionMenu', () => {
     expect(off.hasAttribute('disabled'), 'a disabled button would kill the tooltip').toBe(false);
     expect(off.hasAttribute('title')).toBe(false);
     let picked = 0;
-    f.componentInstance.itemSelect.subscribe(() => picked++);
+    f.componentInstance.select.subscribe(() => picked++);
     off.click();
     expect(picked).toBe(0);
     expect(f.componentInstance.activeId()).toBeNull();
@@ -213,7 +239,7 @@ describe('NaifSectionMenu with the router', () => {
   it('leaves a middle click or a ⌘ click to the browser', async () => {
     const { el, fixture } = await build(null, '/');
     let picked = 0;
-    fixture.componentInstance.itemSelect.subscribe(() => picked++);
+    fixture.componentInstance.select.subscribe(() => picked++);
     const a = lines(el)[1];
     a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }));
     a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 1 }));
