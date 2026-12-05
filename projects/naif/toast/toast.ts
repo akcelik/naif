@@ -122,8 +122,8 @@ export interface NaifToastRef {
   dismiss(): void;
 }
 
-/** The toasts' settings, app-wide: `provideNaifToasts({ … })`. */
-export interface NaifToastsConfig {
+/** The toasts' settings, app-wide: `provideNaifToastDefaults({ … })`. */
+export interface NaifToastDefaults {
   /**
    * Called by the "+N more" row under the stack. Past three toasts the rest
    * wait there; the row leads to the task panel (spec §17, §18), so give it
@@ -131,16 +131,16 @@ export interface NaifToastsConfig {
    */
   overflow?: () => void;
   /** Every toast's × name; "Dismiss". */
-  dismissLabel?: string;
+  closeLabel?: string;
   /** The row's words; "+N more". */
   moreLabel?: (count: number) => string;
 }
 
-export const NAIF_TOASTS_CONFIG = new InjectionToken<NaifToastsConfig>('NAIF_TOASTS_CONFIG');
+export const NAIF_TOAST_DEFAULTS = new InjectionToken<NaifToastDefaults>('NAIF_TOAST_DEFAULTS');
 
-/** Settings for every toast of the app. */
-export function provideNaifToasts(config: NaifToastsConfig): Provider {
-  return { provide: NAIF_TOASTS_CONFIG, useValue: config };
+/** Settings for every toast of the app (K-64: one pattern for every part's defaults). */
+export function provideNaifToastDefaults(defaults: NaifToastDefaults): Provider {
+  return { provide: NAIF_TOAST_DEFAULTS, useValue: defaults };
 }
 
 /** At most three on screen (spec §17). */
@@ -223,7 +223,7 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
       size="sm"
       icon="close"
       iconOnly
-      [attr.aria-label]="dismissLabel() || words.dismiss"
+      [attr.aria-label]="closeLabel() || words.dismiss"
       (click)="closed.emit()"
     ></button>
     @if (running()) {
@@ -372,7 +372,7 @@ export class NaifToastItem {
   /** What it says: the message, and how it is shown. */
   readonly toast = input.required<NaifToastOptions & { message: string }>();
   /** The ×'s accessible name. Empty: the words' "Dismiss". */
-  readonly dismissLabel = input('');
+  readonly closeLabel = input('');
   protected readonly words = inject(NAIF_TEXT);
   /** The × was pressed. */
   readonly closed = output<void>();
@@ -421,7 +421,7 @@ type NaifToastContent = NaifToastOptions & { message: string };
  * which `update`, `dismiss`, `pause` and `resume` take.
  *
  * In the bottom-right corner, 20 px from the edges, newest on top; three
- * at most, the rest behind a "+N more" row (`NaifToastsConfig.overflow`).
+ * at most, the rest behind a "+N more" row (`NaifToastDefaults.overflow`).
  * Without a `duration`, success and info go after `--nf-toast-success`
  * (6 s), warning after `--nf-toast-warning` (10 s); critical stays until
  * dismissed. A toast with an action never times out (WCAG 2.2.1: its action
@@ -441,7 +441,7 @@ export class NaifToastService {
   private readonly appRef = inject(ApplicationRef);
   private readonly injector = inject(EnvironmentInjector);
   private readonly doc = inject(DOCUMENT);
-  private config: NaifToastsConfig = { ...inject(NAIF_TOASTS_CONFIG, { optional: true }) };
+  private config: NaifToastDefaults = { ...inject(NAIF_TOAST_DEFAULTS, { optional: true }) };
   private readonly configured = signal(this.config);
   /** Oldest first, as UIStruct keeps them. */
   private readonly entries = signal<readonly Entry[]>([]);
@@ -495,8 +495,8 @@ export class NaifToastService {
   }
 
   /** Change the settings at run time — the shell gives `overflow` once its task panel exists. */
-  configure(config: NaifToastsConfig): void {
-    this.config = { ...this.config, ...config };
+  configure(defaults: NaifToastDefaults): void {
+    this.config = { ...this.config, ...defaults };
     this.configured.set(this.config);
   }
 
@@ -746,8 +746,9 @@ export class NaifToastService {
  *
  *   <naif-toast-outlet />
  *
- * The stack is a region named "Notifications" (`regionLabel`); each toast
- * is its own live region. `dismissLabel` names every toast's ×.
+ * The stack is a region named "Notifications" (`ariaLabel`); each toast is
+ * its own live region. `closeLabel` names every toast's ×. UIStruct's
+ * `regionLabel` and `dismissLabel` are the same (K-62).
  *
  * One stack shows the toasts at a time: the one placed last. A placed stack
  * takes over from the one made in `<body>`; when it goes, the one placed
@@ -766,12 +767,12 @@ export class NaifToastService {
   template: `<div
     class="naif-toasts__stack"
     role="region"
-    [attr.aria-label]="regionLabel() || words.notificationsLabel"
+    [attr.aria-label]="ariaLabel() || regionLabel() || words.notificationsLabel"
   >
     @for (t of visible(); track t.toast.id) {
       <naif-toast
         [toast]="t.toast"
-        [dismissLabel]="dismissLabel() || settings().dismissLabel || ''"
+        [closeLabel]="closeLabel() || dismissLabel() || settings().closeLabel || ''"
         (closed)="t.ref.dismiss()"
         (activated)="run(t.ref, $event)"
         (mouseenter)="hold(t.toast.id, 'hover', true)"
@@ -841,8 +842,12 @@ export class NaifToastOutlet {
   private readonly toasts = inject(NaifToastService);
   protected readonly words = inject(NAIF_TEXT);
   /** The stack's name as a region. Empty: the words' "Notifications". */
+  readonly ariaLabel = input('');
+  /** UIStruct's name for {@link ariaLabel}. */
   readonly regionLabel = input('');
-  /** Every toast's × name. Empty: the settings' `dismissLabel`, else the words' "Dismiss". */
+  /** Every toast's × name. Empty: the settings' `closeLabel`, else the words' "Dismiss". */
+  readonly closeLabel = input('');
+  /** UIStruct's name for {@link closeLabel}. */
   readonly dismissLabel = input('');
   private readonly shell = inject(NAIF_SHELL_REGIONS, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

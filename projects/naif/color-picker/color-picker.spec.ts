@@ -24,10 +24,11 @@ class Host {
 @Component({
   imports: [NaifField, NaifColorPicker],
   template: `<naif-field label="Rack colour">
-    <naif-color-picker disabledReason="Requires Facilities Admin role" />
+    <naif-color-picker [disabled]="disabled()" disabledReason="Requires Facilities Admin role" />
   </naif-field>`,
 })
 class Reasoned {
+  disabled = signal(true);
   readonly picker = viewChild.required(NaifColorPicker);
 }
 
@@ -163,6 +164,10 @@ describe('NaifColorPicker', () => {
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(fixture.componentInstance.picker().open()).toBe(false);
+    fixture.componentInstance.disabled.set(false);
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
+    expect(trigger.getAttribute('aria-describedby') ?? '').not.toContain(tip);
   });
 
   it('its open state is read-only from outside', () => {

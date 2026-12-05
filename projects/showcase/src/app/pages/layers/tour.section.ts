@@ -33,7 +33,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Sonuç</b>son Done <code>finished</code>; Esc, Skip ya da dışarı basmak
-          <code>dismissed</code>
+          <code>closed</code>
         </p>
       </div>
 
@@ -85,7 +85,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             [(open)]="touring"
             [steps]="steps"
             (finished)="said.set('Tur bitti: finished.')"
-            (dismissed)="said.set('Tur kesildi: dismissed.')"
+            (closed)="said.set('Tur kesildi: closed.')"
           />
         </ng-template>
       </app-demo>
@@ -99,8 +99,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['skipLabel · doneLabel', 'string', 'Skip · Done', 'Çıkış ve son adımın butonu'],
           ['inline', 'boolean', 'false', 'İlk kart yerinde, perdesiz; yalnız belge ve test için'],
           ['(finished)', 'void', '—', 'Son adımın Done’ı'],
-          ['(dismissed)', 'void', '—', 'Esc, Skip ya da kartın dışına basmak'],
-          ['close()', 'method', '—', 'Turu keser: dismissed'],
+          ['(closed)', 'void', '—', 'Esc, Skip ya da kartın dışına basmak'],
+          ['close()', 'method', '—', 'Turu keser: closed'],
         ]"
       />
     </section>

@@ -65,7 +65,7 @@ let nextId = 0;
       size="lg"
       iconOnly
       [icon]="open() ? 'close' : icon()"
-      [attr.aria-label]="ariaLabel() || text.speedDialLabel"
+      [attr.aria-label]="name()"
       [attr.aria-expanded]="open() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
       (click)="toggle()"
@@ -79,7 +79,7 @@ let nextId = 0;
       role="group"
       hidden
       [id]="panelId"
-      [attr.aria-label]="ariaLabel() || text.speedDialLabel"
+      [attr.aria-label]="name()"
       (click)="onActionClick($event)"
     >
       <ng-content />
@@ -142,7 +142,15 @@ export class NaifSpeedDial {
   /** The button's icon, closed. */
   readonly icon: InputSignal<NaifIconKey> = input<NaifIconKey>('ellipsis');
   /** The button's name. Empty: the words' "Actions". */
-  readonly ariaLabel = input('', { alias: 'aria-label' });
+  readonly ariaLabel = input('');
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input('', {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  protected readonly name = computed(
+    () => this.ariaLabel() || this.ariaLabelAttribute() || this.text.speedDialLabel,
+  );
   /** Where the actions open. */
   readonly direction = input<NaifSpeedDialDirection>('up');
   /** The actions drawn open in the flow of the page, not over it — for documentation and tests. */

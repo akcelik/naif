@@ -11,7 +11,7 @@ import {
   signal,
   type InputSignal,
 } from '@angular/core';
-import { ɵnaifLinkParts as naifLinkParts } from '@akcelik/naif/core';
+import { NaifStatus, ɵnaifLinkParts as naifLinkParts } from '@akcelik/naif/core';
 import { naifMoment } from '@akcelik/naif/text';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
 import { NaifButton } from '@akcelik/naif/button';
@@ -137,7 +137,7 @@ function firstLine(value: string): string {
  *               description="HV-DC2-N05 did not answer within 30 s. …" />
  *
  * `variant` takes UIStruct's five (`NaifEmptyVariant`) and Naif's own four
- * (`NaifEmptyVariantExtra`). The title is an `h3` unless `titleLevel` says
+ * (`NaifEmptyVariantExtra`). The title is an `h3` unless `level` says
  * otherwise; `null` writes it as a paragraph, as a state inside a place
  * already named wants.
  *
@@ -170,7 +170,7 @@ function firstLine(value: string): string {
  * (`provideNaifEmptyStateText()`); `title` replaces the main words of any variant.
  *
  * `size="sm"` is the row a narrow frame wants: the glyph without its box,
- * on the title's line, the description and the buttons under it. `tone`
+ * on the title's line, the description and the buttons under it. `status`
  * colours the glyph with a status word (warning, critical, accent, success);
  * any other colour is not drawn, for colour is state.
  *
@@ -195,7 +195,7 @@ function firstLine(value: string): string {
       {{ main() }}
     </ng-template>
     <ng-template #headingTpl>
-      @switch (titleLevel()) {
+      @switch (headingLevel()) {
         @case (2) {
           <h2 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h2>
         }
@@ -660,20 +660,29 @@ export class NaifEmptyState {
   /** The main words, in place of the variant's own: the title, or the line. */
   readonly title = input('');
   /**
-   * The title's heading level; `null` writes it as a paragraph — what a state
-   * inside a place already named wants, so the outline gains no heading.
-   * Typed in full so the declarations print the levels in their order.
+   * The title's heading level, 3 when unset; `null` writes it as a paragraph
+   * — what a state inside a place already named wants, so the outline gains
+   * no heading. Typed in full so the declarations print the levels in their
+   * order.
    */
-  readonly titleLevel: InputSignal<2 | 3 | 4 | 5 | 6 | null> = input<2 | 3 | 4 | 5 | 6 | null>(3);
+  readonly level: InputSignal<2 | 3 | 4 | 5 | 6 | null | undefined> = input<
+    2 | 3 | 4 | 5 | 6 | null | undefined
+  >(undefined);
+  /** UIStruct's name for {@link level}. */
+  readonly titleLevel: InputSignal<2 | 3 | 4 | 5 | 6 | null | undefined> = input<
+    2 | 3 | 4 | 5 | 6 | null | undefined
+  >(undefined);
   /** One sentence more: what it affects, what can be done now. */
   readonly description = input('');
   /** The glyph in the dashed box (empty, denied, notfound); empty takes the variant's own. */
   readonly icon: InputSignal<NaifIconKey | ''> = input<NaifIconKey | ''>('');
   /**
-   * The glyph's tone, a status word: `warning`, `critical`, `accent`,
-   * `success`; `neutral` or empty is the quiet ink. Any other colour is not
+   * The glyph's colour, a status word: `warning`, `critical`, `accent`,
+   * `success`; `neutral` or unset is the quiet ink. Any other colour is not
    * drawn — colour is state (spec §9).
    */
+  readonly status: InputSignal<NaifStatus | undefined> = input<NaifStatus | undefined>(undefined);
+  /** UIStruct's name for {@link status}. */
   readonly tone = input('');
   /** `sm`: the row a narrow frame wants, the glyph on the title's line; `md` the page's. */
   readonly size = input<'md' | 'sm'>('md');
@@ -801,9 +810,17 @@ export class NaifEmptyState {
     () => this.icon() || GLYPH[this.variant() as 'empty' | 'denied' | 'notfound'] || 'folder',
   );
 
-  /** The tone as drawn: a status word, or nothing. */
+  /** The heading level as written: `level`, else UIStruct's `titleLevel`, else 3. */
+  protected readonly headingLevel = computed(() => {
+    const level = this.level();
+    if (level !== undefined) return level;
+    const titleLevel = this.titleLevel();
+    return titleLevel !== undefined ? titleLevel : 3;
+  });
+
+  /** The status as drawn: a status word, or nothing. */
   protected readonly toneShown = computed(() => {
-    const tone = this.tone();
+    const tone = this.status() ?? this.tone();
     return TONES.includes(tone) ? tone : null;
   });
 

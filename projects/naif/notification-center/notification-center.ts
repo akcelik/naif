@@ -143,7 +143,7 @@ let nextId = 0;
         </ul>
       } @else {
         <naif-empty-state
-          [titleLevel]="null"
+          [level]="null"
           class="naif-notification-center__empty"
           variant="empty"
           icon="bell"

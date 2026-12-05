@@ -417,14 +417,20 @@ describe('NaifToastService', () => {
 
 @Component({
   imports: [NaifToastOutlet],
-  template: `<naif-toast-outlet regionLabel="Job results" dismissLabel="Close result" />`,
+  template: `<naif-toast-outlet ariaLabel="Job results" closeLabel="Close result" />`,
 })
 class Labelled {}
+
+@Component({
+  imports: [NaifToastOutlet],
+  template: `<naif-toast-outlet regionLabel="Job results" dismissLabel="Close result" />`,
+})
+class LabelledUi {}
 
 describe('NaifToastOutlet', () => {
   afterEach(() => TestBed.inject(NaifToastService).clear());
 
-  it('is a region named Notifications; regionLabel and dismissLabel name it and every ×', () => {
+  it('is a region named Notifications; ariaLabel and closeLabel name it and every ×', () => {
     const toasts = TestBed.inject(NaifToastService);
     toasts.success('Done');
     TestBed.tick();
@@ -433,6 +439,19 @@ describe('NaifToastOutlet', () => {
     expect(made.getAttribute('aria-label')).toBe('Notifications');
 
     const fixture = TestBed.createComponent(Labelled);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.naif-toasts__stack')!.getAttribute('aria-label')).toBe('Job results');
+    expect(el.querySelector('naif-toast button[aria-label="Close result"]')).toBeTruthy();
+    fixture.destroy();
+  });
+
+  it('takes UIStruct’s regionLabel and dismissLabel too', () => {
+    const toasts = TestBed.inject(NaifToastService);
+    const fixture = TestBed.createComponent(LabelledUi);
+    fixture.detectChanges();
+    toasts.success('Done');
     fixture.detectChanges();
     TestBed.tick();
     const el = fixture.nativeElement as HTMLElement;

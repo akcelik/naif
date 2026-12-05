@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
+import { NaifStatus } from '@akcelik/naif/core';
 import { NaifIconKey } from '@akcelik/naif/icon';
 import { NaifEmptyState, NaifEmptyVariant, NaifEmptyVariantExtra } from './empty-state';
 import { provideNaifEmptyStateText } from './empty-state-text';
@@ -22,10 +23,12 @@ const hhmm = (d: Date) =>
     [variant]="variant()"
     [noun]="noun()"
     [title]="title()"
+    [level]="level()"
     [titleLevel]="titleLevel()"
     [description]="description()"
     [icon]="icon()"
     [size]="size()"
+    [status]="status()"
     [tone]="tone()"
     [query]="query()"
     [filter]="filter()"
@@ -56,10 +59,12 @@ class Host {
   variant = signal<NaifEmptyVariant | NaifEmptyVariantExtra>('empty');
   noun = signal('virtual machines');
   title = signal('');
-  titleLevel = signal<2 | 3 | 4 | 5 | 6 | null>(3);
+  level = signal<2 | 3 | 4 | 5 | 6 | null | undefined>(undefined);
+  titleLevel = signal<2 | 3 | 4 | 5 | 6 | null | undefined>(undefined);
   description = signal('');
   icon = signal<NaifIconKey | ''>('');
   size = signal<'md' | 'sm'>('md');
+  status = signal<NaifStatus | undefined>(undefined);
   tone = signal('');
   query = signal('');
   filter = signal<string | null>(null);
@@ -136,15 +141,31 @@ describe('NaifEmptyState', () => {
       expect(el.querySelector('h3.naif-empty-state__title'), 'an h3 by default').not.toBeNull();
       expect(text('.naif-empty-state__title')).toBe('No VMs in DC2 yet');
       for (const level of [2, 3, 4, 5, 6] as const) {
-        host.titleLevel.set(level);
+        host.level.set(level);
         render();
         expect(el.querySelector('.naif-empty-state__title')?.tagName).toBe('H' + level);
       }
-      host.titleLevel.set(null);
+      host.level.set(null);
       render();
       const plain = el.querySelector('.naif-empty-state__title')!;
       expect(plain.tagName, 'inside a place already named').toBe('P');
       expect(plain.textContent?.trim()).toBe('No VMs in DC2 yet');
+    });
+
+    it('takes UIStruct’s titleLevel when level is unset; level wins', () => {
+      const { el, render, host } = setup((h) => h.title.set('No VMs in DC2 yet'));
+      host.titleLevel.set(null);
+      render();
+      expect(el.querySelector('.naif-empty-state__title')?.tagName).toBe('P');
+      host.titleLevel.set(5);
+      render();
+      expect(el.querySelector('.naif-empty-state__title')?.tagName).toBe('H5');
+      host.level.set(2);
+      render();
+      expect(el.querySelector('.naif-empty-state__title')?.tagName, 'level wins').toBe('H2');
+      host.level.set(null);
+      render();
+      expect(el.querySelector('.naif-empty-state__title')?.tagName, 'null is a choice').toBe('P');
     });
 
     it('never lends its title to the native tooltip', () => {
@@ -166,19 +187,29 @@ describe('NaifEmptyState', () => {
       expect(glyph()).toBe('16px');
     });
 
-    it('takes a status word as its tone; any other colour is not drawn', () => {
+    it('takes a status word as its status; any other colour is not drawn', () => {
       const { el, host, render } = setup();
       expect(el.hasAttribute('data-naif-tone'), 'quiet ink by default').toBe(false);
-      for (const tone of ['accent', 'success', 'warning', 'critical']) {
+      for (const status of ['accent', 'success', 'warning', 'critical'] as const) {
+        host.status.set(status);
+        render();
+        expect(el.getAttribute('data-naif-tone')).toBe(status);
+      }
+      host.status.set('neutral');
+      render();
+      expect(el.hasAttribute('data-naif-tone'), 'neutral').toBe(false);
+      host.status.set(undefined);
+      for (const tone of ['warning', 'purple', '#f00']) {
         host.tone.set(tone);
         render();
-        expect(el.getAttribute('data-naif-tone')).toBe(tone);
+        expect(el.getAttribute('data-naif-tone'), 'UIStruct’s tone: ' + tone).toBe(
+          tone === 'warning' ? 'warning' : null,
+        );
       }
-      for (const tone of ['neutral', 'purple', '#f00']) {
-        host.tone.set(tone);
-        render();
-        expect(el.hasAttribute('data-naif-tone'), tone).toBe(false);
-      }
+      host.tone.set('warning');
+      host.status.set('critical');
+      render();
+      expect(el.getAttribute('data-naif-tone'), 'status wins').toBe('critical');
     });
   });
 

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   NaifButton,
-  NaifConfirm,
   NaifConfirmDialog,
   NaifConfirmObject,
   NaifConfirmOptions,
+  NaifConfirmService,
   NaifModal,
   NaifModalContent,
   NaifModalCloseReason,
@@ -29,11 +29,12 @@ const VMS: NaifConfirmObject[] = [
 
 const shutDown = (count: number): NaifConfirmOptions => ({
   title: `Shut down ${count} virtual machines?`,
-  body: 'The guest OS receives a shutdown request. Services on these VMs stay down until they are started again.',
-  action: `Shut down ${count} VMs`,
+  message:
+    'The guest OS receives a shutdown request. Services on these VMs stay down until they are started again.',
+  confirmLabel: `Shut down ${count} VMs`,
   tone: 'critical',
   objects: VMS.slice(0, count),
-  note: 'Recorded in the audit log',
+  description: 'Recorded in the audit log',
 });
 
 /** §17: the modal, and the confirmation built on it. */
@@ -182,7 +183,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                 </select>
               </naif-field>
             </div>
-            <naif-modal-footer note="Recorded in the audit log">
+            <naif-modal-footer description="Recorded in the audit log">
               <button naif-button variant="flat" (click)="form.close('cancel')">Cancel</button>
               <button naif-button variant="primary" (click)="form.close('action')">
                 Create checkpoint
@@ -245,7 +246,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                 <naif-field label="Note" hint="Recorded with the change.">
                   <textarea naif-input name="note" rows="3"></textarea>
                 </naif-field>
-                <naif-modal-footer note="Recorded in the audit log">
+                <naif-modal-footer description="Recorded in the audit log">
                   <button
                     naif-button
                     type="button"
@@ -338,9 +339,9 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           ],
           [
             'naif-modal-footer',
-            'note: string',
+            'description: string',
             '—',
-            'Band; solda not, sağda butonlar. Gövdede (formda) yazılırsa gövdenin dibinde durur',
+            'Band; solda açıklama, sağda butonlar. Gövdede (formda) yazılırsa gövdenin dibinde durur',
           ],
           [
             'ng-template naifModalContent',
@@ -351,20 +352,37 @@ const shutDown = (count: number): NaifConfirmOptions => ({
         ]"
       />
       <app-api-table
-        of="NaifConfirm"
+        of="NaifConfirmService"
         [rows]="[
           ['confirm(options)', 'Promise<boolean>', '—', 'Eylem seçilirse true; gerisi false'],
           ['open(options)', 'NaifConfirmRef', '—', 'result, update(changes), close()'],
+          [
+            'active · settle(result)',
+            'Signal · void',
+            'null',
+            'Ekrandaki soru; dışarıdan yanıtlar',
+          ],
           ['title', 'string', '—', 'Soru ya da eylem'],
-          ['body', 'string', '—', 'Ne olacağı; pencereyi tanımlayan paragraf'],
-          ['action', 'string', '—', 'Eylemin adı ve sayısı; OK / Yes değil'],
+          ['message', 'string', '—', 'Ne olacağı; pencereyi tanımlayan paragraf'],
+          [
+            'confirmLabel',
+            'string',
+            'Confirm',
+            'Eylemin adı ve sayısı; OK / Yes değil. Verilmezse geliştirmede uyarı',
+          ],
           ['tone', 'default | critical', 'default', 'critical: geri alınamaz, critical buton'],
           ['objects', '{ glyph, name, context? }[]', '—', 'Beşten fazlası “+N more”'],
-          ['note', 'string', '—', 'Footer’da solda'],
+          ['description', 'string', '—', 'Footer’da solda'],
           ['typeToConfirm', 'string', '—', 'Nesnenin adı; tutana kadar aria-disabled + neden'],
-          ['notice', 'string', '—', 'Açıkken gelen değişiklik, watch mürekkebiyle'],
+          ['notice', 'string', '—', 'Açıkken gelen değişiklik, status-watch mürekkebiyle'],
           ['opener · colorScheme', 'HTMLElement · light | dark', 'açan öğe', 'Odak ve tema'],
           ['<naif-confirm>', '[options] [(open)] (answered)', '—', 'Şablonda bildirimsel kullanım'],
+          [
+            '<naif-confirm-outlet>',
+            'confirmLabel · cancelLabel · closeLabel',
+            '—',
+            'Uygulamada bir kez: sorular orada, onun sözleriyle; yoksa body’de',
+          ],
         ]"
       />
     </section>
@@ -432,7 +450,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
   ],
 })
 export class DialogSection {
-  private readonly confirm = inject(NaifConfirm);
+  private readonly confirm = inject(NaifConfirmService);
   private readonly toasts = inject(NaifToastService);
 
   protected readonly rows = [
@@ -460,14 +478,15 @@ export class DialogSection {
   protected async askShutDown(count: number): Promise<void> {
     const options = shutDown(count);
     const ok = await this.confirm.confirm(options);
-    this.said.set(ok ? `Yanıt: “${options.action}” seçildi.` : 'Yanıt: vazgeçildi.');
+    this.said.set(ok ? `Yanıt: “${options.confirmLabel}” seçildi.` : 'Yanıt: vazgeçildi.');
   }
 
   protected async askDelete(): Promise<void> {
     const ok = await this.confirm.confirm({
       title: 'Delete SQL-PRD-01 and its disks?',
-      body: 'The virtual machine and its 3 virtual disks are deleted from CSV-02. This cannot be undone.',
-      action: 'Delete VM and 3 disks',
+      message:
+        'The virtual machine and its 3 virtual disks are deleted from CSV-02. This cannot be undone.',
+      confirmLabel: 'Delete VM and 3 disks',
       tone: 'critical',
       objects: [
         { glyph: 'vm', name: 'SQL-PRD-01', context: 'HV-DC2-N03' },
@@ -475,7 +494,7 @@ export class DialogSection {
         { glyph: 'vhdx', name: 'SQL-PRD-01-data.vhdx', context: 'CSV-02' },
         { glyph: 'vhdx', name: 'SQL-PRD-01-log.vhdx', context: 'CSV-02' },
       ],
-      note: 'Recorded in the audit log',
+      description: 'Recorded in the audit log',
       typeToConfirm: 'SQL-PRD-01',
     });
     this.saidDelete.set(ok ? 'Yanıt: silme seçildi.' : 'Yanıt: vazgeçildi.');

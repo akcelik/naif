@@ -37,7 +37,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="setting">
             <span class="setting__name">Live migration</span>
-            <naif-signpost inline position="bottom" ariaLabel="About live migration">
+            <naif-signpost inline placement="bottom" ariaLabel="About live migration">
               <button
                 naif-button
                 variant="flat"
@@ -67,7 +67,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             @for (p of positions; track p) {
               <span class="setting">
                 <span class="setting__name">{{ p }}</span>
-                <naif-signpost [position]="p" [ariaLabel]="'About ' + p">
+                <naif-signpost [placement]="p" [ariaLabel]="'About ' + p">
                   <button
                     naif-button
                     variant="flat"
@@ -93,7 +93,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         of="NaifSignpost"
         [rows]="[
           [
-            'position',
+            'placement',
             'top | bottom | left | right',
             'bottom',
             'Tetiğin hangi yanında; kenarda döner',

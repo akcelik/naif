@@ -158,20 +158,26 @@ export declare class NaifAlertActions {
 }
 @Component
   selector: "naif-alert"
+  input status
   input type
   input icon
+  input dismissible
   input closable
   input live
+  input closeLabel
   input dismissLabel
   input label
   output closed
   content *
   content [naifAlertActions]
 export declare class NaifAlert {
-    readonly type: import("@angular/core").InputSignal<NaifAlertType>;
+    readonly status: import("@angular/core").InputSignal<NaifAlertType | undefined>;
+    readonly type: import("@angular/core").InputSignal<NaifAlertType | undefined>;
     readonly icon: import("@angular/core").InputSignal<string | null>;
-    readonly closable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dismissible: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly closable: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly dismissLabel: import("@angular/core").InputSignal<string>;
     readonly label: import("@angular/core").InputSignal<string | null>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
@@ -1217,6 +1223,7 @@ export declare function naifCommandMatch(query: string, label: string, keywords?
   input inline
   input query
   output openChange (open)
+  output select
   output picked
   output queryChange (query)
 export declare class NaifCommandPalette {
@@ -1231,6 +1238,7 @@ export declare class NaifCommandPalette {
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly loadingText: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifCommandItem>;
     readonly picked: import("@angular/core").OutputEmitterRef<NaifCommandItem>;
     readonly query: import("@angular/core").ModelSignal<string>;
     constructor();
@@ -1249,11 +1257,11 @@ export interface NaifConfirmObject {
 export type NaifConfirmTone = 'default' | 'critical';
 export interface NaifConfirmOptions {
     title: string;
-    body?: string;
-    action: string;
+    message: string;
+    confirmLabel?: string;
     tone?: NaifConfirmTone;
     objects?: readonly NaifConfirmObject[];
-    note?: string;
+    description?: string;
     typeToConfirm?: string;
     notice?: string;
     cancelLabel?: string;
@@ -1265,12 +1273,18 @@ export interface NaifConfirmOptions {
   input options required
   input open
   input inline
+  input confirmLabel
+  input cancelLabel
+  input closeLabel
   output openChange (open)
   output answered
 export declare class NaifConfirmDialog {
     readonly options: import("@angular/core").InputSignal<NaifConfirmOptions>;
     readonly open: import("@angular/core").ModelSignal<boolean>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly confirmLabel: import("@angular/core").InputSignal<string>;
+    readonly cancelLabel: import("@angular/core").InputSignal<string>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly answered: import("@angular/core").OutputEmitterRef<boolean>;
     constructor();
     dismiss(): void;
@@ -1280,9 +1294,22 @@ export interface NaifConfirmRef {
     update(changes: Partial<NaifConfirmOptions>): void;
     close(): void;
 }
-export declare class NaifConfirm {
+export declare class NaifConfirmService {
+    readonly active: Signal<NaifConfirmOptions | null>;
     confirm(options: NaifConfirmOptions): Promise<boolean>;
+    settle(result: boolean): void;
     open(options: NaifConfirmOptions): NaifConfirmRef;
+}
+@Component
+  selector: "naif-confirm-outlet"
+  input confirmLabel
+  input cancelLabel
+  input closeLabel
+export declare class NaifConfirmOutlet {
+    readonly confirmLabel: import("@angular/core").InputSignal<string>;
+    readonly cancelLabel: import("@angular/core").InputSignal<string>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    constructor();
 }
 ```
 
@@ -1314,7 +1341,7 @@ export declare class NaifControlDescription {
 ```ts
 export type NaifDatagridId = string | number;
 export type NaifRowId<T = any> = string | ((row: T) => unknown);
-export type NaifDatagridTone = 'muted' | 'accent' | 'warning' | 'critical';
+export type NaifDatagridStatus = 'muted' | 'accent' | 'warning' | 'critical';
 export type NaifDatagridSortDir = 'asc' | 'desc';
 export interface NaifDatagridSort {
     key: string;
@@ -1365,7 +1392,7 @@ export interface NaifDatagridColumn<T = any> {
     unit?: string;
     description?: (row: T) => string | null | undefined;
     strong?: boolean;
-    tone?: (row: T) => NaifDatagridTone | null | undefined;
+    status?: (row: T) => NaifDatagridStatus | null | undefined;
     meter?: boolean;
     threshold?: number | ((row: T) => number | null | undefined);
     separated?: boolean;
@@ -1457,13 +1484,14 @@ export interface NaifDatagridScope<T = any> {
     id: string;
     label: string;
     count?: number;
-    tone?: 'warning' | 'critical';
+    status?: 'warning' | 'critical';
     predicate?: (row: T) => boolean;
 }
 export interface NaifDatagridBulkAction {
     id: string;
     label: string;
     tone?: 'default' | 'critical';
+    disabled?: boolean;
     disabledReason?: string;
 }
 export interface NaifDatagridBulkEvent {
@@ -1653,7 +1681,7 @@ interface CellView {
     text: string | null;
     unit: string | null;
     sub: string | null;
-    tone: NaifDatagridTone | null;
+    status: NaifDatagridStatus | null;
     meter: number | null;
     threshold: number | null;
     over: boolean;
@@ -1684,6 +1712,7 @@ interface BodySegment<T> {
   input ariaLabel
   input ariaLabelledby
   input noun
+  input dense
   input compact
   input singleLine
   input flush
@@ -1691,7 +1720,7 @@ interface BodySegment<T> {
   input emptyText
   input verticalAlign
   input sortMark
-  input rowTone
+  input rowStatus
   input rowState
   input sections
   input fixedHeader
@@ -1710,6 +1739,7 @@ interface BodySegment<T> {
   input selectedIds
   input selectedId
   input bulkActions
+  input rowActions
   input filtering
   input quickFilter
   input filters
@@ -1735,6 +1765,7 @@ interface BodySegment<T> {
   output selectedIdChange (selectedId)
   output selectionChange
   output bulkAction
+  output rowAction
   output quickFilterChange (quickFilter)
   output filtersChange (filters)
   output scopeChange (scope)
@@ -1762,6 +1793,7 @@ export declare class NaifDatagrid<T = any> {
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
     readonly noun: import("@angular/core").InputSignal<string>;
+    readonly dense: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly compact: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly singleLine: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1769,7 +1801,7 @@ export declare class NaifDatagrid<T = any> {
     readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly verticalAlign: import("@angular/core").InputSignal<"middle" | "top">;
     readonly sortMark: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly rowTone: import("@angular/core").InputSignal<((row: T) => NaifDatagridTone | null | undefined) | null>;
+    readonly rowStatus: import("@angular/core").InputSignal<((row: T) => NaifDatagridStatus | null | undefined) | null>;
     readonly rowState: import("@angular/core").InputSignal<((row: T) => string | null | undefined) | null>;
     readonly sections: import("@angular/core").InputSignal<((row: T) => NaifDatagridSection | null | undefined) | null>;
     readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
@@ -1792,6 +1824,11 @@ export declare class NaifDatagrid<T = any> {
     readonly selectionChange: import("@angular/core").OutputEmitterRef<T[]>;
     readonly bulkActions: import("@angular/core").InputSignal<readonly NaifDatagridBulkAction[]>;
     readonly bulkAction: import("@angular/core").OutputEmitterRef<NaifDatagridBulkEvent>;
+    readonly rowActions: import("@angular/core").InputSignal<((row: T) => NaifMenuItem[]) | null>;
+    readonly rowAction: import("@angular/core").OutputEmitterRef<{
+        row: T;
+        item: NaifMenuItem;
+    }>;
     readonly filtering: import("@angular/core").InputSignal<NaifDatagridFiltering>;
     readonly quickFilter: import("@angular/core").ModelSignal<string>;
     readonly filters: import("@angular/core").ModelSignal<NaifDatagridFilters>;
@@ -2015,6 +2052,7 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
   input side
   input size
   input title
+  input dismissible
   input dismissable
   input ariaLabel
   input closeLabel
@@ -2027,7 +2065,8 @@ export declare class NaifDrawer {
     readonly side: import("@angular/core").InputSignal<NaifDrawerSide>;
     readonly size: import("@angular/core").InputSignal<NaifDrawerSize>;
     readonly title: import("@angular/core").InputSignal<string>;
-    readonly dismissable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dismissible: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly dismissable: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -2235,9 +2274,11 @@ interface Moment {
   input variant
   input noun
   input title
+  input level
   input titleLevel
   input description
   input icon
+  input status
   input tone
   input size
   input query
@@ -2263,9 +2304,11 @@ export declare class NaifEmptyState {
     readonly variant: InputSignal<NaifEmptyVariant | NaifEmptyVariantExtra>;
     readonly noun: InputSignal<string>;
     readonly title: InputSignal<string>;
-    readonly titleLevel: InputSignal<2 | 3 | 4 | 5 | 6 | null>;
+    readonly level: InputSignal<2 | 3 | 4 | 5 | 6 | null | undefined>;
+    readonly titleLevel: InputSignal<2 | 3 | 4 | 5 | 6 | null | undefined>;
     readonly description: InputSignal<string>;
     readonly icon: InputSignal<NaifIconKey | ''>;
+    readonly status: InputSignal<NaifStatus | undefined>;
     readonly tone: InputSignal<string>;
     readonly size: InputSignal<"md" | "sm">;
     readonly query: InputSignal<string>;
@@ -3123,13 +3166,7 @@ export interface NaifLedgerText {
 }
 export declare const NAIF_LEDGER_TEXT_EN: NaifLedgerText;
 export declare const NAIF_LEDGER_TEXT: InjectionToken<NaifLedgerText>;
-export interface NaifLedgerTextOverrides {
-    lang?: string;
-    columns?: Partial<NaifLedgerText['columns']>;
-    states?: Partial<NaifLedgerText['states']>;
-    units?: Partial<NaifLedgerText['units']>;
-}
-export declare function provideNaifLedgerText(text: NaifLedgerTextOverrides): Provider;
+export declare function provideNaifLedgerText(text: Partial<NaifLedgerText>): Provider;
 export declare function naifLedgerDays(options?: {
     locale?: string;
     now?: Date;
@@ -3145,15 +3182,15 @@ interface EntryView {
 @Component
   selector: "naif-ledger"
   input entries
-  input label
-  input labelledby
+  input ariaLabel
+  input ariaLabelledby
   input noun
   input empty
   input columns
   input days
   input now
   input loading
-  input framed
+  input flush
   input fixedHeader
   input maxHeight
   input minWidth
@@ -3161,20 +3198,25 @@ interface EntryView {
   input words
 export declare class NaifLedger {
     readonly entries: import("@angular/core").InputSignal<readonly NaifLedgerEntry[]>;
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly labelledby: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
     readonly noun: import("@angular/core").InputSignal<string>;
     readonly empty: import("@angular/core").InputSignal<string>;
     readonly columns: import("@angular/core").InputSignal<readonly NaifLedgerColumn[]>;
     readonly days: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly now: import("@angular/core").InputSignal<Date | null>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
     readonly maxHeight: import("@angular/core").InputSignal<string>;
     readonly minWidth: import("@angular/core").InputSignal<string>;
     readonly rowState: import("@angular/core").InputSignal<((entry: NaifLedgerEntry) => string | null | undefined) | null>;
-    readonly words: import("@angular/core").InputSignal<NaifLedgerTextOverrides | null>;
+    readonly words: import("@angular/core").InputSignal<{
+        lang?: string;
+        columns?: Partial<NaifLedgerText["columns"]>;
+        states?: Partial<NaifLedgerText["states"]>;
+        units?: Partial<NaifLedgerText["units"]>;
+    } | null>;
     constructor();
 }
 ```
@@ -3484,11 +3526,15 @@ export interface NaifMenubarPick {
 @Component
   selector: "naif-menubar"
   input menus required
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  output select
   output picked
 export declare class NaifMenubar {
     readonly menus: import("@angular/core").InputSignal<readonly NaifMenubarItem[]>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifMenubarPick>;
     readonly picked: import("@angular/core").OutputEmitterRef<NaifMenubarPick>;
 }
 ```
@@ -3615,10 +3661,10 @@ export declare class NaifModal {
 }
 @Component
   selector: "naif-modal-footer"
-  input note
+  input description
   content *
 export declare class NaifModalFooter {
-    readonly note: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
 }
 ```
 
@@ -3772,6 +3818,8 @@ type PageToken = number | 'dots';
   selector: "naif-pagination"
   input prevLabel
   input nextLabel
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   input regionLabel
   input pageLabel
   input total required
@@ -3781,6 +3829,8 @@ type PageToken = number | 'dots';
 export declare class NaifPagination {
     readonly prevLabel: import("@angular/core").InputSignal<string>;
     readonly nextLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string>;
     readonly regionLabel: import("@angular/core").InputSignal<string>;
     readonly pageLabel: import("@angular/core").InputSignal<string>;
     readonly total: import("@angular/core").InputSignal<number>;
@@ -4275,7 +4325,7 @@ export interface NaifSegmentedOption<T = unknown> {
     countStatus?: NaifStatus;
     countLabel?: (count: number) => string;
     disabled?: boolean;
-    tone?: 'warning' | 'critical';
+    status?: 'warning' | 'critical';
     disabledReason?: string;
 }
 export type NaifSegmentedSize = NaifControlSize;
@@ -4613,13 +4663,15 @@ export declare class NaifSignIn {
 export type NaifSignpostPosition = 'top' | 'bottom' | 'left' | 'right';
 @Component
   selector: "naif-signpost"
+  input placement
   input position
   input ariaLabel
   input inline
   content [naifSignpostTrigger]
   content *
 export declare class NaifSignpost {
-    readonly position: import("@angular/core").InputSignal<NaifSignpostPosition>;
+    readonly placement: import("@angular/core").InputSignal<NaifSignpostPosition | undefined>;
+    readonly position: import("@angular/core").InputSignal<NaifSignpostPosition | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly open: import("@angular/core").WritableSignal<boolean>;
@@ -4639,13 +4691,15 @@ export type NaifSpeedDialDirection = 'up' | 'down' | 'left' | 'right';
 @Component
   selector: "naif-speed-dial"
   input icon
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   input direction
   input inline
   content *
 export declare class NaifSpeedDial {
     readonly icon: InputSignal<NaifIconKey>;
     readonly ariaLabel: InputSignal<string>;
+    readonly ariaLabelAttribute: InputSignal<string>;
     readonly direction: InputSignal<NaifSpeedDialDirection>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly open: import("@angular/core").Signal<boolean>;
@@ -4668,6 +4722,7 @@ export declare class NaifSpeedDial {
   input maxSize
   input collapsible
   input collapsed
+  input orientation
   input vertical
   input gutterLabel
   input collapsedLabel
@@ -4685,7 +4740,8 @@ export declare class NaifSplitter {
     readonly maxSize: import("@angular/core").InputSignal<number | null>;
     readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly collapsed: import("@angular/core").ModelSignal<boolean>;
-    readonly vertical: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical" | undefined>;
+    readonly vertical: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
     readonly gutterLabel: import("@angular/core").InputSignal<string>;
     readonly collapsedLabel: import("@angular/core").InputSignal<string>;
     readonly step: import("@angular/core").InputSignal<number>;
@@ -4857,11 +4913,7 @@ export interface NaifStateCompareText {
 }
 export declare const NAIF_STATE_COMPARE_TEXT_EN: NaifStateCompareText;
 export declare const NAIF_STATE_COMPARE_TEXT: InjectionToken<NaifStateCompareText>;
-export declare function provideNaifStateCompareText(text: Partial<Omit<NaifStateCompareText, 'columns' | 'summary' | 'terms'> & {
-    columns: Partial<NaifStateCompareText['columns']>;
-    summary: Partial<NaifStateCompareText['summary']>;
-    terms: Partial<NaifStateCompareText['terms']>;
-}>): Provider;
+export declare function provideNaifStateCompareText(text: Partial<NaifStateCompareText>): Provider;
 export interface NaifStateProperty<V = unknown> {
     id?: NaifDatagridId;
     name: string;
@@ -4876,7 +4928,8 @@ export interface NaifStateProperty<V = unknown> {
     since?: Date | string | null;
     stale?: boolean;
     asOf?: Date | string | null;
-    busy?: boolean | number;
+    loading?: boolean | number;
+    disabled?: boolean;
     disabledReason?: string;
 }
 interface Shown {
@@ -4902,14 +4955,15 @@ interface Row<V> {
   selector: "naif-state-compare"
   input properties
   input equals
-  input label
-  input labelledby
+  input ariaLabel
+  input ariaLabelledby
   input reconciledAt
   input reconciling
+  input reconcileDisabled
   input reconcileDisabledReason
-  input density
+  input dense
   input loading
-  input framed
+  input flush
   input rowState
   output apply
   output remediate
@@ -4918,14 +4972,15 @@ interface Row<V> {
 export declare class NaifStateCompare<V = unknown> {
     readonly properties: import("@angular/core").InputSignal<readonly NaifStateProperty<V>[]>;
     readonly equals: import("@angular/core").InputSignal<NaifStateEquals<V>>;
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly labelledby: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
     readonly reconciledAt: import("@angular/core").InputSignal<string | Date | null | undefined>;
     readonly reconciling: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly reconcileDisabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly reconcileDisabledReason: import("@angular/core").InputSignal<string>;
-    readonly density: import("@angular/core").InputSignal<NaifDensityMode | undefined>;
+    readonly dense: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly rowState: import("@angular/core").InputSignal<((property: NaifStateProperty<V>) => string | null | undefined) | null>;
     readonly apply: import("@angular/core").OutputEmitterRef<NaifStateProperty<V>>;
     readonly remediate: import("@angular/core").OutputEmitterRef<NaifStateProperty<V>>;
@@ -4972,12 +5027,16 @@ export type NaifStatusDotSize = 'sm' | 'md';
 @Component
   selector: "naif-status-dot"
   input status
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   input label
   input size
   input pulse
   input variant
 export declare class NaifStatusDot {
     readonly status: import("@angular/core").InputSignal<NaifStatus | NaifStatusExtra>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly size: import("@angular/core").InputSignal<NaifStatusDotSize>;
     readonly pulse: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -5245,6 +5304,7 @@ export interface NaifText {
     breadcrumb: string;
     moreLevels: string;
     sections: string;
+    confirm: string;
     typeToConfirm: {
         head: string;
         tail: string;
@@ -5578,24 +5638,24 @@ export interface NaifToastRef {
     update(changes: NaifToastChanges): void;
     dismiss(): void;
 }
-export interface NaifToastsConfig {
+export interface NaifToastDefaults {
     overflow?: () => void;
-    dismissLabel?: string;
+    closeLabel?: string;
     moreLabel?: (count: number) => string;
 }
-export declare const NAIF_TOASTS_CONFIG: InjectionToken<NaifToastsConfig>;
-export declare function provideNaifToasts(config: NaifToastsConfig): Provider;
+export declare const NAIF_TOAST_DEFAULTS: InjectionToken<NaifToastDefaults>;
+export declare function provideNaifToastDefaults(defaults: NaifToastDefaults): Provider;
 @Component
   selector: "naif-toast"
   input toast required
-  input dismissLabel
+  input closeLabel
   output closed
   output activated
 export declare class NaifToastItem {
     readonly toast: import("@angular/core").InputSignal<NaifToastOptions & {
         message: string;
     }>;
-    readonly dismissLabel: import("@angular/core").InputSignal<string>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
     readonly activated: import("@angular/core").OutputEmitterRef<NaifToastAction>;
 }
@@ -5604,7 +5664,7 @@ export declare class NaifToastService {
     readonly history: Signal<NaifNotification[]>;
     readonly unreadCount: Signal<number>;
     constructor();
-    configure(config: NaifToastsConfig): void;
+    configure(defaults: NaifToastDefaults): void;
     show(message: string, options?: NaifToastOptions): number;
     info(message: string, duration?: number): number;
     success(message: string, duration?: number): number;
@@ -5621,10 +5681,14 @@ export declare class NaifToastService {
 }
 @Component
   selector: "naif-toast-outlet"
+  input ariaLabel
   input regionLabel
+  input closeLabel
   input dismissLabel
 export declare class NaifToastOutlet {
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly regionLabel: import("@angular/core").InputSignal<string>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly dismissLabel: import("@angular/core").InputSignal<string>;
     constructor();
 }
@@ -5713,10 +5777,12 @@ export declare class NaifTooltips implements OnDestroy {
 @Directive
   selector: "[naifTooltip]"
   input naifTooltip (text)
+  input placement
   input tooltipPosition
 export declare class NaifTooltip {
     readonly text: import("@angular/core").InputSignal<string | null | undefined>;
-    readonly tooltipPosition: import("@angular/core").InputSignal<NaifTooltipPosition>;
+    readonly placement: import("@angular/core").InputSignal<NaifTooltipPosition | undefined>;
+    readonly tooltipPosition: import("@angular/core").InputSignal<NaifTooltipPosition | undefined>;
     constructor();
 }
 export declare function injectNaifTooltip(anchor: () => HTMLElement | null | undefined, text: () => string | null | undefined, order?: number): string;
@@ -5741,6 +5807,7 @@ export interface NaifTourStep {
   input inline
   output openChange (open)
   output finished
+  output closed
   output dismissed
 export declare class NaifTour {
     readonly open: import("@angular/core").ModelSignal<boolean>;
@@ -5751,6 +5818,7 @@ export declare class NaifTour {
     readonly doneLabel: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly finished: import("@angular/core").OutputEmitterRef<void>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
     readonly dismissed: import("@angular/core").OutputEmitterRef<void>;
     constructor();
     close(): void;
@@ -5779,6 +5847,7 @@ export interface NaifTransferMove {
   input sourceLabel
   input targetLabel
   input searchPlaceholder
+  input emptyText
   input emptyLabel
   input assignLabel
   input unassignLabel
@@ -5791,6 +5860,7 @@ export declare class NaifTransfer {
     readonly sourceLabel: import("@angular/core").InputSignal<string>;
     readonly targetLabel: import("@angular/core").InputSignal<string>;
     readonly searchPlaceholder: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly emptyLabel: import("@angular/core").InputSignal<string>;
     readonly assignLabel: import("@angular/core").InputSignal<string>;
     readonly unassignLabel: import("@angular/core").InputSignal<string>;

@@ -171,18 +171,9 @@ export class NaifCellDef {
     @if (!rows().length) {
       <div class="naif-table__message">
         @if (loading()) {
-          <naif-empty-state
-            [titleLevel]="null"
-            variant="loading"
-            [delayed]="false"
-            [line]="false"
-          />
+          <naif-empty-state [level]="null" variant="loading" [delayed]="false" [line]="false" />
         } @else {
-          <naif-empty-state
-            [titleLevel]="null"
-            variant="empty"
-            [title]="emptyText() || words.noData"
-          />
+          <naif-empty-state [level]="null" variant="empty" [title]="emptyText() || words.noData" />
         }
       </div>
     }

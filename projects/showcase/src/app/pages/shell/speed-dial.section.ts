@@ -41,7 +41,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="row">
-            <naif-speed-dial icon="plus" aria-label="Create" direction="up">
+            <naif-speed-dial icon="plus" ariaLabel="Create" direction="up">
               <button
                 naif-button
                 variant="flat"
@@ -103,7 +103,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="row row--open">
             @for (d of directions; track d) {
-              <naif-speed-dial inline icon="plus" [aria-label]="'Create, ' + d" [direction]="d">
+              <naif-speed-dial inline icon="plus" [ariaLabel]="'Create, ' + d" [direction]="d">
                 <button
                   naif-button
                   variant="flat"
@@ -143,7 +143,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'Buton ve eylemleri; içerik sayfanın adlı butonları',
           ],
           ['icon', 'NaifIconKey', 'ellipsis', 'Kapalıyken butonun simgesi'],
-          ['aria-label', 'string', 'Actions', 'Butonun adı'],
+          ['ariaLabel', 'string', 'Actions', 'Butonun adı; aria-label da olur'],
           [
             'direction',
             'up · down · left · right',

@@ -2,9 +2,10 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifLedger } from './ledger';
 import {
+  NAIF_LEDGER_TEXT_EN,
   NaifLedgerColumn,
   NaifLedgerEntry,
-  NaifLedgerTextOverrides,
+  NaifLedgerText,
   naifDuration,
   naifLedgerDays,
   provideNaifLedgerText,
@@ -67,7 +68,7 @@ const HISTORY: NaifLedgerEntry[] = [
 @Component({
   imports: [NaifLedger],
   template: `<naif-ledger
-    label="Activity history"
+    ariaLabel="Activity history"
     [entries]="entries()"
     [columns]="columns()"
     [days]="days()"
@@ -88,7 +89,11 @@ class Host {
   ]);
   readonly days = signal(true);
   readonly empty = signal('');
-  readonly words = signal<NaifLedgerTextOverrides | null>(null);
+  readonly words = signal<{
+    lang?: string;
+    columns?: Partial<NaifLedgerText['columns']>;
+    states?: Partial<NaifLedgerText['states']>;
+  } | null>(null);
   readonly now = NOW;
 }
 
@@ -124,6 +129,24 @@ describe('NaifLedger', () => {
     expect(ledger().getAttribute('lang'), 'the LABELs uppercase in the words’ language').toBe('en');
     expect(el.querySelector('.naif-datagrid__toolbar'), 'no toolbar').toBeNull();
     expect(el.querySelector('.naif-datagrid__footer'), 'no footer').toBeNull();
+  });
+
+  it('framed by default; flush in another sheet; named by a heading with ariaLabelledby', () => {
+    @Component({
+      imports: [NaifLedger],
+      template: `<h3 id="tasks-h">All tasks</h3>
+        <naif-ledger flush ariaLabelledby="tasks-h" [entries]="[]" />`,
+    })
+    class Flush {}
+    const fixture = TestBed.createComponent(Flush);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('naif-datagrid')!.classList).toContain('naif-datagrid--frameless');
+    expect(el.querySelector('table')!.getAttribute('aria-labelledby')).toBe('tasks-h');
+    const { el: framed } = setup();
+    expect(framed.querySelector('naif-datagrid')!.classList).not.toContain(
+      'naif-datagrid--frameless',
+    );
   });
 
   it('says its order: the time column is newest first (aria-sort, §6)', () => {
@@ -291,9 +314,9 @@ describe('NaifLedger', () => {
       providers: [
         provideNaifLedgerText({
           lang: 'tr',
-          columns: { at: 'Saat', event: 'Olay' },
-          states: { done: 'Başarılı' },
-          units: { s: 'sn' },
+          columns: { ...NAIF_LEDGER_TEXT_EN.columns, at: 'Saat', event: 'Olay' },
+          states: { ...NAIF_LEDGER_TEXT_EN.states, done: 'Başarılı' },
+          units: { ...NAIF_LEDGER_TEXT_EN.units, s: 'sn' },
         }),
       ],
     });
@@ -310,7 +333,9 @@ describe('NaifLedger', () => {
 
   it('takes words of its own over the provided ones, and gives them back', () => {
     TestBed.configureTestingModule({
-      providers: [provideNaifLedgerText({ lang: 'tr', units: { s: 'sn' } })],
+      providers: [
+        provideNaifLedgerText({ lang: 'tr', units: { ...NAIF_LEDGER_TEXT_EN.units, s: 'sn' } }),
+      ],
     });
     const { fixture, settle, ledger, heads, row, cells } = setup();
     fixture.componentInstance.words.set({

@@ -28,6 +28,10 @@ import {
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
+/** A boolean attribute that may be left unset: `undefined` stays `undefined`. */
+function maybeBoolean(value: unknown): boolean | undefined {
+  return value === undefined ? undefined : booleanAttribute(value);
+}
 /** Marks the drawer's footer, its actions: `<ng-container naifDrawerFooter>…</ng-container>`. */
 @Directive({ selector: '[naifDrawerFooter]' })
 export class NaifDrawerFooter {}
@@ -65,9 +69,10 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
  *
  * Focus goes to the first thing in it that takes focus (the ×, when there is
  * one) or to the sheet itself, goes round inside it with Tab, and goes back
- * to what had it when the drawer closes. A `dismissable` drawer (the
+ * to what had it when the drawer closes. A `dismissible` drawer (the
  * default) closes with Esc, the × and a press on the scrim; one that is not
  * has no × and stays until the page closes it — from its own footer.
+ * UIStruct's `dismissable` is the same (K-62).
  *
  * `inline` draws it open in the flow of the page, not modal — for
  * documentation and tests.
@@ -91,12 +96,12 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
       (cancel)="onCancel($event)"
       (close)="onPlatformClose()"
     >
-      @if (title() || dismissable()) {
+      @if (title() || isDismissible()) {
         <div class="naif-drawer__head">
           @if (title()) {
             <h2 class="naif-drawer__title">{{ title() }}</h2>
           }
-          @if (dismissable()) {
+          @if (isDismissible()) {
             <button
               naif-button
               class="naif-drawer__close"
@@ -271,8 +276,17 @@ export class NaifDrawer {
   readonly size = input<NaifDrawerSize>('md');
   /** The head's title, and the drawer's name. */
   readonly title = input('');
-  /** The ×, Esc and a press on the scrim close it; without, only the page does. */
-  readonly dismissable = input(true, { transform: booleanAttribute });
+  /** The ×, Esc and a press on the scrim close it (the default); `false`: only the page does. */
+  readonly dismissible = input<boolean | undefined, unknown>(undefined, {
+    transform: maybeBoolean,
+  });
+  /** UIStruct's name for {@link dismissible}. */
+  readonly dismissable = input<boolean | undefined, unknown>(undefined, {
+    transform: maybeBoolean,
+  });
+  protected readonly isDismissible = computed(
+    () => this.dismissible() ?? this.dismissable() ?? true,
+  );
   /** The drawer's name when it has no title. Empty: the words' "Panel". */
   readonly ariaLabel = input('');
   /** The ×'s name. Empty: the words' "Close". */
@@ -345,7 +359,7 @@ export class NaifDrawer {
       const t = event.target;
       if (t instanceof HTMLInputElement && t.type === 'search' && t.value) return;
       event.preventDefault();
-      if (this.dismissable()) this.close();
+      if (this.isDismissible()) this.close();
     } else if (event.key === 'Tab') {
       naifWrapTab(event, this.panel().nativeElement);
     }
@@ -354,7 +368,7 @@ export class NaifDrawer {
   /** The platform asks to close (Esc in the top layer, a back gesture). */
   protected onCancel(event: Event): void {
     event.preventDefault();
-    if (this.dismissable()) this.close();
+    if (this.isDismissible()) this.close();
   }
 
   /** The platform closed it by itself (a form with method="dialog", a forced close). */
@@ -375,6 +389,6 @@ export class NaifDrawer {
   protected onClick(event: MouseEvent): void {
     const scrim = this.pressOnScrim && naifOnScrim(event, this.panel().nativeElement);
     this.pressOnScrim = false;
-    if (scrim && this.dismissable()) this.close();
+    if (scrim && this.isDismissible()) this.close();
   }
 }

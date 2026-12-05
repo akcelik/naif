@@ -40,12 +40,17 @@ const MENUS: NaifMenubarItem[] = [
 @Component({
   imports: [NaifMenubar],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<naif-menubar [menus]="menus" (picked)="picks.push($event)" />
+  template: `<naif-menubar
+      [menus]="menus"
+      (select)="picks.push($event)"
+      (picked)="uiPicks.push($event)"
+    />
     <button id="after">After</button>`,
 })
 class Host {
   menus = MENUS;
   picks: NaifMenubarPick[] = [];
+  uiPicks: NaifMenubarPick[] = [];
 }
 
 function setup() {
@@ -174,7 +179,7 @@ describe('NaifMenubar', () => {
     expect(tops()[1].getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('runs an entry: its action, then picked, and the menu closes to its title', () => {
+  it('runs an entry: its action, then select (and UIStruct’s picked), and the menu closes', () => {
     const { tops, settle, items, host } = setup();
     tops()[0].click();
     settle();
@@ -184,6 +189,7 @@ describe('NaifMenubar', () => {
     expect(host.picks.map((p) => [p.menu.id, p.item.label])).toEqual([
       ['file', 'New virtual machine'],
     ]);
+    expect(host.uiPicks).toEqual(host.picks);
     expect(tops()[0].getAttribute('aria-expanded')).toBe('false');
     expect(active()).toBe(tops()[0]);
   });
@@ -201,16 +207,16 @@ describe('NaifMenubar', () => {
     expect(items(0)[3].classList).toContain('naif-dropdown-item--critical');
   });
 
-  it('takes a reason given alone as unavailable, as Naif’s data says it (K-59)', () => {
+  it('never takes a reason given alone as unavailable (K-64)', () => {
     const { tops, settle, items, host } = setup();
     tops()[2].click();
     settle();
-    const off = items(2)[1];
-    expect(off.getAttribute('aria-disabled')).toBe('true');
-    expect(off.textContent).toContain('Feedback is off for this console');
-    off.click();
+    const alone = items(2)[1];
+    expect(alone.getAttribute('aria-disabled')).toBeNull();
+    expect(alone.textContent).not.toContain('Feedback is off for this console');
+    alone.click();
     settle();
-    expect(host.picks.length).toBe(0);
+    expect(host.picks.map((p) => p.item.label)).toEqual(['Send feedback']);
   });
 
   it('gives an entry with a submenu no pick of its own', () => {

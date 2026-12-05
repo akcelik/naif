@@ -97,6 +97,17 @@ describe('NaifCheckbox', () => {
     expect(hosts[0].classList).toContain('naif-checkbox--off');
   });
 
+  it('a reason alone never disables the box (K-64)', () => {
+    const { fixture, host, input } = setup();
+    host.reason.set('Requires Compute Operator role');
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-disabled')).toBeNull();
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+    input.click();
+    fixture.detectChanges();
+    expect(host.checked()).toBe(true);
+  });
+
   it('a reason keeps the box focusable, says why and blocks the change', () => {
     const { fixture, host, hosts, input } = setup();
     host.disabled.set(true);

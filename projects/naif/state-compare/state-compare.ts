@@ -27,7 +27,6 @@ import {
 } from '@akcelik/naif/datagrid';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
-import { NaifDensityMode } from '@akcelik/naif/theme';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -69,8 +68,13 @@ export interface NaifStateProperty<V = unknown> {
   /** When it was last observed: "Unknown · as of 11:46". */
   asOf?: Date | string | null;
   /** The row's action is running: `true`, or its progress 0–100. */
-  busy?: boolean | number;
-  /** The row's action is not allowed, and why — it stays, `aria-disabled`, the reason in its tooltip. */
+  loading?: boolean | number;
+  /** The row's action is not allowed: it stays, `aria-disabled`; `disabledReason` says why. */
+  disabled?: boolean;
+  /**
+   * Why the row's action is not allowed, in its tooltip while it is
+   * `disabled`. A reason alone never disables (K-64).
+   */
   disabledReason?: string;
 }
 
@@ -115,7 +119,7 @@ const ACTION = 'naif-state-compare__act';
  * comparison rule (`naifStateCompare`) gives each row its state, its
  * highlighted cell and its action.
  *
- *   <naif-state-compare label="Configuration state" [properties]="props()"
+ *   <naif-state-compare ariaLabel="Configuration state" [properties]="props()"
  *       [reconciledAt]="reconciled()" (apply)="apply($event)"
  *       (remediate)="remediate($event)" (reconcile)="reconcileAll()"
  *       (history)="openHistory()" />
@@ -162,17 +166,17 @@ const ACTION = 'naif-state-compare__act';
     NaifTooltip,
   ],
   template: `<naif-datagrid
-      [ariaLabel]="label()"
-      [ariaLabelledby]="labelledby()"
+      [ariaLabel]="ariaLabel()"
+      [ariaLabelledby]="ariaLabelledby()"
       [noun]="text.noun"
       [columns]="columns"
       [rows]="rows()"
       [rowId]="byId"
       [rowName]="nameOf"
       [rowState]="shownState()"
-      [compact]="density() === 'compact'"
+      [dense]="dense()"
       [loading]="loading()"
-      [flush]="!framed()"
+      [flush]="flush()"
       [labels]="{ actions: text.columns.action }"
     >
       <span naifDatagridActionBar class="naif-state-compare__summary" aria-live="polite">
@@ -204,7 +208,7 @@ const ACTION = 'naif-state-compare__act';
           naif-button
           variant="primary"
           [loading]="reconciling()"
-          [disabled]="!!reconcileDisabledReason()"
+          [disabled]="reconcileDisabled()"
           [disabledReason]="reconcileDisabledReason()"
           (click)="reconcile.emit()"
         >
@@ -292,8 +296,8 @@ const ACTION = 'naif-state-compare__act';
             class="naif-state-compare__act"
             [attr.data-naif-row]="r.id"
             [attr.aria-label]="actionWord(action) + ' ' + r.property.name"
-            [loading]="r.property.busy ?? false"
-            [disabled]="!!r.property.disabledReason"
+            [loading]="r.property.loading ?? false"
+            [disabled]="!!r.property.disabled"
             [disabledReason]="r.property.disabledReason ?? ''"
             (click)="act(r, action)"
           >
@@ -439,21 +443,23 @@ export class NaifStateCompare<V = unknown> {
   /** When two layer values are the same; a property's own `equals` comes first. */
   readonly equals = input<NaifStateEquals<V>>(naifStateEquals);
   /** The table's accessible name ("Configuration state"). */
-  readonly label = input('');
+  readonly ariaLabel = input('');
   /** Or the id of the heading that names it. */
-  readonly labelledby = input('');
+  readonly ariaLabelledby = input('');
   /** When the last reconcile ran: "reconciled 11:40", the UTC instant in the tooltip. */
   readonly reconciledAt = input<Date | string | null | undefined>(undefined);
   /** A reconcile is running: Reconcile now shows it. */
   readonly reconciling = input(false, { transform: booleanAttribute });
-  /** Reconcile now is not allowed, and why. */
+  /** Reconcile now is not allowed; `reconcileDisabledReason` says why. */
+  readonly reconcileDisabled = input(false, { transform: booleanAttribute });
+  /** Why Reconcile now is not allowed, said while `reconcileDisabled`. */
   readonly reconcileDisabledReason = input('');
-  /** `comfortable` or `compact`, written as `data-naif-density` on the grid; unset follows the page. */
-  readonly density = input<NaifDensityMode | undefined>(undefined);
+  /** Dense rows: `data-naif-density="compact"` on the grid; without it the grid follows the page. */
+  readonly dense = input(false, { transform: booleanAttribute });
   /** The observations are being fetched: the grid's loading line, after its delay. */
   readonly loading = input(false, { transform: booleanAttribute });
-  /** The sheet's own frame; false when it lies in another sheet. */
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** No frame of its own: it lies in another sheet. */
+  readonly flush = input(false, { transform: booleanAttribute });
   /** A row's documented state (`hover`), written as `data-naif-state`. */
   readonly rowState = input<((property: NaifStateProperty<V>) => string | null | undefined) | null>(
     null,
@@ -490,7 +496,7 @@ export class NaifStateCompare<V = unknown> {
       width: '17%',
       separated: true,
       value: (r) => (r.comparison.highlight.configured ? this.text.notApplied : r.configured.text),
-      tone: (r) => (r.comparison.highlight.configured ? 'accent' : null),
+      status: (r) => (r.comparison.highlight.configured ? 'accent' : null),
     },
     {
       key: 'observed',
@@ -498,7 +504,7 @@ export class NaifStateCompare<V = unknown> {
       width: '17%',
       separated: true,
       value: (r) => r.observed.text,
-      tone: (r) =>
+      status: (r) =>
         r.comparison.highlight.observed ? 'warning' : r.property.stale ? 'muted' : null,
     },
     {

@@ -149,7 +149,7 @@ const REASON = 'Requires Compute Operator role';
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
+            'disabled iken: aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
           ],
           ['ariaLabel', 'string', '—', 'Görünür etiket yokken (datagrid satırı); aria-label da'],
           ['description', 'string', '—', 'Sözün altında sessiz satır; adın ardından okunur'],
@@ -215,7 +215,10 @@ const REASON = 'Requires Compute Operator role';
             <naif-radio value="quick" description="The VM is saved, moved and resumed."
               >Quick migration</naif-radio
             >
-            <naif-radio value="storage" disabledReason="Requires Hyper-V Administrator role"
+            <naif-radio
+              value="storage"
+              disabled
+              disabledReason="Requires Hyper-V Administrator role"
               >Storage migration</naif-radio
             >
           </naif-radio-group>
@@ -245,6 +248,7 @@ const REASON = 'Requires Compute Operator role';
               value="pinned"
               icon="pin"
               description="It stays where it is."
+              disabled
               disabledReason="Requires Hyper-V Administrator role"
               >Pinned</naif-radio
             >
@@ -280,7 +284,7 @@ const REASON = 'Requires Compute Operator role';
             'radio · disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; seçim ona geçmez',
+            'disabled iken: aria-disabled + Naif tooltip; seçim ona geçmez',
           ],
         ]"
       />
@@ -339,7 +343,10 @@ const REASON = 'Requires Compute Operator role';
               >Live migrate on maintenance</naif-toggle
             >
             <naif-toggle [(checked)]="autoRemediate">Auto-remediate</naif-toggle>
-            <naif-toggle [checked]="true" disabledReason="Requires Hyper-V Administrator role"
+            <naif-toggle
+              [checked]="true"
+              disabled
+              disabledReason="Requires Hyper-V Administrator role"
               >Maintenance window</naif-toggle
             >
           </div>
@@ -359,7 +366,7 @@ const REASON = 'Requires Compute Operator role';
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
+            'disabled iken: aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
           ],
           ['ariaLabel', 'string', '—', 'Görünür etiket yokken; aria-label da'],
           ['description', 'string', '—', 'Sözün altında sessiz satır; adın ardından okunur'],
@@ -447,6 +454,7 @@ const REASON = 'Requires Compute Operator role';
               ariaLabel="Retention"
               [options]="retentions"
               value="30"
+              disabled
               disabledReason="Requires Backup Admin role"
             />
           </div>
@@ -520,6 +528,7 @@ const REASON = 'Requires Compute Operator role';
               round
               [options]="themes"
               value="light"
+              disabled
               disabledReason="Tema yönetici tarafından sabitlendi"
             />
           </div>
@@ -548,7 +557,7 @@ const REASON = 'Requires Compute Operator role';
         [rows]="[
           [
             'options',
-            '{ value, label, icon?, count?, countStatus?, countLabel?, tone?, disabled?, disabledReason? }[]',
+            '{ value, label, icon?, count?, countStatus?, countLabel?, status?, disabled?, disabledReason? }[]',
             '[]',
             'İki ila dört bölüm; değer türünü korur',
           ],
@@ -562,7 +571,7 @@ const REASON = 'Requires Compute Operator role';
             'disabledReason',
             'string',
             '—',
-            'Bütün bölümler aria-disabled + Naif tooltip; değer kalır',
+            'disabled iken: bütün bölümler aria-disabled + Naif tooltip; değer kalır',
           ],
           [
             'iconOnly',
@@ -662,7 +671,7 @@ export class ChoiceSection {
     { id: 'focus', label: 'Focus', checked: true, force: 'focus' },
     { id: 'disabled', label: 'Disabled', disabled: true },
     { id: 'disabled-checked', label: 'Disabled · checked', checked: true, disabled: true },
-    { id: 'reason', label: 'Yetkisiz', lang: 'tr', checked: true, reason: REASON },
+    { id: 'reason', label: 'Yetkisiz', lang: 'tr', checked: true, disabled: true, reason: REASON },
   ];
   protected readonly radioStates: State[] = [
     { id: 'unchecked', label: 'Unchecked' },
@@ -671,7 +680,7 @@ export class ChoiceSection {
     { id: 'focus', label: 'Focus', checked: true, force: 'focus' },
     { id: 'disabled', label: 'Disabled', disabled: true },
     { id: 'disabled-checked', label: 'Disabled · checked', checked: true, disabled: true },
-    { id: 'reason', label: 'Yetkisiz', lang: 'tr', reason: REASON },
+    { id: 'reason', label: 'Yetkisiz', lang: 'tr', disabled: true, reason: REASON },
   ];
   protected readonly toggleStates: State[] = [
     { id: 'off', label: 'Off' },
@@ -680,7 +689,7 @@ export class ChoiceSection {
     { id: 'focus', label: 'Focus', checked: true, force: 'focus' },
     { id: 'disabled', label: 'Disabled', disabled: true },
     { id: 'disabled-on', label: 'Disabled · on', checked: true, disabled: true },
-    { id: 'reason', label: 'Yetkisiz', lang: 'tr', checked: true, reason: REASON },
+    { id: 'reason', label: 'Yetkisiz', lang: 'tr', checked: true, disabled: true, reason: REASON },
   ];
   protected readonly segmentedStates: State[] = [
     { id: 'rest', label: 'Rest' },
@@ -730,7 +739,7 @@ export class ChoiceSection {
   ];
   protected readonly filters: NaifSegmentedOption<string>[] = [
     { value: 'all', label: 'All', count: 1284 },
-    { value: 'watch', label: 'Watch', count: 3 },
+    { value: 'warning', label: 'Warning', count: 3 },
     { value: 'critical', label: 'Critical', count: 1 },
   ];
   protected readonly filter = signal<string | null>('all');
@@ -755,7 +764,7 @@ export class ChoiceSection {
   protected readonly scopes: NaifSegmentedOption<string>[] = [
     { value: 'mine', label: 'My VMs' },
     { value: 'team', label: 'Team' },
-    { value: 'all', label: 'All tenants', disabledReason: 'Requires Auditor role' },
+    { value: 'all', label: 'All tenants', disabled: true, disabledReason: 'Requires Auditor role' },
   ];
   protected readonly scope = signal<string | null>('mine');
   protected readonly retentions: NaifSegmentedOption<string>[] = [
@@ -766,7 +775,13 @@ export class ChoiceSection {
   protected readonly layouts: NaifSegmentedOption<string>[] = [
     { value: 'table', label: 'Table', icon: 'list-view' },
     { value: 'cards', label: 'Cards', icon: 'grid' },
-    { value: 'map', label: 'Map', icon: 'globe', disabledReason: 'Requires the topology module' },
+    {
+      value: 'map',
+      label: 'Map',
+      icon: 'globe',
+      disabled: true,
+      disabledReason: 'Requires the topology module',
+    },
   ];
   protected readonly layout = signal<string | null>('table');
   protected readonly themes: NaifSegmentedOption<string>[] = [

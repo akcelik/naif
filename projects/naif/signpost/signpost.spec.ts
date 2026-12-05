@@ -9,7 +9,7 @@ import { NaifSignpost, NaifSignpostPosition, NaifSignpostTrigger } from './signp
   imports: [NaifSignpost, NaifSignpostTrigger, NaifButton],
   template: `
     <div tabindex="-1" id="page" (keydown)="pageKeys.push($any($event).key)">
-      <naif-signpost [position]="position()" ariaLabel="About live migration">
+      <naif-signpost [placement]="position()" ariaLabel="About live migration">
         <button naif-button size="sm" naifSignpostTrigger>Live migration</button>
         <h4>Live migration</h4>
         <p>Moves a running VM to another node without downtime.</p>
@@ -107,5 +107,23 @@ describe('NaifSignpost', () => {
     host.position.set('right');
     await settle(fixture);
     expect(popover.placement(), 'after in the text direction').toBe('right');
+  });
+
+  it('takes UIStruct’s position too; placement wins', async () => {
+    @Component({
+      imports: [NaifSignpost],
+      template: `
+        <naif-signpost id="ui" position="top" />
+        <naif-signpost id="both" placement="right" position="top" />
+      `,
+    })
+    class UiHost {}
+    const fixture = TestBed.createComponent(UiHost);
+    fixture.detectChanges();
+    const [ui, both] = fixture.debugElement
+      .queryAll(By.directive(NaifPopover))
+      .map((d) => d.componentInstance as NaifPopover);
+    expect(ui.placement()).toBe('top-start');
+    expect(both.placement()).toBe('right');
   });
 });

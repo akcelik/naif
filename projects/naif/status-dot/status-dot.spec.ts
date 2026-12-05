@@ -41,9 +41,13 @@ describe('NaifStatusDot', () => {
       expect(sr(create({ status }).el), status).toBe(word);
   });
 
-  it('the label overrides the word', () => {
-    const { el } = create({ status: 'success', label: 'All hosts up' });
-    expect(sr(el)).toBe('All hosts up');
+  it('ariaLabel overrides the word; so do the aria-label attribute and UIStruct’s label', () => {
+    expect(sr(create({ status: 'success', ariaLabel: 'All hosts up' }).el)).toBe('All hosts up');
+    const attribute = create({ status: 'success', 'aria-label': 'Most hosts up' }).el;
+    expect(sr(attribute)).toBe('Most hosts up');
+    expect(attribute.hasAttribute('aria-label'), 'not left on a host with no role').toBe(false);
+    expect(sr(create({ status: 'success', label: 'Some hosts up' }).el)).toBe('Some hosts up');
+    expect(sr(create({ status: 'success', ariaLabel: 'Up', label: 'Down' }).el)).toBe('Up');
   });
 
   it('the words come from NaifText, in the app’s language', () => {

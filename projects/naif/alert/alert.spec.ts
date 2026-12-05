@@ -7,11 +7,11 @@ import { NaifAlert, NaifAlertActions, NaifAlertType } from './alert';
   imports: [NaifAlert, NaifAlertActions, NaifButton],
   template: `
     <naif-alert
-      [type]="type()"
+      [status]="type()"
       [label]="label()"
       [icon]="icon()"
       [live]="live()"
-      [closable]="closable()"
+      [dismissible]="closable()"
       (closed)="closings = closings + 1"
     >
       No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
@@ -132,7 +132,7 @@ describe('NaifAlert', () => {
     expect(root.querySelector('#plain .naif-alert__action')!.children.length).toBe(0);
   });
 
-  it('closable: a × after the actions that says closed, and stays', () => {
+  it('dismissible: a × after the actions that says closed, and stays', () => {
     const { fixture, host, el } = setup();
     expect(el.querySelector('.naif-alert__close')).toBeNull();
     host.closable.set(true);
@@ -144,5 +144,40 @@ describe('NaifAlert', () => {
     fixture.detectChanges();
     expect(host.closings).toBe(1);
     expect(el.isConnected, 'the page removes it').toBe(true);
+  });
+
+  it('takes UIStruct’s names too: type, closable and dismissLabel; the canonical ones win', () => {
+    @Component({
+      imports: [NaifAlert],
+      template: `
+        <naif-alert id="ui" type="critical" closable dismissLabel="Hide">Witness lost.</naif-alert>
+        <naif-alert
+          id="both"
+          status="success"
+          type="critical"
+          [dismissible]="false"
+          closable
+          closeLabel="Close"
+          dismissLabel="Hide"
+          >Done.</naif-alert
+        >
+        <naif-alert id="label" dismissible closeLabel="Close" dismissLabel="Hide">Done.</naif-alert>
+      `,
+    })
+    class UiHost {}
+    const fixture = TestBed.createComponent(UiHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const ui = root.querySelector('#ui')!;
+    expect(ui.classList).toContain('naif-alert--critical');
+    expect(ui.getAttribute('role')).toBe('alert');
+    expect(ui.querySelector('.naif-alert__close')!.getAttribute('aria-label')).toBe('Hide');
+    const both = root.querySelector('#both')!;
+    expect(both.classList).toContain('naif-alert--success');
+    expect(both.classList).not.toContain('naif-alert--critical');
+    expect(both.querySelector('.naif-alert__close'), 'dismissible false wins').toBeNull();
+    expect(root.querySelector('#label .naif-alert__close')!.getAttribute('aria-label')).toBe(
+      'Close',
+    );
   });
 });

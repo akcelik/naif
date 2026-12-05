@@ -27,7 +27,13 @@ import {
       <button naifDropdownItem icon="ckpt" (click)="ran('checkpoint')">Create checkpoint</button>
       <naif-dropdown-divider />
       <button naifDropdownItem icon="power" critical (click)="ran('shutdown')">Shut down…</button>
-      <button naifDropdownItem icon="stop" disabledReason="operator only" (click)="ran('turnoff')">
+      <button
+        naifDropdownItem
+        icon="stop"
+        disabled
+        disabledReason="operator only"
+        (click)="ran('turnoff')"
+      >
         Turn off
       </button>
     </naif-dropdown>
@@ -496,8 +502,11 @@ describe('NaifContextMenuTrigger (K-46)', () => {
       <span naifDropdownItemDescription>2 VMs past RPO</span>
     </a>
     <a naifDropdownItem href="/recovery" [selected]="false">Site Recovery</a>
-    <a naifDropdownItem href="/admin" disabledReason="Administrators only">Administration</a>
+    <a naifDropdownItem href="/admin" disabled disabledReason="Administrators only"
+      >Administration</a
+    >
     <button naifDropdownItem>Sign out</button>
+    <button naifDropdownItem disabledReason="Exports are paused">Export</button>
   </naif-dropdown>`,
 })
 class Chooser {}
@@ -548,6 +557,13 @@ describe('NaifDropdownItem as a link and one of a set (K-55)', () => {
     const middle = new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 });
     admin.dispatchEvent(middle);
     expect(middle.defaultPrevented).toBe(true);
+  });
+
+  it('a reason alone never disables an item, nor shows (K-64)', () => {
+    const exported = chooser()[4];
+    expect(exported.getAttribute('aria-disabled')).toBeNull();
+    expect(exported.querySelector('.naif-dropdown-item__aside')).toBeNull();
+    expect(exported.hasAttribute('aria-describedby')).toBe(false);
   });
 });
 

@@ -17,7 +17,7 @@ import {
   NaifDatagrid,
   NaifDatagridColumn,
   NaifDatagridId,
-  NaifDatagridTone,
+  NaifDatagridStatus,
 } from '@akcelik/naif/datagrid';
 import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
@@ -247,7 +247,7 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
           [columns]="columns()"
           [rows]="rows()"
           [rowId]="trackBy()"
-          [rowTone]="rowTone()"
+          [rowStatus]="rowTone()"
           [paging]="{ pageSize: pageSize }"
           flush
           [loading]="loading()"
@@ -294,7 +294,7 @@ export class NaifChartFrame {
   readonly columns = input<readonly NaifDatagridColumn<any>[]>([]);
   readonly rows = input<readonly any[]>([]);
   readonly trackBy = input<(row: any) => NaifDatagridId>((row) => row.id);
-  readonly rowTone = input<((row: any) => NaifDatagridTone | null | undefined) | null>(null);
+  readonly rowTone = input<((row: any) => NaifDatagridStatus | null | undefined) | null>(null);
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
   protected readonly asOfDate = computed(() => {

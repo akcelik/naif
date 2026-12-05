@@ -131,13 +131,13 @@ const noop = () => undefined;
             'label, run(ref), keepOpen; eylemli toast süreyle kapanmaz',
           ],
           ['progress', 'number | indeterminate', '—', 'Süren iş: 2 px accent çizgi'],
-          ['provideNaifToasts', 'NaifToastsConfig', '—', 'overflow, dismissLabel, moreLabel'],
+          ['provideNaifToastDefaults', 'NaifToastDefaults', '—', 'overflow, closeLabel, moreLabel'],
           ['overflow', '() => void', '—', '“+N more” satırı; görev paneline bağlanır'],
           [
             '<naif-toast-outlet>',
             'element',
             'body’de kendiliğinden',
-            'Kabukta yerleştirilirse temayı ve dili oradan alır; regionLabel, dismissLabel',
+            'Kabukta yerleştirilirse temayı ve dili oradan alır; ariaLabel, closeLabel',
           ],
           ['--naif-toasts-bottom', 'CSS', '20px', 'Faz 3: görev çubuğunun 12 px üstü'],
         ]"

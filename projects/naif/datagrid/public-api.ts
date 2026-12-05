@@ -8,7 +8,7 @@
 export {
   type NaifDatagridId,
   type NaifRowId,
-  type NaifDatagridTone,
+  type NaifDatagridStatus,
   type NaifDatagridSortDir,
   type NaifDatagridSort,
   type NaifDatagridValue,

@@ -7,7 +7,6 @@ export {
   type NaifLedgerText,
   NAIF_LEDGER_TEXT_EN,
   NAIF_LEDGER_TEXT,
-  type NaifLedgerTextOverrides,
   provideNaifLedgerText,
   naifLedgerDays,
   naifDuration,

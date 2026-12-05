@@ -207,7 +207,7 @@ const FILTERS: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
   { id: 'stopped', label: 'Stopped', predicate: (r) => r.state !== 'Running' },
-  { id: 'drift', label: 'Drift', tone: 'warning', predicate: (r) => r.drift > 0 },
+  { id: 'drift', label: 'Drift', status: 'warning', predicate: (r) => r.drift > 0 },
 ];
 
 const BULK: NaifDatagridBulkAction[] = [
@@ -344,7 +344,8 @@ const nameOf = (r: Vm) => r.name;
                 <button
                   naifDropdownItem
                   icon="migrate"
-                  [disabledReason]="r.state === 'Running' ? '' : 'not running'"
+                  [disabled]="r.state !== 'Running'"
+                  disabledReason="not running"
                   (click)="ran('Live migrate…', r)"
                 >
                   Live migrate…
@@ -360,7 +361,7 @@ const nameOf = (r: Vm) => r.name;
                 } @else {
                   <button naifDropdownItem icon="start" (click)="ran('Start', r)">Start</button>
                 }
-                <button naifDropdownItem icon="stop" disabledReason="operator only">
+                <button naifDropdownItem icon="stop" disabled disabledReason="operator only">
                   Turn off
                 </button>
               </naif-dropdown>
@@ -377,14 +378,14 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="B"
         heading="Sık yoğunluk"
-        description='Aynı tablo compact ile: hücre 8 14, yazı 13 px. Grid kendi kutusuna data-naif-density="compact" yazar; densityToggle araç çubuğuna onu açıp kapayan düğmeyi koyar.'
+        description='Aynı tablo dense ile: hücre 8 14, yazı 13 px. Grid kendi kutusuna data-naif-density="compact" yazar; densityToggle araç çubuğuna onu açıp kapayan düğmeyi koyar.'
       >
         <ng-template>
           <div>
             <naif-datagrid
               ariaLabel="Virtual machines, compact"
               noun="virtual machines"
-              compact
+              dense
               densityToggle
               [columns]="columns"
               [rows]="fleet"
@@ -559,7 +560,7 @@ const nameOf = (r: Vm) => r.name;
             interactionMode="grid"
             [selectedIds]="stateSelection"
             [rowState]="rowState"
-            [rowTone]="rowTone"
+            [rowStatus]="rowStatus"
           >
             <ng-template naifCell="state" let-r>
               <naif-badge
@@ -582,7 +583,7 @@ const nameOf = (r: Vm) => r.name;
           <naif-datagrid
             ariaLabel="Virtual machines, live"
             noun="virtual machines"
-            compact
+            dense
             [columns]="liveColumns"
             [rows]="liveRows()"
             [rowId]="byId"
@@ -613,7 +614,7 @@ const nameOf = (r: Vm) => r.name;
             <naif-datagrid
               ariaLabel="Recent tasks"
               noun="tasks"
-              compact
+              dense
               verticalAlign="top"
               [columns]="taskColumns"
               [rows]="tasks"
@@ -674,7 +675,7 @@ const nameOf = (r: Vm) => r.name;
             <naif-datagrid
               ariaLabel="Virtual machines, expandable"
               noun="virtual machines"
-              compact
+              dense
               expandable
               [columns]="smallColumns"
               [rows]="detailRows"
@@ -711,7 +712,7 @@ const nameOf = (r: Vm) => r.name;
             <naif-datagrid
               ariaLabel="Virtual machines, with a detail pane"
               noun="virtual machines"
-              compact
+              dense
               [columns]="paneColumns"
               [rows]="exemplars"
               rowId="id"
@@ -765,7 +766,7 @@ const nameOf = (r: Vm) => r.name;
             <naif-datagrid
               ariaLabel="Virtual machines by state"
               noun="virtual machines"
-              compact
+              dense
               [columns]="smallColumns"
               [rows]="exemplars"
               rowId="id"
@@ -777,7 +778,7 @@ const nameOf = (r: Vm) => r.name;
             <naif-datagrid
               ariaLabel="Hosts and their virtual machines"
               noun="hosts"
-              compact
+              dense
               [columns]="treeColumns"
               [rows]="placement"
               rowId="id"
@@ -796,7 +797,7 @@ const nameOf = (r: Vm) => r.name;
           <naif-datagrid
             ariaLabel="Virtual machines, editable"
             noun="virtual machines"
-            compact
+            dense
             editHint
             [columns]="editColumns"
             [rows]="editRows()"
@@ -868,7 +869,7 @@ const nameOf = (r: Vm) => r.name;
               <naif-datagrid
                 ariaLabel="Virtual desktops in DC2"
                 noun="virtual machines"
-                compact
+                dense
                 [columns]="smallColumns"
                 [rows]="far"
                 [rowId]="byId"
@@ -885,7 +886,7 @@ const nameOf = (r: Vm) => r.name;
             <naif-datagrid
               ariaLabel="Virtual machines, in slices"
               noun="virtual machines"
-              compact
+              dense
               [columns]="smallColumns"
               [rows]="moreRows()"
               [rowId]="byId"
@@ -931,7 +932,7 @@ const nameOf = (r: Vm) => r.name;
             'Grid’in sözleri; provideNaifDatagridText',
           ],
           [
-            'compact / densityToggle',
+            'dense / densityToggle',
             'boolean',
             'false',
             'data-naif-density (K-15); araç çubuğunda yoğunluk düğmesi',
@@ -956,7 +957,7 @@ const nameOf = (r: Vm) => r.name;
           ],
           [
             'bulkActions / (bulkAction)',
-            '{ id, label, tone?, disabledReason? }[]',
+            '{ id, label, tone?, disabled?, disabledReason? }[]',
             '[]',
             'Seçim bandında; { id, ids }',
           ],
@@ -968,7 +969,7 @@ const nameOf = (r: Vm) => r.name;
           ],
           [
             'scopes / [(scope)] / scopeAriaLabel',
-            '{ id, label, count?, tone?, predicate? }[]',
+            '{ id, label, count?, status?, predicate? }[]',
             '[]',
             'Sayaçlı segmented; sorunlu kapsam durum renginde',
           ],
@@ -1053,7 +1054,7 @@ const nameOf = (r: Vm) => r.name;
             'Tabloyu kesen bölüm satırı (scope=rowgroup)',
           ],
           [
-            'rowTone / rowState',
+            'rowStatus / rowState',
             '(row) => tone / hover | focus',
             '—',
             'Satırın tonu; belge için sabit hâl',
@@ -1095,6 +1096,12 @@ const nameOf = (r: Vm) => r.name;
             'let-row, id, name, label',
             '—',
             'Son kolon; naif-dropdown[naifDatagridRowMenu] varsa 28 px ⋯',
+          ],
+          [
+            'rowActions / (rowAction)',
+            '(row) => NaifMenuItem[] | null',
+            'null',
+            'Menü veriden: her satıra ⋯, sağ tık ve Shift+F10; { row, item }. Şablon varsa o geçer',
           ],
           [
             'ng-template naifDatagridEmpty',
@@ -1332,7 +1339,7 @@ export class DatagridSection {
   protected readonly serverFilters: NaifDatagridScope<Vm>[] = FILTERS.map((f) => ({
     id: f.id,
     label: f.label,
-    tone: f.tone,
+    status: f.status,
     count: f.predicate ? this.far.filter(f.predicate).length : this.far.length,
   }));
   protected readonly serverRows = signal<Vm[]>([]);
@@ -1435,7 +1442,7 @@ export class DatagridSection {
       : r.shown === 'keyboard focus'
         ? 'focus'
         : null;
-  protected readonly rowTone = (r: Vm) => (r.stale ? ('muted' as const) : null);
+  protected readonly rowStatus = (r: Vm) => (r.stale ? ('muted' as const) : null);
 
   // I · live
   protected readonly liveColumns: NaifDatagridColumn<Vm>[] = [

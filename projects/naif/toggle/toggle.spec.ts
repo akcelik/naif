@@ -61,9 +61,21 @@ describe('NaifToggle', () => {
     expect(input.getAttribute('aria-disabled')).toBeNull();
   });
 
+  it('a reason alone never disables the switch (K-64)', () => {
+    const { fixture, host, input } = setup();
+    host.reason.set('Requires Compute Operator role');
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-disabled')).toBeNull();
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+    input.click();
+    fixture.detectChanges();
+    expect(host.on()).toBe(true);
+  });
+
   it('a reason keeps the switch focusable, says why and blocks the change', () => {
     const { fixture, host, hosts, input } = setup();
     host.on.set(true);
+    host.disabled.set(true);
     host.reason.set('Requires Compute Operator role');
     fixture.detectChanges();
     expect(input.disabled, 'stays focusable').toBe(false);

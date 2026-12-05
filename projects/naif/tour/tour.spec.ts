@@ -12,7 +12,8 @@ import { NaifTour, NaifTourStep } from './tour';
         [steps]="steps"
         [doneLabel]="doneLabel()"
         (finished)="finished = finished + 1"
-        (dismissed)="dismissed = dismissed + 1"
+        (closed)="dismissed = dismissed + 1"
+        (dismissed)="uiDismissed = uiDismissed + 1"
       />
     </div>
   `,
@@ -22,6 +23,7 @@ class Host {
   doneLabel = signal('');
   finished = 0;
   dismissed = 0;
+  uiDismissed = 0;
   pageKeys: string[] = [];
   steps: NaifTourStep[] = [
     { target: '#migrate', title: 'Live migration', body: 'Moves a running VM to another host.' },
@@ -100,11 +102,12 @@ describe('NaifTour', () => {
     expect(next().textContent!.trim()).toBe('Got it');
   });
 
-  it('Esc ends it, dismissed, and a layer under it never hears it', async () => {
+  it('Esc ends it, closed (and UIStruct’s dismissed), and a layer under it never hears it', async () => {
     const { host, key } = await setup();
     const event = await key('Escape');
     expect(host.open()).toBe(false);
     expect(host.dismissed).toBe(1);
+    expect(host.uiDismissed).toBe(1);
     expect(host.finished).toBe(0);
     expect(event.defaultPrevented).toBe(true);
     expect(host.pageKeys).toEqual([]);

@@ -31,7 +31,7 @@ const PLACEMENTS: Record<NaifSignpostPosition, NaifPopoverPlacement> = {
  * or detail behind a button, opened with a press and closed with another, a
  * press outside or Esc.
  *
- *   <naif-signpost position="right">
+ *   <naif-signpost placement="right">
  *     <button naif-button variant="flat" size="sm" icon="info" iconOnly
  *             aria-label="About live migration" naifSignpostTrigger></button>
  *     <h4>Live migration</h4>
@@ -51,7 +51,7 @@ const PLACEMENTS: Record<NaifSignpostPosition, NaifPopoverPlacement> = {
   imports: [NaifPopover],
   template: `<naif-popover
     [(open)]="open"
-    [placement]="placement()"
+    [placement]="popoverPlacement()"
     [ariaLabel]="ariaLabel()"
     [inline]="inline()"
   >
@@ -80,8 +80,10 @@ const PLACEMENTS: Record<NaifSignpostPosition, NaifPopoverPlacement> = {
   `,
 })
 export class NaifSignpost {
-  /** The side of the trigger it opens on; it turns at the edge of the screen. */
-  readonly position = input<NaifSignpostPosition>('bottom');
+  /** The side of the trigger it opens on (`bottom`); it turns at the edge of the screen. */
+  readonly placement = input<NaifSignpostPosition | undefined>(undefined);
+  /** UIStruct's name for {@link placement}. */
+  readonly position = input<NaifSignpostPosition | undefined>(undefined);
   /** Its name. Empty: the words' "Details". */
   readonly ariaLabel = input('');
   /** Drawn open in the flow of the page, with no layer: for documentation and tests. */
@@ -89,7 +91,9 @@ export class NaifSignpost {
   /** Open or closed. */
   readonly open = signal(false);
 
-  protected readonly placement = computed(() => PLACEMENTS[this.position()]);
+  protected readonly popoverPlacement = computed(
+    () => PLACEMENTS[this.placement() ?? this.position() ?? 'bottom'],
+  );
   private readonly popover = viewChild(NaifPopover);
   /**
    * The panel's id, for the trigger's `aria-controls`.

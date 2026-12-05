@@ -204,7 +204,7 @@ export class NaifWizardSummary {}
       }
     </div>
 
-    <naif-modal-footer [note]="note()">
+    <naif-modal-footer [description]="note()">
       @if (dialog) {
         <button naif-button variant="flat" (click)="dialog.close('cancel')">
           {{ words.cancel }}

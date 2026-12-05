@@ -44,7 +44,7 @@ function states<T>(
     { label: `${name} · filled`, force: null, control: make(filled), hint },
     { label: `${name} · error`, force: null, control: make(empty), error, required: true },
     { label: `${name} · disabled`, force: null, control: make(filled, true) },
-    { label: `${name} · unauthorised`, force: null, control: make(filled), reason },
+    { label: `${name} · unauthorised`, force: null, control: make(filled, true), reason },
   ];
 }
 
@@ -213,7 +213,7 @@ const NETWORKS: NaifCascadeOption[] = [
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; input ve buton odak alır, takvim açılmaz',
+            'disabled iken: aria-disabled + Naif tooltip; input ve buton odak alır, takvim açılmaz',
           ],
           ['inline', 'boolean', 'false', 'Takvimi yerinde açık çizer; belge ve test'],
           ['toggle() / close() / pick(iso)', '—', '—', 'Sayfadan açar, kapatır, seçer'],
@@ -292,7 +292,7 @@ const NETWORKS: NaifCascadeOption[] = [
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; input ve buton odak alır, saat ve dakika kapalı',
+            'disabled iken: aria-disabled + Naif tooltip; input ve buton odak alır, saat ve dakika kapalı',
           ],
           ['inline', 'boolean', 'false', 'Takvimi yerinde açık çizer; belge ve test'],
         ]"
@@ -445,7 +445,7 @@ const NETWORKS: NaifCascadeOption[] = [
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+            'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
           ['inline', 'boolean', 'false', 'Paneli yerinde açık çizer; belge ve test'],
         ]"
@@ -530,7 +530,7 @@ const NETWORKS: NaifCascadeOption[] = [
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+            'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
           ['inline', 'boolean', 'false', 'Sütunları yerinde açık çizer; belge ve test'],
           ['toggle() / close() / pick(value)', '—', '—', 'Sayfadan'],

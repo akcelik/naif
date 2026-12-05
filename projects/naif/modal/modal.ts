@@ -86,8 +86,8 @@ export class NaifModalContent {
 
 /** The band under a modal's body, and under a wizard on a page (spec §17). */
 const FOOTER_STYLES = `
-  /* The band under a row line; a note on the left, the buttons on the
-     right — Cancel, then the action. */
+  /* The band under a row line; a description on the left, the buttons on
+     the right — Cancel, then the action. */
   .naif-modal-footer,
   .naif-modal__foot {
     container: naif-modal-footer / inline-size;
@@ -101,15 +101,15 @@ const FOOTER_STYLES = `
     border-top: 1px solid var(--nf-line-row);
     background: var(--nf-surface-band);
   }
-  .naif-modal-footer__note {
+  .naif-modal-footer__description {
     flex: 1;
     min-width: 0;
     font: var(--nf-type-small);
     color: var(--nf-text-tertiary);
   }
-  /* Narrow, the note has a line of its own over the buttons. */
+  /* Narrow, the description has a line of its own over the buttons. */
   @container naif-modal-footer (width < 400px) {
-    .naif-modal-footer__note {
+    .naif-modal-footer__description {
       flex-basis: 100%;
     }
   }
@@ -137,8 +137,8 @@ const FOOTER_STYLES = `
  * the body's first paragraph. Without a title it is named by the body's
  * first heading, else its first paragraph. In the footer Cancel comes
  * first, then the action, which carries its name and count ("Shut down 2
- * VMs"), never OK. For a confirmation use `NaifConfirm`, which builds all
- * of this.
+ * VMs"), never OK. For a confirmation use `NaifConfirmService`, which
+ * builds all of this.
  *
  * Opening and closing: `open` is a model — set it, or bind `[(open)]`.
  * The × closes it. As in UIStruct, Esc and a press on the scrim close only
@@ -660,13 +660,13 @@ export class NaifModal {
 }
 
 /**
- * A modal's footer band (spec §17): a note on the left in the third ink,
- * the buttons on the right — Cancel first, then the action.
+ * A modal's footer band (spec §17): a description on the left in the third
+ * ink, the buttons on the right — Cancel first, then the action.
  *
- *   <naif-modal-footer note="Recorded in the audit log"> …buttons… </naif-modal-footer>
+ *   <naif-modal-footer description="Recorded in the audit log"> …buttons… </naif-modal-footer>
  *
  * Its look is its own, so it is the same band wherever it stands: in a
- * modal, or under a wizard on a page. Narrower than 400 px the note takes
+ * modal, or under a wizard on a page. Narrower than 400 px the description takes
  * a line of its own over the buttons; buttons that do not fit on one line
  * go to the next, still on the right. In a modal, an element marked
  * `naifModalFooter` (UIStruct's slot) is drawn in the same band.
@@ -675,8 +675,8 @@ export class NaifModal {
   selector: 'naif-modal-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  template: `@if (note()) {
-      <span class="naif-modal-footer__note">{{ note() }}</span>
+  template: `@if (description()) {
+      <span class="naif-modal-footer__description">{{ description() }}</span>
     }
     <ng-content />`,
   host: { class: 'naif-modal-footer' },
@@ -684,5 +684,5 @@ export class NaifModal {
 })
 export class NaifModalFooter {
   /** A short line on the left: "Recorded in the audit log". */
-  readonly note = input('');
+  readonly description = input('');
 }

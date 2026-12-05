@@ -93,7 +93,7 @@ const TYPEAHEAD_MS = 500;
       [attr.id]="id() || null"
       [attr.aria-label]="ariaLabel() || null"
       [attr.aria-describedby]="triggerDescribedBy()"
-      [attr.aria-disabled]="disabledReason() ? 'true' : null"
+      [attr.aria-disabled]="reason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
@@ -168,7 +168,7 @@ const TYPEAHEAD_MS = 500;
                     <span class="naif-listbox__description">{{ option.description }}</span>
                   }
                 </span>
-                @if (option.disabledReason) {
+                @if (option.disabled && option.disabledReason) {
                   <span class="naif-listbox__reason">{{ option.disabledReason }}</span>
                 }
                 @if (isSelected(option.value)) {
@@ -389,12 +389,16 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
    * lets through; empty: the words' ("No options", "No match").
    */
   readonly emptyText = input('');
-  /** Unavailable: the trigger is natively disabled. Forms set it too. */
+  /**
+   * Unavailable. Alone the trigger is natively disabled; with a
+   * `disabledReason` it stays focusable and says why. Forms set it too.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
-   * Unavailable and why ("Requires Storage Admin role"): the trigger stays
-   * focusable and `aria-disabled`, the Naif tooltip says why, it does not
-   * open (review R-37).
+   * Why it is unavailable ("Requires Storage Admin role"), said while
+   * `disabled`: the trigger stays focusable and `aria-disabled`, the Naif
+   * tooltip says why, it does not open (review R-37). A reason alone never
+   * disables (K-64).
    */
   readonly disabledReason = input('');
   /** How an option's value is matched to the value; `===` by default (objects: compare ids). */
@@ -427,21 +431,22 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
   /** What is typed in the filter. */
   protected readonly query = signal('');
 
-  protected readonly allOff = computed(() => this.isDisabled() || !!this.disabledReason());
+  protected readonly allOff = this.isDisabled;
   /** @internal */
   override readonly inactive = computed(() => this.allOff());
-  protected readonly nativeOff = computed(() => this.isDisabled() && !this.disabledReason());
+  /** The reason, while it is unavailable: a reason alone never disables (K-64). */
+  protected readonly reason = computed(() => (this.isDisabled() ? this.disabledReason() : ''));
+  protected readonly nativeOff = computed(() => this.isDisabled() && !this.reason());
   /** The reason is said in the Naif tooltip of the trigger. */
   private readonly tipId = injectNaifTooltip(
     () => this.trigger().nativeElement,
-    () => this.disabledReason(),
+    () => this.reason(),
     1,
   );
   protected readonly triggerDescribedBy = computed(
-    () =>
-      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
-      null,
+    () => [this.describedBy(), this.reason() ? this.tipId : ''].filter(Boolean).join(' ') || null,
   );
+
   /** The panel is showing: open, or drawn inline. */
   protected readonly expanded = computed(() => this.inline() || this.open());
   /** More than eight options: the panel gets a filter (spec §17). */

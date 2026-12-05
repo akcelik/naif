@@ -44,7 +44,7 @@ export type NaifCommandBadgeStatus = 'neutral' | 'accent' | 'success' | 'warning
 
 /** One command the palette can find. */
 export interface NaifCommandItem {
-  /** Stable key; it comes back with `(picked)`. */
+  /** Stable key; it comes back with `(select)`. */
   id: string;
   label: string;
   /** Said at the row's end: a category, the place it lives ("Virtual machines · DC2"). */
@@ -69,7 +69,7 @@ export interface NaifCommandItem {
   hint?: string;
   /** More words it is found by, beyond its label, group and section. */
   keywords?: string[];
-  /** Anything the page wants back with `(picked)`. */
+  /** Anything the page wants back with `(select)`. */
   data?: unknown;
 }
 
@@ -135,7 +135,7 @@ let nextId = 0;
  * a search over everything the console can do or show.
  *
  *   <naif-command-palette [items]="commands" [(open)]="paletteOpen"
- *                         (picked)="run($event)" />
+ *                         (select)="run($event)" />
  *
  * Mount it once near the app's root. It opens with its two-way `open` or
  * the built-in Ctrl K / ⌘K (`hotkey`); a shortcut some other listener has
@@ -210,6 +210,7 @@ let nextId = 0;
               [placeholder]="placeholderText()"
               [value]="query()"
               (input)="onType($event)"
+              (select)="$event.stopPropagation()"
             />
             <naif-kbd aria-hidden="true">Esc</naif-kbd>
           </naif-field>
@@ -290,13 +291,13 @@ let nextId = 0;
             </div>
           } @else if (loading()) {
             <naif-empty-state
-              [titleLevel]="null"
+              [level]="null"
               variant="loading"
               [title]="loadingText() || words.searching"
             />
           } @else {
             <naif-empty-state
-              [titleLevel]="null"
+              [level]="null"
               variant="no-match"
               [query]="query()"
               [title]="emptyLine()"
@@ -477,7 +478,14 @@ export class NaifCommandPalette {
   readonly loadingText = input('');
   /** Drawn open in the page, not modal: documentation and tests only. */
   readonly inline = input(false, { transform: booleanAttribute });
-  /** A command was chosen (Enter or a press); the palette has closed. */
+  /**
+   * A command was chosen (Enter or a press); the palette has closed. The
+   * field's own native `select` event is stopped inside, so a listener here
+   * hears this output only.
+   */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- the canonical name (K-62); the native event is stopped in the field
+  readonly select = output<NaifCommandItem>();
+  /** UIStruct's name for {@link select}. */
   readonly picked = output<NaifCommandItem>();
   /** What is typed; two-way, so a page can answer it. Empties on each opening. */
   readonly query = model('');
@@ -673,6 +681,7 @@ export class NaifCommandPalette {
 
   protected pick(item: NaifCommandItem): void {
     this.close();
+    this.select.emit(item);
     this.picked.emit(item);
   }
 

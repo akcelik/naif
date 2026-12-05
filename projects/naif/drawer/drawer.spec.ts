@@ -14,7 +14,7 @@ import { NaifDrawer, NaifDrawerFooter, NaifDrawerSide, NaifDrawerSize } from './
       [size]="size()"
       [title]="title()"
       [ariaLabel]="label()"
-      [dismissable]="dismissable()"
+      [dismissible]="dismissable()"
     >
       @if (body()) {
         <p>Four vCPUs, 16 GB of memory, on HV-DC2-N01.</p>
@@ -130,7 +130,7 @@ describe('NaifDrawer', () => {
     expect(document.activeElement).toBe(dialog);
   });
 
-  it('Esc and the scrim close a dismissable drawer', async () => {
+  it('Esc and the scrim close a dismissible drawer', async () => {
     const { fixture, host, el, open, key } = await setup();
     await open();
     key('Escape');
@@ -145,7 +145,7 @@ describe('NaifDrawer', () => {
     expect(host.open(), 'scrim').toBe(false);
   });
 
-  it('one that is not dismissable has no ×, and Esc and the scrim leave it open', async () => {
+  it('one that is not dismissible has no ×, and Esc and the scrim leave it open', async () => {
     const { fixture, host, el, dialog, open, key } = await setup((h) => h.dismissable.set(false));
     await open();
     expect(dialog.querySelector('.naif-drawer__close')).toBeNull();
@@ -188,5 +188,21 @@ describe('NaifDrawer', () => {
     host.footer.set(false);
     await settle(fixture);
     expect(dialog.querySelector('.naif-drawer__foot')).toBeNull();
+  });
+
+  it('takes UIStruct’s dismissable too; dismissible wins', () => {
+    @Component({
+      imports: [NaifDrawer],
+      template: `
+        <naif-drawer id="ui" inline title="SQL-PRD-01" [dismissable]="false" />
+        <naif-drawer id="both" inline title="SQL-PRD-01" dismissible [dismissable]="false" />
+      `,
+    })
+    class UiHost {}
+    const fixture = TestBed.createComponent(UiHost);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('#ui .naif-drawer__close')).toBeNull();
+    expect(root.querySelector('#both .naif-drawer__close')).not.toBeNull();
   });
 });

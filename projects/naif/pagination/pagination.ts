@@ -88,7 +88,7 @@ type PageToken = number | 'dots';
   host: {
     class: 'naif-pagination',
     role: 'navigation',
-    '[attr.aria-label]': 'regionLabel() || words.pagination',
+    '[attr.aria-label]': 'ariaLabel() || ariaLabelAttribute() || regionLabel() || words.pagination',
   },
   styles: [
     `
@@ -152,6 +152,13 @@ export class NaifPagination {
   /** Next's name. Empty: the words' "Next page". */
   readonly nextLabel = input('');
   /** The pager's name. Empty: the words' "Pagination". */
+  readonly ariaLabel = input('');
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input('', {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  /** UIStruct's name for {@link ariaLabel}. */
   readonly regionLabel = input('');
   /** The word before a page's number in its name ("Page 3"). Empty: the words' own. */
   readonly pageLabel = input('');

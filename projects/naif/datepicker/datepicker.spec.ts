@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
@@ -20,13 +20,15 @@ class Host {
 @Component({
   imports: [NaifField, NaifDatepicker, NaifDatetimePicker],
   template: `<naif-field label="Maintenance starts">
-      <naif-datepicker disabledReason="Requires Maintenance Admin role" />
+      <naif-datepicker [disabled]="disabled()" disabledReason="Requires Maintenance Admin role" />
     </naif-field>
     <naif-field label="Run the backup at">
-      <naif-datetime-picker disabledReason="Requires Backup Admin role" />
+      <naif-datetime-picker [disabled]="disabled()" disabledReason="Requires Backup Admin role" />
     </naif-field>`,
 })
-class Reasoned {}
+class Reasoned {
+  disabled = signal(true);
+}
 
 /** Each picker's input and calendar button, and the datetime picker's two lists. */
 function reasoned() {
@@ -256,6 +258,14 @@ describe('The date pickers with a reason (R-37)', () => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
       fixture.detectChanges();
       expect(button.getAttribute('aria-expanded')).toBe('false');
+    }
+    fixture.componentInstance.disabled.set(false);
+    fixture.detectChanges();
+    for (const { input, button } of [date, datetime]) {
+      for (const trigger of [input, button]) {
+        expect(trigger.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
+      }
+      expect(input.getAttribute('aria-describedby') ?? '').not.toContain(tip);
     }
   });
 

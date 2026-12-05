@@ -5,7 +5,7 @@
  */
 import {
   NaifDatagridColumn,
-  NaifDatagridTone,
+  NaifDatagridStatus,
   NaifDatagridValue,
   naifCapacity,
 } from '@akcelik/naif/datagrid';
@@ -199,11 +199,11 @@ export interface ChartTableRow {
  * A chart status as the datagrid's cell tone, for the table "View as table"
  * opens: the nearest tone it has; success is no alarm, so it is plain.
  */
-export function chartGridTone(status: NaifChartStatus): NaifDatagridTone | null {
+export function chartGridTone(status: NaifChartStatus): NaifDatagridStatus | null {
   return GRID_TONE[status];
 }
 
-const GRID_TONE: Record<NaifChartStatus, NaifDatagridTone | null> = {
+const GRID_TONE: Record<NaifChartStatus, NaifDatagridStatus | null> = {
   accent: 'accent',
   success: null,
   warning: 'warning',
@@ -285,7 +285,7 @@ export function chartSeriesTable(o: {
           sortable: true,
           value: (r) => r.cells[i]?.max ?? null,
           format: value,
-          tone,
+          status: tone,
           description,
         },
       );
@@ -297,7 +297,7 @@ export function chartSeriesTable(o: {
         sortable: true,
         value: (r) => r.cells[i]?.max ?? null,
         format: value,
-        tone,
+        status: tone,
         description,
       });
     }

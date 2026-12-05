@@ -54,8 +54,8 @@ let nextId = 0;
  * The card is a named dialog. The focus goes to its Next (Done on the last
  * step) at each step and is held inside; the arrows step — mirrored in a
  * right-to-left page, stopping at the ends — Home and End go to the ends,
- * Esc and Skip end it (`dismissed`), the last Done finishes it (`finished`), and the focus goes
- * back to where it was. A press anywhere off the card ends it too. Nothing
+ * Esc and Skip end it (`closed`; UIStruct's `dismissed` too), the last Done
+ * finishes it (`finished`), and the focus goes back to where it was. A press anywhere off the card ends it too. Nothing
  * moves: the card and the light change places at once.
  *
  * `inline` draws its first card in the flow of the page, with no scrim —
@@ -206,6 +206,8 @@ export class NaifTour {
   /** The last step's Done was pressed. */
   readonly finished = output<void>();
   /** Esc, Skip or a press off the card ended it before the end. */
+  readonly closed = output<void>();
+  /** UIStruct's name for {@link closed}. */
   readonly dismissed = output<void>();
 
   protected readonly index = signal(0);
@@ -287,10 +289,11 @@ export class NaifTour {
     });
   }
 
-  /** End it before the end, as Skip does: `dismissed`. */
+  /** End it before the end, as Skip does: `closed`. */
   close(): void {
     if (!this.open()) return;
     this.open.set(false);
+    this.closed.emit();
     this.dismissed.emit();
   }
 

@@ -8,7 +8,12 @@ const NETWORKS: NaifTransferItem[] = [
   { id: 'v711', label: 'VLAN 711 · DC2.mVS.Prd.Int.Gen.1' },
   { id: 'v712', label: 'VLAN 712 · DC2.mVS.Prd.Int.Gen.2' },
   { id: 'v720', label: 'VLAN 720 · DC2.mVS.Prd.Dmz.Web' },
-  { id: 'v730', label: 'VLAN 730 · DC2.mVS.Prd.Bck', disabledReason: 'In use by 3 VMs' },
+  {
+    id: 'v730',
+    label: 'VLAN 730 · DC2.mVS.Prd.Bck',
+    disabled: true,
+    disabledReason: 'In use by 3 VMs',
+  },
   { id: 'v740', label: 'VLAN 740 · DC2.mVS.Prd.Mgmt', disabled: true },
   { id: 'v750', label: 'VLAN 750 · DC2.mVS.Tst.Int' },
   { id: 'v760', label: 'VLAN 760 · DC2.mVS.Tst.Dmz' },
@@ -75,7 +80,7 @@ const NETWORKS: NaifTransferItem[] = [
               [assigned]="['v711', 'v712', 'v720']"
               sourceLabel="Available"
               targetLabel="Assigned"
-              emptyLabel="Nothing left to assign"
+              emptyText="Nothing left to assign"
             />
           </div>
         </ng-template>
@@ -94,7 +99,7 @@ const NETWORKS: NaifTransferItem[] = [
           ['assigned', 'model<string[]>', '[]', 'Sağdaki kimlikler'],
           ['sourceLabel / targetLabel', 'string', 'Available / Assigned', 'Listelerin adı'],
           ['searchPlaceholder', 'string', 'Search', 'Aramaların adı'],
-          ['emptyLabel', 'string', 'No items', 'Boş listenin cümlesi'],
+          ['emptyText', 'string', 'No items', 'Boş listenin cümlesi'],
           [
             'assignLabel / unassignLabel',
             'string',

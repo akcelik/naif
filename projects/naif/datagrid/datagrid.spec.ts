@@ -1,7 +1,12 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/dropdown';
+import {
+  NaifDropdown,
+  NaifDropdownItem,
+  NaifMenuItem,
+  NaifMenuService,
+} from '@akcelik/naif/dropdown';
 import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
@@ -83,7 +88,7 @@ const COLUMNS: NaifDatagridColumn<Vm>[] = [
 const SCOPES: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
-  { id: 'off', label: 'Stopped', tone: 'warning', predicate: (r) => r.state === 'Off' },
+  { id: 'off', label: 'Stopped', status: 'warning', predicate: (r) => r.state === 'Off' },
 ];
 
 @Component({
@@ -110,7 +115,13 @@ const SCOPES: NaifDatagridScope<Vm>[] = [
       [bulkActions]="[
         { id: 'migrate', label: 'Live migrate' },
         { id: 'shutdown', label: 'Shut down', tone: 'critical' },
-        { id: 'remove', label: 'Remove', disabledReason: 'Requires Compute Admin role' },
+        {
+          id: 'remove',
+          label: 'Remove',
+          disabled: true,
+          disabledReason: 'Requires Compute Admin role',
+        },
+        { id: 'tag', label: 'Tag', disabledReason: 'Requires Tagger role' },
       ]"
       (bulkAction)="bulk.push($event)"
       [filtering]="filtering()"
@@ -121,7 +132,7 @@ const SCOPES: NaifDatagridScope<Vm>[] = [
       [paging]="{ pageSize: pageSize(), total: total(), lazy: lazy() }"
       (lazyLoad)="queries.push($event)"
       [loading]="loading()"
-      [compact]="compact()"
+      [dense]="compact()"
       [densityToggle]="tools()"
       [columnChooser]="tools()"
       [(columnState)]="columnState"
@@ -130,7 +141,7 @@ const SCOPES: NaifDatagridScope<Vm>[] = [
       [sortMark]="sortMark()"
       [interactionMode]="interactionMode()"
       (rowActivate)="activated.push($event.id)"
-      [rowTone]="rowTone"
+      [rowStatus]="rowStatus"
     >
       <ng-template naifCell="state" let-vm let-value="value">
         <span class="state-cell" [attr.data-row]="vm.id">{{ value }}</span>
@@ -171,7 +182,7 @@ class Host {
   sortMark = signal(true);
   interactionMode = signal<'table' | 'grid'>('table');
   withActions = signal(true);
-  rowTone = (r: Vm) => (r.state === 'Off' ? ('muted' as const) : null);
+  rowStatus = (r: Vm) => (r.state === 'Off' ? ('muted' as const) : null);
   bulk: NaifDatagridBulkEvent[] = [];
   queries: NaifDatagridLazyState[] = [];
   changes: Vm[][] = [];
@@ -202,6 +213,53 @@ class EmptyHost {
   columns = COLUMNS;
   rows = signal<Vm[]>([]);
   search = signal('');
+}
+
+@Component({
+  imports: [NaifDatagrid],
+  template: `
+    <naif-datagrid
+      ariaLabel="Virtual machines"
+      [columns]="columns"
+      [rows]="rows"
+      rowId="id"
+      [rowActions]="actions"
+      (rowAction)="chosen.push($event)"
+    />
+  `,
+})
+class RowActionsHost {
+  columns = COLUMNS;
+  rows = FIVE;
+  ran: string[] = [];
+  chosen: { row: Vm; item: NaifMenuItem }[] = [];
+  actions = (vm: Vm): NaifMenuItem[] =>
+    vm.state === 'Off'
+      ? []
+      : [
+          { label: 'Open console', action: (row) => this.ran.push((row as Vm).name) },
+          { label: 'Turn off', disabled: true, hint: 'operator only' },
+        ];
+}
+
+@Component({
+  imports: [NaifDatagrid],
+  template: `
+    <naif-datagrid
+      ariaLabel="Virtual machines"
+      [columns]="columns"
+      [rows]="rows"
+      rowId="id"
+      [dense]="dense()"
+      [compact]="compact()"
+    />
+  `,
+})
+class CompactHost {
+  columns = COLUMNS;
+  rows = FIVE;
+  dense = signal<boolean | undefined>(undefined);
+  compact = signal<boolean | undefined>(undefined);
 }
 
 function setup(init: (host: Host) => void = () => undefined) {
@@ -661,7 +719,7 @@ describe('NaifDatagrid', () => {
       expect(cell.getAttribute('data-row')).toBe('vm-2');
     });
 
-    it('gives a row its tone', () => {
+    it('gives a row its status', () => {
       const { rows } = setup();
       expect(rows()[1].classList).toContain('naif-datagrid__tone--muted');
       expect(rows()[0].classList).not.toContain('naif-datagrid__tone--muted');
@@ -1213,10 +1271,14 @@ describe('NaifDatagrid', () => {
       expect(remove.getAttribute('aria-disabled')).toBe('true');
       expect(remove.hasAttribute('disabled'), 'never the native attribute').toBe(false);
       remove.click();
+      const tag = button('Tag');
+      expect(tag.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
+      tag.click();
       render();
       expect(host.bulk).toEqual([
         { id: 'migrate', ids: ['vm-1', 'vm-4'] },
         { id: 'shutdown', ids: ['vm-1', 'vm-4'] },
+        { id: 'tag', ids: ['vm-1', 'vm-4'] },
       ]);
       expect(button('Shut down').classList).toContain('naif-button--critical');
     });
@@ -1752,7 +1814,7 @@ describe('NaifDatagrid', () => {
       expect(grid.querySelectorAll('.naif-datagrid__wrapbox')).toHaveLength(rows().length);
     });
 
-    it('compact writes the density on itself; the density button switches it', () => {
+    it('dense writes the density on itself; the density button switches it', () => {
       const { grid, render, button } = setup((h) => h.compact.set(true));
       expect(grid.getAttribute('data-naif-density')).toBe('compact');
       const toggle = button('Compact rows');
@@ -1761,6 +1823,72 @@ describe('NaifDatagrid', () => {
       render();
       expect(grid.hasAttribute('data-naif-density'), 'the page’s density').toBe(false);
       expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('rowActions gives each row a ⋯ that opens its entries; rowAction says which ran', () => {
+      const fixture = TestBed.createComponent(RowActionsHost);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const host = fixture.componentInstance;
+      const panel = () =>
+        document.querySelector<HTMLElement>(
+          'body > naif-menu-panel > naif-dropdown > .naif-dropdown__panel',
+        );
+      expect(el.querySelector('thead th.naif-datagrid__action')?.textContent?.trim()).toBe(
+        'Actions',
+      );
+      const more = el.querySelectorAll<HTMLButtonElement>('td.naif-datagrid__action button');
+      expect(more).toHaveLength(5);
+      expect(more[0].getAttribute('aria-label')).toBe('Actions for VM-01');
+      expect(more[0].getAttribute('aria-haspopup')).toBe('menu');
+      more[1].click();
+      expect(panel(), 'a row with no entries opens nothing').toBeNull();
+      more[2].click();
+      const [open, off] = [
+        ...panel()!.querySelectorAll<HTMLElement>(':scope > [naifDropdownItem]'),
+      ];
+      expect(off.getAttribute('aria-disabled')).toBe('true');
+      off.click();
+      expect(host.chosen, 'an entry that cannot run').toEqual([]);
+      open.click();
+      expect(host.ran).toEqual(['VM-03']);
+      expect(host.chosen.map((c) => [c.row.id, c.item.label])).toEqual([['vm-3', 'Open console']]);
+      expect(panel(), 'closed').toBeNull();
+      expect(document.activeElement, 'the focus back on its ⋯').toBe(more[2]);
+    });
+
+    it('rowActions opens from the right button on the row too, at the pointer', () => {
+      const fixture = TestBed.createComponent(RowActionsHost);
+      fixture.detectChanges();
+      const el = fixture.nativeElement as HTMLElement;
+      const rows = el.querySelectorAll<HTMLElement>('tr.naif-datagrid__row');
+      const quiet = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      rows[1].querySelector('td')!.dispatchEvent(quiet);
+      expect(quiet.defaultPrevented, 'no entries: the browser’s menu').toBe(false);
+      const press = new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 40,
+        clientY: 60,
+      });
+      rows[0].querySelector('td')!.dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
+      expect(document.querySelector('body > naif-menu-panel')).not.toBeNull();
+      TestBed.inject(NaifMenuService).close();
+    });
+
+    it('takes UIStruct’s compact when dense is unset; dense wins', () => {
+      const fixture = TestBed.createComponent(CompactHost);
+      const grid = fixture.nativeElement.querySelector('naif-datagrid') as HTMLElement;
+      const render = () => fixture.detectChanges();
+      render();
+      expect(grid.hasAttribute('data-naif-density')).toBe(false);
+      fixture.componentInstance.compact.set(true);
+      render();
+      expect(grid.getAttribute('data-naif-density')).toBe('compact');
+      fixture.componentInstance.dense.set(false);
+      render();
+      expect(grid.hasAttribute('data-naif-density'), 'dense wins').toBe(false);
     });
 
     it('lists the columns the user may put away as checkable items, and hides them', () => {

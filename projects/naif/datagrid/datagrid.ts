@@ -32,7 +32,13 @@ import { NaifCheckbox } from '@akcelik/naif/checkbox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading-line';
-import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/dropdown';
+import {
+  NaifDropdown,
+  NaifDropdownItem,
+  NaifDropdownTrigger,
+  NaifMenuItem,
+  NaifMenuService,
+} from '@akcelik/naif/dropdown';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifPopover, NaifPopoverTrigger } from '@akcelik/naif/popover';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
@@ -70,7 +76,7 @@ import {
   NaifDatagridSelection,
   NaifDatagridSort,
   NaifDatagridState,
-  NaifDatagridTone,
+  NaifDatagridStatus,
   NaifDatagridVirtual,
   NaifRowId,
   naifDatagridCompare,
@@ -109,7 +115,7 @@ interface CellView {
   text: string | null;
   unit: string | null;
   sub: string | null;
-  tone: NaifDatagridTone | null;
+  status: NaifDatagridStatus | null;
   /** The meter's percentage, when the column draws one. */
   meter: number | null;
   threshold: number | null;
@@ -175,8 +181,9 @@ let nextGrid = 0;
  * - Numbers right-aligned and tabular, the unit in its own quiet span; host,
  *   ID and path mono 12.5; an empty value is a quiet "—". A threshold breach
  *   colours only its own cell, the meter's fill too.
- * - Density (K-15, K-17): `compact` writes `data-naif-density="compact"` on
- *   the grid; without it the grid follows the page.
+ * - Density (K-15, K-17): `dense` (UIStruct's `compact`) writes
+ *   `data-naif-density="compact"` on the grid; without it the grid follows
+ *   the page.
  * - Large data (mandatory): up to 500 rows the grid sorts, filters, searches
  *   and pages on the client; above that, when the page listens to
  *   `(lazyLoad)`, or with `paging.lazy`, it shows the rows it is given and
@@ -337,7 +344,7 @@ let nextGrid = 0;
           <button
             naif-button
             [variant]="a.tone === 'critical' ? 'critical' : 'neutral'"
-            [disabled]="!!a.disabledReason"
+            [disabled]="!!a.disabled"
             [disabledReason]="a.disabledReason ?? ''"
             (click)="runBulk(a)"
           >
@@ -360,7 +367,7 @@ let nextGrid = 0;
     @if (problemLine(); as p) {
       <div class="naif-datagrid__problem">
         <naif-empty-state
-          [titleLevel]="null"
+          [level]="null"
           [variant]="p.kind === 'partial' ? 'partial' : 'stale'"
           [noun]="noun()"
           [source]="p.source ?? ''"
@@ -831,7 +838,7 @@ let nextGrid = 0;
                               <naif-checkbox
                                 [checked]="picked"
                                 [aria-label]="L().selectRowFor(nameOf(row))"
-                                [disabled]="locked === ''"
+                                [disabled]="locked !== null"
                                 [disabledReason]="locked || ''"
                                 [attr.tabindex]="null"
                                 (click)="noteRangeIntent($event); $event.stopPropagation()"
@@ -906,7 +913,7 @@ let nextGrid = 0;
                             naifDatagridActionCell
                             #slot="naifDatagridActionCell"
                           >
-                            @if (rowAction(); as action) {
+                            @if (actionTemplate(); as action) {
                               <ng-container
                                 [ngTemplateOutlet]="action"
                                 [ngTemplateOutletContext]="{
@@ -930,6 +937,19 @@ let nextGrid = 0;
                                 [attr.aria-label]="L().actionsFor(nameOf(row))"
                                 [naifTooltip]="L().actionsFor(nameOf(row))"
                                 [naifDropdownTrigger]="menu"
+                              ></button>
+                            } @else if (rowActions() && !actionTemplate()) {
+                              <button
+                                naif-button
+                                variant="flat"
+                                size="sm"
+                                icon="more"
+                                iconOnly
+                                aria-haspopup="menu"
+                                [attr.tabindex]="controlTabindex()"
+                                [attr.aria-label]="L().actionsFor(nameOf(row))"
+                                [naifTooltip]="L().actionsFor(nameOf(row))"
+                                (click)="onRowActionsClick(row, $event)"
                               ></button>
                             }
                           </td>
@@ -975,7 +995,7 @@ let nextGrid = 0;
             @case ('error') {
               @let p = problem()!;
               <naif-empty-state
-                [titleLevel]="null"
+                [level]="null"
                 variant="error"
                 [noun]="noun()"
                 [description]="p.description ?? ''"
@@ -989,7 +1009,7 @@ let nextGrid = 0;
             }
             @case ('loading') {
               <naif-empty-state
-                [titleLevel]="null"
+                [level]="null"
                 variant="loading"
                 [noun]="noun()"
                 [delayed]="false"
@@ -1002,18 +1022,13 @@ let nextGrid = 0;
                 <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
               } @else if (emptyText()) {
                 <naif-empty-state
-                  [titleLevel]="null"
+                  [level]="null"
                   variant="empty"
                   [title]="emptyText()"
                   [live]="false"
                 />
               } @else {
-                <naif-empty-state
-                  [titleLevel]="null"
-                  variant="empty"
-                  [noun]="noun()"
-                  [live]="false"
-                />
+                <naif-empty-state [level]="null" variant="empty" [noun]="noun()" [live]="false" />
               }
             }
             @case ('no-match') {
@@ -1021,7 +1036,7 @@ let nextGrid = 0;
                 <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
               } @else {
                 <naif-empty-state
-                  [titleLevel]="null"
+                  [level]="null"
                   variant="no-match"
                   [noun]="noun()"
                   [query]="search()"
@@ -2167,6 +2182,7 @@ export class NaifDatagrid<T = any> {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly text = inject(NAIF_DATAGRID_TEXT);
+  private readonly menus = inject(NaifMenuService);
   private readonly defaults = inject(NAIF_DATAGRID_DEFAULTS, { optional: true }) ?? {};
   private readonly numbers = new Intl.NumberFormat(this.locale);
   private readonly percents = new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 });
@@ -2203,7 +2219,11 @@ export class NaifDatagrid<T = any> {
   readonly noun = input('rows');
 
   // ── look ──
-  /** Compact rows (K-15): `data-naif-density="compact"`; without it the grid follows the page. */
+  /** Dense rows (K-15): `data-naif-density="compact"`; without it the grid follows the page. */
+  readonly dense = input<boolean | undefined, unknown>(undefined, {
+    transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  /** UIStruct's name for {@link dense}. */
   readonly compact = input(false, { transform: booleanAttribute });
   /** Every value on one line: a `wrap` column does not wrap. */
   readonly singleLine = input(false, { transform: booleanAttribute });
@@ -2221,8 +2241,8 @@ export class NaifDatagrid<T = any> {
    * marking a head the user never chose.
    */
   readonly sortMark = input(true, { transform: booleanAttribute });
-  /** A row's tone, over all its cells: `muted` for stale data. */
-  readonly rowTone = input<((row: T) => NaifDatagridTone | null | undefined) | null>(null);
+  /** A row's status, over all its cells: `muted` for stale data. */
+  readonly rowStatus = input<((row: T) => NaifDatagridStatus | null | undefined) | null>(null);
   /** A row's documented state, `hover` or `focus`, written as `data-naif-state`. */
   readonly rowState = input<((row: T) => string | null | undefined) | null>(null);
   /** Rows cut into sections, each under a header row spanning the table (the ledger's days). */
@@ -2288,6 +2308,18 @@ export class NaifDatagrid<T = any> {
   readonly bulkActions = input<readonly NaifDatagridBulkAction[]>([]);
   /** A bulk action ran on the selected ids. */
   readonly bulkAction = output<NaifDatagridBulkEvent>();
+  /**
+   * Each row's menu, as data (UIStruct's `rowActions`): every row takes a ⋯
+   * at its end that opens these entries, and the right button and Shift+F10
+   * on the row open them too. An entry runs its `action` with the row, then
+   * `rowAction` says which. A row given no entries opens nothing. A
+   * `naifDatagridRowAction` template, where there is one, is the menu instead.
+   *
+   *   [rowActions]="(vm) => [{ label: 'Open console', action: () => open(vm) }, …]"
+   */
+  readonly rowActions = input<((row: T) => NaifMenuItem[]) | null>(null);
+  /** An entry of a row's `rowActions` menu was chosen: the row and the entry. */
+  readonly rowAction = output<{ row: T; item: NaifMenuItem }>();
 
   // ── filtering ──
   /** The quick filter: `{ quick, fields, align }`. */
@@ -2369,7 +2401,7 @@ export class NaifDatagrid<T = any> {
   private readonly footerSlot = contentChild(NaifDatagridFooter);
   protected readonly paneTitleSlot = contentChild(NaifDetailPaneTitle);
   protected readonly emptyTemplate = computed(() => this.emptySlot()?.template ?? null);
-  protected readonly rowAction = computed(() => this.actionSlot()?.template ?? null);
+  protected readonly actionTemplate = computed(() => this.actionSlot()?.template ?? null);
   protected readonly sectionTemplate = computed(() => this.sectionSlot()?.template ?? null);
   protected readonly groupHeaderTemplate = computed(() => this.groupHeaderSlot()?.template ?? null);
   protected readonly detailTemplate = computed(() => this.detailSlot()?.template ?? null);
@@ -2455,7 +2487,7 @@ export class NaifDatagrid<T = any> {
 
   // ── density ──
   /** The density button's own choice, until the input changes. */
-  private readonly compactChoice = linkedSignal(() => this.compact());
+  private readonly compactChoice = linkedSignal(() => this.dense() ?? this.compact());
   protected readonly isCompact = computed(() => this.compactChoice());
   protected readonly fieldSize = computed<NaifControlSize>(() => this.toolbarSize() ?? 'md');
 
@@ -2617,7 +2649,9 @@ export class NaifDatagrid<T = any> {
     return this.rows().find((r) => this.idOf(r) === id) ?? null;
   });
   protected readonly paneOpen = computed(() => this.canDetail() && this.activeRow() !== null);
-  protected readonly canActions = computed(() => !!this.rowAction() && !this.paneOpen());
+  protected readonly canActions = computed(
+    () => (!!this.actionTemplate() || !!this.rowActions()) && !this.paneOpen(),
+  );
   /** The utility columns before the data, in UIStruct's order: detail, expand, select. */
   protected readonly utilityCols = computed(() => {
     const out: string[] = [];
@@ -2726,7 +2760,7 @@ export class NaifDatagrid<T = any> {
       count:
         f.count ??
         (client ? (f.predicate ? rows.filter(f.predicate).length : rows.length) : undefined),
-      tone: f.tone,
+      status: f.status,
     }));
   });
   /** The quick filter's words, as the server is told them. */
@@ -3076,7 +3110,8 @@ export class NaifDatagrid<T = any> {
       this.overflowingX() ||
       (this.overflowing() &&
         this.mode() === 'none' &&
-        !this.rowAction() &&
+        !this.actionTemplate() &&
+        !this.rowActions() &&
         !this.gridMode() &&
         !this.columns().some((c) => c.sortable || c.editable)),
   );
@@ -3511,8 +3546,8 @@ export class NaifDatagrid<T = any> {
   }
 
   // ── template helpers ──
-  protected toneOf(row: T): NaifDatagridTone | null {
-    return this.rowTone()?.(row) ?? null;
+  protected toneOf(row: T): NaifDatagridStatus | null {
+    return this.rowStatus()?.(row) ?? null;
   }
   protected stateOf(row: T): string | null {
     return this.rowState()?.(row) || null;
@@ -3600,7 +3635,7 @@ export class NaifDatagrid<T = any> {
     if (c.strong) cls += ' naif-datagrid__strong';
     if (c.wrap) cls += ' naif-datagrid__wrap';
     // A stale cell is never past its threshold: no breach colour (§9).
-    if (v.tone && !this.failed()) cls += ` naif-datagrid__tone--${v.tone}`;
+    if (v.status && !this.failed()) cls += ` naif-datagrid__tone--${v.status}`;
     return cls.trim();
   }
 
@@ -3654,7 +3689,7 @@ export class NaifDatagrid<T = any> {
       text,
       unit: text === null ? null : unit,
       sub: c.description?.(row) || (naifIsEmpty(described) ? null : String(described)),
-      tone: c.tone?.(row) ?? (over ? 'warning' : null),
+      status: c.status?.(row) ?? (over ? 'warning' : null),
       meter,
       threshold,
       over: over && meter === null,
@@ -4038,7 +4073,7 @@ export class NaifDatagrid<T = any> {
   }
 
   protected runBulk(a: NaifDatagridBulkAction): void {
-    if (a.disabledReason) return;
+    if (a.disabled) return;
     this.bulkAction.emit({ id: a.id, ids: [...this.selected()] });
   }
 
@@ -4179,7 +4214,11 @@ export class NaifDatagrid<T = any> {
       return;
     if (onRow && naifMenuKey(event)) {
       const found = tr ? this.rowMenuOf(tr) : null;
-      if (!found) return;
+      if (!found) {
+        const opener = tr ? this.rowActionsOpener(tr) : null;
+        if (opener && this.openRowActions(row, opener)) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       found.menu.openFrom(found.opener, 'first');
       return;
@@ -4638,9 +4677,48 @@ export class NaifDatagrid<T = any> {
     if (!tr || naifBrowserMenu(event)) return;
     if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
     const found = this.rowMenuOf(tr);
-    if (!found) return;
+    if (!found) {
+      const opener = this.rowActionsOpener(tr);
+      const key = tr.getAttribute('data-naif-id');
+      const row = opener ? this.shownRows().find((r) => this.keyOf(r) === key) : undefined;
+      const point = { x: event.clientX, y: event.clientY };
+      if (opener && row !== undefined && this.openRowActions(row, opener, point)) {
+        event.preventDefault();
+      }
+      return;
+    }
     event.preventDefault();
     found.menu.openAt(found.opener, { x: event.clientX, y: event.clientY });
+  }
+
+  /** The ⋯ a row's `rowActions` menu opens from, if the row has one. */
+  private rowActionsOpener(tr: Element): HTMLElement | null {
+    if (!this.rowActions() || this.actionTemplate()) return null;
+    return tr.querySelector<HTMLElement>('.naif-datagrid__action button[aria-haspopup="menu"]');
+  }
+
+  protected onRowActionsClick(row: T, event: MouseEvent): void {
+    event.stopPropagation();
+    this.openRowActions(row, event.currentTarget as HTMLElement);
+  }
+
+  /**
+   * Opens a row's `rowActions` menu beside its ⋯, or at the pointer; the ⋯
+   * takes the focus back. False when the row has no entries.
+   */
+  private openRowActions(row: T, opener: HTMLElement, point?: { x: number; y: number }): boolean {
+    const items = this.rowActions()?.(row) ?? [];
+    if (!items.length) return false;
+    this.menus.ɵopen(
+      {
+        ...(point ?? { anchor: opener, placement: 'bottom-end' as const }),
+        items,
+        data: row,
+        onSelect: (item) => this.rowAction.emit({ row, item }),
+      },
+      opener,
+    );
+    return true;
   }
 
   /**

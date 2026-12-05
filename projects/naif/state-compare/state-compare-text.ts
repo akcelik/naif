@@ -104,17 +104,10 @@ export const NAIF_STATE_COMPARE_TEXT = new InjectionToken<NaifStateCompareText>(
 
 /**
  * The state comparison's words in the app's language; what is not given
- * stays English. `columns`, `summary` and `terms` merge key by key.
+ * stays English (K-64). A group given (`columns`, `summary`, `terms`) is
+ * laid over English key by key.
  */
-export function provideNaifStateCompareText(
-  text: Partial<
-    Omit<NaifStateCompareText, 'columns' | 'summary' | 'terms'> & {
-      columns: Partial<NaifStateCompareText['columns']>;
-      summary: Partial<NaifStateCompareText['summary']>;
-      terms: Partial<NaifStateCompareText['terms']>;
-    }
-  >,
-): Provider {
+export function provideNaifStateCompareText(text: Partial<NaifStateCompareText>): Provider {
   const en = NAIF_STATE_COMPARE_TEXT_EN;
   return {
     provide: NAIF_STATE_COMPARE_TEXT,

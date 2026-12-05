@@ -84,17 +84,17 @@ export const NAIF_LEDGER_TEXT = new InjectionToken<NaifLedgerText>('NAIF_LEDGER_
   factory: () => NAIF_LEDGER_TEXT_EN,
 });
 
-/** What an app gives: any of the words; the groups merge, so one column head may be given alone. */
-export interface NaifLedgerTextOverrides {
-  lang?: string;
-  columns?: Partial<NaifLedgerText['columns']>;
-  states?: Partial<NaifLedgerText['states']>;
-  units?: Partial<NaifLedgerText['units']>;
-}
-
-/** The words over a base: what is not given stays as it was. */
+/**
+ * The words over a base: what is not given stays as it was. A group given
+ * (`columns`, `states`, `units`) is laid over the base's key by key.
+ */
 export function naifLedgerText(
-  text: NaifLedgerTextOverrides,
+  text: {
+    lang?: string;
+    columns?: Partial<NaifLedgerText['columns']>;
+    states?: Partial<NaifLedgerText['states']>;
+    units?: Partial<NaifLedgerText['units']>;
+  },
   base: NaifLedgerText = NAIF_LEDGER_TEXT_EN,
 ): NaifLedgerText {
   return {
@@ -105,8 +105,8 @@ export function naifLedgerText(
   };
 }
 
-/** The ledger's words in the app's language; what is not given stays English. */
-export function provideNaifLedgerText(text: NaifLedgerTextOverrides): Provider {
+/** The ledger's words in the app's language; what is not given stays English (K-64). */
+export function provideNaifLedgerText(text: Partial<NaifLedgerText>): Provider {
   return { provide: NAIF_LEDGER_TEXT, useValue: naifLedgerText(text) };
 }
 

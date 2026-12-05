@@ -1,4 +1,4 @@
-import { Component, viewChild } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
@@ -39,11 +39,16 @@ class Host {
 @Component({
   imports: [NaifField, NaifCascadeSelect],
   template: `<naif-field label="Port group">
-    <naif-cascade-select [options]="options" disabledReason="Requires Network Admin role" />
+    <naif-cascade-select
+      [options]="options"
+      [disabled]="disabled()"
+      disabledReason="Requires Network Admin role"
+    />
   </naif-field>`,
 })
 class Reasoned {
   options = SWITCHES;
+  disabled = signal(true);
   readonly select = viewChild.required(NaifCascadeSelect);
 }
 
@@ -219,5 +224,9 @@ describe('NaifCascadeSelect with a reason (R-37)', () => {
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(fixture.componentInstance.select().open()).toBe(false);
+    fixture.componentInstance.disabled.set(false);
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
+    expect(trigger.getAttribute('aria-describedby') ?? '').not.toContain(tip);
   });
 });

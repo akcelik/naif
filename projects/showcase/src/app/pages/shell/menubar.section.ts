@@ -21,7 +21,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
       { label: 'Open console', icon: 'console' },
       { divider: true },
       { label: 'Export inventory', icon: 'download', hint: 'CSV, every host and VM' },
-      { label: 'Turn off host', icon: 'power', disabledReason: 'operator only' },
+      { label: 'Turn off host', icon: 'power', disabled: true, disabledReason: 'operator only' },
       { divider: true },
       { label: 'Remove from inventory', icon: 'trash', critical: true },
     ],
@@ -78,7 +78,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
       >
         <ng-template>
           <div class="stack">
-            <naif-menubar aria-label="Console menu" [menus]="menus" (picked)="onPick($event)" />
+            <naif-menubar ariaLabel="Console menu" [menus]="menus" (select)="onPick($event)" />
             <p class="said">{{ said() }}</p>
           </div>
         </ng-template>
@@ -95,7 +95,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
             <button naifDropdownItem icon="console">Open console</button>
             <naif-dropdown-divider />
             <button naifDropdownItem icon="download" hint="CSV">Export inventory</button>
-            <button naifDropdownItem icon="power" disabledReason="operator only">
+            <button naifDropdownItem icon="power" disabled disabledReason="operator only">
               Turn off host
             </button>
             <naif-dropdown-divider />
@@ -109,8 +109,8 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
         [rows]="[
           ['naif-menubar', 'component', '—', 'role=menubar; menüleri naif-menu'],
           ['menus', 'NaifMenubarItem[]', 'zorunlu', 'Menüler sırasıyla: id, label, items'],
-          ['aria-label', 'string', 'Application menu', 'Çubuğun adı'],
-          ['(picked)', 'NaifMenubarPick', '—', 'Bir öğe çalıştı: menü ve öğe (action sonra)'],
+          ['ariaLabel', 'string', 'Application menu', 'Çubuğun adı; aria-label da olur'],
+          ['(select)', 'NaifMenubarPick', '—', 'Bir öğe çalıştı: menü ve öğe (action sonra)'],
           ['NaifMenubarEntry.label', 'string', '—', 'Öğenin sözü'],
           ['NaifMenubarEntry.icon', 'NaifIconKey', '—', '14 px simge'],
           ['NaifMenubarEntry.critical', 'boolean', 'false', 'Geri dönüşsüz eylem'],
@@ -119,7 +119,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
             'NaifMenubarEntry.disabledReason',
             'string',
             '—',
-            'Neden çalışamadığı; tek başına da çalışamaz kılar (K-59)',
+            'Neden çalışamadığı; yalnız disabled iken yazar (K-64)',
           ],
           [
             'NaifMenubarEntry.hint',

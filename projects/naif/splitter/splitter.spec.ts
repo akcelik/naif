@@ -10,7 +10,7 @@ import { NaifSplitter } from './splitter';
     [(split)]="split"
     [(collapsed)]="collapsed"
     [collapsible]="collapsible()"
-    [vertical]="vertical()"
+    [orientation]="vertical() ? 'vertical' : 'horizontal'"
     [unit]="unit()"
     [minSize]="minSize()"
     [maxSize]="maxSize()"
@@ -124,7 +124,7 @@ describe('NaifSplitter', () => {
     expect(host.split()).toBe(45);
   });
 
-  it('stands the panes one above the other with vertical; ↑ ↓ move the line', () => {
+  it('stands the panes one above the other with orientation vertical; ↑ ↓ move the line', () => {
     const { gutter, host, fixture, el } = setup();
     host.vertical.set(true);
     fixture.detectChanges();
@@ -264,5 +264,32 @@ describe('NaifResizeHandle', () => {
     expect(host.collapsed()).toBe(true);
     expect(el.getAttribute('aria-valuetext')).toBe('Collapsed');
     expect(el.getAttribute('aria-valuenow')).toBe('0');
+  });
+});
+
+describe('NaifSplitter, UIStruct’s vertical', () => {
+  it('stands the panes one above the other; orientation wins', () => {
+    @Component({
+      imports: [NaifSplitter],
+      template: `
+        <naif-splitter id="ui" vertical
+          ><div naifPaneStart></div>
+          <div naifPaneEnd></div
+        ></naif-splitter>
+        <naif-splitter id="both" orientation="horizontal" vertical
+          ><div naifPaneStart></div>
+          <div naifPaneEnd></div
+        ></naif-splitter>
+      `,
+    })
+    class UiHost {}
+    const fixture = TestBed.createComponent(UiHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#ui')!.classList).toContain('naif-splitter--vertical');
+    expect(el.querySelector('#ui [role="separator"]')!.getAttribute('aria-orientation')).toBe(
+      'horizontal',
+    );
+    expect(el.querySelector('#both')!.classList).not.toContain('naif-splitter--vertical');
   });
 });

@@ -1,7 +1,13 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifConfirm, NaifConfirmObject, NaifConfirmOptions } from './confirm';
+import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
+import {
+  NaifConfirmObject,
+  NaifConfirmOptions,
+  NaifConfirmOutlet,
+  NaifConfirmService,
+} from './confirm';
 
 const vms = (n: number): NaifConfirmObject[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -12,17 +18,17 @@ const vms = (n: number): NaifConfirmObject[] =>
 
 const SHUT_DOWN: NaifConfirmOptions = {
   title: 'Shut down 2 virtual machines?',
-  body: 'The guest OS receives a shutdown request.',
-  action: 'Shut down 2 VMs',
+  message: 'The guest OS receives a shutdown request.',
+  confirmLabel: 'Shut down 2 VMs',
   tone: 'critical',
   objects: vms(2),
-  note: 'Recorded in the audit log',
+  description: 'Recorded in the audit log',
 };
 
-describe('NaifConfirm', () => {
+describe('NaifConfirmService', () => {
   let opener: HTMLButtonElement;
   let wrap: HTMLDivElement;
-  let confirm: NaifConfirm;
+  let confirm: NaifConfirmService;
   let appRef: ApplicationRef;
 
   beforeEach(() => {
@@ -33,7 +39,7 @@ describe('NaifConfirm', () => {
     wrap.append(opener);
     document.body.append(wrap);
     opener.focus();
-    confirm = TestBed.inject(NaifConfirm);
+    confirm = TestBed.inject(NaifConfirmService);
     appRef = TestBed.inject(ApplicationRef);
   });
 
@@ -60,7 +66,7 @@ describe('NaifConfirm', () => {
     expect(action().textContent?.trim(), 'the action and its count').toBe('Shut down 2 VMs');
     expect(action().classList, 'irreversible: critical').toContain('naif-button--critical');
     expect(dialog().classList, 'the confirmation width').toContain('naif-modal--sm');
-    expect(dialog().querySelector('.naif-modal-footer__note')?.textContent).toBe(
+    expect(dialog().querySelector('.naif-modal-footer__description')?.textContent).toBe(
       'Recorded in the audit log',
     );
     cancel().click();
@@ -95,7 +101,7 @@ describe('NaifConfirm', () => {
   });
 
   it('is primary, not critical, when the action can be undone', async () => {
-    const answer = confirm.confirm({ ...SHUT_DOWN, tone: 'default', action: 'Start 2 VMs' });
+    const answer = confirm.confirm({ ...SHUT_DOWN, tone: 'default', confirmLabel: 'Start 2 VMs' });
     await settle();
     expect(action().classList).toContain('naif-button--primary');
     cancel().click();
@@ -117,7 +123,11 @@ describe('NaifConfirm', () => {
   });
 
   it('shows five objects and "+N more" past five', async () => {
-    const answer = confirm.confirm({ ...SHUT_DOWN, objects: vms(7), action: 'Shut down 7 VMs' });
+    const answer = confirm.confirm({
+      ...SHUT_DOWN,
+      objects: vms(7),
+      confirmLabel: 'Shut down 7 VMs',
+    });
     await settle();
     const names = dialog().querySelectorAll('.naif-confirm__name');
     expect(names.length).toBe(5);
@@ -130,8 +140,8 @@ describe('NaifConfirm', () => {
   it('keeps the action aria-disabled, with the reason, until the name is typed', async () => {
     const answer = confirm.confirm({
       title: 'Delete SQL-PRD-01 and its disks?',
-      body: 'The VM and its 3 virtual disks are deleted. This cannot be undone.',
-      action: 'Delete VM and disks',
+      message: 'The VM and its 3 virtual disks are deleted. This cannot be undone.',
+      confirmLabel: 'Delete VM and disks',
       tone: 'critical',
       objects: [{ glyph: 'vm', name: 'SQL-PRD-01', context: 'HV-DC2-N03' }],
       typeToConfirm: 'SQL-PRD-01',
@@ -189,7 +199,7 @@ describe('NaifConfirm', () => {
     await settle();
     ref.update({
       notice: 'MQ-PRD-01 is already off.',
-      action: 'Shut down 1 VM',
+      confirmLabel: 'Shut down 1 VM',
       objects: vms(1),
     });
     await settle();
@@ -201,5 +211,76 @@ describe('NaifConfirm', () => {
     ref.close();
     await settle();
     expect(await ref.result).toBe(false);
+  });
+
+  it('asks one question at a time: a new one answers the one before false', async () => {
+    const first = confirm.confirm(SHUT_DOWN);
+    await settle();
+    const second = confirm.confirm({ ...SHUT_DOWN, confirmLabel: 'Shut down 3 VMs' });
+    expect(await first).toBe(false);
+    await settle();
+    expect(document.querySelectorAll('naif-confirm').length).toBe(1);
+    expect(action().textContent?.trim()).toBe('Shut down 3 VMs');
+    expect(confirm.active()?.confirmLabel, 'the question on screen').toBe('Shut down 3 VMs');
+    confirm.settle(true);
+    await settle();
+    expect(await second, 'settled from outside').toBe(true);
+    expect(confirm.active()).toBeNull();
+    expect(document.querySelector('naif-confirm'), 'closed and gone').toBeNull();
+  });
+
+  it('without confirmLabel says Confirm, and warns that the action has no name', async () => {
+    naifForgetWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const answer = confirm.confirm({ title: 'Delete the row?', message: 'It cannot be undone.' });
+    await settle();
+    expect(action().textContent?.trim()).toBe('Confirm');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('[naif-confirm] No confirmLabel'));
+    warn.mockRestore();
+    cancel().click();
+    await settle();
+    expect(await answer).toBe(false);
+  });
+});
+
+@Component({
+  imports: [NaifConfirmOutlet],
+  template: `<section lang="tr">
+    <naif-confirm-outlet confirmLabel="Onayla" cancelLabel="Vazgeç" />
+  </section>`,
+})
+class Outlet {}
+
+describe('NaifConfirmOutlet (UIStruct strct-confirm-outlet)', () => {
+  it('draws the questions in place, with its own words; focus on Cancel, then back', async () => {
+    const fixture = TestBed.createComponent(Outlet);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    const appRef = TestBed.inject(ApplicationRef);
+    const confirm = TestBed.inject(NaifConfirmService);
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    naifForgetWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const answer = confirm.confirm({ title: 'Satırı sil?', message: 'Geri alınamaz.' });
+    await appRef.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const dialog = el.querySelector('naif-confirm-outlet naif-confirm dialog') as HTMLDialogElement;
+    expect(dialog, 'in the outlet, not in the body').toBeTruthy();
+    const cancel = dialog.querySelector('[data-naif-confirm-cancel]') as HTMLButtonElement;
+    const action = dialog.querySelector('[data-naif-confirm-action]') as HTMLButtonElement;
+    expect(cancel.textContent?.trim()).toBe('Vazgeç');
+    expect(action.textContent?.trim(), 'the outlet’s word').toBe('Onayla');
+    expect(warn, 'the outlet named it').not.toHaveBeenCalled();
+    warn.mockRestore();
+    expect(document.activeElement).toBe(cancel);
+    action.click();
+    await appRef.whenStable();
+    expect(await answer).toBe(true);
+    expect(confirm.active()).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+    fixture.destroy();
   });
 });

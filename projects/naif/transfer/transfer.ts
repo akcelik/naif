@@ -29,9 +29,9 @@ export interface NaifTransferItem {
   /** Shown, never moved. */
   disabled?: boolean;
   /**
-   * Shown, never moved, and why ("In use by 3 VMs"): its checkbox stays
-   * focusable and `aria-disabled`, the Naif tooltip says why. A reason
-   * makes the item unavailable by itself, as an option's does.
+   * Why it is never moved ("In use by 3 VMs"), said while it is `disabled`:
+   * its checkbox stays focusable and `aria-disabled`, the Naif tooltip says
+   * why. A reason alone never disables (K-64).
    */
   disabledReason?: string;
   data?: unknown;
@@ -175,7 +175,7 @@ let nextTransfer = 0;
           </ul>
         } @else if (query().trim() && total) {
           <naif-empty-state
-            [titleLevel]="null"
+            [level]="null"
             class="naif-transfer__state"
             variant="no-match"
             [noun]="noun()"
@@ -184,10 +184,10 @@ let nextTransfer = 0;
           />
         } @else {
           <naif-empty-state
-            [titleLevel]="null"
+            [level]="null"
             class="naif-transfer__state"
             variant="empty"
-            [title]="emptyLabel() || words.noItems"
+            [title]="emptyText() || emptyLabel() || words.noItems"
           />
         }
       </div>
@@ -324,6 +324,8 @@ export class NaifTransfer {
   /** The searches' placeholder and name. Empty: the words' "Search". */
   readonly searchPlaceholder = input('');
   /** Said on a side with nothing on it. Empty: the words' "No items". */
+  readonly emptyText = input('');
+  /** UIStruct's name for {@link emptyText}. */
   readonly emptyLabel = input('');
   /** The move to the assigned side. Empty: the words' "Assign selected". */
   readonly assignLabel = input('');

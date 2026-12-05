@@ -136,7 +136,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <naif-dropdown-item icon="tune">Apply IS policy</naif-dropdown-item>
                 <naif-dropdown-divider />
                 <naif-dropdown-item icon="power" critical>Shut down…</naif-dropdown-item>
-                <naif-dropdown-item icon="stop" disabledReason="operator only">
+                <naif-dropdown-item icon="stop" disabled disabledReason="operator only">
                   Turn off
                 </naif-dropdown-item>
               </naif-dropdown>
@@ -159,6 +159,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <naif-dropdown-item
                     [icon]="s.icon"
                     [critical]="s.critical"
+                    [disabled]="!!s.reason"
                     [disabledReason]="s.reason"
                     [shortcut]="s.shortcut"
                     [hint]="s.hint"
@@ -228,6 +229,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             </naif-dropdown-item>
             <naif-dropdown-item
               icon="stop"
+              disabled
               disabledReason="operator only"
               (click)="ran('Turn off')"
             >
@@ -238,6 +240,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             @for (h of targets; track h.name) {
               <naif-dropdown-item
                 icon="host"
+                [disabled]="!!h.reason"
                 [disabledReason]="h.reason"
                 [hint]="h.hint"
                 (click)="ran('Live migrate to ' + h.name)"
@@ -429,8 +432,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['icon', 'ikon adı', '—', '14 px, yazıdan 10 px önce'],
           ['shortcut · hint', 'string', '—', 'Sağda, 12 px; kısayol mono; hint tanımdır'],
           ['critical', 'boolean', 'false', 'status-critical yazı ve ikon'],
-          ['disabledReason', 'string', '—', 'aria-disabled + gerekçe sağda; odaklanabilir'],
-          ['disabled', 'boolean', 'false', 'Pasif; gerekçesi hint’te'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'disabled iken: aria-disabled + gerekçe sağda; odaklanabilir',
+          ],
+          ['disabled', 'boolean', 'false', 'Pasif; gerekçesi disabledReason ya da hint'],
           ['selected', 'boolean | null', 'null', 'Bağlanırsa menuitemradio; seçilen 500 ve ✓'],
           ['[naifSubmenu]', 'NaifDropdown', '—', 'Yanında açılan alt menü'],
           [

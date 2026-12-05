@@ -65,9 +65,10 @@ let nextPicker = 0;
  * to the sheet still has an edge; the chosen one carries a 2 px accent
  * ring, `aria-pressed` and its hex as its name.
  *
- * `disabledReason` keeps the trigger focusable and `aria-disabled`, says why
- * in the Naif tooltip and does not open; plain `disabled`, and a form's, use
- * the native attribute (review R-37).
+ * `disabled` with a `disabledReason` keeps the trigger focusable and
+ * `aria-disabled`, says why in the Naif tooltip and does not open; `disabled`
+ * alone, and a form's, use the native attribute (review R-37). A reason without
+ * `disabled` says nothing (K-64).
  */
 @Component({
   selector: 'naif-color-picker',
@@ -85,7 +86,7 @@ let nextPicker = 0;
       aria-haspopup="dialog"
       [attr.id]="id() || null"
       [attr.aria-describedby]="triggerDescribedBy()"
-      [attr.aria-disabled]="disabledReason() ? 'true' : null"
+      [attr.aria-disabled]="reason() ? 'true' : null"
       [attr.aria-invalid]="field?.error() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
@@ -335,9 +336,10 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   /** Unavailable: the trigger is natively disabled. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
-   * Unavailable and why ("Requires Facilities Admin role"): the trigger stays
-   * focusable and `aria-disabled`, the Naif tooltip says why, it does not
-   * open (review R-37).
+   * Why it is unavailable ("Requires Facilities Admin role"), said while
+   * `disabled`: the trigger stays focusable and `aria-disabled`, the Naif
+   * tooltip says why, it does not open (review R-37). A reason alone never
+   * disables (K-64).
    */
   readonly disabledReason = input('');
   /** Draw the panel open in place, with no layer — documentation and tests. */
@@ -353,23 +355,19 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   private readonly formsDisabled = signal(false);
   /** The panel is showing: open, or drawn inline. */
   protected readonly expanded = computed(() => this.inline() || this.opened());
-  protected readonly isDisabled = computed(
-    () => this.disabled() || this.formsDisabled() || !!this.disabledReason(),
-  );
+  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** The reason, while it is unavailable: a reason alone never disables (K-64). */
+  protected readonly reason = computed(() => (this.isDisabled() ? this.disabledReason() : ''));
   /** Plain `disabled`, or a form's: the native attribute. A reason keeps the focus. */
-  protected readonly nativeOff = computed(
-    () => (this.disabled() || this.formsDisabled()) && !this.disabledReason(),
-  );
+  protected readonly nativeOff = computed(() => this.isDisabled() && !this.reason());
   /** The reason is said in the Naif tooltip of the trigger. */
   private readonly tipId = injectNaifTooltip(
     () => this.trigger().nativeElement,
-    () => this.disabledReason(),
+    () => this.reason(),
     1,
   );
   protected readonly triggerDescribedBy = computed(
-    () =>
-      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
-      null,
+    () => [this.describedBy(), this.reason() ? this.tipId : ''].filter(Boolean).join(' ') || null,
   );
   /** A hex typed whole but not a colour. */
   protected readonly badHex = computed(() => {

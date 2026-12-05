@@ -100,9 +100,11 @@ describe('NaifTransfer', () => {
     const { fixture, box, moves, host } = setup();
     host.items.set([
       ...ITEMS,
-      { id: 'v750', label: 'VLAN 750', disabledReason: 'In use by 3 VMs' },
+      { id: 'v750', label: 'VLAN 750', disabled: true, disabledReason: 'In use by 3 VMs' },
+      { id: 'v760', label: 'VLAN 760', disabledReason: 'In use by 3 VMs' },
     ]);
     fixture.detectChanges();
+    expect(box(0, 4).getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
     const kept = box(0, 3);
     expect(kept.disabled, 'never natively disabled: it keeps the focus and the tooltip').toBe(
       false,
@@ -138,5 +140,21 @@ describe('NaifTransfer', () => {
     host.assigned.set([]);
     fixture.detectChanges();
     expect(sides()[1].querySelector('naif-empty-state')?.textContent).toContain('No items');
+  });
+
+  it('says it in its own words: emptyText, or UIStruct’s emptyLabel; emptyText wins', () => {
+    @Component({
+      imports: [NaifTransfer],
+      template: `
+        <naif-transfer id="ui" [items]="[]" emptyLabel="Nothing to assign" />
+        <naif-transfer id="both" [items]="[]" emptyText="No networks" emptyLabel="Nothing" />
+      `,
+    })
+    class Words {}
+    const fixture = TestBed.createComponent(Words);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#ui naif-empty-state')?.textContent).toContain('Nothing to assign');
+    expect(el.querySelector('#both naif-empty-state')?.textContent).toContain('No networks');
   });
 });

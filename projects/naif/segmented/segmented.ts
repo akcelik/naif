@@ -44,16 +44,20 @@ export interface NaifSegmentedOption<T = unknown> {
    * `(n) => n + ' runs'`, it reads "History, 14 runs".
    */
   countLabel?: (count: number) => string;
-  /** Just this segment unavailable, with the native attribute. Prefer `disabledReason`. */
+  /**
+   * Just this segment unavailable. Alone it is the native attribute; with a
+   * `disabledReason` the segment stays focusable and says why.
+   */
   disabled?: boolean;
   /**
    * A troubled segment says so in its status colour, word and count
    * ("Drift 9" in a datagrid's filter, spec §12).
    */
-  tone?: 'warning' | 'critical';
+  status?: 'warning' | 'critical';
   /**
-   * Not open to this user, and why: the segment stays, focusable and
-   * `aria-disabled`, says why in the Naif tooltip, and is never chosen.
+   * Why the segment is not open to this user, said while it is `disabled`:
+   * it stays, focusable and `aria-disabled`, says why in the Naif tooltip,
+   * and is never chosen. A reason alone never disables (K-64).
    */
   disabledReason?: string;
 }
@@ -103,9 +107,9 @@ let nextSegmented = 0;
     <label
       class="naif-segmented__segment"
       [class.naif-segmented__segment--checked]="option.value === value()"
-      [class.naif-segmented__segment--warning]="option.tone === 'warning'"
-      [class.naif-segmented__segment--critical]="option.tone === 'critical'"
-      [class.naif-segmented__segment--off]="!!option.disabledReason || !!option.disabled"
+      [class.naif-segmented__segment--warning]="option.status === 'warning'"
+      [class.naif-segmented__segment--critical]="option.status === 'critical'"
+      [class.naif-segmented__segment--off]="optionOff(option)"
       [class.naif-segmented__segment--glyph]="wordless(option)"
       [naifTooltip]="tipOf(option)"
     >
@@ -115,7 +119,7 @@ let nextSegmented = 0;
         [name]="name()"
         [value]="'' + option.value"
         [checked]="option.value === value()"
-        [disabled]="nativeOff() || !!option.disabled"
+        [disabled]="nativeOff() || (!!option.disabled && !reasonOf(option))"
         [attr.aria-disabled]="reasonOf(option) ? 'true' : null"
         [attr.aria-describedby]="reasonOf(option) ? tipId : null"
         [attr.aria-label]="countName(option)"
@@ -443,12 +447,16 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
   readonly block = input(false, { transform: booleanAttribute });
   /** The radios' shared `name`; unique unless given. */
   readonly name = input(`naif-segmented-${nextSegmented++}`);
-  /** Every segment unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
+  /**
+   * Every segment unavailable. Alone it is the native attribute; with a
+   * `disabledReason` the segments stay focusable and say why.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
-   * Every segment unavailable, and why ("Requires Reader role"): they stay
-   * focusable and `aria-disabled`, the Naif tooltip says why, the value
-   * stays (review R-37).
+   * Why every segment is unavailable ("Requires Reader role"), said while
+   * `disabled`: they stay focusable and `aria-disabled`, the Naif tooltip
+   * says why, the value stays (review R-37). A reason alone never disables
+   * (K-64).
    */
   readonly disabledReason = input('');
   /**
@@ -471,16 +479,14 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
   protected readonly height = computed(() =>
     this.size() === 'md' ? null : naifControlHeight(this.size()),
   );
-  protected readonly off = computed(
-    () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
-  );
-  protected readonly nativeOff = computed(
-    () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
-  );
+  /** The group's reason, while it is unavailable: a reason alone never disables (K-64). */
+  protected readonly reason = computed(() => (this.isDisabled() ? this.disabledReason() : ''));
+  protected readonly off = this.isDisabled;
+  protected readonly nativeOff = computed(() => this.isDisabled() && !this.reason());
   /** The reason is said in the Naif tooltip of the whole group. */
   protected readonly tipId = injectNaifTooltip(
     () => this.host,
-    () => this.disabledReason(),
+    () => this.reason(),
     1,
   );
 
@@ -494,13 +500,23 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
    * without its word, the word. The group's reason has the group's tooltip.
    */
   protected tipOf(option: NaifSegmentedOption<T>): string | null {
-    if (this.disabledReason()) return null;
-    return option.disabledReason || (this.wordless(option) ? option.label : null);
+    if (this.reason()) return null;
+    return this.reasonOf(option) || (this.wordless(option) ? option.label : null);
   }
 
-  /** Why a segment cannot be chosen: the group's reason, else its own. */
+  /** A segment cannot be chosen: it, or the whole group, is `disabled`. */
+  protected optionOff(option: NaifSegmentedOption<T>): boolean {
+    return this.isDisabled() || !!option.disabled;
+  }
+
+  /**
+   * Why a segment cannot be chosen: the group's reason while the group is
+   * `disabled`, else its own while it is `disabled`. A reason alone never
+   * disables (K-64).
+   */
   protected reasonOf(option: NaifSegmentedOption<T>): string {
-    return this.disabledReason() || option.disabledReason || '';
+    if (this.isDisabled()) return this.reason();
+    return option.disabled ? (option.disabledReason ?? '') : '';
   }
 
   private onChange: (value: T | null) => void = () => undefined;
@@ -521,7 +537,7 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
 
   /** A segment that says it cannot be chosen is not: the click is cancelled before it lands. */
   protected guard(event: Event, option: NaifSegmentedOption<T>): void {
-    if (!this.reasonOf(option)) return;
+    if (!this.optionOff(option)) return;
     event.preventDefault();
     this.restore();
   }
@@ -529,7 +545,7 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
   protected choose(option: NaifSegmentedOption<T>): void {
     // An arrow key checks the next radio natively; one that cannot be
     // chosen keeps the focus, for its reason, and the check goes back.
-    if (this.reasonOf(option)) {
+    if (this.optionOff(option)) {
       this.restore();
       return;
     }

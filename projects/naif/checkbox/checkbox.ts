@@ -32,9 +32,10 @@ let nextDescribed = 0;
  * keeps Space, the label click, the form and the screen reader; the check is
  * an SVG in this template, so no data: URI is needed under a strict CSP.
  *
- * Unavailable settings stay on screen (spec §9). `disabledReason` keeps the
- * box focusable, sets `aria-disabled`, says why in the Naif tooltip, and the box does
- * not change; plain `disabled` uses the native attribute.
+ * Unavailable settings stay on screen (spec §9). `disabled` with a
+ * `disabledReason` keeps the box focusable, sets `aria-disabled`, says why in
+ * the Naif tooltip, and the box does not change; `disabled` alone uses the
+ * native attribute. A reason without `disabled` says nothing (K-64).
  *
  * `data-naif-state="hover|focus"` shows a state without the pointer or the
  * keyboard — for documentation and visual tests, never for real UI.
@@ -54,7 +55,7 @@ let nextDescribed = 0;
           [checked]="checked()"
           [indeterminate]="indeterminate()"
           [disabled]="nativeDisabled()"
-          [attr.aria-disabled]="disabledReason() ? 'true' : null"
+          [attr.aria-disabled]="reason() ? 'true' : null"
           [attr.aria-label]="shownAriaLabel()"
           [attr.tabindex]="tabIndex()"
           [attr.aria-describedby]="describedBy()"
@@ -214,9 +215,16 @@ export class NaifCheckbox implements ControlValueAccessor {
   readonly checked = model(false);
   /** Some, not all: the bar instead of the check (and the native property). Cleared by a toggle. */
   readonly indeterminate = model(false);
-  /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
+  /**
+   * Unavailable. Alone it is the native attribute; with a `disabledReason`
+   * it stays focusable and says why.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
+  /**
+   * Why it is unavailable ("Requires Compute Operator role"), said while
+   * `disabled`: it stays focusable and says so. Without `disabled` it says
+   * nothing; a reason alone never disables (K-64).
+   */
   readonly disabledReason = input('');
   /** A quiet line under the words: what the choice does. Said after its name. */
   readonly description = input('');
@@ -240,7 +248,7 @@ export class NaifCheckbox implements ControlValueAccessor {
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
     () => this.row()?.nativeElement,
-    () => this.disabledReason(),
+    () => this.reason(),
     1,
   );
   /** The page's descriptions, the description line, then why it is unavailable. */
@@ -250,7 +258,7 @@ export class NaifCheckbox implements ControlValueAccessor {
         this.ownDescribedBy(),
         this.description() ? this.descriptionId : '',
         this.projected() ? this.projectedId : '',
-        this.disabledReason() ? this.tipId : '',
+        this.reason() ? this.tipId : '',
       ]
         .filter(Boolean)
         .join(' ') || null,
@@ -269,12 +277,10 @@ export class NaifCheckbox implements ControlValueAccessor {
   private readonly formDisabled = signal(false);
   /** Unavailable: `disabled`, or a form's `disable()`. */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  protected readonly off = computed(
-    () => this.disabled() || this.formDisabled() || !!this.disabledReason(),
-  );
-  protected readonly nativeDisabled = computed(
-    () => (this.disabled() || this.formDisabled()) && !this.disabledReason(),
-  );
+  /** The reason, while it is unavailable: a reason alone never disables (K-64). */
+  protected readonly reason = computed(() => (this.isDisabled() ? this.disabledReason() : ''));
+  protected readonly off = this.isDisabled;
+  protected readonly nativeDisabled = computed(() => this.isDisabled() && !this.reason());
 
   private onChange: (value: boolean) => void = () => undefined;
   protected onTouched: () => void = () => undefined;

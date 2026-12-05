@@ -12,6 +12,7 @@ import {
   afterNextRender,
   OnDestroy,
   ViewEncapsulation,
+  computed,
   createComponent,
   effect,
   inject,
@@ -536,9 +537,9 @@ export class NaifTooltips implements OnDestroy {
  * a control needs `tabindex="0"` so the keyboard reaches it too. An empty
  * text shows nothing. The tooltip is linked with `aria-describedby` while it
  * belongs to the element (see `NaifTooltips`). It opens above; elsewhere
- * with `tooltipPosition`:
+ * with `placement` (UIStruct's `tooltipPosition` is the same, K-62):
  *
- *   <span tabindex="0" naifTooltip="11:02 UTC" tooltipPosition="right">14:02</span>
+ *   <span tabindex="0" naifTooltip="11:02 UTC" placement="right">14:02</span>
  */
 @Directive({
   selector: '[naifTooltip]',
@@ -546,8 +547,11 @@ export class NaifTooltips implements OnDestroy {
 export class NaifTooltip {
   /** The words; empty says nothing. */
   readonly text = input<string | null | undefined>('', { alias: 'naifTooltip' });
-  /** The side it opens on; it turns to the opposite side at the edge of the screen. */
-  readonly tooltipPosition = input<NaifTooltipPosition>('top');
+  /** The side it opens on (`top`); it turns to the opposite side at the edge of the screen. */
+  readonly placement = input<NaifTooltipPosition | undefined>(undefined);
+  /** UIStruct's name for {@link placement}. */
+  readonly tooltipPosition = input<NaifTooltipPosition | undefined>(undefined);
+  private readonly side = computed(() => this.placement() ?? this.tooltipPosition() ?? 'top');
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -555,11 +559,11 @@ export class NaifTooltip {
       el,
       () => this.text(),
       0,
-      () => this.tooltipPosition(),
+      () => this.side(),
     );
     effect(() => {
       this.text();
-      this.tooltipPosition();
+      this.side();
       untracked(() => tip.update());
     });
     inject(DestroyRef).onDestroy(() => tip.detach());

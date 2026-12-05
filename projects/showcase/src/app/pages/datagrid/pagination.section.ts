@@ -66,7 +66,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['page', 'model<number>', '1', 'Bulunulan sayfa, 1’den; aralığa çekilir'],
           ['prevLabel / nextLabel', 'string', 'Previous page / Next page', 'Okların adı ve ipucu'],
           ['pageLabel', 'string', 'Page', 'Sayfa butonunun adı: Page 3'],
-          ['regionLabel', 'string', 'Pagination', 'nav’ın adı'],
+          ['ariaLabel', 'string', 'Pagination', 'nav’ın adı; aria-label da olur'],
         ]"
       />
     </section>

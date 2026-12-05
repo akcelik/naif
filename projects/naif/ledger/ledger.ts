@@ -36,7 +36,7 @@ import {
   NaifLedgerColumn,
   NaifLedgerEntry,
   NaifLedgerState,
-  NaifLedgerTextOverrides,
+  NaifLedgerText,
   naifDuration,
   naifLedgerText,
   naifLedgerDate,
@@ -113,7 +113,7 @@ const NEWEST_FIRST: NaifDatagridColumnState = { sortKey: 'at', sortDir: 'desc' }
   ],
   viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `<naif-datagrid
-    compact
+    dense
     verticalAlign="top"
     [columns]="gridColumns()"
     [columnState]="order()"
@@ -122,11 +122,11 @@ const NEWEST_FIRST: NaifDatagridColumnState = { sortKey: 'at', sortDir: 'desc' }
     [rowName]="nameOf"
     [sortMark]="false"
     [sections]="days() ? dayOf() : null"
-    [ariaLabel]="label()"
-    [ariaLabelledby]="labelledby()"
+    [ariaLabel]="ariaLabel()"
+    [ariaLabelledby]="ariaLabelledby()"
     [noun]="noun()"
     [loading]="loading()"
-    [flush]="!framed()"
+    [flush]="flush()"
     [fixedHeader]="fixedHeader()"
     [maxHeight]="maxHeight() || null"
     [minWidth]="minWidth()"
@@ -190,7 +190,7 @@ const NEWEST_FIRST: NaifDatagridColumnState = { sortKey: 'at', sortDir: 'desc' }
     </ng-template>
     <ng-template naifDatagridEmpty>
       <naif-empty-state
-        [titleLevel]="null"
+        [level]="null"
         class="naif-ledger__empty"
         variant="empty"
         icon="history"
@@ -291,9 +291,9 @@ export class NaifLedger {
   /** The operations, in any order; the ledger shows them newest first. */
   readonly entries = input<readonly NaifLedgerEntry[]>([]);
   /** The table's accessible name ("Activity history"). */
-  readonly label = input('');
+  readonly ariaLabel = input('');
   /** Or the id of the heading that names it. */
-  readonly labelledby = input('');
+  readonly ariaLabelledby = input('');
   /** What the rows are, in the plural, for the grid's words: "Loading activity…". */
   readonly noun = input('activity');
   /** The empty state's heading (spec §19), in its dashed history box; "No activity yet" by default. */
@@ -306,8 +306,8 @@ export class NaifLedger {
   readonly now = input<Date | null>(null);
   /** Something is loading: the grid's line after the delay; the rows stay. */
   readonly loading = input(false, { transform: booleanAttribute });
-  /** The sheet's own frame; false inside another sheet or a layer. */
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** No frame of its own: inside another sheet or a layer. */
+  readonly flush = input(false, { transform: booleanAttribute });
   /** Hold the header and scroll the rows: `auto` over 20 rows. */
   readonly fixedHeader = input<boolean | 'auto'>('auto');
   /** The rows' height when the header is held. */
@@ -322,9 +322,17 @@ export class NaifLedger {
   /**
    * Words for this ledger alone, over the provided ones: the shell's task
    * panel gives its column heads and state words here. What is not given
-   * stays as `NAIF_LEDGER_TEXT` has it.
+   * stays as `NAIF_LEDGER_TEXT` has it, a group's words one by one: the
+   * panel cannot read the provided words, since it loads the ledger only
+   * when it opens (K-29).
    */
-  readonly words = input<NaifLedgerTextOverrides | null>(null);
+  readonly words = input<{
+    lang?: string;
+    columns?: Partial<NaifLedgerText['columns']>;
+    states?: Partial<NaifLedgerText['states']>;
+    units?: Partial<NaifLedgerText['units']>;
+  } | null>(null);
+
   protected readonly text = computed(() => {
     const words = this.words();
     return words ? naifLedgerText(words, this.provided) : this.provided;
@@ -347,17 +355,17 @@ export class NaifLedger {
         key: 'at',
         label: t.at,
         mono: true,
-        tone: () => 'muted',
+        status: () => 'muted',
         value: (e) => naifLedgerDate(e.at),
       },
       event: { key: 'event', label: t.event, wrap: true },
       object: { key: 'object', label: t.object, mono: true },
-      initiator: { key: 'initiator', label: t.initiator, mono: true, tone: () => 'muted' },
+      initiator: { key: 'initiator', label: t.initiator, mono: true, status: () => 'muted' },
       result: {
         key: 'result',
         label: t.result,
         value: (e) => e.state,
-        tone: (e) => (e.state === 'running' ? 'accent' : null),
+        status: (e) => (e.state === 'running' ? 'accent' : null),
       },
       duration: { key: 'duration', label: t.duration, align: 'end' },
     };

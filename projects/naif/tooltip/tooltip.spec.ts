@@ -302,7 +302,8 @@ describe('NaifTooltip', () => {
 @Component({
   imports: [NaifTooltip, NaifButton],
   template: `
-    <button id="pos" naifTooltip="11:02 UTC" [tooltipPosition]="side()">14:02</button>
+    <button id="pos" naifTooltip="11:02 UTC" [placement]="side()">14:02</button>
+    <button id="both" naifTooltip="UTC" placement="bottom" tooltipPosition="top">Both</button>
     <button id="rtl" style="direction: rtl" naifTooltip="UTC" tooltipPosition="right">RTL</button>
     <button
       id="reason"
@@ -320,7 +321,7 @@ class Positioned {
   side = signal<NaifTooltipPosition>('top');
 }
 
-describe('NaifTooltip, tooltipPosition (UIStruct)', () => {
+describe('NaifTooltip, placement (UIStruct’s tooltipPosition)', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
@@ -382,6 +383,13 @@ describe('NaifTooltip, tooltipPosition (UIStruct)', () => {
     vi.advanceTimersByTime(400);
     expect(tips.element!.getAttribute('data-naif-side')).toBe('after');
     expect(parseFloat(tips.element!.style.left), 'under RTL, left of it').toBeLessThan(400);
+  });
+
+  it('placement wins over UIStruct’s tooltipPosition', () => {
+    const { $, tips } = place();
+    enter($('both'));
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.getAttribute('data-naif-side')).toBe('below');
   });
 
   it('a component’s own reason on the same element opens where the directive asks', () => {

@@ -147,7 +147,7 @@ const COMMANDS: NaifCommandItem[] = [
             [items]="commands"
             [(open)]="open"
             [hotkey]="false"
-            (picked)="said.set('Seçildi: ' + $event.label + '.')"
+            (select)="said.set('Seçildi: ' + $event.label + '.')"
           />
         </ng-template>
       </app-demo>
@@ -167,7 +167,7 @@ const COMMANDS: NaifCommandItem[] = [
           ['loading', 'boolean', 'false', 'Sonuçlar yolda: çizgi ya da durum'],
           ['loadingText', 'string', 'Searching…', 'Yüklenirken söylenen'],
           ['inline', 'boolean', 'false', 'Yerinde, kipsiz çizim; yalnız belge ve test için'],
-          ['(picked)', 'NaifCommandItem', '—', 'Enter ya da basışla seçilen; palet kapanmıştır'],
+          ['(select)', 'NaifCommandItem', '—', 'Enter ya da basışla seçilen; palet kapanmıştır'],
           ['close()', 'method', '—', 'Kapatır; odak açana döner'],
           [
             'NaifCommandItem',

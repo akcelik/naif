@@ -97,7 +97,7 @@ interface Shown {
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+            'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
         ]"
       />
@@ -159,7 +159,7 @@ export class ColorPickerSection {
     {
       label: 'unauthorised',
       force: null,
-      control: new FormControl('#bfae6a'),
+      control: new FormControl({ value: '#bfae6a', disabled: true }),
       reason: 'Requires Facilities Admin role',
     },
   ];

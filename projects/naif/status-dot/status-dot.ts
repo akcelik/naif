@@ -17,11 +17,12 @@ export type NaifStatusDotSize = 'sm' | 'md';
  * A state's mark alone (spec §9): the badge's dot without its words, for an
  * avatar, a menu row, a tile — anywhere a bare dot would otherwise carry the
  * meaning. It never relies on colour alone: the state is also written for a
- * screen reader, `label` or the state's own word ("Warning").
+ * screen reader, `ariaLabel` (UIStruct's `label`) or the state's own word
+ * ("Warning").
  *
  *   <naif-status-dot status="success" />
- *   <naif-status-dot status="critical" size="sm" label="Node unreachable" />
- *   <naif-status-dot status="warning" variant="ring" label="Inconclusive" />
+ *   <naif-status-dot status="critical" size="sm" ariaLabel="Node unreachable" />
+ *   <naif-status-dot status="warning" variant="ring" ariaLabel="Inconclusive" />
  *
  * `variant="ring"` moves the colour from the fill to the edge: a state that
  * is not an outcome ("Not applicable") reads apart from one without colour.
@@ -40,6 +41,7 @@ export type NaifStatusDotSize = 'sm' | 'md';
     ><span class="naif-status-dot__sr">{{ text() }}</span>`,
   host: {
     class: 'naif-status-dot',
+    '[attr.aria-label]': 'null',
     '[class.naif-status-dot--accent]': "status() === 'accent'",
     '[class.naif-status-dot--success]': "status() === 'success'",
     '[class.naif-status-dot--warning]': "status() === 'warning'",
@@ -125,6 +127,13 @@ export class NaifStatusDot {
   /** The state, in UIStruct's words; Naif's own states are taken too. */
   readonly status = input<NaifStatus | NaifStatusExtra>('neutral');
   /** The state for a screen reader; empty says the state's own word ("Warning"). */
+  readonly ariaLabel = input('');
+  /** The same words written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input('', {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  /** UIStruct's name for {@link ariaLabel}. */
   readonly label = input('');
   /** UIStruct's two sizes; both draw Naif's one 6 px dot. */
   readonly size = input<NaifStatusDotSize>('md');
@@ -134,6 +143,11 @@ export class NaifStatusDot {
   readonly variant = input<'solid' | 'ring'>('solid');
 
   protected readonly text = computed(
-    () => this.label() || this.words.statusLabel[this.status()] || '',
+    () =>
+      this.ariaLabel() ||
+      this.ariaLabelAttribute() ||
+      this.label() ||
+      this.words.statusLabel[this.status()] ||
+      '',
   );
 }

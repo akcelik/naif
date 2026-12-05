@@ -175,7 +175,11 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
         description="DC2.TnD.CL.01'in üç günü, 1 Aralık 2026 öğlen itibarıyla: süren bir live migration, nedeni olayın altında yazan bir başarısız remediation, iptal edilmiş bir yama. Saatlerin üzerine gelin: UTC karşılığı ipucundadır. Gün adları ve tarihler tarayıcının yerel ayarından gelir."
       >
         <ng-template>
-          <naif-ledger label="Activity history of DC2.TnD.CL.01" [entries]="history" [now]="noon" />
+          <naif-ledger
+            ariaLabel="Activity history of DC2.TnD.CL.01"
+            [entries]="history"
+            [now]="noon"
+          />
         </ng-template>
       </app-demo>
 
@@ -186,7 +190,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
       >
         <ng-template>
           <naif-ledger
-            label="Ledger row states"
+            ariaLabel="Ledger row states"
             [entries]="states"
             [now]="noon"
             [rowState]="hoverOne"
@@ -202,14 +206,14 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
         <ng-template>
           <div class="pair">
             <naif-ledger
-              label="Activity history, loading"
+              ariaLabel="Activity history, loading"
               [columns]="short"
               [entries]="[]"
               minWidth=""
               loading
             />
             <naif-ledger
-              label="Activity history, empty"
+              ariaLabel="Activity history, empty"
               [columns]="short"
               [entries]="[]"
               minWidth=""
@@ -226,7 +230,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
       >
         <ng-template>
           <div class="narrow">
-            <naif-ledger label="Activity history, narrow" [entries]="today" [now]="noon" />
+            <naif-ledger ariaLabel="Activity history, narrow" [entries]="today" [now]="noon" />
           </div>
         </ng-template>
       </app-demo>
@@ -238,7 +242,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
       >
         <ng-template>
           <naif-ledger
-            label="Tasks"
+            ariaLabel="Tasks"
             [columns]="panel"
             [days]="false"
             [entries]="tasks"
@@ -253,7 +257,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
         description="Başlatınca live migration ilerler, bitince Succeeded olur ve süresi yazılır; birkaç saniyede bir yeni bir iş en üste gelir. Satırlar kimlikle izlenir. İmleç satırların üstündeyken yeni iş sonda bekler, hiçbir satır imlecin altından kaymaz; çıkınca sıra yeniden kurulur."
       >
         <ng-template>
-          <naif-ledger label="Activity history, live" [entries]="live()" [now]="noon" />
+          <naif-ledger ariaLabel="Activity history, live" [entries]="live()" [now]="noon" />
           <div class="actions">
             <button naif-button [icon]="ticking() ? 'stop' : 'start'" (click)="toggleLive()">
               {{ ticking() ? 'Stop live updates' : 'Start live updates' }}
@@ -291,7 +295,12 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
             'HH:mm:ss + UTC ipucu; 0.8 s, 2 m 14 s, 1 h 06 m',
           ],
           ['progress / detail', 'number / string', '—', 'Pay bilinmezse çizgi kayar; ikinci satır'],
-          ['label / labelledby', 'string', '—', 'Tablonun adı'],
+          [
+            'ariaLabel / ariaLabelledby',
+            'string',
+            '—',
+            'Tablonun adı; ya da onu adlandıran başlığın kimliği',
+          ],
           ['noun / empty', 'string', 'activity / —', 'Loading activity…; boş defterin cümlesi'],
           [
             'columns',
@@ -307,16 +316,16 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
           ],
           ['loading', 'boolean', 'false', '400 ms sonra çizgi; satırlar kalır'],
           [
-            'framed / fixedHeader / maxHeight',
+            'flush / fixedHeader / maxHeight',
             'boolean / boolean | auto / string',
-            'true / auto / 20 satır',
+            'false / auto / 20 satır',
             'Katmanda çerçevesiz; sabit başlık',
           ],
           ['minWidth', 'string', '980px', 'Altında sheet içinde yana kayar; olay sıkışmaz'],
           ['rowState', '(entry) => hover', '—', 'Belge için sabit hâl'],
           [
             'words',
-            'NaifLedgerTextOverrides | null',
+            '{ lang?, columns?, states?, units? } | null',
             'null',
             'Yalnız bu ledger’ın sözleri; verilmeyen sağlanandan gelir (görev paneli)',
           ],
@@ -325,7 +334,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
             'provideNaifLedgerText(text)',
             'Provider',
             'İngilizce',
-            'lang, columns, states, units; verilmeyen İngilizce kalır',
+            'Partial<NaifLedgerText>: lang, columns, states, units; verilmeyen İngilizce kalır',
           ],
           [
             'naifLedgerDays({ locale, now })',

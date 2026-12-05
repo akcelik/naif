@@ -102,13 +102,14 @@ function setup() {
   };
 }
 
-/** A select the user may not change, and an option given only its reason (review R-37). */
+/** A select the user may not change, and options with their reasons (review R-37, K-64). */
 @Component({
   imports: [NaifField, NaifSelect],
   template: `
     <naif-field label="Storage policy">
       <naif-select
         [(value)]="policy"
+        [disabled]="disabled()"
         disabledReason="Requires Storage Admin role"
         placeholder="Choose a policy"
         [options]="[{ value: 'gold', label: 'Gold' }]"
@@ -122,9 +123,11 @@ function setup() {
 class Reasoned {
   policy = signal<string | null>('gold');
   node = signal<string | null>('n01');
+  disabled = signal(true);
   nodes: NaifOption<string>[] = [
     { value: 'n01', label: 'HV-DC2-N01' },
-    { value: 'n04', label: 'HV-DC2-N04', disabledReason: 'In maintenance' },
+    { value: 'n04', label: 'HV-DC2-N04', disabled: true, disabledReason: 'In maintenance' },
+    { value: 'n05', label: 'HV-DC2-N05', disabledReason: 'Draining' },
   ];
 }
 
@@ -162,9 +165,13 @@ describe('NaifSelect with reasons (R-37)', () => {
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    fixture.componentInstance.disabled.set(false);
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
+    expect(trigger.getAttribute('aria-describedby') ?? '').not.toContain(tip);
   });
 
-  it('an option given only its reason is unavailable, and says it', () => {
+  it('a disabled option is unavailable and says why; a reason alone never disables', () => {
     const fixture = TestBed.createComponent(Reasoned);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -174,6 +181,9 @@ describe('NaifSelect with reasons (R-37)', () => {
     option.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.node()).toBe('n01');
+    const alone = el.querySelectorAll<HTMLElement>('[role="option"]')[3];
+    expect(alone.getAttribute('aria-disabled')).toBeNull();
+    expect(alone.querySelector('.naif-listbox__reason')).toBeNull();
   });
 });
 

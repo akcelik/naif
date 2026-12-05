@@ -19,12 +19,12 @@ export type NaifDatagridId = string | number;
 export type NaifRowId<T = any> = string | ((row: T) => unknown);
 
 /**
- * A cell's or a row's tone (spec §9, §12). Colour is state: `warning` and
+ * A cell's or a row's status (spec §9, §12). Colour is state: `warning` and
  * `critical` when a threshold is passed (500 weight), `accent` for what waits
  * on the user ("not applied", 500), `muted` for what is closed or stale
  * (`text-tertiary`).
  */
-export type NaifDatagridTone = 'muted' | 'accent' | 'warning' | 'critical';
+export type NaifDatagridStatus = 'muted' | 'accent' | 'warning' | 'critical';
 
 export type NaifDatagridSortDir = 'asc' | 'desc';
 
@@ -121,8 +121,8 @@ export interface NaifDatagridColumn<T = any> {
   description?: (row: T) => string | null | undefined;
   /** The value at 500: the row's name. */
   strong?: boolean;
-  /** The cell's own tone; only this cell takes it (a threshold breach). */
-  tone?: (row: T) => NaifDatagridTone | null | undefined;
+  /** The cell's own status; only this cell takes it (a threshold breach). */
+  status?: (row: T) => NaifDatagridStatus | null | undefined;
   /** A 48px meter before the value, a percentage 0–100 (spec §9). */
   meter?: boolean;
   /** Where the value turns `warning`: the meter's notch. Policy data, from the API. */
@@ -309,8 +309,8 @@ export function provideNaifDatagridDefaults(defaults: NaifDatagridDefaults): Pro
 
 /**
  * A scope of the toolbar's segmented (spec §12, Naif's own): "All 214 ·
- * Running 189 · Stopped 25 · Drift 9". A troubled scope carries its status
- * `tone`. On the client, `predicate` chooses its rows and `count` may be
+ * Running 189 · Stopped 25 · Drift 9". A troubled scope carries its
+ * `status`. On the client, `predicate` chooses its rows and `count` may be
  * left out.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -318,7 +318,7 @@ export interface NaifDatagridScope<T = any> {
   id: string;
   label: string;
   count?: number;
-  tone?: 'warning' | 'critical';
+  status?: 'warning' | 'critical';
   predicate?: (row: T) => boolean;
 }
 
@@ -327,7 +327,12 @@ export interface NaifDatagridBulkAction {
   id: string;
   label: string;
   tone?: 'default' | 'critical';
-  /** Not allowed, and why: stays on screen, `aria-disabled`, the reason in its tooltip. */
+  /** Not allowed now: with a `disabledReason` it stays on screen, `aria-disabled`. */
+  disabled?: boolean;
+  /**
+   * Why it is not allowed, said while `disabled`: the reason in its tooltip.
+   * A reason alone never disables (K-64).
+   */
   disabledReason?: string;
 }
 

@@ -355,7 +355,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifModal NaifModalFooter NaifModalContent NaifModalSize NaifModalCloseReason NaifConfirm NaifConfirmDialog naif-modal naif-modal-footer naifModalFooter naifModalContent strct-modal dialog confirm onay pencere',
+    keys: 'NaifModal NaifModalFooter NaifModalContent NaifModalSize NaifModalCloseReason NaifConfirmService NaifConfirmOutlet NaifConfirmDialog naif-confirm-outlet naif-modal naif-modal-footer naifModalFooter naifModalContent strct-modal dialog confirm onay pencere',
   },
   {
     name: 'Wizard',
@@ -371,7 +371,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifToastService NaifToastItem NaifToast NaifToastOptions NaifToastType NaifToastOutlet naif-toast naif-toast-outlet StrctToastService notification snackbar bildirim',
+    keys: 'NaifToastService NaifToastItem NaifToast NaifToastOptions NaifToastType NaifToastOutlet NaifToastDefaults provideNaifToastDefaults naif-toast naif-toast-outlet StrctToastService notification snackbar bildirim',
   },
   {
     name: 'Tooltip',

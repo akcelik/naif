@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifStateEquals, naifStateEquals } from './state-compare-model';
 import { NaifStateCompare, NaifStateProperty } from './state-compare';
-import { provideNaifStateCompareText } from './state-compare-text';
+import { NAIF_STATE_COMPARE_TEXT_EN, provideNaifStateCompareText } from './state-compare-text';
 
 // Today: a time of today is said as HH:mm alone; another day's carries its day (R-40).
 const TODAY = new Date();
@@ -56,13 +56,14 @@ const REFERENCE: NaifStateProperty[] = [
   imports: [NaifStateCompare],
   template: `
     <naif-state-compare
-      label="Configuration state"
+      ariaLabel="Configuration state"
       [properties]="props()"
       [equals]="equals()"
       [reconciledAt]="reconciled()"
       [reconciling]="reconciling()"
+      [reconcileDisabled]="!!reason()"
       [reconcileDisabledReason]="reason()"
-      [density]="density()"
+      [dense]="dense()"
       (apply)="applied.push($event.name)"
       (remediate)="remediated.push($event.name)"
       (reconcile)="reconciles = reconciles + 1"
@@ -77,7 +78,7 @@ class Host {
   readonly reconciled = signal<Date | null>(RECONCILED);
   readonly reconciling = signal(false);
   readonly reason = signal('');
-  readonly density = signal<'comfortable' | 'compact' | undefined>(undefined);
+  readonly dense = signal(false);
   applied: string[] = [];
   remediated: string[] = [];
   reconciles = 0;
@@ -363,7 +364,11 @@ describe('NaifStateCompare', () => {
     const { el, host } = await setup((h) => {
       h.props.set(
         REFERENCE.map((p) =>
-          p.id === 'cache' ? { ...p, disabledReason: 'Requires Storage Operator role' } : p,
+          p.id === 'cache'
+            ? { ...p, disabled: true, disabledReason: 'Requires Storage Operator role' }
+            : p.id === 'qos'
+              ? { ...p, disabledReason: 'Requires Storage Operator role' }
+              : p,
         ),
       );
       h.reason.set('Requires Storage Operator role');
@@ -373,6 +378,8 @@ describe('NaifStateCompare', () => {
     expect(button.hasAttribute('disabled')).toBe(false);
     button.click();
     expect(host.remediated).toEqual([]);
+    const alone = cells(rowOf(el, 'Storage QoS policy'))[5].querySelector('button')!;
+    expect(alone.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
     const reconcile = el.querySelectorAll<HTMLButtonElement>(
       '.naif-state-compare__tools button',
     )[1];
@@ -381,9 +388,9 @@ describe('NaifStateCompare', () => {
     expect(host.reconciles).toBe(0);
   });
 
-  it('shows a running action and a running reconcile as busy, and ignores presses', async () => {
+  it('shows a running action and a running reconcile as loading, and ignores presses', async () => {
     const { el, host } = await setup((h) => {
-      h.props.set(REFERENCE.map((p) => (p.id === 'qos' ? { ...p, busy: true } : p)));
+      h.props.set(REFERENCE.map((p) => (p.id === 'qos' ? { ...p, loading: true } : p)));
       h.reconciling.set(true);
     });
     const apply = cells(rowOf(el, 'Storage QoS policy'))[5].querySelector('button')!;
@@ -500,8 +507,8 @@ describe('NaifStateCompare', () => {
     expect(document.activeElement).toBe(elsewhere);
   });
 
-  it('passes the density to the grid', async () => {
-    const { el } = await setup((h) => h.density.set('compact'));
+  it('passes dense to the grid', async () => {
+    const { el } = await setup((h) => h.dense.set(true));
     expect(el.querySelector('naif-datagrid')?.getAttribute('data-naif-density')).toBe('compact');
   });
 
@@ -509,9 +516,12 @@ describe('NaifStateCompare', () => {
     const { el } = await setup(undefined, [
       provideNaifStateCompareText({
         lang: 'tr',
-        columns: { property: 'Özellik', status: 'Durum' },
+        columns: { ...NAIF_STATE_COMPARE_TEXT_EN.columns, property: 'Özellik', status: 'Durum' },
         inSync: 'Eşit',
-        terms: { configured: 'what the controller has applied' },
+        terms: {
+          ...NAIF_STATE_COMPARE_TEXT_EN.terms,
+          configured: 'what the controller has applied',
+        },
       }),
     ]);
     expect(el.querySelector('naif-state-compare')?.getAttribute('lang')).toBe('tr');

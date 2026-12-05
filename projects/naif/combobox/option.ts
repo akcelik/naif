@@ -6,7 +6,7 @@ import type { NaifIconKey } from '@akcelik/naif/icon';
  *
  *   readonly policies: NaifOption[] = [
  *     { value: 'least', label: 'Least-loaded node' },
- *     { value: 'none', label: 'Do not move', disabledReason: 'locked by policy' },
+ *     { value: 'none', label: 'Do not move', disabled: true, disabledReason: 'locked by policy' },
  *   ];
  *
  * A disabled option is not hidden (CLAUDE.md): it stays in the list,
@@ -18,7 +18,7 @@ export interface NaifOption<T = unknown> {
   value: T;
   /** Its words: in the list, on the trigger, for the filter and type-ahead. */
   label: string;
-  /** Unavailable: `aria-disabled`, never chosen. */
+  /** Unavailable: `aria-disabled`, never chosen; `disabledReason` says why. */
   disabled?: boolean;
   /** Options with one group's words are drawn under one header, in their order. */
   group?: string;
@@ -27,15 +27,15 @@ export interface NaifOption<T = unknown> {
   /** A second line under the words, quieter. */
   description?: string;
   /**
-   * Why it is unavailable, drawn on the right ("locked by policy"). A reason
-   * makes the option unavailable by itself (review R-37). Naif's own.
+   * Why it is unavailable, drawn on the right ("locked by policy") while it
+   * is `disabled`. A reason alone never disables (K-64). Naif's own.
    */
   disabledReason?: string;
 }
 
-/** True where the option may not be chosen: disabled, or given a reason. */
+/** True where the option may not be chosen: `disabled`. A reason alone never disables (K-64). */
 export function naifOptionOff(option: NaifOption<unknown>): boolean {
-  return !!option.disabled || !!option.disabledReason;
+  return !!option.disabled;
 }
 
 /** A row of a drawn list: a group's header, or an option with its place among the options. */

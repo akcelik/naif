@@ -166,7 +166,7 @@ let nextCombobox = 0;
                       <span class="naif-listbox__description">{{ option.description }}</span>
                     }
                   </span>
-                  @if (option.disabledReason) {
+                  @if (option.disabled && option.disabledReason) {
                     <span class="naif-listbox__reason">{{ option.disabledReason }}</span>
                   }
                   @if (isSelected(option.value)) {

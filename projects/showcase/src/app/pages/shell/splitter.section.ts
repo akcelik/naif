@@ -76,7 +76,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <naif-splitter
             class="split split--tall"
-            vertical
+            orientation="vertical"
             unit="px"
             [(split)]="top"
             [minSize]="120"
@@ -126,7 +126,7 @@ HV-DC2-N05  Down</pre>
           ['minSize · maxSize', 'number | null', 'null', 'unit cinsinden sınırlar; min/max’ı ezer'],
           ['collapsible', 'boolean', 'false', 'Enter ya da Space ilk bölmeyi katlar'],
           ['collapsed', 'boolean (model)', 'false', 'Katlı'],
-          ['vertical', 'boolean', 'false', 'Bölmeler üst üste'],
+          ['orientation', 'horizontal | vertical', 'horizontal', 'vertical: bölmeler üst üste'],
           ['gutterLabel', 'string', 'Resize panes', 'Çizginin adı'],
           ['collapsedLabel', 'string', 'Collapsed', 'Katlıyken değer sözü'],
           ['step', 'number', '3', 'Bir okun adımı (px’te sekiz katı)'],

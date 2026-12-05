@@ -167,9 +167,10 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
  * label are one row and one target. In a `card` group it is a tile, and an
  * `icon` stands before its words.
  *
- * `disabledReason` keeps the radio focusable, sets `aria-disabled`, says why
- * in the Naif tooltip, and the choice does not move to it. `data-naif-state="hover|focus"`
- * shows a state for documentation only.
+ * `disabled` with a `disabledReason` keeps the radio focusable, sets
+ * `aria-disabled`, says why in the Naif tooltip, and the choice does not move
+ * to it; a reason without `disabled` says nothing (K-64).
+ * `data-naif-state="hover|focus"` shows a state for documentation only.
  */
 @Component({
   selector: 'naif-radio',
@@ -186,7 +187,7 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
           [value]="nativeValue()"
           [checked]="checked()"
           [disabled]="nativeDisabled()"
-          [attr.aria-disabled]="disabledReason() ? 'true' : null"
+          [attr.aria-disabled]="reason() ? 'true' : null"
           [attr.aria-describedby]="describedBy()"
           (click)="guard($event)"
           (change)="pick()"
@@ -393,9 +394,15 @@ export class NaifRadio<T = unknown> {
   readonly value = input.required<T>();
   /** The native radio's value: the same, as text. */
   protected readonly nativeValue = computed(() => String(this.value()));
-  /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
+  /**
+   * Unavailable. Alone it is the native attribute; with a `disabledReason`
+   * it stays focusable and says why.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Unavailable and why: stays focusable, says so. */
+  /**
+   * Why it is unavailable, said while it or its group is `disabled`: it
+   * stays focusable and says so. A reason alone never disables (K-64).
+   */
   readonly disabledReason = input('');
   /** A quiet line under the words: what the choice does. Said after its name. */
   readonly description = input('');
@@ -418,7 +425,7 @@ export class NaifRadio<T = unknown> {
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
     () => this.row()?.nativeElement,
-    () => this.disabledReason(),
+    () => this.reason(),
     1,
   );
   /** The page's descriptions, the description line, then why it is unavailable. */
@@ -428,19 +435,17 @@ export class NaifRadio<T = unknown> {
         this.ownDescribedBy(),
         this.description() ? this.descriptionId : '',
         this.projected() ? this.projectedId : '',
-        this.disabledReason() ? this.tipId : '',
+        this.reason() ? this.tipId : '',
       ]
         .filter(Boolean)
         .join(' ') || null,
   );
 
   protected readonly checked = computed(() => this.group.value() === this.value());
-  protected readonly off = computed(
-    () => this.group.isDisabled() || this.disabled() || !!this.disabledReason(),
-  );
-  protected readonly nativeDisabled = computed(
-    () => (this.group.isDisabled() || this.disabled()) && !this.disabledReason(),
-  );
+  protected readonly off = computed(() => this.group.isDisabled() || this.disabled());
+  /** The reason, while it is unavailable: a reason alone never disables (K-64). */
+  protected readonly reason = computed(() => (this.off() ? this.disabledReason() : ''));
+  protected readonly nativeDisabled = computed(() => this.off() && !this.reason());
 
   /**
    * A radio that says it cannot be chosen is not: the click is cancelled

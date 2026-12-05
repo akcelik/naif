@@ -254,8 +254,8 @@ const byId = (r: { id: string }) => r.id;
           rol · son bilinen yer · üst nesneye dönen bağlantı; kabuk ve breadcrumb yerinde
         </p>
         <p class="nf-note">
-          <b>Başlık</b><code>titleLevel</code> 3: <code>h3</code> · <code>null</code> paragraf;
-          kendi adı olan bir yerin (tablo, ağaç, kart) içinde paragraf yeter
+          <b>Başlık</b><code>level</code> 3: <code>h3</code> · <code>null</code> paragraf; kendi adı
+          olan bir yerin (tablo, ağaç, kart) içinde paragraf yeter
         </p>
         <p class="nf-note">
           <b>sm</b>kutu yok; glif 16, başlığın satırında, ara 8 · başlık 13/600 · cümle ve butonlar
@@ -537,7 +537,7 @@ const byId = (r: { id: string }) => r.id;
                 [columns]="hostColumns"
                 [rows]="hosts"
                 [rowId]="byId"
-                [rowTone]="hostTone"
+                [rowStatus]="hostTone"
                 flush
               >
                 <ng-template naifCell="state" let-h>
@@ -650,7 +650,7 @@ const byId = (r: { id: string }) => r.id;
       <app-demo
         letter="K"
         heading="Dar çerçeve, başlık ve ton"
-        description='size="sm" dar bir sheet içindir: kutu düşer, glif başlığın satırına geçer. Başlık varsayılan olarak h3&apos;tür; kendi adı olan bir yerin içinde titleLevel null onu paragrafa çevirir. Üçüncüde ton: glif bir durum sözüyle boyanır.'
+        description='size="sm" dar bir sheet içindir: kutu düşer, glif başlığın satırına geçer. Başlık varsayılan olarak h3&apos;tür; kendi adı olan bir yerin içinde level null onu paragrafa çevirir. Üçüncüde status: glif bir durum sözüyle boyanır.'
       >
         <ng-template>
           <div class="trio">
@@ -659,7 +659,7 @@ const byId = (r: { id: string }) => r.id;
                 variant="empty"
                 size="sm"
                 noun="snapshots"
-                [titleLevel]="null"
+                [level]="null"
                 description="Snapshots of SQL-PRD-01 appear here once one is taken."
               >
                 <button naif-button variant="primary" icon="plus">Take snapshot</button>
@@ -671,17 +671,17 @@ const byId = (r: { id: string }) => r.id;
                 size="sm"
                 object="DC2.TnD.CL.01"
                 requiredRole="Cluster Reader"
-                [titleLevel]="null"
+                [level]="null"
               />
             </naif-sheet>
             <naif-sheet heading="Backups" context="SQL-PRD-01">
               <naif-empty-state
                 variant="empty"
                 size="sm"
-                tone="warning"
+                status="warning"
                 icon="warning"
                 title="No backup in 7 days"
-                [titleLevel]="4"
+                [level]="4"
                 description="The last backup of SQL-PRD-01 is older than its policy allows."
               />
             </naif-sheet>
@@ -706,7 +706,7 @@ const byId = (r: { id: string }) => r.id;
           ],
           ['noun', 'string', 'items', 'Varsayılan sözler: Loading <noun>…, No <noun> yet'],
           ['title', 'string', '—', 'Durumun ana sözü yerine sayfanınki'],
-          ['titleLevel', '2–6 | null', '3', 'Başlık hN; null paragraf'],
+          ['level', '2–6 | null', '3', 'Başlık hN; null paragraf · UIStruct adı: titleLevel'],
           ['description', 'string', '—', 'Neyi etkiliyor, ne yapılabilir'],
           [
             'icon',
@@ -716,10 +716,10 @@ const byId = (r: { id: string }) => r.id;
           ],
           ['size', 'md | sm', 'md', 'sm: kutusuz, glif başlığın satırında; dar çerçeve için'],
           [
-            'tone',
-            'string',
+            'status',
+            'NaifStatus',
             '—',
-            'Glifin tonu: accent, success, warning, critical; başkası çizilmez',
+            'Glifin rengi: accent, success, warning, critical; neutral mürekkep · UIStruct adı: tone',
           ],
           ['whoCan', 'string', '—', 'Boş: yetki yoksa butonların yerine kimin yapabileceği'],
           [

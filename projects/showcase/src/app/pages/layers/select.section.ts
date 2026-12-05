@@ -207,7 +207,7 @@ interface TriggerState {
             'disabledReason',
             'string',
             '—',
-            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+            'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
           ['compareWith', '(a, b) => boolean', '===', 'Nesne değerlerinde kimlik karşılaştırması'],
           ['size', 'sm | md | lg', 'alanın', 'Tetikleyici 28 · 32 · 40 px'],
@@ -300,7 +300,7 @@ export class SelectPanelSection {
     { value: 'preferred', label: 'Move to preferred owner' },
     { value: 'least', label: 'Least-loaded node' },
     { value: 'domain', label: 'Same fault domain' },
-    { value: 'none', label: 'Do not move', disabledReason: 'locked by policy' },
+    { value: 'none', label: 'Do not move', disabled: true, disabledReason: 'locked by policy' },
   ];
   /** The trigger's states show the words only: no reason row in the closed list. */
   protected readonly choices: NaifOption<string>[] = this.policies.map(({ value, label }) => ({
@@ -326,6 +326,7 @@ export class SelectPanelSection {
       label: 'Failover · unauthorised',
       value: 'least',
       force: null,
+      disabled: true,
       reason: 'Requires Cluster Admin role',
     },
   ];
@@ -337,6 +338,7 @@ export class SelectPanelSection {
     value: n.name,
     label: n.name,
     group: n.group,
+    disabled: n.name === 'TND-HV-05',
     disabledReason: n.name === 'TND-HV-05' ? 'in maintenance' : undefined,
   }));
 
@@ -344,7 +346,13 @@ export class SelectPanelSection {
     { value: 'hv-01', label: 'TND-HV-01', icon: 'host', description: '24 cores · 256 GiB' },
     { value: 'hv-02', label: 'TND-HV-02', icon: 'host', description: '24 cores · 256 GiB' },
     { value: 'hv-03', label: 'TND-HV-03', icon: 'host', description: '48 cores · 512 GiB' },
-    { value: 'hv-04', label: 'DC3-HV-01', icon: 'host', disabledReason: 'in maintenance' },
+    {
+      value: 'hv-04',
+      label: 'DC3-HV-01',
+      icon: 'host',
+      disabled: true,
+      disabledReason: 'in maintenance',
+    },
   ];
   protected readonly tags: NaifOption<string>[] = [
     { value: 'gold', label: 'gold', group: 'Tier' },

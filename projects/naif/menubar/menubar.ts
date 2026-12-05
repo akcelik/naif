@@ -34,7 +34,7 @@ export interface NaifMenubarEntry {
   disabled?: boolean;
   /**
    * Why it cannot run, written on the right as every Naif menu writes it
-   * (K-13). Given alone, it makes the entry unavailable too (K-59).
+   * (K-13), while it is `disabled`. A reason alone never disables (K-64).
    */
   disabledReason?: string;
   /**
@@ -59,7 +59,7 @@ export interface NaifMenubarItem {
   items: NaifMenubarEntry[];
 }
 
-/** What `picked` says: the menu, and the entry chosen in it. */
+/** What `select` says: the menu, and the entry chosen in it. */
 export interface NaifMenubarPick {
   menu: NaifMenubarItem;
   item: NaifMenubarEntry;
@@ -72,7 +72,7 @@ let nextId = 0;
  * with tools (UIStruct `strct-menubar`, decision K-55). Its menus are Naif's
  * own (`naif-dropdown`), built from the data:
  *
- *   <naif-menubar aria-label="Console menu" [menus]="menus" (picked)="run($event)" />
+ *   <naif-menubar ariaLabel="Console menu" [menus]="menus" (select)="run($event)" />
  *
  * - `role="menubar"`, one tab stop: ← → go along the bar (turned right to
  *   left), Home and End to its ends. Enter, Space and ↓ open a menu on its
@@ -80,8 +80,9 @@ let nextId = 0;
  * - In an open menu the menu's own keys hold (↑ ↓, Home End, a letter, Esc
  *   back to the bar, Tab on past it); → and ← move to the next or previous
  *   menu of the bar, unless an entry's submenu takes them.
- * - An entry that cannot run stays and says why on its right
- *   (`disabledReason`, or UIStruct's `hint`), as every Naif menu does. `picked` says which entry ran, after its `action`.
+ * - An entry that cannot run (`disabled`) stays and says why on its right
+ *   (`disabledReason`, or UIStruct's `hint`), as every Naif menu does.
+ *   `select` says which entry ran, after its `action`.
  */
 @Component({
   selector: 'naif-menubar',
@@ -91,7 +92,7 @@ let nextId = 0;
   template: `<div
       class="naif-menubar__bar"
       role="menubar"
-      [attr.aria-label]="ariaLabel() || text.menubarLabel"
+      [attr.aria-label]="ariaLabel() || ariaLabelAttribute() || text.menubarLabel"
     >
       @for (menu of menus(); track menu.id; let i = $index) {
         <button
@@ -200,9 +201,17 @@ export class NaifMenubar {
 
   /** The menus of the bar, in order. */
   readonly menus = input.required<readonly NaifMenubarItem[]>();
-  /** The bar's name, `aria-label="Console menu"`. Empty: the words' "Application menu". */
-  readonly ariaLabel = input('', { alias: 'aria-label' });
+  /** The bar's name ("Console menu"). Empty: the words' "Application menu". */
+  readonly ariaLabel = input('');
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input('', {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
   /** An entry ran: the menu and the entry. */
+  // eslint-disable-next-line @angular-eslint/no-output-native -- the canonical name (K-62); the bar holds no field whose native event could reach it
+  readonly select = output<NaifMenubarPick>();
+  /** UIStruct's name for {@link select}. */
   readonly picked = output<NaifMenubarPick>();
 
   /** The title that holds the bar's one tab stop. */
@@ -259,21 +268,22 @@ export class NaifMenubar {
     this.panel(at)?.openFrom(top, focus);
   }
 
-  /** An entry that cannot run: `disabled`, or a reason given alone. */
+  /** An entry that cannot run: `disabled`. A reason alone never disables (K-64). */
   protected unavailable(item: NaifMenubarEntry): boolean {
-    return !!item.disabled || !!item.disabledReason;
+    return !!item.disabled;
   }
 
-  /** Why an entry cannot run: its reason, else UIStruct's `hint`. */
+  /** Why an entry cannot run, while it cannot: its reason, else UIStruct's `hint`. */
   protected reasonOf(item: NaifMenubarEntry): string {
-    if (item.disabledReason) return item.disabledReason;
-    return item.disabled ? (item.hint ?? '') : '';
+    if (!item.disabled) return '';
+    return item.disabledReason || (item.hint ?? '');
   }
 
   protected pick(menu: NaifMenubarItem, item: NaifMenubarEntry): void {
     // An entry with a submenu opens it; one that cannot run never gets here.
     if (this.unavailable(item) || item.children?.length) return;
     item.action?.(item.data);
+    this.select.emit({ menu, item });
     this.picked.emit({ menu, item });
   }
 

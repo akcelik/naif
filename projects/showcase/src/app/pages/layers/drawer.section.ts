@@ -96,7 +96,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             </div>
             <div class="scrim"></div>
             <div class="stage__layer stage__layer--bottom">
-              <naif-drawer inline side="bottom" size="sm" [dismissable]="false" ariaLabel="Policy">
+              <naif-drawer inline side="bottom" size="sm" [dismissible]="false" ariaLabel="Policy">
                 <p>Applying the patch policy to 12 hosts in HV-DC2. Hosts restart one at a time.</p>
                 <ng-container naifDrawerFooter>
                   <button naif-button variant="primary">Done</button>
@@ -125,14 +125,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
               </button>
             }
             <button naif-button variant="flat" (click)="show('end', 'md', false)">
-              Not dismissable
+              Not dismissible
             </button>
           </div>
           <naif-drawer
             [(open)]="open"
             [side]="side()"
             [size]="size()"
-            [dismissable]="dismissable()"
+            [dismissible]="dismissible()"
             title="HV-DC2-N03"
           >
             <p>
@@ -152,11 +152,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
               </dd>
             </dl>
             <ng-container naifDrawerFooter>
-              @if (dismissable()) {
+              @if (dismissible()) {
                 <button naif-button variant="flat" (click)="open.set(false)">Cancel</button>
               }
               <button naif-button variant="primary" (click)="open.set(false)">
-                {{ dismissable() ? 'Enter maintenance' : 'Done' }}
+                {{ dismissible() ? 'Enter maintenance' : 'Done' }}
               </button>
             </ng-container>
           </naif-drawer>
@@ -170,7 +170,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['side', 'start | end | top | bottom', 'end', 'Durduğu kenar; start ve end yönle döner'],
           ['size', 'sm | md | lg', 'md', '280 · 440 · 640 px; pencereye sığar'],
           ['title', 'string', '—', 'Başlık ve çekmecenin adı'],
-          ['dismissable', 'boolean', 'true', '× , Esc ve perde kapatır; değilse yalnız sayfa'],
+          ['dismissible', 'boolean', 'true', '× , Esc ve perde kapatır; değilse yalnız sayfa'],
           ['ariaLabel', 'string', 'Panel', 'Başlık yoksa adı'],
           ['closeLabel', 'string', 'Close', '× butonunun adı'],
           ['inline', 'boolean', 'false', 'Yerinde, kipsiz çizim; yalnız belge ve test için'],
@@ -272,12 +272,12 @@ export class DrawerSection {
   protected readonly open = signal(false);
   protected readonly side = signal<NaifDrawerSide>('end');
   protected readonly size = signal<NaifDrawerSize>('md');
-  protected readonly dismissable = signal(true);
+  protected readonly dismissible = signal(true);
 
-  protected show(side: NaifDrawerSide, size: NaifDrawerSize, dismissable: boolean): void {
+  protected show(side: NaifDrawerSide, size: NaifDrawerSize, dismissible: boolean): void {
     this.side.set(side);
     this.size.set(size);
-    this.dismissable.set(dismissable);
+    this.dismissible.set(dismissible);
     this.open.set(true);
   }
 }

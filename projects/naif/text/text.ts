@@ -66,6 +66,8 @@ export interface NaifText {
   moreLevels: string;
   /** The tabs' name. */
   sections: string;
+  /** A confirmation's action when the page names none (spec §17 wants it named): "Confirm". */
+  confirm: string;
   /** Round the name a confirmation asks for: "Type SQL-PRD-01 to confirm". */
   typeToConfirm: { head: string; tail: string };
   /** The objects past the fifth in a confirmation: "+2 more". */
@@ -370,6 +372,7 @@ export const NAIF_TEXT_EN: NaifText = {
   breadcrumb: 'Breadcrumb',
   moreLevels: 'More levels',
   sections: 'Sections',
+  confirm: 'Confirm',
   typeToConfirm: { head: 'Type ', tail: ' to confirm' },
   more: (count) => `+${count} more`,
   alert: 'Advisory',

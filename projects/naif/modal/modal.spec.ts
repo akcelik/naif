@@ -33,7 +33,7 @@ import {
         /></naif-field>
         <input id="plain" type="search" aria-label="Plain search" />
       }
-      <naif-modal-footer note="Recorded in the audit log">
+      <naif-modal-footer description="Recorded in the audit log">
         <button naif-button id="cancel" variant="flat" (click)="dlg.close('cancel')">Cancel</button>
         <button naif-button id="action" variant="primary" (click)="dlg.close('action')">
           Create checkpoint
@@ -102,7 +102,11 @@ class Guarded {
   asking = signal(false);
   reasons: NaifModalCloseReason[] = [];
   answers: boolean[] = [];
-  ask: NaifConfirmOptions = { title: 'Shut down SQL-PRD-01?', action: 'Shut down 1 VM' };
+  ask: NaifConfirmOptions = {
+    title: 'Shut down SQL-PRD-01?',
+    message: 'The guest OS receives a shutdown request.',
+    confirmLabel: 'Shut down 1 VM',
+  };
 }
 
 /** Counts its makings: a lazy body is made at each opening, not before. */
@@ -235,7 +239,7 @@ describe('NaifModal', () => {
     expect(desc?.textContent).toContain('A checkpoint saves the state');
     const close = dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement;
     expect(close.getAttribute('aria-label'), 'the × has a name').toBe('Close');
-    expect(dialog.querySelector('.naif-modal-footer__note')?.textContent).toBe(
+    expect(dialog.querySelector('.naif-modal-footer__description')?.textContent).toBe(
       'Recorded in the audit log',
     );
   });

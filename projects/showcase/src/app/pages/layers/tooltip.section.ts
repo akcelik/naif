@@ -37,7 +37,7 @@ function moment(at: Date): { short: string; full: string } {
         </p>
         <p class="nf-note">
           <b>Ölçü</b>iç boşluk 4 8; en fazla 280 px; 6 px uzakta, üstte ya da
-          <code>tooltipPosition</code>'ın yanında; ok ve paspartu yok
+          <code>placement</code>'ın yanında; ok ve paspartu yok
         </p>
         <p class="nf-note">
           <b>Zaman</b><code>delay-tooltip</code> 400 ms sonra açılır, anında kapanır
@@ -104,14 +104,14 @@ function moment(at: Date): { short: string; full: string } {
               class="value value--more mono"
               tabindex="0"
               [naifTooltip]="time.full"
-              tooltipPosition="bottom"
+              placement="bottom"
               >{{ time.short }}</span
             >
             <span
               class="value value--more name"
               tabindex="0"
               [naifTooltip]="longName"
-              tooltipPosition="right"
+              placement="right"
               >{{ longName }}</span
             >
           </div>
@@ -123,7 +123,7 @@ function moment(at: Date): { short: string; full: string } {
         [rows]="[
           ['[naifTooltip]', 'string', '—', 'Ek bilgi; boşsa ipucu yok'],
           [
-            'tooltipPosition',
+            'placement',
             'top | bottom | left | right',
             'top',
             'Açıldığı yan; left/right yazı yönünde önce/sonra, kenarda karşı yana döner',

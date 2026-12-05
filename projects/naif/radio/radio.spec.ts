@@ -30,7 +30,9 @@ class Typed {
     <naif-radio-group ariaLabel="Migration" [(value)]="migration" [disabled]="disabled()">
       <naif-radio value="live">Live migration</naif-radio>
       <naif-radio value="quick">Quick migration</naif-radio>
-      <naif-radio value="cold" [disabledReason]="reason()">Cold migration</naif-radio>
+      <naif-radio value="cold" [disabled]="coldOff()" [disabledReason]="reason()"
+        >Cold migration</naif-radio
+      >
     </naif-radio-group>
     <naif-radio-group aria-label="Placement" [formControl]="control">
       <naif-radio value="any">Any host</naif-radio>
@@ -42,6 +44,7 @@ class Host {
   migration = signal<string | null>('live');
   disabled = signal(false);
   reason = signal('Requires Hyper-V Administrator role');
+  coldOff = signal(true);
   control = new FormControl<string | null>('preferred');
 }
 
@@ -134,6 +137,18 @@ describe('NaifRadioGroup and NaifRadio', () => {
     fixture.detectChanges();
     expect(host.migration(), 'value unchanged').toBe('live');
     expect(radios(0).map((r) => r.checked)).toEqual([true, false, false]);
+  });
+
+  it('a reason alone never disables the radio (K-64)', () => {
+    const { fixture, host, radios } = setup();
+    host.coldOff.set(false);
+    fixture.detectChanges();
+    const cold = radios(0)[2];
+    expect(cold.getAttribute('aria-disabled')).toBeNull();
+    expect(cold.hasAttribute('aria-describedby')).toBe(false);
+    cold.click();
+    fixture.detectChanges();
+    expect(host.migration()).toBe('cold');
   });
 
   it('a disabled group disables every radio natively', () => {

@@ -12,6 +12,7 @@ import { NaifSegmented, NaifSegmentedOption } from './segmented';
       aria-label="Range"
       [options]="ranges"
       [(value)]="range"
+      [disabled]="locked()"
       disabledReason="Requires Reader role"
     />
     <naif-segmented aria-label="Scope" [options]="scopes" [(value)]="scope" />
@@ -24,8 +25,10 @@ class Reasoned {
   ];
   scopes: NaifSegmentedOption<string>[] = [
     { value: 'mine', label: 'Mine' },
-    { value: 'all', label: 'All', disabledReason: 'Requires Auditor role' },
+    { value: 'all', label: 'All', disabled: true, disabledReason: 'Requires Auditor role' },
+    { value: 'team', label: 'Team', disabledReason: 'Only while disabled' },
   ];
+  locked = signal(true);
   range = signal<string | null>('day');
   scope = signal<string | null>('mine');
 }
@@ -81,8 +84,8 @@ class Host {
   ];
   filters: NaifSegmentedOption<string>[] = [
     { value: 'all', label: 'All', count: 1284 },
-    { value: 'watch', label: 'Watch', count: 3, tone: 'warning' },
-    { value: 'critical', label: 'Critical', count: 0, tone: 'critical' },
+    { value: 'watch', label: 'Watch', count: 3, status: 'warning' },
+    { value: 'critical', label: 'Critical', count: 0, status: 'critical' },
   ];
   range = signal<string | null>('week');
   disabled = signal(false);
@@ -214,15 +217,31 @@ describe('NaifSegmented', () => {
     expect(all.map((r) => r.checked)).toEqual([true, false]);
 
     const radios = [...one.querySelectorAll<HTMLInputElement>('input')];
-    expect(radios.map((r) => r.getAttribute('aria-disabled'))).toEqual([null, 'true']);
+    expect(radios.map((r) => r.getAttribute('aria-disabled'))).toEqual([null, 'true', null]);
     expect(radios[1].getAttribute('aria-describedby')).toBe(tip);
+    expect(radios[2].hasAttribute('aria-describedby'), 'a reason alone says nothing').toBe(false);
     radios[1].click();
     fixture.detectChanges();
     expect(fixture.componentInstance.scope()).toBe('mine');
-    expect(radios.map((r) => r.checked)).toEqual([true, false]);
+    expect(radios.map((r) => r.checked)).toEqual([true, false, false]);
+    radios[2].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.scope(), 'a reason alone never disables').toBe('team');
   });
 
-  it('a troubled segment carries its status tone (spec §12 filter)', () => {
+  it('a reason alone never disables the whole (K-64)', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.componentInstance.locked.set(false);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const all = [...el.querySelector('naif-segmented')!.querySelectorAll('input')];
+    expect(all.every((r) => !r.hasAttribute('aria-disabled'))).toBe(true);
+    all[1].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.range()).toBe('week');
+  });
+
+  it('a troubled segment carries its status colour (spec §12 filter)', () => {
     const { segments } = setup();
     expect(segments(1)[0].className, 'no tone').not.toMatch(/--(watch|critical)/);
     expect(segments(1)[1].classList).toContain('naif-segmented__segment--warning');

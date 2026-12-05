@@ -218,7 +218,7 @@ function elevenFortySix(): Date {
               <naif-badge status="critical" rollup label="Contains critical">CL-DC2-01</naif-badge>
             </li>
             <li>
-              <naif-badge status="warning" rollup label="Contains watch">HV-DC2-N02</naif-badge>
+              <naif-badge status="warning" rollup label="Contains warning">HV-DC2-N02</naif-badge>
             </li>
             <li><naif-badge status="success">HV-DC2-N03</naif-badge></li>
             <li><naif-badge status="off">HV-DC2-N04</naif-badge></li>
@@ -269,7 +269,7 @@ function elevenFortySix(): Date {
             <span class="col" lang="tr">Noktayla</span>
             <span class="cell"
               ><naif-badge status="warning"
-                ><naif-status-dot status="warning" variant="ring" label="Inconclusive" /> Drift
+                ><naif-status-dot status="warning" variant="ring" ariaLabel="Inconclusive" /> Drift
                 check</naif-badge
               ></span
             >
@@ -340,7 +340,7 @@ function elevenFortySix(): Date {
           <ul class="list">
             @for (h of dotHosts; track h.name) {
               <li class="dots">
-                <naif-status-dot [status]="h.status" size="sm" [label]="h.label" />
+                <naif-status-dot [status]="h.status" size="sm" [ariaLabel]="h.label" />
                 <span class="mono">{{ h.name }}</span>
               </li>
             }
@@ -357,7 +357,7 @@ function elevenFortySix(): Date {
             'neutral',
             'UIStruct’ın beş sözü; off, pending, unknown Naif’in',
           ],
-          ['label', 'string', '—', 'Ekran okuyucunun sözü; yoksa NaifText.statusLabel'],
+          ['ariaLabel', 'string', '—', 'Ekran okuyucunun sözü; yoksa NaifText.statusLabel'],
           ['size', 'sm | md', 'md', 'İkisi de 6 px nokta'],
           ['pulse', 'boolean', 'false', 'Alınır; hareket eklenmez'],
           ['variant', 'solid | ring', 'solid', 'ring: sonuç olmayan bir durum'],

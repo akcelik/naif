@@ -31,7 +31,7 @@ let nextId = 0;
  *   keep it; `unit="px"` makes it a width in px (a side list is 280 px, not
  *   22 %), with `minSize` and `maxSize` as its bounds.
  * - The line is a window splitter (`role="separator"`, a tab stop, its value
- *   the share): ← → (↑ ↓ when `vertical`) a `step`, Home and End the
+ *   the share): ← → (↑ ↓ when `orientation="vertical"`) a `step`, Home and End the
  *   bounds; Enter or Space collapses the first pane when `collapsible`, and
  *   its value text then says so. Right to left the arrows turn.
  * - The line is the frame's (`line-frame`), 1 px; the pointer finds 7 px
@@ -54,11 +54,11 @@ let nextId = 0;
       class="naif-resize-handle naif-splitter__gutter"
       role="separator"
       tabindex="0"
-      [class.naif-resize-handle--y]="vertical()"
+      [class.naif-resize-handle--y]="isVertical()"
       [class.naif-resize-handle--dragging]="dragging()"
       [attr.aria-label]="gutterText()"
       [attr.aria-controls]="paneId"
-      [attr.aria-orientation]="vertical() ? 'horizontal' : 'vertical'"
+      [attr.aria-orientation]="isVertical() ? 'horizontal' : 'vertical'"
       [attr.aria-valuenow]="collapsed() ? 0 : clamped()"
       [attr.aria-valuemin]="lowerBound()"
       [attr.aria-valuemax]="finiteUpper()"
@@ -72,7 +72,7 @@ let nextId = 0;
     </div>`,
   host: {
     class: 'naif-splitter',
-    '[class.naif-splitter--vertical]': 'vertical()',
+    '[class.naif-splitter--vertical]': 'isVertical()',
   },
   styles: [
     NAIF_RESIZE_HANDLE_STYLES,
@@ -130,8 +130,19 @@ export class NaifSplitter {
   readonly collapsible = input(false, { transform: booleanAttribute });
   /** Collapsed (two-way). */
   readonly collapsed = model(false);
-  /** The panes one above the other; the line moves up and down. */
-  readonly vertical = input(false, { transform: booleanAttribute });
+  /**
+   * `vertical`: the panes one above the other, the line moving up and down.
+   * `horizontal` (the default): side by side.
+   */
+  readonly orientation = input<'horizontal' | 'vertical' | undefined>(undefined);
+  /** UIStruct's name for {@link orientation}: `true` is `vertical`. */
+  readonly vertical = input<boolean | undefined, unknown>(undefined, {
+    transform: (value: unknown) => (value === undefined ? undefined : booleanAttribute(value)),
+  });
+  protected readonly isVertical = computed(() => {
+    const orientation = this.orientation();
+    return orientation ? orientation === 'vertical' : !!this.vertical();
+  });
   /** The line's name. Empty: the words' "Resize panes". */
   readonly gutterLabel = input('');
   /** What the line says while the pane is collapsed. Empty: the words' "Collapsed". */
@@ -190,13 +201,13 @@ export class NaifSplitter {
 
   private onDragMove(event: PointerEvent): void {
     const rect = this.host.getBoundingClientRect();
-    const span = this.vertical() ? rect.height : rect.width;
+    const span = this.isVertical() ? rect.height : rect.width;
     if (!span) return;
     // The pointer is physical; the first pane is at the inline start.
-    let ratio = this.vertical()
+    let ratio = this.isVertical()
       ? (event.clientY - rect.top) / rect.height
       : (event.clientX - rect.left) / rect.width;
-    if (!this.vertical() && this.rtl()) ratio = 1 - ratio;
+    if (!this.isVertical() && this.rtl()) ratio = 1 - ratio;
     const next = this.unit() === 'px' ? Math.round(ratio * span) : Math.round(ratio * 100);
     if (this.collapsed()) this.collapsed.set(false);
     this.split.set(Math.min(this.upperBound(), Math.max(this.lowerBound(), next)));
@@ -220,10 +231,10 @@ export class NaifSplitter {
       this.collapsed.update((v) => !v);
       return;
     }
-    let less = this.vertical() ? 'ArrowUp' : 'ArrowLeft';
-    let more = this.vertical() ? 'ArrowDown' : 'ArrowRight';
+    let less = this.isVertical() ? 'ArrowUp' : 'ArrowLeft';
+    let more = this.isVertical() ? 'ArrowDown' : 'ArrowRight';
     // Right to left the first pane is on the right: ← widens it.
-    if (!this.vertical() && this.rtl()) [less, more] = [more, less];
+    if (!this.isVertical() && this.rtl()) [less, more] = [more, less];
     const step = this.unit() === 'px' ? this.step() * 8 : this.step();
     let next: number | null = null;
     if (event.key === less) next = this.clamped() - step;

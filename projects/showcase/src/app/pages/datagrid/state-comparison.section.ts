@@ -211,7 +211,7 @@ const RULES: Rule[] = [
       >
         <ng-template>
           <naif-state-compare
-            label="Configuration state · DC2.TnD.VG.01"
+            ariaLabel="Configuration state · DC2.TnD.VG.01"
             [properties]="exemplar"
             [reconciledAt]="reconciledAt"
             (apply)="log('Apply', $event.name)"
@@ -262,7 +262,7 @@ const RULES: Rule[] = [
       >
         <ng-template>
           <naif-state-compare
-            label="Configuration state · DC2.TnD.VG.01, live"
+            ariaLabel="Configuration state · DC2.TnD.VG.01, live"
             [properties]="live()"
             [reconciledAt]="liveReconciled()"
             [reconciling]="reconciling()"
@@ -285,8 +285,8 @@ const RULES: Rule[] = [
       >
         <ng-template>
           <naif-state-compare
-            label="Configuration state · DC2.TnD.VG.01, compact"
-            density="compact"
+            ariaLabel="Configuration state · DC2.TnD.VG.01, compact"
+            dense
             [properties]="exemplar"
             [reconciledAt]="reconciledAt"
           />
@@ -300,7 +300,7 @@ const RULES: Rule[] = [
       >
         <ng-template>
           <naif-state-compare
-            label="Configuration state, every state"
+            ariaLabel="Configuration state, every state"
             [properties]="states"
             [reconciledAt]="reconciledAt"
             reconciling
@@ -317,19 +317,24 @@ const RULES: Rule[] = [
             'properties',
             'NaifStateProperty<V>[]',
             '[]',
-            'id, name, technical, desired, configured, observed, unit, mono, format, equals, since, stale, asOf, busy, disabledReason',
+            'id, name, technical, desired, configured, observed, unit, mono, format, equals, since, stale, asOf, loading, disabled, disabledReason',
           ],
           ['equals', '(a, b) => boolean', 'naifStateEquals', 'Özelliğin kendi equals’ı önce gelir'],
-          ['label / labelledby', 'string', '—', 'Tablonun adı'],
+          [
+            'ariaLabel / ariaLabelledby',
+            'string',
+            '—',
+            'Tablonun adı; ya da onu adlandıran başlığın kimliği',
+          ],
           ['reconciledAt', 'Date | string', '—', 'reconciled 11:40; UTC ipucunda'],
           [
-            'reconciling / reconcileDisabledReason',
-            'boolean / string',
-            'false / —',
+            'reconciling / reconcileDisabled / reconcileDisabledReason',
+            'boolean / boolean / string',
+            'false / false / —',
             'Reconcile now meşgul / aria-disabled + gerekçe',
           ],
-          ['density', 'comfortable | compact', 'sayfanınki', 'data-naif-density (K-15)'],
-          ['loading / framed', 'boolean', 'false / true', 'Grid’in yükleme çizgisi; çerçeve'],
+          ['dense', 'boolean', 'false', 'data-naif-density: compact (K-15); yoksa sayfanınki'],
+          ['loading / flush', 'boolean', 'false / false', 'Grid’in yükleme çizgisi; çerçevesiz'],
           ['rowState', '(property) => hover', '—', 'Belge için sabit hâl'],
           ['(apply) / (remediate)', 'NaifStateProperty<V>', '—', 'Satırın eylemi'],
           ['(reconcile) / (history)', 'void', '—', 'Araç çubuğunun düğmeleri'],
@@ -447,12 +452,12 @@ export class StateComparisonSection {
   }
 
   protected applyLive(p: NaifStateProperty): void {
-    this.change(p.id, (x) => ({ ...x, busy: true }));
+    this.change(p.id, (x) => ({ ...x, loading: true }));
     this.liveNote.set(`Applying ${p.name}…`);
     this.later(700, () => {
       this.change(p.id, (x) => ({
         ...x,
-        busy: false,
+        loading: false,
         configured: x.desired,
         observed: x.desired,
         since: null,
@@ -462,10 +467,10 @@ export class StateComparisonSection {
   }
 
   protected remediateLive(p: NaifStateProperty): void {
-    this.change(p.id, (x) => ({ ...x, busy: true }));
+    this.change(p.id, (x) => ({ ...x, loading: true }));
     this.liveNote.set(`Remediating ${p.name}…`);
     this.later(700, () => {
-      this.change(p.id, (x) => ({ ...x, busy: false, observed: x.configured, since: null }));
+      this.change(p.id, (x) => ({ ...x, loading: false, observed: x.configured, since: null }));
       this.liveNote.set(`${p.name} remediated`);
     });
   }
@@ -477,7 +482,7 @@ export class StateComparisonSection {
       this.live.update((list) =>
         list.map((x) => ({
           ...x,
-          busy: false,
+          loading: false,
           configured: x.desired,
           observed: x.desired,
           since: null,
@@ -520,6 +525,7 @@ export class StateComparisonSection {
       observed: 512,
       unit: 'MB',
       since: at(9, 5),
+      disabled: true,
       disabledReason: 'Requires Storage Operator role',
     },
     {
@@ -529,7 +535,7 @@ export class StateComparisonSection {
       configured: 10,
       observed: 10,
       unit: 'pts',
-      busy: true,
+      loading: true,
     },
     {
       id: 'alert',

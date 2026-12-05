@@ -21,11 +21,7 @@ import { NaifButton } from '@akcelik/naif/button';
 // whose shell has a taskbar does not load the ledger and its datagrid up
 // front. Nothing but the template may use it as a value (K-29).
 import { NaifLedger } from '@akcelik/naif/ledger';
-import type {
-  NaifLedgerColumn,
-  NaifLedgerEntry,
-  NaifLedgerTextOverrides,
-} from '@akcelik/naif/ledger';
+import type { NaifLedgerColumn, NaifLedgerEntry } from '@akcelik/naif/ledger';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifToastService } from '@akcelik/naif/toast';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -46,7 +42,7 @@ const RECENT = 3;
 const PANEL_COLUMNS: readonly NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
 
 /** The panel's ledger speaks the shell's words; the rest (units, Cancelled) stays the app's ledger's. */
-function panelWords(shell: NaifShellText): NaifLedgerTextOverrides {
+function panelWords(shell: NaifShellText) {
   return {
     lang: shell.lang,
     columns: {
@@ -187,14 +183,14 @@ let nextId = 0;
           <naif-ledger
             #ledger
             [words]="words"
-            [label]="text.allTasks"
-            [labelledby]="panelId + '-h'"
+            [ariaLabel]="text.allTasks"
+            [ariaLabelledby]="panelId + '-h'"
             noun="tasks"
             [empty]="text.noTasks"
             [entries]="entries()"
             [columns]="columns"
             [days]="false"
-            [framed]="false"
+            flush
             [fixedHeader]="true"
             maxHeight="calc(var(--nf-shell-task-panel) - 41px)"
             minWidth="560px"

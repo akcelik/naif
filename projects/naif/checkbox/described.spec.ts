@@ -21,6 +21,7 @@ import { NaifCheckbox } from './checkbox';
     <naif-toggle
       description="Fixes drift without asking."
       aria-describedby="policy-note"
+      disabled
       disabledReason="Requires Compute Operator role"
       >Auto-remediate</naif-toggle
     >

@@ -65,7 +65,7 @@ import { VG_SECTIONS } from './tabs.section';
         </p>
         <p class="nf-note">
           <b>Eylem</b><code>[naifAlertActions]</code> sağda; dar sayfada cümlenin altına iner;
-          <code>closable</code> × en sonda
+          <code>dismissible</code> × en sonda
         </p>
         <p class="nf-note">
           <b>Erişim</b><code>role="status"</code>, kritikte <code>role="alert"</code>;
@@ -84,7 +84,7 @@ import { VG_SECTIONS } from './tabs.section';
         description="Storage QoS ilkesi atanmamış: dört birim de sınırsız IOPS çekebilir. Henüz bir şey bozulmadı ama bir bakış istiyor; eylem ilkeyi atamaya götürür."
       >
         <ng-template>
-          <naif-alert type="warning">
+          <naif-alert status="warning">
             No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
             <span naifAlertActions>
               <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
@@ -101,7 +101,7 @@ import { VG_SECTIONS } from './tabs.section';
         description="Zaten bozuk olan bir şey kırmızı ve kendi işaretiyle söylenir. Eylemi olmayan uyarı yalnız cümledir; ardışık uyarılar çizgileriyle üst üste dizilir."
       >
         <ng-template>
-          <naif-alert type="critical">
+          <naif-alert status="critical">
             The quorum witness is unreachable since 14:20 — losing one more node stops
             DC2.TnD.CL.01.
             <span naifAlertActions>
@@ -110,7 +110,7 @@ import { VG_SECTIONS } from './tabs.section';
               </button>
             </span>
           </naif-alert>
-          <naif-alert type="warning">Two CSVs are owned by the same node, HV-DC2-N03.</naif-alert>
+          <naif-alert status="warning">Two CSVs are owned by the same node, HV-DC2-N03.</naif-alert>
         </ng-template>
       </app-demo>
 
@@ -121,11 +121,11 @@ import { VG_SECTIONS } from './tabs.section';
       >
         <ng-template>
           <naif-alert>Storage rescans run every 6 hours; the next one starts at 18:00.</naif-alert>
-          <naif-alert type="info" icon="lock">
+          <naif-alert status="info" icon="lock">
             VLAN 120 is managed by the network policy and cannot be edited here.
           </naif-alert>
           @if (shown()) {
-            <naif-alert type="success" closable (closed)="shown.set(false)">
+            <naif-alert status="success" dismissible (closed)="shown.set(false)">
               Backup policy applied to all 12 VMs of DC2.TnD.CL.01.
             </naif-alert>
           } @else {
@@ -198,7 +198,7 @@ import { VG_SECTIONS } from './tabs.section';
                 sub="no policy assigned"
               ></div>
             </naif-stat-strip>
-            <naif-alert type="warning">
+            <naif-alert status="warning">
               No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
               <span naifAlertActions>
                 <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
@@ -219,11 +219,11 @@ import { VG_SECTIONS } from './tabs.section';
       <app-api-table
         of="NaifAlert"
         [rows]="[
-          ['type', 'info | success | warning | critical', 'info', 'Türün rengi ve işareti'],
+          ['status', 'info | success | warning | critical', 'info', 'Türün rengi ve işareti'],
           ['icon', 'string | null', 'null', 'Türün işaretinin yerine bir ikon adı'],
-          ['closable', 'boolean', 'false', 'Sonda ×; basınca closed'],
+          ['dismissible', 'boolean', 'false', 'Sonda ×; basınca closed'],
           ['live', 'boolean', 'true', 'Kendi canlı bölgesi; false iken role=group'],
-          ['dismissLabel', 'string', 'Dismiss', '× düğmesinin adı'],
+          ['closeLabel', 'string', 'Dismiss', '× düğmesinin adı'],
           [
             'label',
             'string | null',

@@ -275,7 +275,7 @@ const DROPDOWN_STYLES = `
  *     <naif-dropdown-item icon="migrate" [naifSubmenu]="hosts">Live migrate to</naif-dropdown-item>
  *     <naif-dropdown-divider />
  *     <naif-dropdown-item icon="power" critical (click)="confirmShutDown()">Shut down…</naif-dropdown-item>
- *     <naif-dropdown-item icon="stop" disabledReason="operator only">Turn off</naif-dropdown-item>
+ *     <naif-dropdown-item icon="stop" disabled disabledReason="operator only">Turn off</naif-dropdown-item>
  *   </naif-dropdown>
  *   <naif-dropdown #hosts> <naif-dropdown-item (click)="move('N02')">HV-DC2-N02</naif-dropdown-item> … </naif-dropdown>
  *
@@ -768,8 +768,8 @@ export class NaifDropdown implements OnDestroy {
  * Sets `aria-haspopup` (`menu`, or `dialog` for a popover), `aria-expanded`
  * and `aria-controls`. A click (or Enter, Space) opens the menu with focus
  * on its first item and closes it again; ↓ opens it on the first item, ↑ on
- * the last. A trigger that says it cannot act (`aria-disabled`, a
- * `disabledReason`) opens nothing.
+ * the last. A trigger that says it cannot act (`aria-disabled`: a
+ * `disabled` button with its `disabledReason`) opens nothing.
  */
 @Directive({
   selector: '[naifDropdownTrigger]',
@@ -900,7 +900,7 @@ export class NaifDropdownItemDescription {}
  *   <naif-dropdown-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</naif-dropdown-item>
  *   <naif-dropdown-item icon="migrate" hint="2 hosts">Live migrate…</naif-dropdown-item>
  *   <naif-dropdown-item icon="power" critical>Shut down…</naif-dropdown-item>
- *   <naif-dropdown-item icon="stop" disabledReason="operator only">Turn off</naif-dropdown-item>
+ *   <naif-dropdown-item icon="stop" disabled disabledReason="operator only">Turn off</naif-dropdown-item>
  *   <a naifDropdownItem routerLink="/backup" [selected]="product === 'backup'">Backup</a>
  *   <button naifDropdownItem (click)="signOut()">Sign out</button>
  *
@@ -912,11 +912,12 @@ export class NaifDropdownItemDescription {}
  * hint, or the reason it cannot run. An action that asks for confirmation
  * ends its words with "…".
  *
- * An unauthorised item is not hidden (spec §9): `disabledReason` (or
- * `disabled` with a `hint`) sets `aria-disabled`, draws it in the disabled
- * ink and writes the reason at the end, as its description. It stays
- * focusable — the keyboard reaches it and hears why — but its click is
- * swallowed before any `(click)` the page bound.
+ * An unauthorised item is not hidden (spec §9): `disabled` sets
+ * `aria-disabled` and draws it in the disabled ink; its `disabledReason` (or
+ * its `hint`) is written at the end, as its description. A reason without
+ * `disabled` says nothing (K-64). It stays focusable — the keyboard reaches
+ * it and hears why — but its click is swallowed before any `(click)` the
+ * page bound.
  *
  * `data-naif-state="hover|focus"` shows a state without the pointer or the
  * keyboard — for documentation and visual tests, never for real UI.
@@ -935,9 +936,9 @@ export class NaifDropdownItemDescription {}
         ><ng-content select="[naifDropdownItemLabel]" /><ng-content /></span
       ><ng-content select="[naifDropdownItemDescription]"
     /></span>
-    @if (disabledReason()) {
+    @if (reason()) {
       <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
-        disabledReason()
+        reason()
       }}</span>
     } @else if (shortcut()) {
       <span class="naif-dropdown-item__aside naif-dropdown-item__aside--key">{{ shortcut() }}</span>
@@ -970,7 +971,7 @@ export class NaifDropdownItemDescription {}
     '[class.naif-dropdown-item--critical]': 'critical()',
     '[class.naif-dropdown-item--off]': 'off()',
     '[attr.aria-disabled]': 'off() ? "true" : null',
-    '[attr.aria-describedby]': 'disabledReason() || hint() ? asideId : null',
+    '[attr.aria-describedby]': 'reason() || hint() ? asideId : null',
     '[attr.aria-haspopup]': 'naifSubmenu() ? "menu" : null',
     '[attr.aria-expanded]': 'naifSubmenu() ? (expanded() ? "true" : "false") : null',
     '[attr.aria-controls]': 'naifSubmenu()?.id() ?? null',
@@ -1008,9 +1009,12 @@ export class NaifDropdownItem {
   readonly hint = input<string | null | undefined>('');
   /** A destructive action: the critical word and icon, in the last group. */
   readonly critical = input(false, { transform: booleanAttribute });
-  /** Unavailable; say why with `hint`, or with `disabledReason`. */
+  /** Unavailable; say why with `disabledReason`, or with `hint`. */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Unavailable and why (`operator only`): written at the end, stays focusable. */
+  /**
+   * Why it cannot run (`operator only`), said while `disabled`: written at
+   * the end, it stays focusable. A reason alone never disables (K-64).
+   */
   readonly disabledReason = input('');
   /** A dropdown that opens beside this item. */
   readonly naifSubmenu = input<NaifDropdown | null | undefined>(undefined);
@@ -1027,7 +1031,9 @@ export class NaifDropdownItem {
    * It cannot run.
    * @internal
    */
-  readonly off = computed(() => this.disabled() || !!this.disabledReason());
+  readonly off = this.disabled;
+  /** The reason, while it cannot run. */
+  protected readonly reason = computed(() => (this.disabled() ? this.disabledReason() : ''));
   protected readonly expanded = computed(() => this.naifSubmenu()?.openedFrom() === this.host);
   /** A menu's items are reached with the arrows; a focusable popover's keep a tab stop. */
   protected readonly tabStop = computed(() =>

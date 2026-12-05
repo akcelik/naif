@@ -38,6 +38,24 @@ describe('NaifPagination', () => {
     expect(pager.getAttribute('aria-label')).toBe('Pagination');
   });
 
+  it('takes its name from ariaLabel, the aria-label attribute, or UIStruct’s regionLabel', () => {
+    @Component({
+      imports: [NaifPagination],
+      template: `
+        <naif-pagination id="a" [total]="20" ariaLabel="Hosts pages" regionLabel="Pages" />
+        <naif-pagination id="b" [total]="20" aria-label="VM pages" regionLabel="Pages" />
+        <naif-pagination id="c" [total]="20" regionLabel="Volume pages" />
+      `,
+    })
+    class Named {}
+    const fixture = TestBed.createComponent(Named);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#a')!.getAttribute('aria-label')).toBe('Hosts pages');
+    expect(el.querySelector('#b')!.getAttribute('aria-label')).toBe('VM pages');
+    expect(el.querySelector('#c')!.getAttribute('aria-label')).toBe('Volume pages');
+  });
+
   it('shows the ends, the current page’s neighbours and gaps between', () => {
     const { pager, pages } = setup();
     expect(pages()).toEqual(['1', '5', '6', '7', '25']);
