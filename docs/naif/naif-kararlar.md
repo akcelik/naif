@@ -1305,3 +1305,27 @@ Kapsam, UIStruct 7.27.1'in bütün public yüzeyinin Naif'in API kaydıyla ad ad
   - Yaşam döngüsü kancaları: Naif `DestroyRef` kullanır.
 
   Yüzey karşılaştırmasında UIStruct'tan geriye yalnız bunlar kalır.
+
+**K-67 — UIStruct'ın spinner'ı ve öneksiz tema değişkenleri.** (K-61 kural 6'yı spinner için değiştirir)
+Bir göç provası yapıldı: UIStruct üzerine yazılmış bir uygulama yalnız önek değişimiyle Naif'e taşındı ve derlendi. Prova iki boşluk buldu. `strct-spinner`'ın karşılığı yoktu, çünkü kural 6 onu almamıştı. Uygulamanın kendi stilleri de UIStruct'ın öneksiz tema değişkenlerini (`--b1`, `--t2`, `--space-2`, `--text-xl` …) okuyordu; Naif bunları tanımlamadığından o stiller boş kalıyordu.
+- **Spinner (`naif-spinner`):**
+  - Bir uyum adıdır. UIStruct'ın girdilerini (`size`, `label`, `caption`) ve `NaifSpinnerSize`'ı alır.
+  - Dönen çark çizilmez (§19). Gövde Naif'in yükleme çizgisidir, kendi küçük kutusunda: sm 28 × 14, md 48 × 24, lg 64 × 36. Ölçüler aralık ve ikon token'larındandır.
+  - Her yükleme işareti gibi `--nf-delay-loading` (400 ms) bekler, bu sürede yerini korur: görünmez, söylenmez, satır kımıldamaz. `delayed`, loading-line'daki gibidir.
+  - Bir söz (`caption`) verilirse çizginin üstünde durur, çizgi sözün genişliğince uzanır. Söz adı da olur.
+  - İçeriğin yeri konuşabiliyorsa durum bileşeni tercih edilir; spinner küçük bekleyişler içindir.
+  - Skeleton yine alınmaz.
+- **Tema değişkenleri:**
+  - UIStruct 7.27.1'in bütün öneksiz tema değişkenleri Sass temasında tanımlanır (`@akcelik/naif/styles/theme`, UIStruct'ın kendi yolu; dosyası `styles/uistruct.css`). Her biri aynı işi gören Naif token'ını gösterir. naif.css onları yüklemez; Naif'in kendi bileşenleri okumaz.
+  - Yeni değer yoktur:
+    - Renkler token'dır, temayı kendiliğinden izler.
+    - Köşe 0'dır.
+    - Gölge yoktur; katman gölgeleri paspartudur (K-9).
+    - Durumun dolgusu yoktur, yalnız hatanın plakası vardır (K-8).
+    - Pasiflik renktir (`--disabled-opacity: 1`).
+    - Yazı boyları Naif rollerinin boylarıdır ve 12 px'in altına inmez.
+    - Aralıklar aynı adımlardır; kontrol ve ikon ölçüleri Naif'inkidir.
+  - z merdiveni UIStruct'ınki gibi kalır: uygulamanın kendi katmanları verdiği sırayı korur.
+  - Paletler (`data-palette`) ve 6.x görünüşü (`data-visual`) alınmaz: tek bir Naif vardır.
+  - `npm run check:package`, theme.scss'in kullandığı dosyaların pakette olduğunu ve naif.css'in bu değişkenleri yüklemediğini denetler.
+- **Prova:** önek değişimi, derleme ve okunan değişkenlerin sayımı uyumun ölçüsü olarak kalır. Sonuçları depoya girmez.

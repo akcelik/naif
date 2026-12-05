@@ -27,7 +27,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | status-dot `pulse`, state-ribbon `pulse` | hareket yok | §hareket: yalnız üç hareket |
 | status-dot `size` sm/md | ikisi de 6 px nokta | §9 |
 | empty-state `variant="denied"` | nötr mürekkep (UIStruct'ta uyarı tonu) | yetkisizlik bir arıza değildir |
-| empty-state `variant="loading"`, spinner | 400 ms sonra 2 px yükleme çizgisi | §19: spinner yok |
+| empty-state `variant="loading"`, `naif-spinner` | 400 ms sonra 2 px yükleme çizgisi; spinner kendi kutusunda, söz çizginin üstünde | §19: dönen çark yok; K-67 |
 | button `outline` | `neutral` gibi, çizgisiz | K-7 |
 | button `solid` | dolgu yok | K-7 |
 | button `link` | accent söz, alt çizgi yok, odakta hâle | K-7, K-10 |
@@ -109,7 +109,6 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 
 | UIStruct'ta | Naif'te |
 | --- | --- |
-| `strct-spinner` | `naif-loading-line`, butonda `loading`, ya da `naif-empty-state variant="loading"`; metin varsa `description` |
 | `strct-skeleton` | yok; içerik yerinde `naif-empty-state variant="loading"` (§19) |
 | modal ve katmanlarda bulanıklık (glass) | yok (K-9) |
 | dropdown `openMenu()`'nün seçili öğeye odaklanması | ilk öğeye odaklanır |
@@ -120,29 +119,38 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 
 ## 4. Tema değişkenleri
 
-UIStruct'ın öneksiz tema değişkenleri (`--b1`, `--t2` …) önek değişimiyle taşınmaz. Naif onları tanımlamaz; uygulamanın kendi stilleri `--nf-*` karşılıklarını okur. Ayrıntı ve değerler `naif-uistruct-map.md` §3'tedir.
+UIStruct'ın öneksiz tema değişkenlerini (`--b1`, `--t2` …) Sass teması tanımlar (`@use '@akcelik/naif/styles/theme'`, K-67; dosyası `styles/uistruct.css`). Her biri aşağıdaki Naif token'ını gösterir; uygulamanın stilleri dokunulmadan Naif görünüşüyle çizilir. `naif.css` onları yüklemez: tema CSS'ten gelen bir uygulama ya `--nf-*` karşılıklarını okur ya da o dosyayı da ekler. Yeni yazılan stil `--nf-*` okur. UIStruct'ın paletleri (`data-palette`) ve 6.x görünüşü (`data-visual`) alınmaz.
 
 | UIStruct | Naif |
 | --- | --- |
-| `--bg-0`, `--bg-2` | `--nf-surface-ground` |
-| `--bg-1` | `--nf-surface-sheet` |
-| `--bg-3`, `--bg-band` | `--nf-surface-band` |
+| `--bg-0`, `--bg-2` | `--nf-surface-ground` (Naif'te çukur yüzey yok) |
+| `--bg-1`, `--hdr`, `--dn` | `--nf-surface-sheet` (üst çubuk bir sheet'tir, §18) |
+| `--bg-3` | `--nf-surface-band` |
 | `--bg-h` | `--nf-surface-hover` |
-| `--bg-sel`, `--acc-m` | `--nf-surface-selected` |
+| `--bg-a` | `--nf-fill-pressed-quiet` |
 | `--b1` | `--nf-line-row` |
-| `--b2` | `--nf-line-frame` |
+| `--b2`, `--sb` | `--nf-line-frame` |
 | `--b3` | `--nf-line-control` |
-| `--b-rule`, `--b-div` | `--nf-line-rule`, `--nf-line-divider` |
-| `--t1` … `--t4` | `--nf-text-primary`, `-secondary`, `-tertiary`, `-disabled` |
+| `--t1` … `--t4`, `--hdr-fg`, `--inv` | `--nf-text-primary`, `-secondary`, `-tertiary`, `-disabled`; `--hdr-fg` birincil; `--inv` `--nf-text-inverse` |
 | `--acc` | `--nf-accent` |
+| `--acc-s`, `--acc-m` | `--nf-fill-accent-plate`, `--nf-surface-selected` |
+| `--acc18`, `--acc30`, `--acc50` | `--nf-fill-accent-plate-hover`, `--nf-line-selected`, `--nf-fill-accent-plate-pressed` (odak hâlesinin rengi) |
 | `--success`, `--warning`, `--critical` | `--nf-status-ok`, `--nf-status-watch`, `--nf-status-critical` |
+| `--success-bg`, `--warning-bg`, `--critical-bg` | `transparent`, `transparent`, `--nf-fill-critical-quiet`: durum nokta ve sözle söylenir, yalnız hatanın plakası var (K-8) |
 | `--backdrop` | `--nf-overlay-scrim` |
-| `--text-xs` … `--text-3xl`, `--leading-*` | `--nf-type-*` rolleri (boyut, ağırlık, satır yüksekliği birlikte) |
-| `--space-1` … `--space-6` | `--nf-space-*` (değerle adlandırılmış) |
-| `--radius-*` | yok; köşe hep 0 |
-| `--shadow-*` | yok; katman paspartuyla ayrılır (K-9) |
-| `--chart-1` … `--chart-8` | seriler mürekkep tonuyla çizilir (§20) |
-| `--mono` | `--nf-font-mono` |
+| `--sh`, `--shadow-rest` | `none` |
+| `--shh`, `--shadow-elevated`, `--shadow-floating` | paspartu: `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (K-9) |
+| `--radius-xs` … `--radius-pill` | `--nf-radius` (0) |
+| `--text-xs` … `--text-3xl` | 12 · 12 · 13 · 15 · 18 · 22 · 26 px: Naif rollerinin boyları (small, small, control, name, value-s, value, title); yeni stil `--nf-type-*` rolünü okur |
+| `--leading-tight`, `-normal`, `-loose` | 1.2 · 1.45 · 1.45 |
+| `--font`, `--mono` | `--nf-font-sans`, `--nf-font-mono` |
+| `--space-1` … `--space-6` | `--nf-space-4` … `--nf-space-32` (aynı adımlar) |
+| `--control-h-sm`, `-md`, `-lg`, `--control-h` | `--nf-control-s`, `-m`, `-l` (28 · 32 · 40) |
+| `--icon-size-sm`, `-md`, `-lg`, `--icon-size` | `--nf-icon-s`, `--nf-icon-m`, `--nf-icon` (12 · 14 · 16) |
+| `--chart-1` … `--chart-8` | mürekkep tonları: 1–3 birincil, ikincil, üçüncül metin; 4 kesik çizgi; 5–8 üçüncül (§20) |
+| `--data-stroke`, `--data-stroke-sm` | 1.5 · 1.25 (§20 seri, §9 sparkline) |
+| `--disabled-opacity` | 1: pasiflik renktir |
+| `--z-base` … `--z-toast` | UIStruct'ın merdiveni, aynı sayılar; Naif'in katmanları `--nf-z-*` okur |
 | `--strct-font-size-md` | `font: var(--nf-type-body)`; UIStruct onu tanımlamaz, Naif'te karşılığı yok |
 | `--strct-text-subtle` | `var(--nf-text-tertiary)`; aynı |
 

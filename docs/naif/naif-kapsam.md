@@ -4,7 +4,7 @@ Naif, UIStruct'ın bütün bileşenlerini kapsar. UIStruct'taki her bileşen Nai
 
 **Kural (taşı, yeniden keşfetme):** eksik bir bileşen yazılırken UIStruct'taki API (girdi ve çıktı adları, yuvalar), durumlar ve klavye davranışı olduğu gibi alınır. Değişen yalnız görünüştür: Naif'in token'ları, plakaları ve çizgileri. UIStruct'tan bir sapma yalnız Naif'in bağlayıcı bir kuralı (spec, CLAUDE.md) gerektirdiğinde yapılır ve karar kaydına yalnız o sapma yazılır. Vitrin, UIStruct'taki her durumu çizer.
 
-**Not (K-61–K-66):** bu tablo K-60'tan önceki kapsam çalışmasının kaydıdır. UIStruct'ın her parçası artık önek değişimiyle Naif'tedir; güncel eşleme `naif-gecis.md`'de, adlar `api/naif.api.md`'dedir.
+**Not (K-61–K-67):** bu tablo K-60'tan önceki kapsam çalışmasının kaydıdır. UIStruct'ın her parçası artık önek değişimiyle Naif'tedir; güncel eşleme `naif-gecis.md`'de, adlar `api/naif.api.md`'dedir.
 
 Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te başka bir biçimde görülür (sağdaki sütun nasıl) · **kısmen** bir kısmı var · **yapılacak** yok · **bilerek yok** spec yasaklar.
 
@@ -92,7 +92,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | signpost | `naif-signpost`, `[naifSignpostTrigger]` | var | K-52 |
 | skeleton | — | bilerek yok | spec §19: içeriğin yerinde durum bileşeni; kullanıcı kararı 2026-12-04: eklenmez |
 | speed-dial | `naif-speed-dial` | var | K-55 |
-| spinner | `naif-loading-line`, butonun `busy`'si, `naif-state state="loading"` | bilerek yok | spec §19; `caption` → durumun cümlesi; kullanıcı kararı 2026-12-04: eklenmez |
+| spinner | `naif-spinner`: kendi kutusunda yükleme çizgisi, dönen çark yok | var | spec §19; kullanıcı kararı 2026-12-04'te eklenmezdi, 2026-12-05'te uyum adı olarak eklendi (K-67) |
 | splitter | `naif-splitter`, `[naifResizeHandle]` | var | kabuğun gezgin kenarı aynı tutamak; K-55 |
 | stack | `naif-stack`, `div[naif-stack-item]` | var | K-55 |
 | state-ribbon | `naif-state-ribbon` | var | K-54 |

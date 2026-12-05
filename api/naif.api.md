@@ -57,6 +57,7 @@ export * from "@akcelik/naif/range";
 export * from "@akcelik/naif/shell";
 export * from "@akcelik/naif/nav";
 export * from "@akcelik/naif/loading-line";
+export * from "@akcelik/naif/spinner";
 export * from "@akcelik/naif/datagrid";
 export * from "@akcelik/naif/state-compare";
 export * from "@akcelik/naif/ledger";
@@ -5666,6 +5667,24 @@ export declare class NaifSpeedDial {
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
+}
+```
+
+## @akcelik/naif/spinner
+
+```ts
+export type NaifSpinnerSize = 'sm' | 'md' | 'lg';
+@Component
+  selector: "naif-spinner"
+  input size
+  input label
+  input caption
+  input delayed
+export declare class NaifSpinner {
+    readonly size: import("@angular/core").InputSignal<NaifSpinnerSize>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly caption: import("@angular/core").InputSignal<string>;
+    readonly delayed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
 }
 ```
 

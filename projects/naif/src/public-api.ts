@@ -59,6 +59,7 @@ export * from '@akcelik/naif/range';
 export * from '@akcelik/naif/shell';
 export * from '@akcelik/naif/nav';
 export * from '@akcelik/naif/loading-line';
+export * from '@akcelik/naif/spinner';
 export * from '@akcelik/naif/datagrid';
 export * from '@akcelik/naif/state-compare';
 export * from '@akcelik/naif/ledger';

@@ -807,6 +807,14 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifEmptyState NaifEmptyVariant NaifEmptyVariantExtra naif-empty-state strct-empty-state NaifLoadingLine state empty error loading stale denied forbidden notfound not found durum boş hata yükleniyor',
   },
   {
+    name: 'Spinner',
+    section: '§19',
+    phase: '5b',
+    progress: 'done',
+    path: '/durumlar',
+    keys: 'NaifSpinner NaifSpinnerSize naif-spinner strct-spinner StrctSpinner loading wait busy progress bekleme yükleniyor çark',
+  },
+  {
     name: 'Time series',
     section: '§20',
     phase: '5b',

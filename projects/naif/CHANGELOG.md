@@ -5,6 +5,32 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+A migration rehearsal moved an application written on UIStruct to Naif by
+its prefix alone, and built it. It found two gaps; both are closed here
+(K-67).
+
+### Added
+
+- **Spinner** (`@akcelik/naif/spinner`): `naif-spinner` and
+  `NaifSpinnerSize`, under UIStruct's name and inputs (`size`, `label`,
+  `caption`), plus `delayed` as on the loading line. Naif has no turning
+  ring: the spinner draws the loading line, the 2px accent stroke, in a box
+  of its own (sm 28 × 14, md 48 × 24, lg 64 × 36). A caption stands on the
+  line, which runs its width, and names it. It waits `--nf-delay-loading`
+  (400 ms) in its place, unseen and unsaid, so nothing moves when it shows.
+- **UIStruct's theme variables in the Sass theme**: the Sass theme
+  (`@akcelik/naif/styles/theme`) now also defines UIStruct 7.27.1's
+  unprefixed variables (`--bg-0` … `--bg-a`, `--b1` … `--b3`, `--t1` …
+  `--t4`, `--acc` and its tints, status colours, `--space-*`, `--text-*`,
+  `--radius-*`, `--shadow-*`, `--control-h-*`, `--icon-size-*`, `--chart-*`,
+  `--z-*` …), each pointing to the Naif token with the same job, so an
+  application's own stylesheets draw in Naif's look unedited. No new value:
+  corners are square, shadows are none or the layer's mat, type sizes are
+  those of Naif's roles. The file is `styles/uistruct.css`; `naif.css` does
+  not load it.
+
 ## 1.0.0-rc.0 — 2026-12-05
 
 The first release candidate for 1.0. UIStruct is the measure (decisions

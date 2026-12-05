@@ -1,0 +1,139 @@
+/* UIStruct's theme variables, answered by Naif (K-67).
+   An app written on UIStruct reads its theme by unprefixed names in its own
+   stylesheets: var(--b1), var(--t2), var(--space-2), var(--text-xl). The Sass
+   theme (`@use '@akcelik/naif/styles/theme'`, UIStruct's own path) defines
+   them here, each pointing to the Naif token that does the same job, so
+   those stylesheets draw in Naif's look with no edit. naif.css does not load
+   this file: Naif's own components never read these names.
+
+   Nothing here is a new value. A colour is a Naif token, so it follows the
+   theme (light, dark, the system's, high contrast) by itself. Where Naif has
+   no such thing, the answer is its absence: corners are square, nothing casts
+   a shadow, status has no fill but the error plate (K-8), disabled is a
+   colour, not a fade. A size is one Naif's scale already has.
+
+   UIStruct's palettes (data-palette) and its 6.x look (data-visual) are not
+   taken: there is one Naif. */
+:root {
+  /* surfaces */
+  --bg-0: var(--nf-surface-ground);
+  --bg-1: var(--nf-surface-sheet);
+  /* UIStruct's recess and its body ground: Naif has no recess. */
+  --bg-2: var(--nf-surface-ground);
+  --bg-3: var(--nf-surface-band);
+  --bg-h: var(--nf-surface-hover);
+  --bg-a: var(--nf-fill-pressed-quiet);
+  /* The top bar is a sheet (spec §18), not a dark band. */
+  --hdr: var(--nf-surface-sheet);
+  --hdr-fg: var(--nf-text-primary);
+  --dn: var(--nf-surface-sheet);
+  --sb: var(--nf-line-frame);
+  --backdrop: var(--nf-overlay-scrim);
+
+  /* lines: hairline, frame, control */
+  --b1: var(--nf-line-row);
+  --b2: var(--nf-line-frame);
+  --b3: var(--nf-line-control);
+
+  /* text */
+  --t1: var(--nf-text-primary);
+  --t2: var(--nf-text-secondary);
+  --t3: var(--nf-text-tertiary);
+  --t4: var(--nf-text-disabled);
+  --inv: var(--nf-text-inverse);
+
+  /* the accent and its tints: each tint is the Naif tone with its job —
+     the soft plate, the selected ground, the plate under the pointer, the
+     selected line, the focus halo's colour (UIStruct's focus ring). */
+  --acc: var(--nf-accent);
+  --acc-s: var(--nf-fill-accent-plate);
+  --acc-m: var(--nf-surface-selected);
+  --acc18: var(--nf-fill-accent-plate-hover);
+  --acc30: var(--nf-line-selected);
+  --acc50: var(--nf-fill-accent-plate-pressed);
+
+  /* status: told by a dot and words; only an error has a plate. */
+  --success: var(--nf-status-ok);
+  --warning: var(--nf-status-watch);
+  --critical: var(--nf-status-critical);
+  --success-bg: transparent;
+  --warning-bg: transparent;
+  --critical-bg: var(--nf-fill-critical-quiet);
+
+  /* No shadow. A layer is told from the page by its mat (K-9), the one
+     spread Naif draws: no offset, no blur. */
+  --sh: none;
+  --shadow-rest: none;
+  --shh: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+  --shadow-elevated: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+  --shadow-floating: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+
+  /* Series are drawn in ink tones (spec §20): four at most, the rest a
+     small multiple. */
+  --chart-1: var(--nf-text-primary);
+  --chart-2: var(--nf-text-secondary);
+  --chart-3: var(--nf-text-tertiary);
+  --chart-4: var(--nf-line-dashed);
+  --chart-5: var(--nf-text-tertiary);
+  --chart-6: var(--nf-text-tertiary);
+  --chart-7: var(--nf-text-tertiary);
+  --chart-8: var(--nf-text-tertiary);
+  /* a series' pen (§20) and a sparkline's (§9) */
+  --data-stroke: 1.5;
+  --data-stroke-sm: 1.25;
+
+  /* square corners */
+  --radius-xs: var(--nf-radius);
+  --radius-sm: var(--nf-radius);
+  --radius-md: var(--nf-radius);
+  --radius-lg: var(--nf-radius);
+  --radius-xl: var(--nf-radius);
+  --radius-pill: var(--nf-radius);
+
+  /* disabled is a colour (text-disabled, line-dashed), not a fade */
+  --disabled-opacity: 1;
+
+  /* type: Naif's faces, and the sizes of its roles — never under 12px */
+  --font: var(--nf-font-sans);
+  --mono: var(--nf-font-mono);
+  --text-xs: 12px; /* small */
+  --text-sm: 12px; /* small */
+  --text-md: 13px; /* control, cell */
+  --text-lg: 15px; /* name */
+  --text-xl: 18px; /* value-s */
+  --text-2xl: 22px; /* value */
+  --text-3xl: 26px; /* title */
+  --leading-tight: 1.2;
+  --leading-normal: 1.45;
+  --leading-loose: 1.45;
+
+  /* the scale: the same steps, Naif's controls and icons */
+  --space-1: var(--nf-space-4);
+  --space-2: var(--nf-space-8);
+  --space-3: var(--nf-space-12);
+  --space-4: var(--nf-space-16);
+  --space-5: var(--nf-space-24);
+  --space-6: var(--nf-space-32);
+  --control-h-sm: var(--nf-control-s);
+  --control-h-md: var(--nf-control-m);
+  --control-h-lg: var(--nf-control-l);
+  --control-h: var(--control-h-md);
+  --icon-size-sm: var(--nf-icon-s);
+  --icon-size-md: var(--nf-icon-m);
+  --icon-size-lg: var(--nf-icon);
+  --icon-size: var(--icon-size-md);
+
+  /* UIStruct's stacking ladder, kept as it was: the app's own layers stay
+     in the order it gave them. Naif's layers have their own (--nf-z-*). */
+  --z-base: 1;
+  --z-raised: 5;
+  --z-sticky: 10;
+  --z-dropdown: 200;
+  --z-popover: 250;
+  --z-nav: 300;
+  --z-tour: 400;
+  --z-window: 500;
+  --z-modal: 1000;
+  --z-overlay: 1100;
+  --z-toast: 1200;
+}

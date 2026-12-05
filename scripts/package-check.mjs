@@ -126,6 +126,13 @@ const styles = join(dist, 'styles');
 const css = (file) => readFileSync(join(styles, file), 'utf8');
 for (const [, ref] of css('naif.css').matchAll(/@import\s+['"]([^'"]+)['"]/g))
   if (!existsSync(join(styles, ref))) problems.push(`naif.css imports ${ref}, not in the package`);
+for (const [, ref] of css('theme.scss').matchAll(/^@use\s+['"]([^'"]+)['"]/gm))
+  if (!['.css', '.scss'].some((ext) => existsSync(join(styles, ref + ext))))
+    problems.push(`theme.scss uses ${ref}, not in the package`);
+if (/uistruct/.test(css('naif.css')))
+  problems.push(
+    "naif.css loads UIStruct's theme variables; they are the Sass theme's alone (K-67)",
+  );
 const faces = [...css('fonts.css').matchAll(/url\(['"]?([^'")]+)['"]?\)/g)].map((m) => m[1]);
 if (!faces.length) problems.push('fonts.css names no font file');
 for (const ref of faces)

@@ -2,7 +2,11 @@
 //   @use '@akcelik/naif/styles/theme';
 // or in angular.json:
 //   "styles": ["@akcelik/naif/styles/theme.scss"]
-// The same three files as naif.css, in its order: faces, tokens, base.
+// The same three files as naif.css, in its order: faces, tokens, base. Then
+// UIStruct's unprefixed theme variables (--b1, --t2, --space-2 …), each
+// pointing to its Naif token, for the stylesheets of an app that comes from
+// UIStruct (K-67); naif.css leaves them out.
 @use 'fonts';
 @use 'tokens';
 @use 'base';
+@use 'uistruct';

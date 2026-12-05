@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { COMPONENTS } from '../catalog';
 import { Fihrist } from '../ui/fihrist';
 import { Page } from '../ui/page';
+import { SpinnerSection } from './states/spinner.section';
 import { StateSection } from './states/state.section';
 
 /**
@@ -12,7 +13,7 @@ import { StateSection } from './states/state.section';
 @Component({
   selector: 'app-states-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Fihrist, StateSection],
+  imports: [Page, Fihrist, StateSection, SpinnerSection],
   template: `
     <app-page
       label="Faz 5b · §19"
@@ -25,6 +26,7 @@ import { StateSection } from './states/state.section';
       </div>
       <app-fihrist route="durumlar" [entries]="entries" />
       <app-state-section />
+      <app-spinner-section />
     </app-page>
   `,
 })
