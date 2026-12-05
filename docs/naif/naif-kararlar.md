@@ -1073,3 +1073,36 @@ Uygulamada ortaya çıkan düzeltmeler (Faz 2):
   - Native bir DOM olayının adını taşıyan çıktıda içteki alanın native olayı durdurulur; lint istisnasının satırında gerekçesi yazar.
 - **K-59'dan kalanlar:** uyumu bozmayıp genişletenler. Bunlar `disabledReason`'lar, `NaifTextOverrides`, çıplak `selected`, iç üyelerin gizlenmesi, diff'in `title`'ı, markdown'ın iç girdisi ve görsel kapının açığı.
 - **Sıradaki:** UIStruct'ın gerçek kullanımı Naif'le tek tek karşılaştırılıyor: hangi bileşen, hangi girdi, çıktı, değer ve slot. Farklar kapatılacak. Görsel ya da kullanıcı kararıyla kalan farklar (ör. spinner yok, yerine yükleme çizgisi) bir geçiş tablosunda yazılacak.
+
+**K-61 — UIStruct uyum programı: kurallar ve sıra.** (K-60'ın uygulanışı)
+UIStruct'ın gerçek kullanımı bileşen bileşen ölçüldü. Ölçülenler hangi parçanın, hangi girdi, çıktı, slot ve değerin kullanıldığı ve kaç yerde kullanıldığı. Ölçüm Naif deposunda tutulmaz. Ölçüme göre farkların bir kısmı farklı yazılmış adlar, bir kısmı eksik girdi ve değerler, bir kısmı da farklı kurulmuş parçalar. Kapatılırken uyulan kurallar:
+1. **Ad:**
+   - UIStruct'ın her adı Naif'e önekiyle geçer (`strct` → `naif`, `Strct` → `Naif`). Bu bileşen, seçici, sınıf, girdi, çıktı, slot, şablon yönergesi, şablon bağlamı, tip, değer, servis, işlev ve sabit için geçerlidir.
+   - Naif'in farklı adı kalkar; bir şeyin tek adı olur. Takma ad tutulmaz.
+   - HTML öznitelikleri (`aria-label`) Naif'in adı sayılmaz, kalır. UIStruct'ın `ariaLabel` girdisi onlara eklenir.
+2. **Çakışma:** UIStruct'ın adı Naif'te başka bir şeye düşüyorsa ad UIStruct'ın şeyine geçer.
+   - `NaifStatus` bir tiptir (`neutral | accent | success | warning | critical`).
+   - Naif'in durum bileşeni (nokta + söz) UIStruct'ın badge'idir: `naif-badge`. UIStruct'ın badge'i de 5.24'ten beri kutusuz bir nokta ve sözdür.
+   - Noktanın kendisi `naif-status-dot`'tur.
+   - `NaifOption` ve `NaifMenuItem` UIStruct'taki gibi arayüzdür.
+   - Tek durum bileşeni (§19) UIStruct'ın adını taşır: `naif-empty-state`.
+3. **Değer:**
+   - Değerler UIStruct'ın sözleridir: `neutral`, `accent`, `success`, `warning`, `critical`, boyutta `sm`, `md`, `lg`, `xl`, `mini`.
+   - Çizim spec'in eşlemesiyle yapılır: success → status-ok, warning → status-watch, critical → status-critical, accent → accent, neutral → nötr.
+   - UIStruct'ın dışa açık tipi birebir aynıdır, fazla değer taşımaz; uygulamadaki bir `Record<…Status, …>` derlenmeye devam eder.
+   - Naif'e özgü bir değer (eski veri için kesik halka, `unknown`) Naif'e ait ayrı bir tipte durur. Yalnız onu çizen bileşenin girdisi kabul eder.
+4. **Zorunlu girdi:** UIStruct'ta isteğe bağlı olan Naif'te zorunlu olamaz. Eksik bir başlık ya da etiket varsa erişilebilir ad, bileşenin elindeki en yakın metinden gelir.
+5. **Görsel kuralla çatışma:**
+   - UIStruct'ın girdisi kabul edilir ve Naif'in en yakın çizimiyle çizilir; fark geçiş tablosuna yazılır.
+   - Örnekler: `shape="pill"` köşesiz çizilir; `pulse` hareket getirmez (§ hareket); `solid` dolgu getirmez; modalın `variant="glass"`'ı düz sheet olur; `tone` serbest renk almaz (renk durumdur).
+   - Davranış (sürükleme, daraltma, dışa aktarma) görsel kural değildir; alınır.
+6. **Spinner ve iskelet eklenmez** (kullanıcı kararı). `strct-spinner`'ın karşılığı `naif-loading-line` ya da `naif-empty-state variant="loading"`'dir; geçiş tablosundadır.
+7. **Kapsam:** Bir parçaya dokunulduğunda UIStruct'taki bütün public API'si alınır, ölçüm yalnız önceliği belirler.
+8. **Paketleme:**
+   - Giriş noktası klasörleri adlarını korur, çünkü birincil giriş (`@akcelik/naif`) her adı taşır.
+   - UIStruct'ın yardımcı sınıfları (`strct-text-hint` …) `naif-` önekiyle base.css'e gelir ve değerlerini token'lardan alır.
+   - UIStruct'ın öneksiz tema değişkenleri (`--b1`, `--t2` …) Naif'e gelmez, geçiş tablosunda `--nf-*` karşılıklarıyla yazılır.
+- **Sıra:**
+  - 1. tur: ortak sözlük (badge, status-dot, empty-state, her durum tipinin sözleri), datagrid, formlar ve katmanlar (modal, toast, alert, dropdown, bağlam menüsü).
+  - 2. tur: içerik ve yerleşim (kart, açıklama listesi, başlıklar, liste, akordeon, sekmeler, kod); kabuk, sihirbaz ve ağaç; grafik, metrik, ilerleme, ikon, tema ve yardımcı sınıflar.
+  - Her turun parça kararları birleştirilirken K-62'den başlayarak yazılır. Program bitince sürüm `1.0.0-rc.0`'dır.
