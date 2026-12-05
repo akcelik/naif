@@ -209,6 +209,11 @@ export class NaifRating extends NaifFieldControl implements ControlValueAccessor
   readonly readonly = input(false, { transform: booleanAttribute });
   /** The group's name where no field names it; empty: the words' ("Rating"). */
   readonly ariaLabel = input('');
+
+  /** @internal Outside a field, its ariaLabel names it. */
+  protected override standsAlone(): boolean {
+    return !!this.ariaLabel();
+  }
   /** Each star's name, from its place and the count; null: the words' ("3 of 5"). */
   readonly starAriaLabel = input<((star: number, max: number) => string) | null>(null);
   /** Unavailable; forms' `setDisabledState` sets it too. */

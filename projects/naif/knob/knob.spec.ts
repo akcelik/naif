@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
+import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NaifField } from '@akcelik/naif/field';
+import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifKnob } from './knob';
 
 @Component({
@@ -30,6 +31,12 @@ function setup() {
   };
   return { fixture, el, host: fixture.componentInstance, fan: inputs[0], weight: inputs[1], key };
 }
+
+@Component({
+  imports: [NaifKnob, NaifInput],
+  template: `<naif-knob label="Queue depth" /><input naif-input aria-label="Unwired" />`,
+})
+class Alone {}
 
 describe('NaifKnob', () => {
   it('is a native range under the dial, named by the field, its own plate', () => {
@@ -128,5 +135,18 @@ describe('NaifKnob', () => {
     expect(fan.getAttribute('aria-invalid')).toBe('true');
     const error = el.querySelector('.naif-field__error')!;
     expect(fan.getAttribute('aria-describedby')).toContain(error.id);
+  });
+
+  it('stands outside a field when its label names it; a nameless input is still told', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Alone);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const said = warn.mock.calls
+      .map((c) => String(c[0]))
+      .filter((w) => w.startsWith('[naif-field]'));
+    expect(said, 'the input only, not the knob').toHaveLength(1);
+    warn.mockRestore();
+    naifForgetWarnings();
   });
 });

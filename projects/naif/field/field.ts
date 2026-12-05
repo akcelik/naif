@@ -109,13 +109,25 @@ export abstract class NaifFieldControl {
       null,
   );
 
+  /**
+   * A control that names itself (a knob's label, a rating's `ariaLabel`)
+   * may stand outside a field; asked once its inputs are read.
+   * @internal
+   */
+  protected standsAlone(): boolean {
+    return false;
+  }
+
   constructor() {
     if (typeof ngDevMode !== 'undefined' && ngDevMode && !this.field)
-      naifWarn(
-        'naif-field',
-        'A naif-input, naif-select or naif-combobox outside <naif-field> has no plate ' +
-          'and no label. Put it in a <naif-field label="…">.',
-      );
+      afterNextRender(() => {
+        if (!this.standsAlone())
+          naifWarn(
+            'naif-field',
+            'A naif-input, naif-select or naif-combobox outside <naif-field> has no plate ' +
+              'and no label. Put it in a <naif-field label="…">.',
+          );
+      });
   }
 }
 

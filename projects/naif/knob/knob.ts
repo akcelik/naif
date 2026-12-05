@@ -255,6 +255,11 @@ export class NaifKnob extends NaifFieldControl implements ControlValueAccessor {
   readonly size = input(96);
   /** The dial's name outside a field, written under it ("CPU weight"). */
   readonly label = input('');
+
+  /** @internal Outside a field, its label names it. */
+  protected override standsAlone(): boolean {
+    return !!this.label();
+  }
   /** Unavailable; forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
