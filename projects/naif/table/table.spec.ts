@@ -59,6 +59,9 @@ describe('NaifTable', () => {
     expect(t.querySelectorAll('thead th[scope="col"]').length).toBe(4);
     const first = t.querySelector('tbody tr th[scope="row"]');
     expect(first?.textContent?.trim()).toBe('HV-DC2-N01');
+    expect(first?.querySelector('bdi')?.textContent, 'data, in its own direction (K-58)').toBe(
+      'HV-DC2-N01',
+    );
     expect(t.querySelector('table')?.getAttribute('aria-label')).toBe('Hosts');
   });
 

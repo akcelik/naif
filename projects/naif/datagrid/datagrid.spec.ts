@@ -427,6 +427,18 @@ describe('NaifDatagrid', () => {
       expect(offCells[5].querySelector('.naif-datagrid__empty')?.textContent, 'no meter').toBe('—');
     });
 
+    it('reads a value in its own direction, a number with its unit left to right (D-3, K-58)', () => {
+      const { rows } = setup();
+      const cells = rows()[0].querySelectorAll<HTMLElement>('th, td');
+      const figure = (i: number) => cells[i].querySelector('.naif-datagrid__figure');
+      expect(figure(1)?.getAttribute('dir'), 'a name is data').toBe('auto');
+      expect(figure(3)?.getAttribute('dir'), 'a host too').toBe('auto');
+      expect(figure(6)?.getAttribute('dir'), '16 GB').toBe('ltr');
+      expect(cells[1].querySelector('.naif-datagrid__sub > bdi')?.textContent, 'its sub-line').toBe(
+        'Windows Server 2022',
+      );
+    });
+
     it('draws the name at 500 with its sub-line', () => {
       const { rows } = setup();
       const name = rows()[0].querySelector('th[scope="row"]')!;

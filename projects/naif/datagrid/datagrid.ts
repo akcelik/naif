@@ -674,8 +674,9 @@ interface ColumnRun<T> {
       } @else if (v.text === null) {
         <span class="naif-datagrid__empty">—</span>
       } @else {
-        <!-- A number and its unit read left to right in every language (D-3). -->
-        <span class="naif-datagrid__figure" [attr.dir]="v.unit ? 'ltr' : null"
+        <!-- A number and its unit read left to right in every language; any
+             other value is data and reads in its own direction (D-3, K-58). -->
+        <span class="naif-datagrid__figure" [attr.dir]="v.unit ? 'ltr' : 'auto'"
           ><span class="naif-datagrid__value">{{ v.text }}</span>
           @if (v.unit) {
             <span class="naif-datagrid__unit">{{ v.unit === '%' ? '' : ' ' }}{{ v.unit }}</span>
@@ -686,7 +687,9 @@ interface ColumnRun<T> {
         }
       }
       @if (v.sub) {
-        <span class="naif-datagrid__sub">{{ v.sub }}</span>
+        <span class="naif-datagrid__sub"
+          ><bdi>{{ v.sub }}</bdi></span
+        >
       }
     </ng-template>`,
   host: {

@@ -5,6 +5,16 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there.
 
+## Unreleased
+
+### Fixed
+
+- **Datagrid, table:** a value reads in its own direction in a right-to-left
+  page, as the tree's names do: "web-01 (old)" keeps its brackets where
+  they are. A datagrid value is `dir="auto"` (a number with its unit stays
+  `dir="ltr"`), its sub-line and a table cell's text are in `<bdi>`. The
+  cell keeps its alignment. Decision K-58.
+
 ## 0.10.0 — 2026-12-05
 
 The rest of UIStruct. Pickers and the rest of the form (a date, a time

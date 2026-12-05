@@ -185,7 +185,8 @@ export class NaifTableCell {
       } @else if (isEmpty(row[c.key])) {
         <span class="naif-datagrid__empty">—</span>
       } @else {
-        {{ textOf(row[c.key]) }}
+        <!-- A value is data and reads in its own direction (D-3, K-58). -->
+        <bdi>{{ textOf(row[c.key]) }}</bdi>
       }
     </ng-template>`,
   host: {
