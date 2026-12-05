@@ -26,7 +26,7 @@ import { NaifState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A column of the table: its key in the row, its header word, its alignment and width. */
-export interface NaifTableColumn {
+export interface NaifColumn {
   key: string;
   label: string;
   /** `end` for numbers; unset, a column of numbers aligns to the end on its own. */
@@ -36,34 +36,35 @@ export interface NaifTableColumn {
 }
 
 /** A row of the table: a record, read by the columns' keys. */
-export type NaifTableRow = Record<string, unknown>;
+export type NaifRow = Record<string, unknown>;
 
 /** What a cell template is given. */
-export interface NaifTableCellContext {
+export interface NaifCellContext {
   /** The row: `let-row`. */
-  $implicit: NaifTableRow;
+  $implicit: NaifRow;
   /** The row again, by name: `let-row="row"`. */
-  row: NaifTableRow;
+  row: NaifRow;
   /** `row[column.key]`. */
   value: unknown;
   /** The column. */
-  column: NaifTableColumn;
+  column: NaifColumn;
 }
 
 /**
- * A column's own cell, in place of its value as text. The column's key is
+ * A column's own cell, in place of its value as text, in `naif-table` and
+ * `naif-datagrid` alike (UIStruct `[strctCell]`, K-61). The column's key is
  * the directive's value:
  *
- *   <ng-template naifTableCell="state" let-row let-value="value">
+ *   <ng-template naifCell="state" let-row let-value="value">
  *     <naif-status [state]="row['ok'] ? 'ok' : 'critical'">{{ value }}</naif-status>
  *   </ng-template>
  */
-@Directive({ selector: '[naifTableCell]' })
-export class NaifTableCell {
+@Directive({ selector: '[naifCell]' })
+export class NaifCellDef {
   /** The column's key. */
-  readonly key = input.required<string>({ alias: 'naifTableCell' });
+  readonly key = input.required<string>({ alias: 'naifCell' });
   /** @internal */
-  readonly template = inject<TemplateRef<NaifTableCellContext>>(TemplateRef);
+  readonly template = inject<TemplateRef<NaifCellContext>>(TemplateRef);
 }
 
 /**
@@ -76,7 +77,7 @@ export class NaifTableCell {
  *
  *   <naif-table label="Hosts" [columns]="columns" [rows]="hosts" hover />
  *   <naif-table [columns]="columns" [rows]="rows">
- *     <ng-template naifTableCell="state" let-row>…</ng-template>
+ *     <ng-template naifCell="state" let-row>…</ng-template>
  *   </naif-table>
  *
  * - A cell says `row[key]`: a number through `Intl.NumberFormat`, nothing as
@@ -250,9 +251,9 @@ export class NaifTable {
   protected readonly words = inject(NAIF_TEXT);
 
   /** The columns, in order. */
-  readonly columns = input.required<NaifTableColumn[]>();
+  readonly columns = input.required<NaifColumn[]>();
   /** The rows, as they are to be shown. */
-  readonly rows = input.required<NaifTableRow[]>();
+  readonly rows = input.required<NaifRow[]>();
   /** Kept from UIStruct's API; draws nothing: rows are told apart by their line (K-53). */
   readonly striped = input(false, { transform: booleanAttribute });
   /** The row under the pointer takes the hover tone. */
@@ -264,11 +265,11 @@ export class NaifTable {
   /** The table's name, and its scroll's when it scrolls. Empty: the words' "Table". */
   readonly label = input('');
   /** A row's fixed look (`hover`), for documentation. */
-  readonly rowState = input<((row: NaifTableRow, index: number) => string | null) | null>(null);
+  readonly rowState = input<((row: NaifRow, index: number) => string | null) | null>(null);
 
-  private readonly cells = contentChildren(NaifTableCell);
+  private readonly cells = contentChildren(NaifCellDef);
   private readonly cellMap = computed(() => {
-    const map = new Map<string, TemplateRef<NaifTableCellContext>>();
+    const map = new Map<string, TemplateRef<NaifCellContext>>();
     for (const c of this.cells()) map.set(c.key(), c.template);
     return map;
   });
@@ -312,11 +313,11 @@ export class NaifTable {
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
   }
 
-  protected alignOf(column: NaifTableColumn): 'start' | 'center' | 'end' {
+  protected alignOf(column: NaifColumn): 'start' | 'center' | 'end' {
     return column.align ?? (this.numeric().has(column.key) ? 'end' : 'start');
   }
 
-  protected templateOf(key: string): TemplateRef<NaifTableCellContext> | null {
+  protected templateOf(key: string): TemplateRef<NaifCellContext> | null {
     return this.cellMap().get(key) ?? null;
   }
 

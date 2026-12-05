@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   NaifStatus,
   NaifTable,
-  NaifTableCell,
-  NaifTableColumn,
-  NaifTableRow,
+  NaifCellDef,
+  NaifColumn,
+  NaifRow,
   naifCapacity,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
 
-const HOSTS: NaifTableRow[] = [
+const HOSTS: NaifRow[] = [
   {
     name: 'HV-DC2-N01',
     state: 'ok',
@@ -43,7 +43,7 @@ const HOSTS: NaifTableRow[] = [
 @Component({
   selector: 'app-table-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifTable, NaifTableCell, NaifStatus],
+  imports: [Demo, ApiTable, NaifTable, NaifCellDef, NaifStatus],
   template: `
     <section class="component" id="table" aria-labelledby="table-h">
       <div class="component__label nf-cetvel" lang="en">§12 · Table</div>
@@ -88,10 +88,10 @@ const HOSTS: NaifTableRow[] = [
             hover
             [rowState]="hoverSecond"
           >
-            <ng-template naifTableCell="state" let-value="value" let-row="row">
+            <ng-template naifCell="state" let-value="value" let-row="row">
               <naif-status [state]="$any(value)">{{ row['said'] }}</naif-status>
             </ng-template>
-            <ng-template naifTableCell="memory" let-value="value">
+            <ng-template naifCell="memory" let-value="value">
               @if (value !== null) {
                 @let c = capacity($any(value));
                 <span dir="ltr"
@@ -101,7 +101,7 @@ const HOSTS: NaifTableRow[] = [
                 <span class="naif-datagrid__empty">—</span>
               }
             </ng-template>
-            <ng-template naifTableCell="build" let-value="value">
+            <ng-template naifCell="build" let-value="value">
               <span class="naif-datagrid__mono">{{ value }}</span>
             </ng-template>
           </naif-table>
@@ -142,12 +142,7 @@ const HOSTS: NaifTableRow[] = [
         of="NaifTable"
         [rows]="[
           ['naif-table', 'component', '—', 'Basit tablo; büyüğü naif-datagrid'],
-          [
-            'columns',
-            'NaifTableColumn[]',
-            '—',
-            '{ key, label, align?: start | center | end, width? }',
-          ],
+          ['columns', 'NaifColumn[]', '—', '{ key, label, align?: start | center | end, width? }'],
           ['rows', 'Record<string, unknown>[]', '—', 'Hücre row[key]'],
           ['hover', 'boolean', 'false', 'İmlecin altındaki satır surface-hover'],
           ['striped', 'boolean', 'false', 'UIStruct API’si; çizmez (K-53)'],
@@ -156,7 +151,7 @@ const HOSTS: NaifTableRow[] = [
           ['label', 'string', 'Table', 'Tablonun adı'],
           ['rowState', '(row, i) => hover | null', 'null', 'Belge için sabit hâl'],
           [
-            '[naifTableCell]',
+            '[naifCell]',
             'ng-template',
             '—',
             'Kolonun hücresi; bağlam: $implicit ve row satır, value, column',
@@ -190,19 +185,19 @@ const HOSTS: NaifTableRow[] = [
 })
 export class TableSection {
   protected readonly hosts = HOSTS;
-  protected readonly columns: NaifTableColumn[] = [
+  protected readonly columns: NaifColumn[] = [
     { key: 'name', label: 'Host' },
     { key: 'state', label: 'State' },
     { key: 'vms', label: 'VMs' },
     { key: 'memory', label: 'Memory used', align: 'end' },
     { key: 'build', label: 'OS build' },
   ];
-  protected readonly narrowColumns: NaifTableColumn[] = [
+  protected readonly narrowColumns: NaifColumn[] = [
     { key: 'name', label: 'Host' },
     { key: 'said', label: 'State' },
     { key: 'vms', label: 'VMs' },
     { key: 'build', label: 'OS build' },
   ];
   protected readonly capacity = (bytes: number) => naifCapacity(bytes);
-  protected readonly hoverSecond = (_row: NaifTableRow, i: number) => (i === 1 ? 'hover' : null);
+  protected readonly hoverSecond = (_row: NaifRow, i: number) => (i === 1 ? 'hover' : null);
 }

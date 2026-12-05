@@ -781,7 +781,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'NaifTable NaifTableCell naif-table simple table basit tablo',
+    keys: 'NaifTable NaifCellDef NaifColumn naif-table strct-table simple table basit tablo',
   },
   {
     name: 'Pagination',
