@@ -12,7 +12,7 @@ import { ViewportScroller } from '@angular/common';
 import { Router } from '@angular/router';
 import { NaifButton } from '@akcelik/naif/button';
 import { naifCommandMatch } from '@akcelik/naif/command-palette';
-import { NaifDialog, NaifDialogBody } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalContent } from '@akcelik/naif/dialog';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifState, provideNaifStateText } from '@akcelik/naif/state';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -118,7 +118,7 @@ const INDEX = CHAPTERS.map((t) => ({
 @Component({
   selector: 'app-search',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NaifButton, NaifDialog, NaifDialogBody, NaifField, NaifInput, NaifState, NaifTooltip],
+  imports: [NaifButton, NaifModal, NaifModalContent, NaifField, NaifInput, NaifState, NaifTooltip],
   providers: [provideNaifStateText({ clearFilter: 'Aramayı temizle' })],
   host: { '(document:keydown)': 'shortcut($event)' },
   template: `
@@ -134,8 +134,8 @@ const INDEX = CHAPTERS.map((t) => ({
     >
       <span class="search__word">Ara</span>
     </button>
-    <naif-dialog heading="Bileşen ara" dismissable [(open)]="open" (closed)="query.set('')">
-      <ng-template naifDialogBody>
+    <naif-modal title="Bileşen ara" size="md" dismissible [(open)]="open" (closed)="query.set('')">
+      <ng-template naifModalContent>
         <naif-field label="Ad, sınıf ya da seçici">
           <input
             naif-input
@@ -215,7 +215,7 @@ const INDEX = CHAPTERS.map((t) => ({
           }
         </div>
       </ng-template>
-    </naif-dialog>
+    </naif-modal>
   `,
   styles: `
     :host {

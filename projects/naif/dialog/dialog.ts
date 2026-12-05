@@ -9,11 +9,13 @@ import {
   ViewEncapsulation,
   afterRenderEffect,
   booleanAttribute,
+  computed,
   contentChild,
   inject,
   input,
   model,
   output,
+  signal,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -30,126 +32,195 @@ import {
 } from '@akcelik/naif/core';
 import { NgTemplateOutlet } from '@angular/common';
 
-/** The three widths of spec §17: a confirmation, a form, a wizard. */
-export type NaifDialogSize = 's' | 'm' | 'l';
+/**
+ * A modal's width (UIStruct `StrctModalSize`): `sm` 440 px (a
+ * confirmation), `md` 640 px (a form), `lg` 880 px (a wizard). `xl` has no
+ * width of its own in Naif yet and draws as `lg`.
+ */
+export type NaifModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
 /**
- * Why a dialog closed:
+ * Why a modal closed:
  * - `escape` — the Esc key, or the platform's own close request;
- * - `close-button` — the × in the header;
- * - `scrim` — a press on the scrim, only ever for a `dismissable` dialog;
+ * - `close-button` — the × in the head;
+ * - `scrim` — a press on the scrim;
  * - `cancel`, `action` — given by the page to `close()` from its footer buttons;
  * - `api` — `open` was set to false, or `close()` was called without a reason.
  */
-export type NaifDialogCloseReason =
+export type NaifModalCloseReason =
   'escape' | 'close-button' | 'scrim' | 'cancel' | 'action' | 'api';
 
-/** A field the dialog opens on: a native one, or Naif's select (a combobox button). */
+/** A field the modal opens on: a native one, or Naif's select (a combobox button). */
 const FIELDS = 'input:not([type="hidden"]), select, textarea, [role="combobox"]';
 
+/** What names a modal with no title: the body's first heading, else its first paragraph. */
+const NEAREST_TEXT = 'h1, h2, h3, h4, h5, h6, [role="heading"], p';
+
+/** Keeps a dragged modal this far inside the window (px). */
+const DRAG_MARGIN = 8;
+
 /**
- * A dialog's body built only while it is open, and built afresh at each
- * opening — a form starts empty, nothing inside runs while it is closed:
+ * A modal's body built only while it is open, and built afresh at each
+ * opening — a form starts empty, nothing inside runs while it is closed
+ * (UIStruct `[strctModalContent]`):
  *
- *   <naif-dialog heading="Add host" [(open)]="adding">
- *     <ng-template naifDialogBody>
+ *   <naif-modal title="Add host" size="md" [(open)]="adding">
+ *     <ng-template naifModalContent>
  *       <form (ngSubmit)="add()">
  *         …fields…
- *         <naif-dialog-footer> …Cancel, Add host… </naif-dialog-footer>
+ *         <naif-modal-footer> …Cancel, Add host… </naif-modal-footer>
  *       </form>
  *     </ng-template>
- *   </naif-dialog>
+ *   </naif-modal>
  *
- * Content written straight inside the dialog is made with the page, open or
+ * Content written straight inside the modal is made with the page, open or
  * not (Angular projects what the parent has already made). Prefer this to
- * `@if` around the dialog: the dialog then outlives its close and says why
+ * `@if` around the modal: the modal then outlives its close and says why
  * (review R-30).
  */
-@Directive({ selector: 'ng-template[naifDialogBody]' })
-export class NaifDialogBody {
+@Directive({ selector: 'ng-template[naifModalContent]' })
+export class NaifModalContent {
   /** @internal */
   readonly template = inject(TemplateRef);
 }
 
+/** The band under a modal's body, and under a wizard on a page (spec §17). */
+const FOOTER_STYLES = `
+  /* The band under a row line; a note on the left, the buttons on the
+     right — Cancel, then the action. */
+  .naif-modal-footer,
+  .naif-modal__foot {
+    container: naif-modal-footer / inline-size;
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--nf-line-row);
+    background: var(--nf-surface-band);
+  }
+  .naif-modal-footer__note {
+    flex: 1;
+    min-width: 0;
+    font: var(--nf-type-small);
+    color: var(--nf-text-tertiary);
+  }
+  /* Narrow, the note has a line of its own over the buttons. */
+  @container naif-modal-footer (width < 400px) {
+    .naif-modal-footer__note {
+      flex-basis: 100%;
+    }
+  }
+`;
+
 /**
- * A dialog (spec §17, decision K-9): a sheet laid over the page with its
- * mat, no edge and no line, over a scrim with no blur. The native
- * `<dialog>` and `showModal()` put it in the browser's top layer and make the
- * page behind it inert; where there is no `showModal()` it opens with the
- * `open` attribute, `aria-modal`, a scrim of its own and the same keyboard.
+ * A modal (spec §17, decision K-9; UIStruct `strct-modal`): a sheet laid
+ * over the page with its mat, no edge and no line, over a scrim with no
+ * blur. The native `<dialog>` and `showModal()` put it in the browser's top
+ * layer and make the page behind it inert; where there is no `showModal()`
+ * it opens with the `open` attribute, `aria-modal`, a scrim of its own and
+ * the same keyboard.
  *
- *   <naif-dialog heading="Create checkpoint" [(open)]="creating" (closed)="…">
+ *   <naif-modal title="Create checkpoint" size="md" [(open)]="creating" (closed)="…">
  *     <p>A checkpoint saves the state, data and configuration of SQL-PRD-01.</p>
  *     <naif-field label="Name"><input naif-input /></naif-field>
- *     <naif-dialog-footer note="Recorded in the audit log">
- *       <button naif-button variant="quiet" (click)="dlg.close('cancel')">Cancel</button>
+ *     <ng-container naifModalFooter>
+ *       <button naif-button variant="quiet" (click)="creating = false">Cancel</button>
  *       <button naif-button variant="primary" (click)="create()">Create checkpoint</button>
- *     </naif-dialog-footer>
- *   </naif-dialog>
+ *     </ng-container>
+ *   </naif-modal>
  *
- * The heading is a question or the action ("Shut down 2 virtual machines?"),
- * never "Warning" or "Confirm"; the dialog is labelled by it and described by
- * the body's first paragraph. In the footer Cancel comes first, then the
- * action, which carries its name and count ("Shut down 2 VMs"), never OK.
- * For a confirmation use `NaifConfirm`, which builds all of this.
+ * The title is a question or the action ("Shut down 2 virtual machines?"),
+ * never "Warning" or "Confirm"; the modal is labelled by it and described by
+ * the body's first paragraph. Without a title it is named by the body's
+ * first heading, else its first paragraph. In the footer Cancel comes
+ * first, then the action, which carries its name and count ("Shut down 2
+ * VMs"), never OK. For a confirmation use `NaifConfirm`, which builds all
+ * of this.
  *
  * Opening and closing: `open` is a model — set it, or bind `[(open)]`.
- * Esc and the × close it; a press on the scrim closes only a `dismissable`
- * dialog (one that only informs), never a confirmation or a form, so half an
- * input is not lost. Every close ends in `closed`, with its reason — at
- * once, so a dialog under `@if` on its own flag still says it. A dialog the
- * page removes while open closes without a word: the page knows why.
+ * The × closes it. As in UIStruct, Esc and a press on the scrim close only
+ * a `dismissible` modal — one that only informs — so half an input is never
+ * lost to a stray key or click; `closeOnEscape` and `closeOnBackdrop` set
+ * each on its own. Every close ends in `closed`, with its reason — at once,
+ * so a modal under `@if` on its own flag still says it. A modal the page
+ * removes while open closes without a word: the page knows why.
  *
- * The footer is a `naif-dialog-footer` written straight inside the dialog, or
- * anywhere in its body — inside a `<form>`, so its submit button submits.
- * There it holds the foot of the body while the body scrolls, and looks the
- * same (review R-31).
+ * The footer: the buttons in an element marked `naifModalFooter` (an
+ * `ng-container` will do) stand in the band under the body. A
+ * `naif-modal-footer` written in the modal, or anywhere in its body —
+ * inside a `<form>`, so its submit button submits — is the same band, with
+ * a note on the left; in the body it holds the body's foot while the body
+ * scrolls (review R-31). `hideFooter` hides both.
+ *
+ * `chromeless` drops the head, the body's inset and the footer: the content
+ * — a wizard — is the modal, at the wizard's width (`lg`); `title` still
+ * names it. `draggable` lets the head move the modal (pointer and touch),
+ * kept inside the window; each opening starts centred again.
  *
  * Focus: on opening it goes to `initialFocus` (a selector inside the
- * dialog), else to the first field — a form — else to the footer's first
+ * modal), else to the first field — a form — else to the footer's first
  * button, Cancel by the rule above, else to the ×. Tab and Shift+Tab go
- * round inside the dialog. On closing focus goes back to `returnFocus`, or
- * to whatever had it when the dialog opened. The page under it does not
+ * round inside the modal. On closing focus goes back to `returnFocus`, or
+ * to whatever had it when the modal opened. The page under it does not
  * scroll while it is open. Its content stays live: nothing is frozen.
  *
- * `inline` draws the dialog open in the flow of the page, not modal — for
+ * `inline` draws the modal open in the flow of the page, not modal — for
  * documentation and tests, as `naif-layer--inline`.
  */
 @Component({
-  selector: 'naif-dialog',
+  selector: 'naif-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifButton, NgTemplateOutlet],
   template: `@if (!native && open() && !inline()) {
-      <div class="naif-dialog__scrim" data-naif-scrim aria-hidden="true"></div>
+      <div class="naif-modal__scrim {{ backdropClass() }}" data-naif-scrim aria-hidden="true"></div>
     }
     <dialog
       #panel
-      class="naif-layer naif-dialog"
-      [class.naif-dialog--s]="size() === 's'"
-      [class.naif-dialog--l]="size() === 'l'"
-      [class.naif-dialog--inline]="inline()"
+      class="naif-layer naif-modal {{ panelClass() }} {{ backdropClass() }}"
+      [class.naif-modal--sm]="width() === 'sm'"
+      [class.naif-modal--lg]="width() === 'lg'"
+      [class.naif-modal--chromeless]="chromeless()"
+      [class.naif-modal--inline]="inline()"
+      [style.translate]="dragTranslate()"
       [attr.open]="inline() ? '' : null"
       [attr.aria-modal]="inline() ? null : 'true'"
-      [attr.aria-labelledby]="headingId"
+      [attr.aria-labelledby]="labelledBy()"
+      [attr.aria-label]="chromeless() ? title() || null : null"
       (cancel)="onCancel($event)"
       (close)="onPlatformClose()"
     >
-      <div class="naif-dialog__head">
-        <h2 class="naif-dialog__heading" [id]="headingId">{{ heading() }}</h2>
-        <button
-          naif-button
-          class="naif-dialog__close"
-          variant="ghost"
-          size="s"
-          icon="close"
-          iconOnly
-          data-naif-dialog-close
-          [attr.aria-label]="closeLabel() || words.close"
-          (click)="close('close-button')"
-        ></button>
-      </div>
-      <div #body class="naif-dialog__body">
+      @if (!chromeless()) {
+        <div
+          class="naif-modal__head"
+          [class.naif-modal__head--drag]="draggable()"
+          (pointerdown)="onHeadPointerDown($event)"
+          (pointermove)="onHeadPointerMove($event)"
+          (pointerup)="onHeadPointerEnd()"
+          (lostpointercapture)="onHeadPointerEnd()"
+        >
+          @if (title()) {
+            <h2 class="naif-modal__title" [id]="titleId">{{ title() }}</h2>
+          } @else {
+            <div class="naif-modal__title" aria-hidden="true"></div>
+          }
+          <button
+            naif-button
+            class="naif-modal__close"
+            variant="ghost"
+            size="s"
+            icon="close"
+            iconOnly
+            data-naif-modal-close
+            [attr.aria-label]="closeLabel() || words.close"
+            (click)="close('close-button')"
+          ></button>
+        </div>
+      }
+      <div #body class="naif-modal__body">
         <ng-content />
         @if (lazy(); as lazy) {
           @if (open() || inline()) {
@@ -157,9 +228,16 @@ export class NaifDialogBody {
           }
         }
       </div>
-      <ng-content select="naif-dialog-footer" />
+      @if (!hideFooter() && !chromeless()) {
+        <ng-content select="naif-modal-footer" />
+        <div class="naif-modal__foot">
+          <ng-content select="[naifModalFooter]" />
+        </div>
+      }
     </dialog>`,
   host: {
+    // The title is the modal's own heading, never the host's native tooltip (K-13).
+    '[attr.title]': 'null',
     '(keydown)': 'onKeydown($event)',
     '(pointerdown)': 'onPointerDown($event)',
     '(mousedown)': 'onMouseDown($event)',
@@ -167,35 +245,37 @@ export class NaifDialogBody {
   },
   styles: [
     NAIF_LAYER_STYLES,
+    FOOTER_STYLES,
     `
-      naif-dialog {
+      naif-modal {
         display: contents;
       }
       /* The sheet, centred; only the body scrolls. The UA hides a closed
          dialog with display: none — flex is given only to an open one.
-         Written as .naif-layer.naif-dialog: the layer's own rules may come
+         Written as .naif-layer.naif-modal: the layer's own rules may come
          later in the page (every layer component carries them). */
-      .naif-layer.naif-dialog {
+      .naif-layer.naif-modal {
         inset: 0;
         z-index: var(--nf-z-dialog);
-        width: min(var(--naif-dialog-w), calc(100vw - 40px));
+        width: min(var(--naif-modal-w), calc(100vw - 40px));
         max-width: none;
         height: fit-content;
         max-height: calc(100vh - 96px);
         margin: auto;
         flex-direction: column;
-        --naif-dialog-w: var(--nf-dialog-w-m);
+        --naif-modal-w: var(--nf-dialog-w-m);
       }
-      .naif-layer.naif-dialog[open] {
+      .naif-layer.naif-modal[open] {
         display: flex;
       }
-      .naif-layer.naif-dialog--s {
-        --naif-dialog-w: var(--nf-dialog-w-s);
+      .naif-layer.naif-modal--sm {
+        --naif-modal-w: var(--nf-dialog-w-s);
       }
-      .naif-layer.naif-dialog--l {
-        --naif-dialog-w: var(--nf-dialog-w-l);
+      .naif-layer.naif-modal--lg,
+      .naif-layer.naif-modal--chromeless {
+        --naif-modal-w: var(--nf-dialog-w-l);
       }
-      .naif-layer.naif-dialog--inline {
+      .naif-layer.naif-modal--inline {
         position: relative;
         inset: auto;
         z-index: auto;
@@ -204,10 +284,10 @@ export class NaifDialogBody {
       }
       /* The scrim: the dark ink at a third (in dark, black at .6), no blur.
          The browser's backdrop where there is showModal, our own where not. */
-      .naif-dialog::backdrop {
+      .naif-modal::backdrop {
         background: var(--nf-overlay-scrim);
       }
-      .naif-dialog__scrim {
+      .naif-modal__scrim {
         position: fixed;
         inset: 0;
         z-index: var(--nf-z-dialog);
@@ -215,30 +295,40 @@ export class NaifDialogBody {
       }
 
       /* Head: the question at 16/600; the × sits in the corner, centred on
-         the heading's line, its glyph on the 20 px content edge. */
-      .naif-dialog__head {
+         the title's line, its glyph on the 20 px content edge. */
+      .naif-modal__head {
         position: relative;
         flex: none;
         /* The × room is at the inline end, in either direction. */
         padding-block: 18px;
         padding-inline: 20px 56px;
       }
-      .naif-dialog__heading {
+      /* A draggable modal moves by its head (touch too); the press is
+         taken in code, so no text is selected on the way. */
+      .naif-modal__head--drag {
+        cursor: move;
+        touch-action: none;
+      }
+      .naif-modal__title {
         margin: 0;
         font: var(--nf-type-heading);
         letter-spacing: var(--nf-type-heading-tracking);
         color: var(--nf-text-primary);
       }
+      /* No title: the head keeps the title's line, for the ×. */
+      div.naif-modal__title {
+        block-size: 1lh;
+      }
       /* Two classes: the button's own position: relative has one, and which
          sheet loads last must not decide where the × stands. */
-      .naif-button.naif-dialog__close {
+      .naif-button.naif-modal__close {
         position: absolute;
         top: 14px;
         inset-inline-end: 14px;
       }
 
       /* Body: 14/400 in the second ink; the one part that scrolls. */
-      .naif-dialog__body {
+      .naif-modal__body {
         flex: 1 1 auto;
         min-height: 0;
         overflow: auto;
@@ -246,17 +336,32 @@ export class NaifDialogBody {
         font: var(--nf-type-body);
         color: var(--nf-text-secondary);
       }
-      .naif-dialog__body > p {
+      .naif-modal__body > p {
         margin: 0 0 14px;
       }
-      .naif-dialog__body > :last-child {
+      .naif-modal__body > :last-child {
         margin-bottom: 0;
+      }
+      /* Chromeless: the content — a wizard — is the modal, flush. */
+      .naif-modal--chromeless .naif-modal__body {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        overflow: hidden;
+      }
+      .naif-modal--chromeless .naif-modal__body > * {
+        flex: 1;
+        min-height: 0;
+      }
+      /* The band of [naifModalFooter]; none when nothing is in it. */
+      .naif-modal__foot:empty {
+        display: none;
       }
       /* A footer written in the body (in a form, so its submit button
          submits) holds the body's foot while the body scrolls: across the
          body's padding, flush with the sheet's lower edge, as the footer
          written outside the body stands (review R-31). */
-      .naif-dialog__body .naif-dialog-footer {
+      .naif-modal__body .naif-modal-footer {
         position: sticky;
         bottom: -18px;
         z-index: 1;
@@ -265,11 +370,11 @@ export class NaifDialogBody {
     `,
   ],
 })
-export class NaifDialog {
+export class NaifModal {
   private static next = 0;
   private readonly doc = inject(DOCUMENT);
-  private readonly uid = `naif-dialog-${NaifDialog.next++}`;
-  protected readonly headingId = `${this.uid}-heading`;
+  private readonly uid = `naif-modal-${NaifModal.next++}`;
+  protected readonly titleId = `${this.uid}-title`;
   /** True where the browser has `showModal()` and the top layer. */
   protected readonly native =
     typeof this.doc.defaultView?.HTMLDialogElement?.prototype.showModal === 'function';
@@ -277,32 +382,95 @@ export class NaifDialog {
   /** Open or closed; bind `[(open)]`, or set it. */
   readonly open = model(false);
   /** A question or the action: "Shut down 2 virtual machines?". Never "Warning". */
-  readonly heading = input.required<string>();
-  /** `s` 440 px (confirmation), `m` 640 px (form), `l` 880 px (wizard). */
-  readonly size = input<NaifDialogSize>('m');
-  /** A press on the scrim closes it — only for a dialog that only informs. */
-  readonly dismissable = input(false, { transform: booleanAttribute });
-  /** A selector inside the dialog that takes focus on opening; see the focus order above. */
+  readonly title = input('');
+  /**
+   * `sm` 440 px (confirmation, the default), `md` 640 px (form), `lg`
+   * 880 px (wizard); `xl` draws as `lg`. A `chromeless` modal is as wide as
+   * `lg`, whatever its size.
+   */
+  readonly size = input<NaifModalSize>('sm');
+  /** Hide the footer: the `[naifModalFooter]` band and a `naif-modal-footer`. */
+  readonly hideFooter = input(false, { transform: booleanAttribute });
+  /**
+   * No head, no body inset, no footer: the content (a wizard) is the modal,
+   * at the wizard's width (`lg`). `title` still names it.
+   */
+  readonly chromeless = input(false, { transform: booleanAttribute });
+  /** The × button's accessible name. Empty: the words' "Close". */
+  readonly closeLabel = input('');
+  /**
+   * Esc and a press on the scrim close it — only for a modal that only
+   * informs. Off by default, as in UIStruct: a stray key or click never
+   * throws away half a form.
+   */
+  readonly dismissible = input(false, { transform: booleanAttribute });
+  /** Esc closes it; `null` (the default) follows `dismissible`. */
+  readonly closeOnEscape = input<boolean | null, boolean | string | null | undefined>(null, {
+    transform: (v) => (v === null || v === undefined ? null : booleanAttribute(v)),
+  });
+  /** A press on the scrim closes it; `null` (the default) follows `dismissible`. */
+  readonly closeOnBackdrop = input<boolean | null, boolean | string | null | undefined>(null, {
+    transform: (v) => (v === null || v === undefined ? null : booleanAttribute(v)),
+  });
+  /** The head moves the modal (pointer and touch); each opening starts centred. */
+  readonly draggable = input(false, { transform: booleanAttribute });
+  /** Classes of the app's own for the sheet, styled from the app's global CSS. */
+  readonly panelClass = input('');
+  /**
+   * Classes of the app's own for the scrim. The browser's scrim is the
+   * modal's `::backdrop`, so they go on the sheet too: style `.cls::backdrop`.
+   */
+  readonly backdropClass = input('');
+  /** UIStruct's look: `glass` draws as the plain sheet — no blur, no see-through (K-9). */
+  readonly variant = input<'solid' | 'glass'>('solid');
+  /** A selector inside the modal that takes focus on opening; see the focus order above. */
   readonly initialFocus = input('');
   /** Where focus goes on closing; the element focused when it opened by default. */
   readonly returnFocus = input<HTMLElement | null | undefined>(undefined);
-  /** The × button's accessible name. Empty: the words' "Close". */
-  readonly closeLabel = input('');
   protected readonly words = inject(NAIF_TEXT);
   /** Drawn open in the page, not modal: documentation and tests only. */
   readonly inline = input(false, { transform: booleanAttribute });
 
   /** Every close, with why. */
-  readonly closed = output<NaifDialogCloseReason>();
+  readonly closed = output<NaifModalCloseReason>();
 
   /** A body built only while open, when one is given. */
-  protected readonly lazy = contentChild(NaifDialogBody);
+  protected readonly lazy = contentChild(NaifModalContent);
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private shown = false;
-  private reason: NaifDialogCloseReason | null = null;
+  private reason: NaifModalCloseReason | null = null;
   private opener: HTMLElement | null = null;
   private pressOnScrim = false;
+
+  /** The width drawn: `xl` has no token yet and is `lg`. */
+  protected readonly width = computed(() => {
+    const size = this.size();
+    return size === 'xl' ? 'lg' : size;
+  });
+  /** By its title; with none, by the body's nearest text (set on each opening). */
+  private readonly nearest = signal<string | null>(null);
+  protected readonly labelledBy = computed(() => {
+    if (this.chromeless() && this.title()) return null;
+    return this.title() && !this.chromeless() ? this.titleId : this.nearest();
+  });
+
+  // ── dragging by the head ──
+  private readonly dragOffset = signal({ x: 0, y: 0 });
+  private dragStart: {
+    px: number;
+    py: number;
+    ox: number;
+    oy: number;
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+  } | null = null;
+  protected readonly dragTranslate = computed(() => {
+    const { x, y } = this.dragOffset();
+    return x || y ? `${x}px ${y}px` : null;
+  });
 
   constructor() {
     afterRenderEffect(() => {
@@ -317,10 +485,10 @@ export class NaifDialog {
 
   /**
    * Close it, saying why; `closed` follows at once with the reason. At once:
-   * a page that writes the dialog under `@if` on the flag `[(open)]` clears
+   * a page that writes the modal under `@if` on the flag `[(open)]` clears
    * removes it before the next render, and `closed` would be lost (R-30).
    */
-  close(reason: NaifDialogCloseReason = 'api'): void {
+  close(reason: NaifModalCloseReason = 'api'): void {
     if (!this.open() || this.inline()) return;
     this.reason = reason;
     this.open.set(false);
@@ -338,11 +506,15 @@ export class NaifDialog {
     }
   }
 
-  /** Described by the body's first paragraph (spec §17). */
+  /** Described by the body's first paragraph (spec §17); named by its nearest text without a title. */
   private describe(): void {
     const panel = this.panel().nativeElement;
-    const first = this.body().nativeElement.querySelector('p');
-    if (first) {
+    const body = this.body().nativeElement;
+    const name = this.title() ? null : body.querySelector<HTMLElement>(NEAREST_TEXT);
+    if (name && !name.id) name.id = `${this.uid}-name`;
+    this.nearest.set(name?.id ?? null);
+    const first = body.querySelector('p');
+    if (first && first !== name) {
       if (!first.id) first.id = `${this.uid}-desc`;
       panel.setAttribute('aria-describedby', first.id);
     } else {
@@ -353,6 +525,9 @@ export class NaifDialog {
   private show(): void {
     const panel = this.panel().nativeElement;
     this.shown = true;
+    // Every opening starts centred again.
+    this.dragOffset.set({ x: 0, y: 0 });
+    this.dragStart = null;
     const active = this.doc.activeElement;
     this.opener = active instanceof HTMLElement && active !== this.doc.body ? active : null;
     if (this.native) {
@@ -381,44 +556,45 @@ export class NaifDialog {
   private focusFirst(): void {
     const panel = this.panel().nativeElement;
     const selector = this.initialFocus();
-    const footer = panel.querySelector('.naif-dialog-footer');
+    const footer = panel.querySelector('.naif-modal-footer, .naif-modal__foot:not(:empty)');
     const field = tabbables(this.body().nativeElement).find((el) => el.matches(FIELDS));
     const target =
       (selector ? panel.querySelector<HTMLElement>(selector) : null) ??
       field ??
       (footer ? tabbables(footer)[0] : undefined) ??
-      panel.querySelector<HTMLElement>('[data-naif-dialog-close]');
+      panel.querySelector<HTMLElement>('[data-naif-modal-close]') ??
+      tabbables(panel)[0];
     target?.focus();
+  }
+
+  private escapes(): boolean {
+    return this.closeOnEscape() ?? this.dismissible();
   }
 
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.shown) return;
     if (event.key === 'Escape') {
-      // A field that used the key keeps the dialog open: one that says so
+      // A field that used the key keeps the modal open: one that says so
       // (naif-input clearing its search), a plain search the browser clears
       // by itself, and an IME ending a composition (UIStruct BUG-58-05).
       if (event.defaultPrevented || event.isComposing) return;
       const t = event.target;
       if (t instanceof HTMLInputElement && t.type === 'search' && t.value) return;
+      // The key is the modal's either way: the browser's own close is held.
       event.preventDefault();
-      this.close('escape');
+      if (this.escapes()) this.close('escape');
     } else if (event.key === 'Tab') {
-      this.wrapTab(event);
+      naifWrapTab(event, this.panel().nativeElement);
     }
-  }
-
-  /** Tab goes round inside the dialog. */
-  private wrapTab(event: KeyboardEvent): void {
-    naifWrapTab(event, this.panel().nativeElement);
   }
 
   /** The platform asks to close (Esc in the top layer, a back gesture). */
   protected onCancel(event: Event): void {
     event.preventDefault();
-    this.close('escape');
+    if (this.escapes()) this.close('escape');
   }
 
-  /** The platform closed it by itself (a form with method="dialog"). */
+  /** The platform closed it by itself (a form with method="dialog", or a close it insisted on). */
   protected onPlatformClose(): void {
     if (this.shown && this.open()) this.close('escape');
   }
@@ -432,7 +608,7 @@ export class NaifDialog {
     this.pressOnScrim = this.shown && this.onScrim(event);
   }
 
-  /** A press on the scrim leaves focus where it was, inside the dialog. */
+  /** A press on the scrim leaves focus where it was, inside the modal. */
   protected onMouseDown(event: MouseEvent): void {
     if (this.shown && this.onScrim(event)) event.preventDefault();
   }
@@ -441,60 +617,72 @@ export class NaifDialog {
   protected onClick(event: MouseEvent): void {
     const scrim = this.pressOnScrim && this.onScrim(event);
     this.pressOnScrim = false;
-    if (scrim && this.dismissable()) this.close('scrim');
+    if (scrim && (this.closeOnBackdrop() ?? this.dismissible())) this.close('scrim');
+  }
+
+  /** The head's empty room starts a drag; never the × or another control. */
+  protected onHeadPointerDown(event: PointerEvent): void {
+    if (!this.draggable() || this.inline()) return;
+    if ((event.target as Element).closest('button, a, input, select, textarea')) return;
+    const view = this.doc.defaultView;
+    if (!view) return;
+    const rect = this.panel().nativeElement.getBoundingClientRect();
+    const o = this.dragOffset();
+    this.dragStart = {
+      px: event.clientX,
+      py: event.clientY,
+      ox: o.x,
+      oy: o.y,
+      minX: o.x + DRAG_MARGIN - rect.left,
+      maxX: o.x + view.innerWidth - DRAG_MARGIN - rect.right,
+      minY: o.y + DRAG_MARGIN - rect.top,
+      maxY: o.y + view.innerHeight - DRAG_MARGIN - rect.bottom,
+    };
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  }
+
+  protected onHeadPointerMove(event: PointerEvent): void {
+    const s = this.dragStart;
+    if (!s) return;
+    // A modal larger than the window stays at the middle of that axis.
+    const clamp = (v: number, lo: number, hi: number) =>
+      lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
+    this.dragOffset.set({
+      x: clamp(s.ox + event.clientX - s.px, s.minX, s.maxX),
+      y: clamp(s.oy + event.clientY - s.py, s.minY, s.maxY),
+    });
+  }
+
+  protected onHeadPointerEnd(): void {
+    this.dragStart = null;
   }
 }
 
 /**
- * A dialog's footer (spec §17): the band, a note on the left in the third
- * ink, the buttons on the right — Cancel first, then the action.
+ * A modal's footer band (spec §17): a note on the left in the third ink,
+ * the buttons on the right — Cancel first, then the action.
  *
- *   <naif-dialog-footer note="Recorded in the audit log"> …buttons… </naif-dialog-footer>
+ *   <naif-modal-footer note="Recorded in the audit log"> …buttons… </naif-modal-footer>
  *
  * Its look is its own, so it is the same band wherever it stands: in a
- * dialog, or under a wizard on a page. Narrower than 400 px the note takes
+ * modal, or under a wizard on a page. Narrower than 400 px the note takes
  * a line of its own over the buttons; buttons that do not fit on one line
- * go to the next, still on the right.
+ * go to the next, still on the right. In a modal, an element marked
+ * `naifModalFooter` (UIStruct's slot) is drawn in the same band.
  */
 @Component({
-  selector: 'naif-dialog-footer',
+  selector: 'naif-modal-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `@if (note()) {
-      <span class="naif-dialog-footer__note">{{ note() }}</span>
+      <span class="naif-modal-footer__note">{{ note() }}</span>
     }
     <ng-content />`,
-  host: { class: 'naif-dialog-footer' },
-  styles: `
-    /* The band under a row line; a note on the left, the buttons on the
-       right — Cancel, then the action. */
-    .naif-dialog-footer {
-      container: naif-dialog-footer / inline-size;
-      display: flex;
-      flex: none;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 12px 20px;
-      border-top: 1px solid var(--nf-line-row);
-      background: var(--nf-surface-band);
-    }
-    .naif-dialog-footer__note {
-      flex: 1;
-      min-width: 0;
-      font: var(--nf-type-small);
-      color: var(--nf-text-tertiary);
-    }
-    /* Narrow, the note has a line of its own over the buttons. */
-    @container naif-dialog-footer (width < 400px) {
-      .naif-dialog-footer__note {
-        flex-basis: 100%;
-      }
-    }
-  `,
+  host: { class: 'naif-modal-footer' },
+  styles: FOOTER_STYLES,
 })
-export class NaifDialogFooter {
+export class NaifModalFooter {
   /** A short line on the left: "Recorded in the audit log". */
   readonly note = input('');
 }

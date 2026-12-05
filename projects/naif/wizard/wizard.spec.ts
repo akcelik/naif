@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifDialog, NaifDialogCloseReason } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalCloseReason } from '@akcelik/naif/dialog';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { provideNaifText } from '@akcelik/naif/text';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
@@ -60,7 +60,7 @@ function setup() {
   const host = fixture.componentInstance;
   const q = <T extends Element = HTMLElement>(s: string) => el.querySelector(s) as T | null;
   const items = () => [...el.querySelectorAll<HTMLElement>('.naif-wizard__item')];
-  const footer = () => [...el.querySelectorAll<HTMLButtonElement>('.naif-dialog-footer button')];
+  const footer = () => [...el.querySelectorAll<HTMLButtonElement>('.naif-modal-footer button')];
   const button = (words: string) => footer().find((b) => b.textContent?.trim() === words);
   const next = () => footer().at(-1)!;
   const stable = async () => {
@@ -317,19 +317,19 @@ describe('NaifWizard', () => {
 });
 
 @Component({
-  imports: [NaifDialog, NaifWizard, NaifWizardStep],
+  imports: [NaifModal, NaifWizard, NaifWizardStep],
   template: `
-    <naif-dialog heading="New virtual switch" size="l" [(open)]="open" (closed)="reason = $event">
+    <naif-modal title="New virtual switch" size="lg" [(open)]="open" (closed)="reason = $event">
       <naif-wizard finishLabel="Create switch">
         <naif-wizard-step label="General"><input id="first" /></naif-wizard-step>
         <naif-wizard-step label="Review">review</naif-wizard-step>
       </naif-wizard>
-    </naif-dialog>
+    </naif-modal>
   `,
 })
 class InDialog {
   open = signal(false);
-  reason: NaifDialogCloseReason | null = null;
+  reason: NaifModalCloseReason | null = null;
 }
 
 describe('NaifWizard in a dialog', () => {
@@ -339,7 +339,7 @@ describe('NaifWizard in a dialog', () => {
     fixture.componentInstance.open.set(true);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.naif-dialog-footer button')];
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('.naif-modal-footer button')];
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Cancel', 'Next']);
     expect(document.activeElement, 'the dialog opens on the first field').toBe(
       el.querySelector('#first'),
@@ -356,8 +356,8 @@ describe('NaifWizard in a dialog', () => {
     fixture.componentInstance.open.set(true);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
-    const footer = el.querySelector('.naif-dialog-footer')!;
-    expect(footer.closest('.naif-dialog__body')).not.toBeNull();
-    expect(el.querySelectorAll('.naif-dialog-footer').length).toBe(1);
+    const footer = el.querySelector('.naif-modal-footer')!;
+    expect(footer.closest('.naif-modal__body')).not.toBeNull();
+    expect(el.querySelectorAll('.naif-modal-footer').length).toBe(1);
   });
 });

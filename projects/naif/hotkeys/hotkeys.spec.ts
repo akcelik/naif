@@ -137,7 +137,7 @@ describe('NaifHotkeysHelp', () => {
     key({ key: '?', shiftKey: true });
     await settle(fixture);
     expect(dialog().contains(document.activeElement)).toBe(true);
-    const close = el.querySelector<HTMLButtonElement>('[data-naif-dialog-close]')!;
+    const close = el.querySelector<HTMLButtonElement>('[data-naif-modal-close]')!;
     expect(close.getAttribute('aria-label')).toBe('Close');
     close.click();
     await settle(fixture);

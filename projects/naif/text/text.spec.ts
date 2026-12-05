@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NaifBreadcrumb } from '@akcelik/naif/breadcrumb';
 import { NaifCard } from '@akcelik/naif/card';
 import { NaifCombobox, NaifOption } from '@akcelik/naif/combobox';
-import { NaifDialog } from '@akcelik/naif/dialog';
+import { NaifModal } from '@akcelik/naif/dialog';
 import { NaifField, NaifCopy } from '@akcelik/naif/field';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifStatus } from '@akcelik/naif/status';
@@ -17,7 +17,7 @@ import { provideNaifText } from './text';
     NaifCombobox,
     NaifOption,
     NaifCopy,
-    NaifDialog,
+    NaifModal,
     NaifField,
     NaifMeter,
     NaifStatus,
@@ -32,7 +32,7 @@ import { provideNaifText } from './text';
     <naif-field label="Politika">
       <naif-combobox><naif-option value="a">A</naif-option></naif-combobox>
     </naif-field>
-    <naif-dialog heading="Kontrol noktası oluştur" inline />
+    <naif-modal title="Kontrol noktası oluştur" inline />
     <naif-card kind="vm" name="SQL-PRD-01" />
   `,
 })
@@ -64,12 +64,12 @@ describe('provideNaifText (R-42)', () => {
     expect(el.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· eski');
     expect(el.querySelector('naif-breadcrumb nav')?.getAttribute('aria-label')).toBe('Konum');
     expect(el.querySelector('.naif-combobox__value')?.textContent?.trim()).toBe('Seçin…');
-    expect(el.querySelector('[data-naif-dialog-close]')?.getAttribute('aria-label')).toBe('Kapat');
+    expect(el.querySelector('[data-naif-modal-close]')?.getAttribute('aria-label')).toBe('Kapat');
     const kind = el.querySelector('.naif-card__kind')!;
     expect(kind.textContent?.trim()).toBe('Sanal makine');
     expect(kind.getAttribute('lang'), 'capitals in the words’ own language').toBe('tr');
     expect(
-      el.querySelector('.naif-tabs__bar, naif-dialog h2')?.textContent?.trim(),
+      el.querySelector('.naif-tabs__bar, naif-modal h2')?.textContent?.trim(),
       'the page’s own words are said as given',
     ).toBe('Kontrol noktası oluştur');
   });

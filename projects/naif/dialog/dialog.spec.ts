@@ -4,17 +4,24 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifCombobox, NaifOption } from '@akcelik/naif/combobox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifConfirmDialog, NaifConfirmOptions } from './confirm';
-import { NaifDialog, NaifDialogBody, NaifDialogCloseReason, NaifDialogFooter } from './dialog';
+import {
+  NaifModal,
+  NaifModalCloseReason,
+  NaifModalContent,
+  NaifModalFooter,
+  NaifModalSize,
+} from './dialog';
 
 @Component({
-  imports: [NaifDialog, NaifDialogFooter, NaifButton, NaifField, NaifInput],
+  imports: [NaifModal, NaifModalFooter, NaifButton, NaifField, NaifInput],
   template: `
     <button id="opener" type="button">Create checkpoint…</button>
-    <naif-dialog
+    <naif-modal
       #dlg
-      heading="Create checkpoint"
+      title="Create checkpoint"
       [(open)]="open"
-      [dismissable]="dismissable()"
+      [dismissible]="dismissible()"
+      [closeOnEscape]="closeOnEscape()"
       [initialFocus]="initialFocus()"
       (closed)="reasons.push($event)"
     >
@@ -26,29 +33,30 @@ import { NaifDialog, NaifDialogBody, NaifDialogCloseReason, NaifDialogFooter } f
         /></naif-field>
         <input id="plain" type="search" aria-label="Plain search" />
       }
-      <naif-dialog-footer note="Recorded in the audit log">
+      <naif-modal-footer note="Recorded in the audit log">
         <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
           Cancel
         </button>
         <button naif-button id="action" variant="primary" (click)="dlg.close('action')">
           Create checkpoint
         </button>
-      </naif-dialog-footer>
-    </naif-dialog>
+      </naif-modal-footer>
+    </naif-modal>
   `,
 })
 class Host {
   open = signal(false);
-  dismissable = signal(false);
+  dismissible = signal(false);
+  closeOnEscape = signal<boolean | null>(null);
   withField = signal(true);
   initialFocus = signal('');
-  reasons: NaifDialogCloseReason[] = [];
+  reasons: NaifModalCloseReason[] = [];
 }
 
 @Component({
-  imports: [NaifDialog, NaifField, NaifInput, NaifCombobox, NaifOption],
+  imports: [NaifModal, NaifField, NaifInput, NaifCombobox, NaifOption],
   template: `
-    <naif-dialog heading="Move SQL-PRD-01" [(open)]="open">
+    <naif-modal title="Move SQL-PRD-01" [(open)]="open">
       <input id="ghost" class="not-drawn" aria-label="Not drawn" />
       <naif-field label="Policy">
         <naif-combobox placeholder="Choose a policy">
@@ -57,32 +65,33 @@ class Host {
       </naif-field>
       <naif-field label="Note"><input naif-input id="note" /></naif-field>
       <input id="ghost-last" class="not-drawn" aria-label="Not drawn either" />
-    </naif-dialog>
+    </naif-modal>
   `,
 })
 class ComboFirst {
   open = signal(false);
 }
 
-/** The natural way to build a dialog only while it is open (review R-30). */
+/** The natural way to build a modal only while it is open (review R-30). */
 @Component({
-  imports: [NaifDialog, NaifDialogFooter, NaifButton, NaifConfirmDialog],
+  imports: [NaifModal, NaifModalFooter, NaifButton, NaifConfirmDialog],
   template: `
     <button id="opener" type="button">Edit…</button>
     @if (editing()) {
-      <naif-dialog
+      <naif-modal
         #dlg
-        heading="Edit SQL-PRD-01"
+        title="Edit SQL-PRD-01"
+        closeOnEscape
         [(open)]="editing"
         (closed)="reasons.push($event)"
       >
         <p>Changes apply at the next restart.</p>
-        <naif-dialog-footer>
+        <naif-modal-footer>
           <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
             Cancel
           </button>
-        </naif-dialog-footer>
-      </naif-dialog>
+        </naif-modal-footer>
+      </naif-modal>
     }
     @if (asking()) {
       <naif-confirm [options]="ask" [(open)]="asking" (answered)="answers.push($event)" />
@@ -92,7 +101,7 @@ class ComboFirst {
 class Guarded {
   editing = signal(false);
   asking = signal(false);
-  reasons: NaifDialogCloseReason[] = [];
+  reasons: NaifModalCloseReason[] = [];
   answers: boolean[] = [];
   ask: NaifConfirmOptions = { title: 'Shut down SQL-PRD-01?', action: 'Shut down 1 VM' };
 }
@@ -107,27 +116,71 @@ class Probe {
 }
 
 @Component({
-  imports: [NaifDialog, NaifDialogBody, NaifDialogFooter, NaifButton, NaifField, NaifInput, Probe],
+  imports: [NaifModal, NaifModalContent, NaifModalFooter, NaifButton, NaifField, NaifInput, Probe],
   template: `
-    <naif-dialog #dlg heading="Add host" [(open)]="open">
-      <ng-template naifDialogBody>
+    <naif-modal #dlg title="Add host" [(open)]="open">
+      <ng-template naifModalContent>
         <p>The host joins HV-DC2 at once.</p>
         <naif-test-probe />
         <form id="form" (submit)="$event.preventDefault()">
           <naif-field label="Name"><input naif-input id="host-name" /></naif-field>
-          <naif-dialog-footer>
+          <naif-modal-footer>
             <button naif-button variant="quiet" type="button" (click)="dlg.close('cancel')">
               Cancel
             </button>
             <button naif-button id="add" variant="primary" type="submit">Add host</button>
-          </naif-dialog-footer>
+          </naif-modal-footer>
         </form>
       </ng-template>
-    </naif-dialog>
+    </naif-modal>
   `,
 })
 class Lazy {
   open = signal(false);
+}
+
+/** UIStruct's modal inputs, each on its own (strct-modal). */
+@Component({
+  imports: [NaifModal, NaifButton],
+  template: `
+    <button id="opener" type="button">Open</button>
+    <naif-modal
+      [title]="title()"
+      [size]="size()"
+      [chromeless]="chromeless()"
+      [hideFooter]="hideFooter()"
+      [draggable]="draggable()"
+      [dismissible]="dismissible()"
+      [closeOnEscape]="closeOnEscape()"
+      [closeOnBackdrop]="closeOnBackdrop()"
+      [panelClass]="panelClass()"
+      [backdropClass]="backdropClass()"
+      [closeLabel]="closeLabel()"
+      variant="glass"
+      [(open)]="open"
+    >
+      <h3>Assistant</h3>
+      <p>Ask about SQL-PRD-01.</p>
+      <ng-container naifModalFooter>
+        <button naif-button id="later" variant="quiet" (click)="open.set(false)">Later</button>
+        <button naif-button id="done" variant="primary" (click)="open.set(false)">Done</button>
+      </ng-container>
+    </naif-modal>
+  `,
+})
+class Uis {
+  open = signal(false);
+  title = signal('Assistant');
+  size = signal<NaifModalSize>('sm');
+  chromeless = signal(false);
+  hideFooter = signal(false);
+  draggable = signal(false);
+  dismissible = signal(false);
+  closeOnEscape = signal<boolean | null>(null);
+  closeOnBackdrop = signal<boolean | null>(null);
+  panelClass = signal('');
+  backdropClass = signal('');
+  closeLabel = signal('');
 }
 
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
@@ -135,11 +188,19 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   await fixture.whenStable();
 }
 
-async function setup(opts: { field?: boolean; dismissable?: boolean; initialFocus?: string } = {}) {
+async function setup(
+  opts: {
+    field?: boolean;
+    dismissible?: boolean;
+    closeOnEscape?: boolean;
+    initialFocus?: string;
+  } = {},
+) {
   const fixture = TestBed.createComponent(Host);
   const host = fixture.componentInstance;
   host.withField.set(opts.field ?? true);
-  host.dismissable.set(opts.dismissable ?? false);
+  host.dismissible.set(opts.dismissible ?? false);
+  host.closeOnEscape.set(opts.closeOnEscape ?? null);
   host.initialFocus.set(opts.initialFocus ?? '');
   await settle(fixture);
   const el = fixture.nativeElement as HTMLElement;
@@ -159,7 +220,7 @@ async function setup(opts: { field?: boolean; dismissable?: boolean; initialFocu
   return { fixture, host, el, dialog, opener, open, key };
 }
 
-describe('NaifDialog', () => {
+describe('NaifModal', () => {
   afterEach(() => document.documentElement.style.removeProperty('overflow'));
 
   it('is a native dialog, labelled by its heading and described by its first paragraph', async () => {
@@ -173,19 +234,19 @@ describe('NaifDialog', () => {
     expect(heading?.tagName).toBe('H2');
     const desc = document.getElementById(dialog.getAttribute('aria-describedby')!);
     expect(desc?.textContent).toContain('A checkpoint saves the state');
-    const close = dialog.querySelector('[data-naif-dialog-close]') as HTMLButtonElement;
+    const close = dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement;
     expect(close.getAttribute('aria-label'), 'the × has a name').toBe('Close');
-    expect(dialog.querySelector('.naif-dialog-footer__note')?.textContent).toBe(
+    expect(dialog.querySelector('.naif-modal-footer__note')?.textContent).toBe(
       'Recorded in the audit log',
     );
   });
 
   it('falls back to the open attribute and a scrim of its own without showModal (jsdom)', async () => {
     const { el, dialog, open } = await setup();
-    expect(el.querySelector('.naif-dialog__scrim'), 'no scrim while closed').toBeNull();
+    expect(el.querySelector('.naif-modal__scrim'), 'no scrim while closed').toBeNull();
     await open();
     expect(dialog.hasAttribute('open')).toBe(true);
-    expect(el.querySelector('.naif-dialog__scrim'), 'scrim').toBeTruthy();
+    expect(el.querySelector('.naif-modal__scrim'), 'scrim').toBeTruthy();
   });
 
   it('sends focus to the first field of a form', async () => {
@@ -209,7 +270,7 @@ describe('NaifDialog', () => {
   it('keeps Tab inside: past the last stop to the first, and back', async () => {
     const { dialog, open, key } = await setup({ field: false });
     await open();
-    const close = dialog.querySelector('[data-naif-dialog-close]') as HTMLButtonElement;
+    const close = dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement;
     const action = dialog.querySelector('#action') as HTMLButtonElement;
     action.focus();
     let event = key('Tab');
@@ -223,23 +284,42 @@ describe('NaifDialog', () => {
     expect(event.defaultPrevented, 'inside, the browser moves on').toBe(false);
   });
 
-  it('closes on Esc, says why, and gives focus back to the opener', async () => {
-    const { fixture, host, el, dialog, opener, open, key } = await setup();
+  it('closes on Esc when asked to, says why, and gives focus back to the opener', async () => {
+    const { fixture, host, el, dialog, opener, open, key } = await setup({ closeOnEscape: true });
     await open();
     expect(document.documentElement.style.overflow, 'page locked').toBe('hidden');
     key('Escape');
     await settle(fixture);
     expect(host.open()).toBe(false);
     expect(dialog.hasAttribute('open')).toBe(false);
-    expect(el.querySelector('.naif-dialog__scrim')).toBeNull();
+    expect(el.querySelector('.naif-modal__scrim')).toBeNull();
     expect(host.reasons).toEqual(['escape']);
     expect(document.activeElement).toBe(opener);
     expect(document.documentElement.style.overflow, 'page free').toBe('');
     expect(document.body.style.paddingRight, 'no padding without a scrollbar').toBe('');
   });
 
+  it('holds Esc but stays open unless dismissible or closeOnEscape (UIStruct)', async () => {
+    const { fixture, host, open, key } = await setup();
+    await open();
+    const event = key('Escape');
+    await settle(fixture);
+    expect(event.defaultPrevented, 'the key is the modal’s').toBe(true);
+    expect(host.open(), 'half a form is not lost').toBe(true);
+    expect(host.reasons).toEqual([]);
+  });
+
+  it('closes on Esc when dismissible', async () => {
+    const { fixture, host, open, key } = await setup({ dismissible: true });
+    await open();
+    key('Escape');
+    await settle(fixture);
+    expect(host.open()).toBe(false);
+    expect(host.reasons).toEqual(['escape']);
+  });
+
   it('leaves Esc to a search field that clears itself', async () => {
-    const { fixture, host, dialog, open, key } = await setup();
+    const { fixture, host, dialog, open, key } = await setup({ closeOnEscape: true });
     await open();
     const search = dialog.querySelector('#search') as HTMLInputElement;
     search.value = 'sql';
@@ -251,7 +331,7 @@ describe('NaifDialog', () => {
   });
 
   it('leaves Esc to a plain search field too, and to an IME finishing a word', async () => {
-    const { fixture, host, dialog, open, key } = await setup();
+    const { fixture, host, dialog, open, key } = await setup({ closeOnEscape: true });
     await open();
     const plain = dialog.querySelector('#plain') as HTMLInputElement;
     plain.value = 'sql';
@@ -296,7 +376,7 @@ describe('NaifDialog', () => {
   it('closes on the ×', async () => {
     const { fixture, host, dialog, opener, open } = await setup();
     await open();
-    (dialog.querySelector('[data-naif-dialog-close]') as HTMLButtonElement).click();
+    (dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement).click();
     await settle(fixture);
     expect(host.open()).toBe(false);
     expect(host.reasons).toEqual(['close-button']);
@@ -316,19 +396,19 @@ describe('NaifDialog', () => {
     scrim.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   };
 
-  it('stays open on a scrim press unless dismissable', async () => {
+  it('stays open on a scrim press unless dismissible', async () => {
     const { fixture, host, el, open } = await setup();
     await open();
-    pressScrim(el.querySelector('.naif-dialog__scrim')!);
+    pressScrim(el.querySelector('.naif-modal__scrim')!);
     await settle(fixture);
     expect(host.open(), 'a form keeps its input').toBe(true);
     expect(host.reasons).toEqual([]);
   });
 
-  it('closes on a scrim press when dismissable', async () => {
-    const { fixture, host, el, open } = await setup({ dismissable: true });
+  it('closes on a scrim press when dismissible', async () => {
+    const { fixture, host, el, open } = await setup({ dismissible: true });
     await open();
-    pressScrim(el.querySelector('.naif-dialog__scrim')!);
+    pressScrim(el.querySelector('.naif-modal__scrim')!);
     await settle(fixture);
     expect(host.open()).toBe(false);
     expect(host.reasons).toEqual(['scrim']);
@@ -338,16 +418,16 @@ describe('NaifDialog', () => {
     const { el, open } = await setup();
     await open();
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
-    el.querySelector('.naif-dialog__scrim')!.dispatchEvent(down);
+    el.querySelector('.naif-modal__scrim')!.dispatchEvent(down);
     expect(down.defaultPrevented, 'focus does not move to the scrim').toBe(true);
     expect(document.activeElement?.id).toBe('name');
   });
 
   it('does not count a drag that ends on the scrim', async () => {
-    const { fixture, host, el, dialog, open } = await setup({ dismissable: true });
+    const { fixture, host, el, dialog, open } = await setup({ dismissible: true });
     await open();
     dialog.querySelector('#name')!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
-    el.querySelector('.naif-dialog__scrim')!.dispatchEvent(
+    el.querySelector('.naif-modal__scrim')!.dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
     );
     await settle(fixture);
@@ -377,7 +457,7 @@ describe('NaifDialog', () => {
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
       );
       await settle(fixture);
-      expect(el.querySelector('naif-dialog'), 'gone with its flag').toBeNull();
+      expect(el.querySelector('naif-modal'), 'gone with its flag').toBeNull();
       expect(host.reasons).toEqual(['escape']);
       expect(document.activeElement).toBe(opener);
       expect(document.documentElement.style.overflow, 'page free').toBe('');
@@ -402,7 +482,7 @@ describe('NaifDialog', () => {
     });
   });
 
-  describe('a body built only while open (naifDialogBody)', () => {
+  describe('a body built only while open (naifModalContent)', () => {
     it('is made at each opening and taken down at each close', async () => {
       Probe.made = 0;
       const fixture = TestBed.createComponent(Lazy);
@@ -434,7 +514,7 @@ describe('NaifDialog', () => {
       fixture.componentInstance.open.set(true);
       await settle(fixture);
       const el = fixture.nativeElement as HTMLElement;
-      const footer = el.querySelector<HTMLElement>('.naif-dialog-footer')!;
+      const footer = el.querySelector<HTMLElement>('.naif-modal-footer')!;
       expect(footer.closest('form'), 'where it was written: Add host submits').not.toBeNull();
       expect(getComputedStyle(footer).position, 'holds the bottom while the body scrolls').toBe(
         'sticky',
@@ -465,14 +545,14 @@ describe('NaifDialog', () => {
       const { fixture, host, el, open } = await setup();
       await open();
       expect(calls).toEqual(['showModal']);
-      expect(el.querySelector('.naif-dialog__scrim')).toBeNull();
+      expect(el.querySelector('.naif-modal__scrim')).toBeNull();
       host.open.set(false);
       await settle(fixture);
       expect(calls).toEqual(['showModal', 'close']);
     });
 
     it('turns the platform’s cancel (Esc in the top layer) into its own close', async () => {
-      const { fixture, host, dialog, open } = await setup();
+      const { fixture, host, dialog, open } = await setup({ closeOnEscape: true });
       await open();
       const cancel = new Event('cancel', { cancelable: true });
       dialog.dispatchEvent(cancel);
@@ -480,6 +560,203 @@ describe('NaifDialog', () => {
       expect(cancel.defaultPrevented).toBe(true);
       expect(host.open()).toBe(false);
       expect(host.reasons).toEqual(['escape']);
+    });
+
+    it('holds the platform’s cancel and stays open when it may not close on Esc', async () => {
+      const { fixture, host, dialog, open } = await setup();
+      await open();
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog.dispatchEvent(cancel);
+      await settle(fixture);
+      expect(cancel.defaultPrevented).toBe(true);
+      expect(host.open()).toBe(true);
+      host.open.set(false);
+      await settle(fixture);
+    });
+  });
+
+  describe('UIStruct’s inputs', () => {
+    async function make(set: (h: Uis) => void = () => undefined) {
+      const fixture = TestBed.createComponent(Uis);
+      const host = fixture.componentInstance;
+      set(host);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      el.querySelector<HTMLButtonElement>('#opener')!.focus();
+      host.open.set(true);
+      await settle(fixture);
+      const dialog = el.querySelector('dialog') as HTMLDialogElement;
+      return { fixture, host, el, dialog };
+    }
+    const escape = (target: Element) => {
+      const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      target.dispatchEvent(e);
+      return e;
+    };
+    const pressScrim = (scrim: Element) => {
+      scrim.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      scrim.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    };
+
+    it('is sm by default; md, lg, and xl drawn as lg', async () => {
+      const { fixture, host, dialog } = await make();
+      expect(dialog.classList).toContain('naif-modal--sm');
+      host.size.set('md');
+      await settle(fixture);
+      expect(dialog.classList).not.toContain('naif-modal--sm');
+      expect(dialog.classList).not.toContain('naif-modal--lg');
+      host.size.set('lg');
+      await settle(fixture);
+      expect(dialog.classList).toContain('naif-modal--lg');
+      host.size.set('xl');
+      await settle(fixture);
+      expect(dialog.classList, 'no xl width yet').toContain('naif-modal--lg');
+    });
+
+    it('draws the [naifModalFooter] slot in the footer band, and opens on its first button', async () => {
+      const { dialog } = await make();
+      const foot = dialog.querySelector('.naif-modal__foot')!;
+      expect([...foot.querySelectorAll('button')].map((b) => b.id)).toEqual(['later', 'done']);
+      expect(document.activeElement?.id).toBe('later');
+    });
+
+    it('hideFooter hides the slot', async () => {
+      const { dialog } = await make((h) => h.hideFooter.set(true));
+      expect(dialog.querySelector('.naif-modal__foot')).toBeNull();
+      expect(dialog.querySelector('#done')).toBeNull();
+    });
+
+    it('closeOnEscape alone: Esc closes it, the scrim does not', async () => {
+      const { fixture, host, el, dialog } = await make((h) => h.closeOnEscape.set(true));
+      pressScrim(el.querySelector('.naif-modal__scrim')!);
+      await settle(fixture);
+      expect(host.open()).toBe(true);
+      escape(dialog);
+      await settle(fixture);
+      expect(host.open()).toBe(false);
+    });
+
+    it('closeOnBackdrop alone: the scrim closes it, Esc does not', async () => {
+      const { fixture, host, el, dialog } = await make((h) => h.closeOnBackdrop.set(true));
+      escape(dialog);
+      await settle(fixture);
+      expect(host.open()).toBe(true);
+      pressScrim(el.querySelector('.naif-modal__scrim')!);
+      await settle(fixture);
+      expect(host.open()).toBe(false);
+    });
+
+    it('dismissible means both, and either can be turned off', async () => {
+      const { fixture, host, el, dialog } = await make((h) => {
+        h.dismissible.set(true);
+        h.closeOnBackdrop.set(false);
+      });
+      pressScrim(el.querySelector('.naif-modal__scrim')!);
+      await settle(fixture);
+      expect(host.open(), 'the scrim was turned off').toBe(true);
+      escape(dialog);
+      await settle(fixture);
+      expect(host.open()).toBe(false);
+    });
+
+    it('puts panelClass and backdropClass on the sheet, backdropClass on the scrim', async () => {
+      const { el, dialog } = await make((h) => {
+        h.panelClass.set('app-wide');
+        h.backdropClass.set('app-dim');
+      });
+      expect(dialog.classList).toContain('app-wide');
+      expect(dialog.classList, 'for .app-dim::backdrop').toContain('app-dim');
+      expect(el.querySelector('.naif-modal__scrim')!.classList).toContain('app-dim');
+    });
+
+    it('takes closeLabel for the ×', async () => {
+      const { dialog } = await make((h) => h.closeLabel.set('Close the assistant'));
+      expect(dialog.querySelector('[data-naif-modal-close]')!.getAttribute('aria-label')).toBe(
+        'Close the assistant',
+      );
+    });
+
+    it('without a title, is named by the body’s first heading and described by its paragraph', async () => {
+      const { dialog } = await make((h) => h.title.set(''));
+      expect(dialog.querySelector('h2'), 'no empty heading').toBeNull();
+      const name = document.getElementById(dialog.getAttribute('aria-labelledby')!);
+      expect(name?.textContent).toBe('Assistant');
+      const desc = document.getElementById(dialog.getAttribute('aria-describedby')!);
+      expect(desc?.textContent).toBe('Ask about SQL-PRD-01.');
+      expect(dialog.querySelector('[data-naif-modal-close]'), 'the × stays').not.toBeNull();
+    });
+
+    it('chromeless: no head, no footer; the title still names it', async () => {
+      const { dialog } = await make((h) => h.chromeless.set(true));
+      expect(dialog.classList).toContain('naif-modal--chromeless');
+      expect(dialog.querySelector('.naif-modal__head')).toBeNull();
+      expect(dialog.querySelector('[data-naif-modal-close]')).toBeNull();
+      expect(dialog.querySelector('#done'), 'no footer').toBeNull();
+      expect(dialog.getAttribute('aria-label')).toBe('Assistant');
+      expect(dialog.hasAttribute('aria-labelledby')).toBe(false);
+    });
+
+    it('glass draws as the plain sheet (K-9)', async () => {
+      const { dialog } = await make();
+      expect([...dialog.classList].some((c) => c.includes('glass'))).toBe(false);
+    });
+
+    describe('draggable', () => {
+      const rect = { left: 300, right: 740, top: 200, bottom: 400, width: 440, height: 200 };
+      let had: typeof HTMLElement.prototype.getBoundingClientRect;
+      beforeEach(() => {
+        had = HTMLDialogElement.prototype.getBoundingClientRect;
+        HTMLDialogElement.prototype.getBoundingClientRect = () => ({ ...rect }) as DOMRect;
+      });
+      afterEach(() => {
+        HTMLDialogElement.prototype.getBoundingClientRect = had;
+      });
+      const pointer = (target: Element, type: string, x: number, y: number) => {
+        const e = new MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true });
+        target.dispatchEvent(e);
+        return e;
+      };
+
+      it('moves by its head, kept inside the window, and starts centred at each opening', async () => {
+        const { fixture, host, dialog } = await make((h) => h.draggable.set(true));
+        const head = dialog.querySelector('.naif-modal__head')!;
+        expect(head.classList).toContain('naif-modal__head--drag');
+        const down = pointer(head, 'pointerdown', 500, 220);
+        expect(down.defaultPrevented, 'no text selected on the way').toBe(true);
+        pointer(head, 'pointermove', 550, 250);
+        await settle(fixture);
+        expect(dialog.style.translate).toBe('50px 30px');
+        pointer(head, 'pointermove', 5000, 250);
+        await settle(fixture);
+        expect(dialog.style.translate, '8 px inside the window').toBe(
+          `${window.innerWidth - 8 - rect.right}px 30px`,
+        );
+        pointer(head, 'pointerup', 5000, 250);
+        host.open.set(false);
+        await settle(fixture);
+        host.open.set(true);
+        await settle(fixture);
+        expect(dialog.style.translate).toBe('');
+      });
+
+      it('never starts from the ×', async () => {
+        const { fixture, dialog } = await make((h) => h.draggable.set(true));
+        const close = dialog.querySelector('[data-naif-modal-close]')!;
+        pointer(close, 'pointerdown', 700, 220);
+        pointer(dialog.querySelector('.naif-modal__head')!, 'pointermove', 750, 260);
+        await settle(fixture);
+        expect(dialog.style.translate).toBe('');
+      });
+
+      it('is inert without draggable', async () => {
+        const { fixture, dialog } = await make();
+        const head = dialog.querySelector('.naif-modal__head')!;
+        expect(head.classList).not.toContain('naif-modal__head--drag');
+        pointer(head, 'pointerdown', 500, 220);
+        pointer(head, 'pointermove', 550, 250);
+        await settle(fixture);
+        expect(dialog.style.translate).toBe('');
+      });
     });
   });
 });

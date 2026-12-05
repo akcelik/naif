@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifButton, NaifCode, NaifDialog, NaifDialogFooter } from '@akcelik/naif';
+import { NaifButton, NaifCode, NaifModal, NaifModalFooter } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -41,19 +41,19 @@ const KEY =
 @Component({
   selector: 'app-code-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, ForceState, NaifButton, NaifCode, NaifDialog, NaifDialogFooter],
+  imports: [Demo, ApiTable, ForceState, NaifButton, NaifCode, NaifModal, NaifModalFooter],
   template: `
     <section class="component" id="code" aria-labelledby="code-h">
       <div class="component__label nf-cetvel" lang="en">§19 · Code</div>
       <h2 id="code-h" class="component__title">Kod</h2>
       <p class="component__lead">
         Yazıldığı gibi okunacak metin: bir yapılandırma dosyası, çalıştırılacak bir komut, bir
-        anahtar, bir isteğin gövdesi, bir günlüğün satırları. Hata durumunun kod kutusunun
-        büyümüş hâlidir: zeminin tonunda, çerçeveyle kapanan mono metin. Adı ya da dili varsa
-        üstüne bir band şerit gelir; ad kendi harfiyle yazılır, çünkü bir dosyanın adı büyütülünce
-        başka bir ad olur. Kopyala butonu ya şeridin sonunda ya da başsız kutunun köşesinde, kendi
-        kolonunda durur; hiçbir sözün üstüne binmez. Dilin renkleri yoktur: Naif'te renk durumdur,
-        kırmızı bir söz hata diye okunur.
+        anahtar, bir isteğin gövdesi, bir günlüğün satırları. Hata durumunun kod kutusunun büyümüş
+        hâlidir: zeminin tonunda, çerçeveyle kapanan mono metin. Adı ya da dili varsa üstüne bir
+        band şerit gelir; ad kendi harfiyle yazılır, çünkü bir dosyanın adı büyütülünce başka bir ad
+        olur. Kopyala butonu ya şeridin sonunda ya da başsız kutunun köşesinde, kendi kolonunda
+        durur; hiçbir sözün üstüne binmez. Dilin renkleri yoktur: Naif'te renk durumdur, kırmızı bir
+        söz hata diye okunur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -79,9 +79,7 @@ const KEY =
         <p class="nf-note">
           <b>Odak</b>sığmayan metin klavyeyle kaydırılsın diye odak alır: içe dönük hâle (K-14)
         </p>
-        <p class="nf-note">
-          <b>Yön</b>kod her dilde soldan sağa; baş ve kopyala sayfanın yönünde
-        </p>
+        <p class="nf-note"><b>Yön</b>kod her dilde soldan sağa; baş ve kopyala sayfanın yönünde</p>
         <p class="nf-note"><b>Kaynak</b>spec §4, §5, §19; K-45</p>
       </div>
 
@@ -107,14 +105,14 @@ const KEY =
         description="Adı olmayan kısa bir metin şerit taşımaz: kopyala butonu kutunun köşesinde, kendi kolonunda durur. Pencerenin yüzeyinde kutu zeminin tonuyla bir basamak içeride okunur."
       >
         <ng-template>
-          <naif-dialog inline heading="Add HV-DC2-N06 to DC2.TnD.CL.01" size="m">
+          <naif-modal inline title="Add HV-DC2-N06 to DC2.TnD.CL.01" size="md">
             <p class="ask">Run these on HV-DC2-N06, as an administrator, then come back:</p>
             <naif-code [code]="join" />
-            <naif-dialog-footer>
+            <naif-modal-footer>
               <button naif-button variant="quiet">Cancel</button>
               <button naif-button variant="primary">Check HV-DC2-N06</button>
-            </naif-dialog-footer>
-          </naif-dialog>
+            </naif-modal-footer>
+          </naif-modal>
         </ng-template>
       </app-demo>
 

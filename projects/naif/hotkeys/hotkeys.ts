@@ -13,7 +13,7 @@ import {
   model,
   signal,
 } from '@angular/core';
-import { NaifDialog, NaifDialogBody } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalContent } from '@akcelik/naif/dialog';
 import { NaifKbd } from '@akcelik/naif/kbd';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
@@ -146,7 +146,7 @@ function hotkeyParts(combo: string): string[] {
  *
  *   <naif-hotkeys-help />
  *
- * It is a small dialog (`naif-dialog`, `s`): named by its heading, the
+ * It is a small modal (`naif-modal`, `sm`): named by its title, the
  * focus in it on the ×, Esc, the × or a press on the scrim closes it and
  * the focus goes back. A group's name is a LABEL; each row is the
  * description at the start and its keys at the end, each key a plate.
@@ -155,16 +155,16 @@ function hotkeyParts(combo: string): string[] {
   selector: 'naif-hotkeys-help',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifDialog, NaifDialogBody, NaifKbd],
-  template: `<naif-dialog
+  imports: [NaifModal, NaifModalContent, NaifKbd],
+  template: `<naif-modal
     [(open)]="open"
-    [heading]="title() || words.keyboardShortcuts"
-    size="s"
-    dismissable
+    [title]="title() || words.keyboardShortcuts"
+    size="sm"
+    dismissible
     [closeLabel]="closeLabel()"
     [inline]="inline()"
   >
-    <ng-template naifDialogBody>
+    <ng-template naifModalContent>
       @for (group of grouped(); track group.name) {
         <section class="naif-hotkeys-help__group" [attr.aria-labelledby]="groupId($index)">
           <h3 class="naif-hotkeys-help__name" [id]="groupId($index)" [attr.lang]="words.lang">
@@ -185,7 +185,7 @@ function hotkeyParts(combo: string): string[] {
         <p class="naif-hotkeys-help__empty">{{ emptyText() || words.noShortcuts }}</p>
       }
     </ng-template>
-  </naif-dialog>`,
+  </naif-modal>`,
   host: { class: 'naif-hotkeys-help' },
   styles: [
     `

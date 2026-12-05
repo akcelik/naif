@@ -45,7 +45,7 @@ import {
         letter-spacing: var(--nf-type-label-tracking);
         text-transform: uppercase;
       }
-      :is(.naif-card, .naif-sheet, .naif-dialog, .naif-wizard, .naif-sign-in__main) .naif-divider {
+      :is(.naif-card, .naif-sheet, .naif-modal, .naif-wizard, .naif-sign-in__main) .naif-divider {
         --naif-divider-line: var(--nf-line-divider);
       }
       .naif-divider::before,

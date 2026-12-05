@@ -212,7 +212,7 @@ export class NaifListItem {
         --naif-list-line: var(--nf-line-divider);
         border-block: 0;
       }
-      :is(.naif-sheet, .naif-dialog__body, .naif-wizard) .naif-list {
+      :is(.naif-sheet, .naif-modal__body, .naif-wizard) .naif-list {
         --naif-list-line: var(--nf-line-row);
         border-block: 1px solid var(--naif-list-line);
       }

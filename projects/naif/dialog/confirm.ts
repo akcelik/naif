@@ -23,7 +23,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifDialog, NaifDialogCloseReason, NaifDialogFooter } from './dialog';
+import { NaifModal, NaifModalCloseReason, NaifModalFooter } from './dialog';
 
 /** One object the action touches: its glyph, its name, where it is. */
 export interface NaifConfirmObject {
@@ -64,7 +64,7 @@ export interface NaifConfirmOptions {
 }
 
 /**
- * A confirmation, drawn (spec §17): a small dialog whose heading is the
+ * A confirmation, drawn (spec §17): a small modal whose title is the
  * question, whose body says what will happen and lists the objects, and
  * whose footer holds Cancel and the action. Focus opens on Cancel.
  * `NaifConfirm` creates one of these for you; place it yourself when it
@@ -76,11 +76,12 @@ export interface NaifConfirmOptions {
   selector: 'naif-confirm',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifDialog, NaifDialogFooter, NaifButton, NaifIcon, NaifField, NaifInput],
-  template: `<naif-dialog
-    size="s"
+  imports: [NaifModal, NaifModalFooter, NaifButton, NaifIcon, NaifField, NaifInput],
+  template: `<naif-modal
+    size="sm"
+    closeOnEscape
     initialFocus="[data-naif-confirm-cancel]"
-    [heading]="options().title"
+    [title]="options().title"
     [inline]="inline()"
     [returnFocus]="options().opener"
     [(open)]="open"
@@ -132,7 +133,7 @@ export interface NaifConfirmOptions {
         </naif-field>
       </div>
     }
-    <naif-dialog-footer [note]="options().note ?? ''">
+    <naif-modal-footer [note]="options().note ?? ''">
       <button naif-button variant="quiet" data-naif-confirm-cancel (click)="answer(false)">
         {{ options().cancelLabel ?? words.cancel }}
       </button>
@@ -145,8 +146,8 @@ export interface NaifConfirmOptions {
       >
         {{ options().action }}
       </button>
-    </naif-dialog-footer>
-  </naif-dialog>`,
+    </naif-modal-footer>
+  </naif-modal>`,
   styles: `
     /* The objects: glyph, name, mono context — on row lines, as a list in
        a sheet is (spec §17). */
@@ -187,7 +188,7 @@ export interface NaifConfirmOptions {
     }
 
     /* A change while it is open: the watch ink and its dot (spec §17). */
-    .naif-dialog__body > .naif-confirm__live:empty {
+    .naif-modal__body > .naif-confirm__live:empty {
       display: none;
     }
     .naif-confirm__notice {
@@ -239,7 +240,7 @@ export class NaifConfirmDialog {
   readonly answered = output<boolean>();
 
   protected readonly typed = signal('');
-  private readonly dialog = viewChild.required(NaifDialog);
+  private readonly modal = viewChild.required(NaifModal);
   private accepted = false;
 
   protected readonly shown = computed(() => (this.options().objects ?? []).slice(0, 5));
@@ -273,10 +274,10 @@ export class NaifConfirmDialog {
   protected answer(value: boolean): void {
     if (value && !this.matches()) return;
     this.accepted = value;
-    this.dialog().close(value ? 'action' : 'cancel');
+    this.modal().close(value ? 'action' : 'cancel');
   }
 
-  protected onClosed(reason: NaifDialogCloseReason): void {
+  protected onClosed(reason: NaifModalCloseReason): void {
     const value = this.accepted && reason === 'action';
     this.accepted = false;
     this.answered.emit(value);
@@ -326,7 +327,7 @@ function schemeOf(el: Element | null | undefined): 'light' | 'dark' | undefined 
  * `typeToConfirm` the object's name. `open()` returns a handle for live
  * changes while it is asked; `confirm()` only the answer.
  *
- * The dialog is created in `<body>`; it takes the theme (`color-scheme`)
+ * The modal is created in `<body>`; it takes the theme (`color-scheme`)
  * and the language of the element that asked, so it reads as part of it.
  */
 @Injectable({ providedIn: 'root' })

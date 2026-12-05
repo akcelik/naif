@@ -342,12 +342,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifCombobox naif-combobox listbox panel',
   },
   {
-    name: 'Dialog',
+    name: 'Modal',
     section: '§17',
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifDialog NaifDialogFooter NaifConfirm NaifConfirmDialog naif-dialog modal confirm onay pencere',
+    keys: 'NaifModal NaifModalFooter NaifModalContent NaifModalSize NaifModalCloseReason NaifConfirm NaifConfirmDialog naif-modal naif-modal-footer naifModalFooter naifModalContent strct-modal dialog confirm onay pencere',
   },
   {
     name: 'Wizard',

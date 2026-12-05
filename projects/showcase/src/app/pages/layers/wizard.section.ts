@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   NaifButton,
-  NaifDialog,
-  NaifDialogBody,
-  NaifDialogCloseReason,
+  NaifModal,
+  NaifModalContent,
+  NaifModalCloseReason,
   NaifField,
   NaifInput,
   NaifSelect,
@@ -30,8 +30,8 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
     ApiTable,
     ForceState,
     NaifButton,
-    NaifDialog,
-    NaifDialogBody,
+    NaifModal,
+    NaifModalContent,
     NaifField,
     NaifInput,
     NaifSelect,
@@ -81,7 +81,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
       >
         <ng-template>
           <div class="figure-scroll" role="region" tabindex="0" aria-label="Pencerede sihirbaz">
-            <naif-dialog inline heading="New virtual machine" size="l">
+            <naif-modal inline title="New virtual machine" size="lg">
               <naif-wizard finishLabel="Create VM" [current]="1" note="Recorded in the audit log">
                 <naif-wizard-step label="Identity" description="Name and generation">
                   <div class="form">
@@ -131,7 +131,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                   </div>
                 </dl>
               </naif-wizard>
-            </naif-dialog>
+            </naif-modal>
           </div>
         </ng-template>
       </app-demo>
@@ -147,14 +147,14 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>
 
-          <naif-dialog
+          <naif-modal
             #vmDialog
-            heading="New virtual machine"
-            size="l"
+            title="New virtual machine"
+            size="lg"
             [(open)]="vmOpen"
             (closed)="vmClosed($event)"
           >
-            <ng-template naifDialogBody>
+            <ng-template naifModalContent>
               <naif-wizard
                 finishLabel="Create VM"
                 note="Recorded in the audit log"
@@ -250,7 +250,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                 </naif-wizard-step>
               </naif-wizard>
             </ng-template>
-          </naif-dialog>
+          </naif-modal>
         </ng-template>
       </app-demo>
 
@@ -472,7 +472,7 @@ export class WizardSection {
     this.vmOpen.set(true);
   }
 
-  protected createVm(dialog: NaifDialog): void {
+  protected createVm(dialog: NaifModal): void {
     this.creating.set(true);
     setTimeout(() => {
       this.creating.set(false);
@@ -480,7 +480,7 @@ export class WizardSection {
     }, 1200);
   }
 
-  protected vmClosed(reason: NaifDialogCloseReason): void {
+  protected vmClosed(reason: NaifModalCloseReason): void {
     if (reason !== 'action') {
       this.said.set(`Kapandı: ${reason}.`);
       return;

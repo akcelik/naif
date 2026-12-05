@@ -169,7 +169,7 @@ export class NaifLayer {
     naifWarn(
       owner as `naif-${string}`,
       'A menu or panel opened from inside a modal dialog is written outside it, ' +
-        'where the dialog makes it inert. Write it inside the <naif-dialog>.',
+        'where the dialog makes it inert. Write it inside the <naif-modal>.',
     );
   }
 
