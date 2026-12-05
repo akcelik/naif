@@ -27,7 +27,7 @@ export const NAIF_KINDS: Readonly<Record<NaifKind, { icon: NaifIconName; label: 
  * (spec §5 `glyph-tile`, §10, §11).
  *
  *   <naif-glyph kind="cluster" />             28 × 28, 15px glyph — a card, the top bar
- *   <naif-glyph kind="host" size="l" />       48 × 48, 24px glyph — the page header
+ *   <naif-glyph kind="host" size="lg" />      48 × 48, 24px glyph — the page header
  *   <naif-glyph icon="folder" />              any glyph by name
  *
  * The frame is `line-frame` (`line-rule-strong` at the page header's size); a
@@ -39,10 +39,10 @@ export const NAIF_KINDS: Readonly<Record<NaifKind, { icon: NaifIconName; label: 
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon],
-  template: `<naif-icon [name]="shownIcon()" [size]="size() === 'l' ? 24 : 15" weight="glyph" />`,
+  template: `<naif-icon [name]="shownIcon()" [size]="size() === 'lg' ? 24 : 15" weight="glyph" />`,
   host: {
     class: 'naif-glyph',
-    '[class.naif-glyph--l]': "size() === 'l'",
+    '[class.naif-glyph--l]': "size() === 'lg'",
     'aria-hidden': 'true',
   },
   styles: [
@@ -76,8 +76,8 @@ export class NaifGlyph {
   readonly kind = input<NaifKind | null>(null);
   /** A glyph by name, when the object is not one of the kinds. Wins over `kind`. */
   readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
-  /** `m` 28px with a 15px glyph (default), `l` 48px with a 24px glyph. */
-  readonly size = input<'m' | 'l'>('m');
+  /** `md` 28px with a 15px glyph (default), `lg` 48px with a 24px glyph. */
+  readonly size = input<'md' | 'lg'>('md');
 
   protected readonly shownIcon = computed(() => {
     const kind = this.kind();

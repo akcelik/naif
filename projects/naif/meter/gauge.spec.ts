@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifGauge, NaifGaugeStatus, NaifGaugeThresholds } from './gauge';
+import type { NaifThresholds } from '@akcelik/naif/core';
+import { NaifGauge, NaifGaugeStatus } from './gauge';
 
 @Component({
   imports: [NaifGauge],
@@ -14,7 +15,7 @@ import { NaifGauge, NaifGaugeStatus, NaifGaugeThresholds } from './gauge';
 })
 class Host {
   value = signal<number | null>(42);
-  thresholds = signal<NaifGaugeThresholds | null>({ warning: 70, critical: 90 });
+  thresholds = signal<NaifThresholds | null>({ warning: 70, critical: 90 });
   status = signal<NaifGaugeStatus | null>(null);
   stale = signal(false);
 }
@@ -96,5 +97,15 @@ describe('NaifGauge', () => {
     expect(gauge.classList.contains('naif-gauge--critical')).toBe(false);
     expect(gauge.classList.contains('naif-gauge--stale')).toBe(true);
     expect(gauge.getAttribute('aria-valuetext')).toBe('95%, out of date');
+  });
+
+  it("takes UIStruct's thickness and keeps the meter's line", () => {
+    const fixture = TestBed.createComponent(NaifGauge);
+    fixture.componentRef.setInput('thickness', 20);
+    fixture.componentRef.setInput('value', 50);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.naif-gauge__track')?.getAttribute('stroke-width')).toBeNull();
+    expect(el.getAttribute('aria-label')).toBe('Gauge');
   });
 });

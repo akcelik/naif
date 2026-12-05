@@ -45,6 +45,31 @@ import { Demo } from '../ui/demo';
         </div>
       </ng-template>
     </app-demo>
+
+    <app-demo
+      [level]="2"
+      heading="Yazı sınıfları"
+      description="Uygulamanın kendi metni için global sınıflar (UIStruct'ın strct-text-… sınıfları): sayfa boyut ya da renk yazmaz. Yalnız --nf-type-* ve anlamsal renk token'ları; durum renkleri §15'teki ölçülerle her yüzeyde AA'yı geçer."
+    >
+      <ng-template>
+        <div class="roles" lang="en">
+          @for (c of classes; track c.name) {
+            <div class="role">
+              <code>.{{ c.name }}</code>
+              <span class="sample" [class]="c.name">{{ c.sample }}</span>
+              <span class="spec">{{ c.spec }}</span>
+            </div>
+          }
+          <div class="role">
+            <code>.naif-sr-only</code>
+            <span class="sample"
+              >Read by a screen reader<span class="naif-sr-only">, never seen</span></span
+            >
+            <span class="spec">görünmez, akışta yer tutmaz</span>
+          </div>
+        </div>
+      </ng-template>
+    </app-demo>
   `,
   styles: `
     code {
@@ -118,5 +143,22 @@ export class TypePage {
     { id: 'small', spec: '12 / 400', sample: 'Requires Compute Operator role' },
     { id: 'label', spec: '10.5 / 600', sample: 'Volume group · DC2' },
     { id: 'mono', spec: '12.5 / 400', sample: '01JDZ8K4T6R2M9V3QX5HB7C1NE' },
+  ];
+  /** The text classes (K-61), each with what it reads. */
+  protected readonly classes = [
+    {
+      name: 'naif-text-lede',
+      spec: 'body · text-secondary · 72ch',
+      sample: 'Three hosts carry the cluster while N05 is drained.',
+    },
+    { name: 'naif-text-secondary', spec: 'text-secondary', sample: 'Last migration 11:46' },
+    { name: 'naif-text-muted', spec: 'text-tertiary', sample: 'No policy assigned' },
+    { name: 'naif-text-hint', spec: 'meta · text-tertiary', sample: 'Applies to new volumes only' },
+    { name: 'naif-text-overline', spec: 'label · text-secondary', sample: 'Volume group' },
+    { name: 'naif-mono', spec: 'font-mono', sample: 'DC2.CSV.Prd.Int.T01.L001' },
+    { name: 'naif-text-success', spec: 'status-ok', sample: '4 of 4 ready' },
+    { name: 'naif-text-warning', spec: 'status-watch', sample: 'Above the 70% guardrail' },
+    { name: 'naif-text-critical', spec: 'status-critical', sample: 'Witness unreachable' },
+    { name: 'naif-text-accent', spec: 'accent', sample: 'Changes pending' },
   ];
 }

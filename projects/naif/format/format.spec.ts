@@ -1,23 +1,32 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  NaifBytesPipe,
   NaifCapacityPipe,
   NaifDurationPipe,
   NaifRatePipe,
   NaifSiPipe,
+  naifFormatBytes,
+  naifFormatDuration,
+  naifFormatRate,
+  naifFormatSi,
   naifRate,
   naifSaid,
   naifSi,
 } from './format';
 
 @Component({
-  imports: [NaifCapacityPipe, NaifDurationPipe, NaifRatePipe, NaifSiPipe],
+  imports: [NaifBytesPipe, NaifCapacityPipe, NaifDurationPipe, NaifRatePipe, NaifSiPipe],
   template: `
     <span class="capacity">{{ 157840048128 | naifCapacity }}</span>
     <span class="rate">{{ 2400000000 | naifRate }}</span>
     <span class="duration">{{ 134000 | naifDuration }}</span>
     <span class="si">{{ 12400 | naifSi: 'IOPS' }}</span>
     <span class="none">{{ null | naifRate }}</span>
+    <span class="bytes">{{ 157840048128 | naifBytes }}</span>
+    <span class="bytes-decimal">{{ 157840048128 | naifBytes: false : 1 }}</span>
+    <span class="ui-args">{{ 2400000000 | naifRate: 2 }} {{ 12400 | naifSi: 'IOPS' : 2 }}</span>
+    <span class="one-unit">{{ 134000 | naifDuration: 1 }}</span>
   `,
 })
 class Host {}
@@ -78,5 +87,30 @@ describe('format pipes', () => {
     expect(text('duration')).toBe('2 m 14 s');
     expect(text('si')).toBe('12.4 k IOPS');
     expect(text('none')).toBe('—');
+  });
+});
+
+describe("UIStruct's format functions and naifBytes", () => {
+  it('say bytes, rates, durations and SI counts as words, the Naif way', () => {
+    expect(naifFormatBytes(157_840_048_128)).toBe('147 GB');
+    expect(naifFormatBytes(157_840_048_128, { binary: false })).toBe('158 GB');
+    expect(naifFormatBytes(1500, { binary: false })).toBe('1.50 kB');
+    expect(naifFormatBytes(Number.NaN)).toBe('—');
+    expect(naifFormatRate(2_400_000_000)).toBe('2.40 Gbit/s');
+    expect(naifFormatDuration(134_000)).toBe('2 m 14 s');
+    expect(naifFormatDuration(134_000, { maxUnits: 1 })).toBe('2 m');
+    expect(naifFormatSi(12_400, { unit: 'IOPS' })).toBe('12.4 k IOPS');
+    expect(naifFormatSi(12_400, { locale: 'de' })).toBe('12,4 k');
+  });
+
+  it('naifBytes is the capacity pipe under UIStruct’s name, with its arguments', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const text = (c: string) => el.querySelector(`.${c}`)?.textContent;
+    expect(text('bytes')).toBe('147 GB');
+    expect(text('bytes-decimal')).toBe('158 GB');
+    expect(text('ui-args')).toBe('2.40 Gbit/s 12.4 k IOPS');
+    expect(text('one-unit')).toBe('2 m');
   });
 });

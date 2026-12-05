@@ -83,7 +83,7 @@ export type NaifSignInTone = 'neutral' | 'critical';
     }
     <header class="naif-sign-in__side">
       <div class="naif-sign-in__brand">
-        <naif-glyph [icon]="glyph()" size="l" />
+        <naif-glyph [icon]="glyph()" size="lg" />
         <span class="naif-sign-in__product">{{ product() }}</span>
         <ng-content select="[naifSignInMeta]" />
       </div>

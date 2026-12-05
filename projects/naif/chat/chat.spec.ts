@@ -11,7 +11,7 @@ import {
 @Component({
   imports: [NaifChatThread, NaifChatMessage, NaifChatAttachment, NaifChatMessageActions],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<naif-chat-thread [busy]="busy()" [autoScroll]="auto()">
+  template: `<naif-chat-thread [loading]="busy()" [autoScroll]="auto()">
     <naif-chat-message author="user" [time]="at">Why is HV-DC2-N05 critical?</naif-chat-message>
     <naif-chat-message author="assistant" avatarIcon="ai" [streaming]="streaming()">
       {{ words() }}
@@ -38,7 +38,7 @@ class Thread {
     placeholder="Ask about this cluster"
     [disabled]="off()"
     [sendDisabled]="hold()"
-    [busy]="busy()"
+    [loading]="busy()"
     (send)="sent.push($event)"
     (stop)="stops = stops + 1"
   />`,
@@ -293,5 +293,24 @@ describe('NaifChatComposer', () => {
     button().click();
     expect(host.stops).toBe(1);
     expect(host.draft(), 'the draft stays').toBe('Draft');
+  });
+});
+
+describe("UIStruct's busy", () => {
+  it('stands in for loading on the thread and the composer; loading wins', () => {
+    const thread = TestBed.createComponent(NaifChatThread);
+    thread.componentRef.setInput('busy', true);
+    thread.detectChanges();
+    const log = thread.nativeElement as HTMLElement;
+    expect(log.getAttribute('aria-busy')).toBe('true');
+    thread.componentRef.setInput('loading', false);
+    thread.detectChanges();
+    expect(log.getAttribute('aria-busy')).toBeNull();
+
+    const composer = TestBed.createComponent(NaifChatComposer);
+    composer.componentRef.setInput('busy', true);
+    composer.detectChanges();
+    const button = (composer.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button.getAttribute('aria-label')).toBe('Stop');
   });
 });

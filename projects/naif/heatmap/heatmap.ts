@@ -8,6 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import type { NaifThresholds } from '@akcelik/naif/core';
 import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -26,12 +27,6 @@ export interface NaifHeatmapSummaryInfo {
   /** The values' range; the top is the scale's ceiling (`max`, else the data's). */
   min: number;
   max: number;
-}
-
-/** Where a value becomes a state: at or above `warning` it is watched, at or above `critical` critical. */
-export interface NaifHeatmapThresholds {
-  warning?: number;
-  critical?: number;
 }
 
 /** What the scale's top means, when there are no thresholds. */
@@ -282,7 +277,7 @@ export class NaifHeatmap {
   /** A cell's words in its tooltip: "hv-05 · 14:00 — 47% CPU". Unset: "row × col: value". */
   readonly valueFormat = input<((value: number, row: string, col: string) => string) | null>(null);
   /** The thresholds: at or above them a cell takes the watch or the critical colour. */
-  readonly thresholds = input<NaifHeatmapThresholds | null>(null);
+  readonly thresholds = input<NaifThresholds | null>(null);
   /** What the top of the scale is, without thresholds. */
   readonly status = input<NaifHeatmapStatus>('accent');
   /** What is said with no data. Empty: the words' "No data". */

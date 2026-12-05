@@ -1,0 +1,8 @@
+// Naif's theme for a Sass stylesheet (UIStruct's `styles/theme`, K-61):
+//   @use '@akcelik/naif/styles/theme';
+// or in angular.json:
+//   "styles": ["@akcelik/naif/styles/theme.scss"]
+// The same three files as naif.css, in its order: faces, tokens, base.
+@use 'fonts';
+@use 'tokens';
+@use 'base';

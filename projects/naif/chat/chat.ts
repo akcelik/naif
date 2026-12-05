@@ -19,10 +19,15 @@ import {
 } from '@angular/core';
 import { NaifAvatar } from '@akcelik/naif/avatar';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
+import type { NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
+
+/** A boolean input that can also be left unset, so a compatibility name can stand in. */
+function optionalBoolean(value: unknown): boolean | undefined {
+  return value === undefined || value === null ? undefined : booleanAttribute(value);
+}
 
 /** Who wrote a message (UIStruct `StrctChatAuthor`). */
 export type NaifChatAuthor = 'user' | 'assistant' | 'system';
@@ -40,7 +45,7 @@ export class NaifChatAttachment {}
  * assistant's panel, built from the library as every other panel is
  * (UIStruct `strct-chat-thread`, decision K-55):
  *
- *   <naif-chat-thread [busy]="thinking()" label="Assistant conversation">
+ *   <naif-chat-thread [loading]="thinking()" label="Assistant conversation">
  *     <naif-chat-message author="user">Why is HV-DC2-N05 critical?</naif-chat-message>
  *     <naif-chat-message author="assistant" avatarIcon="ai">…</naif-chat-message>
  *   </naif-chat-thread>
@@ -49,7 +54,7 @@ export class NaifChatAttachment {}
  *   when it is done, not word by word.
  * - It scrolls itself and keeps the newest message in view — unless the
  *   reader scrolled up to read; back at the end, it follows again.
- * - While the assistant composes (`busy`), its words and the 2 px loading
+ * - While the assistant composes (`loading`), its words and the 2 px loading
  *   line stand after the last message: no bouncing dots, the loading line
  *   is the one thing that moves.
  */
@@ -59,7 +64,7 @@ export class NaifChatAttachment {}
   encapsulation: ViewEncapsulation.None,
   imports: [NaifLoadingLine],
   template: `<div class="naif-chat__list"><ng-content /></div>
-    @if (busy()) {
+    @if (isLoading()) {
       <div class="naif-chat__typing" role="status">
         <span class="naif-chat__typing-words">{{ typingText() }}</span>
         <naif-loading-line
@@ -77,7 +82,7 @@ export class NaifChatAttachment {}
     'aria-live': 'polite',
     'aria-relevant': 'additions',
     '[attr.aria-label]': 'label() || text.chatLabel',
-    '[attr.aria-busy]': 'busy() ? "true" : null',
+    '[attr.aria-busy]': 'isLoading() ? "true" : null',
     '(scroll)': 'onScroll()',
   },
   styles: [
@@ -116,7 +121,10 @@ export class NaifChatThread {
   protected readonly text = inject(NAIF_TEXT);
 
   /** The assistant is composing: its words and the loading line after the last message. */
+  readonly loading = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  /** UIStruct's name for {@link loading}. */
   readonly busy = input(false, { transform: booleanAttribute });
+  protected readonly isLoading = computed(() => this.loading() ?? this.busy());
   /** The thread's name. Empty: the words' "Conversation". */
   readonly label = input('');
   /** What it says while the assistant composes. Empty: the words' "Assistant is typing". */
@@ -143,7 +151,7 @@ export class NaifChatThread {
       this.destroyRef.onDestroy(() => watch.disconnect());
     });
     effect(() => {
-      this.busy();
+      this.isLoading();
       if (this.autoScroll() && this.atEnd()) queueMicrotask(() => this.scrollToEnd());
     });
   }
@@ -177,7 +185,7 @@ export class NaifChatThread {
   selector: 'naif-chat-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifAvatar, NaifIcon, NaifLoadingLine, NaifTooltip],
+  imports: [NaifAvatar, NaifLoadingLine, NaifTooltip],
   template: `@if (author() !== 'system') {
       <span class="naif-chat-message__avatar" aria-hidden="true">
         <naif-avatar size="sm" [name]="displayName()" [icon]="avatarIcon()" />
@@ -356,7 +364,7 @@ let composerCounter = 0;
  * - Felt, not drawn (K-8): one plate round the field and its button; the
  *   pointer darkens it, writing in it brings the accent's quiet plate.
  * - The button sends (primary, an arrow up); while a reply streams
- *   (`busy`) it is Stop, and the draft stays open to write the next
+ *   (`loading`) it is Stop, and the draft stays open to write the next
  *   question. `disabled` stops the writing too.
  */
 @Component({
@@ -381,7 +389,7 @@ let composerCounter = 0;
         (compositionend)="composing.set(false)"
         (keydown.enter)="onEnter($event)"
       ></textarea>
-      @if (busy()) {
+      @if (isLoading()) {
         <button
           naif-button
           class="naif-chat-composer__send"
@@ -502,7 +510,10 @@ export class NaifChatComposer {
   /** Only sending is off: the next question can be drafted meanwhile. */
   readonly sendDisabled = input(false, { transform: booleanAttribute });
   /** A reply streams: the button is Stop, Enter never sends, the draft stays open. */
+  readonly loading = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  /** UIStruct's name for {@link loading}. */
   readonly busy = input(false, { transform: booleanAttribute });
+  protected readonly isLoading = computed(() => this.loading() ?? this.busy());
   /** The Stop button's name. Empty: the words' "Stop". */
   readonly stopLabel = input('');
   /** How many lines the field grows to before it scrolls. */
@@ -544,7 +555,7 @@ export class NaifChatComposer {
   /** Send the draft, if there is one and sending is on. */
   submit(): void {
     const words = this.value().trim();
-    if (!words || this.disabled() || this.sendDisabled() || this.busy()) return;
+    if (!words || this.disabled() || this.sendDisabled() || this.isLoading()) return;
     this.send.emit(words);
     this.value.set('');
     const el = this.field();

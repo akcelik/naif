@@ -46,7 +46,7 @@ import { NgTemplateOutlet } from '@angular/common';
   template: `<header class="naif-page-header__bar">
       <div class="naif-page-header__id">
         @if (kind() || icon()) {
-          <naif-glyph [kind]="kind()" [icon]="icon()" size="l" />
+          <naif-glyph [kind]="kind()" [icon]="icon()" size="lg" />
         }
         <div class="naif-page-header__names">
           @if (label() || kindWord() || context()) {

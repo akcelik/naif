@@ -12,13 +12,7 @@ import {
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
-
-/**
- * A stat's status (UIStruct's `StrctMetricStatus`): its value is coloured
- * only when it is out of the normal (`warning`, `critical`), notably good
- * (`success`) or the place of interaction (`accent`).
- */
-export type NaifMetricStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+import type { NaifMetricStatus } from '@akcelik/naif/metric-tile';
 
 /** The widest a strip is laid out at each width (spec §10): 6, then 3 under 1080 px, 2 under 620 px. */
 const MOST = { l: 6, m: 3, s: 2 } as const;
@@ -43,14 +37,14 @@ interface Place {
  * above and below, no sheet.
  *
  *   <naif-stat-strip>
- *     <div naif-stat label="Volumes" value="4 of 4 ready" tone="success" sub="all online"></div>
- *     <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
- *     <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB until the 80% limit"></div>
- *     <div naif-stat label="Storage QoS" value="None" tone="warning" sub="no policy assigned"></div>
+ *     <div naif-stat label="Volumes" value="4 of 4 ready" status="success" description="all online"></div>
+ *     <div naif-stat label="Used" [value]="1.1" unit="%" description="276 GB of 24.0 TB"></div>
+ *     <div naif-stat label="Free" [value]="23.7" unit="TB" description="18.9 TB until the 80% limit"></div>
+ *     <div naif-stat label="Storage QoS" value="None" status="warning" description="no policy assigned"></div>
  *   </naif-stat-strip>
  *
  * - A `<dl>`: each cell is a `div` holding its LABEL (`dt`) and its value and
- *   sub-line (`dd`).
+ *   description (`dd`).
  * - Six across; three when the strip is 1080 px wide or less, two at 620 px
  *   or less — measured on the strip itself (a container query), so it lays
  *   out right in any column. The column count divides the cells where it
@@ -165,7 +159,7 @@ interface Place {
         color: var(--nf-status-critical);
       }
       /* Stale data is never healthy (§9): a grey value, the dashed ring of
-         unknown and the time of the last look, whatever the tone was. */
+         unknown and the time of the last look, whatever the status was. */
       .naif-stat.naif-stat--stale .naif-stat__value {
         color: var(--nf-text-tertiary);
       }
@@ -270,26 +264,26 @@ export class NaifStatStrip {
 
 /**
  * One measure of a stat strip (spec §10): a LABEL, the value — a number or a
- * short state ("4 of 4 ready") — and a sub-line that gives it context
+ * short state ("4 of 4 ready") — and a description that gives it context
  * ("18.9 TB until the 80% limit").
  *
- *   <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB until the 80% limit"></div>
- *   <div naif-stat label="Fullest" [value]="2.4" unit="%" sub="DC2.CSV.Prd.Int.T01.L001" subMono></div>
- *   <div naif-stat label="Nodes" value="3 of 4 up" tone="critical" sub="HV-DC2-N05 lost · 14:20"></div>
- *   <div naif-stat label="IOPS" [value]="18400" stale [asOf]="lastPoll" sub="read + write"></div>
+ *   <div naif-stat label="Free" [value]="23.7" unit="TB" description="18.9 TB until the 80% limit"></div>
+ *   <div naif-stat label="Fullest" [value]="2.4" unit="%" description="DC2.CSV.Prd.Int.T01.L001" descriptionMono></div>
+ *   <div naif-stat label="Nodes" value="3 of 4 up" status="critical" description="HV-DC2-N05 lost · 14:20"></div>
+ *   <div naif-stat label="IOPS" [value]="18400" stale [asOf]="lastPoll" description="read + write"></div>
  *
  * - A number is written with `Intl.NumberFormat` in the page's locale
  *   (`format` takes its options; one decimal at most by default). A unit
  *   from those options (`style: 'unit'`, `'percent'`) and `unit` are their
  *   own quieter spans, 400, `text-tertiary`. Without `value`, the projected
  *   content is the value.
- * - The value is coloured only out of the normal or notably good (`tone`);
- *   when the words do not say the state, `toneLabel` says it to a screen
+ * - The value is coloured only out of the normal or notably good (`status`);
+ *   when the words do not say the state, `statusLabel` says it to a screen
  *   reader.
- * - A mono sub-line is a name: it breaks after a dot or a dash, never inside
+ * - A mono description is a name: it breaks after a dot or a dash, never inside
  *   a part, and is never cut short.
  * - Stale data never looks healthy (§9, mandatory): with `stale` the value
- *   turns grey whatever its tone, and the dashed ring and "as of 11:46" (in
+ *   turns grey whatever its status, and the dashed ring and "as of 11:46" (in
  *   the user's time zone, the UTC instant in the tooltip) stand beside it.
  */
 @Component({
@@ -299,8 +293,8 @@ export class NaifStatStrip {
   imports: [NaifTooltip],
   template: `<dt class="naif-stat__label">{{ label() }}</dt>
     <dd class="naif-stat__value">
-      @if (toneLabel()) {
-        <span class="naif-stat__sr">{{ toneLabel() }}: </span>
+      @if (statusLabel()) {
+        <span class="naif-stat__sr">{{ statusLabel() }}: </span>
       }
       <span class="naif-stat__figure" dir="ltr">
         @for (part of parts(); track $index) {
@@ -323,19 +317,19 @@ export class NaifStatStrip {
         >
       }
     </dd>
-    @if (sub()) {
-      <dd class="naif-stat__sub" [class.naif-stat__sub--mono]="subMono()">
-        @for (part of subParts(); track $index) {
+    @if (description()) {
+      <dd class="naif-stat__sub" [class.naif-stat__sub--mono]="descriptionMono()">
+        @for (part of descriptionParts(); track $index) {
           <span>{{ part }}</span><wbr />
         }
       </dd>
     }`,
   host: {
     class: 'naif-stat',
-    '[class.naif-stat--accent]': "tone() === 'accent'",
-    '[class.naif-stat--success]': "tone() === 'success'",
-    '[class.naif-stat--warning]': "tone() === 'warning'",
-    '[class.naif-stat--critical]': "tone() === 'critical'",
+    '[class.naif-stat--accent]': "status() === 'accent'",
+    '[class.naif-stat--success]': "status() === 'success'",
+    '[class.naif-stat--warning]': "status() === 'warning'",
+    '[class.naif-stat--critical]': "status() === 'critical'",
     '[class.naif-stat--stale]': 'stale()',
     '[class.naif-stat--first-l]': 'place()?.l?.first',
     '[class.naif-stat--first-m]': 'place()?.m?.first',
@@ -358,14 +352,14 @@ export class NaifStat {
   /** `Intl.NumberFormat` options for a numeric value. */
   readonly format = input<Intl.NumberFormatOptions>({ maximumFractionDigits: 1 });
   /** Colour the value: out of the normal (`warning`, `critical`) or notably good (`success`). */
-  readonly tone = input<NaifMetricStatus>('neutral');
+  readonly status = input<NaifMetricStatus>('neutral');
   /** The state in words for a screen reader, when the value does not say it. */
-  readonly toneLabel = input('');
+  readonly statusLabel = input('');
   /** The line under the value: its context. */
-  readonly sub = input('');
-  /** The sub-line is a name — a CSV, a host — in mono. */
-  readonly subMono = input(false, { transform: booleanAttribute });
-  /** The value is older than it should be: grey, whatever its tone, with the time of the last look. */
+  readonly description = input('');
+  /** The description is a name — a CSV, a host — in mono. */
+  readonly descriptionMono = input(false, { transform: booleanAttribute });
+  /** The value is older than it should be: grey, whatever its status, with the time of the last look. */
   readonly stale = input(false, { transform: booleanAttribute });
   /** When the value was last observed (a Date or an ISO 8601 string); shown while stale. */
   readonly asOf = input<Date | string | null | undefined>(undefined);
@@ -373,8 +367,8 @@ export class NaifStat {
   protected readonly place = computed(() => this.strip?.placeOf(this) ?? null);
 
   /** A name breaks after a dot or a dash, never inside a part; words break as words. */
-  protected readonly subParts = computed(() =>
-    this.subMono() ? naifBreakable(this.sub()) : [this.sub()],
+  protected readonly descriptionParts = computed(() =>
+    this.descriptionMono() ? naifBreakable(this.description()) : [this.description()],
   );
 
   /** The value in its parts: the number's, and the unit's in their own spans. */

@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifButton } from '@akcelik/naif';
+import { NaifButton, NaifThemeSwitcher } from '@akcelik/naif';
+import { ApiTable } from '../ui/api-table';
 import { Demo } from '../ui/demo';
 
 /** Surfaces, the four line tasks, text, accent and status (spec §4, §6). */
 @Component({
   selector: 'app-color-sections',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, NaifButton],
+  imports: [Demo, ApiTable, NaifButton, NaifThemeSwitcher],
   template: `
     <app-demo
       [level]="2"
@@ -80,6 +81,42 @@ import { Demo } from '../ui/demo';
         </p>
       </ng-template>
     </app-demo>
+
+    <app-demo
+      [level]="2"
+      heading="Tema"
+      description="NaifThemeService (UIStruct'ın StrctThemeService'i) seçimi html'e data-theme olarak yazar ve saklar; sistem seçimi özniteliği kaldırır, token'lar işletim sistemini izler. naif-theme-switcher güneşle ayın yuvarlak segmented'ıdır, ayarın kendi biçimi (K-33); üst çubuktaki seçimle aynı hizmeti okur. UIStruct'ın palet noktaları çizilmez: Naif'in tek görünüşü var, setPalette seçimi saklar, ekranda bir şey değiştirmez."
+    >
+      <ng-template>
+        <naif-theme-switcher lang="en" />
+      </ng-template>
+    </app-demo>
+
+    <app-api-table
+      of="NaifThemeService"
+      [rows]="[
+        ['mode · isDark', 'NaifMode · boolean', 'sistemden', 'Yürürlükteki tema'],
+        ['choice', 'light | dark | system', 'system', 'Yapılan seçim'],
+        [
+          'setMode · toggleMode',
+          '(NaifThemeMode) · ()',
+          '—',
+          'Seçer ve saklar; açıkla koyu arasında çevirir',
+        ],
+        [
+          'palette · palettes · setPalette',
+          'NaifPalette · NaifPaletteInfo[] · (NaifPalette)',
+          'naif',
+          'UIStruct’ın paletleri; saklanır, çizilmez',
+        ],
+        [
+          'naif-theme-switcher',
+          'component',
+          '—',
+          'lightLabel · darkLabel · ariaLabel; tone alınır, çizilmez',
+        ],
+      ]"
+    />
   `,
   styles: `
     code {

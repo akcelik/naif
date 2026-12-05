@@ -1,8 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { NAIF_ICONS, NAIF_ICON_ALIASES, NAIF_ICON_NAMES, NAIF_SPEC_ICONS } from './glyphs';
-import { NaifIcon, naifIconWeight, registerNaifIcon } from './icon';
+import {
+  NAIF_ICONS,
+  NAIF_ICON_ALIASES,
+  NAIF_ICON_GROUPS,
+  NAIF_ICON_NAMES,
+  NAIF_SPEC_ICONS,
+  type NaifIconName,
+} from './glyphs';
+import {
+  NAIF_NAIF_ICON_SET,
+  NAIF_RAW_ICONS,
+  NaifIcon,
+  naifIconWeight,
+  provideNaifIconDefaults,
+  registerNaifIcon,
+} from './icon';
 
 function render(name: string, inputs: Record<string, unknown> = {}) {
   const fixture = TestBed.createComponent(NaifIcon);
@@ -29,7 +43,7 @@ describe('NaifIcon', () => {
     const plain = render('refresh').svg;
     expect(plain.getAttribute('aria-hidden')).toBe('true');
     expect(plain.getAttribute('role')).toBeNull();
-    const named = render('warning', { label: 'Warning' }).svg;
+    const named = render('warning', { ariaLabel: 'Warning' }).svg;
     expect(named.getAttribute('role')).toBe('img');
     expect(named.getAttribute('aria-label')).toBe('Warning');
     expect(named.getAttribute('aria-hidden')).toBeNull();
@@ -136,5 +150,148 @@ describe('NaifIcon', () => {
     }
     expect(render('unlink').svg.innerHTML).toBe(render('link-off').svg.innerHTML);
     expect(naifIconWeight('unlink')).toBe(naifIconWeight('link-off'));
+  });
+
+  it("takes UIStruct's strictName, which wins over name", () => {
+    const { svg } = render('refresh', { strictName: 'shieldCheck' });
+    expect(svg.innerHTML).toBe(render('shield-check').svg.innerHTML);
+    // UIStruct's names are NaifIconName members: a typed field takes them.
+    const names: NaifIconName[] = ['portGroup', 'resourcePool', 'listView', 'running', 'layers'];
+    for (const name of names) expect(render(name).svg.innerHTML, name).not.toBe('');
+  });
+
+  it('draws nothing and says nothing without a name', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(NaifIcon);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('svg')!.innerHTML).toBe('');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("writes UIStruct's size names as Naif's sizes", () => {
+    const px = (size: string) =>
+      render('plus', { size }).host.style.getPropertyValue('--naif-icon-size');
+    expect(['xs', 'sm', 'md', 'lg', 'xl'].map(px)).toEqual([
+      '12px',
+      '14px',
+      '16px',
+      '20px',
+      '24px',
+    ]);
+  });
+
+  it('tones the glyph by its status', () => {
+    expect(render('host').host.className).not.toMatch(/naif-icon--(info|success|warning|critical)/);
+    expect(render('host', { status: 'critical' }).host.classList).toContain('naif-icon--critical');
+    expect(render('host', { status: 'info' }).host.classList).toContain('naif-icon--info');
+  });
+
+  it('draws a count beside the glyph, capped at countMax, and says it after the name', () => {
+    const { host, svg, fixture } = render('bell', { count: 7, ariaLabel: 'Alarms' });
+    const count = () => host.querySelector('.naif-icon__count')!;
+    expect(count().textContent).toBe('7');
+    expect(count().classList).toContain('naif-icon__count--critical');
+    expect(count().getAttribute('aria-hidden')).toBe('true');
+    expect(host.classList).toContain('naif-icon--counted');
+    expect(svg.getAttribute('aria-label')).toBe('Alarms, 7 new');
+    fixture.componentRef.setInput('count', 120);
+    fixture.componentRef.setInput('countStatus', 'warning');
+    fixture.componentRef.setInput('countLabel', (n: number) => `${n} open`);
+    fixture.detectChanges();
+    expect(count().textContent).toBe('99+');
+    expect(host.querySelectorAll('.naif-icon__count')).toHaveLength(1);
+    expect(count().classList).toContain('naif-icon__count--warning');
+    expect(svg.getAttribute('aria-label')).toBe('Alarms, 120 open');
+    fixture.componentRef.setInput('count', 0);
+    fixture.detectChanges();
+    expect(host.querySelector('.naif-icon__count')).toBeNull();
+  });
+
+  it('keeps a count off a decorative icon: its button names it', () => {
+    const { svg } = render('bell', { count: 3 });
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('marks health in the top corner and power or mode in the bottom one', () => {
+    const marks = (inputs: Record<string, unknown>) =>
+      [...render('host', inputs).host.querySelectorAll('.naif-icon__mark')].map((m) =>
+        [...m.classList].filter((c) => c !== 'naif-icon__mark').join(' '),
+      );
+    expect(marks({})).toEqual([]);
+    expect(marks({ badge: 'critical' })).toEqual([
+      'naif-icon__mark--top naif-icon__mark--critical',
+    ]);
+    expect(marks({ badge: 'off' })).toEqual(['naif-icon__mark--bottom naif-icon__mark--off']);
+    expect(marks({ badge: 'warning', lifecycle: 'running' })).toEqual([
+      'naif-icon__mark--top naif-icon__mark--warning',
+      'naif-icon__mark--bottom naif-icon__mark--running',
+    ]);
+    expect(marks({ lifecycle: 'paused', mode: 'maintenance' })).toEqual([
+      'naif-icon__mark--bottom naif-icon__mark--maintenance',
+    ]);
+    expect(marks({ badge: 'unknown', count: 2 })).toEqual([]);
+  });
+
+  it('says its mode after its name', () => {
+    const { svg, fixture } = render('host', { ariaLabel: 'esx-01', mode: 'maintenance' });
+    expect(svg.getAttribute('aria-label')).toBe('esx-01, in maintenance');
+    fixture.componentRef.setInput('modeLabel', () => 'bakımda');
+    fixture.detectChanges();
+    expect(svg.getAttribute('aria-label')).toBe('esx-01, bakımda');
+  });
+
+  it('draws an app set for names Naif does not have, and keeps its own for built-ins', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideNaifIconDefaults({
+          set: {
+            name: 'app',
+            glyphs: { host: '<path d="M1 1h1"/>', 'set-only': '<path d="M4 4h8"/>' },
+            linecap: 'round',
+            linejoin: 'round',
+          },
+        }),
+      ],
+    });
+    const only = render('set-only').svg;
+    expect(only.innerHTML).toContain('M4 4h8');
+    expect(only.getAttribute('stroke-linecap')).toBe('butt');
+    expect(render('host').svg.innerHTML).not.toContain('M1 1h1');
+  });
+
+  it("takes UIStruct's Naif set and changes nothing with it", () => {
+    TestBed.configureTestingModule({
+      providers: [provideNaifIconDefaults(() => ({ set: () => NAIF_NAIF_ICON_SET }))],
+    });
+    expect(NAIF_NAIF_ICON_SET.glyphs).toBe(NAIF_ICONS);
+    expect(render('host').svg.querySelectorAll('rect').length).toBeGreaterThan(0);
+  });
+
+  it('draws a raw svg through the shape reader, without its colours', () => {
+    registerNaifIcon(
+      'app-raw',
+      '<svg viewBox="0 0 24 24"><path d="M3 3h10" fill="#f00" style="fill:red"/></svg>',
+      { raw: true },
+    );
+    expect(NAIF_RAW_ICONS['app-raw']).toContain('<svg');
+    const { svg } = render('app-raw');
+    expect(svg.innerHTML).toContain('M3 3h10');
+    expect(svg.innerHTML).not.toMatch(/#f00|style|<svg/);
+  });
+
+  it('refuses a registration over the UIStruct name of a built-in', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const before = render('shield-check').svg.innerHTML;
+    registerNaifIcon('shieldCheck', '<path d="M1 1h1"/>');
+    expect(render('shieldCheck').svg.innerHTML).toBe(before);
+    warn.mockRestore();
+  });
+
+  it("groups every name UIStruct groups, in Naif's names", () => {
+    expect(NAIF_ICON_GROUPS.length).toBeGreaterThan(10);
+    for (const name of NAIF_ICON_GROUPS.flatMap((g) => g.names))
+      expect(NAIF_ICONS[name], name).toBeTruthy();
   });
 });

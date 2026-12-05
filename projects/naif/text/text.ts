@@ -319,6 +319,10 @@ export interface NaifText {
   hexColor: string;
   /** A gauge's name when it has no label. */
   gauge: string;
+  /** A progress bar's name when it has no label. */
+  progress: string;
+  /** A progress bar running with no share to report, as it is said. */
+  inProgress: string;
   /** A flow with a single end: "No connection". */
   noConnection: string;
   /** A flow's summary: "Flow node01 → node02, live (replication · 0 lag)". */
@@ -553,6 +557,8 @@ export const NAIF_TEXT_EN: NaifText = {
   colors: 'Colors',
   hexColor: 'Hex color',
   gauge: 'Gauge',
+  progress: 'Progress',
+  inProgress: 'In progress',
   noConnection: 'No connection',
   flow: (path, live, caption) =>
     `Flow ${path}${live ? ', live' : ''}${caption ? ` (${caption})` : ''}`,

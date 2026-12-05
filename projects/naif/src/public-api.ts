@@ -7,7 +7,12 @@
  * Styles are not imported from here: add the theme once, in angular.json,
  *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
-export type { NaifRouterLink, NaifStatus, NaifStatusExtra } from '@akcelik/naif/core';
+export type {
+  NaifRouterLink,
+  NaifStatus,
+  NaifStatusExtra,
+  NaifThresholds,
+} from '@akcelik/naif/core';
 export {
   type NaifControlSize,
   NaifControlSizeDirective,
@@ -42,6 +47,7 @@ export * from '@akcelik/naif/breadcrumb';
 export * from '@akcelik/naif/page-header';
 export * from '@akcelik/naif/tabs';
 export * from '@akcelik/naif/stat-strip';
+export * from '@akcelik/naif/metric-tile';
 export * from '@akcelik/naif/alert';
 export * from '@akcelik/naif/sheet';
 export * from '@akcelik/naif/card';

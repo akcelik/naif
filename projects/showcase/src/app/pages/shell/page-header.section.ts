@@ -40,7 +40,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Ölçü</b>glif kutusu 48 × 48, ikon 24 (<code>naif-glyph size="l"</code>); 16 px aralık;
+          <b>Ölçü</b>glif kutusu 48 × 48, ikon 24 (<code>naif-glyph size="lg"</code>); 16 px aralık;
           etiketle ad arası 3 px
         </p>
         <p class="nf-note">

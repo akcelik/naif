@@ -24,6 +24,61 @@ body {
   color: var(--nf-text-primary);
 }
 
+/* Text classes for an app's own markup (UIStruct's strct-text-…, K-61), so
+   a page writes no font size or colour of its own. Tokens only; the status
+   inks are the ones spec §15 measures on every surface. */
+.naif-text-muted {
+  color: var(--nf-text-tertiary);
+}
+.naif-text-secondary {
+  color: var(--nf-text-secondary);
+}
+.naif-text-hint {
+  font: var(--nf-type-meta);
+  letter-spacing: var(--nf-type-meta-tracking);
+  color: var(--nf-text-tertiary);
+}
+/* The LABEL: needs the right lang on its holder (en → VIEW, tr → GÖRÜNÜM). */
+.naif-text-overline {
+  font: var(--nf-type-label);
+  letter-spacing: var(--nf-type-label-tracking);
+  text-transform: uppercase;
+  color: var(--nf-text-secondary);
+}
+.naif-text-lede {
+  max-width: 72ch;
+  font: var(--nf-type-body);
+  letter-spacing: var(--nf-type-body-tracking);
+  color: var(--nf-text-secondary);
+}
+.naif-mono {
+  font-family: var(--nf-font-mono);
+}
+.naif-text-success {
+  color: var(--nf-status-ok);
+}
+.naif-text-warning {
+  color: var(--nf-status-watch);
+}
+.naif-text-critical {
+  color: var(--nf-status-critical);
+}
+.naif-text-accent {
+  color: var(--nf-accent);
+}
+/* Read, never seen, and never in the layout. */
+.naif-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* More contrast: lines one step darker on their own ramp, the control edge two,
    tertiary text toward secondary. Only ever raises a reading — held by
    scripts/contrast.mjs. */

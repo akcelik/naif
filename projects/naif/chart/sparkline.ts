@@ -74,6 +74,7 @@ const round = (n: number): number => Math.round(n * 100) / 100;
     '[class.naif-sparkline--warning]': "!stale() && status() === 'warning'",
     '[class.naif-sparkline--critical]': "!stale() && status() === 'critical'",
     '[class.naif-sparkline--stale]': 'stale()',
+    '[class.naif-sparkline--fill]': 'width() === null',
   },
   styles: [
     `
@@ -85,6 +86,13 @@ const round = (n: number): number => Math.round(n * 100) / 100;
       .naif-sparkline__svg {
         display: block;
         overflow: visible;
+      }
+      /* No width: the container's. */
+      .naif-sparkline--fill {
+        display: block;
+      }
+      .naif-sparkline--fill .naif-sparkline__svg {
+        width: 100%;
       }
       .naif-sparkline__line {
         fill: none;
@@ -161,8 +169,8 @@ export class NaifSparkline {
   readonly status = input<NaifChartStatus | null>(null);
   /** The grid's tone under the line. */
   readonly area = input(false, { transform: booleanAttribute });
-  /** Width in px. */
-  readonly width = input(W);
+  /** Width in px; `null` fills the container's width (Naif's). */
+  readonly width = input<number | null>(W);
   /** Height in px. */
   readonly height = input(H);
   /** What the line is ("CPU"), said before the values. */

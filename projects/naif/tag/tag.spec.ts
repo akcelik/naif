@@ -1,24 +1,51 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifTag, NaifTagAdd } from './tag';
+import { NaifTag, NaifTagAdd, NaifTagLeading } from './tag';
 
 @Component({
-  imports: [NaifTag, NaifTagAdd],
+  imports: [NaifTag, NaifTagAdd, NaifTagLeading],
   template: `
     <naif-tag class="plain">owner:ops</naif-tag>
     <naif-tag class="removable" removable (removed)="removed = removed + 1">{{ words() }}</naif-tag>
     <naif-tag class="labelled" removable label="environment production">env:prod</naif-tag>
     <naif-tag class="named" removable removeLabel="Remove filter env: prod">env:prod</naif-tag>
     <button naif-tag-add class="add" (click)="adds = adds + 1">Add</button>
-    <button naif-tag-add class="add-off" [disabledReason]="reason()" (click)="adds = adds + 1">
+    <button
+      naif-tag-add
+      class="add-off"
+      [disabled]="off()"
+      [disabledReason]="reason()"
+      (click)="adds = adds + 1"
+    >
       Add label
     </button>
+    <button naif-tag-add class="add-reason" [disabledReason]="reason()" (click)="adds = adds + 1">
+      Add
+    </button>
+    <naif-tag class="leading" [status]="status()"
+      ><span naifTagLeading class="dot"></span>APP02</naif-tag
+    >
+    <naif-tag
+      class="active"
+      interactive
+      activateLabel="Open APP02"
+      removable
+      [disabled]="tagOff()"
+      (activated)="activations = activations + 1"
+      >APP02</naif-tag
+    >
+    <naif-tag class="link" [href]="'/vms/app02'" target="_blank">APP02</naif-tag>
+    <naif-tag class="pill" shape="pill" mono>vlan:120</naif-tag>
   `,
 })
 class Host {
   words = signal('env:prod');
   reason = signal('Requires Tag Editor role');
+  off = signal(true);
+  status = signal<'neutral' | 'accent' | 'success' | 'warning' | 'critical'>('neutral');
+  tagOff = signal(false);
+  activations = 0;
   removed = 0;
   adds = 0;
 }
@@ -82,6 +109,68 @@ describe('NaifTag', () => {
     const { q } = setup();
     expect(q('naif-tag.named button').getAttribute('aria-label')).toBe('Remove filter env: prod');
   });
+
+  it('draws its status on its plate', () => {
+    const { fixture, host, q } = setup();
+    const tag = q<HTMLElement>('naif-tag.leading');
+    expect(tag.className).not.toMatch(/naif-tag--(accent|success|warning|critical)/);
+    for (const s of ['accent', 'success', 'warning', 'critical'] as const) {
+      host.status.set(s);
+      fixture.detectChanges();
+      expect(tag.classList, s).toContain(`naif-tag--${s}`);
+    }
+  });
+
+  it('puts naifTagLeading content before its words', () => {
+    const { q } = setup();
+    const body = q<HTMLElement>('naif-tag.leading .naif-tag__body');
+    expect(body.firstElementChild?.classList).toContain('dot');
+    expect(body.textContent?.trim()).toBe('APP02');
+  });
+
+  it('an interactive tag is a native button that emits activated, apart from its ×', () => {
+    const { q, host } = setup();
+    const tag = q<HTMLElement>('naif-tag.active');
+    const [body, remove] = [...tag.querySelectorAll('button')];
+    expect(body.classList).toContain('naif-tag__body');
+    expect(body.getAttribute('aria-label')).toBe('Open APP02');
+    expect(tag.classList).toContain('naif-tag--interactive');
+    body.click();
+    expect(host.activations).toBe(1);
+    expect(remove.classList).toContain('naif-tag__remove');
+    remove.click();
+    expect(host.activations, 'the × is a second target').toBe(1);
+  });
+
+  it('disabled takes the × and the action away', () => {
+    const { fixture, host, q } = setup();
+    host.tagOff.set(true);
+    fixture.detectChanges();
+    const tag = q<HTMLElement>('naif-tag.active');
+    expect(tag.querySelector('.naif-tag__remove')).toBeNull();
+    const body = tag.querySelector('button')!;
+    expect(body.getAttribute('aria-disabled')).toBe('true');
+    body.click();
+    expect(host.activations).toBe(0);
+    expect(tag.classList).not.toContain('naif-tag--interactive');
+    expect(tag.classList, 'the disabled ink').toContain('naif-tag--disabled');
+  });
+
+  it('with an href the body is a link; _blank adds rel', () => {
+    const { q } = setup();
+    const a = q<HTMLAnchorElement>('naif-tag.link a');
+    expect(a.getAttribute('href')).toBe('/vms/app02');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(a.textContent?.trim()).toBe('APP02');
+  });
+
+  it("takes UIStruct's pill and mono, and draws neither", () => {
+    const { q } = setup();
+    const tag = q<HTMLElement>('naif-tag.pill');
+    expect(tag.className).not.toMatch(/naif-tag--(pill|mono)/);
+    expect(tag.textContent?.trim()).toBe('vlan:120');
+  });
 });
 
 describe('NaifTagAdd', () => {
@@ -107,9 +196,27 @@ describe('NaifTagAdd', () => {
     add.click();
     expect(host.adds, 'the click was swallowed').toBe(0);
 
-    host.reason.set('');
+    host.off.set(false);
     fixture.detectChanges();
     expect(add.getAttribute('aria-disabled')).toBeNull();
+    add.click();
+    expect(host.adds).toBe(1);
+  });
+
+  it('disabled alone is the native attribute, as on a button', () => {
+    const { fixture, host, q } = setup();
+    host.reason.set('');
+    fixture.detectChanges();
+    const add = q<HTMLButtonElement>('button.add-off');
+    expect(add.disabled).toBe(true);
+    expect(add.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('a reason alone does not disable it (K-64)', () => {
+    const { q, host } = setup();
+    const add = q<HTMLButtonElement>('button.add-reason');
+    expect(add.getAttribute('aria-disabled')).toBeNull();
+    expect(add.classList).not.toContain('naif-tag-add--off');
     add.click();
     expect(host.adds).toBe(1);
   });

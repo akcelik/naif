@@ -17,6 +17,7 @@ import { naifDuration } from '@akcelik/naif/ledger';
  * where value and unit are one string:
  *
  *   [naifTooltip]="'Received ' + (nic.rxBps | naifRate)"
+ *   {{ vm.memBytes | naifBytes }}           UIStruct's name; naifCapacity is the same
  *   {{ task.elapsedMs | naifDuration }}     on a page, still two spans: use the parts
  */
 
@@ -97,6 +98,82 @@ export function naifSaid(parts: NaifDatagridValue | readonly NaifDatagridValue[]
   return said || '—';
 }
 
+const DECIMAL_UNITS = ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB'];
+
+/**
+ * A byte count in words (UIStruct's `strctFormatBytes`): 1024-based by
+ * default, as Naif writes a capacity — GB / TB as Windows does, three figures
+ * (K-18): "147 GB", "5.86 TB". `binary: false` counts in 1000s (kB, MB),
+ * as a disk's label does. `digits` is taken: Naif writes three figures.
+ * Not a number: "—".
+ */
+export function naifFormatBytes(
+  bytes: number,
+  options: { binary?: boolean; digits?: number; locale?: string } = {},
+): string {
+  const { binary = true, locale } = options;
+  if (!Number.isFinite(bytes)) return '—';
+  if (binary) return naifSaid(naifCapacity(bytes, locale));
+  let n = Math.abs(bytes);
+  let u = 0;
+  while (n >= 1000 && u < DECIMAL_UNITS.length - 1) {
+    n /= 1000;
+    u++;
+  }
+  if (u > 0 && u < DECIMAL_UNITS.length - 1 && n >= 999.5) {
+    n /= 1000;
+    u++;
+  }
+  return naifSaid({ value: threeFigures(Math.sign(bytes) * n, u, locale), unit: DECIMAL_UNITS[u] });
+}
+
+/**
+ * A line rate in words (UIStruct's `strctFormatRate`): "2.40 Gbit/s".
+ * `digits` is taken: Naif writes three figures.
+ */
+export function naifFormatRate(
+  bitsPerSecond: number,
+  options: { digits?: number; locale?: string } = {},
+): string {
+  return naifSaid(naifRate(bitsPerSecond, options.locale));
+}
+
+/**
+ * A duration in words (UIStruct's `strctFormatDuration`): "2 m 14 s",
+ * "1 h 06 m" — two units at most, as the ledger says it; `maxUnits: 1`
+ * keeps the larger one.
+ */
+export function naifFormatDuration(
+  ms: number,
+  options: { maxUnits?: number; locale?: string } = {},
+): string {
+  const { maxUnits = 2, locale } = options;
+  return naifSaid(naifDuration(ms, locale).slice(0, Math.max(1, maxUnits)));
+}
+
+/**
+ * A count with an SI prefix, in words (UIStruct's `strctFormatSi`):
+ * "12.4 k IOPS". `digits` is taken: Naif writes three figures.
+ */
+export function naifFormatSi(
+  value: number,
+  options: { digits?: number; unit?: string; locale?: string } = {},
+): string {
+  return naifSaid(naifSi(value, options.locale, options.unit));
+}
+
+/**
+ * `{{ bytes | naifBytes }}` → "147 GB"; `{{ bytes | naifBytes : false }}`
+ * in 1000s (UIStruct's `strctBytes`). For words, as the other pipes.
+ */
+@Pipe({ name: 'naifBytes' })
+export class NaifBytesPipe implements PipeTransform {
+  private readonly locale = inject(LOCALE_ID);
+  transform(bytes: number | null | undefined, binary = true, digits = 1): string {
+    return bytes == null ? '—' : naifFormatBytes(bytes, { binary, digits, locale: this.locale });
+  }
+}
+
 /** `{{ bytes | naifCapacity }}` → "147 GB": 1024-based, three figures, for words. */
 @Pipe({ name: 'naifCapacity' })
 export class NaifCapacityPipe implements PipeTransform {
@@ -110,7 +187,9 @@ export class NaifCapacityPipe implements PipeTransform {
 @Pipe({ name: 'naifRate' })
 export class NaifRatePipe implements PipeTransform {
   private readonly locale = inject(LOCALE_ID);
-  transform(bitsPerSecond: number | null | undefined): string {
+  /** `digits` is UIStruct's, taken: Naif writes three figures. */
+  transform(bitsPerSecond: number | null | undefined, digits = 1): string {
+    void digits;
     return bitsPerSecond == null ? '—' : naifSaid(naifRate(bitsPerSecond, this.locale));
   }
 }
@@ -119,8 +198,9 @@ export class NaifRatePipe implements PipeTransform {
 @Pipe({ name: 'naifDuration' })
 export class NaifDurationPipe implements PipeTransform {
   private readonly locale = inject(LOCALE_ID);
-  transform(ms: number | null | undefined): string {
-    return ms == null ? '—' : naifSaid(naifDuration(ms, this.locale));
+  /** `maxUnits` is UIStruct's: 1 keeps the larger unit; Naif says two at most. */
+  transform(ms: number | null | undefined, maxUnits = 2): string {
+    return ms == null ? '—' : naifFormatDuration(ms, { maxUnits, locale: this.locale });
   }
 }
 
@@ -128,7 +208,9 @@ export class NaifDurationPipe implements PipeTransform {
 @Pipe({ name: 'naifSi' })
 export class NaifSiPipe implements PipeTransform {
   private readonly locale = inject(LOCALE_ID);
-  transform(value: number | null | undefined, unit = ''): string {
+  /** `digits` is UIStruct's, taken: Naif writes three figures. */
+  transform(value: number | null | undefined, unit = '', digits = 1): string {
+    void digits;
     return value == null ? '—' : naifSaid(naifSi(value, this.locale, unit));
   }
 }

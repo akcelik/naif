@@ -1,21 +1,34 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifStat, NaifStatStrip, NaifMetricStatus } from './stat-strip';
+import type { NaifMetricStatus } from '@akcelik/naif/metric-tile';
+import { NaifStat, NaifStatStrip } from './stat-strip';
 
 @Component({
   imports: [NaifStatStrip, NaifStat],
   template: `
     <naif-stat-strip>
-      <div naif-stat label="Volumes" value="4 of 4 ready" tone="success" sub="all online"></div>
-      <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
-      <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB until the 80% limit"></div>
+      <div
+        naif-stat
+        label="Volumes"
+        value="4 of 4 ready"
+        status="success"
+        description="all online"
+      ></div>
+      <div naif-stat label="Used" [value]="1.1" unit="%" description="276 GB of 24.0 TB"></div>
+      <div
+        naif-stat
+        label="Free"
+        [value]="23.7"
+        unit="TB"
+        description="18.9 TB until the 80% limit"
+      ></div>
       <div
         naif-stat
         label="Fullest"
         [value]="2.4"
         unit="%"
-        sub="DC2.CSV.Prd.Int.T01.L001"
-        subMono
+        description="DC2.CSV.Prd.Int.T01.L001"
+        descriptionMono
       ></div>
       @if (six()) {
         <div naif-stat label="Spread" [value]="2" unit="pts" [format]="oneDecimal"></div>
@@ -24,10 +37,10 @@ import { NaifStat, NaifStatStrip, NaifMetricStatus } from './stat-strip';
         naif-stat
         label="IOPS"
         [value]="18400"
-        [tone]="tone()"
+        [status]="tone()"
         [stale]="stale()"
         [asOf]="asOf"
-        toneLabel="Watch"
+        statusLabel="Watch"
       ></div>
     </naif-stat-strip>
     <naif-stat-strip id="units" aria-label="Capacity">
@@ -105,16 +118,16 @@ describe('NaifStatStrip', () => {
     expect(nodes.textContent!.trim()).toBe('3 of 4 up');
   });
 
-  it('the sub-line is its own definition; mono for a name', () => {
+  it('the description is its own definition; mono for a name', () => {
     const { stats } = setup();
     const sub = stats()[3].querySelector('dd.naif-stat__sub')!;
     expect(sub.textContent!.trim()).toBe('DC2.CSV.Prd.Int.T01.L001');
     expect(sub.classList).toContain('naif-stat__sub--mono');
     expect(sub.querySelectorAll('wbr').length, 'it may break after each dot').toBe(6);
-    expect(stats()[5].querySelector('.naif-stat__sub'), 'no sub, no dd').toBeNull();
+    expect(stats()[5].querySelector('.naif-stat__sub'), 'no description, no dd').toBeNull();
   });
 
-  it('a tone colours the value; the state is also said in words', () => {
+  it('a status colours the value; the state is also said in words', () => {
     const { stats } = setup();
     expect(stats()[0].classList).toContain('naif-stat--success');
     expect(stats()[1].className).not.toMatch(/--(accent|success|warning|critical)/);
