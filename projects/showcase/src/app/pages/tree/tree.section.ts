@@ -4,7 +4,8 @@ import {
   NaifCard,
   NaifCardContext,
   NaifKind,
-  NaifStatusState,
+  NaifStatus,
+  NaifStatusExtra,
   NaifTree,
   NaifTreeId,
   NaifTreeNode,
@@ -67,10 +68,10 @@ const SIGNALS: NaifTreeNode[] = [
   N('Nodes', 'group', {}, [
     N('HV-DC2-N02', 'host', { count: 39 }, vms('S02', 3)),
     N('HV-DC2-N03', 'host', { count: 1 }, [
-      N('SQL-PRD-01', 'vm', { status: 'watch', statusText: 'CPU 71%' }),
+      N('SQL-PRD-01', 'vm', { status: 'warning', statusText: 'CPU 71%' }),
     ]),
     N('HV-DC2-N04', 'host', { count: 2 }, [
-      N('MQ-PRD-01', 'vm', { status: 'watch', statusText: 'Drift · 2' }),
+      N('MQ-PRD-01', 'vm', { status: 'warning', statusText: 'Drift · 2' }),
       N('BATCH-NGT-07', 'vm', { off: true }),
     ]),
     N('HV-DC2-N05', 'host', { status: 'critical', statusText: 'Unreachable' }),
@@ -78,7 +79,7 @@ const SIGNALS: NaifTreeNode[] = [
       N('CBS-APP-06', 'vm', { status: 'unknown' }),
       N('CBS-APP-07', 'vm', { status: 'unknown' }),
     ]),
-    N('HV-DC2-N07', 'host', { status: 'watch', statusText: 'Memory 74%', count: 1 }, [
+    N('HV-DC2-N07', 'host', { status: 'warning', statusText: 'Memory 74%', count: 1 }, [
       N('SQL-PRD-02', 'vm', { status: 'critical', statusText: 'Failed' }),
     ]),
   ]),
@@ -122,7 +123,7 @@ const STATES: RowState[] = [
   {
     title: 'Seçili · odak',
     note: 'İkisi birlikte: ton ve hâle.',
-    nodes: [N('SQL-PRD-01', 'vm', { status: 'watch', statusText: 'CPU 71%' })],
+    nodes: [N('SQL-PRD-01', 'vm', { status: 'warning', statusText: 'CPU 71%' })],
     state: 'focus',
     selected: 'SQL-PRD-01',
   },
@@ -202,7 +203,7 @@ if (d &gt; 0)
     {{ '{' }} leaf: !hasChildren {{ '}' }});</pre>
         <p class="nf-note">
           <b>Sinyal</b>sağda, sol 10, ara 8 · kendi durumu dolu nokta · kapalı dalda en kötü alt
-          durum halka (critical &gt; watch) · sayaç mono 12, yalnız dal kapalıyken
+          durum halka (critical &gt; warning) · sayaç mono 12, yalnız dal kapalıyken
         </p>
         <p class="nf-note">
           <b>Hâl</b>hover <code>surface-hover</code> · seçili <code>surface-selected</code> + 500 ·
@@ -452,9 +453,9 @@ if (d &gt; 0)
           ['name', 'string', '—', 'Taşarsa üç nokta, tamamı ipucunda'],
           [
             'status / statusText',
-            'NaifStatusState / string',
+            'NaifStatus | NaifStatusExtra / string',
             '—',
-            'watch, critical nokta; unknown kesik halka; söz ekran okuyucuya',
+            'warning, critical nokta; unknown kesik halka; söz ekran okuyucuya',
           ],
           ['count', 'number', '—', 'Dal kapalıyken, mono 12'],
           ['meta', 'string', '—', 'Sağda her zaman, mono: VLAN 210'],
@@ -701,7 +702,7 @@ export class TreeSection {
   };
   protected readonly failedFirst: NaifProblem = {
     kind: 'error',
-    sentence: 'VMM-DC2 did not answer. The inventory of DC2 cannot be shown.',
+    description: 'VMM-DC2 did not answer. The inventory of DC2 cannot be shown.',
     source: 'VMM-DC2',
     errorKind: 'HTTP 503',
   };
@@ -711,7 +712,7 @@ export class TreeSection {
   protected readonly signalNotes = [
     'Açık grup: halka ve sayaç yok',
     'Kapalı dal: sayaç 39',
-    'İçeride sorun: halka (watch) + sayaç',
+    'İçeride sorun: halka (warning) + sayaç',
     'Açık dal: sayaç ve halka iner',
     'Kendi durumu: dolu nokta',
     'Kapalı VM: ad geri çekilir',
@@ -732,7 +733,7 @@ export class TreeSection {
     const node = path?.at(-1) as InventoryNode | undefined;
     if (!path || !node || !(node.kind in NAIF_KINDS)) return null;
     const above = path.slice(0, -1).filter((p) => p.kind !== 'group');
-    const status: NaifStatusState = node.status ?? (node.off ? 'off' : 'ok');
+    const status: NaifStatus | NaifStatusExtra = node.status ?? (node.off ? 'off' : 'success');
     return {
       kind: node.kind as NaifKind,
       name: node.name,

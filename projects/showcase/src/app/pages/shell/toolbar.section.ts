@@ -41,7 +41,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Seçim</b><code>surface-selected</code> plakası, söz meta tipinde, sayı tablo rakamıyla;
-          × hayalet s buton
+          × flat sm buton
         </p>
         <p class="nf-note"><b>Çizgi</b><code>divided</code>: altında <code>line-rule</code></p>
         <p class="nf-note">
@@ -74,12 +74,17 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <button naif-button icon="start">Start</button>
               <button naif-button icon="stop" data-naif-state="hover">Shut down</button>
               <button naif-button icon="migrate" data-naif-state="focus">Migrate</button>
-              <button naif-button icon="trash" disabledReason="Requires Compute Operator role">
+              <button
+                naif-button
+                icon="trash"
+                disabled
+                disabledReason="Requires Compute Operator role"
+              >
                 Delete
               </button>
             </naif-toolbar>
             @if (!selected()) {
-              <button naif-button variant="quiet" size="s" (click)="selected.set(3)">
+              <button naif-button variant="flat" size="sm" (click)="selected.set(3)">
                 Select three again
               </button>
             }
@@ -98,27 +103,27 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <naif-field label="Filter hosts" labelHidden size="sm">
                 <input naif-input placeholder="Filter hosts" />
               </naif-field>
-              <button naif-button size="s" icon="filter">Filters</button>
-              <button naif-button size="s" variant="ghost" icon="refresh">Refresh</button>
+              <button naif-button size="sm" icon="filter">Filters</button>
+              <button naif-button size="sm" variant="flat" icon="refresh">Refresh</button>
             </naif-toolbar>
             <naif-toolbar aria-label="Zoom" orientation="vertical" divided>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="zoom-in"
                 iconOnly
                 aria-label="Zoom in"
               ></button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="zoom-out"
                 iconOnly
                 aria-label="Zoom out"
               ></button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="fullscreen"
                 iconOnly
                 aria-label="Fit"

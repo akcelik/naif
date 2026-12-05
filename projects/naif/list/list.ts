@@ -13,7 +13,7 @@ import {
 
 /**
  * What a row starts with — its state, its kind, its time:
- * `<naif-status naifListLead state="critical">Critical</naif-status>`,
+ * `<naif-badge naifListLead status="critical">Critical</naif-badge>`,
  * `<naif-glyph naifListLead name="vm" />`, `<time naifListLead>11:46</time>`.
  * The leads of a list share one column, so every title starts on one line.
  */
@@ -49,7 +49,7 @@ export class NaifListMeta {}
 
 /**
  * What can be done with the row's thing, at its end — a 28px button, or
- * several in one element: `<button naif-button size="s" naifListAction>
+ * several in one element: `<button naif-button size="sm" naifListAction>
  * Acknowledge</button>`. Each keeps its own tab stop.
  */
 @Directive({ selector: '[naifListAction]' })
@@ -100,11 +100,11 @@ const OWN = 'a, button, input, select, textarea, label, summary, [tabindex], [co
  * meta · action.
  *
  *   <li naif-list-item>
- *     <naif-status naifListLead state="critical">Critical</naif-status>
+ *     <naif-badge naifListLead status="critical">Critical</naif-badge>
  *     Datastore latency above 40 ms
  *     <span naifListDetail mono>DS-DC2-03</span>
  *     <span naifListMeta>11:46</span>
- *     <button naif-button size="s" naifListAction>Acknowledge</button>
+ *     <button naif-button size="sm" naifListAction>Acknowledge</button>
  *   </li>
  *
  * Every part but the title may be left out. The title and the detail wrap;
@@ -176,7 +176,7 @@ export class NaifListItem {
  *
  * A row's height is the datagrid's, in either density. Under 400px a row's
  * meta and action go under its title. With nothing to list, put the state
- * (`naif-state`) in its place, not an empty list.
+ * (`naif-empty-state`) in its place, not an empty list.
  */
 @Component({
   selector: 'ul[naif-list], ol[naif-list]',

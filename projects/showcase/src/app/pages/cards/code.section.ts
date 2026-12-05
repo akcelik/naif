@@ -62,7 +62,7 @@ const KEY =
         </p>
         <p class="nf-note">
           <b>Baş</b>band şerit, en az 40 px, altında <code>line-frame</code>; ad 12.5/500 kendi
-          harfiyle, dil LABEL <code>text-tertiary</code>; kopyala 28 px ghost, sonda
+          harfiyle, dil LABEL <code>text-tertiary</code>; kopyala 28 px flat, sonda
         </p>
         <p class="nf-note">
           <b>Metin</b>mono 12.5 <code>text-primary</code>, iç boşluk 12 16; satır numarası
@@ -109,7 +109,7 @@ const KEY =
             <p class="ask">Run these on HV-DC2-N06, as an administrator, then come back:</p>
             <naif-code [code]="join" />
             <naif-modal-footer>
-              <button naif-button variant="quiet">Cancel</button>
+              <button naif-button variant="flat">Cancel</button>
               <button naif-button variant="primary">Check HV-DC2-N06</button>
             </naif-modal-footer>
           </naif-modal>

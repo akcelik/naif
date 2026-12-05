@@ -13,7 +13,7 @@ import { provideNaifShellText } from './text';
 })
 class Host {
   readonly shown = signal(true);
-  readonly alarms = signal<NaifAlarmSummary | null>({ critical: 1, watch: 2 });
+  readonly alarms = signal<NaifAlarmSummary | null>({ critical: 1, warning: 2 });
 }
 
 const active = () => document.activeElement as HTMLElement;
@@ -50,9 +50,9 @@ describe('NaifTaskbar', () => {
     const said = () =>
       Array.from(bar().querySelectorAll('.naif-taskbar__alarms > *')).map((e) => text(e));
     expect(said()).toEqual(['Alarms', '1 critical', '2 watch']);
-    expect(alarms.querySelector('.naif-status--critical'), 'the state in its words').toBeTruthy();
-    expect(alarms.querySelector('.naif-status--watch')).toBeTruthy();
-    fixture.componentInstance.alarms.set({ critical: 0, watch: 0 });
+    expect(alarms.querySelector('.naif-badge--critical'), 'the state in its words').toBeTruthy();
+    expect(alarms.querySelector('.naif-badge--warning')).toBeTruthy();
+    fixture.componentInstance.alarms.set({ critical: 0, warning: 0 });
     settle();
     expect(said()).toEqual(['Alarms', 'None']);
   });
@@ -67,7 +67,7 @@ describe('NaifTaskbar', () => {
     settle();
     const shown = jobs();
     expect(shown.length).toBe(3);
-    expect(shown.map((j) => text(j.querySelector('naif-status')))).toEqual([
+    expect(shown.map((j) => text(j.querySelector('naif-badge')))).toEqual([
       'Live migration',
       'Storage rescan',
       'Remediation',
@@ -84,7 +84,7 @@ describe('NaifTaskbar', () => {
       'an unknown share drifts',
     ).toContain('naif-taskbar__fill--drift');
     expect(text(shown[2].querySelector('.naif-taskbar__word'))).toBe('Failed');
-    expect(shown[2].querySelector('.naif-status--critical')).toBeTruthy();
+    expect(shown[2].querySelector('.naif-badge--critical')).toBeTruthy();
     expect(text(bar().querySelector('.naif-taskbar__count')), 'the narrow counter').toBe(
       '2 running · 1 failed',
     );
@@ -139,8 +139,8 @@ describe('NaifTaskbar', () => {
     const [task, object, status, started] = Array.from(rows[0].children);
     expect(text(task.querySelector('.naif-ledger__event'))).toBe('Remediation');
     expect(text(object)).toBe('BATCH-NGT-07');
-    expect(text(status.querySelector('naif-status'))).toBe('Failed');
-    expect(status.querySelector('.naif-status--critical')).toBeTruthy();
+    expect(text(status.querySelector('naif-badge'))).toBe('Failed');
+    expect(status.querySelector('.naif-badge--critical')).toBeTruthy();
     const why = task.querySelector('.naif-ledger__detail')!;
     expect(why.classList, 'why it failed, under the task').toContain('naif-ledger__detail--failed');
     expect(text(why)).toBe('guest is powered off');

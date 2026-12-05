@@ -10,7 +10,7 @@ import {
   NaifSignInArt,
   NaifSignInBand,
   NaifSignInMeta,
-  NaifStatus,
+  NaifBadge,
   NaifTag,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -34,7 +34,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifSignInArt,
     NaifSignInBand,
     NaifSignInMeta,
-    NaifStatus,
+    NaifBadge,
     NaifTag,
   ],
   template: `
@@ -62,7 +62,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <code>fill-critical-quiet</code>, tehlikeli butonun tonu
         </p>
         <p class="nf-note">
-          <b>Dokunmatik</b>alanlar ve buton <code>size="l"</code>, 40 px: tabletten açılan ekran
+          <b>Dokunmatik</b>alanlar <code>size="l"</code>, buton <code>size="lg"</code>, 40 px:
+          tabletten açılan ekran
         </p>
         <p class="nf-note">
           <b>Erişim</b>yan <code>header</code>, şerit adlı bir <code>section</code>, resim
@@ -107,8 +108,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <input naif-input type="password" autocomplete="current-password" />
                 </naif-field>
                 <div class="actions">
-                  <button naif-button variant="primary" size="l" type="submit">Sign in</button>
-                  <button naif-button size="l" icon="key">Single sign-on</button>
+                  <button naif-button variant="primary" size="lg" type="submit">Sign in</button>
+                  <button naif-button size="lg" icon="key">Single sign-on</button>
                 </div>
                 <p class="audit">
                   <naif-icon name="shield" [size]="14" />
@@ -128,7 +129,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="window window--b">
             <naif-sign-in product="Console" glyph="cl">
-              <div naifSignInBand><naif-status state="watch">Staging</naif-status></div>
+              <div naifSignInBand><naif-badge status="warning">Staging</naif-badge></div>
               <div naifSignInAbout>
                 <p>One console for the estate; every change it makes is recorded.</p>
               </div>
@@ -150,8 +151,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   />
                 </naif-field>
                 <div class="actions">
-                  <button naif-button variant="primary" size="l" type="submit">Verify</button>
-                  <button naif-button variant="quiet" size="l">Use a recovery code</button>
+                  <button naif-button variant="primary" size="lg" type="submit">Verify</button>
+                  <button naif-button variant="flat" size="lg">Use a recovery code</button>
                 </div>
               </form>
             </naif-sign-in>

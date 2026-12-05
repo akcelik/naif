@@ -6,7 +6,7 @@ import {
   NaifPopover,
   NaifPopoverPlacement,
   NaifPopoverTrigger,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -24,7 +24,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifInput,
     NaifPopover,
     NaifPopoverTrigger,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="popover" aria-labelledby="popover-h">
@@ -65,17 +65,17 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <button naif-button icon="alarm">3 alarms</button>
               <naif-popover inline ariaLabel="Active alarms">
                 <div class="alarm">
-                  <naif-status state="critical">CSV-02 is 94% full</naif-status>
+                  <naif-badge status="critical">CSV-02 is 94% full</naif-badge>
                 </div>
                 <div class="alarm">
-                  <naif-status state="watch">HV-DC2-N04 memory 88%</naif-status>
+                  <naif-badge status="warning">HV-DC2-N04 memory 88%</naif-badge>
                 </div>
                 <div class="alarm">
-                  <naif-status state="watch">Certificate expires in 9 days</naif-status>
+                  <naif-badge status="warning">Certificate expires in 9 days</naif-badge>
                 </div>
                 <div class="actions">
-                  <button naif-button size="s" variant="quiet">Acknowledge all</button>
-                  <button naif-button size="s">Open alarms</button>
+                  <button naif-button size="sm" variant="flat">Acknowledge all</button>
+                  <button naif-button size="sm">Open alarms</button>
                 </div>
               </naif-popover>
             </div>
@@ -86,8 +86,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <input naif-input value="SQL-PRD-01" />
                 </naif-field>
                 <div class="actions">
-                  <button naif-button size="s" variant="quiet">Cancel</button>
-                  <button naif-button size="s" variant="primary">Rename</button>
+                  <button naif-button size="sm" variant="flat">Cancel</button>
+                  <button naif-button size="sm" variant="primary">Rename</button>
                 </div>
               </naif-popover>
             </div>
@@ -126,10 +126,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <input naif-input [value]="name()" (input)="draft = $any($event.target).value" />
             </naif-field>
             <div class="actions">
-              <button naif-button size="s" variant="quiet" (click)="renaming.set(false)">
+              <button naif-button size="sm" variant="flat" (click)="renaming.set(false)">
                 Cancel
               </button>
-              <button naif-button size="s" variant="primary" (click)="rename()">Rename</button>
+              <button naif-button size="sm" variant="primary" (click)="rename()">Rename</button>
             </div>
           </naif-popover>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>

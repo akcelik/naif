@@ -37,7 +37,7 @@ import {
   NaifShellView,
   NaifStatStrip,
   NaifStat,
-  NaifStatus,
+  NaifBadge,
   NaifTab,
   NaifTabs,
   NaifTaskRef,
@@ -203,7 +203,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifField,
     NaifInput,
     NaifIcon,
-    NaifStatus,
+    NaifBadge,
     NaifBreadcrumb,
     NaifPageHeader,
     NaifTabs,
@@ -231,13 +231,13 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           <naif-field naifShellSearch label="Search" labelHidden unit="Ctrl K">
             <input naif-input type="search" placeholder="Search objects, tasks and settings" />
           </naif-field>
-          <button naif-button class="jobs" variant="ghost" size="s" (click)="tasks.showPanel(true)">
-            <naif-status state="info">{{ runningWords() }}</naif-status>
+          <button naif-button class="jobs" variant="flat" size="sm" (click)="tasks.showPanel(true)">
+            <naif-badge status="accent">{{ runningWords() }}</naif-badge>
           </button>
           <button
             naif-button
             class="bell"
-            variant="ghost"
+            variant="flat"
             icon="bell"
             aria-label="Notifications, 1 critical"
             naifTooltip="Notifications"
@@ -247,8 +247,8 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           <button
             naif-button
             class="user"
-            variant="ghost"
-            size="s"
+            variant="flat"
+            size="sm"
             icon="user"
             aria-label="ops-compute"
             [naifDropdownTrigger]="userMenu"
@@ -307,11 +307,11 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             [context]="selected().path[0] ?? ''"
             [heading]="selected().name"
           >
-            <naif-status state="ok">Online</naif-status>
+            <naif-badge status="success">Online</naif-badge>
             <button naif-button icon="refresh" (click)="rescan()">Rescan</button>
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="More actions"
@@ -343,7 +343,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
         }
       </div>
       @if (taskbar()) {
-        <footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>
+        <footer naif-taskbar [alarms]="{ critical: 1, warning: 2 }"></footer>
       }
       @if (stack()) {
         <naif-toast-outlet />
@@ -431,7 +431,7 @@ export class InventoryShell implements OnInit {
     { id: 'overview', label: 'Overview' },
     { id: 'configuration', label: 'Configuration' },
     { id: 'related', label: 'Related objects', count: 4 },
-    { id: 'alarms', label: 'Alarms', count: 1, countTone: 'watch' },
+    { id: 'alarms', label: 'Alarms', count: 1, countTone: 'warning' },
     { id: 'activity', label: 'Activity history' },
   ];
   protected readonly tab = signal<string | null>('overview');
@@ -552,7 +552,7 @@ export class InventoryShell implements OnInit {
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [NaifTasks],
   imports: [NaifTaskbar],
-  template: `<footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>`,
+  template: `<footer naif-taskbar [alarms]="{ critical: 1, warning: 2 }"></footer>`,
   styles: `
     :host {
       display: flex;
@@ -835,7 +835,7 @@ export class TaskbarSample {
         of="NaifTaskbar · NaifTasks"
         [rows]="[
           ['footer[naif-taskbar]', 'component', '—', 'Son 3 iş, alarm özeti, panel; label Tasks'],
-          ['alarms', '{ critical, watch } | null', 'null', 'Sağdaki özet'],
+          ['alarms', '{ critical, warning } | null', 'null', 'Sağdaki özet'],
           [
             'NaifTasks',
             'service',

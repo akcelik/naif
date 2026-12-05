@@ -79,7 +79,7 @@ describe('NaifHeatmap', () => {
     expect(tone(2)).toBe('naif-heatmap__cell--l2');
     expect(tone(3)).toBe('naif-heatmap__cell--l3');
     expect(tone(4)).toBe('naif-heatmap__cell--l4');
-    expect(tone(5)).toBe('naif-heatmap__cell--watch');
+    expect(tone(5)).toBe('naif-heatmap__cell--warning');
     expect(tone(6)).toBe('naif-heatmap__cell--critical');
     // No data: an empty box, never a quiet value.
     expect(tone(7)).toBe('naif-heatmap__cell--none');
@@ -92,7 +92,7 @@ describe('NaifHeatmap', () => {
     expect(tone(6)).toBe('naif-heatmap__cell--l4');
     host.status.set('warning');
     fixture.detectChanges();
-    expect(tone(6)).toBe('naif-heatmap__cell--watch');
+    expect(tone(6)).toBe('naif-heatmap__cell--warning');
     host.status.set('critical');
     fixture.detectChanges();
     expect(map.classList).toContain('naif-heatmap--critical');
@@ -130,6 +130,6 @@ describe('NaifHeatmap', () => {
     const { el } = setup();
     const empty = el.querySelector('naif-heatmap.empty') as HTMLElement;
     expect(empty.querySelector('.naif-heatmap__plot')).toBeNull();
-    expect(empty.querySelector('naif-state')?.textContent).toContain('Nothing measured.');
+    expect(empty.querySelector('naif-empty-state')?.textContent).toContain('Nothing measured.');
   });
 });

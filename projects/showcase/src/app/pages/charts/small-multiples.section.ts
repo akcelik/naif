@@ -190,7 +190,12 @@ function volumes(): NaifChartSeries[] {
           ['series', 'NaifChartSeries[]', '[]', 'Her seri bir hücre; ham örnekler'],
           ['unit', 'percent | bytes', 'percent', 'Bütün hücrelerde tek ölçek'],
           ['threshold', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
-          ['thresholdLevel', 'watch | critical', 'watch', 'Aşan değerin rengi'],
+          [
+            'thresholdLevel',
+            'accent | success | warning | critical',
+            'warning',
+            'Aşan değerin rengi',
+          ],
           ['range', '24h | 7d | 30d', '24h', 'Aralık; örnekleme zaman serisiyle aynı'],
           [
             'now / interval / staleFrom',

@@ -58,7 +58,9 @@ function moment(at: Date): { short: string; full: string } {
           <div class="pairs" inert aria-hidden="true">
             <span class="pair">
               <span class="naif-tooltip naif-tooltip--inline">Requires Compute Operator role</span>
-              <button naif-button disabledReason="Requires Compute Operator role">Turn off</button>
+              <button naif-button disabled disabledReason="Requires Compute Operator role">
+                Turn off
+              </button>
             </span>
             <span class="pair">
               <span class="naif-tooltip naif-tooltip--inline mono">{{ bytes }}</span>
@@ -81,13 +83,18 @@ function moment(at: Date): { short: string; full: string } {
           <div class="live">
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="refresh"
               iconOnly
               aria-label="Rescan"
               naifTooltip="Rescan all CSVs"
             ></button>
-            <button naif-button icon="stop" disabledReason="Requires Compute Operator role">
+            <button
+              naif-button
+              icon="stop"
+              disabled
+              disabledReason="Requires Compute Operator role"
+            >
               Turn off
             </button>
             <span class="value value--more" tabindex="0" [naifTooltip]="bytes"

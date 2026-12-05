@@ -111,7 +111,7 @@ const CELLS: NaifMatrixCell[] = [
       <app-demo
         letter="B"
         heading="Dar alan"
-        description="Kolonlar sığmayınca her satır bir blok olur, her hücre kendi cümlesini yazar: ekran okuyucunun duyduğu cümlenin aynısı. Yanında satırı olmayan matris: naif-state, matrisin yerinde."
+        description="Kolonlar sığmayınca her satır bir blok olur, her hücre kendi cümlesini yazar: ekran okuyucunun duyduğu cümlenin aynısı. Yanında satırı olmayan matris: naif-empty-state, matrisin yerinde."
       >
         <ng-template>
           <div class="pair">
@@ -163,7 +163,7 @@ const CELLS: NaifMatrixCell[] = [
           ['navigable', 'boolean', 'false', 'grid; oklar, Home/End, Ctrl+Home/End, Enter'],
           ['selected', 'model<{ row, col } | null>', 'null', 'Seçili hücre'],
           ['legend', 'boolean', 'false', 'Verideki durumların anahtarı'],
-          ['emptyText', 'string', 'No checks to show.', 'naif-state'],
+          ['emptyText', 'string', 'No checks to show.', 'naif-empty-state'],
           ['(cellActivate)', 'NaifMatrixCellEvent', '—', '{ row, col, state, cell }'],
         ]"
       />

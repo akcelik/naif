@@ -71,8 +71,8 @@ const STEP = 10;
       <span class="naif-shell-nav__tools" [attr.lang]="text.lang">
         <button
           naif-button
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="target"
           iconOnly
           [attr.aria-label]="text.reveal"
@@ -81,8 +81,8 @@ const STEP = 10;
         ></button>
         <button
           naif-button
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="collapse"
           iconOnly
           [attr.aria-label]="text.collapseAll"
@@ -91,8 +91,8 @@ const STEP = 10;
         ></button>
         <button
           naif-button
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="panel"
           iconOnly
           [attr.aria-label]="collapseLabel()"
@@ -155,7 +155,7 @@ const STEP = 10;
         border-inline-end: 1px solid var(--nf-line-frame);
         background: var(--nf-surface-sheet);
       }
-      /* The band head: the view's name, the two ghost tools. */
+      /* The band head: the view's name, the two flat tools. */
       .naif-shell-nav__band {
         display: flex;
         flex: none;

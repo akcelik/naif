@@ -119,7 +119,7 @@ interface TriggerState {
             <span
               >value <code>{{ policy.value ?? 'null' }}</code></span
             >
-            <button naif-button size="s" type="button" (click)="toggleLock()">
+            <button naif-button size="sm" type="button" (click)="toggleLock()">
               {{ locked() ? 'Enable' : 'Disable' }}
             </button>
           </div>
@@ -188,7 +188,7 @@ interface TriggerState {
             </naif-field>
           </div>
           <div class="readout">
-            <button naif-button size="s" type="button" (click)="refetch()">Reload</button>
+            <button naif-button size="sm" type="button" (click)="refetch()">Reload</button>
           </div>
         </ng-template>
       </app-demo>

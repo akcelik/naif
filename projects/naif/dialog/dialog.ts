@@ -127,7 +127,7 @@ const FOOTER_STYLES = `
  *     <p>A checkpoint saves the state, data and configuration of SQL-PRD-01.</p>
  *     <naif-field label="Name"><input naif-input /></naif-field>
  *     <ng-container naifModalFooter>
- *       <button naif-button variant="quiet" (click)="creating = false">Cancel</button>
+ *       <button naif-button variant="flat" (click)="creating = false">Cancel</button>
  *       <button naif-button variant="primary" (click)="create()">Create checkpoint</button>
  *     </ng-container>
  *   </naif-modal>
@@ -210,8 +210,8 @@ const FOOTER_STYLES = `
           <button
             naif-button
             class="naif-modal__close"
-            variant="ghost"
-            size="s"
+            variant="flat"
+            size="sm"
             icon="close"
             iconOnly
             data-naif-modal-close

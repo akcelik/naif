@@ -52,7 +52,7 @@ export interface NaifChartText {
   loadingLine: string;
   /** The band's word while new data is on its way. */
   refreshing: string;
-  /** The band's quiet button after a refresh failed. */
+  /** The band's flat button after a refresh failed. */
   retry: string;
   refreshingLine: string;
   /** The sentence in place of the plot when there is nothing to draw. */

@@ -10,7 +10,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 
 /**
- * A 28px ghost button that puts a value on the clipboard (spec §8, §13):
+ * A 28px flat button that puts a value on the clipboard (spec §8, §13):
  * the copy icon turns to a check once it is there, and a polite live region
  * says so to assistive technology, until the hand moves on.
  *
@@ -28,8 +28,8 @@ import { NaifButton } from '@akcelik/naif/button';
   imports: [NaifButton],
   template: `<button
       naif-button
-      variant="ghost"
-      size="s"
+      variant="flat"
+      size="sm"
       iconOnly
       [icon]="copied() ? 'check' : 'copy'"
       [attr.aria-label]="label() || words.copy('')"

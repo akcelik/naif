@@ -52,10 +52,10 @@ describe('NaifReadonly', () => {
     );
   });
 
-  it('copy is a named ghost button that puts the value on the clipboard', async () => {
+  it('copy is a named flat button that puts the value on the clipboard', async () => {
     const { fixture, item } = setup();
     const button = item('id').querySelector('button') as HTMLButtonElement;
-    expect(button.classList).toContain('naif-button--ghost');
+    expect(button.classList).toContain('naif-button--flat');
     expect(button.getAttribute('type')).toBe('button');
     expect(button.getAttribute('aria-label'), 'named after the label').toBe('Copy Volume group');
     const said = item('id').querySelector('[aria-live]') as HTMLElement;

@@ -7,6 +7,7 @@
  */
 import { InjectionToken, Provider } from '@angular/core';
 import { ɵnaifIsEmpty as naifIsEmpty } from '@akcelik/naif/core';
+import type { NaifStatus } from '@akcelik/naif/status';
 
 /** A row's identity as a page writes it: what selection, focus and live updates hold on to. */
 export type NaifDatagridId = string | number;
@@ -19,12 +20,12 @@ export type NaifDatagridId = string | number;
 export type NaifRowId<T = any> = string | ((row: T) => unknown);
 
 /**
- * A cell's or a row's tone (spec §9, §12). Colour is state: `watch` and
+ * A cell's or a row's tone (spec §9, §12). Colour is state: `warning` and
  * `critical` when a threshold is passed (500 weight), `accent` for what waits
  * on the user ("not applied", 500), `muted` for what is closed or stale
  * (`text-tertiary`).
  */
-export type NaifDatagridTone = 'muted' | 'accent' | 'watch' | 'critical';
+export type NaifDatagridTone = 'muted' | 'accent' | 'warning' | 'critical';
 
 export type NaifDatagridSortDir = 'asc' | 'desc';
 
@@ -125,7 +126,7 @@ export interface NaifDatagridColumn<T = any> {
   tone?: (row: T) => NaifDatagridTone | null | undefined;
   /** A 48px meter before the value, a percentage 0–100 (spec §9). */
   meter?: boolean;
-  /** Where the value turns `watch`: the meter's notch. Policy data, from the API. */
+  /** Where the value turns `warning`: the meter's notch. Policy data, from the API. */
   threshold?: number | ((row: T) => number | null | undefined);
   /** A `line-row` on its start side, as the first column of a group has, without a group header. */
   separated?: boolean;
@@ -255,7 +256,7 @@ export interface NaifDatagridGroup {
   /** Shown instead of the raw value. */
   label?: string;
   /** Colours the label and the count: colour is state. */
-  status?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+  status?: NaifStatus;
   /** One quiet line after the count. */
   note?: string;
   /** Starts folded. */
@@ -318,15 +319,15 @@ export interface NaifDatagridScope<T = any> {
   id: string;
   label: string;
   count?: number;
-  tone?: 'watch' | 'critical';
+  tone?: 'warning' | 'critical';
   predicate?: (row: T) => boolean;
 }
 
-/** An action on the selection, in the band (spec §12). `danger` is the destructive one. */
+/** An action on the selection, in the band (spec §12). `critical` is the destructive one. */
 export interface NaifDatagridBulkAction {
   id: string;
   label: string;
-  tone?: 'default' | 'danger';
+  tone?: 'default' | 'critical';
   /** Not allowed, and why: stays on screen, `aria-disabled`, the reason in its tooltip. */
   disabledReason?: string;
 }

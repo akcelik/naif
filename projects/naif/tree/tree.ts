@@ -25,7 +25,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifDropdown } from '@akcelik/naif/menu';
-import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_KINDS } from '@akcelik/naif/glyph';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
@@ -97,10 +97,10 @@ interface Drawn {
   active: boolean;
   state: string | null;
   /** The signal's mark: a filled dot, a ring (trouble inside), a dashed ring (unknown). */
-  mark: 'watch' | 'critical' | 'unknown' | null;
+  mark: 'warning' | 'critical' | 'unknown' | null;
   ring: boolean;
   /** A closed branch with its own state and worse below it: that worse, as a ring beside (D-1). */
-  inside: 'watch' | 'critical' | null;
+  inside: 'warning' | 'critical' | null;
   /** An open lazy branch whose children are asked for: `aria-busy`. */
   busy: boolean;
   /** The object has a menu (a row action is given; not a group, not a waiting line). */
@@ -140,7 +140,7 @@ interface Drawn {
  *   after the last key; the matches and their ancestors show, the ancestors
  *   held open; the match is a `<mark>`. Nothing found: the state
  *   component's no-match line (spec §19), "No objects match “x”." with a
- *   quiet "Clear filter", in the tree's own words (`NAIF_TREE_TEXT`),
+ *   flat "Clear filter", in the tree's own words (`NAIF_TREE_TEXT`),
  *   said politely.
  * - Only the rows in view are drawn (a scroll area of its own,
  *   `overscroll-behavior: contain`). Give the tree a height — or let a
@@ -161,18 +161,19 @@ interface Drawn {
   selector: 'naif-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifIcon, NaifState, NaifTreeName, NgTemplateOutlet],
+  imports: [NaifIcon, NaifEmptyState, NaifTreeName, NgTemplateOutlet],
   providers: [{ provide: NAIF_TREE_ROW_MENU, useFactory: () => signal<NaifDropdown | null>(null) }],
-  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifTreeStateText }],
+  viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifTreeStateText }],
   template: `@if (problemLine(); as p) {
       <div class="naif-tree__problem">
-        <naif-state
-          [state]="p.kind === 'partial' ? 'partial' : 'stale'"
+        <naif-empty-state
+          [titleLevel]="null"
+          [variant]="p.kind === 'partial' ? 'partial' : 'stale'"
           noun="objects"
           [source]="p.source ?? ''"
           [since]="p.since ?? null"
           [asOf]="p.asOf ?? null"
-          [sentence]="p.sentence ?? ''"
+          [description]="p.description ?? ''"
           [retryable]="p.retryable ?? true"
           [live]="false"
           (retry)="retry.emit()"
@@ -311,10 +312,11 @@ interface Drawn {
     <div class="naif-tree__none" [attr.lang]="text.lang" aria-live="polite">
       @if (!nodes().length && problem()?.kind === 'error') {
         @let p = problem()!;
-        <naif-state
-          state="error"
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="error"
           noun="objects"
-          [sentence]="p.sentence ?? ''"
+          [description]="p.description ?? ''"
           [source]="p.source ?? ''"
           [errorKind]="p.errorKind ?? ''"
           [requestId]="p.requestId ?? ''"
@@ -323,8 +325,9 @@ interface Drawn {
           (retry)="retry.emit()"
         />
       } @else if (!rows().length && queryText()) {
-        <naif-state
-          state="no-match"
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="no-match"
           noun="objects"
           [query]="queryText()"
           [live]="false"
@@ -518,7 +521,7 @@ interface Drawn {
       /* The objects' menu, for the pointer (D-5): a quiet ⋯ at the row's end,
          on the row under the pointer and on the active one; never a tab
          stop — the tree is one, and Shift+F10 opens the menu there. Felt,
-         not drawn: a plate on hover, as a ghost button (K-7). */
+         not drawn: a plate on hover, as a flat button (K-7). */
       .naif-tree__more {
         display: none;
         flex: none;
@@ -556,7 +559,7 @@ interface Drawn {
         background: var(--naif-tree-mark);
         --naif-tree-mark: var(--nf-text-tertiary);
       }
-      .naif-tree__dot--watch {
+      .naif-tree__dot--warning {
         --naif-tree-mark: var(--nf-status-watch);
       }
       .naif-tree__dot--critical {
@@ -838,12 +841,12 @@ export class NaifTree {
       let said = node.off ? this.text.off : '';
       const own = naifTreeSeverity(node.status);
       if (own) {
-        mark = node.status as 'watch' | 'critical' | 'unknown';
+        mark = node.status as 'warning' | 'critical' | 'unknown';
         said += this.text.state(node.statusText || this.text.stateWords[mark]);
         // A closed node keeps its own state and still says what worse is
         // under it (D-1; UIStruct d2f0515): the ring stands beside the dot.
         if (row.branch && !row.open && row.worst > own && row.worst >= 2) {
-          inside = row.worst === 3 ? 'critical' : 'watch';
+          inside = row.worst === 3 ? 'critical' : 'warning';
           said += this.text.issueInside;
         }
       } else if (row.branch && !row.open && row.worst === 1) {
@@ -851,7 +854,7 @@ export class NaifTree {
         mark = 'unknown';
         said += this.text.unknownInside;
       } else if (row.branch && !row.open && row.worst) {
-        mark = row.worst === 3 ? 'critical' : 'watch';
+        mark = row.worst === 3 ? 'critical' : 'warning';
         ring = true;
         said += this.text.issueInside;
       }

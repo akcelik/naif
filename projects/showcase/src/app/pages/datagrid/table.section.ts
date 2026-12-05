@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  NaifStatus,
+  NaifBadge,
   NaifTable,
   NaifCellDef,
   NaifColumn,
@@ -14,7 +14,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 const HOSTS: NaifRow[] = [
   {
     name: 'HV-DC2-N01',
-    state: 'ok',
+    state: 'success',
     said: 'Up',
     vms: 18,
     memory: 412_316_860_416,
@@ -22,7 +22,7 @@ const HOSTS: NaifRow[] = [
   },
   {
     name: 'HV-DC2-N02',
-    state: 'watch',
+    state: 'warning',
     said: 'Paused',
     vms: 22,
     memory: 498_216_206_336,
@@ -30,7 +30,7 @@ const HOSTS: NaifRow[] = [
   },
   {
     name: 'HV-DC2-N03',
-    state: 'ok',
+    state: 'success',
     said: 'Up',
     vms: 9,
     memory: 201_863_462_912,
@@ -43,7 +43,7 @@ const HOSTS: NaifRow[] = [
 @Component({
   selector: 'app-table-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifTable, NaifCellDef, NaifStatus],
+  imports: [Demo, ApiTable, NaifTable, NaifCellDef, NaifBadge],
   template: `
     <section class="component" id="table" aria-labelledby="table-h">
       <div class="component__label nf-cetvel" lang="en">§12 · Table</div>
@@ -78,7 +78,7 @@ const HOSTS: NaifRow[] = [
       <app-demo
         letter="A"
         heading="Hostlar"
-        description="Dört kolon, dört satır. Ad satırın başlığı; durum kendi şablonuyla Naif status; bellek kapasite olarak, değer ve birim ayrı; build mono. Boş bellek sessiz bir çizgidir. hover açık: imlecin altındaki satır tonunu değiştirir; ikinci satır data-naif-state ile sabit."
+        description="Dört kolon, dört satır. Ad satırın başlığı; durum kendi şablonuyla Naif badge; bellek kapasite olarak, değer ve birim ayrı; build mono. Boş bellek sessiz bir çizgidir. hover açık: imlecin altındaki satır tonunu değiştirir; ikinci satır data-naif-state ile sabit."
       >
         <ng-template>
           <naif-table
@@ -89,7 +89,7 @@ const HOSTS: NaifRow[] = [
             [rowState]="hoverSecond"
           >
             <ng-template naifCell="state" let-value="value" let-row="row">
-              <naif-status [state]="$any(value)">{{ row['said'] }}</naif-status>
+              <naif-badge [status]="$any(value)">{{ row['said'] }}</naif-badge>
             </ng-template>
             <ng-template naifCell="memory" let-value="value">
               @if (value !== null) {
@@ -147,7 +147,7 @@ const HOSTS: NaifRow[] = [
           ['hover', 'boolean', 'false', 'İmlecin altındaki satır surface-hover'],
           ['striped', 'boolean', 'false', 'UIStruct API’si; çizmez (K-53)'],
           ['loading', 'boolean', 'false', 'Başlık altında çizgi; satır yoksa Loading items…'],
-          ['emptyText', 'string', 'No data', 'Satır yokken naif-state'],
+          ['emptyText', 'string', 'No data', 'Satır yokken naif-empty-state'],
           ['label', 'string', 'Table', 'Tablonun adı'],
           ['rowState', '(row, i) => hover | null', 'null', 'Belge için sabit hâl'],
           [

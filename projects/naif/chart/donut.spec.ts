@@ -14,7 +14,7 @@ import { NaifDonut, NaifDonutSegment } from './donut';
 })
 class Host {
   segments = signal<NaifDonutSegment[]>([
-    { value: 33, label: 'Running', status: 'ok' },
+    { value: 33, label: 'Running', status: 'success' },
     { value: 8, label: 'Stopped' },
     { value: 3, label: 'Saved' },
     { value: 0, label: 'Failed', status: 'critical' },
@@ -50,7 +50,7 @@ describe('NaifDonut', () => {
   it('draws a slice for each part with something in it, a state’s colour or the next ink', () => {
     const { arcs } = setup();
     expect(arcs().length).toBe(3);
-    expect(arcs()[0].classList).toContain('naif-donut__arc--ok');
+    expect(arcs()[0].classList).toContain('naif-donut__arc--success');
     expect(arcs()[1].classList).toContain('naif-donut__arc--ink-1');
     expect(arcs()[2].classList).toContain('naif-donut__arc--ink-2');
   });

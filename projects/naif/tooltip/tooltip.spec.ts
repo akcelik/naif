@@ -16,11 +16,12 @@ import { NaifTooltip, NaifTooltipPosition, NaifTooltips } from './tooltip';
     <button
       id="both"
       naif-button
-      variant="ghost"
+      variant="flat"
       icon="power"
       iconOnly
       aria-label="Shut down"
       naifTooltip="Shut down"
+      disabled
       disabledReason="Requires Compute Operator role"
     ></button>
     <button id="named" aria-label="Storage" naifTooltip="Storage">S</button>
@@ -308,6 +309,7 @@ describe('NaifTooltip', () => {
       naif-button
       naifTooltip="Shut down"
       tooltipPosition="bottom"
+      disabled
       disabledReason="Requires Compute Operator role"
     >
       Shut down

@@ -15,7 +15,7 @@ import { NaifAlert, NaifAlertActions, NaifAlertType } from './advisory';
       (closed)="closings = closings + 1"
     >
       No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
-      <span naifAlertActions><button naif-button variant="quiet">Assign policy</button></span>
+      <span naifAlertActions><button naif-button variant="flat">Assign policy</button></span>
     </naif-alert>
     <naif-alert id="plain">Witness disk is on the same CSV as the VMs.</naif-alert>
   `,

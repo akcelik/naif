@@ -123,7 +123,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ],
           ['live', 'boolean', 'false', 'Zincirde vuruş yürür; azaltılmış harekette durur'],
           ['direction', 'forward | reverse | both', 'forward', 'Trafiğin yönü: ok ve vuruş'],
-          ['status', 'NaifStatusState | null', 'null', 'Zincirin rengi; yoksa mürekkep'],
+          ['status', 'NaifStatus | null', 'null', 'Zincirin rengi; yoksa mürekkep'],
           ['orientation', 'horizontal | vertical', 'horizontal', 'Zincirin ekseni'],
           ['label', 'string', '—', 'Altındaki söz; özetin parçası'],
           ['navigable', 'boolean', 'false', 'Tek sekme durağı, oklarla gezinme, seçme'],
@@ -160,8 +160,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
 })
 export class FlowSection {
   protected readonly pair: NaifFlowNode[] = [
-    { id: 'n1', label: 'SQL-PRD-01', role: 'Primary', status: 'ok' },
-    { id: 'n2', label: 'SQL-DR-01', role: 'Replica', status: 'ok' },
+    { id: 'n1', label: 'SQL-PRD-01', role: 'Primary', status: 'success' },
+    { id: 'n2', label: 'SQL-DR-01', role: 'Replica', status: 'success' },
   ];
   protected readonly pipeline: NaifFlowNode[] = [
     { id: 'a', label: 'Snapshot' },
@@ -178,12 +178,12 @@ export class FlowSection {
   ];
   protected readonly nodes: NaifFlowNode[] = [
     { id: 'h5', label: 'HV-DC2-N05', sublabel: '12 VMs', status: 'critical', column: 0 },
-    { id: 'h1', label: 'HV-DC2-N01', sublabel: '+5 VMs, memory 81%', status: 'watch', column: 1 },
+    { id: 'h1', label: 'HV-DC2-N01', sublabel: '+5 VMs, memory 81%', status: 'warning', column: 1 },
     { id: 'h2', label: 'HV-DC2-N02', sublabel: '+4 VMs, memory 66%', column: 1 },
     { id: 'h3', label: 'HV-DC2-N03', sublabel: '+3 VMs, memory 59%', column: 1 },
   ];
   protected readonly edges: NaifFlowEdge[] = [
-    { from: 'h5', to: 'h1', label: '5 VMs · live migration', status: 'watch' },
+    { from: 'h5', to: 'h1', label: '5 VMs · live migration', status: 'warning' },
     { from: 'h5', to: 'h2', label: '4 VMs' },
     { from: 'h5', to: 'h3', label: '3 VMs', style: 'dashed' },
   ];

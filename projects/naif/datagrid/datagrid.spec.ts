@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/menu';
 import { NaifProblem } from '@akcelik/naif/state';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDatagrid } from './datagrid';
 import { NaifDatagridLabels, provideNaifDatagridText } from './datagrid-text';
@@ -83,7 +83,7 @@ const COLUMNS: NaifDatagridColumn<Vm>[] = [
 const SCOPES: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
-  { id: 'off', label: 'Stopped', tone: 'watch', predicate: (r) => r.state === 'Off' },
+  { id: 'off', label: 'Stopped', tone: 'warning', predicate: (r) => r.state === 'Off' },
 ];
 
 @Component({
@@ -109,7 +109,7 @@ const SCOPES: NaifDatagridScope<Vm>[] = [
       (selectionChange)="changes.push($event)"
       [bulkActions]="[
         { id: 'migrate', label: 'Live migrate' },
-        { id: 'shutdown', label: 'Shut down', tone: 'danger' },
+        { id: 'shutdown', label: 'Shut down', tone: 'critical' },
         { id: 'remove', label: 'Remove', disabledReason: 'Requires Compute Admin role' },
       ]"
       (bulkAction)="bulk.push($event)"
@@ -260,7 +260,7 @@ class Short {
 
 /** A grid whose read fails, or answers in part (review R-29). */
 @Component({
-  imports: [NaifDatagrid, NaifCellDef, NaifStatus],
+  imports: [NaifDatagrid, NaifCellDef, NaifBadge],
   template: `<naif-datagrid
     ariaLabel="Virtual machines"
     noun="virtual machines"
@@ -271,7 +271,7 @@ class Short {
     (retry)="retried = retried + 1"
   >
     <ng-template naifCell="state" let-vm>
-      <naif-status [state]="vm.state === 'Off' ? 'off' : 'ok'">{{ vm.state }}</naif-status>
+      <naif-badge [status]="vm.state === 'Off' ? 'off' : 'success'">{{ vm.state }}</naif-badge>
     </ng-template>
   </naif-datagrid>`,
 })
@@ -631,7 +631,7 @@ describe('NaifDatagrid', () => {
       expect(name.querySelector('.naif-datagrid__sub')?.textContent).toBe('Windows Server 2022');
     });
 
-    it('draws a meter with its value; past the threshold only that cell turns watch', () => {
+    it('draws a meter with its value; past the threshold only that cell turns warning', () => {
       const { rows } = setup();
       const breach = rows()[2];
       const cells = breach.querySelectorAll<HTMLElement>('th, td');
@@ -640,9 +640,9 @@ describe('NaifDatagrid', () => {
       expect(meter.getAttribute('aria-label')).toBe('CPU');
       expect(meter.getAttribute('aria-valuetext'), 'said in words too').toContain('above');
       expect(cells[5].textContent).toContain('71%');
-      expect(cells[5].classList).toContain('naif-datagrid__tone--watch');
+      expect(cells[5].classList).toContain('naif-datagrid__tone--warning');
       expect(
-        [...cells].filter((c) => c.classList.contains('naif-datagrid__tone--watch')),
+        [...cells].filter((c) => c.classList.contains('naif-datagrid__tone--warning')),
         'only that cell',
       ).toHaveLength(1);
     });
@@ -650,7 +650,7 @@ describe('NaifDatagrid', () => {
     it('says a breach in a plain number cell in words for assistive technology', () => {
       const { rows } = setup((h) => h.rows.set([make(1, { memory: 128 })]));
       const cell = rows()[0].querySelectorAll('td')[5];
-      expect(cell.classList).toContain('naif-datagrid__tone--watch');
+      expect(cell.classList).toContain('naif-datagrid__tone--warning');
       expect(cell.querySelector('.naif-datagrid__sr')?.textContent).toContain('threshold of 64');
     });
 
@@ -785,7 +785,7 @@ describe('NaifDatagrid', () => {
         'Running4',
         'Stopped1',
       ]);
-      expect(segments[2].classList).toContain('naif-segmented__segment--watch');
+      expect(segments[2].classList).toContain('naif-segmented__segment--warning');
     });
 
     it('filters and searches the rows, and goes back to the first page', () => {
@@ -883,9 +883,9 @@ describe('NaifDatagrid', () => {
       const { grid } = setup((h) => h.rows.set([]));
       const message = grid.querySelector('.naif-datagrid__message')!;
       expect(message.textContent?.trim()).toBe('No virtual machines yet');
-      const state = message.querySelector('naif-state')!;
-      expect(state.getAttribute('data-naif-kind')).toBe('empty');
-      expect(state.querySelector('.naif-state__box'), 'the glyph box').not.toBeNull();
+      const state = message.querySelector('naif-empty-state')!;
+      expect(state.getAttribute('data-naif-variant')).toBe('empty');
+      expect(state.querySelector('.naif-empty-state__box'), 'the glyph box').not.toBeNull();
       expect(state.hasAttribute('aria-live'), 'the message is the live region').toBe(false);
       expect(grid.querySelector('thead'), 'the head row stays').not.toBeNull();
     });
@@ -1218,7 +1218,7 @@ describe('NaifDatagrid', () => {
         { id: 'migrate', ids: ['vm-1', 'vm-4'] },
         { id: 'shutdown', ids: ['vm-1', 'vm-4'] },
       ]);
-      expect(button('Shut down').classList).toContain('naif-button--danger');
+      expect(button('Shut down').classList).toContain('naif-button--critical');
     });
 
     it('Clear selection clears it and gives the focus to the header box', () => {
@@ -1241,12 +1241,12 @@ describe('NaifDatagrid', () => {
   });
 
   describe('row actions', () => {
-    it('draws a 28px ghost ⋯ named for the row that opens the row’s menu', () => {
+    it('draws a 28px flat ⋯ named for the row that opens the row’s menu', () => {
       const { rows, render, host } = setup();
       const more = rows()[0].querySelector<HTMLButtonElement>('td.naif-datagrid__action > button')!;
       expect(more.getAttribute('aria-label')).toBe('Actions for VM-01');
-      expect(more.classList).toContain('naif-button--ghost');
-      expect(more.classList).toContain('naif-button--s');
+      expect(more.classList).toContain('naif-button--flat');
+      expect(more.classList).toContain('naif-button--sm');
       expect(more.getAttribute('aria-haspopup')).toBe('menu');
       more.click();
       render();
@@ -1496,8 +1496,8 @@ describe('NaifDatagrid', () => {
       host.quickFilter.set('zzz');
       host.loading.set(true);
       render();
-      const state = grid.querySelector('.naif-datagrid__message naif-state')!;
-      expect(state.classList).toContain('naif-state--no-match');
+      const state = grid.querySelector('.naif-datagrid__message naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--no-match');
       expect(grid.querySelector('.naif-datagrid__message')?.textContent).not.toContain('Loading');
     });
 
@@ -1561,13 +1561,13 @@ describe('NaifDatagrid', () => {
       const { el, host } = failing((h) =>
         h.problem.set({
           kind: 'error',
-          sentence: 'HV-DC2-N05 did not answer within 30 s.',
+          description: 'HV-DC2-N05 did not answer within 30 s.',
           source: 'HV-DC2-N05',
           errorKind: 'WinRM timeout',
         }),
       );
-      const state = el.querySelector('naif-state')!;
-      expect(state.classList).toContain('naif-state--error');
+      const state = el.querySelector('naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--error');
       expect(el.textContent).not.toContain('No virtual machines yet');
       expect(state.textContent).toContain('Couldn’t load virtual machines');
       [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
@@ -1576,14 +1576,14 @@ describe('NaifDatagrid', () => {
 
     it('takes UIStruct’s error as the sentence of a failed read', () => {
       const { el, fixture, host } = failing((h) => h.error.set('The hosts did not answer.'));
-      const state = el.querySelector('.naif-datagrid__message naif-state')!;
-      expect(state.classList).toContain('naif-state--error');
+      const state = el.querySelector('.naif-datagrid__message naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--error');
       expect(state.textContent).toContain('The hosts did not answer.');
       host.rows.set(FIVE);
       fixture.detectChanges();
       TestBed.tick();
-      expect(el.querySelector('.naif-datagrid__problem naif-state')?.classList).toContain(
-        'naif-state--stale',
+      expect(el.querySelector('.naif-datagrid__problem naif-empty-state')?.classList).toContain(
+        'naif-empty-state--stale',
       );
       expect(el.querySelector('tr.naif-datagrid__row')?.classList).toContain(
         'naif-datagrid__tone--muted',
@@ -1601,11 +1601,11 @@ describe('NaifDatagrid', () => {
       expect(rows).toHaveLength(5);
       expect([...rows].every((r) => r.classList.contains('naif-datagrid__tone--muted'))).toBe(true);
       expect(
-        el.querySelector('tr.naif-datagrid__row naif-status')?.classList,
+        el.querySelector('tr.naif-datagrid__row naif-badge')?.classList,
         'a status in a stale row is unknown, never green',
-      ).toContain('naif-status--unknown');
-      const band = el.querySelector('.naif-datagrid__problem naif-state')!;
-      expect(band.classList).toContain('naif-state--stale');
+      ).toContain('naif-badge--unknown');
+      const band = el.querySelector('.naif-datagrid__problem naif-empty-state')!;
+      expect(band.classList).toContain('naif-empty-state--stale');
       expect(band.textContent).toContain('Data as of 11:46 — HV-DC2-N05 has not reported since.');
       [...band.querySelectorAll('button')]
         .find((b) => b.textContent?.includes('Retry now'))!
@@ -1618,8 +1618,8 @@ describe('NaifDatagrid', () => {
         h.rows.set(FIVE);
         h.problem.set({ kind: 'partial', source: 'HV-DC2-N05' });
       });
-      const band = el.querySelector('.naif-datagrid__problem naif-state')!;
-      expect(band.classList).toContain('naif-state--partial');
+      const band = el.querySelector('.naif-datagrid__problem naif-empty-state')!;
+      expect(band.classList).toContain('naif-empty-state--partial');
       expect(band.textContent).toContain('HV-DC2-N05 has not answered');
       expect(el.querySelector('tr.naif-datagrid__tone--muted')).toBeNull();
     });

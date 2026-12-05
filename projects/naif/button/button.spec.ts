@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifButton, NaifButtonGroup } from './button';
+import { NaifButton, NaifButtonGroup, NaifButtonSize, NaifButtonVariant } from './button';
 
 @Component({
   imports: [NaifButton, NaifButtonGroup],
@@ -10,7 +10,7 @@ import { NaifButton, NaifButtonGroup } from './button';
       naif-button
       [variant]="variant()"
       [size]="size()"
-      [busy]="busy()"
+      [loading]="loading()"
       [disabled]="disabled()"
       [disabledReason]="reason()"
       icon="refresh"
@@ -19,7 +19,7 @@ import { NaifButton, NaifButtonGroup } from './button';
       Rescan
     </button>
     <a naif-button href="#x" [disabled]="true">Open</a>
-    <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"></button>
+    <button naif-button variant="flat" icon="more" iconOnly aria-label="More actions"></button>
     <naif-button-group split>
       <button naif-button variant="primary">Add</button>
       <button
@@ -33,9 +33,9 @@ import { NaifButton, NaifButtonGroup } from './button';
   `,
 })
 class Host {
-  variant = signal<'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost'>('secondary');
-  size = signal<'s' | 'm' | 'l'>('m');
-  busy = signal<boolean | number>(false);
+  variant = signal<NaifButtonVariant>('neutral');
+  size = signal<NaifButtonSize>('md');
+  loading = signal<boolean | number>(false);
   disabled = signal(false);
   reason = signal('');
   clicks = 0;
@@ -43,7 +43,7 @@ class Host {
 
 @Component({
   imports: [NaifButton],
-  template: `<button naif-button variant="ghost" icon="more" iconOnly>More actions</button>`,
+  template: `<button naif-button variant="flat" icon="more" iconOnly>More actions</button>`,
 })
 class Worded {}
 
@@ -51,9 +51,15 @@ class Worded {}
   imports: [NaifButton],
   // The misuse under test: a button with no name.
   template: `<!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
-    <button naif-button variant="ghost" icon="more" iconOnly></button>`,
+    <button naif-button variant="flat" icon="more" iconOnly></button>`,
 })
 class Nameless {}
+
+@Component({
+  imports: [NaifButton],
+  template: `<p>See <button naif-button variant="link">all hosts</button> for the rest.</p>`,
+})
+class Linked {}
 
 function setup() {
   const fixture = TestBed.createComponent(Host);
@@ -65,28 +71,70 @@ function setup() {
 
 @Component({
   imports: [NaifButton],
-  template: `<a naif-button href="/vms/new" disabledReason="Requires Compute Operator role"
+  template: `<a naif-button href="/vms/new" disabled disabledReason="Requires Compute Operator role"
     >New VM</a
   >`,
 })
 class DisabledLink {}
 
 describe('NaifButton', () => {
-  it('is a native button of type button, secondary and medium by default', () => {
+  it('is a native button of type button, neutral and medium by default', () => {
     const { button } = setup();
     expect(button.classList).toContain('naif-button');
     expect(button.getAttribute('type')).toBe('button');
-    expect(button.className).not.toMatch(/--primary|--danger|--quiet|--s\b|--l\b/);
+    expect(button.className).not.toMatch(/--primary|--critical|--flat|--link|--sm|--lg|--mini/);
     expect(button.querySelector('naif-icon')).toBeTruthy();
   });
 
-  it('marks variant and size with classes', () => {
+  it('marks variant and size with classes, UIStruct’s words', () => {
     const { fixture, host, button } = setup();
-    host.variant.set('danger');
-    host.size.set('l');
+    const cases: [NaifButtonVariant, string][] = [
+      ['primary', 'naif-button--primary'],
+      ['critical', 'naif-button--critical'],
+      ['flat', 'naif-button--flat'],
+      ['link', 'naif-button--link'],
+    ];
+    for (const [variant, cls] of cases) {
+      host.variant.set(variant);
+      fixture.detectChanges();
+      expect(button.classList, variant).toContain(cls);
+    }
+    for (const [size, cls] of [
+      ['sm', 'naif-button--sm'],
+      ['lg', 'naif-button--lg'],
+      ['mini', 'naif-button--mini'],
+    ] as const) {
+      host.size.set(size);
+      fixture.detectChanges();
+      expect(button.classList, size).toContain(cls);
+    }
+  });
+
+  it('draws outline as neutral: a button is felt, never drawn (K-7)', () => {
+    const { fixture, host, button } = setup();
+    const neutral = button.className;
+    host.variant.set('outline');
     fixture.detectChanges();
-    expect(button.classList).toContain('naif-button--danger');
-    expect(button.classList).toContain('naif-button--l');
+    expect(button.className).toBe(neutral);
+  });
+
+  it('accepts solid, and adds no fill: every plate is solid already', () => {
+    const fixture = TestBed.createComponent(NaifButton);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const before = el.className;
+    fixture.componentRef.setInput('solid', true);
+    fixture.detectChanges();
+    expect(el.className).toBe(before);
+  });
+
+  it('link is an action inside running text: still a button, never a flat one', () => {
+    const fixture = TestBed.createComponent(Linked);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('.naif-button--link')!;
+    expect(link.tagName).toBe('BUTTON');
+    expect(link.getAttribute('type')).toBe('button');
+    expect(link.classList).not.toContain('naif-button--flat');
   });
 
   it("block takes the holder's whole width, and only when asked", () => {
@@ -99,7 +147,7 @@ describe('NaifButton', () => {
     expect(el.classList).toContain('naif-button--block');
   });
 
-  it('plain disabled is the native attribute', () => {
+  it('with no reason, disabled is the native attribute', () => {
     const { fixture, host, button } = setup();
     host.disabled.set(true);
     fixture.detectChanges();
@@ -108,7 +156,7 @@ describe('NaifButton', () => {
     expect(button.classList).toContain('naif-button--off');
   });
 
-  it('a reason keeps the button focusable, says why and swallows the click', () => {
+  it('with a reason it keeps its tab stop, says no through aria-disabled and swallows the click', () => {
     const { fixture, host, button } = setup();
     host.disabled.set(true);
     host.reason.set('Requires Compute Operator role');
@@ -116,14 +164,41 @@ describe('NaifButton', () => {
     expect(button.disabled).toBe(false);
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(button.hasAttribute('title'), 'the Naif tooltip, not the native title').toBe(false);
+    button.focus();
+    expect(document.activeElement).toBe(button);
     button.click();
     expect(host.clicks).toBe(0);
+
+    host.disabled.set(false);
+    fixture.detectChanges();
+    button.click();
+    expect(host.clicks, 'enabled again, it acts').toBe(1);
+  });
+
+  it('a reason without disabled says nothing and stops nothing, as UIStruct’s', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, host, button } = setup();
+      host.reason.set('Requires Compute Operator role');
+      fixture.detectChanges();
+      expect(button.disabled).toBe(false);
+      expect(button.hasAttribute('aria-disabled')).toBe(false);
+      expect(button.classList).not.toContain('naif-button--off');
+      button.dispatchEvent(new MouseEvent('pointerenter'));
+      vi.advanceTimersByTime(400);
+      expect(TestBed.inject(NaifTooltips).isShown).toBe(false);
+      button.click();
+      expect(host.clicks).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says the reason in the Naif tooltip, linked with aria-describedby', () => {
     vi.useFakeTimers();
     try {
       const { fixture, host, button } = setup();
+      host.disabled.set(true);
       host.reason.set('Requires Compute Operator role');
       fixture.detectChanges();
       const tips = TestBed.inject(NaifTooltips);
@@ -142,6 +217,51 @@ describe('NaifButton', () => {
     }
   });
 
+  it('accepts where the reason is wished to appear', () => {
+    const fixture = TestBed.createComponent(NaifButton);
+    fixture.componentRef.setInput('disabledReasonPosition', 'bottom');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.disabledReasonPosition()).toBe('bottom');
+  });
+
+  it('refuses a (click) written in the page’s template, and the parent’s', () => {
+    @Component({
+      imports: [NaifButton],
+      template: `
+        <!-- The parent only listens, to show the refused click never reaches it. -->
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+        <div (click)="outer = outer + 1">
+          <button
+            naif-button
+            [disabled]="off()"
+            disabledReason="Why not"
+            (click)="inner = inner + 1"
+          >
+            Go
+          </button>
+        </div>
+      `,
+    })
+    class TemplateHost {
+      off = signal(true);
+      inner = 0;
+      outer = 0;
+    }
+    const fixture = TestBed.createComponent(TemplateHost);
+    fixture.detectChanges();
+    const host = fixture.componentInstance;
+    const btn = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    btn.click();
+    const keyActivation = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 });
+    btn.dispatchEvent(keyActivation);
+    expect(keyActivation.defaultPrevented).toBe(true);
+    expect({ inner: host.inner, outer: host.outer }).toEqual({ inner: 0, outer: 0 });
+    host.off.set(false);
+    fixture.detectChanges();
+    btn.click();
+    expect({ inner: host.inner, outer: host.outer }).toEqual({ inner: 1, outer: 1 });
+  });
+
   it('a button with no reason shows no tooltip', () => {
     vi.useFakeTimers();
     try {
@@ -155,22 +275,22 @@ describe('NaifButton', () => {
     }
   });
 
-  it('busy sets aria-busy, draws the line and ignores clicks', () => {
+  it('loading sets aria-busy, draws the line and ignores clicks', () => {
     const { fixture, host, button } = setup();
-    host.busy.set(true);
+    host.loading.set(true);
     fixture.detectChanges();
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.querySelector('.naif-button__busy--indeterminate')).toBeTruthy();
+    expect(button.querySelector('.naif-button__loading--indeterminate')).toBeTruthy();
     button.click();
     expect(host.clicks).toBe(0);
 
-    host.busy.set(64);
+    host.loading.set(64);
     fixture.detectChanges();
-    const line = button.querySelector('.naif-button__busy') as HTMLElement;
-    expect(line.classList).not.toContain('naif-button__busy--indeterminate');
+    const line = button.querySelector('.naif-button__loading') as HTMLElement;
+    expect(line.classList).not.toContain('naif-button__loading--indeterminate');
     expect(line.style.width).toBe('64%');
 
-    host.busy.set(false);
+    host.loading.set(false);
     fixture.detectChanges();
     expect(button.getAttribute('aria-busy')).toBeNull();
     button.click();
@@ -186,12 +306,12 @@ describe('NaifButton', () => {
 
   it('an icon-only button is square and draws no label', () => {
     const { el } = setup();
-    const ghost = el.querySelectorAll('button')[1];
-    expect(ghost.classList).toContain('naif-button--icon');
-    expect(ghost.querySelector('.naif-button__label')?.classList).toContain(
+    const flat = el.querySelectorAll('button')[1];
+    expect(flat.classList).toContain('naif-button--icon');
+    expect(flat.querySelector('.naif-button__label')?.classList).toContain(
       'naif-button__label--hidden',
     );
-    expect(ghost.getAttribute('aria-label')).toBe('More actions');
+    expect(flat.getAttribute('aria-label')).toBe('More actions');
   });
 
   it('an icon-only button keeps its words as its name, for the ear only', () => {

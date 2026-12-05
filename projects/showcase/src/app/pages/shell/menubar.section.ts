@@ -52,15 +52,15 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
       <div class="component__label nf-cetvel" lang="en">§18 · Menubar</div>
       <h2 id="menubar-h" class="component__title">Menü çubuğu</h2>
       <p class="component__lead">
-        Araçla dolu bir konsolun menü şeridi: File, View, Help. Başlıklar hayalet butonlardır,
-        menüsü açık olanın plakası kalır; menüler Naif’in menüsüdür. Çubuk tek sekme durağıdır: ← →
+        Araçla dolu bir konsolun menü şeridi: File, View, Help. Başlıklar flat butonlardır, menüsü
+        açık olanın plakası kalır; menüler Naif’in menüsüdür. Çubuk tek sekme durağıdır: ← →
         başlıklar arasında, ↓ menüyü ilk öğesinde, ↑ son öğesinde açar. Açık bir menüde → ve ← komşu
         menüye geçer; alt menüsü olan öğe → ile kendi menüsünü açar. Çalışamayan öğe menüde kalır,
         nedeni sağında yazar.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Başlık</b>hayalet s buton, 13/400 <code>text-primary</code>; açık olanın
+          <b>Başlık</b>flat sm buton, 13/400 <code>text-primary</code>; açık olanın
           <code>fill-plate</code> plakası
         </p>
         <p class="nf-note"><b>Menü</b><code>naif-dropdown</code>: sheet + paspartu, 32 px öğe</p>

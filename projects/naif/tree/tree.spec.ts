@@ -20,7 +20,7 @@ const N = (
 const TREE: NaifTreeNode[] = [
   N('DC1', 'datacenter', { count: 573 }, [N('DC1.Prd.CL.01', 'cluster')]),
   N('DC2', 'datacenter', {}, [
-    N('DC2.Prd.CL.01', 'cluster', { status: 'watch', statusText: 'Memory 74%', count: 231 }, [
+    N('DC2.Prd.CL.01', 'cluster', { status: 'warning', statusText: 'Memory 74%', count: 231 }, [
       N('HV-DC2-A01', 'host'),
     ]),
     N('DC2.TnD.CL.01', 'cluster', { status: 'critical', statusText: 'Degraded' }, [
@@ -29,7 +29,7 @@ const TREE: NaifTreeNode[] = [
           N('CBS-APP-02', 'vm'),
           N('BATCH-NGT-07', 'vm', { off: true }),
         ]),
-        N('HV-DC2-N03', 'host', { count: 1 }, [N('SQL-PRD-01', 'vm', { status: 'watch' })]),
+        N('HV-DC2-N03', 'host', { count: 1 }, [N('SQL-PRD-01', 'vm', { status: 'warning' })]),
         N('HV-DC2-N05', 'host', { status: 'unknown' }),
       ]),
       N('Storage', 'group', {}, [
@@ -247,7 +247,7 @@ describe('NaifTree', () => {
       const ring = nodes.querySelector('.naif-tree__dot')!;
       expect(ring.classList).toContain('naif-tree__dot--ring');
       expect(ring.classList, 'the worst below: a watch VM, an unknown host → watch').toContain(
-        'naif-tree__dot--watch',
+        'naif-tree__dot--warning',
       );
       expect(nodes.querySelector('.naif-tree__sr')?.textContent).toBe(', issue inside');
       host.expanded.set(new Set(['DC2', 'DC2.TnD.CL.01', 'Nodes']));
@@ -267,7 +267,7 @@ describe('NaifTree', () => {
             id: 'N03',
             kind: 'host',
             name: 'HV-DC2-N03',
-            status: 'watch',
+            status: 'warning',
             statusText: 'Memory 74%',
             children: [{ id: 'SQL', kind: 'vm', name: 'SQL-PRD-01', status: 'critical' }],
           },
@@ -276,14 +276,14 @@ describe('NaifTree', () => {
             kind: 'host',
             name: 'HV-DC2-N04',
             status: 'critical',
-            children: [{ id: 'WEB', kind: 'vm', name: 'WEB-01', status: 'watch' }],
+            children: [{ id: 'WEB', kind: 'vm', name: 'WEB-01', status: 'warning' }],
           },
         ]),
       );
       const host = item('HV-DC2-N03');
       const dots = [...host.querySelectorAll('.naif-tree__dot')];
       expect(dots.map((d) => d.className)).toEqual([
-        'naif-tree__dot naif-tree__dot--watch',
+        'naif-tree__dot naif-tree__dot--warning',
         'naif-tree__dot naif-tree__dot--critical naif-tree__dot--ring',
       ]);
       expect(host.querySelector('.naif-tree__sr')?.textContent).toBe(', Memory 74%, issue inside');
@@ -569,7 +569,7 @@ describe('NaifTree', () => {
       expect(tree(), 'no empty tree for a screen reader').toBeNull();
       const button = el.querySelector<HTMLButtonElement>('.naif-tree__none button')!;
       expect(button.textContent?.trim()).toBe('Clear filter');
-      expect(button.classList).toContain('naif-button--quiet');
+      expect(button.classList).toContain('naif-button--flat');
       button.click();
       render();
       expect(host.filter(), 'the filter is emptied: filterChange').toBe('');
@@ -739,8 +739,8 @@ describe('NaifTree', () => {
         h.nodes.set([]);
         h.problem.set({ kind: 'error', source: 'VMM', errorKind: 'HTTP 503' });
       });
-      const state = el.querySelector('naif-state')!;
-      expect(state.classList).toContain('naif-state--error');
+      const state = el.querySelector('naif-empty-state')!;
+      expect(state.classList).toContain('naif-empty-state--error');
       [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
       expect(host.retried).toBe(1);
     });
@@ -749,8 +749,8 @@ describe('NaifTree', () => {
       const asOf = new Date();
       asOf.setHours(11, 46, 0, 0);
       const { el, item } = setup((h) => h.problem.set({ kind: 'error', source: 'VMM', asOf }));
-      const line = el.querySelector('.naif-tree__problem naif-state')!;
-      expect(line.classList).toContain('naif-state--stale');
+      const line = el.querySelector('.naif-tree__problem naif-empty-state')!;
+      expect(line.classList).toContain('naif-empty-state--stale');
       expect(line.textContent).toContain('Data as of 11:46');
       const cluster = item('DC2.TnD.CL.01');
       expect(
@@ -758,7 +758,7 @@ describe('NaifTree', () => {
         'never critical-red, never green',
       ).toContain('naif-tree__dot--unknown');
       expect(cluster.querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
-      expect(el.querySelector('.naif-tree__dot--critical, .naif-tree__dot--watch')).toBeNull();
+      expect(el.querySelector('.naif-tree__dot--critical, .naif-tree__dot--warning')).toBeNull();
     });
   });
 

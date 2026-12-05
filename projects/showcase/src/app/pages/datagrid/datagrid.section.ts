@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  NaifBadge,
   NaifButton,
   NaifCellDef,
   NaifDatagrid,
@@ -33,7 +34,7 @@ import {
   NaifProblem,
   NaifRowDetailDef,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
   naifCapacity,
   naifDatagridSort,
 } from '@akcelik/naif';
@@ -168,7 +169,11 @@ function pool(count: number, prefix = 'WKS-POOL', stopped = 23, drifted = 7): Vm
 
 const FLEET: Vm[] = [...EXEMPLARS, ...pool(206)];
 
-const STATUS: Record<Vm['state'], NaifStatusState> = { Running: 'ok', Off: 'off', Saved: 'info' };
+const STATUS: Record<Vm['state'], NaifStatus | NaifStatusExtra> = {
+  Running: 'success',
+  Off: 'off',
+  Saved: 'accent',
+};
 
 const capacity = (v: unknown) => naifCapacity(v as number, 'en');
 
@@ -202,13 +207,13 @@ const FILTERS: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
   { id: 'stopped', label: 'Stopped', predicate: (r) => r.state !== 'Running' },
-  { id: 'drift', label: 'Drift', tone: 'watch', predicate: (r) => r.drift > 0 },
+  { id: 'drift', label: 'Drift', tone: 'warning', predicate: (r) => r.drift > 0 },
 ];
 
 const BULK: NaifDatagridBulkAction[] = [
   { id: 'migrate', label: 'Live migrate' },
   { id: 'policy', label: 'Apply IS policy' },
-  { id: 'shutdown', label: 'Shut down', tone: 'danger' },
+  { id: 'shutdown', label: 'Shut down', tone: 'critical' },
 ];
 
 const byId = (r: Vm) => r.id;
@@ -234,7 +239,7 @@ const nameOf = (r: Vm) => r.name;
     NaifDropdownDivider,
     NaifDropdownItem,
     NaifRowDetailDef,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="datagrid" aria-labelledby="datagrid-h">
@@ -256,7 +261,7 @@ const nameOf = (r: Vm) => r.name;
         </p>
         <p class="nf-note">
           <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; arama 260 px, sayaçlı
-          segmented, sağda 32 px ghost ikonlar
+          segmented, sağda 32 px flat ikonlar
         </p>
         <p class="nf-note">
           <b>Seçim bandı</b><code>surface-selected</code>, altında <code>line-selected</code>; iç
@@ -322,11 +327,11 @@ const nameOf = (r: Vm) => r.name;
             [paging]="{ pageSize: 8 }"
           >
             <ng-template naifCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
             <ng-template naifCell="policy" let-r>
               @if (r.drift) {
-                <naif-status state="watch">Drift · {{ r.drift }}</naif-status>
+                <naif-badge status="warning">Drift · {{ r.drift }}</naif-badge>
               } @else {
                 <span class="quiet">Compliant</span>
               }
@@ -392,11 +397,11 @@ const nameOf = (r: Vm) => r.name;
               [paging]="{ pageSize: 8 }"
             >
               <ng-template naifCell="state" let-r>
-                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+                <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
               </ng-template>
               <ng-template naifCell="policy" let-r>
                 @if (r.drift) {
-                  <naif-status state="watch">Drift · {{ r.drift }}</naif-status>
+                  <naif-badge status="warning">Drift · {{ r.drift }}</naif-badge>
                 } @else {
                   <span class="quiet">Compliant</span>
                 }
@@ -439,7 +444,7 @@ const nameOf = (r: Vm) => r.name;
             [maxHeight]="400"
           >
             <ng-template naifCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
           </naif-datagrid>
         </ng-template>
@@ -480,7 +485,7 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="F"
         heading="Boş ve eşleşme yok"
-        description="Başlık satırı yerinde kalır. Solda koleksiyon boş: §19'un durum bileşeni, kesik glif kutusu ve başlığıyla; sağda arama ve filtre sonuç vermedi, tek satır ve sessiz bir Clear filter. Sayfa kendi cümlesini ve butonlarını naifDatagridEmpty şablonuna bir naif-state koyarak verir (Durumlar, §19)."
+        description="Başlık satırı yerinde kalır. Solda koleksiyon boş: §19'un durum bileşeni, kesik glif kutusu ve başlığıyla; sağda arama ve filtre sonuç vermedi, tek satır ve sessiz bir Clear filter. Sayfa kendi cümlesini ve butonlarını naifDatagridEmpty şablonuna bir naif-empty-state koyarak verir (Durumlar, §19)."
       >
         <ng-template>
           <div class="pair">
@@ -526,7 +531,7 @@ const nameOf = (r: Vm) => r.name;
             (lazyLoad)="onLazyLoad($event)"
           >
             <ng-template naifCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
           </naif-datagrid>
           <ol class="queries" aria-label="Queries sent">
@@ -557,11 +562,11 @@ const nameOf = (r: Vm) => r.name;
             [rowTone]="rowTone"
           >
             <ng-template naifCell="state" let-r>
-              <naif-status
-                [state]="statusOf(r)"
+              <naif-badge
+                [status]="statusOf(r)"
                 [stale]="!!r.stale"
                 [asOf]="r.stale ? asOf : null"
-                >{{ r.stale ? 'Unknown' : r.state }}</naif-status
+                >{{ r.stale ? 'Unknown' : r.state }}</naif-badge
               >
             </ng-template>
           </naif-datagrid>
@@ -586,7 +591,7 @@ const nameOf = (r: Vm) => r.name;
             [columnState]="{ sortKey: 'cpu', sortDir: 'desc' }"
           >
             <ng-template naifCell="state" let-r>
-              <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+              <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
             </ng-template>
           </naif-datagrid>
           <div class="actions">
@@ -640,7 +645,7 @@ const nameOf = (r: Vm) => r.name;
               [problem]="failedRefresh"
             >
               <ng-template naifCell="state" let-r>
-                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+                <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
               </ng-template>
             </naif-datagrid>
             <naif-datagrid
@@ -652,7 +657,7 @@ const nameOf = (r: Vm) => r.name;
               [problem]="partial"
             >
               <ng-template naifCell="state" let-r>
-                <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
+                <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
               </ng-template>
             </naif-datagrid>
           </div>
@@ -1095,7 +1100,7 @@ const nameOf = (r: Vm) => r.name;
             'ng-template naifDatagridEmpty',
             'let-reason, search, filter, clear',
             '—',
-            'empty | no-match; içine naif-state (§19)',
+            'empty | no-match; içine naif-empty-state (§19)',
           ],
           ['ng-template naifDatagridSection', 'let-section, rows', '—', 'Bölüm satırının sözleri'],
           [
@@ -1212,7 +1217,7 @@ export class DatagridSection {
   protected readonly bulk = BULK;
   protected readonly fleet = FLEET;
   protected readonly exemplars = EXEMPLARS;
-  protected statusOf(r: Vm): NaifStatusState {
+  protected statusOf(r: Vm): NaifStatus | NaifStatusExtra {
     return STATUS[r.state];
   }
   protected readonly byId = byId;
@@ -1374,7 +1379,7 @@ export class DatagridSection {
   protected readonly problemRows = EXEMPLARS.slice(1, 5);
   protected readonly failedFirst: NaifProblem = {
     kind: 'error',
-    sentence:
+    description:
       'HV-DC2-N05 did not answer within 30 s. The virtual machines of DC2.TnD.CL.01 cannot be listed.',
     source: 'HV-DC2-N05',
     errorKind: 'WinRM timeout',

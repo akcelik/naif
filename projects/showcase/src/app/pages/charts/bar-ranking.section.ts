@@ -139,7 +139,7 @@ const HOSTS: NaifBarItem[] = [
           ['heading / context', 'string', '—', 'Bant: LABEL ad, mono bağlam'],
           ['items', 'NaifBarItem[]', '[]', '{ id?, name, value }: yüzde; büyükten küçüğe çizilir'],
           ['limit', 'number | null', 'null', 'Sınır, yüzde; politika verisi'],
-          ['limitLevel', 'watch | critical', 'watch', 'Aşan çubuğun rengi'],
+          ['limitLevel', 'accent | success | warning | critical', 'warning', 'Aşan çubuğun rengi'],
           ['noun', 'string', 'items', 'Özet ve tablo için çoğul ad'],
           [
             'stale / asOf',

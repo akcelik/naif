@@ -25,17 +25,17 @@ import type {
   NaifLedgerEntry,
   NaifLedgerTextOverrides,
 } from '@akcelik/naif/ledger';
-import { NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NaifToastService } from '@akcelik/naif/toast';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifShell } from './shell';
 import { NaifTask, NaifTasks } from './tasks';
 import { NAIF_SHELL_TEXT, NaifShellText } from './text';
 
-/** The alarms the taskbar sums up on its right. */
+/** The alarms the taskbar sums up on its right, counted by status. */
 export interface NaifAlarmSummary {
   critical: number;
-  watch: number;
+  warning: number;
 }
 
 /** At most this many jobs in the bar itself (spec §18). */
@@ -69,7 +69,7 @@ let nextId = 0;
  * (and why it failed), object, status with its line, started — compact,
  * frameless in its layer, its head held while the rows scroll.
  *
- *   <footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>
+ *   <footer naif-taskbar [alarms]="{ critical: 1, warning: 2 }"></footer>
  *
  * It reads `NaifTasks`. Only an ending is said aloud — "Live migration
  * completed", "… failed" — in a polite live region; percentages never are.
@@ -81,7 +81,7 @@ let nextId = 0;
   selector: 'footer[naif-taskbar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifLedger, NaifStatus, NaifTooltip],
+  imports: [NaifButton, NaifLedger, NaifBadge, NaifTooltip],
   template: `<span class="naif-taskbar__label naif-taskbar__head" [attr.lang]="text.lang">{{
       text.recentTasks
     }}</span>
@@ -98,7 +98,7 @@ let nextId = 0;
       <ul class="naif-taskbar__jobs" role="list">
         @for (t of recent(); track t.id) {
           <li class="naif-taskbar__job">
-            <naif-status [state]="stateOf(t)">{{ t.name }}</naif-status>
+            <naif-badge [status]="stateOf(t)">{{ t.name }}</naif-badge>
             @if (t.object) {
               <span class="naif-taskbar__object">{{ t.object }}</span>
             }
@@ -131,13 +131,13 @@ let nextId = 0;
         <span class="naif-taskbar__alarms">
           <span class="naif-taskbar__label" [attr.lang]="text.lang">{{ text.alarms }}</span>
           @if (a.critical) {
-            <naif-status state="critical">{{ text.critical(count(a.critical)) }}</naif-status>
+            <naif-badge status="critical">{{ text.critical(count(a.critical)) }}</naif-badge>
           }
-          @if (a.watch) {
-            <naif-status state="watch">{{ text.watch(count(a.watch)) }}</naif-status>
+          @if (a.warning) {
+            <naif-badge status="warning">{{ text.warning(count(a.warning)) }}</naif-badge>
           }
-          @if (!a.critical && !a.watch) {
-            <naif-status state="ok">{{ text.noAlarms }}</naif-status>
+          @if (!a.critical && !a.warning) {
+            <naif-badge status="success">{{ text.noAlarms }}</naif-badge>
           }
         </span>
       }
@@ -145,8 +145,8 @@ let nextId = 0;
       <button
         #toggle
         naif-button
-        variant="ghost"
-        size="s"
+        variant="flat"
+        size="sm"
         iconOnly
         [icon]="open() ? 'chev-d' : 'chev-u'"
         [attr.aria-label]="toggleLabel()"
@@ -167,8 +167,8 @@ let nextId = 0;
           <button
             naif-button
             class="naif-taskbar__clear"
-            variant="quiet"
-            size="s"
+            variant="flat"
+            size="sm"
             (click)="tasks.clearEnded()"
           >
             {{ text.clearEnded }}
@@ -518,8 +518,8 @@ export class NaifTaskbar {
     });
   }
 
-  protected stateOf(task: NaifTask): NaifStatusState {
-    return task.state === 'running' ? 'info' : task.state === 'done' ? 'ok' : 'critical';
+  protected stateOf(task: NaifTask): NaifStatus {
+    return task.state === 'running' ? 'accent' : task.state === 'done' ? 'success' : 'critical';
   }
 
   private entryOf(task: NaifTask): NaifLedgerEntry {

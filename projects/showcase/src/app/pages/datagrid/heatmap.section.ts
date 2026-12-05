@@ -118,7 +118,7 @@ function failures(): NaifHeatmapCell[] {
       <app-demo
         letter="C"
         heading="Veri yok"
-        description="Ne satır ne kolon: naif-state, haritanın yerinde."
+        description="Ne satır ne kolon: naif-empty-state, haritanın yerinde."
       >
         <ng-template>
           <naif-heatmap ariaLabel="CPU by host and hour" [data]="[]" />
@@ -142,7 +142,7 @@ function failures(): NaifHeatmapCell[] {
             'Heatmap / —',
             'Özetin adı; özet',
           ],
-          ['emptyText', 'string', 'No data', 'naif-state'],
+          ['emptyText', 'string', 'No data', 'naif-empty-state'],
           ['cellHeight / gap / rowLabelWidth', 'number', '18 / 3 / 96', 'px'],
         ]"
       />

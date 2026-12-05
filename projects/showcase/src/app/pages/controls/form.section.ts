@@ -127,7 +127,7 @@ interface Probe {
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>İpucu</b>mono 12, alanın sessiz mürekkebi; çerçevesiz</p>
-        <p class="nf-note"><b>Temizle</b>ghost × ikon butonu; sözler varken ipucunun yerinde</p>
+        <p class="nf-note"><b>Temizle</b>flat × ikon butonu; sözler varken ipucunun yerinde</p>
         <p class="nf-note">
           <b>Buton biçimi</b>adı gördüğüdür: placeholder + ipucu, sonra <code>ariaLabel</code> (WCAG
           2.5.3)
@@ -240,7 +240,7 @@ interface Probe {
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>Okurken</b>plakasız; hover <code>fill-plate</code>, odak hâlesi</p>
-        <p class="nf-note"><b>Kalem</b>ghost s, sekme sırasında değil; hover ve odakta görünür</p>
+        <p class="nf-note"><b>Kalem</b>flat sm, sekme sırasında değil; hover ve odakta görünür</p>
         <p class="nf-note">
           <b>Duyuru</b>"Changed to …", "Value cleared"; <code>aria-live</code> polite
         </p>

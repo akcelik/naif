@@ -15,7 +15,7 @@ export type NaifHeadingLevel = 2 | 3 | 4 | 5 | 6;
 /**
  * Where a sheet's actions go: the right end of its band head.
  *
- *   <button naif-button variant="quiet" size="s" naifSheetActions>Edit</button>
+ *   <button naif-button variant="flat" size="sm" naifSheetActions>Edit</button>
  *   <div naifSheetActions> … several … </div>
  */
 @Directive({
@@ -58,7 +58,7 @@ export class NaifSheetFooter {}
  * footer may close it. The rows inside run edge to edge on `line-row`.
  *
  *   <naif-sheet heading="Recent activity">
- *     <a naif-button variant="quiet" size="s" naifSheetActions href="/activity">View all</a>
+ *     <a naif-button variant="flat" size="sm" naifSheetActions href="/activity">View all</a>
  *     <ul> <li naifSheetRow>…</li> … </ul>
  *     <naif-sheet-footer>3 of 128</naif-sheet-footer>
  *   </naif-sheet>

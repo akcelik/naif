@@ -1,5 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
-import { NAIF_STATE_TEXT, NaifStateText } from '@akcelik/naif/state';
+import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/state';
 
 /**
  * The tree's own words — the line in place of the rows when the filter finds
@@ -16,7 +16,7 @@ export interface NaifTreeText {
   /** Heard after a node's name for its own state: ", Degraded". */
   state: (words: string) => string;
   /** A state's word when the node gives none (`statusText`). */
-  stateWords: { watch: string; critical: string; unknown: string };
+  stateWords: { warning: string; critical: string; unknown: string };
   /** Heard after a closed branch's name when trouble is inside it. */
   issueInside: string;
   /** Heard after a closed branch's name when nothing worse is inside but something is not known. */
@@ -39,7 +39,7 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   noMatch: (query) => ({ head: 'No objects match ', query: `“${query}”`, tail: '.' }),
   clearFilter: 'Clear filter',
   state: (words) => `, ${words}`,
-  stateWords: { watch: 'Watch', critical: 'Critical', unknown: 'Unknown' },
+  stateWords: { warning: 'Watch', critical: 'Critical', unknown: 'Unknown' },
   issueInside: ', issue inside',
   unknownInside: ', unknown inside',
   off: ', Off',
@@ -66,9 +66,9 @@ export function provideNaifTreeText(text: Partial<NaifTreeText>): Provider {
  * matched" in its rows' place (spec §19): an app that gives the tree its
  * words gives them to that line too. The tree's view provider.
  */
-export function naifTreeStateText(): NaifStateText {
+export function naifTreeStateText(): NaifEmptyStateText {
   const tree = inject(NAIF_TREE_TEXT);
-  const base = inject(NAIF_STATE_TEXT, { skipSelf: true });
+  const base = inject(NAIF_EMPTY_STATE_TEXT, { skipSelf: true });
   return {
     ...base,
     noMatch: (_noun, query) => tree.noMatch(query),

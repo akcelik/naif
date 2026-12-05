@@ -210,7 +210,7 @@ describe('NaifCommandPalette', () => {
     expect(el.querySelector('[role="listbox"]')).toBeNull();
     expect(input().getAttribute('aria-expanded')).toBe('false');
     expect(input().hasAttribute('aria-controls')).toBe(false);
-    const state = el.querySelector('naif-state')!;
+    const state = el.querySelector('naif-empty-state')!;
     expect(state.textContent).toContain('No matches for “zzz”');
     (state.querySelector('button') as HTMLButtonElement).click();
     expect(host.q()).toBe('');
@@ -230,7 +230,7 @@ describe('NaifCommandPalette', () => {
     const { fixture, host, el, type } = await setup(true, (h) => h.loading.set(true));
     expect(el.querySelector('naif-loading-line'), 'over the results').toBeTruthy();
     await type('zzz');
-    expect(el.querySelector('naif-state')?.getAttribute('class')).toContain('loading');
+    expect(el.querySelector('naif-empty-state')?.getAttribute('class')).toContain('loading');
     expect(el.textContent).not.toContain('No matches');
     host.loading.set(false);
     await settle(fixture);
@@ -297,7 +297,7 @@ describe('NaifCommandPalette', () => {
       ]),
     );
     const [first, second] = options();
-    expect(first.querySelector('naif-status')?.textContent?.trim()).toBe('Backup');
+    expect(first.querySelector('naif-badge')?.textContent?.trim()).toBe('Backup');
     expect(second.querySelector('naif-tag')?.textContent?.trim()).toBe('Compute');
     expect(first.querySelector('.naif-command-palette__desc')?.textContent?.trim()).toBe(
       'HV-DC2-N01 · 8 vCPU',

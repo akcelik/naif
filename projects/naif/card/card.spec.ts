@@ -12,7 +12,7 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
         kind="cluster"
         name="DC1.Prd.CL.01"
         context="DC1"
-        status="ok"
+        status="success"
         statusText="Healthy"
         href="/clusters/dc1-prd-cl-01"
         [selected]="selected()"
@@ -20,7 +20,7 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
       >
         <div naif-card-measure label="Hosts" [value]="8"></div>
         <div naif-card-measure label="VMs" [value]="1214"></div>
-        <div naif-card-measure label="Memory" [value]="74" unit="%" tone="watch"></div>
+        <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
         <p naifCardContext>8 hosts · 214 VMs · CPU 41%</p>
       </naif-card>
 
@@ -29,7 +29,7 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
         kind="host"
         name="HV-DC2-N03"
         context="DC2.TnD.CL.01"
-        status="ok"
+        status="success"
         statusText="Up"
         href="/hosts/hv-dc2-n03"
       >
@@ -39,14 +39,14 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
         </div>
       </naif-card>
 
-      <naif-card class="plain" kind="vm" name="SQL-PRD-01" status="watch" statusText="Watch" />
+      <naif-card class="plain" kind="vm" name="SQL-PRD-01" status="warning" statusText="Watch" />
 
       <naif-card
         class="compact-ok"
         variant="compact"
         kind="cluster"
         name="DC1.Prd.CL.02"
-        status="ok"
+        status="success"
         statusText="Healthy"
         summary="8 hosts · 197 VMs"
         href="/clusters/dc1-prd-cl-02"
@@ -56,11 +56,11 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
       </naif-card>
 
       <naif-card
-        class="compact-watch"
+        class="compact-warning"
         variant="compact"
         kind="cluster"
         name="DC2.Prd.CL.01"
-        status="watch"
+        status="warning"
         statusText="Watch"
         summary="231 VMs"
       />
@@ -69,7 +69,7 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
         class="stale"
         kind="csv"
         name="DC2.CSV.Prd.Int.T01.L001"
-        status="ok"
+        status="success"
         statusText="Unknown"
         stale
         asOf="2026-12-02T08:46:00Z"
@@ -159,8 +159,8 @@ describe('NaifCard', () => {
       'the context is its own span, kept in its own case',
     ).toBe('· DC2.TnD.CL.01');
     expect(whole.querySelector('.naif-card__name')?.textContent?.trim()).toBe('DC1.Prd.CL.01');
-    const status = whole.querySelector('.naif-card__status naif-status') as HTMLElement;
-    expect(status.classList).toContain('naif-status--ok');
+    const status = whole.querySelector('.naif-card__status naif-badge') as HTMLElement;
+    expect(status.classList).toContain('naif-badge--success');
     expect(status.textContent?.trim()).toBe('Healthy');
     expect(
       card('plain').querySelector('.naif-card__label')?.textContent?.trim(),
@@ -187,11 +187,11 @@ describe('NaifCard', () => {
     ).toBe(new Intl.NumberFormat('en-US').format(1214));
     const memory = measures[2];
     expect(memory.querySelector('.naif-card-measure__unit')?.textContent).toBe('%');
-    expect(memory.classList).toContain('naif-card-measure--watch');
+    expect(memory.classList).toContain('naif-card-measure--warning');
     expect(
       memory.querySelector('.naif-card-measure__sr')?.textContent?.trim(),
       'the colour is never alone',
-    ).toBe(', watch');
+    ).toBe(', warning');
     const ram = card('article').querySelector('.naif-card-measure') as HTMLElement;
     expect(ram.querySelector('.naif-card-measure__number')?.textContent).toBe('1.0');
     expect(ram.querySelector('.naif-card-measure__unit')?.textContent).toBe(' TB');
@@ -229,29 +229,29 @@ describe('NaifCard', () => {
     const ok = card('compact-ok');
     expect(ok.classList).toContain('naif-card--compact');
     expect(ok.querySelector('.naif-card__label')).toBeNull();
-    const status = ok.querySelector('.naif-card__summary naif-status') as HTMLElement;
-    expect(status.querySelector('.naif-status__text')?.textContent?.trim()).toBe(
+    const status = ok.querySelector('.naif-card__summary naif-badge') as HTMLElement;
+    expect(status.querySelector('.naif-badge__text')?.textContent?.trim()).toBe(
       '8 hosts · 197 VMs',
     );
-    expect(status.querySelector('.naif-status__sr')?.textContent?.trim()).toBe('Healthy:');
+    expect(status.querySelector('.naif-badge__sr')?.textContent?.trim()).toBe('Healthy:');
     expect(ok.querySelectorAll('.naif-card-measure').length).toBe(2);
   });
 
   it('compact: any other state says its word first, in its colour', () => {
     const { card } = setup();
-    const status = card('compact-watch').querySelector('.naif-card__summary naif-status')!;
-    expect(status.classList).toContain('naif-status--watch');
-    expect(status.querySelector('.naif-status__text')?.textContent?.trim()).toBe('Watch · 231 VMs');
-    expect(status.querySelector('.naif-status__sr')).toBeNull();
+    const status = card('compact-warning').querySelector('.naif-card__summary naif-badge')!;
+    expect(status.classList).toContain('naif-badge--warning');
+    expect(status.querySelector('.naif-badge__text')?.textContent?.trim()).toBe('Watch · 231 VMs');
+    expect(status.querySelector('.naif-badge__sr')).toBeNull();
   });
 
   it('stale data is never healthy: the dashed ring and "as of"', () => {
     const { card } = setup();
     expect(card('stale').classList).toContain('naif-card--stale');
-    const status = card('stale').querySelector('.naif-card__status naif-status')!;
-    expect(status.classList).toContain('naif-status--unknown');
-    expect(status.classList).not.toContain('naif-status--ok');
-    expect(status.querySelector('.naif-status__as-of')?.textContent).toContain('as of');
+    const status = card('stale').querySelector('.naif-card__status naif-badge')!;
+    expect(status.classList).toContain('naif-badge--unknown');
+    expect(status.classList).not.toContain('naif-badge--success');
+    expect(status.querySelector('.naif-badge__as-of')?.textContent).toContain('as of');
   });
 });
 
@@ -259,7 +259,7 @@ describe('NaifCard', () => {
 @Component({
   imports: [NaifCard, NaifCardContext, NaifMeter],
   template: `
-    <naif-card kind="host" name="HV-DC2-N05" status="watch" [stale]="stale()">
+    <naif-card kind="host" name="HV-DC2-N05" status="warning" [stale]="stale()">
       <div naifCardContext>
         <naif-meter label="CPU" [value]="82" [threshold]="70" />
         <p class="note">Memory pressure since 11:40</p>

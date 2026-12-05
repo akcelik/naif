@@ -21,7 +21,7 @@ import {
 } from '@akcelik/naif/datagrid';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NAIF_TOOLTIP_STYLES, NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifChartTime, naifChartTime } from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';
@@ -182,7 +182,7 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
   selector: 'naif-chart-frame',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifDatagrid, NaifLoadingLine, NaifStatus],
+  imports: [NaifButton, NaifDatagrid, NaifLoadingLine, NaifBadge],
   template: `<div class="naif-chart__band">
       <div class="naif-chart__title">
         @switch (level()) {
@@ -211,20 +211,20 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
           loading() && hasData() ? text.refreshing : ''
         }}</span>
         @if (asOfDate(); as at) {
-          <naif-status state="unknown" stale [asOf]="at">{{ text.stale }}</naif-status>
+          <naif-badge status="unknown" stale [asOf]="at">{{ text.stale }}</naif-badge>
         } @else if (stale()) {
-          <naif-status state="unknown">{{ text.stale }}</naif-status>
+          <naif-badge status="unknown">{{ text.stale }}</naif-badge>
         }
         @if (retryable()) {
-          <button naif-button variant="quiet" size="s" icon="refresh" (click)="retry.emit()">
+          <button naif-button variant="flat" size="sm" icon="refresh" (click)="retry.emit()">
             {{ text.retry }}
           </button>
         }
         <ng-content select="[naifChartBand]" />
         <button
           naif-button
-          variant="quiet"
-          size="s"
+          variant="flat"
+          size="sm"
           class="naif-chart__view"
           [attr.aria-controls]="bodyId"
           (click)="table.set(!table())"

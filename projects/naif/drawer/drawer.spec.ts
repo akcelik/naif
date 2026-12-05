@@ -22,7 +22,7 @@ import { NaifDrawer, NaifDrawerFooter, NaifDrawerSide, NaifDrawerSize } from './
       }
       @if (footer()) {
         <ng-container naifDrawerFooter>
-          <button naif-button id="cancel" variant="quiet" (click)="drawer.close()">Cancel</button>
+          <button naif-button id="cancel" variant="flat" (click)="drawer.close()">Cancel</button>
           <button naif-button id="save" variant="primary">Save</button>
         </ng-container>
       }

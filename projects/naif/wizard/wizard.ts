@@ -206,13 +206,14 @@ export class NaifWizardSummary {}
 
     <naif-modal-footer [note]="note()">
       @if (dialog) {
-        <button naif-button variant="quiet" (click)="dialog.close('cancel')">
+        <button naif-button variant="flat" (click)="dialog.close('cancel')">
           {{ words.cancel }}
         </button>
       }
       @if (current() > 0) {
         <button
           naif-button
+          [disabled]="submitting()"
           [disabledReason]="submitting() ? words.submitting : ''"
           (click)="go(current() - 1)"
         >
@@ -222,7 +223,8 @@ export class NaifWizardSummary {}
       <button
         naif-button
         variant="primary"
-        [busy]="last() && submitting()"
+        [loading]="last() && submitting()"
+        [disabled]="!!held()"
         [disabledReason]="held()"
         (click)="forward()"
       >

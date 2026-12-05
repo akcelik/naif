@@ -9,7 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifStatusState } from '@akcelik/naif/status';
+import type { NaifStatus } from '@akcelik/naif/status';
 import { NAIF_CHART_TEXT } from './chart-text';
 import { NaifChartInk } from './legend';
 
@@ -19,7 +19,7 @@ export interface NaifDonutSegment {
   /** Its name, in the key, the centre and the summary; "Slice 3" without one. */
   label?: string;
   /** A state's colour: a green "Running", a red "Failed". */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   /** With no status, which of the four inks; by default the next one in turn. */
   ink?: NaifChartInk;
 }
@@ -33,7 +33,7 @@ const round = (n: number): number => Math.round(n * 100) / 100;
  * A ring of weighted slices — VMs by state, capacity by tier (UIStruct
  * `strct-donut`, decision K-56).
  *
- *   <naif-donut [segments]="[{ value: 36, label: 'Running', status: 'ok' },
+ *   <naif-donut [segments]="[{ value: 36, label: 'Running', status: 'success' },
  *                            { value: 8, label: 'Stopped' }]"
  *               centerValue="44" centerLabel="VMs" legend />
  *
@@ -186,24 +186,20 @@ const round = (n: number): number => Math.round(n * 100) / 100;
       .naif-donut__swatch--ink-4 {
         --naif-donut-ink: var(--nf-line-control);
       }
-      .naif-donut__arc--ok,
-      .naif-donut__swatch--ok {
+      .naif-donut__arc--success,
+      .naif-donut__swatch--success {
         --naif-donut-ink: var(--nf-status-ok);
       }
-      .naif-donut__arc--info,
-      .naif-donut__swatch--info,
-      .naif-donut__arc--pending,
-      .naif-donut__swatch--pending {
+      .naif-donut__arc--accent,
+      .naif-donut__swatch--accent {
         --naif-donut-ink: var(--nf-accent);
       }
-      .naif-donut__arc--off,
-      .naif-donut__swatch--off,
-      .naif-donut__arc--unknown,
-      .naif-donut__swatch--unknown {
+      .naif-donut__arc--neutral,
+      .naif-donut__swatch--neutral {
         --naif-donut-ink: var(--nf-text-tertiary);
       }
-      .naif-donut__arc--watch,
-      .naif-donut__swatch--watch {
+      .naif-donut__arc--warning,
+      .naif-donut__swatch--warning {
         --naif-donut-ink: var(--nf-status-watch);
       }
       .naif-donut__arc--critical,

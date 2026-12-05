@@ -17,7 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifProblem, NaifState } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
@@ -34,7 +34,7 @@ import {
 import {
   NAIF_CHART_RANGES,
   NaifChartEvent,
-  NaifChartLevel,
+  NaifChartStatus,
   NaifChartRange,
   NaifChartSeries,
   NaifChartTime,
@@ -168,7 +168,7 @@ interface Mark {
   selector: 'naif-time-series',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifChartFrame, NaifSegmented, NaifState],
+  imports: [NaifButton, NaifChartFrame, NaifSegmented, NaifEmptyState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -189,7 +189,7 @@ interface Mark {
     [rowTone]="rowTone"
   >
     @if (isZoomed()) {
-      <button naif-button naifChartBand variant="quiet" size="s" (click)="zoomOut()">
+      <button naif-button naifChartBand variant="flat" size="sm" (click)="zoomOut()">
         {{ text.resetZoom }}
       </button>
     }
@@ -388,11 +388,12 @@ interface Mark {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'error') {
             @let p = problem()!;
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="error"
+              variant="error"
               [noun]="'points'"
-              [sentence]="p.sentence ?? ''"
+              [description]="p.description ?? ''"
               [source]="p.source ?? ''"
               [errorKind]="p.errorKind ?? ''"
               [requestId]="p.requestId ?? ''"
@@ -401,18 +402,20 @@ interface Mark {
               (retry)="retry.emit()"
             />
           } @else if (why === 'empty') {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="empty"
+              variant="empty"
               icon="chart"
-              [heading]="text.noData"
+              [title]="text.noData"
               [line]="false"
             />
           } @else {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="loading"
-              [heading]="text.loading"
+              variant="loading"
+              [title]="text.loading"
               [line]="false"
             />
           }
@@ -509,7 +512,13 @@ interface Mark {
       }
       /* Past the guardrail: the cut-out part in the status colour, its own
          dash kept. */
-      .naif-time-series__line--watch {
+      .naif-time-series__line--accent {
+        stroke: var(--nf-accent);
+      }
+      .naif-time-series__line--success {
+        stroke: var(--nf-status-ok);
+      }
+      .naif-time-series__line--warning {
         stroke: var(--nf-status-watch);
       }
       .naif-time-series__line--critical {
@@ -541,7 +550,13 @@ interface Mark {
       .naif-time-series__bar--4 {
         fill: var(--nf-text-primary);
       }
-      .naif-time-series__bar--watch {
+      .naif-time-series__bar--accent {
+        fill: var(--nf-accent);
+      }
+      .naif-time-series__bar--success {
+        fill: var(--nf-status-ok);
+      }
+      .naif-time-series__bar--warning {
         fill: var(--nf-status-watch);
       }
       .naif-time-series__bar--critical {
@@ -599,10 +614,22 @@ interface Mark {
         fill: var(--nf-status-critical);
       }
       /* An amber event; a note — no state — dashed, in the secondary ink. */
-      .naif-time-series__event--watch {
+      .naif-time-series__event--accent {
+        stroke: var(--nf-accent);
+      }
+      .naif-time-series__event-label--accent {
+        fill: var(--nf-accent);
+      }
+      .naif-time-series__event--success {
+        stroke: var(--nf-status-ok);
+      }
+      .naif-time-series__event-label--success {
+        fill: var(--nf-status-ok);
+      }
+      .naif-time-series__event--warning {
         stroke: var(--nf-status-watch);
       }
-      .naif-time-series__event-label--watch {
+      .naif-time-series__event-label--warning {
         fill: var(--nf-status-watch);
       }
       .naif-time-series__event--note {
@@ -646,8 +673,16 @@ interface Mark {
       .naif-time-series__label--4 {
         fill: var(--nf-text-secondary);
       }
-      .naif-time-series__label--watch,
-      .naif-time-series__peak--watch {
+      .naif-time-series__label--accent,
+      .naif-time-series__peak--accent {
+        fill: var(--nf-accent);
+      }
+      .naif-time-series__label--success,
+      .naif-time-series__peak--success {
+        fill: var(--nf-status-ok);
+      }
+      .naif-time-series__label--warning,
+      .naif-time-series__peak--warning {
         fill: var(--nf-status-watch);
       }
       .naif-time-series__label--critical,
@@ -697,7 +732,7 @@ interface Mark {
         .naif-time-series__scrub {
           stroke: CanvasText;
         }
-        .naif-time-series__line--watch,
+        .naif-time-series__line--warning,
         .naif-time-series__line--critical {
           stroke: Highlight;
         }
@@ -707,7 +742,7 @@ interface Mark {
         .naif-time-series__bar {
           fill: CanvasText;
         }
-        .naif-time-series__bar--watch,
+        .naif-time-series__bar--warning,
         .naif-time-series__bar--critical {
           fill: Highlight;
         }
@@ -757,8 +792,8 @@ export class NaifTimeSeries {
   readonly unit = input<NaifChartUnit>('percent');
   /** The guardrail's value, in the series' unit: policy data from the API (spec §9). */
   readonly guardrail = input<number | null>(null);
-  /** Past a `critical` guardrail the breach is red, past a `watch` one amber. */
-  readonly guardrailLevel = input<NaifChartLevel>('watch');
+  /** Past a `critical` guardrail the breach is red, past a `warning` one amber. */
+  readonly guardrailLevel = input<NaifChartStatus>('warning');
   /** What happened, and when: a host lost, a failover. */
   readonly events = input<readonly NaifChartEvent[]>([]);
   /** Two-way: `[(range)]`, 24 h · 7 d · 30 d. */

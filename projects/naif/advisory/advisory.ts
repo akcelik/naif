@@ -24,7 +24,7 @@ export type NaifAlertType = 'info' | 'success' | 'warning' | 'critical';
  * The alert's controls at its end — the fix the alert is about (UIStruct
  * `[strctAlertActions]`):
  *
- *   <span naifAlertActions><a naif-button variant="quiet" href="/policies/qos">Assign policy</a></span>
+ *   <span naifAlertActions><a naif-button variant="flat" href="/policies/qos">Assign policy</a></span>
  */
 @Directive({ selector: '[naifAlertActions]' })
 export class NaifAlertActions {}
@@ -36,7 +36,7 @@ export class NaifAlertActions {}
  *   <naif-alert type="warning">
  *     No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
  *     <span naifAlertActions>
- *       <a naif-button variant="quiet" href="/policies/qos" icon="arrow-r" iconPosition="end">
+ *       <a naif-button variant="flat" href="/policies/qos" icon="arrow-r" iconPosition="end">
  *         Assign policy
  *       </a>
  *     </span>
@@ -72,8 +72,8 @@ export class NaifAlertActions {}
       <button
         naif-button
         class="naif-alert__close"
-        variant="ghost"
-        size="s"
+        variant="flat"
+        size="sm"
         icon="close"
         iconOnly
         [attr.aria-label]="dismissLabel() || words.dismiss"

@@ -84,15 +84,15 @@ export const PICKER_PANEL_STYLES = `
     <button
       naif-button
       class="naif-datepicker__open"
-      variant="ghost"
+      variant="flat"
       iconOnly
       icon="calendar"
       aria-haspopup="dialog"
-      [size]="field?.shownSize() === 'lg' ? 'm' : 's'"
+      [size]="field?.shownSize() === 'lg' ? 'md' : 'sm'"
       [attr.aria-label]="openLabel() || words.openCalendar"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
-      [disabled]="nativeOff()"
+      [disabled]="isDisabled()"
       [disabledReason]="disabledReason()"
       (click)="toggle()"
     ></button>

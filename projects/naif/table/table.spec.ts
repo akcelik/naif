@@ -100,9 +100,11 @@ describe('NaifTable', () => {
 
   it('says it is empty, or loading, in the rows’ place', () => {
     const { table } = setup();
-    expect(table('empty').querySelector('naif-state')?.textContent).toContain('No hosts here.');
+    expect(table('empty').querySelector('naif-empty-state')?.textContent).toContain(
+      'No hosts here.',
+    );
     expect(table('empty').querySelector('tbody')).toBeNull();
-    expect(table('loading').querySelector('naif-state')).not.toBeNull();
+    expect(table('loading').querySelector('naif-empty-state')).not.toBeNull();
     expect(table('loading').querySelector('table')?.getAttribute('aria-busy')).toBe('true');
   });
 
@@ -111,7 +113,7 @@ describe('NaifTable', () => {
     host.loading.set(true);
     fixture.detectChanges();
     expect(table('hosts').querySelectorAll('tbody tr').length).toBe(2);
-    expect(table('hosts').querySelector('naif-state')).toBeNull();
+    expect(table('hosts').querySelector('naif-empty-state')).toBeNull();
   });
 
   it('is named "Table" when it has no label of its own', () => {

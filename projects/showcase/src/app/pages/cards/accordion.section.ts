@@ -9,7 +9,7 @@ import {
   NaifModalFooter,
   NaifReadonly,
   NaifSheet,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -40,7 +40,7 @@ X-Signature: sha256=6f1c0e2a9b…
     NaifModalFooter,
     NaifReadonly,
     NaifSheet,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="accordion" aria-labelledby="accordion-h">
@@ -142,8 +142,8 @@ X-Signature: sha256=6f1c0e2a9b…
                 </div>
               </naif-accordion-panel>
               <naif-accordion-panel heading="Disk 2 · data.vhdx">
-                <naif-status naifAccordionMeta state="watch">Changed</naif-status>
-                <button naif-button size="s" variant="quiet" naifAccordionMeta>Undo</button>
+                <naif-badge naifAccordionMeta status="warning">Changed</naif-badge>
+                <button naif-button size="sm" variant="flat" naifAccordionMeta>Undo</button>
                 <div class="facts">
                   <naif-readonly label="Size"
                     ><span dir="ltr"
@@ -196,7 +196,7 @@ X-Signature: sha256=6f1c0e2a9b…
                 </naif-accordion-panel>
               </naif-accordion>
               <naif-modal-footer>
-                <button naif-button variant="quiet">Cancel</button>
+                <button naif-button variant="flat">Cancel</button>
                 <button naif-button variant="primary">Export</button>
               </naif-modal-footer>
             </naif-modal>

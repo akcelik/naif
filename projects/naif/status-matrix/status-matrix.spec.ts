@@ -168,6 +168,6 @@ describe('NaifStatusMatrix', () => {
     const { el } = setup();
     const empty = el.querySelector('naif-status-matrix.empty') as HTMLElement;
     expect(empty.querySelector('table')).toBeNull();
-    expect(empty.querySelector('naif-state')?.textContent).toContain('No checks to show.');
+    expect(empty.querySelector('naif-empty-state')?.textContent).toContain('No checks to show.');
   });
 });

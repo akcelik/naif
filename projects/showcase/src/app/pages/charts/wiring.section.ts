@@ -22,7 +22,7 @@ const NODES: NaifWiringNode[] = [
         id: 'p1',
         label: 'SLOT 3 Port 1',
         meta: '25G · RDMA',
-        status: 'ok',
+        status: 'success',
         detail: {
           rows: [
             { label: 'Adapter', value: 'Mellanox ConnectX-4 Lx' },
@@ -42,12 +42,12 @@ const NODES: NaifWiringNode[] = [
     column: 0,
     icon: 'host',
     ports: [
-      { id: 'q1', label: 'SLOT 3 Port 1', meta: '25G · RDMA', status: 'ok' },
+      { id: 'q1', label: 'SLOT 3 Port 1', meta: '25G · RDMA', status: 'success' },
       {
         id: 'q2',
         label: 'SLOT 3 Port 2',
         meta: 'not heard',
-        status: 'unknown',
+        status: 'neutral',
         unlinked: 'nothing heard from a switch',
       },
     ],
@@ -78,7 +78,7 @@ const LINKS: NaifWiringLink[] = [
   { id: 'l1', from: 'p1', to: 'a11' },
   { id: 'l2', from: 'p2', to: 'a12', status: 'critical', label: 'PFC 3 ≠ 4' },
   { id: 'l3', from: 'q1', to: 'b11', style: 'dashed', label: 'from CMDB' },
-  { id: 'l4', from: 'q1', to: 'b12', status: 'watch', label: '6 flaps in 1 h' },
+  { id: 'l4', from: 'q1', to: 'b12', status: 'warning', label: '6 flaps in 1 h' },
 ];
 
 /** Decision K-56: which port on this goes to which port on that. */

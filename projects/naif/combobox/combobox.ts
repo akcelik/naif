@@ -109,10 +109,10 @@ let nextCombobox = 0;
         naif-button
         class="naif-combobox__clear"
         type="button"
-        variant="ghost"
+        variant="flat"
         iconOnly
         icon="close"
-        [size]="large() ? 'm' : 's'"
+        [size]="large() ? 'md' : 'sm'"
         [attr.aria-label]="clearLabel() || words.clearSelection"
         (click)="clear($event)"
       ></button>

@@ -14,7 +14,7 @@ const SHUT_DOWN: NaifConfirmOptions = {
   title: 'Shut down 2 virtual machines?',
   body: 'The guest OS receives a shutdown request.',
   action: 'Shut down 2 VMs',
-  danger: true,
+  tone: 'critical',
   objects: vms(2),
   note: 'Recorded in the audit log',
 };
@@ -58,7 +58,7 @@ describe('NaifConfirm', () => {
     expect(document.activeElement, 'focus on Cancel').toBe(cancel());
     expect(cancel().textContent?.trim()).toBe('Cancel');
     expect(action().textContent?.trim(), 'the action and its count').toBe('Shut down 2 VMs');
-    expect(action().classList, 'irreversible: danger').toContain('naif-button--danger');
+    expect(action().classList, 'irreversible: critical').toContain('naif-button--critical');
     expect(dialog().classList, 'the confirmation width').toContain('naif-modal--sm');
     expect(dialog().querySelector('.naif-modal-footer__note')?.textContent).toBe(
       'Recorded in the audit log',
@@ -94,8 +94,8 @@ describe('NaifConfirm', () => {
     expect(await answer, '×').toBe(false);
   });
 
-  it('is primary, not danger, when the action can be undone', async () => {
-    const answer = confirm.confirm({ ...SHUT_DOWN, danger: false, action: 'Start 2 VMs' });
+  it('is primary, not critical, when the action can be undone', async () => {
+    const answer = confirm.confirm({ ...SHUT_DOWN, tone: 'default', action: 'Start 2 VMs' });
     await settle();
     expect(action().classList).toContain('naif-button--primary');
     cancel().click();
@@ -132,7 +132,7 @@ describe('NaifConfirm', () => {
       title: 'Delete SQL-PRD-01 and its disks?',
       body: 'The VM and its 3 virtual disks are deleted. This cannot be undone.',
       action: 'Delete VM and disks',
-      danger: true,
+      tone: 'critical',
       objects: [{ glyph: 'vm', name: 'SQL-PRD-01', context: 'HV-DC2-N03' }],
       typeToConfirm: 'SQL-PRD-01',
     });

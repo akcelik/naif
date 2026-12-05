@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NAIF_BOOT_SCRIPT, NaifButton, NaifCode, NaifIcon, NaifStatus } from '@akcelik/naif';
+import { NAIF_BOOT_SCRIPT, NaifButton, NaifCode, NaifIcon, NaifBadge } from '@akcelik/naif';
 import { NAIF_NPM, NAIF_README, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from '../release';
 
 interface Concept {
@@ -20,7 +20,7 @@ interface Concept {
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NaifButton, NaifCode, NaifIcon, NaifStatus, RouterLink],
+  imports: [NaifButton, NaifCode, NaifIcon, NaifBadge, RouterLink],
   template: `
     <article class="home" lang="tr">
       <section class="serlevha leaf" aria-labelledby="naif-h">
@@ -51,7 +51,7 @@ interface Concept {
           <div class="specimen" lang="en">
             <button naif-button variant="primary">Live migrate</button>
             <button naif-button>Rescan</button>
-            <naif-status state="ok">Running</naif-status>
+            <naif-badge status="success">Running</naif-badge>
           </div>
         </div>
       </section>
@@ -137,8 +137,8 @@ interface Concept {
                     <span class="m-elif" aria-hidden="true"></span>
                   }
                   @case ('nokta') {
-                    <naif-status state="ok">Online</naif-status>
-                    <naif-status state="watch">Degraded</naif-status>
+                    <naif-badge status="success">Online</naif-badge>
+                    <naif-badge status="warning">Degraded</naif-badge>
                   }
                   @case ('cetvel') {
                     <span class="m-lines" aria-hidden="true">
@@ -172,8 +172,8 @@ interface Concept {
                     </span>
                   }
                   @case ('edep') {
-                    <naif-status state="ok">Healthy</naif-status>
-                    <naif-status state="critical">Failed</naif-status>
+                    <naif-badge status="success">Healthy</naif-badge>
+                    <naif-badge status="critical">Failed</naif-badge>
                   }
                   @case ('hal') {
                     <button naif-button>Rescan</button>

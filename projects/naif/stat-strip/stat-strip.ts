@@ -13,8 +13,12 @@ import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { ɵnaifBreakable as naifBreakable } from '@akcelik/naif/core';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
-/** A stat's value is coloured only when it is out of the normal, or notably good. */
-export type NaifStatTone = 'neutral' | 'ok' | 'watch' | 'critical';
+/**
+ * A stat's status (UIStruct's `StrctMetricStatus`): its value is coloured
+ * only when it is out of the normal (`warning`, `critical`), notably good
+ * (`success`) or the place of interaction (`accent`).
+ */
+export type NaifMetricStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 
 /** The widest a strip is laid out at each width (spec §10): 6, then 3 under 1080 px, 2 under 620 px. */
 const MOST = { l: 6, m: 3, s: 2 } as const;
@@ -39,10 +43,10 @@ interface Place {
  * above and below, no sheet.
  *
  *   <naif-stat-strip>
- *     <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
+ *     <div naif-stat label="Volumes" value="4 of 4 ready" tone="success" sub="all online"></div>
  *     <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
  *     <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB until the 80% limit"></div>
- *     <div naif-stat label="Storage QoS" value="None" tone="watch" sub="no policy assigned"></div>
+ *     <div naif-stat label="Storage QoS" value="None" tone="warning" sub="no policy assigned"></div>
  *   </naif-stat-strip>
  *
  * - A `<dl>`: each cell is a `div` holding its LABEL (`dt`) and its value and
@@ -148,10 +152,13 @@ interface Place {
         font-weight: 400;
         color: var(--nf-text-tertiary);
       }
-      .naif-stat--ok .naif-stat__value {
+      .naif-stat--accent .naif-stat__value {
+        color: var(--nf-accent);
+      }
+      .naif-stat--success .naif-stat__value {
         color: var(--nf-status-ok);
       }
-      .naif-stat--watch .naif-stat__value {
+      .naif-stat--warning .naif-stat__value {
         color: var(--nf-status-watch);
       }
       .naif-stat--critical .naif-stat__value {
@@ -277,7 +284,7 @@ export class NaifStatStrip {
  *   own quieter spans, 400, `text-tertiary`. Without `value`, the projected
  *   content is the value.
  * - The value is coloured only out of the normal or notably good (`tone`);
- *   when the words do not say the state, `srLabel` says it to a screen
+ *   when the words do not say the state, `toneLabel` says it to a screen
  *   reader.
  * - A mono sub-line is a name: it breaks after a dot or a dash, never inside
  *   a part, and is never cut short.
@@ -292,8 +299,8 @@ export class NaifStatStrip {
   imports: [NaifTooltip],
   template: `<dt class="naif-stat__label">{{ label() }}</dt>
     <dd class="naif-stat__value">
-      @if (srLabel()) {
-        <span class="naif-stat__sr">{{ srLabel() }}: </span>
+      @if (toneLabel()) {
+        <span class="naif-stat__sr">{{ toneLabel() }}: </span>
       }
       <span class="naif-stat__figure" dir="ltr">
         @for (part of parts(); track $index) {
@@ -325,8 +332,9 @@ export class NaifStatStrip {
     }`,
   host: {
     class: 'naif-stat',
-    '[class.naif-stat--ok]': "tone() === 'ok'",
-    '[class.naif-stat--watch]': "tone() === 'watch'",
+    '[class.naif-stat--accent]': "tone() === 'accent'",
+    '[class.naif-stat--success]': "tone() === 'success'",
+    '[class.naif-stat--warning]': "tone() === 'warning'",
     '[class.naif-stat--critical]': "tone() === 'critical'",
     '[class.naif-stat--stale]': 'stale()',
     '[class.naif-stat--first-l]': 'place()?.l?.first',
@@ -349,10 +357,10 @@ export class NaifStat {
   readonly unit = input('');
   /** `Intl.NumberFormat` options for a numeric value. */
   readonly format = input<Intl.NumberFormatOptions>({ maximumFractionDigits: 1 });
-  /** Colour the value: out of the normal (`watch`, `critical`) or notably good (`ok`). */
-  readonly tone = input<NaifStatTone>('neutral');
+  /** Colour the value: out of the normal (`warning`, `critical`) or notably good (`success`). */
+  readonly tone = input<NaifMetricStatus>('neutral');
   /** The state in words for a screen reader, when the value does not say it. */
-  readonly srLabel = input('');
+  readonly toneLabel = input('');
   /** The line under the value: its context. */
   readonly sub = input('');
   /** The sub-line is a name — a CSV, a host — in mono. */

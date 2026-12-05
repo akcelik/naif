@@ -31,7 +31,7 @@ import {
 } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifValidationState, ɵnaifValidationMark } from '@akcelik/naif/validation';
 
@@ -400,7 +400,7 @@ const NAIF_INPUT_STYLES = `
   selector: 'naif-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, NaifIcon, NaifLoadingLine, NaifStatus],
+  imports: [NgTemplateOutlet, NaifIcon, NaifLoadingLine, NaifBadge],
   template: `<!-- prettier-ignore -->
     @if (label()) {
       <label
@@ -448,7 +448,7 @@ const NAIF_INPUT_STYLES = `
         [id]="hintId"
       >
         @if (stateMark(); as mark) {
-          <naif-status [state]="mark">{{ message }}</naif-status>
+          <naif-badge [status]="mark">{{ message }}</naif-badge>
         } @else {
           {{ message }}
         }
@@ -650,7 +650,7 @@ const NAIF_INPUT_STYLES = `
       /* A check's verdict where the hint is (K-51): a status — mark and
          words — wrapping as a hint does; under way, quiet words and the
          2 px loading line along the plate's foot. */
-      .naif-field__state .naif-status {
+      .naif-field__state .naif-badge {
         white-space: normal;
       }
       .naif-field__state--ok,

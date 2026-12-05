@@ -12,7 +12,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { NaifProblem, NaifState } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
@@ -26,7 +26,7 @@ import {
 } from './chart-format';
 import {
   NAIF_CHART_RANGES,
-  NaifChartLevel,
+  NaifChartStatus,
   NaifChartRange,
   NaifChartSeries,
   NaifChartTime,
@@ -90,7 +90,7 @@ interface Cell {
   selector: 'naif-small-multiples',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifChartFrame, NaifChartClip, NaifState],
+  imports: [NaifChartFrame, NaifChartClip, NaifEmptyState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -123,11 +123,12 @@ interface Cell {
             <ng-content select="[naifChartState]" />
           } @else if (why === 'error') {
             @let p = problem()!;
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="error"
+              variant="error"
               [noun]="noun()"
-              [sentence]="p.sentence ?? ''"
+              [description]="p.description ?? ''"
               [source]="p.source ?? ''"
               [errorKind]="p.errorKind ?? ''"
               [requestId]="p.requestId ?? ''"
@@ -136,18 +137,20 @@ interface Cell {
               (retry)="retry.emit()"
             />
           } @else if (why === 'empty') {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="empty"
+              variant="empty"
               icon="chart"
-              [heading]="text.noData"
+              [title]="text.noData"
               [line]="false"
             />
           } @else {
-            <naif-state
+            <naif-empty-state
+              [titleLevel]="null"
               class="naif-chart__state"
-              state="loading"
-              [heading]="text.loading"
+              variant="loading"
+              [title]="text.loading"
               [line]="false"
             />
           }
@@ -173,8 +176,14 @@ interface Cell {
                   <span class="naif-small-multiples__name" naifChartClip>{{ c.name }}</span>
                   <span
                     class="naif-small-multiples__value"
-                    [class.naif-small-multiples__value--watch]="
-                      c.over && thresholdLevel() === 'watch'
+                    [class.naif-small-multiples__value--accent]="
+                      c.over && thresholdLevel() === 'accent'
+                    "
+                    [class.naif-small-multiples__value--success]="
+                      c.over && thresholdLevel() === 'success'
+                    "
+                    [class.naif-small-multiples__value--warning]="
+                      c.over && thresholdLevel() === 'warning'
                     "
                     [class.naif-small-multiples__value--critical]="
                       c.over && thresholdLevel() === 'critical'
@@ -289,7 +298,13 @@ interface Cell {
         white-space: nowrap;
         color: var(--nf-text-primary);
       }
-      .naif-small-multiples__value--watch {
+      .naif-small-multiples__value--accent {
+        color: var(--nf-accent);
+      }
+      .naif-small-multiples__value--success {
+        color: var(--nf-status-ok);
+      }
+      .naif-small-multiples__value--warning {
         color: var(--nf-status-watch);
       }
       .naif-small-multiples__value--critical {
@@ -372,7 +387,7 @@ export class NaifSmallMultiples {
   readonly unit = input<NaifChartUnit>('percent');
   /** The threshold, in the series' unit: policy data (spec §9). */
   readonly threshold = input<number | null>(null);
-  readonly thresholdLevel = input<NaifChartLevel>('watch');
+  readonly thresholdLevel = input<NaifChartStatus>('warning');
   /** The range drawn; sampled as the time series is. */
   readonly range = input<NaifChartRange>('24h');
   readonly now = input<NaifChartTime | null>(null);

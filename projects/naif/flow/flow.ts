@@ -20,7 +20,7 @@ import {
   signal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
-import { NaifStatusState } from '@akcelik/naif/status';
+import type { NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**
@@ -35,7 +35,7 @@ export interface NaifFlowEdge {
   from: string;
   to: string;
   /** The line's colour: a state's, or the quiet line of a link with none. */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   style?: 'solid' | 'dashed';
   /** Traffic on it: drawn in short dashes, still (decision K-56). */
   animated?: boolean;
@@ -68,7 +68,7 @@ export interface NaifFlowNode {
   /** A role word ("ACTIVE", "STANDBY"). */
   role?: string;
   /** Its state, as a dot before the label. */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   /** A leading icon, when the node's kind is part of the answer. */
   icon?: NaifIconKey;
   /** Its column (`fan-out`); a `tree` takes it from the node's depth. */
@@ -110,12 +110,10 @@ const TAG_SPOTS = [0.5, 0.36, 0.64, 0.26, 0.74];
 /** Worst first: a critical label keeps the middle of its own run. */
 const WEIGHT: Record<string, number> = {
   none: 0,
-  off: 0,
-  unknown: 1,
-  ok: 1,
-  info: 2,
-  pending: 2,
-  watch: 3,
+  neutral: 1,
+  success: 1,
+  accent: 2,
+  warning: 3,
   critical: 4,
 };
 
@@ -187,7 +185,7 @@ const later = (fn: () => void) =>
  * replication, a sync, a pipeline — or a fan-out of boxes in columns with
  * the edges between them (UIStruct `strct-flow`, decision K-56).
  *
- *   <naif-flow [nodes]="[{ id: 'a', label: 'node01', role: 'ACTIVE', status: 'ok' },
+ *   <naif-flow [nodes]="[{ id: 'a', label: 'node01', role: 'ACTIVE', status: 'success' },
  *                        { id: 'b', label: 'node02', role: 'STANDBY' }]"
  *              live label="replication · 0 lag" />
  *   <naif-flow layout="fan-out" [nodes]="nodes" [edges]="edges" [columns]="['Source', 'Lands on']" />
@@ -388,19 +386,19 @@ const later = (fn: () => void) =>
       .naif-flow__box {
         --naif-flow-ink: var(--nf-text-tertiary);
       }
-      .naif-flow[data-status='ok'],
-      .naif-flow__node[data-status='ok'],
-      .naif-flow__box[data-status='ok'] {
+      .naif-flow[data-status='success'],
+      .naif-flow__node[data-status='success'],
+      .naif-flow__box[data-status='success'] {
         --naif-flow-ink: var(--nf-status-ok);
       }
-      .naif-flow:is([data-status='info'], [data-status='pending']),
-      .naif-flow__node:is([data-status='info'], [data-status='pending']),
-      .naif-flow__box:is([data-status='info'], [data-status='pending']) {
+      .naif-flow[data-status='accent'],
+      .naif-flow__node[data-status='accent'],
+      .naif-flow__box[data-status='accent'] {
         --naif-flow-ink: var(--nf-accent);
       }
-      .naif-flow[data-status='watch'],
-      .naif-flow__node[data-status='watch'],
-      .naif-flow__box[data-status='watch'] {
+      .naif-flow[data-status='warning'],
+      .naif-flow__node[data-status='warning'],
+      .naif-flow__box[data-status='warning'] {
         --naif-flow-ink: var(--nf-status-watch);
       }
       .naif-flow[data-status='critical'],
@@ -609,18 +607,16 @@ const later = (fn: () => void) =>
         stroke: var(--nf-line-control);
         stroke-width: var(--nf-line);
       }
-      .naif-flow__edge--ok {
+      .naif-flow__edge--success {
         stroke: var(--nf-status-ok);
       }
-      .naif-flow__edge--info,
-      .naif-flow__edge--pending {
+      .naif-flow__edge--accent {
         stroke: var(--nf-accent);
       }
-      .naif-flow__edge--off,
-      .naif-flow__edge--unknown {
+      .naif-flow__edge--neutral {
         stroke: var(--nf-text-tertiary);
       }
-      .naif-flow__edge--watch {
+      .naif-flow__edge--warning {
         stroke: var(--nf-status-watch);
       }
       .naif-flow__edge--critical {
@@ -638,18 +634,16 @@ const later = (fn: () => void) =>
       .naif-flow__anchor {
         fill: var(--nf-line-control);
       }
-      .naif-flow__anchor--ok {
+      .naif-flow__anchor--success {
         fill: var(--nf-status-ok);
       }
-      .naif-flow__anchor--info,
-      .naif-flow__anchor--pending {
+      .naif-flow__anchor--accent {
         fill: var(--nf-accent);
       }
-      .naif-flow__anchor--off,
-      .naif-flow__anchor--unknown {
+      .naif-flow__anchor--neutral {
         fill: var(--nf-text-tertiary);
       }
-      .naif-flow__anchor--watch {
+      .naif-flow__anchor--warning {
         fill: var(--nf-status-watch);
       }
       .naif-flow__anchor--critical {
@@ -748,7 +742,7 @@ const later = (fn: () => void) =>
       .naif-flow__box--surface[data-status='critical'] {
         background: var(--nf-fill-critical-quiet);
       }
-      .naif-flow__box--surface:is([data-status='info'], [data-status='pending']) {
+      .naif-flow__box--surface[data-status='accent'] {
         background: var(--nf-fill-accent-plate);
       }
       .naif-flow__box--on {
@@ -848,7 +842,7 @@ export class NaifFlow {
   /** The words under the connector ("replication · 0 lag"). */
   readonly label = input('');
   /** The chain's colour: a state's; none is ink. */
-  readonly status = input<NaifStatusState | null>(null);
+  readonly status = input<NaifStatus | null>(null);
   /** The axis of a chain. */
   readonly orientation = input<NaifFlowOrientation>('horizontal');
   /**

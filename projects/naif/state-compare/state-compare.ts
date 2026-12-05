@@ -25,7 +25,7 @@ import {
   NaifDatagridRowAction,
   NaifDatagridToolbarEnd,
 } from '@akcelik/naif/datagrid';
-import { NaifStatus } from '@akcelik/naif/status';
+import { NaifBadge } from '@akcelik/naif/status';
 import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDensityMode } from '@akcelik/naif/theme';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -158,7 +158,7 @@ const ACTION = 'naif-state-compare__act';
     NaifDatagridFooter,
     NaifDatagridRowAction,
     NaifDatagridToolbarEnd,
-    NaifStatus,
+    NaifBadge,
     NaifTooltip,
   ],
   template: `<naif-datagrid
@@ -203,7 +203,8 @@ const ACTION = 'naif-state-compare__act';
           #reconcileButton
           naif-button
           variant="primary"
-          [busy]="reconciling()"
+          [loading]="reconciling()"
+          [disabled]="!!reconcileDisabledReason()"
           [disabledReason]="reconcileDisabledReason()"
           (click)="reconcile.emit()"
         >
@@ -262,23 +263,23 @@ const ACTION = 'naif-state-compare__act';
       <ng-template naifCell="status" let-r>
         @switch (r.comparison.state) {
           @case ('drift') {
-            <naif-status state="watch"
+            <naif-badge status="warning"
               >{{ text.drift }}
               @if (r.since; as t) {
                 · {{ text.since }}
                 <time [attr.datetime]="t.iso" [naifTooltip]="t.iso">{{ t.local }}</time>
               }
-            </naif-status>
+            </naif-badge>
           }
           @case ('pending') {
-            <naif-status state="pending">{{ text.pending }}</naif-status>
+            <naif-badge status="pending">{{ text.pending }}</naif-badge>
           }
           @case ('unknown') {
-            <naif-status state="unknown" [asOf]="r.property.asOf">{{ text.unknown }}</naif-status>
+            <naif-badge status="unknown" [asOf]="r.property.asOf">{{ text.unknown }}</naif-badge>
           }
           @default {
-            <naif-status state="ok"
-              ><span class="naif-state-compare__quiet">{{ text.inSync }}</span></naif-status
+            <naif-badge status="success"
+              ><span class="naif-state-compare__quiet">{{ text.inSync }}</span></naif-badge
             >
           }
         }
@@ -287,11 +288,12 @@ const ACTION = 'naif-state-compare__act';
         @if (r.comparison.action; as action) {
           <button
             naif-button
-            size="s"
+            size="sm"
             class="naif-state-compare__act"
             [attr.data-naif-row]="r.id"
             [attr.aria-label]="actionWord(action) + ' ' + r.property.name"
-            [busy]="r.property.busy ?? false"
+            [loading]="r.property.busy ?? false"
+            [disabled]="!!r.property.disabledReason"
             [disabledReason]="r.property.disabledReason ?? ''"
             (click)="act(r, action)"
           >
@@ -407,7 +409,7 @@ const ACTION = 'naif-state-compare__act';
         font: inherit;
         font-family: var(--nf-font-mono);
       }
-      /* A drifted value: the cell's watch tone at 600, its unit too. */
+      /* A drifted value: the cell's warning tone at 600, its unit too. */
       .naif-state-compare__drift {
         font-weight: 600;
       }
@@ -496,7 +498,8 @@ export class NaifStateCompare<V = unknown> {
       width: '17%',
       separated: true,
       value: (r) => r.observed.text,
-      tone: (r) => (r.comparison.highlight.observed ? 'watch' : r.property.stale ? 'muted' : null),
+      tone: (r) =>
+        r.comparison.highlight.observed ? 'warning' : r.property.stale ? 'muted' : null,
     },
     {
       key: 'status',

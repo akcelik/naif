@@ -14,7 +14,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { naifCommandMatch } from '@akcelik/naif/command-palette';
 import { NaifModal, NaifModalContent } from '@akcelik/naif/dialog';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
-import { NaifState, provideNaifStateText } from '@akcelik/naif/state';
+import { NaifEmptyState, provideNaifEmptyStateText } from '@akcelik/naif/state';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { COMPONENTS, TABS } from '../catalog';
 import { anchorOf } from './fihrist';
@@ -118,15 +118,23 @@ const INDEX = CHAPTERS.map((t) => ({
 @Component({
   selector: 'app-search',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NaifButton, NaifModal, NaifModalContent, NaifField, NaifInput, NaifState, NaifTooltip],
-  providers: [provideNaifStateText({ clearFilter: 'Aramayı temizle' })],
+  imports: [
+    NaifButton,
+    NaifModal,
+    NaifModalContent,
+    NaifField,
+    NaifInput,
+    NaifEmptyState,
+    NaifTooltip,
+  ],
+  providers: [provideNaifEmptyStateText({ clearFilter: 'Aramayı temizle' })],
   host: { '(document:keydown)': 'shortcut($event)' },
   template: `
     <button
       class="search__open"
       naif-button
-      variant="ghost"
-      size="s"
+      variant="flat"
+      size="sm"
       icon="search"
       aria-keyshortcuts="/ Control+K"
       naifTooltip="Kısayol: /"
@@ -150,10 +158,10 @@ const INDEX = CHAPTERS.map((t) => ({
         <p class="search__count nf-label" lang="tr" aria-live="polite">{{ count() }}</p>
         <div class="search__results">
           @if (query().trim() && !found().length) {
-            <naif-state
-              state="no-match"
+            <naif-empty-state
+              variant="no-match"
               [query]="query()"
-              heading="Bu adla bir bileşen yok"
+              title="Bu adla bir bileşen yok"
               (clear)="query.set('')"
             />
           } @else {
@@ -221,8 +229,14 @@ const INDEX = CHAPTERS.map((t) => ({
     :host {
       display: contents;
     }
+    /* The bar's tool, not the page's action: the quiet ink of a flat
+       button, darkened by the pointer. */
     .search__open {
       margin-inline-end: 16px;
+      color: var(--nf-text-secondary);
+    }
+    .search__open:hover {
+      color: var(--nf-text-primary);
     }
     /* In a narrow bar the glyph alone, so the tools still fit beside the
        mark; the word stays the button's name. */

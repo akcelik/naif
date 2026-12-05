@@ -10,7 +10,7 @@ import { NaifSignpost, NaifSignpostPosition, NaifSignpostTrigger } from './signp
   template: `
     <div tabindex="-1" id="page" (keydown)="pageKeys.push($any($event).key)">
       <naif-signpost [position]="position()" ariaLabel="About live migration">
-        <button naif-button size="s" naifSignpostTrigger>Live migration</button>
+        <button naif-button size="sm" naifSignpostTrigger>Live migration</button>
         <h4>Live migration</h4>
         <p>Moves a running VM to another node without downtime.</p>
       </naif-signpost>

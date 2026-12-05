@@ -34,7 +34,7 @@ const CSVS: NaifBarItem[] = [
 class Host {
   items = signal<NaifBarItem[]>(CSVS);
   limit = signal<number | null>(80);
-  level = signal<'watch' | 'critical'>('watch');
+  level = signal<'warning' | 'critical'>('warning');
   stale = signal(false);
   asOf: Date | null = new Date(Date.UTC(2026, 11, 2, 11, 46));
   loading = signal(false);
@@ -71,7 +71,7 @@ describe('NaifBarRanking', () => {
       h.stale.set(true);
       h.asOf = null;
     });
-    expect(words(el.querySelector('.naif-chart__aside naif-status'))).toContain('Stale');
+    expect(words(el.querySelector('.naif-chart__aside naif-badge'))).toContain('Stale');
     expect(figure().getAttribute('aria-label')).toContain('Data is stale.');
   });
 
@@ -132,11 +132,11 @@ describe('NaifBarRanking', () => {
     const over = rows().map((r) =>
       r
         .querySelector('.naif-bar-ranking__fill')!
-        .classList.contains('naif-bar-ranking__fill--watch'),
+        .classList.contains('naif-bar-ranking__fill--warning'),
     );
     expect(over).toEqual([true, false, false, false, false]);
     expect(rows()[0].querySelector('.naif-bar-ranking__value')!.classList).toContain(
-      'naif-bar-ranking__value--watch',
+      'naif-bar-ranking__value--warning',
     );
     const limits = [...el.querySelectorAll<HTMLElement>('.naif-bar-ranking__limit')];
     expect(limits.length, 'a stretch in every row').toBe(5);
@@ -183,11 +183,11 @@ describe('NaifBarRanking', () => {
     const { rows, el, words } = setup((h) => h.stale.set(true));
     const fill = rows()[0].querySelector('.naif-bar-ranking__fill')!;
     expect(fill.classList).toContain('naif-bar-ranking__fill--stale');
-    expect(fill.classList).not.toContain('naif-bar-ranking__fill--watch');
+    expect(fill.classList).not.toContain('naif-bar-ranking__fill--warning');
     expect(rows()[0].querySelector('.naif-bar-ranking__value')!.classList).toContain(
       'naif-bar-ranking__value--stale',
     );
-    expect(words(el.querySelector('naif-status'))).toContain('Stale · as of');
+    expect(words(el.querySelector('naif-badge'))).toContain('Stale · as of');
   });
 
   it('opens the ranking as a datagrid in place', () => {

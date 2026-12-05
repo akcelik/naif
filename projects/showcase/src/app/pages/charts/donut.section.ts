@@ -121,7 +121,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 })
 export class DonutSection {
   protected readonly vms: NaifDonutSegment[] = [
-    { value: 33, label: 'Running', status: 'ok' },
+    { value: 33, label: 'Running', status: 'success' },
     { value: 8, label: 'Stopped' },
     { value: 3, label: 'Saved' },
     { value: 0, label: 'Failed', status: 'critical' },
@@ -133,7 +133,7 @@ export class DonutSection {
     { value: 4.3, label: 'Replica' },
   ];
   protected readonly small: NaifDonutSegment[] = [
-    { value: 3, label: 'Over 70%', status: 'watch' },
+    { value: 3, label: 'Over 70%', status: 'warning' },
     { value: 1, label: 'Under 70%' },
   ];
 }

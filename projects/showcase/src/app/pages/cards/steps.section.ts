@@ -204,7 +204,7 @@ const HOSTS: { name: string; steps: NaifStepState[] }[] = [
           <naif-steps class="cards" [steps]="method" appearance="cards" label="Patch method">
             <ng-template naifStepAction let-step>
               @if (step.state === 'active') {
-                <button naif-button size="s" variant="primary">Run</button>
+                <button naif-button size="sm" variant="primary">Run</button>
               }
             </ng-template>
           </naif-steps>

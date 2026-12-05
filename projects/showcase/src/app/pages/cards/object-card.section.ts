@@ -7,7 +7,8 @@ import {
   NaifCardGrid,
   NaifCardMeasure,
   NaifMeter,
-  NaifStatusState,
+  NaifStatus,
+  NaifStatusExtra,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -23,7 +24,7 @@ const GUARDRAIL = 12;
 
 /**
  * The line in two inks (spec §20): the part over the guardrail is drawn
- * again in the watch colour, cut where it crosses.
+ * again in the warning colour, cut where it crosses.
  */
 function spark(ys: number[], limit: number): { all: string; over: string[] } {
   const step = 240 / (ys.length - 1);
@@ -53,7 +54,7 @@ interface StateCard {
   label: string;
   name: string;
   context: string;
-  status: NaifStatusState;
+  status: NaifStatus | NaifStatusExtra;
   statusText: string;
   line: string;
   force: string | null;
@@ -63,12 +64,12 @@ interface StateCard {
 
 interface Compact {
   name: string;
-  status: NaifStatusState;
+  status: NaifStatus | NaifStatusExtra;
   statusText: string;
   summary: string;
   cpu: number;
   mem: number;
-  memTone: 'neutral' | 'watch';
+  memTone: 'neutral' | 'warning';
 }
 
 /** §11's object card: another object, introduced the way every object is. */
@@ -142,14 +143,14 @@ interface Compact {
               kind="cluster"
               name="DC2.Prd.CL.01"
               context="DC2"
-              status="watch"
+              status="warning"
               statusText="Watch"
               href="#object-card"
               (opened)="stay($event)"
             >
               <div naif-card-measure label="Hosts" [value]="8"></div>
               <div naif-card-measure label="VMs" [value]="231"></div>
-              <div naif-card-measure label="Memory" [value]="74" unit="%" tone="watch"></div>
+              <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
               <div naifCardContext>
                 <svg
                   class="spark"
@@ -184,7 +185,7 @@ interface Compact {
               </div>
               <div naifCardActions>
                 <button naif-button>Review plan</button>
-                <a naif-button variant="quiet" href="#object-card">Open</a>
+                <a naif-button variant="flat" href="#object-card">Open</a>
               </div>
             </naif-card>
 
@@ -192,7 +193,7 @@ interface Compact {
               kind="host"
               name="HV-DC2-N03"
               context="DC2.TnD.CL.01"
-              status="ok"
+              status="success"
               statusText="Up"
               href="#object-card"
               (opened)="stay($event)"
@@ -206,21 +207,21 @@ interface Compact {
               </div>
               <div naifCardActions>
                 <a naif-button href="#object-card">Open host</a>
-                <button naif-button variant="quiet">Drain roles</button>
+                <button naif-button variant="flat">Drain roles</button>
               </div>
             </naif-card>
 
             <naif-card
               kind="vm"
               name="SQL-PRD-01"
-              status="ok"
+              status="success"
               statusText="Running"
               href="#object-card"
               (opened)="stay($event)"
             >
               <div naif-card-measure label="vCPU" [value]="16"></div>
               <div naif-card-measure label="Memory" value="128" unit="GB"></div>
-              <div naif-card-measure label="CPU" [value]="71" unit="%" tone="watch"></div>
+              <div naif-card-measure label="CPU" [value]="71" unit="%" tone="warning"></div>
               <dl naifCardContext class="relations">
                 <div>
                   <dt>Host</dt>
@@ -240,7 +241,7 @@ interface Compact {
               </dl>
               <div naifCardActions>
                 <button naif-button>Console</button>
-                <button naif-button variant="quiet">Live migrate</button>
+                <button naif-button variant="flat">Live migrate</button>
               </div>
             </naif-card>
 
@@ -248,7 +249,7 @@ interface Compact {
               kind="csv"
               name="DC2.CSV.Prd.Int.T01.L001"
               context="Volume1"
-              status="ok"
+              status="success"
               statusText="Online"
               href="#object-card"
               (opened)="stay($event)"
@@ -262,7 +263,7 @@ interface Compact {
               </div>
               <div naifCardActions>
                 <a naif-button href="#object-card">Open volume</a>
-                <button naif-button variant="quiet">Move owner</button>
+                <button naif-button variant="flat">Move owner</button>
               </div>
             </naif-card>
           </naif-card-grid>
@@ -353,7 +354,12 @@ interface Compact {
             'Glifi ve LABEL’ın ilk sözünü verir',
           ],
           ['name / context', 'string', '—', 'LABEL = TÜR · context; host adı mono'],
-          ['status / statusText', 'NaifStatusState / string', 'ok / —', 'Sağda nokta + söz'],
+          [
+            'status / statusText',
+            'NaifStatus | NaifStatusExtra / string',
+            'success / —',
+            'Sağda nokta + söz',
+          ],
           ['href', 'string', '—', 'Eylem yoksa tüm kart bağlantı; varsa yalnız ad'],
           ['selected', 'boolean', 'false', 'Çift çizgi; aria-current'],
           ['variant', 'default | compact', 'default', 'Kompakt: tek satır, iki küçük ölçü'],
@@ -374,7 +380,7 @@ interface Compact {
             'label, value (number | string), unit, tone, toneLabel',
           ],
           ['[naifCardContext]', 'directive', '—', 'Bağlam bölgesi; kalan yüksekliği alır'],
-          ['[naifCardActions]', 'directive', '—', 'Bir secondary + bir quiet; kartı article yapar'],
+          ['[naifCardActions]', 'directive', '—', 'Bir neutral + bir flat; kartı article yapar'],
           [
             'naif-card-grid',
             'component',
@@ -495,7 +501,7 @@ export class ObjectCardSection {
       label: 'Dinlenme',
       name: 'DC1.Prd.CL.01',
       context: 'DC1',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '8 hosts · 214 VMs · CPU 41%',
       force: null,
@@ -507,7 +513,7 @@ export class ObjectCardSection {
       label: 'Hover · ad altı çizili',
       name: 'DC1.Prd.CL.02',
       context: 'DC1',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '8 hosts · 197 VMs · CPU 36%',
       force: 'hover',
@@ -519,7 +525,7 @@ export class ObjectCardSection {
       label: 'Seçili · çift çizgi',
       name: 'DC2.Prd.CL.02',
       context: 'DC2',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '8 hosts · 205 VMs · CPU 44%',
       force: null,
@@ -531,7 +537,7 @@ export class ObjectCardSection {
       label: 'Klavye odağı · hâle',
       name: 'DC1.TnD.CL.01',
       context: 'DC1',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       line: '6 hosts · 162 VMs · CPU 22%',
       force: 'focus',
@@ -567,7 +573,7 @@ export class ObjectCardSection {
   protected readonly compact: Compact[] = [
     {
       name: 'DC1.Prd.CL.01',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '8 hosts · 214 VMs',
       cpu: 41,
@@ -576,7 +582,7 @@ export class ObjectCardSection {
     },
     {
       name: 'DC1.Prd.CL.02',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '8 hosts · 197 VMs',
       cpu: 36,
@@ -585,7 +591,7 @@ export class ObjectCardSection {
     },
     {
       name: 'DC1.TnD.CL.01',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '6 hosts · 162 VMs',
       cpu: 22,
@@ -594,16 +600,16 @@ export class ObjectCardSection {
     },
     {
       name: 'DC2.Prd.CL.01',
-      status: 'watch',
+      status: 'warning',
       statusText: 'Watch',
       summary: '231 VMs',
       cpu: 52,
       mem: 74,
-      memTone: 'watch',
+      memTone: 'warning',
     },
     {
       name: 'DC2.Prd.CL.02',
-      status: 'ok',
+      status: 'success',
       statusText: 'Healthy',
       summary: '8 hosts · 205 VMs',
       cpu: 44,

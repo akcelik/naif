@@ -171,7 +171,7 @@ describe('NaifLogViewer', () => {
 
   it('says it is empty with the state, in place of the lines', () => {
     const { el } = setup([]);
-    expect(el.querySelector('naif-state')?.textContent).toContain('No log lines.');
+    expect(el.querySelector('naif-empty-state')?.textContent).toContain('No log lines.');
     expect(el.querySelector('.naif-log-viewer__line')).toBeNull();
     expect(el.querySelector('.naif-log-viewer__count')?.textContent).toBe('0 lines');
   });

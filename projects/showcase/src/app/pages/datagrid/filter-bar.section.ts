@@ -42,7 +42,7 @@ const START: NaifFilterChip[] = [
           <b>Arama</b>naif-field, 260 px, native search: Esc boşaltır, Enter yollar
         </p>
         <p class="nf-note"><b>Süzgeç</b>naif-tag removable; adı “Remove filter state: running”</p>
-        <p class="nf-note"><b>Temizle</b>quiet s buton; yalnız süzgeç varken</p>
+        <p class="nf-note"><b>Temizle</b>flat sm buton; yalnız süzgeç varken</p>
         <p class="nf-note">
           <b>Sayı</b>sonda, <code>type-meta</code>, <code>text-tertiary</code>,
           <code>aria-live="polite"</code>
@@ -64,11 +64,11 @@ const START: NaifFilterChip[] = [
             (removed)="drop($event)"
             (cleared)="filters.set([])"
           >
-            <button naif-button variant="quiet" size="s" icon="filter">More filters</button>
+            <button naif-button variant="flat" size="sm" icon="filter">More filters</button>
           </naif-filter-bar>
           <p class="said" dir="ltr">{{ shown().join(' · ') || '—' }}</p>
           @if (!filters().length) {
-            <button naif-button variant="quiet" size="s" (click)="filters.set(start)">
+            <button naif-button variant="flat" size="sm" (click)="filters.set(start)">
               Put the filters back
             </button>
           }

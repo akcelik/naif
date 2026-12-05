@@ -52,7 +52,7 @@ export const PHASES: Phase[] = [
   {
     id: '2',
     title: 'Temel kontroller',
-    scope: 'Button, field, select, checkbox, radio, switch, segmented, tag, status, meter',
+    scope: 'Button, field, select, checkbox, radio, switch, segmented, tag, badge, meter',
     sections: '§7–§9',
     progress: 'done',
   },
@@ -115,7 +115,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifButton NaifButtonGroup button[naif-button] split busy buton düğme',
+    keys: 'NaifButton NaifButtonGroup NaifButtonVariant NaifButtonSize button[naif-button] strct-button split loading link mini buton düğme',
   },
   {
     name: 'Text field',
@@ -291,15 +291,23 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifTag NaifTagAdd naif-tag chip badge etiket',
+    keys: 'NaifTag NaifTagAdd naif-tag chip etiket',
   },
   {
-    name: 'Status',
+    name: 'Badge',
     section: '§9',
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifStatus naif-status dot health sağlık',
+    keys: 'NaifBadge NaifBadgeStatus NaifStatus NaifStatusExtra naif-badge strct-badge status health durum sağlık',
+  },
+  {
+    name: 'Status dot',
+    section: '§9',
+    phase: '2',
+    progress: 'done',
+    path: '/kontroller',
+    keys: 'NaifStatusDot NaifStatusDotSize naif-status-dot strct-status-dot dot nokta durum',
   },
   {
     name: 'Meter',
@@ -460,7 +468,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifStatStrip NaifStat naif-stat-strip kpi stats metrics gösterge',
+    keys: 'NaifStatStrip NaifStat NaifMetricStatus naif-stat-strip kpi stats metrics gösterge',
   },
   {
     name: 'Alert',
@@ -743,12 +751,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifTree NaifTreePanel naif-tree hierarchy inventory ağaç',
   },
   {
-    name: 'State',
+    name: 'Empty state',
     section: '§19',
     phase: '5b',
     progress: 'done',
     path: '/durumlar',
-    keys: 'NaifState naif-state NaifLoadingLine empty error loading stale forbidden not found boş hata yükleniyor',
+    keys: 'NaifEmptyState NaifEmptyVariant NaifEmptyVariantExtra naif-empty-state strct-empty-state NaifLoadingLine state empty error loading stale denied forbidden notfound not found durum boş hata yükleniyor',
   },
   {
     name: 'Time series',
@@ -894,7 +902,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5b',
     progress: 'done',
     path: '/grafikler',
-    keys: 'NaifSparkline naif-sparkline trend mini chart kıvılcım eğilim',
+    keys: 'NaifSparkline NaifChartStatus naif-sparkline trend mini chart kıvılcım eğilim',
   },
   {
     name: 'Donut',

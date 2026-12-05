@@ -20,16 +20,16 @@ import { NaifShell } from './shell';
  * The brand on the left — the 28 px glyph tile, centred over the rail, and
  * the product's name at 14/600; the global search (`[naifShellSearch]`)
  * where the content column begins, at most 420 px; the rest on the right —
- * running jobs, notifications, the user — as the app writes them, ghost
+ * running jobs, notifications, the user — as the app writes them, flat
  * buttons all:
  *
  *   <header naif-shell-bar product="Console">
  *     <naif-field naifShellSearch label="Search" labelHidden unit="Ctrl K">
  *       <input naif-input type="search" placeholder="Search objects, tasks and settings" />
  *     </naif-field>
- *     <button naif-button variant="ghost" size="s" (click)="tasks.showPanel(true)">2 tasks running</button>
- *     <button naif-button variant="ghost" icon="bell" iconOnly aria-label="Notifications"></button>
- *     <button naif-button variant="ghost" size="s" icon="user" [naifDropdownTrigger]="user">ops-compute</button>
+ *     <button naif-button variant="flat" size="sm" (click)="tasks.showPanel(true)">2 tasks running</button>
+ *     <button naif-button variant="flat" icon="bell" iconOnly aria-label="Notifications"></button>
+ *     <button naif-button variant="flat" size="sm" icon="user" [naifDropdownTrigger]="user">ops-compute</button>
  *   </header>
  *
  * Under 720 px a menu button takes the rail's place: it opens the drawer
@@ -44,7 +44,7 @@ import { NaifShell } from './shell';
       <button
         naif-button
         class="naif-shell-bar__menu"
-        variant="ghost"
+        variant="flat"
         icon="menu"
         iconOnly
         [attr.aria-label]="menuLabel() || shellText.menu"
@@ -106,6 +106,15 @@ import { NaifShell } from './shell';
         gap: 4px;
         margin-inline-start: auto;
         padding-inline-start: 16px;
+      }
+      /* The bar's own words are chrome, not the page's actions: a flat
+         button here keeps the quiet ink, and the pointer darkens it. */
+      .naif-shell-bar__end .naif-button--flat:not(.naif-button--off) {
+        color: var(--nf-text-secondary);
+      }
+      .naif-shell-bar__end
+        .naif-button--flat:not(.naif-button--off):is(:hover, :active, [data-naif-state~='hover']) {
+        color: var(--nf-text-primary);
       }
       .naif-shell-bar .naif-button.naif-shell-bar__menu {
         display: none;

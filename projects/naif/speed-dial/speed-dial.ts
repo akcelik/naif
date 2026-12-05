@@ -37,9 +37,9 @@ let nextId = 0;
  * The actions are the page's own buttons, named:
  *
  *   <naif-speed-dial icon="plus" aria-label="Create" direction="up">
- *     <button naif-button variant="ghost" icon="vm" iconOnly aria-label="Virtual machine"
+ *     <button naif-button variant="flat" icon="vm" iconOnly aria-label="Virtual machine"
  *             naifTooltip="Virtual machine"></button>
- *     <button naif-button variant="ghost" icon="volume" iconOnly aria-label="Volume"
+ *     <button naif-button variant="flat" icon="volume" iconOnly aria-label="Volume"
  *             naifTooltip="Volume"></button>
  *   </naif-speed-dial>
  *
@@ -62,7 +62,7 @@ let nextId = 0;
       naif-button
       class="naif-speed-dial__fab"
       variant="primary"
-      size="l"
+      size="lg"
       iconOnly
       [icon]="open() ? 'close' : icon()"
       [attr.aria-label]="ariaLabel() || text.speedDialLabel"

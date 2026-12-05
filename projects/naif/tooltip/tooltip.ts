@@ -526,7 +526,7 @@ export class NaifTooltips implements OnDestroy {
  * A tooltip (spec §17): a word more about the element it is on, in inverse
  * ink above it.
  *
- *   <button naif-button variant="ghost" icon="refresh" iconOnly aria-label="Rescan"
+ *   <button naif-button variant="flat" icon="refresh" iconOnly aria-label="Rescan"
  *           naifTooltip="Rescan all CSVs"></button>
  *   <span tabindex="0" [naifTooltip]="bytes + ' bytes'">147 GB</span>
  *

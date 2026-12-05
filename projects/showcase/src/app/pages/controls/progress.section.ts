@@ -6,7 +6,7 @@ import {
   NaifListMeta,
   NaifProgress,
   NaifSheet,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -25,7 +25,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifListMeta,
     NaifProgress,
     NaifSheet,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="progress" aria-labelledby="progress-h">
@@ -117,11 +117,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <span naifListDetail>{{ r[1] }}</span>
                   @switch (r[2]) {
                     @case ('done') {
-                      <naif-status naifListMeta state="ok">Done</naif-status>
+                      <naif-badge naifListMeta status="success">Done</naif-badge>
                     }
                     @case ('failed') {
-                      <naif-status naifListMeta state="critical"
-                        >Failed · stopped at 61%</naif-status
+                      <naif-badge naifListMeta status="critical"
+                        >Failed · stopped at 61%</naif-badge
                       >
                     }
                     @case ('running') {

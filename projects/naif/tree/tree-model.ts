@@ -1,5 +1,5 @@
 import { NaifKind } from '@akcelik/naif/glyph';
-import { NaifStatusState } from '@akcelik/naif/status';
+import type { NaifStatus, NaifStatusExtra } from '@akcelik/naif/status';
 
 /** A node's identity: unique within one tree, the same for one object in every view (§18). */
 export type NaifTreeId = string;
@@ -11,8 +11,8 @@ export type NaifTreeId = string;
  *   `NAIF_KINDS`), `'group'` — a label node such as Nodes, Storage or
  *   Networks: no glyph, the name as a LABEL, never selected — or any other
  *   icon name (`tag`, `folder`, `vhdx`, `ckpt`, `nic` …), drawn as its glyph.
- * - `status` is the node's own state: watch and critical are a filled dot,
- *   unknown (stale) a dashed ring; ok, info, pending and off draw nothing —
+ * - `status` is the node's own state: warning and critical are a filled dot,
+ *   unknown (stale) a dashed ring; the others draw nothing —
  *   the normal state is neutral. `statusText` is what a screen reader hears
  *   after the name (", Degraded"); without it the state's own word.
  * - `count` shows on the right while the branch is closed ("39").
@@ -23,7 +23,7 @@ export interface NaifTreeNode {
   readonly id: NaifTreeId;
   readonly kind: NaifKind | 'group' | (string & {});
   readonly name: string;
-  readonly status?: NaifStatusState;
+  readonly status?: NaifStatus | NaifStatusExtra;
   readonly statusText?: string;
   readonly count?: number;
   readonly meta?: string;
@@ -38,13 +38,15 @@ export interface NaifTreeNode {
 }
 
 /**
- * How bad a state is, for the rollup: critical > watch > unknown > the rest
+ * How bad a state is, for the rollup: critical > warning > unknown > the rest
  * (spec §14; K-23 — a branch whose objects are not known is never healthy).
  */
 export type NaifTreeSeverity = 0 | 1 | 2 | 3;
 
-export function naifTreeSeverity(status: NaifStatusState | undefined): NaifTreeSeverity {
-  return status === 'critical' ? 3 : status === 'watch' ? 2 : status === 'unknown' ? 1 : 0;
+export function naifTreeSeverity(
+  status: NaifStatus | NaifStatusExtra | undefined,
+): NaifTreeSeverity {
+  return status === 'critical' ? 3 : status === 'warning' ? 2 : status === 'unknown' ? 1 : 0;
 }
 
 /** What the tree knows of a node once the data has arrived. */

@@ -18,8 +18,8 @@ import {
 import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NaifTask, NaifTasks } from '@akcelik/naif/shell';
-import { NaifState } from '@akcelik/naif/state';
-import { NaifStatus, type NaifStatusState } from '@akcelik/naif/status';
+import { NaifEmptyState } from '@akcelik/naif/state';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT, naifMoment } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -40,7 +40,7 @@ let nextId = 0;
  * the taskbar's. Alarms and system events are not notifications: they are
  * the alarm summary's and the object's state (spec §17).
  *
- * - The bell is a ghost button; with results unread it says how many
+ * - The bell is a flat button; with results unread it says how many
  *   beside the bell (the critical ink when a failure is among them), and
  *   its name says it too: "Notifications, 3 unread".
  * - It opens a non-modal panel (`role="dialog"`, the layer's sheet and
@@ -56,12 +56,12 @@ let nextId = 0;
   selector: 'naif-notification-center',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifState, NaifStatus, NaifTooltip],
+  imports: [NaifButton, NaifEmptyState, NaifBadge, NaifTooltip],
   template: `<button
       #bell
       naif-button
       class="naif-notification-center__bell"
-      variant="ghost"
+      variant="flat"
       icon="bell"
       [iconOnly]="!unread().length"
       [attr.aria-label]="bellName()"
@@ -99,10 +99,10 @@ let nextId = 0;
           >{{ heading() }}</span
         >
         @if (items().length) {
-          <button naif-button variant="quiet" size="s" (click)="tasks.markAllRead()">
+          <button naif-button variant="flat" size="sm" (click)="tasks.markAllRead()">
             {{ markAllReadLabel() || text.notificationsMarkRead }}
           </button>
-          <button naif-button variant="quiet" size="s" (click)="clearAll()">
+          <button naif-button variant="flat" size="sm" (click)="clearAll()">
             {{ clearLabel() || text.notificationsClear }}
           </button>
         }
@@ -118,9 +118,9 @@ let nextId = 0;
                 (click)="activate(task)"
               >
                 <span class="naif-notification-center__body">
-                  <naif-status class="naif-notification-center__name" [state]="stateOf(task)">{{
+                  <naif-badge class="naif-notification-center__name" [status]="stateOf(task)">{{
                     task.name
-                  }}</naif-status>
+                  }}</naif-badge>
                   @if (task.object) {
                     <span class="naif-notification-center__object">{{ task.object }}</span>
                   }
@@ -141,12 +141,13 @@ let nextId = 0;
           }
         </ul>
       } @else {
-        <naif-state
+        <naif-empty-state
+          [titleLevel]="null"
           class="naif-notification-center__empty"
-          state="empty"
+          variant="empty"
           icon="bell"
           noun="notifications"
-          [heading]="emptyText() || text.notificationsEmpty"
+          [title]="emptyText() || text.notificationsEmpty"
           [live]="false"
         />
       }
@@ -266,7 +267,7 @@ let nextId = 0;
         color: var(--nf-text-primary);
       }
       /* Unread: 600 and a dot — two signs, never colour alone. */
-      .naif-notification-center__item--unread .naif-notification-center__name .naif-status__text {
+      .naif-notification-center__item--unread .naif-notification-center__name .naif-badge__text {
         font-weight: 600;
       }
       .naif-notification-center__object {
@@ -440,8 +441,8 @@ export class NaifNotificationCenter {
     this.panel().nativeElement.focus();
   }
 
-  protected stateOf(task: NaifTask): NaifStatusState {
-    return task.state === 'running' ? 'info' : task.state === 'done' ? 'ok' : 'critical';
+  protected stateOf(task: NaifTask): NaifStatus {
+    return task.state === 'running' ? 'accent' : task.state === 'done' ? 'success' : 'critical';
   }
 
   protected momentOf(task: NaifTask): { local: string; iso: string } | null {

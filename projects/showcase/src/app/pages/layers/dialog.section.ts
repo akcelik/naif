@@ -31,7 +31,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
   title: `Shut down ${count} virtual machines?`,
   body: 'The guest OS receives a shutdown request. Services on these VMs stay down until they are started again.',
   action: `Shut down ${count} VMs`,
-  danger: true,
+  tone: 'critical',
   objects: VMS.slice(0, count),
   note: 'Recorded in the audit log',
 });
@@ -121,8 +121,12 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       >
         <ng-template>
           <div class="triggers">
-            <button naif-button variant="danger" (click)="askShutDown(2)">Shut down 2 VMs…</button>
-            <button naif-button variant="danger" (click)="askShutDown(7)">Shut down 7 VMs…</button>
+            <button naif-button variant="critical" (click)="askShutDown(2)">
+              Shut down 2 VMs…
+            </button>
+            <button naif-button variant="critical" (click)="askShutDown(7)">
+              Shut down 7 VMs…
+            </button>
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>
         </ng-template>
@@ -135,7 +139,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       >
         <ng-template>
           <div class="triggers">
-            <button naif-button variant="danger" icon="trash" (click)="askDelete()">
+            <button naif-button variant="critical" icon="trash" (click)="askDelete()">
               Delete SQL-PRD-01…
             </button>
           </div>
@@ -153,7 +157,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
             <button naif-button icon="snapshot" (click)="formOpen.set(true)">
               Create checkpoint…
             </button>
-            <button naif-button variant="quiet" (click)="infoOpen.set(true)">
+            <button naif-button variant="flat" (click)="infoOpen.set(true)">
               About live migration
             </button>
           </div>
@@ -179,7 +183,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
               </naif-field>
             </div>
             <naif-modal-footer note="Recorded in the audit log">
-              <button naif-button variant="quiet" (click)="form.close('cancel')">Cancel</button>
+              <button naif-button variant="flat" (click)="form.close('cancel')">Cancel</button>
               <button naif-button variant="primary" (click)="form.close('action')">
                 Create checkpoint
               </button>
@@ -245,7 +249,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                   <button
                     naif-button
                     type="button"
-                    variant="quiet"
+                    variant="flat"
                     (click)="hostDialog.close('cancel')"
                   >
                     Cancel
@@ -354,7 +358,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           ['title', 'string', '—', 'Soru ya da eylem'],
           ['body', 'string', '—', 'Ne olacağı; pencereyi tanımlayan paragraf'],
           ['action', 'string', '—', 'Eylemin adı ve sayısı; OK / Yes değil'],
-          ['danger', 'boolean', 'false', 'Geri alınamaz: danger buton'],
+          ['tone', 'default | critical', 'default', 'critical: geri alınamaz, critical buton'],
           ['objects', '{ glyph, name, context? }[]', '—', 'Beşten fazlası “+N more”'],
           ['note', 'string', '—', 'Footer’da solda'],
           ['typeToConfirm', 'string', '—', 'Nesnenin adı; tutana kadar aria-disabled + neden'],
@@ -464,7 +468,7 @@ export class DialogSection {
       title: 'Delete SQL-PRD-01 and its disks?',
       body: 'The virtual machine and its 3 virtual disks are deleted from CSV-02. This cannot be undone.',
       action: 'Delete VM and 3 disks',
-      danger: true,
+      tone: 'critical',
       objects: [
         { glyph: 'vm', name: 'SQL-PRD-01', context: 'HV-DC2-N03' },
         { glyph: 'vhdx', name: 'SQL-PRD-01-os.vhdx', context: 'CSV-02' },

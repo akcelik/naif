@@ -33,7 +33,7 @@ const noop = () => undefined;
         </p>
         <p class="nf-note">
           <b>Anatomi</b>8 px nokta · ileti 13/500 (başlık varsa altında, 12) · açıklama 12, nesne
-          mono · eylem quiet S · ×
+          mono · eylem flat sm · ×
         </p>
         <p class="nf-note">
           <b>Süre</b>success ve info <code>toast-success</code> 6 s, warning
@@ -79,7 +79,7 @@ const noop = () => undefined;
             <button naif-button icon="refresh" (click)="rescan()">Rescan storage</button>
             <button naif-button icon="wand" (click)="remediate()">Remediate BATCH-NGT-07</button>
             <button naif-button icon="shield" (click)="policy()">Apply policy</button>
-            <button naif-button variant="quiet" (click)="many()">Five rescans at once</button>
+            <button naif-button variant="flat" (click)="many()">Five rescans at once</button>
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>
         </ng-template>
@@ -96,9 +96,7 @@ const noop = () => undefined;
             <button naif-button (click)="one('info')">info()</button>
             <button naif-button (click)="one('warning')">warning()</button>
             <button naif-button (click)="one('critical')">critical()</button>
-            <button naif-button variant="quiet" (click)="toasts.markAllRead()">
-              Mark all read
-            </button>
+            <button naif-button variant="flat" (click)="toasts.markAllRead()">Mark all read</button>
           </div>
           <p class="said" lang="tr" aria-live="polite">
             Geçmişte {{ toasts.history().length }}, okunmamış {{ toasts.unreadCount() }}.

@@ -15,6 +15,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { naifControlHeight, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
+import type { NaifStatus } from '@akcelik/naif/status';
 import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
 
 /**
@@ -37,7 +38,7 @@ export interface NaifSegmentedOption<T = unknown> {
    * A count that is itself the news, in its status colour: "Failed 3" in
    * `critical`. `neutral` is the quiet ink; the word keeps its own.
    */
-  countStatus?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+  countStatus?: NaifStatus;
   /**
    * What the count is called, for the segment's name: given
    * `(n) => n + ' runs'`, it reads "History, 14 runs".
@@ -49,7 +50,7 @@ export interface NaifSegmentedOption<T = unknown> {
    * A troubled segment says so in its status colour, word and count
    * ("Drift 9" in a datagrid's filter, spec §12).
    */
-  tone?: 'watch' | 'critical';
+  tone?: 'warning' | 'critical';
   /**
    * Not open to this user, and why: the segment stays, focusable and
    * `aria-disabled`, says why in the Naif tooltip, and is never chosen.
@@ -102,7 +103,7 @@ let nextSegmented = 0;
     <label
       class="naif-segmented__segment"
       [class.naif-segmented__segment--checked]="option.value === value()"
-      [class.naif-segmented__segment--watch]="option.tone === 'watch'"
+      [class.naif-segmented__segment--warning]="option.tone === 'warning'"
       [class.naif-segmented__segment--critical]="option.tone === 'critical'"
       [class.naif-segmented__segment--off]="!!option.disabledReason || !!option.disabled"
       [class.naif-segmented__segment--glyph]="wordless(option)"
@@ -235,7 +236,7 @@ let nextSegmented = 0;
       }
       /* Round: each glyph a circle, the shape of the radio it is (K-33),
          four apart. At rest only the glyph; the plate comes with the
-         pointer, fading in and out like a ghost button's (the plates' own
+         pointer, fading in and out like a flat button's (the plates' own
          tone transition), above the square plates' hover; the chosen circle
          keeps the accent's tint. */
       .naif-segmented--round {
@@ -315,8 +316,8 @@ let nextSegmented = 0;
          there the word steps back to the secondary ink, as the count does
          (K-8). Chosen, the word takes the accent and the count keeps the
          status. */
-      .naif-segmented__segment--watch,
-      .naif-segmented__segment--watch .naif-segmented__count {
+      .naif-segmented__segment--warning,
+      .naif-segmented__segment--warning .naif-segmented__count {
         color: var(--nf-status-watch);
       }
       .naif-segmented__segment--critical,

@@ -17,9 +17,10 @@ import {
   NaifSheet,
   NaifSheetActions,
   NaifSheetFooter,
-  NaifState,
+  NaifEmptyState,
+  NaifBadge,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -27,7 +28,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 import { ForceState } from '../shell/tabs.section';
 
 interface Alarm {
-  state: NaifStatusState;
+  state: NaifStatus | NaifStatusExtra;
   said: string;
   what: string;
   object: string;
@@ -37,7 +38,7 @@ interface Alarm {
 
 interface Run {
   id: number;
-  state: NaifStatusState;
+  state: NaifStatus | NaifStatusExtra;
   said: string;
   scope: string;
   took: string;
@@ -68,8 +69,8 @@ interface Run {
     NaifSheet,
     NaifSheetActions,
     NaifSheetFooter,
-    NaifState,
-    NaifStatus,
+    NaifEmptyState,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="list" aria-labelledby="list-h">
@@ -117,18 +118,19 @@ interface Run {
       >
         <ng-template>
           <naif-sheet class="wide" heading="Active alarms">
-            <a naif-button variant="quiet" size="s" naifSheetActions href="#list">View all</a>
+            <a naif-button variant="flat" size="sm" naifSheetActions href="#list">View all</a>
             <ul naif-list>
               @for (a of alarms; track a.what) {
                 <li naif-list-item>
-                  <naif-status naifListLead [state]="a.state">{{ a.said }}</naif-status>
+                  <naif-badge naifListLead [status]="a.state">{{ a.said }}</naif-badge>
                   {{ a.what }}
                   <span naifListDetail mono>{{ a.object }}</span>
                   <span naifListMeta>{{ a.at }}</span>
                   <button
                     naif-button
-                    size="s"
+                    size="sm"
                     naifListAction
+                    [disabled]="!!a.acked"
                     [disabledReason]="a.acked ? 'Acknowledged by ' + a.acked : ''"
                   >
                     Acknowledge
@@ -155,7 +157,7 @@ interface Run {
             <ol naif-list>
               @for (r of runs; track r.id) {
                 <li naif-list-item [class]="'run-' + r.id">
-                  <naif-status naifListLead [state]="r.state">{{ r.said }}</naif-status>
+                  <naif-badge naifListLead [status]="r.state">{{ r.said }}</naif-badge>
                   <button naifListLink [current]="r.id === shown()" (click)="shown.set(r.id)">
                     Run {{ r.id }}
                   </button>
@@ -182,9 +184,9 @@ interface Run {
                 <ul naif-list aria-label="Nodes">
                   @for (n of nodes; track n[0]) {
                     <li naif-list-item>
-                      <naif-status naifListLead [state]="n[1] === 'Up' ? 'ok' : 'info'">{{
+                      <naif-badge naifListLead [status]="n[1] === 'Up' ? 'success' : 'accent'">{{
                         n[1]
-                      }}</naif-status>
+                      }}</naif-badge>
                       <a naifListLink href="#list">{{ n[0] }}</a>
                       <span naifListMeta>{{ n[2] }}</span>
                     </li>
@@ -205,7 +207,7 @@ interface Run {
                 }
               </ul>
               <naif-modal-footer>
-                <button naif-button variant="quiet">Cancel</button>
+                <button naif-button variant="flat">Cancel</button>
                 <button naif-button variant="primary">Move 3 VMs</button>
               </naif-modal-footer>
             </naif-modal>
@@ -225,14 +227,14 @@ interface Run {
               <ul naif-list aria-label="Checks">
                 @for (c of checks; track c[1]) {
                   <li naif-list-item>
-                    <naif-status naifListLead [state]="c[0]">{{ c[2] }}</naif-status>
+                    <naif-badge naifListLead [status]="c[0]">{{ c[2] }}</naif-badge>
                     {{ c[1] }}
                   </li>
                 }
               </ul>
             </div>
             <naif-sheet heading="Active alarms">
-              <naif-state state="empty" noun="alarms" heading="No active alarms" />
+              <naif-empty-state variant="empty" noun="alarms" title="No active alarms" />
             </naif-sheet>
           </div>
         </ng-template>
@@ -316,14 +318,14 @@ export class ListSection {
       at: '14:20',
     },
     {
-      state: 'watch',
+      state: 'warning',
       said: 'Watch',
       what: 'Datastore latency above 40 ms for 10 minutes',
       object: 'DC2.CSV.Prd.Int.T01.L001',
       at: '11:46',
     },
     {
-      state: 'watch',
+      state: 'warning',
       said: 'Watch',
       what: 'Checkpoint older than 30 days',
       object: 'SQL-PRD-01',
@@ -332,7 +334,7 @@ export class ListSection {
     },
   ];
   protected readonly runs: Run[] = [
-    { id: 412, state: 'ok', said: 'Done', scope: 'nightly · 2.4 TB', took: '42 min' },
+    { id: 412, state: 'success', said: 'Done', scope: 'nightly · 2.4 TB', took: '42 min' },
     {
       id: 411,
       state: 'critical',
@@ -340,8 +342,8 @@ export class ListSection {
       scope: 'nightly · stopped at 61%',
       took: '18 min',
     },
-    { id: 410, state: 'ok', said: 'Done', scope: 'weekly full · 9.1 TB', took: '3 h 05 min' },
-    { id: 409, state: 'ok', said: 'Done', scope: 'nightly · 2.3 TB', took: '40 min' },
+    { id: 410, state: 'success', said: 'Done', scope: 'weekly full · 9.1 TB', took: '3 h 05 min' },
+    { id: 409, state: 'success', said: 'Done', scope: 'nightly · 2.3 TB', took: '40 min' },
   ];
   protected readonly shown = signal(412);
   protected readonly nodes = [
@@ -354,9 +356,9 @@ export class ListSection {
     ['MQ-PRD-01', 'HV-DC2-N01', '32'],
     ['JUMP-ADM-02', 'HV-DC2-N03', '8'],
   ];
-  protected readonly checks: [NaifStatusState, string, string][] = [
-    ['ok', 'Quorum holds with one node down', 'Ready'],
-    ['watch', 'HV-DC2-N02 is paused and drained', 'Watch'],
-    ['ok', 'Every CSV is reachable from every node', 'Ready'],
+  protected readonly checks: [NaifStatus | NaifStatusExtra, string, string][] = [
+    ['success', 'Quorum holds with one node down', 'Ready'],
+    ['warning', 'HV-DC2-N02 is paused and drained', 'Watch'],
+    ['success', 'Every CSV is reachable from every node', 'Ready'],
   ];
 }

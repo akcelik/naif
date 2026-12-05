@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifChartLevel } from './chart-model';
+import { NaifChartStatus } from './chart-model';
 import { NaifSparkline } from './sparkline';
 
 @Component({
@@ -22,7 +22,7 @@ class Host {
   data = signal<(number | null)[]>([31, 44, 74, 58, 62]);
   threshold = signal<number | null>(null);
   events = signal<number[]>([]);
-  status = signal<NaifChartLevel | null>(null);
+  status = signal<NaifChartStatus | null>(null);
   stale = signal(false);
   area = signal(false);
 }

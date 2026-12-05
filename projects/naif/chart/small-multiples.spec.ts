@@ -141,8 +141,8 @@ describe('NaifSmallMultiples', () => {
 
   it('turns only the value of a cell past the threshold amber; the line stays ink', () => {
     const { value, el } = setup();
-    expect(value(5).classList).toContain('naif-small-multiples__value--watch');
-    expect(value(0).classList).not.toContain('naif-small-multiples__value--watch');
+    expect(value(5).classList).toContain('naif-small-multiples__value--warning');
+    expect(value(0).classList).not.toContain('naif-small-multiples__value--warning');
     const paths = [...el.querySelectorAll('path')];
     expect(paths.every((p) => p.getAttribute('class') === 'naif-small-multiples__line')).toBe(true);
   });
@@ -201,7 +201,7 @@ describe('NaifSmallMultiples', () => {
       h.stale.set(lastGood);
     });
     expect(value(5).classList).toContain('naif-small-multiples__value--stale');
-    expect(value(5).classList).not.toContain('naif-small-multiples__value--watch');
+    expect(value(5).classList).not.toContain('naif-small-multiples__value--warning');
     expect(figure().getAttribute('aria-label')).not.toContain('HV-DC2-N06 78% above');
   });
 
@@ -228,7 +228,7 @@ describe('NaifSmallMultiples', () => {
         .querySelectorAll('.naif-small-multiples__cell')[4]
         .querySelector('.naif-small-multiples__line--stale'),
     ).not.toBeNull();
-    expect(words(el.querySelector('naif-status')), 'the others are fresh: no band mark').toBe('');
+    expect(words(el.querySelector('naif-badge')), 'the others are fresh: no band mark').toBe('');
     const said = figure().getAttribute('aria-label')!;
     expect(said).toContain('Stale: HV-DC2-N05, HV-DC2-N06.');
     expect(said, 'a stale value is no breach').not.toContain('HV-DC2-N06 78%');
@@ -261,9 +261,9 @@ describe('NaifSmallMultiples', () => {
     expect(el.querySelectorAll('.naif-small-multiples__line--stale').length).toBe(6);
     expect(value(5).classList).toContain('naif-small-multiples__value--stale');
     expect(value(5).classList, 'stale is never a breach').not.toContain(
-      'naif-small-multiples__value--watch',
+      'naif-small-multiples__value--warning',
     );
-    expect(words(el.querySelector('naif-status'))).toContain('Stale · as of');
+    expect(words(el.querySelector('naif-badge'))).toContain('Stale · as of');
   });
 
   it('opens every series as a datagrid in place', () => {

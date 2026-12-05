@@ -331,16 +331,13 @@ export interface NaifText {
   notWired: string;
   /** A wiring map's summary: "Wiring map: 3 devices, 12 ports, 8 links". */
   wiring: (devices: number, ports: number, links: number) => string;
-  /** A cable's state in what its port says: "→ tor-a Eth1/14, watch". */
-  linkState: {
-    ok: string;
-    info: string;
-    pending: string;
-    off: string;
-    watch: string;
-    critical: string;
-    unknown: string;
-  };
+  /** A cable's state in what its port says: "→ tor-a Eth1/14, watch"; '' says nothing. */
+  linkState: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical', string>;
+  /** A status dot's state, to a screen reader, when it has no `label`: "Warning". */
+  statusLabel: Record<
+    'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'off' | 'pending' | 'unknown',
+    string
+  >;
 }
 
 export const NAIF_TEXT_EN: NaifText = {
@@ -567,13 +564,21 @@ export const NAIF_TEXT_EN: NaifText = {
       ports === 1 ? '' : 's'
     }, ${links} link${links === 1 ? '' : 's'}`,
   linkState: {
-    ok: 'ok',
-    info: 'info',
-    pending: 'pending',
-    off: 'off',
-    watch: 'watch',
+    neutral: '',
+    accent: 'info',
+    success: 'ok',
+    warning: 'watch',
     critical: 'critical',
-    unknown: 'unknown',
+  },
+  statusLabel: {
+    neutral: 'Neutral',
+    accent: 'Info',
+    success: 'OK',
+    warning: 'Warning',
+    critical: 'Critical',
+    off: 'Off',
+    pending: 'Pending',
+    unknown: 'Unknown',
   },
 };
 

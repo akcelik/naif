@@ -77,15 +77,17 @@ import { ForceState } from '../shell/tabs.section';
             <naif-hero status="success" icon="shield" heading="High availability is on">
               The standby node takes over within 30 s if this one fails. Last tested on 1 December.
               <naif-tag naifHeroMeta>HA on</naif-tag>
-              <button naif-button naifHeroActions size="s" class="switch-over">Switch over…</button>
+              <button naif-button naifHeroActions size="sm" class="switch-over">
+                Switch over…
+              </button>
             </naif-hero>
             <naif-hero status="warning" heading="Two hosts are behind on updates">
               HV-DC2-N05 and HV-DC2-N06 miss 6 updates; they install in the next window.
-              <button naif-button naifHeroActions size="s">Show hosts</button>
+              <button naif-button naifHeroActions size="sm">Show hosts</button>
             </naif-hero>
             <naif-hero status="critical" icon="backup" heading="Backup is failing">
               The last three runs of SQL-PRD-01 failed: the repository on DC2.BKP.01 is full.
-              <button naif-button naifHeroActions size="s" variant="danger">Open the job</button>
+              <button naif-button naifHeroActions size="sm" variant="critical">Open the job</button>
             </naif-hero>
             <naif-hero status="neutral" heading="No policy applies to this cluster" dense>
               VMs here are placed by the default rules.
@@ -162,7 +164,7 @@ import { ForceState } from '../shell/tabs.section';
               The appliance has not answered since 15:56.
               <span naifRibbonActions class="actions">
                 <naif-live-indicator state="reconnecting" />
-                <button naif-button size="s">Read now</button>
+                <button naif-button size="sm">Read now</button>
               </span>
             </naif-state-ribbon>
           </div>

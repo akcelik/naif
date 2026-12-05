@@ -34,9 +34,7 @@ import {
         <input id="plain" type="search" aria-label="Plain search" />
       }
       <naif-modal-footer note="Recorded in the audit log">
-        <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
-          Cancel
-        </button>
+        <button naif-button id="cancel" variant="flat" (click)="dlg.close('cancel')">Cancel</button>
         <button naif-button id="action" variant="primary" (click)="dlg.close('action')">
           Create checkpoint
         </button>
@@ -88,7 +86,7 @@ class ComboFirst {
       >
         <p>Changes apply at the next restart.</p>
         <naif-modal-footer>
-          <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
+          <button naif-button id="cancel" variant="flat" (click)="dlg.close('cancel')">
             Cancel
           </button>
         </naif-modal-footer>
@@ -126,7 +124,7 @@ class Probe {
         <form id="form" (submit)="$event.preventDefault()">
           <naif-field label="Name"><input naif-input id="host-name" /></naif-field>
           <naif-modal-footer>
-            <button naif-button variant="quiet" type="button" (click)="dlg.close('cancel')">
+            <button naif-button variant="flat" type="button" (click)="dlg.close('cancel')">
               Cancel
             </button>
             <button naif-button id="add" variant="primary" type="submit">Add host</button>
@@ -163,7 +161,7 @@ class Lazy {
       <h3>Assistant</h3>
       <p>Ask about SQL-PRD-01.</p>
       <ng-container naifModalFooter>
-        <button naif-button id="later" variant="quiet" (click)="open.set(false)">Later</button>
+        <button naif-button id="later" variant="flat" (click)="open.set(false)">Later</button>
         <button naif-button id="done" variant="primary" (click)="open.set(false)">Done</button>
       </ng-container>
     </naif-modal>

@@ -18,14 +18,14 @@ import {
   type InputSignal,
 } from '@angular/core';
 import type { NaifIconKey } from '@akcelik/naif/icon';
-import { NAIF_STALE, NaifStatus, NaifStatusState } from '@akcelik/naif/status';
+import { NAIF_STALE, NaifBadge, type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifGlyph, NaifKind } from '@akcelik/naif/glyph';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
 
 /** A measure's tone: neutral, or the state its value has passed into. */
-export type NaifCardTone = 'neutral' | 'watch' | 'critical';
+export type NaifCardTone = 'neutral' | 'warning' | 'critical';
 
 /** The card's two shapes: four regions, or one line in a grid of many. */
 export type NaifCardVariant = 'default' | 'compact';
@@ -37,7 +37,7 @@ export type NaifCardVariant = 'default' | 'compact';
  * on a `div`:
  *
  *   <div naif-card-measure label="Hosts" [value]="8"></div>
- *   <div naif-card-measure label="Memory" [value]="74" unit="%" tone="watch"></div>
+ *   <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
  *   <div naif-card-measure label="Free" value="5.86" unit="TB"></div>
  *
  * A number is written with `Intl.NumberFormat`; a string is shown as given
@@ -63,7 +63,7 @@ export type NaifCardVariant = 'default' | 'compact';
     </dd>`,
   host: {
     class: 'naif-card-measure',
-    '[class.naif-card-measure--watch]': "tone() === 'watch'",
+    '[class.naif-card-measure--warning]': "tone() === 'warning'",
     '[class.naif-card-measure--critical]': "tone() === 'critical'",
   },
 })
@@ -76,9 +76,9 @@ export class NaifCardMeasure {
   readonly value = input<number | string | null | undefined>(undefined);
   /** The unit, after the value: "%", "GB", "TB". */
   readonly unit = input('');
-  /** `watch` or `critical` once the value has passed its threshold. */
+  /** `warning` or `critical` once the value has passed its threshold. */
   readonly tone = input<NaifCardTone>('neutral');
-  /** The state's word for a screen reader; unset, the tone's own ("watch"). */
+  /** The state's word for a screen reader; unset, the tone's own ("warning"). */
   readonly toneLabel = input('');
 
   private readonly number = computed(() => new Intl.NumberFormat(this.locale));
@@ -118,12 +118,12 @@ export class NaifCardMeasure {
 export class NaifCardContext {}
 
 /**
- * A card's actions (spec §11): one secondary and one quiet button. With
+ * A card's actions (spec §11): one neutral and one flat button. With
  * them the card is an `<article>` and only its name is a link.
  *
  *   <div naifCardActions>
  *     <button naif-button>Review plan</button>
- *     <a naif-button variant="quiet" href="/clusters/dc2-prd-cl-01">Open</a>
+ *     <a naif-button variant="flat" href="/clusters/dc2-prd-cl-01">Open</a>
  *   </div>
  */
 @Directive({
@@ -139,12 +139,12 @@ export class NaifCardActions {}
  * edge (`naif-card-grid` keeps 16px of air between them).
  *
  *   <naif-card kind="host" name="HV-DC2-N03" context="DC2.TnD.CL.01"
- *              status="ok" statusText="Up" href="/hosts/hv-dc2-n03">
+ *              status="success" statusText="Up" href="/hosts/hv-dc2-n03">
  *     <div naif-card-measure label="VMs" [value]="31"></div>
  *     <div naif-card-measure label="Cores" [value]="64"></div>
  *     <div naif-card-measure label="RAM" value="1.0" unit="TB"></div>
  *     <div naifCardContext> two meters </div>
- *     <div naifCardActions> a secondary and a quiet button </div>
+ *     <div naifCardActions> a neutral and a flat button </div>
  *   </naif-card>
  *
  * Interaction (mandatory): with no buttons inside, the whole card is one
@@ -177,7 +177,7 @@ export class NaifCardActions {}
   providers: [{ provide: NAIF_STALE, useFactory: () => inject(NaifCard).stale }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NgTemplateOutlet, NaifGlyph, NaifStatus],
+  imports: [NgTemplateOutlet, NaifGlyph, NaifBadge],
   template: `<ng-template #measuresSlot><ng-content select="[naif-card-measure]" /></ng-template>
     <ng-template #contextSlot><ng-content select="[naifCardContext]" /></ng-template>
     <ng-template #actionsSlot><ng-content select="[naifCardActions]" /></ng-template>
@@ -203,12 +203,12 @@ export class NaifCardActions {}
         <div class="naif-card__who">
           <ng-container [ngTemplateOutlet]="nameSlot" />
           <span class="naif-card__summary">
-            <naif-status
-              [state]="status()"
+            <naif-badge
+              [status]="status()"
               [stale]="stale()"
               [asOf]="asOf()"
-              [srLabel]="summarySr()"
-              >{{ summaryText() }}</naif-status
+              [label]="summarySr()"
+              >{{ summaryText() }}</naif-badge
             >
           </span>
         </div>
@@ -230,9 +230,9 @@ export class NaifCardActions {}
             <ng-container [ngTemplateOutlet]="nameSlot" />
           </div>
           <span class="naif-card__status">
-            <naif-status [state]="status()" [stale]="stale()" [asOf]="asOf()">{{
+            <naif-badge [status]="status()" [stale]="stale()" [asOf]="asOf()">{{
               statusText()
-            }}</naif-status>
+            }}</naif-badge>
           </span>
         </div>
         @if (measures().length) {
@@ -394,7 +394,7 @@ export class NaifCardActions {}
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--nf-text-tertiary);
       }
-      .naif-card-measure--watch .naif-card-measure__value {
+      .naif-card-measure--warning .naif-card-measure__value {
         color: var(--nf-status-watch);
       }
       .naif-card-measure--critical .naif-card-measure__value {
@@ -428,7 +428,7 @@ export class NaifCardActions {}
         padding-bottom: 16px;
       }
 
-      /* 4 · Actions: a secondary and a quiet button, on the bottom line. */
+      /* 4 · Actions: a neutral and a flat button, on the bottom line. */
       .naif-card__actions {
         display: flex;
         flex-wrap: wrap;
@@ -462,7 +462,7 @@ export class NaifCardActions {}
       }
       /* The normal state keeps quiet: the dot, and the counts in the
          tertiary ink. */
-      .naif-card__summary .naif-status--ok {
+      .naif-card__summary .naif-badge--success {
         color: var(--nf-text-tertiary);
       }
       .naif-card--compact .naif-card__measures {
@@ -553,7 +553,7 @@ export class NaifCard {
   /** Where the object lives: the LABEL reads "KIND · context". */
   readonly context = input('');
   /** The object's state (spec §9). */
-  readonly status = input<NaifStatusState>('ok');
+  readonly status = input<NaifStatus | NaifStatusExtra>('success');
   /** The state's word: "Healthy", "Up", "Running", "Watch". */
   readonly statusText = input('');
   /** The data is older than it should be: drawn as unknown, values grey. */
@@ -589,7 +589,7 @@ export class NaifCard {
   protected readonly words = inject(NAIF_TEXT);
   protected readonly kindLabel = computed(() => this.words.kinds[this.kind()]);
   /** The normal state keeps its word for the screen reader; any other says it. */
-  private readonly quiet = computed(() => this.status() === 'ok' && !this.stale());
+  private readonly quiet = computed(() => this.status() === 'success' && !this.stale());
   protected readonly summaryText = computed(() =>
     this.quiet() ? this.summary() : [this.statusText(), this.summary()].filter(Boolean).join(' · '),
   );
@@ -624,7 +624,7 @@ export class NaifCard {
  *
  *   <naif-card-grid>
  *     @for (c of clusters(); track c.id) { <naif-card … /> }
- *     @empty { <naif-state state="empty" noun="clusters" icon="cl" … /> }
+ *     @empty { <naif-empty-state variant="empty" noun="clusters" icon="cl" … /> }
  *   </naif-card-grid>
  */
 @Component({
@@ -652,9 +652,9 @@ export class NaifCard {
       }
       /* A state in the cards' place spans the row (spec §19); on the
          ground, its one-line words stand at the cards' edge. */
-      .naif-card-grid__cells > .naif-state {
+      .naif-card-grid__cells > .naif-empty-state {
         grid-column: 1 / -1;
-        --naif-state-inset: 0;
+        --naif-empty-state-inset: 0;
       }
       @container naif-cards (max-width: 1100px) {
         .naif-card-grid__cells {

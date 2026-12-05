@@ -81,7 +81,7 @@ class Host {
   ];
   filters: NaifSegmentedOption<string>[] = [
     { value: 'all', label: 'All', count: 1284 },
-    { value: 'watch', label: 'Watch', count: 3, tone: 'watch' },
+    { value: 'watch', label: 'Watch', count: 3, tone: 'warning' },
     { value: 'critical', label: 'Critical', count: 0, tone: 'critical' },
   ];
   range = signal<string | null>('week');
@@ -225,7 +225,7 @@ describe('NaifSegmented', () => {
   it('a troubled segment carries its status tone (spec §12 filter)', () => {
     const { segments } = setup();
     expect(segments(1)[0].className, 'no tone').not.toMatch(/--(watch|critical)/);
-    expect(segments(1)[1].classList).toContain('naif-segmented__segment--watch');
+    expect(segments(1)[1].classList).toContain('naif-segmented__segment--warning');
     expect(segments(1)[2].classList).toContain('naif-segmented__segment--critical');
   });
 

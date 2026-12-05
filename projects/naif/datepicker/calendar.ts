@@ -103,8 +103,8 @@ const rotate = <T>(list: readonly T[], by: number): T[] => {
   template: `<div class="naif-calendar__head">
       <button
         naif-button
-        variant="ghost"
-        size="s"
+        variant="flat"
+        size="sm"
         iconOnly
         icon="chev-l"
         [attr.aria-label]="prevMonthLabel() || words.previousMonth"
@@ -113,8 +113,8 @@ const rotate = <T>(list: readonly T[], by: number): T[] => {
       <span class="naif-calendar__title" aria-live="polite" [id]="titleId()">{{ title() }}</span>
       <button
         naif-button
-        variant="ghost"
-        size="s"
+        variant="flat"
+        size="sm"
         iconOnly
         icon="chev-r"
         [attr.aria-label]="nextMonthLabel() || words.nextMonth"

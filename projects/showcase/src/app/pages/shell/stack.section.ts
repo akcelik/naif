@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifStack, NaifStackItem, NaifStatus } from '@akcelik/naif';
+import { NaifStack, NaifStackItem, NaifBadge } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -8,7 +8,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 @Component({
   selector: 'app-stack-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifStack, NaifStackItem, NaifStatus],
+  imports: [Demo, ApiTable, NaifStack, NaifStackItem, NaifBadge],
   template: `
     <section class="component" id="stack" aria-labelledby="stack-h">
       <div class="component__label nf-cetvel" lang="en">§13 · Stack</div>
@@ -50,7 +50,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <div naif-stack-item label="Issuer">DC2 Issuing CA 02</div>
               <div naif-stack-item label="Valid from">2026-03-01</div>
               <div naif-stack-item label="Expires">
-                <naif-status state="watch">2026-12-28 · in 24 days</naif-status>
+                <naif-badge status="warning">2026-12-28 · in 24 days</naif-badge>
               </div>
               <div naif-stack-item label="Thumbprint">
                 <span class="mono">4F:9A:1C:7E:02:B3:55:D0</span>

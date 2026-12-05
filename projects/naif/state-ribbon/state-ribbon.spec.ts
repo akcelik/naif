@@ -35,8 +35,8 @@ describe('NaifStateRibbon', () => {
 
   it('says the state with a status mark in the tone, the detail and the actions after', async () => {
     const { el } = await setup();
-    const status = el.querySelector('naif-status.naif-state-ribbon__state')!;
-    expect(status.classList).toContain('naif-status--critical');
+    const status = el.querySelector('naif-badge.naif-state-ribbon__state')!;
+    expect(status.classList).toContain('naif-badge--critical');
     expect(status.textContent).toContain('Not current');
     expect(el.querySelector('.naif-state-ribbon__detail')?.textContent).toContain(
       'has not answered',
@@ -49,7 +49,7 @@ describe('NaifStateRibbon', () => {
     const { fixture, el, host } = await setup();
     host.tone.set('neutral');
     fixture.detectChanges();
-    expect(el.querySelector('naif-status')).toBeNull();
+    expect(el.querySelector('naif-badge')).toBeNull();
     expect(el.querySelector('.naif-state-ribbon__state')?.textContent).toContain('Not current');
   });
 

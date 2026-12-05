@@ -3,8 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
-import { NaifState, NaifStateHeadingLevel, NaifStateKind } from './state';
-import { provideNaifStateText } from './state-text';
+import { NaifIconKey } from '@akcelik/naif/icon';
+import { NaifEmptyState, NaifEmptyVariant, NaifEmptyVariantExtra } from './empty-state';
+import { provideNaifEmptyStateText } from './empty-state-text';
 
 // Today, at 08:46:02 in the user's zone: a time of today is said as HH:mm alone (R-40).
 const NOW = new Date();
@@ -16,14 +17,16 @@ const hhmm = (d: Date) =>
   );
 
 @Component({
-  imports: [NaifState, NaifButton],
-  template: `<naif-state
-    [state]="state()"
+  imports: [NaifEmptyState, NaifButton],
+  template: `<naif-empty-state
+    [variant]="variant()"
     [noun]="noun()"
-    [heading]="heading()"
-    [headingLevel]="level()"
-    [sentence]="sentence()"
+    [title]="title()"
+    [titleLevel]="titleLevel()"
+    [description]="description()"
     [icon]="icon()"
+    [size]="size()"
+    [tone]="tone()"
     [query]="query()"
     [filter]="filter()"
     [source]="source()"
@@ -45,17 +48,19 @@ const hhmm = (d: Date) =>
   >
     @if (actions()) {
       <button naif-button variant="primary" icon="plus">Create VM</button>
-      <button naif-button variant="quiet">Import from vSphere</button>
+      <button naif-button variant="flat">Import from vSphere</button>
     }
-  </naif-state>`,
+  </naif-empty-state>`,
 })
 class Host {
-  state = signal<NaifStateKind>('empty');
+  variant = signal<NaifEmptyVariant | NaifEmptyVariantExtra>('empty');
   noun = signal('virtual machines');
-  heading = signal('');
-  level = signal<NaifStateHeadingLevel | null>(null);
-  sentence = signal('');
-  icon = signal<string | null>(null);
+  title = signal('');
+  titleLevel = signal<2 | 3 | 4 | 5 | 6 | null>(3);
+  description = signal('');
+  icon = signal<NaifIconKey | ''>('');
+  size = signal<'md' | 'sm'>('md');
+  tone = signal('');
   query = signal('');
   filter = signal<string | null>(null);
   source = signal('');
@@ -85,7 +90,7 @@ function setup(init: (host: Host) => void = () => undefined) {
     TestBed.tick();
   };
   render();
-  const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('naif-state')!;
+  const el = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('naif-empty-state')!;
   const text = (sel: string) =>
     el.querySelector(sel)?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
   const buttons = () =>
@@ -93,22 +98,22 @@ function setup(init: (host: Host) => void = () => undefined) {
   return { host: fixture.componentInstance, el, render, text, buttons };
 }
 
-describe('NaifState', () => {
+describe('NaifEmptyState', () => {
   afterEach(() => vi.useRealTimers());
 
   describe('empty', () => {
-    it('is a dashed glyph box, a heading, one sentence, at most two buttons, centred', () => {
+    it('is a dashed glyph box, a title, one sentence, at most two buttons, centred', () => {
       const { el, text, buttons } = setup((h) => {
         h.icon.set('vm');
-        h.sentence.set('VMs appear here when hosts in DC2.TnD.CL.01 report them.');
+        h.description.set('VMs appear here when hosts in DC2.TnD.CL.01 report them.');
         h.actions.set(true);
       });
-      expect(el.classList).toContain('naif-state--centred');
-      const box = el.querySelector('.naif-state__box')!;
+      expect(el.classList).toContain('naif-empty-state--centred');
+      const box = el.querySelector('.naif-empty-state__box')!;
       expect(box.getAttribute('aria-hidden'), 'the glyph is decoration').toBe('true');
       expect(box.querySelectorAll('svg')).toHaveLength(1);
-      expect(text('.naif-state__heading')).toBe('No virtual machines yet');
-      expect(text('.naif-state__sentence')).toBe(
+      expect(text('.naif-empty-state__title')).toBe('No virtual machines yet');
+      expect(text('.naif-empty-state__description')).toBe(
         'VMs appear here when hosts in DC2.TnD.CL.01 report them.',
       );
       expect(buttons()).toEqual(['Create VM', 'Import from vSphere']);
@@ -120,36 +125,77 @@ describe('NaifState', () => {
         h.whoCan.set('A Compute Operator can create VMs in DC2.TnD.CL.01.');
       });
       expect(buttons(), 'no button the user cannot use').toEqual([]);
-      expect(text('.naif-state__who')).toBe('A Compute Operator can create VMs in DC2.TnD.CL.01.');
-      expect(el.querySelector('.naif-state__actions')).toBeNull();
+      expect(text('.naif-empty-state__who')).toBe(
+        'A Compute Operator can create VMs in DC2.TnD.CL.01.',
+      );
+      expect(el.querySelector('.naif-empty-state__actions')).toBeNull();
     });
 
-    it('takes the page’s heading, and a heading level when asked', () => {
-      const { el, render, host, text } = setup((h) => h.heading.set('No VMs in DC2 yet'));
-      expect(el.querySelector('p.naif-state__heading'), 'a paragraph by default').not.toBeNull();
-      expect(text('.naif-state__heading')).toBe('No VMs in DC2 yet');
-      host.level.set(3);
+    it('takes the page’s title: an h3 by default, any level on request, a paragraph for null', () => {
+      const { el, render, host, text } = setup((h) => h.title.set('No VMs in DC2 yet'));
+      expect(el.querySelector('h3.naif-empty-state__title'), 'an h3 by default').not.toBeNull();
+      expect(text('.naif-empty-state__title')).toBe('No VMs in DC2 yet');
+      for (const level of [2, 3, 4, 5, 6] as const) {
+        host.titleLevel.set(level);
+        render();
+        expect(el.querySelector('.naif-empty-state__title')?.tagName).toBe('H' + level);
+      }
+      host.titleLevel.set(null);
       render();
-      expect(el.querySelector('h3.naif-state__heading')?.textContent?.trim()).toBe(
-        'No VMs in DC2 yet',
-      );
+      const plain = el.querySelector('.naif-empty-state__title')!;
+      expect(plain.tagName, 'inside a place already named').toBe('P');
+      expect(plain.textContent?.trim()).toBe('No VMs in DC2 yet');
+    });
+
+    it('never lends its title to the native tooltip', () => {
+      const { el } = setup((h) => h.title.set('No VMs in DC2 yet'));
+      expect(el.hasAttribute('title')).toBe(false);
+    });
+
+    it('sm is the narrow row: the glyph smaller, on the title’s line; md is unchanged', () => {
+      const { el, host, render } = setup();
+      expect(el.classList).not.toContain('naif-empty-state--sm');
+      const glyph = () =>
+        el
+          .querySelector<HTMLElement>('.naif-empty-state__box naif-icon')!
+          .style.getPropertyValue('--naif-icon-size');
+      expect(glyph()).toBe('20px');
+      host.size.set('sm');
+      render();
+      expect(el.classList).toContain('naif-empty-state--sm');
+      expect(glyph()).toBe('16px');
+    });
+
+    it('takes a status word as its tone; any other colour is not drawn', () => {
+      const { el, host, render } = setup();
+      expect(el.hasAttribute('data-naif-tone'), 'quiet ink by default').toBe(false);
+      for (const tone of ['accent', 'success', 'warning', 'critical']) {
+        host.tone.set(tone);
+        render();
+        expect(el.getAttribute('data-naif-tone')).toBe(tone);
+      }
+      for (const tone of ['neutral', 'purple', '#f00']) {
+        host.tone.set(tone);
+        render();
+        expect(el.hasAttribute('data-naif-tone'), tone).toBe(false);
+      }
     });
   });
 
   describe('no match', () => {
     it('is one line with the query apart and a quiet Clear filter; no glyph', () => {
       const { el, host, render, text } = setup((h) => {
-        h.state.set('no-match');
+        h.variant.set('no-match');
         h.noun.set('VMs');
         h.query.set('  zzz ');
         h.filter.set('Running');
       });
-      expect(text('.naif-state__row')).toContain('No VMs match “zzz” in Running.');
-      expect(el.querySelector('.naif-state__query')?.textContent).toBe('“zzz”');
-      expect(el.querySelector('.naif-state__box'), 'no glyph').toBeNull();
+      expect(text('.naif-empty-state__row')).toContain('No VMs match “zzz” in Running.');
+      expect(el.querySelector('.naif-empty-state__query')?.textContent).toBe('“zzz”');
+      expect(el.querySelector('.naif-empty-state__box'), 'no glyph').toBeNull();
       const clear = el.querySelector<HTMLButtonElement>('button')!;
       expect(clear.textContent?.trim()).toBe('Clear filter');
-      expect(clear.classList).toContain('naif-button--quiet');
+      expect(clear.classList).toContain('naif-button--flat');
       clear.click();
       render();
       expect(host.cleared).toBe(1);
@@ -157,12 +203,12 @@ describe('NaifState', () => {
 
     it('treats the query as text, never markup', () => {
       const { el } = setup((h) => {
-        h.state.set('no-match');
+        h.variant.set('no-match');
         h.query.set('<img src=x onerror=alert(1)><b>x</b>');
       });
       expect(el.querySelector('img'), 'no element was made of it').toBeNull();
-      expect(el.querySelector('.naif-state__query b')).toBeNull();
-      expect(el.querySelector('.naif-state__query')?.textContent).toBe(
+      expect(el.querySelector('.naif-empty-state__query b')).toBeNull();
+      expect(el.querySelector('.naif-empty-state__query')?.textContent).toBe(
         '“<img src=x onerror=alert(1)><b>x</b>”',
       );
     });
@@ -171,12 +217,13 @@ describe('NaifState', () => {
   describe('loading', () => {
     it('shows nothing at all for a load under 400 ms, then the line and the words, politely', () => {
       vi.useFakeTimers();
-      const { el, host, render } = setup((h) => h.state.set('loading'));
+      const { el, host, render } = setup((h) => h.variant.set('loading'));
       const line = el.querySelector<HTMLElement>('naif-loading-line')!;
       expect(el.getAttribute('aria-live'), 'the place is a polite live region').toBe('polite');
       expect(line.hidden, 'not before 400 ms').toBe(true);
       expect(el.textContent?.trim(), 'no word either').toBe('');
-      expect(el.classList).toContain('naif-state--waiting');
+      expect(el.classList).toContain('naif-empty-state--waiting');
+      expect(el.getAttribute('aria-busy'), 'the place is busy').toBe('true');
       vi.advanceTimersByTime(399);
       render();
       expect(line.hidden).toBe(true);
@@ -185,17 +232,20 @@ describe('NaifState', () => {
       expect(line.hidden).toBe(false);
       expect(line.getAttribute('role')).toBe('progressbar');
       expect(line.getAttribute('aria-label')).toBe('Loading virtual machines');
-      expect(el.querySelector('.naif-state__words')?.textContent).toBe('Loading virtual machines…');
-      host.state.set('error');
+      expect(el.querySelector('.naif-empty-state__words')?.textContent).toBe(
+        'Loading virtual machines…',
+      );
+      host.variant.set('error');
       render();
       expect(el.querySelector('naif-loading-line'), 'the line goes with the load').toBeNull();
+      expect(el.hasAttribute('aria-busy'), 'and so does busy').toBe(false);
     });
 
     it('a load that ends before the delay never shows', () => {
       vi.useFakeTimers();
-      const { el, host, render } = setup((h) => h.state.set('loading'));
+      const { el, host, render } = setup((h) => h.variant.set('loading'));
       vi.advanceTimersByTime(300);
-      host.state.set('empty');
+      host.variant.set('empty');
       render();
       vi.advanceTimersByTime(500);
       render();
@@ -205,25 +255,27 @@ describe('NaifState', () => {
 
     it('shows at once when its holder has waited, and leaves the line to a holder that draws it', () => {
       const { el } = setup((h) => {
-        h.state.set('loading');
+        h.variant.set('loading');
         h.delayed.set(false);
         h.line.set(false);
         h.live.set(false);
       });
       expect(el.querySelector('naif-loading-line')).toBeNull();
-      expect(el.querySelector('.naif-state__words')?.textContent).toBe('Loading virtual machines…');
+      expect(el.querySelector('.naif-empty-state__words')?.textContent).toBe(
+        'Loading virtual machines…',
+      );
       expect(el.hasAttribute('aria-live'), 'the holder is the live region').toBe(false);
     });
 
     it('refreshing is the line alone, taking no room; the band says the word', () => {
       vi.useFakeTimers();
-      const { el, render } = setup((h) => h.state.set('refreshing'));
+      const { el, render } = setup((h) => h.variant.set('refreshing'));
       vi.advanceTimersByTime(400);
       render();
       const line = el.querySelector<HTMLElement>('naif-loading-line')!;
       expect(line.hidden).toBe(false);
       expect(line.getAttribute('aria-label')).toBe('Refreshing');
-      expect(el.classList).toContain('naif-state--refreshing');
+      expect(el.classList).toContain('naif-empty-state--refreshing');
       expect(el.textContent?.trim(), 'no words of its own').toBe('');
     });
   });
@@ -231,17 +283,17 @@ describe('NaifState', () => {
   describe('partial and stale', () => {
     it('partial: a watch line — which source, since when — and Retry now', () => {
       const { el, host, render, text } = setup((h) => {
-        h.state.set('partial');
+        h.variant.set('partial');
         h.source.set('HV-DC2-N05');
         h.since.set(AT);
-        h.sentence.set('Its 18 VMs are not in this list.');
+        h.description.set('Its 18 VMs are not in this list.');
       });
-      expect(el.classList).toContain('naif-state--line');
-      expect(el.querySelector('.naif-state__warn'), 'the warning mark').not.toBeNull();
-      expect(text('.naif-state__said')).toBe(
+      expect(el.classList).toContain('naif-empty-state--line');
+      expect(el.querySelector('.naif-empty-state__warn'), 'the warning mark').not.toBeNull();
+      expect(text('.naif-empty-state__said')).toBe(
         `HV-DC2-N05 has not answered since ${hhmm(AT)}. Its 18 VMs are not in this list.`,
       );
-      expect(el.querySelector('.naif-state__source')?.textContent, 'the source, mono').toBe(
+      expect(el.querySelector('.naif-empty-state__source')?.textContent, 'the source, mono').toBe(
         'HV-DC2-N05',
       );
       const time = el.querySelector('time')!;
@@ -259,13 +311,13 @@ describe('NaifState', () => {
 
     it('stale: the dashed ring of the unknown and "as of" — never green', () => {
       const { el, text } = setup((h) => {
-        h.state.set('stale');
+        h.variant.set('stale');
         h.source.set('HV-DC2-N05');
         h.asOf.set(AT_ISO);
       });
-      expect(el.querySelector('.naif-state__ring'), 'the dashed ring').not.toBeNull();
-      expect(el.querySelector('.naif-state__warn')).toBeNull();
-      expect(text('.naif-state__said')).toBe(
+      expect(el.querySelector('.naif-empty-state__ring'), 'the dashed ring').not.toBeNull();
+      expect(el.querySelector('.naif-empty-state__warn')).toBeNull();
+      expect(text('.naif-empty-state__said')).toBe(
         `Data as of ${hhmm(AT)} — HV-DC2-N05 has not reported since.`,
       );
       expect(el.querySelector('time')?.getAttribute('datetime')).toBe(AT_ISO);
@@ -273,19 +325,19 @@ describe('NaifState', () => {
   });
 
   describe('error', () => {
-    it('is a red dot, a critical heading, the sentence, a mono code box, Retry and Copy details', async () => {
+    it('is a red dot, a critical title, the sentence, a mono code box, Retry and Copy details', async () => {
       const writeText = vi.fn(() => Promise.resolve());
       Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
       const { el, host, render, text, buttons } = setup((h) => {
-        h.state.set('error');
+        h.variant.set('error');
         h.source.set('HV-DC2-N05');
         h.errorKind.set('WinRM timeout');
         h.requestId.set('01JE2XQ7M4R9');
-        h.sentence.set('HV-DC2-N05 did not answer within 30 s. Other hosts loaded.');
+        h.description.set('HV-DC2-N05 did not answer within 30 s. Other hosts loaded.');
       });
-      expect(el.querySelector('.naif-state__heading .naif-state__dot')).not.toBeNull();
-      expect(text('.naif-state__heading')).toBe('Couldn’t load virtual machines');
-      expect(text('.naif-state__code')).toBe('WinRM timeout · HV-DC2-N05 · req 01JE2XQ7M4R9');
+      expect(el.querySelector('.naif-empty-state__title .naif-empty-state__dot')).not.toBeNull();
+      expect(text('.naif-empty-state__title')).toBe('Couldn’t load virtual machines');
+      expect(text('.naif-empty-state__code')).toBe('WinRM timeout · HV-DC2-N05 · req 01JE2XQ7M4R9');
       expect(buttons()).toEqual(['Retry', 'Copy details']);
       const [retry, copy] = [...el.querySelectorAll<HTMLButtonElement>('button')];
       retry.click();
@@ -294,52 +346,68 @@ describe('NaifState', () => {
       await Promise.resolve();
       render();
       expect(writeText).toHaveBeenCalledWith('WinRM timeout · HV-DC2-N05 · req 01JE2XQ7M4R9');
-      expect(text('.naif-state__sr'), 'said once it is there').toBe('Copied');
+      expect(text('.naif-empty-state__sr'), 'said once it is there').toBe('Copied');
     });
 
     it('never shows a stack trace: each part of the code box is one line', () => {
       const { text } = setup((h) => {
-        h.state.set('error');
+        h.variant.set('error');
         h.errorKind.set(
           'TypeError: x is undefined\n    at load (vm.ts:12)\n    at run (main.ts:4)',
         );
         h.requestId.set('01JE2XQ7M4R9');
       });
-      expect(text('.naif-state__code')).toBe('TypeError: x is undefined · req 01JE2XQ7M4R9');
+      expect(text('.naif-empty-state__code')).toBe('TypeError: x is undefined · req 01JE2XQ7M4R9');
     });
   });
 
-  describe('forbidden and not found', () => {
-    it('forbidden: no access to the object, and the role it needs', () => {
+  describe('denied and not found', () => {
+    it('denied: no access to the object, and the role it needs', () => {
       const { el, text } = setup((h) => {
-        h.state.set('forbidden');
+        h.variant.set('denied');
         h.object.set('DC2.TnD.CL.01');
         h.requiredRole.set('Cluster Reader');
       });
-      expect(text('.naif-state__heading')).toBe('You don’t have access to DC2.TnD.CL.01');
-      expect(text('.naif-state__sentence')).toBe('Viewing it requires the Cluster Reader role.');
-      expect(el.querySelector('.naif-state__box naif-icon')).not.toBeNull();
+      expect(text('.naif-empty-state__title')).toBe('You don’t have access to DC2.TnD.CL.01');
+      expect(text('.naif-empty-state__description')).toBe(
+        'Viewing it requires the Cluster Reader role.',
+      );
+      expect(el.querySelector('.naif-empty-state__box naif-icon')).not.toBeNull();
     });
 
     it('not found: gone, where it was last, and a link back to the parent', () => {
       const { el, text } = setup((h) => {
-        h.state.set('not-found');
+        h.variant.set('notfound');
         h.icon.set('vm');
         h.object.set('SQL-PRD-01');
         h.lastKnown.set('DC2.TnD.CL.01, on HV-DC2-N03');
         h.parent.set({ label: 'DC2.TnD.CL.01', href: '/clusters/dc2-tnd-cl-01' });
       });
-      expect(text('.naif-state__heading')).toBe('SQL-PRD-01 no longer exists');
-      expect(text('.naif-state__sentence')).toBe('Last seen in DC2.TnD.CL.01, on HV-DC2-N03.');
+      expect(text('.naif-empty-state__title')).toBe('SQL-PRD-01 no longer exists');
+      expect(text('.naif-empty-state__description')).toBe(
+        'Last seen in DC2.TnD.CL.01, on HV-DC2-N03.',
+      );
       const back = el.querySelector<HTMLAnchorElement>('a')!;
       expect(back.textContent?.trim()).toBe('Back to DC2.TnD.CL.01');
       expect(back.getAttribute('href')).toBe('/clusters/dc2-tnd-cl-01');
     });
 
+    it('draws each preset’s own glyph unless the page names one: folder, lock, search', () => {
+      const svg = (variant: NaifEmptyVariant, icon: NaifIconKey | '') =>
+        setup((h) => {
+          h.variant.set(variant);
+          h.icon.set(icon);
+        }).el.querySelector('.naif-empty-state__box svg')!.innerHTML;
+      expect(svg('empty', '')).toBe(svg('empty', 'folder'));
+      expect(svg('denied', '')).toBe(svg('denied', 'lock'));
+      expect(svg('notfound', '')).toBe(svg('notfound', 'search'));
+      expect(svg('notfound', 'vm')).not.toBe(svg('notfound', 'search'));
+    });
+
     it('not found: the parent may be a router link', () => {
       TestBed.configureTestingModule({ providers: [provideRouter([])] });
       const { el } = setup((h) => {
-        h.state.set('not-found');
+        h.variant.set('notfound');
         h.object.set('SQL-PRD-01');
         h.parent.set({ label: 'DC2.TnD.CL.01', link: ['/clusters', 'dc2'] });
       });
@@ -349,7 +417,7 @@ describe('NaifState', () => {
 
   it('draws no spinner, no skeleton, no illustration: one small glyph at most, still', () => {
     vi.useFakeTimers();
-    const kinds: NaifStateKind[] = [
+    const kinds: (NaifEmptyVariant | NaifEmptyVariantExtra)[] = [
       'empty',
       'no-match',
       'loading',
@@ -357,12 +425,12 @@ describe('NaifState', () => {
       'partial',
       'error',
       'stale',
-      'forbidden',
-      'not-found',
+      'denied',
+      'notfound',
     ];
     for (const kind of kinds) {
       const { el, render } = setup((h) => {
-        h.state.set(kind);
+        h.variant.set(kind);
         h.source.set('HV-DC2-N05');
         h.asOf.set(AT);
       });
@@ -381,15 +449,15 @@ describe('NaifState', () => {
   it('speaks the app’s language when it is given; what is not given stays English', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideNaifStateText({
+        provideNaifEmptyStateText({
           empty: (noun) => `Henüz ${noun} yok`,
           retry: 'Yeniden dene',
         }),
       ],
     });
     const { host, render, text, buttons } = setup((h) => h.noun.set('sanal makine'));
-    expect(text('.naif-state__heading')).toBe('Henüz sanal makine yok');
-    host.state.set('error');
+    expect(text('.naif-empty-state__title')).toBe('Henüz sanal makine yok');
+    host.variant.set('error');
     host.errorKind.set('WinRM timeout');
     render();
     expect(buttons()).toEqual(['Yeniden dene', 'Copy details']);

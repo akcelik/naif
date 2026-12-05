@@ -20,19 +20,21 @@ import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { NAIF_STATE_TEXT } from './state-text';
+import { NAIF_EMPTY_STATE_TEXT } from './empty-state-text';
 
-/** The nine states of data that is not simply there (spec §19). */
-export type NaifStateKind =
-  | 'empty'
-  | 'no-match'
-  | 'loading'
-  | 'refreshing'
-  | 'partial'
-  | 'error'
-  | 'stale'
-  | 'forbidden'
-  | 'not-found';
+/**
+ * The empty state's presets (UIStruct's `StrctEmptyVariant`): nothing yet,
+ * no access, a failed read, an object that is gone, a first load.
+ */
+export type NaifEmptyVariant = 'empty' | 'denied' | 'error' | 'notfound' | 'loading';
+
+/**
+ * Naif's own states of data that is not simply there (spec §19), beside
+ * UIStruct's five: a search that found nothing, a refresh under way, sources
+ * that did not all answer, data that is out of date. Only the empty state's
+ * `variant` takes them.
+ */
+export type NaifEmptyVariantExtra = 'no-match' | 'refreshing' | 'partial' | 'stale';
 
 /**
  * A read that failed, or answered only in part (spec §19): what a holder of
@@ -47,7 +49,7 @@ export type NaifStateKind =
 export interface NaifProblem {
   kind: 'error' | 'partial';
   /** What happened and what it affects, in the app's words. */
-  sentence?: string;
+  description?: string;
   /** The source that failed: "HV-DC2-N05". */
   source?: string;
   /** For the code box: the kind of error, the request id. */
@@ -61,8 +63,15 @@ export interface NaifProblem {
   asOf?: Date | string | number | null;
 }
 
-/** The level of the state's heading; `null` writes it as a paragraph. */
-export type NaifStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** The glyph each centred preset draws when the page names none (UIStruct's). */
+const GLYPH: Record<'empty' | 'denied' | 'notfound', NaifIconKey> = {
+  empty: 'folder',
+  denied: 'lock',
+  notfound: 'search',
+};
+
+/** The tones the glyph takes: status words; anything else is not drawn. */
+const TONES: readonly string[] = ['accent', 'success', 'warning', 'critical'];
 
 /** A piece of a sentence: plain words, a source (mono) or a time (`<time>`). */
 interface Part {
@@ -108,25 +117,32 @@ function firstLine(value: string): string {
 }
 
 /**
- * Data that is not simply there (spec §19), said in the content's own place:
- * the sheet's frame, its band and the table's head row never go away, the
- * user always knows where they are. One component for the datagrid, the
- * tree, a list of cards and a chart. No spinner, no skeleton, no
- * illustration.
+ * Data that is not simply there (spec §19), said in the content's own place
+ * (UIStruct's `strct-empty-state`): the sheet's frame, its band and the
+ * table's head row never go away, the user always knows where they are. One
+ * component for the datagrid, the tree, a list of cards and a chart. No
+ * spinner, no skeleton, no illustration.
  *
- *   <naif-state state="empty" noun="virtual machines" icon="vm"
- *               sentence="VMs appear here when hosts in DC2.TnD.CL.01 report them.">
+ *   <naif-empty-state variant="empty" noun="virtual machines" icon="vm"
+ *               description="VMs appear here when hosts in DC2.TnD.CL.01 report them.">
  *     <button naif-button variant="primary" icon="plus">Create VM</button>
- *     <button naif-button variant="quiet">Import from vSphere</button>
- *   </naif-state>
- *   <naif-state state="no-match" noun="VMs" query="zzz" filter="Running" (clear)="clear()" />
- *   <naif-state [state]="state()" noun="virtual machines" />        loading, then error …
- *   <naif-state state="error" noun="virtual machines" source="HV-DC2-N05"
+ *     <button naif-button variant="flat">Import from vSphere</button>
+ *   </naif-empty-state>
+ *   <naif-empty-state variant="denied" title="Insufficient privileges"
+ *               description="You don't have access to this cluster." />
+ *   <naif-empty-state variant="no-match" noun="VMs" query="zzz" filter="Running" (clear)="clear()" />
+ *   <naif-empty-state [variant]="state()" noun="virtual machines" />    loading, then error …
+ *   <naif-empty-state variant="error" noun="virtual machines" source="HV-DC2-N05"
  *               errorKind="WinRM timeout" requestId="01JE2XQ7M4R9" (retry)="load()"
- *               sentence="HV-DC2-N05 did not answer within 30 s. …" />
+ *               description="HV-DC2-N05 did not answer within 30 s. …" />
  *
- * - `empty`: a 48 px dashed glyph box, the heading, one sentence, at most two
- *   buttons (primary + quiet, projected), centred. When the user may not act,
+ * `variant` takes UIStruct's five (`NaifEmptyVariant`) and Naif's own four
+ * (`NaifEmptyVariantExtra`). The title is an `h3` unless `titleLevel` says
+ * otherwise; `null` writes it as a paragraph, as a state inside a place
+ * already named wants.
+ *
+ * - `empty`: a 48 px dashed glyph box, the title, one sentence, at most two
+ *   buttons (primary + flat, projected), centred. When the user may not act,
  *   `whoCan` says who can, in place of the buttons.
  * - `no-match`: one line, "No VMs match “zzz” in Running." and a quiet
  *   Clear filter (`clear`); no glyph. The query is text, never markup.
@@ -134,88 +150,90 @@ function firstLine(value: string): string {
  *   lower edge) and "Loading virtual machines…" — nothing at all for a load
  *   shorter than `--nf-delay-loading` (400 ms).
  * - `refreshing`: the same line only, taking no room: the content stays and
- *   does not move. "Refreshing…" (`NAIF_STATE_TEXT.refreshing`) is the band's
+ *   does not move. "Refreshing…" (`NAIF_EMPTY_STATE_TEXT.refreshing`) is the band's
  *   word — `naif-sheet`'s `note`, the datagrid's footer.
  * - `partial`, `stale`: a line above the data that stays — a `status-watch`
  *   warning, which source and since when; the dashed ring of the unknown and
  *   "as of" — with a quiet Retry now (`retry`). The stale values themselves
- *   are drawn quiet by their own components (`naif-status [stale]`, a muted
+ *   are drawn quiet by their own components (`naif-badge [stale]`, a muted
  *   row): stale never looks green.
- * - `error`: a red dot and the heading in `status-critical`, what happened
+ * - `error`: a red dot and the title in `status-critical`, what happened
  *   and what it affects, a mono code box (kind · source · request id,
  *   selectable), Retry and Copy details. One line each: never a stack trace.
- * - `forbidden`, `not-found`: centred like empty — "You don’t have access to
+ * - `denied`, `notfound`: centred like empty — "You don’t have access to
  *   DC2.TnD.CL.01" and the role it needs; "SQL-PRD-01 no longer exists", the
  *   last known place and a link back to the parent (`parent`).
  *
  * The words answer three questions (spec §19): what happened, what it
  * affects, what can be done now; technical detail goes in the code box, not
- * in the sentence. Its own words come from `NAIF_STATE_TEXT`
- * (`provideNaifStateText()`); `heading` replaces the main words of any state.
+ * in the sentence. Its own words come from `NAIF_EMPTY_STATE_TEXT`
+ * (`provideNaifEmptyStateText()`); `title` replaces the main words of any variant.
+ *
+ * `size="sm"` is the row a narrow frame wants: the glyph without its box,
+ * on the title's line, the description and the buttons under it. `tone`
+ * colours the glyph with a status word (warning, critical, accent, success);
+ * any other colour is not drawn, for colour is state.
  *
  * It fills the place it is given, as wide as its holder: a body under a
  * table's head, a tree panel, a chart's plot area (in a flex column, or
  * given a height, a centred state fills it and stands in its middle), a card
  * grid (it spans the row). The one-line states keep 16 px from the sides,
  * the sheet's inset; on the ground (a card grid) they keep none — a holder
- * may set `--naif-state-inset`. Changes are said politely (`aria-live`);
+ * may set `--naif-empty-state-inset`. Changes are said politely (`aria-live`);
  * `live` false inside a holder that is a live region already.
  */
 @Component({
-  selector: 'naif-state',
+  selector: 'naif-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NgTemplateOutlet, RouterLink, NaifButton, NaifIcon, NaifLoadingLine, NaifTooltip],
   template: `<ng-template #projectedTpl><ng-content /></ng-template>
     <ng-template #titleTpl>
-      @if (state() === 'error') {
-        <span class="naif-state__dot" aria-hidden="true"></span>
+      @if (variant() === 'error') {
+        <span class="naif-empty-state__dot" aria-hidden="true"></span>
       }
       {{ main() }}
     </ng-template>
     <ng-template #headingTpl>
-      @switch (headingLevel()) {
-        @case (1) {
-          <h1 class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></h1>
-        }
+      @switch (titleLevel()) {
         @case (2) {
-          <h2 class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></h2>
+          <h2 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h2>
         }
         @case (3) {
-          <h3 class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></h3>
+          <h3 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h3>
         }
         @case (4) {
-          <h4 class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></h4>
+          <h4 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h4>
         }
         @case (5) {
-          <h5 class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></h5>
+          <h5 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h5>
         }
         @case (6) {
-          <h6 class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></h6>
+          <h6 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h6>
         }
         @default {
-          <p class="naif-state__heading"><ng-container [ngTemplateOutlet]="titleTpl" /></p>
+          <p class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></p>
         }
       }
     </ng-template>
-    @switch (state()) {
+    @switch (variant()) {
       @case ('loading') {
         @if (line()) {
           <naif-loading-line
-            class="naif-state__line"
+            class="naif-empty-state__line"
             [active]="shown()"
             [delayed]="false"
             [label]="lineLabel()"
           />
         }
         @if (shown()) {
-          <p class="naif-state__words">{{ main() }}</p>
+          <p class="naif-empty-state__words">{{ main() }}</p>
         }
       }
       @case ('refreshing') {
         @if (line()) {
           <naif-loading-line
-            class="naif-state__line"
+            class="naif-empty-state__line"
             [active]="shown()"
             [delayed]="false"
             [label]="lineLabel()"
@@ -223,44 +241,44 @@ function firstLine(value: string): string {
         }
       }
       @case ('no-match') {
-        <p class="naif-state__row">
-          @if (heading()) {
-            <span>{{ heading() }}</span>
+        <p class="naif-empty-state__row">
+          @if (title()) {
+            <span>{{ title() }}</span>
           } @else {
             <span
-              >{{ noMatch().head }}<b class="naif-state__query">{{ noMatch().query }}</b
+              >{{ noMatch().head }}<b class="naif-empty-state__query">{{ noMatch().query }}</b
               >{{ noMatch().tail }}</span
             >
           }
-          <button naif-button variant="quiet" size="s" (click)="clear.emit()">
+          <button naif-button variant="flat" size="sm" (click)="clear.emit()">
             {{ text.clearFilter }}
           </button>
         </p>
       }
       @case ('partial') {
-        <naif-icon class="naif-state__warn" name="warning" [size]="14" />
+        <naif-icon class="naif-empty-state__warn" name="warning" [size]="14" />
         <ng-container [ngTemplateOutlet]="saidTpl" />
       }
       @case ('stale') {
-        <span class="naif-state__ring" aria-hidden="true"></span>
+        <span class="naif-empty-state__ring" aria-hidden="true"></span>
         <ng-container [ngTemplateOutlet]="saidTpl" />
       }
       @case ('error') {
         <ng-container [ngTemplateOutlet]="headingTpl" />
-        @if (sentence()) {
-          <p class="naif-state__sentence">{{ sentence() }}</p>
+        @if (description()) {
+          <p class="naif-empty-state__description">{{ description() }}</p>
         }
         @if (code()) {
-          <p class="naif-state__code">{{ code() }}</p>
+          <p class="naif-empty-state__code">{{ code() }}</p>
         }
-        <div class="naif-state__actions">
+        <div class="naif-empty-state__actions">
           @if (retryable()) {
             <button naif-button icon="refresh" (click)="retry.emit()">{{ text.retry }}</button>
           }
           @if (code()) {
             <button
               naif-button
-              variant="quiet"
+              variant="flat"
               [icon]="copied() ? 'check' : 'copy'"
               (click)="copyDetails()"
               (blur)="copied.set(false)"
@@ -268,36 +286,38 @@ function firstLine(value: string): string {
             >
               {{ text.copyDetails }}
             </button>
-            <span class="naif-state__sr" aria-live="polite">{{ copied() ? text.copied : '' }}</span>
+            <span class="naif-empty-state__sr" aria-live="polite">{{
+              copied() ? text.copied : ''
+            }}</span>
           }
           <ng-container [ngTemplateOutlet]="projectedTpl" />
         </div>
       }
       @default {
-        <span class="naif-state__box" aria-hidden="true"
-          ><naif-icon [name]="glyph()" [size]="20" weight="glyph"
+        <span class="naif-empty-state__box" aria-hidden="true"
+          ><naif-icon [name]="glyph()" [size]="size() === 'sm' ? 16 : 20" weight="glyph"
         /></span>
         <ng-container [ngTemplateOutlet]="headingTpl" />
-        @if (state() === 'forbidden' && requiredRole()) {
-          <p class="naif-state__sentence">{{ text.forbiddenRole(requiredRole()) }}</p>
+        @if (variant() === 'denied' && requiredRole()) {
+          <p class="naif-empty-state__description">{{ text.deniedRole(requiredRole()) }}</p>
         }
-        @if (state() === 'not-found' && lastKnown()) {
-          <p class="naif-state__sentence">{{ text.lastKnown(lastKnown()) }}</p>
+        @if (variant() === 'notfound' && lastKnown()) {
+          <p class="naif-empty-state__description">{{ text.lastKnown(lastKnown()) }}</p>
         }
-        @if (sentence()) {
-          <p class="naif-state__sentence">{{ sentence() }}</p>
+        @if (description()) {
+          <p class="naif-empty-state__description">{{ description() }}</p>
         }
         @if (whoCan()) {
-          <p class="naif-state__sentence naif-state__who">{{ whoCan() }}</p>
+          <p class="naif-empty-state__description naif-empty-state__who">{{ whoCan() }}</p>
         } @else {
-          <div class="naif-state__actions">
-            @if (state() === 'not-found' && parent(); as p) {
+          <div class="naif-empty-state__actions">
+            @if (variant() === 'notfound' && parent(); as p) {
               @if (p.link !== undefined) {
                 @let to = parentLink()!;
                 <a
                   naif-button
-                  class="naif-state__back"
-                  variant="quiet"
+                  class="naif-empty-state__back"
+                  variant="flat"
                   icon="arrow-l"
                   [routerLink]="to.commands"
                   [queryParams]="to.queryParams"
@@ -307,8 +327,8 @@ function firstLine(value: string): string {
               } @else if (p.href !== undefined) {
                 <a
                   naif-button
-                  class="naif-state__back"
-                  variant="quiet"
+                  class="naif-empty-state__back"
+                  variant="flat"
                   icon="arrow-l"
                   [attr.href]="p.href"
                   >{{ text.backTo(p.label) }}</a
@@ -321,23 +341,23 @@ function firstLine(value: string): string {
       }
     }
     <ng-template #saidTpl>
-      <p class="naif-state__said">
+      <p class="naif-empty-state__said">
         @for (part of said(); track $index) {
           @if (part.kind === 'time') {
             <time [attr.datetime]="moment()?.iso" [naifTooltip]="moment()?.iso">{{
               part.text
             }}</time>
           } @else {
-            <span [class.naif-state__source]="part.kind === 'source'">{{ part.text }}</span>
+            <span [class.naif-empty-state__source]="part.kind === 'source'">{{ part.text }}</span>
           }
         }
-        @if (sentence()) {
-          <span>{{ ' ' + sentence() }}</span>
+        @if (description()) {
+          <span>{{ ' ' + description() }}</span>
         }
       </p>
-      <span class="naif-state__actions">
+      <span class="naif-empty-state__actions">
         @if (retryable()) {
-          <button naif-button variant="quiet" size="s" (click)="retry.emit()">
+          <button naif-button variant="flat" size="sm" (click)="retry.emit()">
             {{ text.retryNow }}
           </button>
         }
@@ -345,25 +365,30 @@ function firstLine(value: string): string {
       </span>
     </ng-template>`,
   host: {
-    class: 'naif-state',
-    '[class.naif-state--centred]':
-      "state() === 'empty' || state() === 'forbidden' || state() === 'not-found'",
-    '[class.naif-state--no-match]': "state() === 'no-match'",
-    '[class.naif-state--loading]': "state() === 'loading'",
-    '[class.naif-state--refreshing]': "state() === 'refreshing'",
-    '[class.naif-state--line]': "state() === 'partial' || state() === 'stale'",
-    '[class.naif-state--partial]': "state() === 'partial'",
-    '[class.naif-state--stale]': "state() === 'stale'",
-    '[class.naif-state--error]': "state() === 'error'",
-    '[class.naif-state--waiting]': '!shown()',
-    '[attr.data-naif-kind]': 'state()',
+    class: 'naif-empty-state',
+    '[class.naif-empty-state--centred]':
+      "variant() === 'empty' || variant() === 'denied' || variant() === 'notfound'",
+    '[class.naif-empty-state--no-match]': "variant() === 'no-match'",
+    '[class.naif-empty-state--loading]': "variant() === 'loading'",
+    '[class.naif-empty-state--refreshing]': "variant() === 'refreshing'",
+    '[class.naif-empty-state--line]': "variant() === 'partial' || variant() === 'stale'",
+    '[class.naif-empty-state--partial]': "variant() === 'partial'",
+    '[class.naif-empty-state--stale]': "variant() === 'stale'",
+    '[class.naif-empty-state--error]': "variant() === 'error'",
+    '[class.naif-empty-state--waiting]': '!shown()',
+    '[class.naif-empty-state--sm]': "size() === 'sm'",
+    '[attr.data-naif-variant]': 'variant()',
+    '[attr.data-naif-tone]': 'toneShown()',
     '[attr.aria-live]': "live() ? 'polite' : null",
+    '[attr.aria-busy]': "variant() === 'loading' ? 'true' : null",
+    // The title is the state's own words, never the native tooltip (K-13).
+    '[attr.title]': 'null',
   },
   styles: [
     `
       /* The state stands in the content's own place, as wide as its holder;
          long names break rather than push the place wider. */
-      .naif-state {
+      .naif-empty-state {
         position: relative;
         display: block;
         box-sizing: border-box;
@@ -372,7 +397,7 @@ function firstLine(value: string): string {
         color: var(--nf-text-primary);
         overflow-wrap: anywhere;
       }
-      .naif-state__sr {
+      .naif-empty-state__sr {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -383,13 +408,13 @@ function firstLine(value: string): string {
         clip-path: inset(50%);
         white-space: nowrap;
       }
-      .naif-state__heading {
+      .naif-empty-state__title {
         margin: 0;
         font: var(--nf-type-name);
         letter-spacing: var(--nf-type-name-tracking);
         color: var(--nf-text-primary);
       }
-      .naif-state__sentence {
+      .naif-empty-state__description {
         max-width: 40ch;
         margin: 6px 0 0;
         font: var(--nf-type-control);
@@ -397,23 +422,23 @@ function firstLine(value: string): string {
         letter-spacing: var(--nf-type-control-tracking);
         color: var(--nf-text-secondary);
       }
-      .naif-state__actions {
+      .naif-empty-state__actions {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
       }
       /* Right to left, the way back points right. */
-      .naif-state__back .naif-icon:dir(rtl) {
+      .naif-empty-state__back .naif-icon:dir(rtl) {
         transform: scaleX(-1);
       }
-      .naif-state__actions:empty {
+      .naif-empty-state__actions:empty {
         display: none;
       }
 
-      /* Empty, forbidden, not found: centred in the place, 40 24 of air. The
+      /* Empty, denied, notfound: centred in the place, 40 24 of air. The
          dashed glyph box says "not here": 48 px, a 20 px glyph, 1 px dashed. */
-      .naif-state--centred {
+      .naif-empty-state--centred {
         display: flex;
         flex: 1 1 auto;
         flex-direction: column;
@@ -422,7 +447,7 @@ function firstLine(value: string): string {
         padding: 40px 24px;
         text-align: center;
       }
-      .naif-state__box {
+      .naif-empty-state__box {
         display: inline-flex;
         flex: none;
         align-items: center;
@@ -434,30 +459,80 @@ function firstLine(value: string): string {
         border: 1px dashed var(--nf-line-dashed);
         color: var(--nf-text-secondary);
       }
-      .naif-state--centred .naif-state__actions {
+      .naif-empty-state--centred .naif-empty-state__actions {
         justify-content: center;
         margin-top: 16px;
       }
       /* Who can act stands where the buttons would. */
-      .naif-state--centred .naif-state__who {
+      .naif-empty-state--centred .naif-empty-state__who {
         margin-top: 16px;
+      }
+      /* A tone is a status word, and only the glyph takes it: the words and
+         the box stay as they are. */
+      .naif-empty-state[data-naif-tone='accent'] .naif-empty-state__box {
+        color: var(--nf-accent);
+      }
+      .naif-empty-state[data-naif-tone='success'] .naif-empty-state__box {
+        color: var(--nf-status-ok);
+      }
+      .naif-empty-state[data-naif-tone='warning'] .naif-empty-state__box {
+        color: var(--nf-status-watch);
+      }
+      .naif-empty-state[data-naif-tone='critical'] .naif-empty-state__box {
+        color: var(--nf-status-critical);
+      }
+
+      /* sm: the row a narrow frame wants — the glyph without its box on the
+         title's line, the rest under the title, from the start. */
+      .naif-empty-state--sm.naif-empty-state--centred {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        justify-content: start;
+        gap: var(--nf-space-2) var(--nf-space-8);
+        padding: var(--nf-space-12) var(--naif-empty-state-inset, var(--nf-space-16));
+        text-align: start;
+      }
+      .naif-empty-state--sm .naif-empty-state__box {
+        width: auto;
+        height: auto;
+        margin: 0;
+        border: 0;
+      }
+      .naif-empty-state--sm.naif-empty-state--centred .naif-empty-state__title {
+        font: var(--nf-type-control);
+        font-weight: 600;
+        letter-spacing: var(--nf-type-control-tracking);
+      }
+      .naif-empty-state--sm.naif-empty-state--centred
+        > :not(.naif-empty-state__box, .naif-empty-state__title) {
+        grid-column: 2;
+        max-width: none;
+        margin-top: 0;
+      }
+      .naif-empty-state--sm.naif-empty-state--centred .naif-empty-state__actions {
+        justify-content: start;
+        margin-top: var(--nf-space-6);
+      }
+      .naif-empty-state--sm.naif-empty-state--error {
+        padding: var(--nf-space-12) var(--naif-empty-state-inset, var(--nf-space-16));
       }
 
       /* No match: one line under the head row, the query apart, a quiet
          Clear filter; no glyph. */
-      .naif-state__row {
+      .naif-empty-state__row {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 6px 10px;
         margin: 0;
-        padding: 14px var(--naif-state-inset, 16px);
+        padding: 14px var(--naif-empty-state-inset, 16px);
         font: var(--nf-type-control);
         font-weight: 400;
         letter-spacing: var(--nf-type-control-tracking);
         color: var(--nf-text-secondary);
       }
-      .naif-state__query {
+      .naif-empty-state__query {
         font-weight: 600;
         color: var(--nf-text-primary);
       }
@@ -465,45 +540,45 @@ function firstLine(value: string): string {
       /* Loading: the line on the place's upper edge — the band's lower edge
          — taking no room; the words under it, quiet. Refreshing: the line
          alone, and the place keeps no height: the content does not move. */
-      .naif-state > .naif-loading-line {
+      .naif-empty-state > .naif-loading-line {
         position: absolute;
         top: 0;
         right: 0;
         left: 0;
         z-index: 1;
       }
-      .naif-state__words {
+      .naif-empty-state__words {
         margin: 0;
-        padding: 14px var(--naif-state-inset, 16px);
+        padding: 14px var(--naif-empty-state-inset, 16px);
         font: var(--nf-type-control);
         font-weight: 400;
         letter-spacing: var(--nf-type-control-tracking);
         color: var(--nf-text-tertiary);
       }
-      .naif-state--refreshing {
+      .naif-empty-state--refreshing {
         height: 0;
       }
 
       /* Partial and stale: a line above the data that stays, on the row's
          line. Partial is a watch: the warning in its colour; stale is the
          unknown: the dashed ring (spec §9). */
-      .naif-state--line {
+      .naif-empty-state--line {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 6px 10px;
         min-height: 44px;
-        padding: 8px var(--naif-state-inset, 16px);
+        padding: 8px var(--naif-empty-state-inset, 16px);
         border-bottom: 1px solid var(--nf-line-row);
         font: var(--nf-type-control);
         font-weight: 400;
         letter-spacing: var(--nf-type-control-tracking);
       }
-      .naif-state > .naif-state__warn {
+      .naif-empty-state > .naif-empty-state__warn {
         flex: none;
         color: var(--nf-status-watch);
       }
-      .naif-state__ring {
+      .naif-empty-state__ring {
         flex: none;
         box-sizing: border-box;
         width: var(--nf-dot);
@@ -511,28 +586,28 @@ function firstLine(value: string): string {
         border: 1px dashed var(--nf-text-tertiary);
         border-radius: 50%;
       }
-      .naif-state__said {
+      .naif-empty-state__said {
         flex: 1 1 24ch;
         min-width: 0;
         margin: 0;
       }
-      .naif-state__source {
+      .naif-empty-state__source {
         font: var(--nf-type-mono);
       }
-      .naif-state--stale .naif-state__said time {
+      .naif-empty-state--stale .naif-empty-state__said time {
         color: var(--nf-text-tertiary);
       }
 
-      /* Error: a report, left-aligned — the red dot and the heading in the
+      /* Error: a report, left-aligned — the red dot and the title in the
          critical ink, what happened and what it affects, the code box on
          the ground's tone (mono, selectable), Retry and Copy details. */
-      .naif-state--error {
+      .naif-empty-state--error {
         padding: 24px;
       }
-      .naif-state--error .naif-state__heading {
+      .naif-empty-state--error .naif-empty-state__title {
         color: var(--nf-status-critical);
       }
-      .naif-state__dot {
+      .naif-empty-state__dot {
         display: inline-block;
         width: var(--nf-dot);
         height: var(--nf-dot);
@@ -541,11 +616,11 @@ function firstLine(value: string): string {
         background: var(--nf-status-critical);
         vertical-align: 2px;
       }
-      .naif-state--error .naif-state__sentence {
+      .naif-empty-state--error .naif-empty-state__description {
         max-width: 72ch;
         margin-top: 8px;
       }
-      .naif-state__code {
+      .naif-empty-state__code {
         margin: 12px 0 0;
         padding: 8px 10px;
         border: 1px solid var(--nf-line-frame);
@@ -554,42 +629,53 @@ function firstLine(value: string): string {
         letter-spacing: var(--nf-type-mono-tracking);
         color: var(--nf-text-secondary);
       }
-      .naif-state--error .naif-state__actions {
+      .naif-empty-state--error .naif-empty-state__actions {
         margin-top: 14px;
       }
 
       /* Forced colours: the dot keeps its shape in the text colour; the
          boxes and the ring are borders and stay. */
       @media (forced-colors: active) {
-        .naif-state__dot {
+        .naif-empty-state__dot {
           forced-color-adjust: none;
           background: CanvasText;
         }
-        .naif-state__box,
-        .naif-state__ring,
-        .naif-state__code {
+        .naif-empty-state__box,
+        .naif-empty-state__ring,
+        .naif-empty-state__code {
           border-color: CanvasText;
         }
       }
     `,
   ],
 })
-export class NaifState {
+export class NaifEmptyState {
   private readonly locale = inject(LOCALE_ID);
-  protected readonly text = inject(NAIF_STATE_TEXT);
+  protected readonly text = inject(NAIF_EMPTY_STATE_TEXT);
 
-  /** Which state the place is in. */
-  readonly state = input<NaifStateKind>('empty');
+  /** Which state the place is in: UIStruct's five presets, or Naif's own four. */
+  readonly variant = input<NaifEmptyVariant | NaifEmptyVariantExtra>('empty');
   /** What the place holds, in the plural: "Loading virtual machines…", "No VMs match …". */
   readonly noun = input('items');
-  /** The main words, in place of the state's own: the heading, or the line. */
-  readonly heading = input('');
-  /** The heading's level (`h1`–`h6`); a paragraph by default, inside a place already named. */
-  readonly headingLevel = input<NaifStateHeadingLevel | null>(null);
+  /** The main words, in place of the variant's own: the title, or the line. */
+  readonly title = input('');
+  /**
+   * The title's heading level; `null` writes it as a paragraph — what a state
+   * inside a place already named wants, so the outline gains no heading.
+   */
+  readonly titleLevel = input<2 | 3 | 4 | 5 | 6 | null>(3);
   /** One sentence more: what it affects, what can be done now. */
-  readonly sentence = input('');
-  /** The glyph in the dashed box (empty, forbidden, not found). */
-  readonly icon: InputSignal<NaifIconKey | null> = input<NaifIconKey | null>(null);
+  readonly description = input('');
+  /** The glyph in the dashed box (empty, denied, notfound); empty takes the variant's own. */
+  readonly icon: InputSignal<NaifIconKey | ''> = input<NaifIconKey | ''>('');
+  /**
+   * The glyph's tone, a status word: `warning`, `critical`, `accent`,
+   * `success`; `neutral` or empty is the quiet ink. Any other colour is not
+   * drawn — colour is state (spec §9).
+   */
+  readonly tone = input('');
+  /** `sm`: the row a narrow frame wants, the glyph on the title's line; `md` the page's. */
+  readonly size = input<'md' | 'sm'>('md');
 
   // ── no match ──
   /** The search text that found nothing; said as text, never markup. */
@@ -611,10 +697,10 @@ export class NaifState {
   /** Partial, stale, error: offer Retry (`retry`). */
   readonly retryable = input(true, { transform: booleanAttribute });
 
-  // ── forbidden, not found ──
+  // ── denied, notfound ──
   /** The object the user cannot see, or that is gone ("DC2.TnD.CL.01"). */
   readonly object = input('');
-  /** Forbidden: the role it needs ("Compute Operator"). */
+  /** Denied: the role it needs ("Compute Operator"). */
   readonly requiredRole = input('');
   /** Not found: where it was last ("DC2.TnD.CL.01, on HV-DC2-N03"). */
   readonly lastKnown = input('');
@@ -644,30 +730,30 @@ export class NaifState {
   protected readonly copied = signal(false);
 
   private readonly late = naifDelayed(
-    () => this.state() === 'loading' || this.state() === 'refreshing',
+    () => this.variant() === 'loading' || this.variant() === 'refreshing',
   );
   /**
    * Loading or refreshing is on screen; any other state always is.
    * @internal
    */
   readonly shown = computed(() => {
-    const busy = this.state() === 'loading' || this.state() === 'refreshing';
+    const busy = this.variant() === 'loading' || this.variant() === 'refreshing';
     return !busy || !this.delayed() || this.late();
   });
 
   /** The time the state names: since (partial) or as of (stale); its day too when not today (R-40). */
   protected readonly moment = computed<Moment | null>(() =>
-    naifMoment(this.state() === 'stale' ? this.asOf() : this.since(), this.locale),
+    naifMoment(this.variant() === 'stale' ? this.asOf() : this.since(), this.locale),
   );
 
-  /** The state's main words: the page's `heading`, else its own. */
+  /** The state's main words: the page's `title`, else its own. */
   protected readonly main = computed(() => {
-    const own = this.heading();
+    const own = this.title();
     if (own) return own;
     const t = this.text;
     const noun = this.noun();
     const time = this.moment()?.local ?? '';
-    switch (this.state()) {
+    switch (this.variant()) {
       case 'no-match': {
         const m = this.noMatch();
         return m.head + m.query + m.tail;
@@ -682,10 +768,10 @@ export class NaifState {
         return t.stale(time, this.source());
       case 'error':
         return t.error(noun);
-      case 'forbidden':
-        return t.forbidden(this.object() || noun);
-      case 'not-found':
-        return t.notFound(this.object() || noun);
+      case 'denied':
+        return t.denied(this.object() || noun);
+      case 'notfound':
+        return t.notfound(this.object() || noun);
       default:
         return t.empty(noun);
     }
@@ -704,15 +790,21 @@ export class NaifState {
   );
 
   protected readonly lineLabel = computed(() =>
-    this.state() === 'refreshing'
+    this.variant() === 'refreshing'
       ? this.text.refreshingLine
-      : this.heading() || this.text.loadingLine(this.noun()),
+      : this.title() || this.text.loadingLine(this.noun()),
   );
 
   /** The glyph in the dashed box. */
-  protected readonly glyph = computed(
-    () => this.icon() ?? (this.state() === 'forbidden' ? 'lock' : 'folder'),
+  protected readonly glyph = computed<NaifIconKey>(
+    () => this.icon() || GLYPH[this.variant() as 'empty' | 'denied' | 'notfound'] || 'folder',
   );
+
+  /** The tone as drawn: a status word, or nothing. */
+  protected readonly toneShown = computed(() => {
+    const tone = this.tone();
+    return TONES.includes(tone) ? tone : null;
+  });
 
   /**
    * The error's code box: kind · source · request id, one line each.

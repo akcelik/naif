@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NaifResizeHandle, NaifSplitter, NaifStatus } from '@akcelik/naif';
+import { NaifResizeHandle, NaifSplitter, NaifBadge } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -8,7 +8,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 @Component({
   selector: 'app-splitter-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifResizeHandle, NaifSplitter, NaifStatus],
+  imports: [Demo, ApiTable, NaifResizeHandle, NaifSplitter, NaifBadge],
   template: `
     <section class="component" id="splitter" aria-labelledby="splitter-h">
       <div class="component__label nf-cetvel" lang="en">§18 · Splitter</div>
@@ -60,7 +60,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             </ul>
             <div naifPaneEnd class="detail">
               <h4 class="detail__name">HV-DC2-N05</h4>
-              <naif-status state="critical">Not responding</naif-status>
+              <naif-badge status="critical">Not responding</naif-badge>
               <p class="detail__words">Last heartbeat 11:42. 14 virtual machines on it.</p>
             </div>
           </naif-splitter>

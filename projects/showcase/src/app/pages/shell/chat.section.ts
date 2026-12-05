@@ -9,7 +9,7 @@ import {
   NaifChatThread,
   NaifStack,
   NaifStackItem,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -36,7 +36,7 @@ interface Line {
     NaifChatThread,
     NaifStack,
     NaifStackItem,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="chat" aria-labelledby="chat-h">
@@ -88,13 +88,13 @@ interface Line {
                 <naif-stack naifChatAttachment>
                   <div naif-stack-item label="Host">HV-DC2-N05</div>
                   <div naif-stack-item label="State">
-                    <naif-status state="critical">Not responding</naif-status>
+                    <naif-badge status="critical">Not responding</naif-badge>
                   </div>
                   <div naif-stack-item label="VMs moved">9 of 14</div>
                 </naif-stack>
                 <span naifChatMessageActions>
-                  <button naif-button variant="ghost" size="s" icon="copy">Copy</button>
-                  <button naif-button variant="ghost" size="s" icon="maintenance">
+                  <button naif-button variant="flat" size="sm" icon="copy">Copy</button>
+                  <button naif-button variant="flat" size="sm" icon="maintenance">
                     Put in maintenance
                   </button>
                 </span>

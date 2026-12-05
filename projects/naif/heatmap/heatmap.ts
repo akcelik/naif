@@ -8,7 +8,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -38,7 +38,7 @@ export interface NaifHeatmapThresholds {
 export type NaifHeatmapStatus = 'accent' | 'success' | 'warning' | 'critical';
 
 /** A cell's tone: none, zero, four steps of the scale, or a state. */
-type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'ok' | 'watch' | 'critical';
+type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'success' | 'warning' | 'critical';
 
 interface CellView {
   key: string;
@@ -85,12 +85,13 @@ function uniqueOrder(values: string[]): string[] {
   selector: 'naif-heatmap',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifState, NaifTooltip],
+  imports: [NaifEmptyState, NaifTooltip],
   template: `@if (isEmpty()) {
-      <naif-state
-        state="empty"
+      <naif-empty-state
+        [titleLevel]="null"
+        variant="empty"
         icon="chart"
-        [heading]="emptyText() || words.noData"
+        [title]="emptyText() || words.noData"
         [line]="false"
       />
     } @else {
@@ -196,10 +197,10 @@ function uniqueOrder(values: string[]): string[] {
         background: var(--nf-text-tertiary);
       }
       /* Past a threshold, the state's colour. */
-      .naif-heatmap__cell--ok {
+      .naif-heatmap__cell--success {
         background: var(--nf-status-ok);
       }
-      .naif-heatmap__cell--watch {
+      .naif-heatmap__cell--warning {
         background: var(--nf-status-watch);
       }
       .naif-heatmap__cell--critical {
@@ -403,14 +404,14 @@ export class NaifHeatmap {
   private toneFor(value: number): Tone {
     const t = this.thresholds();
     if (t?.critical != null && value >= t.critical) return 'critical';
-    if (t?.warning != null && value >= t.warning) return 'watch';
+    if (t?.warning != null && value >= t.warning) return 'warning';
     if (value <= 0) return 'zero';
     const top = t?.warning ?? t?.critical ?? this.maxVal();
     const ratio = top > 0 ? Math.min(value / top, 1) : 1;
     const step = ratio <= 0.25 ? 'l1' : ratio <= 0.5 ? 'l2' : ratio <= 0.75 ? 'l3' : 'l4';
     if (step === 'l4' && !t) {
-      if (this.status() === 'warning') return 'watch';
-      if (this.status() === 'success') return 'ok';
+      if (this.status() === 'warning') return 'warning';
+      if (this.status() === 'success') return 'success';
     }
     return step;
   }

@@ -6,7 +6,7 @@ import {
   NaifDropdownItem,
   NaifDropdownTrigger,
   NaifPageHeader,
-  NaifStatus,
+  NaifBadge,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -20,7 +20,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     Demo,
     ApiTable,
     NaifPageHeader,
-    NaifStatus,
+    NaifBadge,
     NaifButton,
     NaifDropdown,
     NaifDropdownItem,
@@ -35,7 +35,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         Nesne kendini tanıtır: türünün glifi, TÜR · BAĞLAM etiketi, adı ve durumu. Her kart ve her
         sayfa aynı kimlikle açılır; operatör hangi nesnenin başında durduğunu adı okumadan da bilir.
         Ad sayfanın başlığıdır ve en büyük yazıdır; durum onun yanında, aynı satırda söylenir. Sağda
-        sayfanın eylemleri durur: en çok bir primary, yanında secondary ve bir "daha fazla" menüsü.
+        sayfanın eylemleri durur: en çok bir primary, yanında neutral ve bir "daha fazla" menüsü.
         Sayfa daralınca eylemler adın altına iner; hiçbiri saklanmaz.
       </p>
       <div class="component__notes">
@@ -50,7 +50,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Durum</b>adın yanında, aynı taban çizgisinde, 12 px sonra (§2 kural 4)
         </p>
         <p class="nf-note">
-          <b>Eylemler</b>8 px aralık: secondary, primary, ghost "more"; dar sayfada alta sarar
+          <b>Eylemler</b>8 px aralık: neutral, primary, flat "more"; dar sayfada alta sarar
         </p>
         <p class="nf-note">
           <b>Etiket</b>tür sözü <code>NAIF_KINDS</code>'tan, İngilizce, <code>lang="en"</code>;
@@ -66,12 +66,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-            <naif-status state="ok">Healthy</naif-status>
+            <naif-badge status="success">Healthy</naif-badge>
             <button naif-button icon="refresh">Rescan</button>
             <button naif-button variant="primary" icon="plus">Add CSV</button>
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="More actions"
@@ -95,13 +95,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="stack">
             <naif-page-header kind="cluster" context="DC2" heading="DC2.TnD.CL.01" [level]="4">
-              <naif-status state="ok">Healthy</naif-status>
+              <naif-badge status="success">Healthy</naif-badge>
             </naif-page-header>
             <naif-page-header kind="host" context="DC2.TnD.CL.01" heading="HV-DC2-N03" [level]="4">
-              <naif-status state="info">Paused · drained</naif-status>
+              <naif-badge status="accent">Paused · drained</naif-badge>
             </naif-page-header>
             <naif-page-header kind="vm" context="HV-DC2-N03" heading="SQL-PRD-01" [level]="4">
-              <naif-status state="ok" stale [asOf]="lastSeen">Running</naif-status>
+              <naif-badge status="success" stale [asOf]="lastSeen">Running</naif-badge>
             </naif-page-header>
           </div>
         </ng-template>
@@ -115,12 +115,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="narrow">
             <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-              <naif-status state="ok">Healthy</naif-status>
+              <naif-badge status="success">Healthy</naif-badge>
               <button naif-button icon="refresh">Rescan</button>
               <button naif-button variant="primary" icon="plus">Add CSV</button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="more"
                 iconOnly
                 aria-label="More actions"
@@ -144,7 +144,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['context', 'string', '—', 'Türden sonra: VOLUME GROUP · DC2'],
           ['label', 'string', '—', 'Etiketin tamamı; tür ve bağlamın yerine'],
           ['level', '1 | 2 | 3 | 4', '1', 'Başlık düzeyi; nesne sayfasında h1'],
-          ['<naif-status>', 'içerik', '—', 'Adın yanında durum'],
+          ['<naif-badge>', 'içerik', '—', 'Adın yanında durum'],
           ['<ng-content>', 'içerik', '—', 'Geri kalan her öğe sağda bir eylem'],
         ]"
       />

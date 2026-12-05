@@ -179,8 +179,8 @@ describe('NaifStateCompare', () => {
     expect(c.some((td) => [...td.classList].some((k) => k.startsWith('naif-datagrid__tone')))).toBe(
       false,
     );
-    const status = c[4].querySelector('naif-status')!;
-    expect(status.classList.contains('naif-status--ok')).toBe(true);
+    const status = c[4].querySelector('naif-badge')!;
+    expect(status.classList.contains('naif-badge--success')).toBe(true);
     expect(text(status)).toBe('In sync');
     expect(
       status.querySelector('.naif-state-compare__quiet'),
@@ -198,12 +198,12 @@ describe('NaifStateCompare', () => {
     expect(c[2].querySelector('.naif-state-compare__now'), 'no value of its own to add').toBeNull();
     expect(text(c[3]), 'observed is its value').toBe('None');
     expect(c[3].className).not.toContain('naif-datagrid__tone');
-    const status = c[4].querySelector('naif-status')!;
-    expect(status.classList.contains('naif-status--pending')).toBe(true);
+    const status = c[4].querySelector('naif-badge')!;
+    expect(status.classList.contains('naif-badge--pending')).toBe(true);
     expect(text(status)).toBe('Pending apply');
     const button = c[5].querySelector('button')!;
     expect(text(button)).toBe('Apply');
-    expect(button.classList.contains('naif-button--s'), '28 px').toBe(true);
+    expect(button.classList.contains('naif-button--sm'), '28 px').toBe(true);
     expect(button.classList.contains('naif-button--primary'), 'secondary').toBe(false);
     expect(button.getAttribute('aria-label'), 'named with its property').toBe(
       'Apply Storage QoS policy',
@@ -214,15 +214,15 @@ describe('NaifStateCompare', () => {
     const { el } = await setup();
     const c = cells(rowOf(el, 'CSV block cache'));
     expect(c[2].className, 'configured is not highlighted').not.toContain('naif-datagrid__tone');
-    expect(c[3].classList.contains('naif-datagrid__tone--watch')).toBe(true);
+    expect(c[3].classList.contains('naif-datagrid__tone--warning')).toBe(true);
     expect(text(c[3].querySelector('.naif-state-compare__drift')), 'the value at 600').toBe(
       '512 MB',
     );
     expect(text(c[3].querySelector('.naif-state-compare__sr')), 'not by colour alone').toBe(
       ', differs from configured',
     );
-    const status = c[4].querySelector('naif-status')!;
-    expect(status.classList.contains('naif-status--watch')).toBe(true);
+    const status = c[4].querySelector('naif-badge')!;
+    expect(status.classList.contains('naif-badge--warning')).toBe(true);
     expect(text(status)).toBe('Drift · since 09:05');
     const time = status.querySelector('time')!;
     expect(time.getAttribute('datetime'), 'the UTC instant').toBe(iso(SINCE));
@@ -240,7 +240,7 @@ describe('NaifStateCompare', () => {
     const { el } = await setup((h) =>
       h.props.set([{ name: 'Cache', desired: 1, configured: 1, observed: 2 }]),
     );
-    const status = rows(el)[0].querySelector('naif-status')!;
+    const status = rows(el)[0].querySelector('naif-badge')!;
     expect(text(status)).toBe('Drift');
     expect(status.querySelector('time')).toBeNull();
   });
@@ -262,7 +262,7 @@ describe('NaifStateCompare', () => {
     expect(c[2].classList.contains('naif-datagrid__tone--accent')).toBe(true);
     expect(text(c[2].querySelector('.naif-state-compare__not-applied'))).toBe('not applied');
     expect(text(c[2].querySelector('.naif-state-compare__now'))).toBe('now QoS-TnD-Standard');
-    expect(c[3].classList.contains('naif-datagrid__tone--watch')).toBe(true);
+    expect(c[3].classList.contains('naif-datagrid__tone--warning')).toBe(true);
     expect(text(c[4])).toBe('Drift · since 09:05');
     expect(text(c[5].querySelector('button'))).toBe('Apply');
   });
@@ -284,8 +284,8 @@ describe('NaifStateCompare', () => {
     expect(text(c[1]), 'a boolean in words').toBe('On');
     expect(c[3].classList.contains('naif-datagrid__tone--muted')).toBe(true);
     expect(text(c[3].querySelector('.naif-state-compare__sr'))).toBe(', last known value');
-    const status = c[4].querySelector('naif-status')!;
-    expect(status.classList.contains('naif-status--unknown'), 'the dashed ring').toBe(true);
+    const status = c[4].querySelector('naif-badge')!;
+    expect(status.classList.contains('naif-badge--unknown'), 'the dashed ring').toBe(true);
     expect(text(status)).toBe('Unknown · as of 11:46');
     expect(c[5].querySelector('button')).toBeNull();
   });

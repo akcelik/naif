@@ -1,5 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NaifMeter, NaifStatus, NaifStatusState, NaifTag, NaifTagAdd } from '@akcelik/naif';
+import {
+  NaifBadge,
+  NaifIcon,
+  NaifMeter,
+  NaifStatus,
+  NaifStatusDot,
+  NaifStatusExtra,
+  NaifTag,
+  NaifTagAdd,
+} from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -12,13 +21,13 @@ function elevenFortySix(): Date {
 }
 
 /**
- * Tag (§8), status and meter (§9): the small marks that say what a thing is
- * and how it stands. One section component, three components.
+ * Tag (§8), badge, status dot and meter (§9): the small marks that say what
+ * a thing is and how it stands. One section component, four components.
  */
 @Component({
   selector: 'app-display-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifTag, NaifTagAdd, NaifStatus, NaifMeter],
+  imports: [Demo, ApiTable, NaifTag, NaifTagAdd, NaifBadge, NaifStatusDot, NaifIcon, NaifMeter],
   template: `
     <section class="component" id="tag" aria-labelledby="tag-h">
       <div class="component__label nf-cetvel">§8 · Tag</div>
@@ -26,12 +35,12 @@ function elevenFortySix(): Date {
       <p class="component__lead">
         Etiket bir kelimedir, bir plaka üzerinde: kenarsız, çizgisiz, zeminden bir ton ayrı. Değer
         mono yazılır, çünkü çoğu zaman bir kimliktir (env:prod). Kaldırılabilir etiketin içinde 16
-        px'lik hayalet bir × butonu vardır; adı etiketin kendisidir ("Remove env:prod"). Ekle
-        butonunun plakası yoktur; plaka işaretçiyle gelir.
+        px'lik flat bir × butonu vardır; adı etiketin kendisidir ("Remove env:prod"). Ekle butonunun
+        plakası yoktur; plaka işaretçiyle gelir.
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>Ölçü</b>mono 12; iç boşluk 2 8</p>
-        <p class="nf-note"><b>Kaldır</b>16 px ghost ×; ekle plakasız, hover’da plaka</p>
+        <p class="nf-note"><b>Kaldır</b>16 px flat ×; ekle plakasız, hover’da plaka</p>
       </div>
 
       <app-demo
@@ -118,35 +127,41 @@ function elevenFortySix(): Date {
       />
     </section>
 
-    <section class="component" id="status" aria-labelledby="status-h">
-      <div class="component__label nf-cetvel">§9 · Status</div>
-      <h2 id="status-h" class="component__title">Status</h2>
+    <section class="component" id="badge" aria-labelledby="badge-h">
+      <div class="component__label nf-cetvel">§9 · Badge</div>
+      <h2 id="badge-h" class="component__title">Badge</h2>
       <p class="component__lead">
-        Durum her zaman bir nokta ve bir sözdür; yalnız renkle anlatılmaz. Dolu nokta nesnenin
-        kendisidir; halka kapalı olanı (off) ya da içinde sorun taşıyanı (rollup) gösterir; kesik
-        halka bilinmeyeni. Normal durumda söz nötr kalır; eşik aşılınca söz de renklenir ve 500
-        ağırlığı alır. Eski veri hiçbir zaman yeşil görünmez.
+        Durum her zaman bir nokta ve bir sözdür; yalnız renkle anlatılmaz. UIStruct'ın badge'i de
+        5.24'ten beri kutusuz bir nokta ve sözdür; Naif'in durumu odur (K-61). Durum UIStruct'ın beş
+        sözüyle verilir: neutral, accent, success, warning, critical. Naif'in üç sözü (off, pending,
+        unknown) yalnız bu girdide kabul edilir. Dolu nokta nesnenin kendisidir; halka kapalı olanı
+        (off) ya da içinde sorun taşıyanı (rollup) gösterir; kesik halka bilinmeyeni. Normal durumda
+        söz nötr kalır; eşik aşılınca söz de renklenir ve 500 ağırlığı alır. Eski veri hiçbir zaman
+        yeşil görünmez.
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>Ölçü</b>6 px nokta ve yanında söz</p>
         <p class="nf-note">
           <b>Eski veri</b>kesik halka, gri değer ve <code>as of</code> saati; asla yeşil değil
         </p>
+        <p class="nf-note">
+          <b>solid · tone</b>alınır, çizilmez: badge dolu bir blok olmaz, renk durumdur
+        </p>
       </div>
 
       <app-demo
         letter="A"
-        heading="Yedi durum"
-        description="ok ve info'da söz nötrdür, yalnız nokta renklidir. pending accent'le, watch ve critical kendi renkleriyle ve 500 ağırlıkla yazılır. off halka, unknown kesik halkadır; ikisinde de söz text-tertiary."
+        heading="Sekiz durum"
+        description="neutral, success ve accent'te söz nötrdür, yalnız nokta renklidir; neutral'ın noktası gridir. pending accent'le, warning ve critical kendi renkleriyle ve 500 ağırlıkla yazılır. off halka, unknown kesik halkadır; ikisinde de söz text-tertiary. Son üçü Naif'in sözleridir (NaifStatusExtra)."
       >
         <ng-template>
           <div class="pairs">
             @for (s of states; track s.state) {
               <span class="col col--row">{{ s.state }}</span>
               <span class="cell">
-                <naif-status [state]="s.state" [asOf]="s.state === 'unknown' ? asOf : null">{{
+                <naif-badge [status]="s.state" [asOf]="s.state === 'unknown' ? asOf : null">{{
                   s.words
-                }}</naif-status>
+                }}</naif-badge>
               </span>
             }
           </div>
@@ -156,7 +171,7 @@ function elevenFortySix(): Date {
       <app-demo
         letter="B"
         heading="Hyper-V ve WSFC nesne durumları"
-        description="Kaynak sistemin durumu Naif durumuna eşlenir (spec §9). Görünen söz kaynağın kendi sözüdür; Naif yalnızca işareti ve tonu verir."
+        description="Kaynak sistemin durumu UIStruct'ın sözüne eşlenir (spec §9). Görünen söz kaynağın kendi sözüdür; Naif yalnızca işareti ve tonu verir."
       >
         <ng-template>
           <div class="figure-scroll" role="region" tabindex="0" aria-label="Nesne durumları">
@@ -166,7 +181,7 @@ function elevenFortySix(): Date {
                   <tr>
                     <th scope="col">Object</th>
                     <th scope="col">Source state</th>
-                    <th scope="col">Naif</th>
+                    <th scope="col">Status</th>
                     <th scope="col">Shown</th>
                   </tr>
                 </thead>
@@ -177,10 +192,10 @@ function elevenFortySix(): Date {
                       <td class="muted">{{ o.source }}</td>
                       <td class="mono muted">{{ o.state }}</td>
                       <td>
-                        <naif-status
-                          [state]="o.state"
+                        <naif-badge
+                          [status]="o.state"
                           [asOf]="o.state === 'unknown' ? asOf : null"
-                          >{{ o.shown }}</naif-status
+                          >{{ o.shown }}</naif-badge
                         >
                       </td>
                     </tr>
@@ -195,20 +210,18 @@ function elevenFortySix(): Date {
       <app-demo
         letter="C"
         heading="Rollup: içeride sorun"
-        description="Kapalı bir dalın içinde watch ya da critical varsa dalın kendi noktası halkaya döner, halka en kötü alt durumun rengindedir. Söz nesnenin adıdır ve nötr kalır: sorun burada değil, içeride."
+        description="Kapalı bir dalın içinde warning ya da critical varsa dalın kendi noktası halkaya döner, halka en kötü alt durumun rengindedir. Söz nesnenin adıdır ve nötr kalır: sorun burada değil, içeride."
       >
         <ng-template>
           <ul class="list">
             <li>
-              <naif-status state="critical" rollup srLabel="Contains critical"
-                >CL-DC2-01</naif-status
-              >
+              <naif-badge status="critical" rollup label="Contains critical">CL-DC2-01</naif-badge>
             </li>
             <li>
-              <naif-status state="watch" rollup srLabel="Contains watch">HV-DC2-N02</naif-status>
+              <naif-badge status="warning" rollup label="Contains watch">HV-DC2-N02</naif-badge>
             </li>
-            <li><naif-status state="ok">HV-DC2-N03</naif-status></li>
-            <li><naif-status state="off">HV-DC2-N04</naif-status></li>
+            <li><naif-badge status="success">HV-DC2-N03</naif-badge></li>
+            <li><naif-badge status="off">HV-DC2-N04</naif-badge></li>
           </ul>
         </ng-template>
       </app-demo>
@@ -216,41 +229,138 @@ function elevenFortySix(): Date {
       <app-demo
         letter="D"
         heading="Eski veri ve gizli durum sözü"
-        description="Son gözlem üç yoklama aralığından eskiyse veri eskidir: son durum ne olursa olsun nokta kesik halkaya döner, söz griye çekilir ve “as of” saati yazılır. Saat kullanıcının saat diliminde; üzerine gelince ISO 8601 UTC karşılığı çıkar. Söz durumu söylemiyorsa (CPU 71%) srLabel durum sözünü yalnız ekran okuyucuya ekler."
+        description="Son gözlem üç yoklama aralığından eskiyse veri eskidir: son durum ne olursa olsun nokta kesik halkaya döner, söz griye çekilir ve “as of” saati yazılır. Saat kullanıcının saat diliminde; üzerine gelince ISO 8601 UTC karşılığı çıkar. Söz durumu söylemiyorsa (CPU 71%) label durum sözünü yalnız ekran okuyucuya ekler."
       >
         <ng-template>
           <div class="pairs">
             <span class="col" lang="tr">Taze</span>
-            <span class="cell"><naif-status state="ok" [asOf]="asOf">Running</naif-status></span>
+            <span class="cell"
+              ><naif-badge status="success" [asOf]="asOf">Running</naif-badge></span
+            >
             <span class="col" lang="tr">Eski</span>
             <span class="cell"
-              ><naif-status state="ok" stale [asOf]="asOf">Running</naif-status></span
+              ><naif-badge status="success" stale [asOf]="asOf">Running</naif-badge></span
             >
             <span class="col" lang="tr">Eski, <span lang="en">critical</span></span>
             <span class="cell"
-              ><naif-status state="critical" stale [asOf]="asOf">Degraded</naif-status></span
+              ><naif-badge status="critical" stale [asOf]="asOf">Degraded</naif-badge></span
             >
-            <span class="col col--code">srLabel</span>
+            <span class="col col--code">label</span>
             <span class="cell"
-              ><naif-status state="watch" srLabel="Watch">CPU 71%</naif-status></span
+              ><naif-badge status="warning" label="Watch">CPU 71%</naif-badge></span
             >
           </div>
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="E"
+        heading="Kendi işaretini taşıyan badge"
+        description="İçinde bir ikon ya da bir durum noktası olan badge kendi noktasını çizmez: aynı şey için ikinci bir işaret olurdu. UIStruct'ın solid'i ve tone'u alınır ama çizilmez; ikisi de aynı nokta ve sözdür."
+      >
+        <ng-template>
+          <div class="pairs">
+            <span class="col" lang="tr">İkonla</span>
+            <span class="cell"
+              ><naif-badge status="accent"
+                ><naif-icon name="snapshot" [size]="14" /> 2 checkpoints</naif-badge
+              ></span
+            >
+            <span class="col" lang="tr">Noktayla</span>
+            <span class="cell"
+              ><naif-badge status="warning"
+                ><naif-status-dot status="warning" variant="ring" label="Inconclusive" /> Drift
+                check</naif-badge
+              ></span
+            >
+            <span class="col col--code">solid</span>
+            <span class="cell"><naif-badge status="accent" solid>v10.28</naif-badge></span>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
-        of="NaifStatus"
+        of="NaifBadge"
         [rows]="[
           [
-            'state',
-            'ok | info | pending | off | watch | critical | unknown',
-            'ok',
-            'Söz içerikten gelir',
+            'status',
+            'NaifBadgeStatus | NaifStatusExtra',
+            'neutral',
+            'UIStruct’ın beş sözü; off, pending, unknown Naif’in. Söz içerikten gelir',
           ],
-          ['rollup', 'boolean', 'false', 'Halka, state’in renginde; söz nötr'],
+          ['solid', 'boolean', 'false', 'Alınır, çizilmez: dolu blok yok (K-7)'],
+          ['tone', 'string', '—', 'Alınır, çizilmez: renk durumdur'],
+          ['rollup', 'boolean', 'false', 'Halka, status’un renginde; söz nötr'],
           ['stale', 'boolean', 'false', 'Her durum unknown çizilir; asOf ile kullanılır'],
-          ['asOf', 'Date | ISO string', '—', '“· as of HH:mm”, yerel saat; title’da ISO UTC'],
-          ['srLabel', 'string', '—', 'Görünmez durum sözü, söz durumu söylemiyorsa'],
+          ['asOf', 'Date | ISO string', '—', '“· as of HH:mm”, yerel saat; ipucunda ISO UTC'],
+          ['label', 'string', '—', 'Görünmez durum sözü, söz durumu söylemiyorsa'],
+        ]"
+      />
+    </section>
+
+    <section class="component" id="status-dot" aria-labelledby="status-dot-h">
+      <div class="component__label nf-cetvel">§9 · Status dot</div>
+      <h2 id="status-dot-h" class="component__title">Status dot</h2>
+      <p class="component__lead">
+        Badge'in noktası, sözü olmadan: bir menü satırında, bir karonun başında, bir avatarın
+        köşesinde. Yalnız renkle anlatmaz; durum ekran okuyucuya söylenir: label ya da durumun kendi
+        sözü (Warning). variant="ring" rengi dolgudan kenara taşır: sonuç olmayan bir durum
+        (Inconclusive, Not applicable) renksiz okunduğunda da ayrı durur. UIStruct'ın iki boyutu da
+        Naif'in tek 6 px noktasıdır; pulse hareket getirmez.
+      </p>
+      <div class="component__notes">
+        <p class="nf-note"><b>Ölçü</b>6 px; halka 1.25 px</p>
+        <p class="nf-note"><b>pulse</b>alınır, hareket yok (§5)</p>
+      </div>
+
+      <app-demo
+        letter="A"
+        heading="Beş durum, dolu ve halka"
+        description="Dolu nokta bir sonuçtur; halka sonuç olmayan bir durumdur. Renk iki biçimde de aynıdır, biçim farkı taşır. Sözler yalnız ekran okuyucuya gider."
+      >
+        <ng-template>
+          <div class="pairs">
+            @for (s of dotStatuses; track s) {
+              <span class="col col--row">{{ s }}</span>
+              <span class="cell dots">
+                <naif-status-dot [status]="s" />
+                <naif-status-dot [status]="s" variant="ring" />
+              </span>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="B"
+        heading="Satırın başında"
+        description="Yoğun bir listede nokta adın önündedir; adı söz taşır, durumu label. Gizli söz satırın adıyla birlikte okunur: “Up HV-DC2-N01”."
+      >
+        <ng-template>
+          <ul class="list">
+            @for (h of dotHosts; track h.name) {
+              <li class="dots">
+                <naif-status-dot [status]="h.status" size="sm" [label]="h.label" />
+                <span class="mono">{{ h.name }}</span>
+              </li>
+            }
+          </ul>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        of="NaifStatusDot"
+        [rows]="[
+          [
+            'status',
+            'NaifStatus | NaifStatusExtra',
+            'neutral',
+            'UIStruct’ın beş sözü; off, pending, unknown Naif’in',
+          ],
+          ['label', 'string', '—', 'Ekran okuyucunun sözü; yoksa NaifText.statusLabel'],
+          ['size', 'sm | md', 'md', 'İkisi de 6 px nokta'],
+          ['pulse', 'boolean', 'false', 'Alınır; hareket eklenmez'],
+          ['variant', 'solid | ring', 'solid', 'ring: sonuç olmayan bir durum'],
         ]"
       />
     </section>
@@ -373,6 +483,11 @@ function elevenFortySix(): Date {
       }
       .cell {
         min-width: 0;
+      }
+      .dots {
+        display: flex;
+        align-items: center;
+        gap: 12px;
       }
       .states {
         display: grid;
@@ -517,12 +632,13 @@ export class DisplaySection {
     'dr:dc3',
   ];
 
-  protected readonly states: { state: NaifStatusState; words: string }[] = [
-    { state: 'ok', words: 'Running' },
-    { state: 'info', words: 'Saved' },
+  protected readonly states: { state: NaifStatus | NaifStatusExtra; words: string }[] = [
+    { state: 'neutral', words: 'Template' },
+    { state: 'success', words: 'Running' },
+    { state: 'accent', words: 'Saved' },
     { state: 'pending', words: 'Pending apply' },
     { state: 'off', words: 'Off' },
-    { state: 'watch', words: 'Watch' },
+    { state: 'warning', words: 'Watch' },
     { state: 'critical', words: 'Degraded' },
     { state: 'unknown', words: 'Unknown' },
   ];
@@ -530,17 +646,37 @@ export class DisplaySection {
   protected readonly objects: {
     object: string;
     source: string;
-    state: NaifStatusState;
+    state: NaifStatus | NaifStatusExtra;
     shown: string;
   }[] = [
-    { object: 'VM', source: 'Running', state: 'ok', shown: 'Running' },
-    { object: 'VM', source: 'Paused', state: 'watch', shown: 'Paused' },
+    { object: 'VM', source: 'Running', state: 'success', shown: 'Running' },
+    { object: 'VM', source: 'Paused', state: 'warning', shown: 'Paused' },
     { object: 'VM', source: 'Off', state: 'off', shown: 'Off' },
-    { object: 'VM', source: 'Saved', state: 'info', shown: 'Saved' },
-    { object: 'Host', source: 'Paused (drain)', state: 'info', shown: 'Paused · drained' },
-    { object: 'CSV', source: 'Online, redirected access', state: 'watch', shown: 'Redirected I/O' },
+    { object: 'VM', source: 'Saved', state: 'accent', shown: 'Saved' },
+    { object: 'Host', source: 'Paused (drain)', state: 'accent', shown: 'Paused · drained' },
+    {
+      object: 'CSV',
+      source: 'Online, redirected access',
+      state: 'warning',
+      shown: 'Redirected I/O',
+    },
     { object: 'Cluster', source: 'Node lost, no N+1', state: 'critical', shown: 'Degraded' },
     { object: 'Any', source: 'Last seen > 3 × poll', state: 'unknown', shown: 'Unknown' },
+  ];
+
+  protected readonly dotStatuses: NaifStatus[] = [
+    'neutral',
+    'accent',
+    'success',
+    'warning',
+    'critical',
+  ];
+
+  protected readonly dotHosts: { name: string; status: NaifStatus; label: string }[] = [
+    { name: 'HV-DC2-N01', status: 'success', label: 'Up' },
+    { name: 'HV-DC2-N02', status: 'accent', label: 'Paused, drained' },
+    { name: 'HV-DC2-N03', status: 'warning', label: 'Memory 81%' },
+    { name: 'HV-DC2-N04', status: 'critical', label: 'Unreachable' },
   ];
 
   protected readonly hosts = [

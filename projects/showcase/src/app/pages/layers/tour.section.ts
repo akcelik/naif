@@ -46,10 +46,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <div class="stage">
             <div class="bar" inert aria-hidden="true">
               <span class="lifted"
-                ><button naif-button size="s" icon="migrate">Live migrate</button></span
+                ><button naif-button size="sm" icon="migrate">Live migrate</button></span
               >
-              <button naif-button size="s">Connect</button>
-              <button naif-button size="s">Shut down</button>
+              <button naif-button size="sm">Connect</button>
+              <button naif-button size="sm">Shut down</button>
               <span class="bar__grow"></span>
               <span class="bar__name">SQL-PRD-01</span>
             </div>
@@ -73,7 +73,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       >
         <ng-template>
           <div class="toolbar">
-            <button id="tour-search" naif-button icon="search" variant="quiet">Search</button>
+            <button id="tour-search" naif-button icon="search" variant="flat">Search</button>
             <button id="tour-migrate" naif-button icon="migrate">Live migrate</button>
             <button naif-button>Shut down</button>
           </div>

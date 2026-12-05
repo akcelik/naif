@@ -11,7 +11,7 @@ import {
   NaifPageHeader,
   NaifStat,
   NaifStatStrip,
-  NaifStatus,
+  NaifBadge,
   NaifTabs,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -39,7 +39,7 @@ import { VG_SECTIONS } from './tabs.section';
     NaifPageHeader,
     NaifStat,
     NaifStatStrip,
-    NaifStatus,
+    NaifBadge,
     NaifTabs,
   ],
   template: `
@@ -87,7 +87,7 @@ import { VG_SECTIONS } from './tabs.section';
           <naif-alert type="warning">
             No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
             <span naifAlertActions>
-              <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+              <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
                 Assign policy
               </button>
             </span>
@@ -105,7 +105,7 @@ import { VG_SECTIONS } from './tabs.section';
             The quorum witness is unreachable since 14:20 — losing one more node stops
             DC2.TnD.CL.01.
             <span naifAlertActions>
-              <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+              <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
                 Open witness
               </button>
             </span>
@@ -130,7 +130,7 @@ import { VG_SECTIONS } from './tabs.section';
             </naif-alert>
           } @else {
             <p class="again">
-              <button naif-button variant="quiet" (click)="shown.set(true)">Show again</button>
+              <button naif-button variant="flat" (click)="shown.set(true)">Show again</button>
             </p>
           }
         </ng-template>
@@ -145,12 +145,12 @@ import { VG_SECTIONS } from './tabs.section';
           <div class="head">
             <naif-breadcrumb [items]="trail" aria-label="Breadcrumb, DC2.TnD.VG.01" />
             <naif-page-header kind="vg" context="DC2" heading="DC2.TnD.VG.01" [level]="4">
-              <naif-status state="ok">Healthy</naif-status>
+              <naif-badge status="success">Healthy</naif-badge>
               <button naif-button icon="refresh">Rescan</button>
               <button naif-button variant="primary" icon="plus">Add CSV</button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="more"
                 iconOnly
                 aria-label="More actions"
@@ -159,7 +159,13 @@ import { VG_SECTIONS } from './tabs.section';
             </naif-page-header>
             <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
             <naif-stat-strip aria-label="Volume group summary">
-              <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
+              <div
+                naif-stat
+                label="Volumes"
+                value="4 of 4 ready"
+                tone="success"
+                sub="all online"
+              ></div>
               <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
               <div
                 naif-stat
@@ -188,14 +194,14 @@ import { VG_SECTIONS } from './tabs.section';
                 naif-stat
                 label="Storage QoS"
                 value="None"
-                tone="watch"
+                tone="warning"
                 sub="no policy assigned"
               ></div>
             </naif-stat-strip>
             <naif-alert type="warning">
               No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
               <span naifAlertActions>
-                <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+                <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
                   Assign policy
                 </button>
               </span>

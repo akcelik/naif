@@ -26,7 +26,7 @@ import {
   NaifDropdownItemDescription,
   NaifDropdownTrigger,
 } from '@akcelik/naif/menu';
-import { NaifStatus, type NaifStatusState } from '@akcelik/naif/status';
+import { NaifBadge, type NaifStatus } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A product (or the platform) a person may switch to (UIStruct `StrctProductItem`). */
@@ -44,7 +44,7 @@ export interface NaifProductItem {
   /** One line of health under the name ("2 VMs past RPO"). */
   description?: string;
   /** The state that line tells, as a status mark before it. */
-  status?: NaifStatusState;
+  status?: NaifStatus;
   /**
    * The product's own colours. Kept so UIStruct's data fits, and not drawn:
    * in Naif colour is a state, never a brand (K-55).
@@ -73,7 +73,7 @@ export interface NaifProductItem {
  *   <naif-product-switcher [items]="products" [(current)]="productId"
  *     [footerItems]="[admin]" (opened)="loadHealth()" (itemSelect)="go($event)" />
  *
- * - The chip is a ghost button (600, a chevron after it) opening a Naif
+ * - The chip is a flat button in the quiet ink (600, a chevron after it) opening a Naif
  *   menu; its name is the product's and what it does: "Backup — switch
  *   product". Below `shortLabelWidth` it shows the short label.
  * - Each product is a `menuitemradio`, checked on the one you are in; a
@@ -97,7 +97,7 @@ export interface NaifProductItem {
     NaifDropdownItem,
     NaifDropdownItemDescription,
     NaifDropdownTrigger,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <ng-template #chipBody>
@@ -113,7 +113,7 @@ export interface NaifProductItem {
       <button
         naif-button
         class="naif-product-switcher__chip"
-        variant="ghost"
+        variant="flat"
         icon="chev-d"
         iconPosition="end"
         [attr.aria-label]="chipName()"
@@ -143,9 +143,9 @@ export interface NaifProductItem {
           >
             {{ item.name }}
             @if (item.description && item.status) {
-              <naif-status naifDropdownItemDescription [state]="item.status">{{
+              <naif-badge naifDropdownItemDescription [status]="item.status">{{
                 item.description
-              }}</naif-status>
+              }}</naif-badge>
             } @else if (item.description) {
               <span naifDropdownItemDescription>{{ item.description }}</span>
             }
@@ -161,9 +161,9 @@ export interface NaifProductItem {
           >
             {{ item.name }}
             @if (item.description && item.status) {
-              <naif-status naifDropdownItemDescription [state]="item.status">{{
+              <naif-badge naifDropdownItemDescription [status]="item.status">{{
                 item.description
-              }}</naif-status>
+              }}</naif-badge>
             } @else if (item.description) {
               <span naifDropdownItemDescription>{{ item.description }}</span>
             }
@@ -180,9 +180,9 @@ export interface NaifProductItem {
           >
             {{ item.name }}
             @if (item.description && item.status) {
-              <naif-status naifDropdownItemDescription [state]="item.status">{{
+              <naif-badge naifDropdownItemDescription [status]="item.status">{{
                 item.description
-              }}</naif-status>
+              }}</naif-badge>
             } @else if (item.description) {
               <span naifDropdownItemDescription>{{ item.description }}</span>
             }
@@ -213,6 +213,10 @@ export interface NaifProductItem {
       .naif-button.naif-product-switcher__chip {
         max-width: 100%;
         font-weight: 600;
+        color: var(--nf-text-secondary);
+      }
+      .naif-button.naif-product-switcher__chip:is(:hover, :active, [data-naif-state~='hover']) {
+        color: var(--nf-text-primary);
       }
       .naif-product-switcher__chip .naif-button__label {
         display: inline-flex;

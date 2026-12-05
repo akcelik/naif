@@ -15,7 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifState } from '@akcelik/naif/state';
+import { NaifEmptyState } from '@akcelik/naif/state';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
 
@@ -104,16 +104,16 @@ const WRAP_CAP = 10_000;
   selector: 'naif-log-viewer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifState, NaifTooltip],
+  imports: [NaifButton, NaifEmptyState, NaifTooltip],
   template: `
     <div class="naif-log-viewer__bar">
       <span class="naif-log-viewer__label">{{ name() }}</span>
       <span class="naif-log-viewer__count">{{ count() }}</span>
       <button
         naif-button
-        size="s"
+        size="sm"
         class="naif-log-viewer__wrap"
-        [variant]="wrapActive() ? 'primary' : 'secondary'"
+        [variant]="wrapActive() ? 'primary' : 'neutral'"
         [attr.aria-pressed]="wrapActive() ? 'true' : 'false'"
         [naifTooltip]="wrapCapped() ? wrapNote() : ''"
         (click)="wrapMode.set(!wrapMode())"
@@ -122,10 +122,10 @@ const WRAP_CAP = 10_000;
       </button>
       <button
         naif-button
-        size="s"
+        size="sm"
         icon="chev-double-d"
         class="naif-log-viewer__follow"
-        [variant]="follow() ? 'primary' : 'secondary'"
+        [variant]="follow() ? 'primary' : 'neutral'"
         [attr.aria-pressed]="follow() ? 'true' : 'false'"
         (click)="toggleFollow()"
       >
@@ -168,11 +168,12 @@ const WRAP_CAP = 10_000;
           </div>
         </div>
       } @else {
-        <naif-state
+        <naif-empty-state
+          [titleLevel]="null"
           class="naif-log-viewer__empty"
-          state="empty"
+          variant="empty"
           icon="logs"
-          [heading]="emptyLabel() || words.log.empty"
+          [title]="emptyLabel() || words.log.empty"
           [live]="false"
         />
       }
@@ -313,7 +314,7 @@ const WRAP_CAP = 10_000;
       }
 
       .naif-log-viewer__empty {
-        --naif-state-inset: 16px;
+        --naif-empty-state-inset: 16px;
       }
 
       @media (forced-colors: active) {

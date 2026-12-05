@@ -40,8 +40,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <naif-signpost inline position="bottom" ariaLabel="About live migration">
               <button
                 naif-button
-                variant="ghost"
-                size="s"
+                variant="flat"
+                size="sm"
                 icon="info"
                 iconOnly
                 aria-label="About live migration"
@@ -70,8 +70,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <naif-signpost [position]="p" [ariaLabel]="'About ' + p">
                   <button
                     naif-button
-                    variant="ghost"
-                    size="s"
+                    variant="flat"
+                    size="sm"
                     icon="info"
                     iconOnly
                     [attr.aria-label]="'About position ' + p"

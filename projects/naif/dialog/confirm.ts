@@ -34,6 +34,12 @@ export interface NaifConfirmObject {
   context?: string;
 }
 
+/**
+ * A confirmation's tone (UIStruct's `StrctConfirmTone`): `critical` is the
+ * action that cannot be undone, its button `critical`.
+ */
+export type NaifConfirmTone = 'default' | 'critical';
+
 /** What a confirmation asks (spec §17, §7 "Yetki ve onay"). */
 export interface NaifConfirmOptions {
   /** A question or the action: "Shut down 2 virtual machines?". Never "Warning" or "Confirm". */
@@ -42,8 +48,8 @@ export interface NaifConfirmOptions {
   body?: string;
   /** The action's name and count: "Shut down 2 VMs". Never "OK" or "Yes". */
   action: string;
-  /** It cannot be undone: the action button is `danger`. */
-  danger?: boolean;
+  /** `critical`: it cannot be undone, and the action button is `critical`. */
+  tone?: NaifConfirmTone;
   /** The objects it touches; past five, the first five and "+N more". */
   objects?: readonly NaifConfirmObject[];
   /** A note on the footer's left: "Recorded in the audit log". */
@@ -134,13 +140,14 @@ export interface NaifConfirmOptions {
       </div>
     }
     <naif-modal-footer [note]="options().note ?? ''">
-      <button naif-button variant="quiet" data-naif-confirm-cancel (click)="answer(false)">
+      <button naif-button variant="flat" data-naif-confirm-cancel (click)="answer(false)">
         {{ options().cancelLabel ?? words.cancel }}
       </button>
       <button
         naif-button
         data-naif-confirm-action
-        [variant]="options().danger ? 'danger' : 'primary'"
+        [variant]="options().tone === 'critical' ? 'critical' : 'primary'"
+        [disabled]="!!blocked()"
         [disabledReason]="blocked()"
         (click)="answer(true)"
       >
@@ -315,7 +322,7 @@ function schemeOf(el: Element | null | undefined): 'light' | 'dark' | undefined 
  *     title: 'Shut down 2 virtual machines?',
  *     body: 'The guest OS receives a shutdown request. …',
  *     action: 'Shut down 2 VMs',
- *     danger: true,
+ *     tone: 'critical',
  *     objects: [{ glyph: 'vm', name: 'JUMP-ADM-02', context: 'HV-DC2-N01' }, …],
  *     note: 'Recorded in the audit log',
  *   });

@@ -9,7 +9,7 @@ const FABRIC: NaifWiringNode[] = [
     sublabel: 'SET switch',
     column: 0,
     ports: [
-      { id: 'p1', label: 'SLOT 3 Port 1', meta: '25G · RDMA', status: 'ok' },
+      { id: 'p1', label: 'SLOT 3 Port 1', meta: '25G · RDMA', status: 'success' },
       { id: 'p2', label: 'SLOT 3 Port 2', meta: 'PFC 3', status: 'critical' },
     ],
   },
@@ -26,7 +26,7 @@ const FABRIC: NaifWiringNode[] = [
 ];
 
 const LINKS: NaifWiringLink[] = [
-  { id: 'l1', from: 'p1', to: 'a11', status: 'ok' },
+  { id: 'l1', from: 'p1', to: 'a11', status: 'success' },
   { id: 'l2', from: 'p2', to: 'a12', status: 'critical', label: 'PFC 3 ≠ 4' },
 ];
 
@@ -151,7 +151,7 @@ describe('NaifWiring', () => {
 
   it('says so in the state’s place when there is nothing to draw', () => {
     const { el } = setup((h) => h.nodes.set([]));
-    expect(el.querySelector('naif-state')?.textContent).toContain('No wiring to show.');
+    expect(el.querySelector('naif-empty-state')?.textContent).toContain('No wiring to show.');
   });
 
   it('keeps no tab stop unless navigable; then one, on the first port', () => {

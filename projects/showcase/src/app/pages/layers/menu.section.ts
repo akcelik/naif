@@ -20,8 +20,9 @@ import {
   NaifMenuItem,
   NaifMenuService,
   NaifSheet,
+  NaifBadge,
   NaifStatus,
-  NaifStatusState,
+  NaifStatusExtra,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -52,7 +53,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifListLead,
     NaifListMeta,
     NaifListAction,
-    NaifStatus,
+    NaifBadge,
   ],
   template: `
     <section class="component" id="dropdown" aria-labelledby="dropdown-h">
@@ -181,7 +182,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <div class="live">
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="Actions for SQL-PRD-01"
@@ -263,13 +264,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   [naifContextMenu]="vmMenu"
                   (contextmenu)="vmShown.set(vm.name)"
                 >
-                  <naif-status naifListLead [state]="vm.state">{{ vm.said }}</naif-status>
+                  <naif-badge naifListLead [status]="vm.state">{{ vm.said }}</naif-badge>
                   {{ vm.name }}
                   <span naifListMeta>{{ vm.host }}</span>
                   <button
                     naif-button
-                    variant="ghost"
-                    size="s"
+                    variant="flat"
+                    size="sm"
                     icon="more"
                     iconOnly
                     naifListAction
@@ -343,8 +344,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <button
                     naif-button
                     naifDropdownItemAction
-                    variant="ghost"
-                    size="s"
+                    variant="flat"
+                    size="sm"
                     icon="trash"
                     iconOnly
                     [attr.aria-label]="'Delete the view ' + v.name"
@@ -637,10 +638,15 @@ export class MenuSection {
     { name: 'HV-DC2-N04', reason: 'drained', hint: '' },
   ];
   protected readonly last = signal('—');
-  protected readonly vms: { name: string; state: NaifStatusState; said: string; host: string }[] = [
-    { name: 'SQL-PRD-01', state: 'ok', said: 'Running', host: 'HV-DC2-N04' },
-    { name: 'WEB-03', state: 'ok', said: 'Running', host: 'HV-DC2-N02' },
-    { name: 'BUILD-11', state: 'info', said: 'Off', host: 'HV-DC2-N01' },
+  protected readonly vms: {
+    name: string;
+    state: NaifStatus | NaifStatusExtra;
+    said: string;
+    host: string;
+  }[] = [
+    { name: 'SQL-PRD-01', state: 'success', said: 'Running', host: 'HV-DC2-N04' },
+    { name: 'WEB-03', state: 'success', said: 'Running', host: 'HV-DC2-N02' },
+    { name: 'BUILD-11', state: 'accent', said: 'Off', host: 'HV-DC2-N01' },
   ];
   /** The VM whose row opened the shared menu. */
   protected readonly vmShown = signal('SQL-PRD-01');

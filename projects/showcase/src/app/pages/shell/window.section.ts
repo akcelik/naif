@@ -1,11 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import {
-  NaifButton,
-  NaifStatus,
-  NaifWindow,
-  NaifWindowBounds,
-  NaifWindowDock,
-} from '@akcelik/naif';
+import { NaifButton, NaifBadge, NaifWindow, NaifWindowBounds, NaifWindowDock } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -14,7 +8,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
 @Component({
   selector: 'app-window-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifButton, NaifStatus, NaifWindow, NaifWindowDock],
+  imports: [Demo, ApiTable, NaifButton, NaifBadge, NaifWindow, NaifWindowDock],
   template: `
     <section class="component" id="window" aria-labelledby="window-h">
       <div class="component__label nf-cetvel" lang="en">§17 · Window</div>
@@ -29,7 +23,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <div class="component__notes">
         <p class="nf-note">
           <b>Başlık</b><code>surface-band</code>, 40 px, altında <code>line-row</code>; ad 14/600;
-          denetimler hayalet s simge butonları, adları tooltip’te
+          denetimler flat sm simge butonları, adları tooltip’te
         </p>
         <p class="nf-note">
           <b>Taşıma</b>başlıktan imleçle ya da Alt+oklar (Shift 64 px); başlık hiçbir zaman ekrandan
@@ -64,8 +58,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
               [minHeight]="200"
               [labels]="{ minimizeHint: 'Minimize — the session stays connected' }"
             >
-              <naif-status naifWindowTitleMeta state="ok">Running</naif-status>
-              <button naifWindowActions naif-button variant="ghost" size="s">Ctrl+Alt+Del</button>
+              <naif-badge naifWindowTitleMeta status="success">Running</naif-badge>
+              <button naifWindowActions naif-button variant="flat" size="sm">Ctrl+Alt+Del</button>
               <pre class="screen" dir="ltr">
 Windows Server 2025 Datacenter
 SQL-PRD-01 login: _</pre>
@@ -73,7 +67,7 @@ SQL-PRD-01 login: _</pre>
             </naif-window>
           </div>
           @if (!consoleOpen()) {
-            <button naif-button size="s" (click)="consoleOpen.set(true)">
+            <button naif-button size="sm" (click)="consoleOpen.set(true)">
               Open the console again
             </button>
           }

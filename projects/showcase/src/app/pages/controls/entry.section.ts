@@ -89,7 +89,7 @@ function states<T>(
         <code>meter</code> gücü bir sözle ve plakanın dibinde 2 px'lik bir çizgiyle çizer.
       </p>
       <div class="component__notes">
-        <p class="nf-note"><b>Göz</b>ghost ikon butonu, <code>aria-pressed</code>; tek ad</p>
+        <p class="nf-note"><b>Göz</b>flat ikon butonu, <code>aria-pressed</code>; tek ad</p>
         <p class="nf-note">
           <b>Güç</b>uzunluk, iki harf boyu, rakam, işaret: dört basamak · söz + 2 px çizgi
         </p>
@@ -170,7 +170,7 @@ function states<T>(
       <div class="component__notes">
         <p class="nf-note"><b>Rol</b><code>spinbutton</code>, aria-valuemin/max/now</p>
         <p class="nf-note"><b>Adım</b>↑↓ step · PgUp/PgDn ×10 · Home/End sınır</p>
-        <p class="nf-note"><b>Butonlar</b>ghost, tabindex −1, birimin ardında</p>
+        <p class="nf-note"><b>Butonlar</b>flat, tabindex −1, birimin ardında</p>
       </div>
 
       <app-demo
@@ -364,7 +364,7 @@ function states<T>(
       <div class="component__notes">
         <p class="nf-note"><b>Bölge</b>alan boyu × 2; plaka, çizgisiz</p>
         <p class="nf-note"><b>Boyut</b>1024 tabanı; değer ve birim ayrı</p>
-        <p class="nf-note"><b>Kaldır</b>ghost ikon butonu, adı dosyanın adıyla</p>
+        <p class="nf-note"><b>Kaldır</b>flat ikon butonu, adı dosyanın adıyla</p>
       </div>
 
       <app-demo

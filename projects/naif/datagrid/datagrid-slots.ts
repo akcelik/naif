@@ -20,23 +20,23 @@ export interface NaifDatagridEmptyContext {
 
 /**
  * What the grid says when it has no rows (spec §19), in place of its own
- * state component — usually a `naif-state` of the page's, with its glyph,
+ * state component — usually a `naif-empty-state` of the page's, with its glyph,
  * its sentence and its buttons, or another state (an error, a 403):
  *
  *   <ng-template naifDatagridEmpty let-reason let-search="search" let-filter="filter" let-clear="clear">
  *     @if (reason === 'empty') {
- *       <naif-state state="empty" noun="virtual machines" icon="vm" sentence="…">
+ *       <naif-empty-state variant="empty" noun="virtual machines" icon="vm" description="…">
  *         <button naif-button variant="primary" icon="plus">Create VM</button>
- *       </naif-state>
+ *       </naif-empty-state>
  *     } @else {
- *       <naif-state state="no-match" noun="VMs" [query]="search" [filter]="filter" (clear)="clear()" />
+ *       <naif-empty-state variant="no-match" noun="VMs" [query]="search" [filter]="filter" (clear)="clear()" />
  *     }
  *   </ng-template>
  *
  * Without one, the grid's own: "No virtual machines yet" in the dashed glyph
  * box, or "No virtual machines match “zzz” in Running." with a quiet Clear
  * filter. The template stands in the rows' place, under the head; the grid's
- * message there is a polite live region (give its `naif-state` `[live]="false"`).
+ * message there is a polite live region (give its `naif-empty-state` `[live]="false"`).
  */
 @Directive({ selector: 'ng-template[naifDatagridEmpty]' })
 export class NaifDatagridEmpty {
@@ -65,7 +65,7 @@ export interface NaifDatagridRowActionContext<T = any> {
 
 /**
  * The row's action, in its last column (spec §12). Put a `naif-menu` in it
- * with `naifDatagridRowMenu` and the grid draws the 28 px ghost ⋯ that opens
+ * with `naifDatagridRowMenu` and the grid draws the 28 px flat ⋯ that opens
  * it, named "Actions for <name>":
  *
  *   <ng-template naifDatagridRowAction let-vm>
@@ -212,7 +212,7 @@ export class NaifDatagridActionCell {
 
 /**
  * Marks a `naif-menu` in a row action template as the row's menu: the grid
- * draws the ⋯ ghost button for it, `aria-label="Actions for <name>"`.
+ * draws the ⋯ flat button for it, `aria-label="Actions for <name>"`.
  */
 @Directive({ selector: 'naif-dropdown[naifDatagridRowMenu]' })
 export class NaifDatagridRowMenu {

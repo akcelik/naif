@@ -75,8 +75,8 @@ export class NaifToolbarCaption {}
         <button
           naif-button
           class="naif-toolbar__clear"
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="close"
           iconOnly
           [attr.aria-label]="clearText()"

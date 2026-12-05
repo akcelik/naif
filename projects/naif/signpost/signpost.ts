@@ -32,7 +32,7 @@ const PLACEMENTS: Record<NaifSignpostPosition, NaifPopoverPlacement> = {
  * press outside or Esc.
  *
  *   <naif-signpost position="right">
- *     <button naif-button variant="ghost" size="s" icon="info" iconOnly
+ *     <button naif-button variant="flat" size="sm" icon="info" iconOnly
  *             aria-label="About live migration" naifSignpostTrigger></button>
  *     <h4>Live migration</h4>
  *     <p>Moves a running VM to another node without downtime.</p>

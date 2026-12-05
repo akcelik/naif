@@ -44,7 +44,7 @@ import {
   ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifWarn as naifWarn,
 } from '@akcelik/naif/core';
-import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
+import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_STALE } from '@akcelik/naif/status';
 import { NaifCellContext, NaifCellDef } from '@akcelik/naif/table';
 import { NaifTooltip } from '@akcelik/naif/tooltip';
@@ -216,11 +216,11 @@ let nextGrid = 0;
     NaifPopover,
     NaifPopoverTrigger,
     NaifSegmented,
-    NaifState,
+    NaifEmptyState,
     NaifTooltip,
     NaifDatagridActionCell,
   ],
-  viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifDatagridStateText }],
+  viewProviders: [{ provide: NAIF_EMPTY_STATE_TEXT, useFactory: naifDatagridStateText }],
   template: `<span class="naif-datagrid__sr naif-datagrid__said" aria-live="polite">{{
       said()
     }}</span>
@@ -272,7 +272,7 @@ let nextGrid = 0;
           @if (columnChooser()) {
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="columns"
               iconOnly
               [disabled]="footerActionsDisabled()"
@@ -284,7 +284,7 @@ let nextGrid = 0;
           @if (densityToggle()) {
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="density"
               iconOnly
               [attr.aria-label]="L().compactRows"
@@ -296,7 +296,7 @@ let nextGrid = 0;
           @if (sync()) {
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="refresh"
               iconOnly
               [disabled]="footerActionsDisabled()"
@@ -335,7 +335,8 @@ let nextGrid = 0;
         @for (a of bulkActions(); track a.id) {
           <button
             naif-button
-            [variant]="a.tone === 'danger' ? 'danger' : 'secondary'"
+            [variant]="a.tone === 'critical' ? 'critical' : 'neutral'"
+            [disabled]="!!a.disabledReason"
             [disabledReason]="a.disabledReason ?? ''"
             (click)="runBulk(a)"
           >
@@ -345,25 +346,26 @@ let nextGrid = 0;
         @if (bulkHint(); as hint) {
           <span class="naif-datagrid__hint" role="status">
             <span>{{ hint.text }}</span>
-            <button naif-button variant="quiet" size="s" (click)="hint.run()">
+            <button naif-button variant="flat" size="sm" (click)="hint.run()">
               {{ hint.action }}
             </button>
           </span>
         }
-        <button naif-button variant="quiet" class="naif-datagrid__clear" (click)="clearSelection()">
+        <button naif-button variant="flat" class="naif-datagrid__clear" (click)="clearSelection()">
           {{ L().clearSelection }}
         </button>
       </div>
     }
     @if (problemLine(); as p) {
       <div class="naif-datagrid__problem">
-        <naif-state
-          [state]="p.kind === 'partial' ? 'partial' : 'stale'"
+        <naif-empty-state
+          [titleLevel]="null"
+          [variant]="p.kind === 'partial' ? 'partial' : 'stale'"
           [noun]="noun()"
           [source]="p.source ?? ''"
           [since]="p.since ?? null"
           [asOf]="p.asOf ?? null"
-          [sentence]="p.sentence ?? ''"
+          [description]="p.description ?? ''"
           [retryable]="p.retryable ?? true"
           [live]="false"
           (retry)="retry.emit()"
@@ -595,8 +597,8 @@ let nextGrid = 0;
                               }
                               <button
                                 naif-button
-                                variant="quiet"
-                                size="s"
+                                variant="flat"
+                                size="sm"
                                 [disabled]="!hasFilter(c.key)"
                                 (click)="clearFilter(c.key)"
                               >
@@ -739,7 +741,7 @@ let nextGrid = 0;
                         [class.naif-datagrid__row--active]="paneOpen() && row === activeRow()"
                         [class.naif-datagrid__tone--muted]="tone === 'muted' || failed()"
                         [class.naif-datagrid__tone--accent]="tone === 'accent'"
-                        [class.naif-datagrid__tone--watch]="tone === 'watch'"
+                        [class.naif-datagrid__tone--warning]="tone === 'warning'"
                         [class.naif-datagrid__tone--critical]="tone === 'critical'"
                         [attr.data-naif-id]="keyOf(row)"
                         [attr.data-naif-state]="stateOf(row)"
@@ -763,8 +765,8 @@ let nextGrid = 0;
                           >
                             <button
                               naif-button
-                              variant="ghost"
-                              size="s"
+                              variant="flat"
+                              size="sm"
                               iconOnly
                               class="naif-datagrid__detail-button"
                               [class.naif-datagrid__detail-button--open]="detailOpen(row)"
@@ -919,8 +921,8 @@ let nextGrid = 0;
                             @if (slot.menu(); as menu) {
                               <button
                                 naif-button
-                                variant="ghost"
-                                size="s"
+                                variant="flat"
+                                size="sm"
                                 icon="more"
                                 iconOnly
                                 [attr.tabindex]="controlTabindex()"
@@ -971,10 +973,11 @@ let nextGrid = 0;
           @switch (message()) {
             @case ('error') {
               @let p = problem()!;
-              <naif-state
-                state="error"
+              <naif-empty-state
+                [titleLevel]="null"
+                variant="error"
                 [noun]="noun()"
-                [sentence]="p.sentence ?? ''"
+                [description]="p.description ?? ''"
                 [source]="p.source ?? ''"
                 [errorKind]="p.errorKind ?? ''"
                 [requestId]="p.requestId ?? ''"
@@ -984,8 +987,9 @@ let nextGrid = 0;
               />
             }
             @case ('loading') {
-              <naif-state
-                state="loading"
+              <naif-empty-state
+                [titleLevel]="null"
+                variant="loading"
                 [noun]="noun()"
                 [delayed]="false"
                 [line]="false"
@@ -996,17 +1000,28 @@ let nextGrid = 0;
               @if (emptyTemplate(); as tpl) {
                 <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
               } @else if (emptyText()) {
-                <naif-state state="empty" [heading]="emptyText()" [live]="false" />
+                <naif-empty-state
+                  [titleLevel]="null"
+                  variant="empty"
+                  [title]="emptyText()"
+                  [live]="false"
+                />
               } @else {
-                <naif-state state="empty" [noun]="noun()" [live]="false" />
+                <naif-empty-state
+                  [titleLevel]="null"
+                  variant="empty"
+                  [noun]="noun()"
+                  [live]="false"
+                />
               }
             }
             @case ('no-match') {
               @if (emptyTemplate(); as tpl) {
                 <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
               } @else {
-                <naif-state
-                  state="no-match"
+                <naif-empty-state
+                  [titleLevel]="null"
+                  variant="no-match"
                   [noun]="noun()"
                   [query]="search()"
                   [filter]="filterName()"
@@ -1028,8 +1043,8 @@ let nextGrid = 0;
             @if (narrowPane()) {
               <button
                 naif-button
-                variant="ghost"
-                size="s"
+                variant="flat"
+                size="sm"
                 icon="chev-l"
                 iconOnly
                 class="naif-datagrid__pane-back"
@@ -1052,8 +1067,8 @@ let nextGrid = 0;
             /></span>
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="close"
               iconOnly
               class="naif-datagrid__pane-close"
@@ -1094,9 +1109,9 @@ let nextGrid = 0;
           @if (hasMore()) {
             <button
               naif-button
-              size="s"
+              size="sm"
               class="naif-datagrid__more"
-              [busy]="loadingMore()"
+              [loading]="loadingMore()"
               (click)="onLoadMore()"
             >
               {{ L().loadMore }}
@@ -1110,12 +1125,13 @@ let nextGrid = 0;
           >
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="chev-l"
               iconOnly
               [attr.aria-label]="L().previousPage"
               [naifTooltip]="L().previousPage"
+              [disabled]="currentPage() <= 1"
               [disabledReason]="currentPage() <= 1 ? L().firstPage : ''"
               (click)="goTo(currentPage() - 1)"
             ></button>
@@ -1127,12 +1143,13 @@ let nextGrid = 0;
             >
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="chev-r"
               iconOnly
               [attr.aria-label]="L().nextPage"
               [naifTooltip]="L().nextPage"
+              [disabled]="currentPage() >= pageCount()"
               [disabledReason]="currentPage() >= pageCount() ? L().lastPage : ''"
               (click)="goTo(currentPage() + 1)"
             ></button>
@@ -1726,8 +1743,8 @@ let nextGrid = 0;
         text-align: end;
       }
       /* A row action that is a plate (a 28px secondary "Apply") stands 16px
-         from the frame, under the toolbar's buttons; the ghost ⋯ keeps 12. */
-      .naif-datagrid__table:has(td.naif-datagrid__action .naif-button:not(.naif-button--ghost))
+         from the frame, under the toolbar's buttons; the flat ⋯ keeps 12. */
+      .naif-datagrid__table:has(td.naif-datagrid__action .naif-button:not(.naif-button--flat))
         :is(th, td).naif-datagrid__action {
         padding-inline-end: 16px;
       }
@@ -1894,7 +1911,7 @@ let nextGrid = 0;
         color: var(--nf-accent);
         font-weight: 500;
       }
-      .naif-datagrid__table .naif-datagrid__tone--watch {
+      .naif-datagrid__table .naif-datagrid__tone--warning {
         color: var(--nf-status-watch);
         font-weight: 500;
       }
@@ -1902,7 +1919,11 @@ let nextGrid = 0;
         color: var(--nf-status-critical);
         font-weight: 500;
       }
-      :is(.naif-datagrid__tone--accent, .naif-datagrid__tone--watch, .naif-datagrid__tone--critical)
+      :is(
+          .naif-datagrid__tone--accent,
+          .naif-datagrid__tone--warning,
+          .naif-datagrid__tone--critical
+        )
         .naif-datagrid__unit {
         color: inherit;
       }
@@ -2443,7 +2464,7 @@ export class NaifDatagrid<T = any> {
     const p = this.problemInput();
     if (p) return p;
     const e = this.error();
-    return e ? { kind: 'error', sentence: e } : null;
+    return e ? { kind: 'error', description: e } : null;
   });
   /**
    * A refresh failed with rows on screen: they are stale.
@@ -3632,7 +3653,7 @@ export class NaifDatagrid<T = any> {
       text,
       unit: text === null ? null : unit,
       sub: c.description?.(row) || (naifIsEmpty(described) ? null : String(described)),
-      tone: c.tone?.(row) ?? (over ? 'watch' : null),
+      tone: c.tone?.(row) ?? (over ? 'warning' : null),
       meter,
       threshold,
       over: over && meter === null,

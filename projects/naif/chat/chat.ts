@@ -386,7 +386,7 @@ let composerCounter = 0;
           naif-button
           class="naif-chat-composer__send"
           variant="primary"
-          size="s"
+          size="sm"
           iconOnly
           icon="stop"
           [attr.aria-label]="stopLabel() || text.chatStop"
@@ -399,7 +399,7 @@ let composerCounter = 0;
           naif-button
           class="naif-chat-composer__send"
           variant="primary"
-          size="s"
+          size="sm"
           iconOnly
           icon="arrow-u"
           [attr.aria-label]="sendLabel() || text.chatSend"

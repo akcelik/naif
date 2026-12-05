@@ -40,7 +40,7 @@ import {
         >
           {{ spread() }} pts
         </div>
-        <div naif-property class="qos" label="Storage QoS" tone="watch">
+        <div naif-property class="qos" label="Storage QoS" tone="warning">
           None
           <button type="button" naifPropertyAction>Assign</button>
         </div>
@@ -121,8 +121,8 @@ describe('NaifPropertySheet', () => {
     const { fixture, sheet } = setup();
     const edit = sheet('general').querySelector('.naif-sheet__band button') as HTMLButtonElement;
     expect(edit.textContent?.trim()).toBe('Edit');
-    expect(edit.classList).toContain('naif-button--quiet');
-    expect(edit.classList).toContain('naif-button--s');
+    expect(edit.classList).toContain('naif-button--flat');
+    expect(edit.classList).toContain('naif-button--sm');
     expect(edit.getAttribute('aria-label')).toBe('Edit General');
     edit.click();
     expect(fixture.componentInstance.asked).toBe(1);
@@ -131,12 +131,12 @@ describe('NaifPropertySheet', () => {
     );
   });
 
-  it('an identifier is mono, with a 28px ghost button that copies it', () => {
+  it('an identifier is mono, with a 28px flat button that copies it', () => {
     const { row } = setup();
     expect(row('id').classList).toContain('naif-property--mono');
     const copy = row('id').querySelector('naif-copy button') as HTMLButtonElement;
-    expect(copy.classList).toContain('naif-button--ghost');
-    expect(copy.classList).toContain('naif-button--s');
+    expect(copy.classList).toContain('naif-button--flat');
+    expect(copy.classList).toContain('naif-button--sm');
     expect(copy.getAttribute('aria-label')).toBe('Copy object ID');
     copy.click();
     expect(writeText).toHaveBeenCalledWith('01JDZ8K4T6R2M9V3QX5HB7C1NE');
@@ -151,8 +151,8 @@ describe('NaifPropertySheet', () => {
   it('a troubled value takes the state, a word for the screen reader, and its action on the right', () => {
     const { row } = setup();
     const qos = row('qos');
-    expect(qos.classList).toContain('naif-property--watch');
-    expect(qos.querySelector('.naif-property__sr')?.textContent?.trim()).toBe(', watch');
+    expect(qos.classList).toContain('naif-property--warning');
+    expect(qos.querySelector('.naif-property__sr')?.textContent?.trim()).toBe(', warning');
     const assign = qos.querySelector('.naif-property__aside button') as HTMLElement;
     expect(assign.textContent?.trim()).toBe('Assign');
     expect(assign.classList).toContain('naif-property__action');
@@ -161,7 +161,7 @@ describe('NaifPropertySheet', () => {
   it('an editable row has a pencil named after it', () => {
     const { row } = setup();
     const pencil = row('spread').querySelector('.naif-property__aside button') as HTMLElement;
-    expect(pencil.classList).toContain('naif-button--ghost');
+    expect(pencil.classList).toContain('naif-button--flat');
     expect(pencil.getAttribute('aria-label')).toBe('Edit Rebalance above');
     expect(row('spread').querySelector('input'), 'no field until it opens').toBeNull();
   });
@@ -189,7 +189,7 @@ describe('NaifPropertySheet', () => {
     const buttons = Array.from(spread.querySelectorAll('.naif-property__edit > button'));
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Save', 'Cancel']);
     expect(buttons[0].classList).toContain('naif-button--primary');
-    expect(buttons[1].classList).toContain('naif-button--quiet');
+    expect(buttons[1].classList).toContain('naif-button--flat');
     expect(spread.querySelector('.naif-property__helper')?.textContent?.trim()).toBe(
       'spread now 2.0',
     );
@@ -252,7 +252,7 @@ describe('NaifPropertySheet', () => {
     expect(fixture.componentInstance.saves).toEqual(['18']);
     (spread.querySelector('.naif-property__aside button') as HTMLElement).click();
     await settle();
-    (spread.querySelector('.naif-property__edit .naif-button--quiet') as HTMLElement).click();
+    (spread.querySelector('.naif-property__edit .naif-button--flat') as HTMLElement).click();
     await settle();
     expect(fixture.componentInstance.cancels).toBe(1);
   });

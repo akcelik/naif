@@ -838,7 +838,7 @@ export class NaifDropdownTrigger {
  * presses it.
  *
  *   <naif-dropdown-item> Last week’s alarms
- *     <button naif-button naifDropdownItemAction variant="ghost" size="s" icon="trash" iconOnly
+ *     <button naif-button naifDropdownItemAction variant="flat" size="sm" icon="trash" iconOnly
  *             aria-label="Delete the view" (click)="forget(view)"></button>
  *   </naif-dropdown-item>
  */
@@ -884,7 +884,7 @@ export class NaifDropdownItemLabel {}
  *
  *   <a naifDropdownItem routerLink="/recovery" [selected]="true">
  *     <span naifDropdownItemLabel>Site Recovery</span>
- *     <naif-status naifDropdownItemDescription state="watch">2 VMs past RPO</naif-status>
+ *     <naif-badge naifDropdownItemDescription status="warning">2 VMs past RPO</naif-badge>
  *   </a>
  */
 @Directive({

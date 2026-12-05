@@ -7,7 +7,7 @@ import { Directive } from '@angular/core';
  * grid; the projected element stands where the lines would be.
  *
  *   <naif-time-series heading="CPU and memory" [series]="[]">
- *     <naif-state naifChartState state="error" … />
+ *     <naif-empty-state naifChartState variant="error" … />
  *   </naif-time-series>
  *
  * While it is there the drawing is not focusable and is not an image: a
