@@ -3,15 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import {
   NaifChartEvent,
   NaifChartPoint,
-  NaifChartSeries,
-  NaifChartType,
+  NaifTimedSeries,
+  NaifTimeSeriesType,
   NaifChartUnit,
 } from './chart-model';
 import { NaifTimeSeries } from './time-series';
 
 /*
  * UIStruct's general chart in the time series (K-57): columns, stacking, the
- * log axis, the events' levels, the brush and the zoom.
+ * log axis, the events' statuses, the brush and the zoom.
  */
 
 const MIN = 60_000;
@@ -30,7 +30,7 @@ function day(step: number, at: (t: number) => number | null): NaifChartPoint[] {
 @Component({
   imports: [NaifTimeSeries],
   template: `<naif-time-series
-    heading="Requests"
+    title="Requests"
     [series]="series()"
     [unit]="unit()"
     [guardrail]="guardrail()"
@@ -48,14 +48,14 @@ function day(step: number, at: (t: number) => number | null): NaifChartPoint[] {
 })
 class Host {
   now = NOW;
-  series = signal<NaifChartSeries[]>([
+  series = signal<NaifTimedSeries[]>([
     { name: 'Read', points: day(5 * MIN, () => 30) },
     { name: 'Write', points: day(5 * MIN, () => 20) },
   ]);
   unit = signal<NaifChartUnit>('count');
   guardrail = signal<number | null>(null);
   events = signal<NaifChartEvent[]>([]);
-  type = signal<NaifChartType>('line');
+  type = signal<NaifTimeSeriesType>('line');
   stacked = signal(false);
   scale = signal<'linear' | 'log'>('linear');
   brush = signal(false);
@@ -230,7 +230,7 @@ describe('NaifTimeSeries — the general chart (K-57)', () => {
   it('draws a note as a dashed secondary line, a problem in red', () => {
     const { el } = setup((h) =>
       h.events.set([
-        { t: NOW - 5 * HOUR, label: 'Patch window', level: 'note' },
+        { t: NOW - 5 * HOUR, label: 'Patch window', status: 'note' },
         { t: NOW - 2 * HOUR, label: 'Host lost' },
       ]),
     );

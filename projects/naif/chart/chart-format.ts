@@ -14,7 +14,7 @@ import {
   NaifChartEvent,
   NaifChartStatus,
   NaifChartSample,
-  NaifChartSeries,
+  NaifTimedSeries,
   NaifChartUnit,
   naifChartNearest,
   naifChartSample,
@@ -143,13 +143,13 @@ export interface ChartLine {
 }
 
 /** The samples of each series, in order — kept while only the range changes. */
-export function chartSamples(series: readonly NaifChartSeries[]): NaifChartSample[][] {
+export function chartSamples(series: readonly NaifTimedSeries[]): NaifChartSample[][] {
   return series.map((s) => naifChartSamples(s.points));
 }
 
 /** Each series sampled into the range's buckets (spec §20). */
 export function chartLines(
-  series: readonly NaifChartSeries[],
+  series: readonly NaifTimedSeries[],
   samples: readonly NaifChartSample[][],
   from: number,
   to: number,
@@ -217,7 +217,7 @@ export function chartSeriesTable(o: {
   sampled: boolean;
   unit: NaifChartUnit;
   threshold: number | null;
-  level: NaifChartStatus;
+  status: NaifChartStatus;
   /** The words after a value past the threshold. */
   above: string;
   staleFrom: number | null;
@@ -262,7 +262,7 @@ export function chartSeriesTable(o: {
       description: (r) => (r.stale ? o.text.staleValue : null),
     },
   ];
-  const gridTone = chartGridTone(o.level);
+  const gridTone = chartGridTone(o.status);
   o.lines.forEach((l, i) => {
     const tone = (r: ChartTableRow) => (r.over[i] ? gridTone : null);
     const description = (r: ChartTableRow) => (r.over[i] ? o.above : null);

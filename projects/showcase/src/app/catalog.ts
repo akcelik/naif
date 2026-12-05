@@ -764,7 +764,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5b',
     progress: 'done',
     path: '/grafikler',
-    keys: 'NaifTimeSeries naif-time-series line chart grafik zaman bar column sütun stacked yığılı log zoom brush yakınlaştırma',
+    keys: 'NaifTimeSeries NaifTimedSeries naif-time-series line chart grafik zaman bar column sütun stacked yığılı log zoom brush yakınlaştırma',
   },
   {
     name: 'Bar ranking',
@@ -943,6 +943,14 @@ export const COMPONENTS: Entry[] = [
     progress: 'done',
     path: '/grafikler',
     keys: 'NaifWiring naif-wiring cabling LLDP ports switch topology kablo port haritası',
+  },
+  {
+    name: 'Chart',
+    section: '§20',
+    phase: '5b',
+    progress: 'done',
+    path: '/grafikler',
+    keys: 'NaifChart NaifChartSeries NaifChartThreshold NaifChartAnnotation naif-chart strct-chart line area bar column stacked log brush zoom live threshold annotation grafik çizgi alan sütun eşik',
   },
 ];
 

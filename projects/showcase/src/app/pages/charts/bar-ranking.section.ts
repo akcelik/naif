@@ -76,7 +76,7 @@ const HOSTS: NaifBarItem[] = [
         <ng-template>
           <naif-bar-ranking
             class="half"
-            heading="CSV utilization"
+            title="CSV utilization"
             context="all clusters"
             noun="volumes"
             [items]="csvs"
@@ -94,12 +94,12 @@ const HOSTS: NaifBarItem[] = [
           <naif-bar-ranking
             class="half"
             data-naif-state="focus"
-            heading="Host memory"
+            title="Host memory"
             context="DC2.TnD.CL.01"
             noun="hosts"
             [items]="hosts"
             [limit]="85"
-            limitLevel="critical"
+            limitStatus="critical"
             active="HV-DC2-N03"
           />
         </ng-template>
@@ -113,7 +113,7 @@ const HOSTS: NaifBarItem[] = [
         <ng-template>
           <div class="pair">
             <naif-bar-ranking
-              heading="CSV utilization"
+              title="CSV utilization"
               context="DC1"
               noun="volumes"
               [items]="csvs.slice(0, 4)"
@@ -122,8 +122,8 @@ const HOSTS: NaifBarItem[] = [
               [asOf]="asOf"
             />
             <div class="stack">
-              <naif-bar-ranking heading="CSV utilization" context="DC3" noun="volumes" loading />
-              <naif-bar-ranking heading="CSV utilization" context="DC4" noun="volumes">
+              <naif-bar-ranking title="CSV utilization" context="DC3" noun="volumes" loading />
+              <naif-bar-ranking title="CSV utilization" context="DC4" noun="volumes">
                 <p naifChartState class="state">
                   You don't have access to DC4 · Storage Reader role
                 </p>
@@ -136,10 +136,11 @@ const HOSTS: NaifBarItem[] = [
       <app-api-table
         of="NaifBarRanking"
         [rows]="[
-          ['heading / context', 'string', '—', 'Bant: LABEL ad, mono bağlam'],
+          ['title / context', 'string', '—', 'Bant: LABEL ad, mono bağlam'],
+          ['level', '1–6', '3', 'Bant başlığının düzeyi'],
           ['items', 'NaifBarItem[]', '[]', '{ id?, name, value }: yüzde; büyükten küçüğe çizilir'],
           ['limit', 'number | null', 'null', 'Sınır, yüzde; politika verisi'],
-          ['limitLevel', 'accent | success | warning | critical', 'warning', 'Aşan çubuğun rengi'],
+          ['limitStatus', 'accent | success | warning | critical', 'warning', 'Aşan çubuğun rengi'],
           ['noun', 'string', 'items', 'Özet ve tablo için çoğul ad'],
           [
             'stale / asOf',
@@ -154,7 +155,7 @@ const HOSTS: NaifBarItem[] = [
             'Okuma düştü (§19): veri yoksa yerinde hata ve Retry; varsa eski çizilir, bantta Retry',
           ],
           ['summary', 'string', 'üretilir', 'role=img özet cümlesi'],
-          ['framed', 'boolean', 'true', 'Kendi çerçevesi'],
+          ['flush', 'boolean', 'false', 'Çerçeve çizilmez: grafik kendi sheet’inde durur'],
           ['loading', 'boolean', 'false', 'İlk yükleme ya da yenileme (§19)'],
           ['[(active)]', 'string | null', 'null', 'Klavyenin okuduğu satır (id ya da ad)'],
           ['[(table)]', 'boolean', 'false', 'Veri tablo olarak gösteriliyor'],

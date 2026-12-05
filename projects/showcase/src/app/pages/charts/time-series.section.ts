@@ -4,7 +4,7 @@ import {
   NaifChartEvent,
   NaifChartPoint,
   NaifChartRange,
-  NaifChartSeries,
+  NaifTimedSeries,
   NaifChartState,
   NaifTimeSeries,
 } from '@akcelik/naif';
@@ -81,7 +81,7 @@ function cluster(): { memory: NaifChartPoint[]; cpu: NaifChartPoint[] } {
 }
 
 /** Four nodes' memory, one sample every five minutes for a day: unsampled at 24 h. */
-function nodes(): NaifChartSeries[] {
+function nodes(): NaifTimedSeries[] {
   const base = [
     { name: 'HV-DC2-N01', at: 50, swing: 9 },
     { name: 'HV-DC2-N02', at: 54, swing: 10 },
@@ -104,7 +104,7 @@ function nodes(): NaifChartSeries[] {
 const TB = 1024 ** 4;
 
 /** Volume1's used capacity, hourly for thirty days: growing, a restore nine days ago. */
-function volume(): NaifChartSeries[] {
+function volume(): NaifTimedSeries[] {
   const points: NaifChartPoint[] = [];
   const start = NOW - 30 * DAY;
   for (let t = start; t <= NOW; t += HOUR) {
@@ -120,7 +120,7 @@ function volume(): NaifChartSeries[] {
 const CLUSTER = cluster();
 
 /** Live migrations an hour: a few in the night's patch window, a burst when N05 is lost (K-57). */
-function migrations(): NaifChartSeries[] {
+function migrations(): NaifTimedSeries[] {
   const points: NaifChartPoint[] = [];
   const start = Math.floor((NOW - DAY) / HOUR) * HOUR + HOUR;
   for (let t = start; t <= NOW; t += HOUR) {
@@ -135,7 +135,7 @@ function migrations(): NaifChartSeries[] {
 }
 
 /** CPU by tier, every five minutes: production takes the failed-over VMs (K-57). */
-function tiers(): NaifChartSeries[] {
+function tiers(): NaifTimedSeries[] {
   const tier = (name: string, at: (t: number, h: number, i: number) => number) => {
     const points: NaifChartPoint[] = [];
     for (let t = NOW - DAY + 5 * MIN; t <= NOW; t += 5 * MIN) {
@@ -156,7 +156,7 @@ function tiers(): NaifChartSeries[] {
 }
 
 /** Storage latency, every five minutes: under a millisecond, a stall of seconds at the failover (K-57). */
-function stall(): NaifChartSeries[] {
+function stall(): NaifTimedSeries[] {
   return ['Read', 'Write'].map((name, k) => {
     const points: NaifChartPoint[] = [];
     for (let t = NOW - DAY + 5 * MIN; t <= NOW; t += 5 * MIN) {
@@ -258,7 +258,7 @@ function stall(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-time-series
-            heading="Memory and CPU"
+            title="Memory and CPU"
             context="DC2.TnD.CL.01"
             [series]="cluster"
             [guardrail]="70"
@@ -279,7 +279,7 @@ function stall(): NaifChartSeries[] {
         <ng-template>
           <naif-time-series
             data-naif-state="focus"
-            heading="Memory and CPU"
+            title="Memory and CPU"
             context="DC2.TnD.CL.01"
             range="7d"
             [ranges]="['7d']"
@@ -302,7 +302,7 @@ function stall(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-time-series
-            heading="Node memory"
+            title="Node memory"
             context="DC2.TnD.CL.01"
             [ranges]="['24h']"
             [series]="nodes"
@@ -319,7 +319,7 @@ function stall(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-time-series
-            heading="Used capacity"
+            title="Used capacity"
             context="Volume1 · DC2.TnD.CL.01"
             unit="bytes"
             range="30d"
@@ -327,7 +327,7 @@ function stall(): NaifChartSeries[] {
             [height]="240"
             [series]="volume"
             [guardrail]="capacityGuard"
-            guardrailLevel="critical"
+            guardrailStatus="critical"
             [now]="now"
           />
         </ng-template>
@@ -341,7 +341,7 @@ function stall(): NaifChartSeries[] {
         <ng-template>
           <div class="stack">
             <naif-time-series
-              heading="Memory and CPU"
+              title="Memory and CPU"
               context="DC2.TnD.CL.02"
               [height]="160"
               [series]="[]"
@@ -349,14 +349,14 @@ function stall(): NaifChartSeries[] {
               loading
             />
             <naif-time-series
-              heading="Memory and CPU"
+              title="Memory and CPU"
               context="DC2.TnD.CL.03"
               [height]="160"
               [series]="[]"
               [now]="now"
             />
             <naif-time-series
-              heading="Memory and CPU"
+              title="Memory and CPU"
               context="DC2.TnD.CL.01"
               [height]="160"
               [series]="cluster"
@@ -366,7 +366,7 @@ function stall(): NaifChartSeries[] {
               loading
             />
             <naif-time-series
-              heading="Memory and CPU"
+              title="Memory and CPU"
               context="DC1.Prd.CL.04"
               [height]="160"
               [series]="[]"
@@ -391,7 +391,7 @@ function stall(): NaifChartSeries[] {
         <ng-template>
           <div class="stack">
             <naif-time-series
-              heading="Network"
+              title="Network"
               context="HV-DC2-N03 · Team 25G"
               unit="rate"
               [height]="200"
@@ -400,13 +400,13 @@ function stall(): NaifChartSeries[] {
               [interval]="fiveMinutes"
             />
             <naif-time-series
-              heading="Read latency"
+              title="Read latency"
               context="CSV DC2.CSV.Prd.Int.T01.L001"
               unit="duration"
               [height]="200"
               [series]="latency"
               [guardrail]="20"
-              guardrailLevel="critical"
+              guardrailStatus="critical"
               [now]="now"
               [interval]="fiveMinutes"
             />
@@ -421,7 +421,7 @@ function stall(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-time-series
-            heading="Live migrations"
+            title="Live migrations"
             context="DC2.TnD.CL.01"
             type="bar"
             unit="count"
@@ -443,7 +443,7 @@ function stall(): NaifChartSeries[] {
         <ng-template>
           <div class="stack">
             <naif-time-series
-              heading="CPU by tier"
+              title="CPU by tier"
               context="DC2.TnD.CL.01"
               stacked
               [ranges]="['24h']"
@@ -453,7 +453,7 @@ function stall(): NaifChartSeries[] {
               [now]="now"
             />
             <naif-time-series
-              heading="CPU by tier"
+              title="CPU by tier"
               context="DC2.TnD.CL.01 · columns"
               type="bar"
               stacked
@@ -474,7 +474,7 @@ function stall(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-time-series
-            heading="Storage latency"
+            title="Storage latency"
             context="CSV DC2.CSV.Prd.Int.T01.L001"
             unit="duration"
             scale="log"
@@ -482,7 +482,7 @@ function stall(): NaifChartSeries[] {
             [height]="220"
             [series]="stall"
             [guardrail]="20"
-            guardrailLevel="critical"
+            guardrailStatus="critical"
             [now]="now"
             [interval]="fiveMinutes"
           />
@@ -496,7 +496,7 @@ function stall(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-time-series
-            heading="Memory and CPU"
+            title="Memory and CPU"
             context="DC2.TnD.CL.01"
             zoom
             [ranges]="['24h']"
@@ -516,14 +516,15 @@ function stall(): NaifChartSeries[] {
         of="NaifTimeSeries"
         [rows]="[
           [
-            'heading / context',
+            'title / context',
             'string',
             '—',
             'Bant: LABEL ad, mono bağlam; bant “· last 24 h” ekler',
           ],
+          ['level', '1–6', '3', 'Bant başlığının düzeyi'],
           [
             'series',
-            'NaifChartSeries[]',
+            'NaifTimedSeries[]',
             '[]',
             'Ham örnekler { name, points: { t, v }[] }; en çok 4',
           ],
@@ -534,12 +535,12 @@ function stall(): NaifChartSeries[] {
             'Yüzde 0–100 sabit; bayt ve bayt/s 0’dan, 1024 tabanı; sayı; ms (binden s)',
           ],
           ['guardrail', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
-          ['guardrailLevel', 'accent | success | warning | critical', 'warning', 'Aşımın rengi'],
+          ['guardrailStatus', 'accent | success | warning | critical', 'warning', 'Aşımın rengi'],
           [
             'events',
             'NaifChartEvent[]',
             '[]',
-            '{ t, label, level? }: dikey çizgi ve etiket; critical kırmızı, warning kehribar, note kesik ikincil mürekkep',
+            '{ t, label, status? }: dikey çizgi ve etiket; critical kırmızı, warning kehribar, note kesik ikincil mürekkep',
           ],
           ['type', 'line | bar', 'line', 'Çizgi ya da her kova için bir sütun'],
           [
@@ -581,7 +582,7 @@ function stall(): NaifChartSeries[] {
           ],
           ['summary', 'string', 'üretilir', 'role=img özet cümlesi'],
           ['height', 'number', '300', 'Çizimin yüksekliği, px'],
-          ['framed', 'boolean', 'true', 'Kendi çerçevesi; başka bir sheet içinde false'],
+          ['flush', 'boolean', 'false', 'Çerçeve çizilmez: grafik kendi sheet’inde durur'],
           ['loading', 'boolean', 'false', 'İlk yükleme ya da yenileme (§19)'],
           ['[(scrub)]', 'number | null', 'null', 'Okunan an; grafikler birbirini izleyebilir'],
           ['[(table)]', 'boolean', 'false', 'Veri tablo olarak gösteriliyor'],
@@ -646,7 +647,7 @@ export class TimeSeriesSection {
     },
   ];
 
-  protected readonly cluster: NaifChartSeries[] = [
+  protected readonly cluster: NaifTimedSeries[] = [
     { name: 'Memory', points: CLUSTER.memory },
     { name: 'CPU', points: CLUSTER.cpu },
   ];
@@ -662,7 +663,7 @@ export class TimeSeriesSection {
   // G–J · UIStruct's general chart (K-57).
   protected readonly migrations = migrations();
   protected readonly notes: NaifChartEvent[] = [
-    { t: TODAY + HOUR, label: 'Patch window', level: 'note' },
+    { t: TODAY + HOUR, label: 'Patch window', status: 'note' },
     { t: LOST, label: 'HV-DC2-N05 lost' },
   ];
   protected readonly tiers = tiers();

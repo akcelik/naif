@@ -4,6 +4,7 @@ import {
   Component,
   ViewEncapsulation,
   booleanAttribute,
+  computed,
   input,
   output,
 } from '@angular/core';
@@ -29,6 +30,11 @@ export interface NaifLegendItem {
   status?: NaifStatus;
   /** With no status, which ink (default 1). */
   ink?: NaifChartInk;
+  /**
+   * UIStruct's free colour for the swatch. Taken and not drawn: colour is a
+   * state (spec §2), so the swatch is `status`'s colour or an `ink`.
+   */
+  color?: string;
   /** What the swatch looks like: a fill, a dot, a solid line, a dashed line. */
   shape?: 'square' | 'dot' | 'line' | 'dash';
   /** A quiet row: a category with nothing in it, which is still information. */
@@ -37,10 +43,12 @@ export interface NaifLegendItem {
   off?: boolean;
   /**
    * Only with `interactive`: the row cannot be switched — a counter the host
-   * does not collect. Give `reason`: what cannot be picked says why.
+   * does not collect. Give `disabledReason`: what cannot be picked says why.
    */
   disabled?: boolean;
   /** Why a `disabled` row cannot be picked, in a Naif tooltip. */
+  disabledReason?: string;
+  /** UIStruct's name for {@link disabledReason}. */
   reason?: string;
   /** What the row is ("vm.cpu.wait — CPU ready, written by the agent"), in a Naif tooltip. */
   description?: string;
@@ -78,11 +86,15 @@ export interface NaifLegendItem {
               [class.naif-legend__hit--off]="item.off"
               [attr.aria-pressed]="!item.off"
               [attr.aria-disabled]="item.disabled ? 'true' : null"
-              [naifTooltip]="item.disabled ? item.reason || item.description : item.description"
+              [naifTooltip]="
+                item.disabled
+                  ? item.disabledReason || item.reason || item.description
+                  : item.description
+              "
               (click)="toggle(item)"
             >
               <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
-              @if (appearance() === 'picker') {
+              @if (shownVariant() === 'picker') {
                 <span class="naif-legend__check" aria-hidden="true">
                   @if (!item.off) {
                     <naif-icon name="check" [size]="12" />
@@ -120,7 +132,7 @@ export interface NaifLegendItem {
   host: {
     class: 'naif-legend',
     '[class.naif-legend--vertical]': "orientation() === 'vertical'",
-    '[class.naif-legend--picker]': "appearance() === 'picker'",
+    '[class.naif-legend--picker]': "shownVariant() === 'picker'",
   },
   styles: [
     `
@@ -308,13 +320,19 @@ export class NaifLegend {
   /** Rows become toggle buttons carrying `aria-pressed`. */
   readonly interactive = input(false, { transform: booleanAttribute });
   /**
-   * `legend` is the key of what is drawn: an off row is a hidden series,
-   * struck through. `picker` is a catalogue — the counters a host could
-   * show — where an off row is simply not picked, and the picked carry a check.
+   * `legend` (the default) is the key of what is drawn: an off row is a
+   * hidden series, struck through. `picker` is a catalogue — the counters a
+   * host could show — where an off row is simply not picked, and the picked
+   * carry a check.
    */
-  readonly appearance = input<'legend' | 'picker'>('legend');
+  readonly variant = input<'legend' | 'picker' | undefined>(undefined);
+  /** UIStruct's name for {@link variant}. */
+  readonly appearance = input<'legend' | 'picker' | undefined>(undefined);
   /** The label of the row switched. */
   readonly itemToggle = output<string>();
+
+  /** The variant in force: `variant`, else UIStruct's `appearance`, else `legend`. */
+  protected readonly shownVariant = computed(() => this.variant() ?? this.appearance() ?? 'legend');
 
   protected tone(item: NaifLegendItem): string {
     if (item.status) return `naif-legend__swatch--${item.status}`;

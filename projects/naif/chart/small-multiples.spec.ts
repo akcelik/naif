@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifChartPoint, NaifChartSeries, NaifChartUnit } from './chart-model';
+import { NaifChartPoint, NaifTimedSeries, NaifChartUnit } from './chart-model';
 import { NaifSmallMultiples } from './small-multiples';
 
 const MIN = 60_000;
@@ -31,7 +31,7 @@ function day(step: number, at: (t: number) => number): NaifChartPoint[] {
 
 /** Six hosts; N06 runs hot at the end, N03 spikes for two minutes at 07:12. */
 const SPIKE = T0 + 7 * HOUR + 12 * MIN;
-const HOSTS: NaifChartSeries[] = Array.from({ length: 6 }, (_, k) => ({
+const HOSTS: NaifTimedSeries[] = Array.from({ length: 6 }, (_, k) => ({
   name: `HV-DC2-N0${k + 1}`,
   points: day(MIN, (t) => {
     if (k === 2 && t >= SPIKE && t < SPIKE + 2 * MIN) return 95;
@@ -43,7 +43,7 @@ const HOSTS: NaifChartSeries[] = Array.from({ length: 6 }, (_, k) => ({
 @Component({
   imports: [NaifSmallMultiples],
   template: `<naif-small-multiples
-    heading="Host CPU"
+    title="Host CPU"
     context="DC2.TnD.CL.01"
     noun="hosts"
     [series]="series()"
@@ -58,7 +58,7 @@ const HOSTS: NaifChartSeries[] = Array.from({ length: 6 }, (_, k) => ({
 })
 class Host {
   now = NOW;
-  series = signal<NaifChartSeries[]>(HOSTS);
+  series = signal<NaifTimedSeries[]>(HOSTS);
   unit = signal<NaifChartUnit>('percent');
   threshold = signal<number | null>(70);
   stale = signal<number | null>(null);

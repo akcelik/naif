@@ -48,7 +48,7 @@ export class NaifChartClip {
 const NAIF_CHART_STYLES = `
   /* A chart is a data surface (spec §6): a sheet in its frame, a band head
      naming what it shows, the drawing under it. */
-  .naif-chart {
+  .naif-chart-frame {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -56,7 +56,7 @@ const NAIF_CHART_STYLES = `
     background: var(--nf-surface-sheet);
     color: var(--nf-text-primary);
   }
-  .naif-chart--frameless {
+  .naif-chart-frame--flush {
     border: 0;
   }
   .naif-chart__band {
@@ -158,7 +158,7 @@ const NAIF_CHART_STYLES = `
   }
 
   @media (forced-colors: active) {
-    .naif-chart,
+    .naif-chart-frame,
     .naif-chart__band {
       border-color: CanvasText;
     }
@@ -185,21 +185,21 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
   imports: [NaifButton, NaifDatagrid, NaifLoadingLine, NaifBadge],
   template: `<div class="naif-chart__band">
       <div class="naif-chart__title">
-        @switch (level()) {
+        @switch (shownLevel()) {
           @case (2) {
-            <h2 class="naif-chart__heading" [attr.lang]="text.lang">{{ heading() }}</h2>
+            <h2 class="naif-chart__heading" [attr.lang]="text.lang">{{ title() }}</h2>
           }
           @case (4) {
-            <h4 class="naif-chart__heading" [attr.lang]="text.lang">{{ heading() }}</h4>
+            <h4 class="naif-chart__heading" [attr.lang]="text.lang">{{ title() }}</h4>
           }
           @case (5) {
-            <h5 class="naif-chart__heading" [attr.lang]="text.lang">{{ heading() }}</h5>
+            <h5 class="naif-chart__heading" [attr.lang]="text.lang">{{ title() }}</h5>
           }
           @case (6) {
-            <h6 class="naif-chart__heading" [attr.lang]="text.lang">{{ heading() }}</h6>
+            <h6 class="naif-chart__heading" [attr.lang]="text.lang">{{ title() }}</h6>
           }
           @default {
-            <h3 class="naif-chart__heading" [attr.lang]="text.lang">{{ heading() }}</h3>
+            <h3 class="naif-chart__heading" [attr.lang]="text.lang">{{ title() }}</h3>
           }
         }
         @if (context()) {
@@ -246,7 +246,7 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
           [noun]="noun()"
           [columns]="columns()"
           [rows]="rows()"
-          [rowId]="trackBy()"
+          [rowId]="rowId()"
           [rowTone]="rowTone()"
           [paging]="{ pageSize: pageSize }"
           flush
@@ -257,8 +257,10 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
       }
     </div>`,
   host: {
-    class: 'naif-chart',
-    '[class.naif-chart--frameless]': '!framed()',
+    class: 'naif-chart-frame',
+    '[class.naif-chart-frame--flush]': 'flush()',
+    // `title` is the band's heading, never the native tooltip (K-13).
+    '[attr.title]': 'null',
   },
   styles: [NAIF_CHART_STYLES, NAIF_TOOLTIP_STYLES],
 })
@@ -272,10 +274,13 @@ export class NaifChartFrame {
    */
   protected readonly pageSize = 20;
 
-  readonly heading = input('');
-  readonly headingLevel = input<NaifHeadingLevel>(3);
+  /** The band's name for what is drawn. */
+  readonly title = input('');
+  /** The heading level of `title`. */
+  readonly level = input<NaifHeadingLevel>(3);
   readonly context = input('');
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** The frame is not drawn: the chart stands in a sheet of its own. */
+  readonly flush = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   readonly hasData = input(false, { transform: booleanAttribute });
   /** Set when the data is stale: the band says "Stale · as of …". */
@@ -293,7 +298,8 @@ export class NaifChartFrame {
   /* eslint-disable @typescript-eslint/no-explicit-any */
   readonly columns = input<readonly NaifDatagridColumn<any>[]>([]);
   readonly rows = input<readonly any[]>([]);
-  readonly trackBy = input<(row: any) => NaifDatagridId>((row) => row.id);
+  /** The table's row identity, as the datagrid's `rowId`. */
+  readonly rowId = input<(row: any) => NaifDatagridId>((row) => row.id);
   readonly rowTone = input<((row: any) => NaifDatagridTone | null | undefined) | null>(null);
   /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -302,7 +308,7 @@ export class NaifChartFrame {
     return Number.isFinite(t) ? new Date(t) : null;
   });
 
-  protected readonly level = computed(() =>
-    LEVELS.includes(this.headingLevel()) ? this.headingLevel() : 3,
+  protected readonly shownLevel = computed(() =>
+    LEVELS.includes(this.level()) ? this.level() : 3,
   );
 }

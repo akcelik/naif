@@ -36,9 +36,9 @@ import {
   NaifChartEvent,
   NaifChartStatus,
   NaifChartRange,
-  NaifChartSeries,
+  NaifTimedSeries,
   NaifChartTime,
-  NaifChartType,
+  NaifTimeSeriesType,
   NaifChartUnit,
   naifChartAxis,
   naifChartLogAxis,
@@ -127,7 +127,7 @@ interface Mark {
  * in ink on a horizontal grid, with the guardrail, the breaches, the events
  * and each series' name at its right end — no legend.
  *
- *   <naif-time-series heading="CPU and memory" context="DC2.TnD.CL.01"
+ *   <naif-time-series title="CPU and memory" context="DC2.TnD.CL.01"
  *       [series]="[memory, cpu]" [guardrail]="70" [events]="events"
  *       [(range)]="range" [staleFrom]="lastGoodPoll" />
  *
@@ -138,7 +138,7 @@ interface Mark {
  * - The guardrail is policy data (§9): a 1px dashed `text-tertiary` line,
  *   "Guardrail 70%" on its left. The part of a series past it is cut out at
  *   the exact crossings and drawn again in `status-watch` (`status-critical`
- *   with `guardrailLevel="critical"`); each breach carries its peak value in
+ *   with `guardrailStatus="critical"`); each breach carries its peak value in
  *   words, so colour is never alone.
  * - Sampling (mandatory): the chart thins raw samples itself — 24 h into
  *   5 min buckets, 7 d into 30 min, 30 d into 2 h — drawing each bucket's
@@ -170,10 +170,10 @@ interface Mark {
   encapsulation: ViewEncapsulation.None,
   imports: [NaifButton, NaifChartFrame, NaifSegmented, NaifEmptyState],
   template: `<naif-chart-frame
-    [heading]="heading()"
-    [headingLevel]="headingLevel()"
+    [title]="title()"
+    [level]="level()"
     [context]="bandContext()"
-    [framed]="framed()"
+    [flush]="flush()"
     [loading]="loading()"
     [hasData]="hasData()"
     [asOf]="staleAt()"
@@ -185,7 +185,7 @@ interface Mark {
     [noun]="text.points"
     [columns]="tableData().columns"
     [rows]="tableData().rows"
-    [trackBy]="rowId"
+    [rowId]="rowId"
     [rowTone]="rowTone"
   >
     @if (isZoomed()) {
@@ -426,6 +426,8 @@ interface Mark {
   </naif-chart-frame>`,
   host: {
     class: 'naif-time-series',
+    // `title` is the band's heading, never the native tooltip (K-13).
+    '[attr.title]': 'null',
     '[class.naif-time-series--brush]': 'brushing()',
   },
   styles: [
@@ -782,18 +784,19 @@ export class NaifTimeSeries {
 
   // ── what is drawn ──
   /** The band's name for what is drawn ("CPU and memory"); also the summary's subject. */
-  readonly heading = input('');
-  readonly headingLevel = input<NaifHeadingLevel>(3);
+  readonly title = input('');
+  /** The heading level of `title`. */
+  readonly level = input<NaifHeadingLevel>(3);
   /** Whose data it is, mono after the heading ("DC2.TnD.CL.01"); the band adds "· last 24 h". */
   readonly context = input('');
   /** The series, raw — at most four (spec §20); the chart samples them. */
-  readonly series = input<readonly NaifChartSeries[]>([]);
+  readonly series = input<readonly NaifTimedSeries[]>([]);
   /** Percentages on 0–100, or bytes on a 1024-based axis from 0. */
   readonly unit = input<NaifChartUnit>('percent');
   /** The guardrail's value, in the series' unit: policy data from the API (spec §9). */
   readonly guardrail = input<number | null>(null);
   /** Past a `critical` guardrail the breach is red, past a `warning` one amber. */
-  readonly guardrailLevel = input<NaifChartStatus>('warning');
+  readonly guardrailStatus = input<NaifChartStatus>('warning');
   /** What happened, and when: a host lost, a failover. */
   readonly events = input<readonly NaifChartEvent[]>([]);
   /** Two-way: `[(range)]`, 24 h · 7 d · 30 d. */
@@ -811,7 +814,8 @@ export class NaifTimeSeries {
   /** The drawing's height, px. */
   readonly height = input(300);
   /** The sheet's own frame; false when the chart lies in another sheet or a card. */
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** The frame is not drawn: the chart stands in a sheet of its own. */
+  readonly flush = input(false, { transform: booleanAttribute });
   /** Data is on its way (spec §19). */
   readonly loading = input(false, { transform: booleanAttribute });
   /** Two-way: `[(scrub)]`, the moment being read (ms), or null. */
@@ -820,7 +824,7 @@ export class NaifTimeSeries {
   readonly table = model(false);
   // ── UIStruct's general chart (K-57) ──
   /** Lines, or a column for each sampling bucket (UIStruct `type`; `area` is not drawn, K-56). */
-  readonly type = input<NaifChartType>('line');
+  readonly type = input<NaifTimeSeriesType>('line');
   /** Each series stands on the one below: lines at running totals over quiet bands, columns piled. */
   readonly stacked = input(false, { transform: booleanAttribute });
   /** `log` for counts, durations and rates that span decades; percent and bytes stay linear from 0 (§20). */
@@ -1161,7 +1165,7 @@ export class NaifTimeSeries {
   private readonly eventsIn = computed(() => {
     const [from, to] = this.view();
     return this.events()
-      .map((e) => ({ t: naifChartTime(e.t), label: e.label, level: e.level ?? 'critical' }))
+      .map((e) => ({ t: naifChartTime(e.t), label: e.label, status: e.status ?? 'critical' }))
       .filter((e) => Number.isFinite(e.t) && e.t >= from && e.t <= to)
       .sort((a, b) => a.t - b.t);
   });
@@ -1181,7 +1185,7 @@ export class NaifTimeSeries {
       // side of their line (a narrow chart), are left to the table and the tooltip.
       const words = start >= free && start >= 0 ? text : '';
       if (words) free = start + width + 12;
-      out.push({ key: `${e.t}-${e.label}`, x, y: 0, text: words, unit: '', cls: e.level, end });
+      out.push({ key: `${e.t}-${e.label}`, x, y: 0, text: words, unit: '', cls: e.status, end });
     }
     return out;
   });
@@ -1205,7 +1209,7 @@ export class NaifTimeSeries {
   protected readonly strokes = computed<Stroke[]>(() => {
     if (this.type() === 'bar') return [];
     const g = this.geo();
-    const level = this.guardrailLevel();
+    const level = this.guardrailStatus();
     const out: Stroke[] = [];
     this.pieces().forEach((runs, i) => {
       let offset = 0;
@@ -1262,7 +1266,7 @@ export class NaifTimeSeries {
     if (this.type() !== 'bar') return [];
     const g = this.geo();
     const thr = this.threshold();
-    const level = this.guardrailLevel();
+    const level = this.guardrailStatus();
     const stale = this.stale();
     const stacked = this.stacked();
     const widths = this.widths();
@@ -1312,7 +1316,7 @@ export class NaifTimeSeries {
     // Stale data has no current value: whatever the line ends on is as of
     // `staleFrom`, the last good poll — grey, never the guardrail's colour.
     const old = this.staleAt() !== null;
-    const level = this.guardrailLevel();
+    const level = this.guardrailStatus();
     // Stacked, a series' own value says nothing of the guardrail: the total does.
     const stacked = this.stacked();
     return this.lines().map((l, i) => {
@@ -1362,7 +1366,7 @@ export class NaifTimeSeries {
    */
   protected readonly peaks = computed<Mark[]>(() => {
     const g = this.geo();
-    const level = this.guardrailLevel();
+    const level = this.guardrailStatus();
     const texts = this.labelTexts();
     const stacked = this.stacked();
     const widths = this.widths();
@@ -1504,7 +1508,7 @@ export class NaifTimeSeries {
     const t = this.text;
     const long = this.long();
     const span = this.isZoomed() ? this.windowText() : t.rangeLong[this.range()];
-    const words = [t.summary(this.heading(), this.context(), span)];
+    const words = [t.summary(this.title(), this.context(), span)];
     const stacked = this.stacked();
     if (stacked) words.push(t.stackedNote);
     if (this.yScale().log) words.push(t.logNote);
@@ -1543,7 +1547,7 @@ export class NaifTimeSeries {
   );
 
   protected readonly tableLabel = computed(() =>
-    [this.heading(), this.bandContext()].filter(Boolean).join(' · '),
+    [this.title(), this.bandContext()].filter(Boolean).join(' · '),
   );
 
   protected readonly tableData = computed(() =>
@@ -1553,7 +1557,7 @@ export class NaifTimeSeries {
           sampled: this.sampled(),
           unit: this.unit(),
           threshold: this.threshold(),
-          level: this.guardrailLevel(),
+          status: this.guardrailStatus(),
           above: this.text.aboveGuardrail,
           staleFrom: this.stale(),
           events: this.events(),

@@ -23,6 +23,11 @@ export interface NaifDonutSegment {
   status?: NaifStatus;
   /** With no status, which of the four inks; by default the next one in turn. */
   ink?: NaifChartInk;
+  /**
+   * UIStruct's free colour for the slice. Taken and not drawn: colour is a
+   * state (spec §2), so a slice is `status`'s colour or an `ink`.
+   */
+  color?: string;
 }
 
 /** The outer mark of the slice under the pointer: this far off the ring. */

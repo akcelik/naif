@@ -127,6 +127,21 @@ export interface NaifChartText {
   zoomedOut: string;
   /** The band's button while zoomed. */
   resetZoom: string;
+  // The general chart, UIStruct's `strct-chart` (K-61).
+  /** In place of a chart with nothing to draw. */
+  chartEmpty: string;
+  /** A one-series chart's summary: "Chart, 12 points. Lowest 3, highest 9, latest 5." */
+  chartPoints: (count: string, low: string, high: string, latest: string) => string;
+  /** A chart of several series: "Chart, 2 series: In latest 4; Out latest 6." */
+  chartSeries: (count: string, parts: readonly string[]) => string;
+  /** One series in that summary: "In latest 4". */
+  latest: (label: string, value: string) => string;
+  /** A series with no label: "Series 2". */
+  seriesName: (n: string) => string;
+  /** A point with no label, in what is heard: "Point 3". */
+  pointName: (n: string) => string;
+  /** How long ago a live point came: "12 s ago". */
+  ago: (seconds: string) => string;
 }
 
 export const NAIF_CHART_TEXT_EN: NaifChartText = {
@@ -206,6 +221,15 @@ export const NAIF_CHART_TEXT_EN: NaifChartText = {
   zoomedTo: (window) => `Zoomed to ${window}.`,
   zoomedOut: 'Zoomed out.',
   resetZoom: 'Reset zoom',
+  // The general chart (K-61)
+  chartEmpty: 'No data',
+  chartPoints: (count, low, high, latest) =>
+    `Chart, ${count} points. Lowest ${low}, highest ${high}, latest ${latest}.`,
+  chartSeries: (count, parts) => `Chart, ${count} series: ${parts.join('; ')}.`,
+  latest: (label, value) => `${label} latest ${value}`,
+  seriesName: (n) => `Series ${n}`,
+  pointName: (n) => `Point ${n}`,
+  ago: (seconds) => `${seconds} s ago`,
 };
 
 export const NAIF_CHART_TEXT = new InjectionToken<NaifChartText>('NAIF_CHART_TEXT', {

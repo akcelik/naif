@@ -14,8 +14,12 @@ export interface NaifChartPoint {
   v: number | null;
 }
 
-/** A named series of observations (raw: the chart samples them itself). */
-export interface NaifChartSeries {
+/**
+ * A named series of timed observations (raw: the chart samples them itself),
+ * for the time series and small multiples. UIStruct's index-based series is
+ * `NaifChartSeries` (`naif-chart`).
+ */
+export interface NaifTimedSeries {
   name: string;
   /** What the series is known by when names repeat (two hosts of one name); its name otherwise. */
   id?: string;
@@ -37,11 +41,14 @@ export interface NaifChartEvent {
   t: NaifChartTime;
   label: string;
   /** How serious it is; `critical` when not given. */
-  level?: NaifChartStatus | 'note';
+  status?: NaifChartStatus | 'note';
 }
 
-/** Lines, or a column for each sampling bucket (K-57). */
-export type NaifChartType = 'line' | 'bar';
+/**
+ * The time series' kind: lines, or a column for each sampling bucket
+ * (K-57). UIStruct's chart kinds (with `area`) are `NaifChartType`.
+ */
+export type NaifTimeSeriesType = 'line' | 'bar';
 
 /** The three ranges of the range control (spec §20). */
 export type NaifChartRange = '24h' | '7d' | '30d';

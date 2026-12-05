@@ -63,7 +63,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <naif-legend
               [items]="counters()"
               interactive
-              appearance="picker"
+              variant="picker"
               orientation="vertical"
               (itemToggle)="toggle(counters, $event)"
             />
@@ -78,7 +78,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'items',
             'NaifLegendItem[]',
             'zorunlu',
-            '{ label, value?, status?, ink?, shape?, muted?, off?, disabled?, reason?, description? }',
+            '{ label, value?, status?, ink?, shape?, muted?, off?, disabled?, disabledReason?, description? }',
           ],
           [
             'orientation',
@@ -88,7 +88,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ],
           ['interactive', 'boolean', 'false', 'Her satır aria-pressed taşıyan bir düğme'],
           [
-            'appearance',
+            'variant',
             'legend | picker',
             'legend',
             'legend: kapalı seri çizili; picker: seçilen işaretli',
@@ -142,7 +142,7 @@ export class LegendSection {
       label: 'vm.disk.latency',
       off: true,
       disabled: true,
-      reason: 'Not collected on this host',
+      disabledReason: 'Not collected on this host',
     },
   ]);
 

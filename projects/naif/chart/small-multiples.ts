@@ -28,7 +28,7 @@ import {
   NAIF_CHART_RANGES,
   NaifChartStatus,
   NaifChartRange,
-  NaifChartSeries,
+  NaifTimedSeries,
   NaifChartTime,
   NaifChartUnit,
   naifChartAxis,
@@ -65,7 +65,7 @@ interface Cell {
  * Small multiples (spec §20): more than four series never share one chart;
  * each gets a small one of its own, all on the same scale.
  *
- *   <naif-small-multiples heading="Host CPU" noun="hosts"
+ *   <naif-small-multiples title="Host CPU" noun="hosts"
  *       [series]="hosts" [threshold]="70" range="24h" />
  *
  * - A grid `repeat(auto-fill, minmax(240px, 1fr))`, the cells parted by
@@ -75,7 +75,7 @@ interface Cell {
  *   to a round value over all the series together — computed once, or the
  *   comparison would lie.
  * - Only the value of a cell past the threshold turns `status-watch`
- *   (`status-critical` with `thresholdLevel="critical"`); the line stays ink.
+ *   (`status-critical` with `thresholdStatus="critical"`); the line stays ink.
  *   The same sampling as the time series: a bucket whose maximum passes the
  *   threshold is drawn at it, so a short peak still rises over the dash.
  * - Gaps break the line; from `staleFrom` on it is `text-tertiary` dashed,
@@ -92,10 +92,10 @@ interface Cell {
   encapsulation: ViewEncapsulation.None,
   imports: [NaifChartFrame, NaifChartClip, NaifEmptyState],
   template: `<naif-chart-frame
-    [heading]="heading()"
-    [headingLevel]="headingLevel()"
+    [title]="title()"
+    [level]="level()"
     [context]="bandContext()"
-    [framed]="framed()"
+    [flush]="flush()"
     [loading]="loading()"
     [hasData]="hasData()"
     [asOf]="staleAt()"
@@ -107,7 +107,7 @@ interface Cell {
     [noun]="text.points"
     [columns]="tableData().columns"
     [rows]="tableData().rows"
-    [trackBy]="rowId"
+    [rowId]="rowId"
     [rowTone]="rowTone"
   >
     <span naifChartBand class="naif-chart__note">
@@ -177,16 +177,16 @@ interface Cell {
                   <span
                     class="naif-small-multiples__value"
                     [class.naif-small-multiples__value--accent]="
-                      c.over && thresholdLevel() === 'accent'
+                      c.over && thresholdStatus() === 'accent'
                     "
                     [class.naif-small-multiples__value--success]="
-                      c.over && thresholdLevel() === 'success'
+                      c.over && thresholdStatus() === 'success'
                     "
                     [class.naif-small-multiples__value--warning]="
-                      c.over && thresholdLevel() === 'warning'
+                      c.over && thresholdStatus() === 'warning'
                     "
                     [class.naif-small-multiples__value--critical]="
-                      c.over && thresholdLevel() === 'critical'
+                      c.over && thresholdStatus() === 'critical'
                     "
                     [class.naif-small-multiples__value--stale]="c.stale"
                     dir="ltr"
@@ -236,6 +236,8 @@ interface Cell {
   </naif-chart-frame>`,
   host: {
     class: 'naif-small-multiples',
+    // `title` is the band's heading, never the native tooltip (K-13).
+    '[attr.title]': 'null',
   },
   styles: [
     `
@@ -378,16 +380,17 @@ export class NaifSmallMultiples {
   private readonly format = new ChartFormat(inject(LOCALE_ID));
 
   /** The band's name for what is drawn ("Host CPU"); also the summary's subject. */
-  readonly heading = input('');
-  readonly headingLevel = input<NaifHeadingLevel>(3);
+  readonly title = input('');
+  /** The heading level of `title`. */
+  readonly level = input<NaifHeadingLevel>(3);
   /** Whose data, mono after the heading; the band adds "· last 24 h". */
   readonly context = input('');
   /** The series, raw, one cell each; the chart samples them. */
-  readonly series = input<readonly NaifChartSeries[]>([]);
+  readonly series = input<readonly NaifTimedSeries[]>([]);
   readonly unit = input<NaifChartUnit>('percent');
   /** The threshold, in the series' unit: policy data (spec §9). */
   readonly threshold = input<number | null>(null);
-  readonly thresholdLevel = input<NaifChartStatus>('warning');
+  readonly thresholdStatus = input<NaifChartStatus>('warning');
   /** The range drawn; sampled as the time series is. */
   readonly range = input<NaifChartRange>('24h');
   readonly now = input<NaifChartTime | null>(null);
@@ -396,7 +399,8 @@ export class NaifSmallMultiples {
   /** What the series are, in the plural ("hosts"). */
   readonly noun = input('series');
   readonly summary = input('');
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** The frame is not drawn: the chart stands in a sheet of its own. */
+  readonly flush = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   /** Two-way: the moment being read in every cell (ms), or null. */
   readonly scrub = model<number | null>(null);
@@ -632,7 +636,7 @@ export class NaifSmallMultiples {
     const lines = this.lines();
     const words = [
       t.multiples(
-        this.heading(),
+        this.title(),
         t.rangeLong[this.range()],
         this.format.count(lines.length),
         this.noun(),
@@ -668,7 +672,7 @@ export class NaifSmallMultiples {
   });
 
   protected readonly tableLabel = computed(() =>
-    [this.heading(), this.bandContext()].filter(Boolean).join(' · '),
+    [this.title(), this.bandContext()].filter(Boolean).join(' · '),
   );
 
   protected readonly tableData = computed(() =>
@@ -678,7 +682,7 @@ export class NaifSmallMultiples {
           sampled: this.sampled(),
           unit: this.unit(),
           threshold: this.limit(),
-          level: this.thresholdLevel(),
+          status: this.thresholdStatus(),
           above: this.text.aboveThreshold,
           staleFrom: this.stale(),
           events: [],
