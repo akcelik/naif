@@ -1106,3 +1106,25 @@ UIStruct'ın gerçek kullanımı bileşen bileşen ölçüldü. Ölçülenler ha
   - 1. tur: ortak sözlük (badge, status-dot, empty-state, her durum tipinin sözleri), datagrid, formlar ve katmanlar (modal, toast, alert, dropdown, bağlam menüsü).
   - 2. tur: içerik ve yerleşim (kart, açıklama listesi, başlıklar, liste, akordeon, sekmeler, kod); kabuk, sihirbaz ve ağaç; grafik, metrik, ilerleme, ikon, tema ve yardımcı sınıflar.
   - Her turun parça kararları birleştirilirken K-62'den başlayarak yazılır. Program bitince sürüm `1.0.0-rc.0`'dır.
+
+**K-62 — Uyum tabandır, tutarlılık biçimdir: Naif'in tek bir sözlüğü var.** (kullanıcının sözü: "naif kendi içinde de mümkün olduğunca tutarlı olmalı. Çünkü bir tasarım felsefesi"; K-60'taki "Naif'in kendi içindeki tutarlılık bunun önüne geçmez" cümlesini düzeltir)
+- **İki amaç birlikte tutulur:**
+  - *Taban:* UIStruct'la yazılmış bir uygulama önekini değiştirerek çalışır. Bu pazarlık konusu değildir.
+  - *Biçim:* Naif kendi içinde tutarlıdır. Bir kavramın her parçada tek bir adı, tek bir değer sözlüğü ve tek bir davranış kalıbı vardır. Erişilebilir ad, yetkisizlik gerekçesi, boş ve yükleniyor durumları, boyut ve yoğunluk her parçada aynı yoldan çalışır.
+- **Kanonik ad:** UIStruct'ta o kavram için en çok parçanın kullandığı addır; eşitlikte uygulamadaki kullanım ağırlığı karar verir. Böylece UIStruct'ın adlarının çoğu zaten kanoniktir ve iki amaç çoğu yerde çakışmaz.
+- **Çatışma:** UIStruct'ın kendi sözlüğünden saptığı yerlerde çıkar.
+  - Örnekler:
+    - başlık 11 parçada `title`, 5 parçada `heading`;
+    - etkinleştirme olayı 8 parçada `activated`, 4 parçada `select`;
+    - kapanma `closed`, `close` ya da `dismissed`;
+    - boş metin `emptyText` ya da `emptyLabel`;
+    - kapatılabilirlik `dismissible` ya da `closable`.
+  - Böyle bir parça iki adla da çalışır. Kanonik ad Naif'in adıdır: künye, vitrin ve belgeler onu gösterir.
+  - UIStruct'ın sapan adı **uyum adı** olarak kabul edilir; yalnız geçiş tablosunda ve doc yorumunda anılır.
+  - Bu, K-61'deki "takma ad yok" kuralının tek istisnasıdır.
+- **Değerde istisna yoktur.** Değer sözlüğü UIStruct'ınkidir (`neutral` … `critical`, `sm`/`md`/`lg`) ve Naif'in her yerinde odur. Dışa açık tipler UIStruct'ınkiyle birebir aynıdır (K-61 kural 3); değer takma adı yoktur.
+- **Naif'e özgü parçaların ve eklerin adları her zaman kanoniktir.** Naif'in eski lehçesi kalmaz: `ok`/`watch`, `s`/`m`/`l`, `itemSelect`, `heading` gibi.
+- **Uygulama:**
+  - Sözlük (`docs/naif/naif-sozluk.md`) UIStruct'ın bütün girdi, çıktı ve slot envanterinden çıkarılır. Her satırında kavram, kanonik ad, uyum adları ve parçalar yazar.
+  - K-61'in 1. turu UIStruct'ın adlarını getirir, yani tabanı kurar. Birleşince bir tutarlılık geçişi kütüphaneyi sözlüğe göre düzeltir.
+  - 2. tur ajanları sözlükle başlar.
