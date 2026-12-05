@@ -14,7 +14,7 @@ import {
   NaifRouterLink,
   ɵnaifLinkParts as naifLinkParts,
 } from '@akcelik/naif/core';
-import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '@akcelik/naif/menu';
+import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/menu';
 import { ActivatedRoute, Params, Router, RouterLink, UrlTree } from '@angular/router';
 
 /**
@@ -66,7 +66,7 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
   selector: 'naif-breadcrumb',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [RouterLink, NaifMenu, NaifMenuItem, NaifMenuTrigger],
+  imports: [RouterLink, NaifDropdown, NaifDropdownItem, NaifDropdownTrigger],
   template: `<nav class="naif-breadcrumb__nav" [attr.aria-label]="ariaLabel() || words.breadcrumb">
     <ol class="naif-breadcrumb__list">
       @for (slot of slots(); track $index; let first = $first) {
@@ -79,21 +79,21 @@ type Slot = { crumb: NaifCrumb; fold?: undefined } | { crumb?: undefined; fold: 
               type="button"
               class="naif-breadcrumb__fold"
               [attr.aria-label]="foldLabel() || words.moreLevels"
-              [naifMenuTrigger]="folded"
+              [naifDropdownTrigger]="folded"
             >
               …
             </button>
-            <naif-menu #folded>
+            <naif-dropdown #folded>
               @for (crumb of slot.fold; track $index) {
                 <button
-                  naif-menu-item
+                  naifDropdownItem
                   [disabled]="crumb.link === undefined && crumb.href === undefined"
                   (click)="follow(crumb)"
                 >
                   {{ crumb.label }}
                 </button>
               }
-            </naif-menu>
+            </naif-dropdown>
           } @else if (slot.crumb.link !== undefined) {
             <a
               class="naif-breadcrumb__link"

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   NaifButton,
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
-  NaifMenuTrigger,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
+  NaifDropdownTrigger,
   NaifPageHeader,
   NaifStatus,
 } from '@akcelik/naif';
@@ -22,10 +22,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifPageHeader,
     NaifStatus,
     NaifButton,
-    NaifMenu,
-    NaifMenuItem,
-    NaifMenuDivider,
-    NaifMenuTrigger,
+    NaifDropdown,
+    NaifDropdownItem,
+    NaifDropdownDivider,
+    NaifDropdownTrigger,
   ],
   template: `
     <section class="component" id="page-header" aria-labelledby="page-header-h">
@@ -75,15 +75,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
               icon="more"
               iconOnly
               aria-label="More actions"
-              [naifMenuTrigger]="more"
+              [naifDropdownTrigger]="more"
             ></button>
           </naif-page-header>
-          <naif-menu #more context="Volume group · DC2.TnD.VG.01">
-            <button naif-menu-item icon="download">Export inventory</button>
-            <button naif-menu-item icon="pencil">Rename…</button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="trash" danger>Remove volume group…</button>
-          </naif-menu>
+          <naif-dropdown #more title="Volume group · DC2.TnD.VG.01">
+            <button naifDropdownItem icon="download">Export inventory</button>
+            <button naifDropdownItem icon="pencil">Rename…</button>
+            <naif-dropdown-divider />
+            <button naifDropdownItem icon="trash" critical>Remove volume group…</button>
+          </naif-dropdown>
         </ng-template>
       </app-demo>
 

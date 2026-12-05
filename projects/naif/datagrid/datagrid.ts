@@ -30,7 +30,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifCheckbox } from '@akcelik/naif/checkbox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading';
-import { NaifMenu, NaifMenuItem, NaifMenuTrigger } from '@akcelik/naif/menu';
+import { NaifDropdown, NaifDropdownItem, NaifDropdownTrigger } from '@akcelik/naif/menu';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
 import {
@@ -114,7 +114,7 @@ interface ColumnRun<T> {
  *       <naif-status [state]="vm.state">{{ vm.stateText }}</naif-status>
  *     </ng-template>
  *     <ng-template naifDatagridRowAction let-vm>
- *       <naif-menu naifDatagridRowMenu [context]="'VM · ' + vm.name"> … </naif-menu>
+ *       <naif-dropdown naifDatagridRowMenu [title]="'VM · ' + vm.name"> … </naif-dropdown>
  *     </ng-template>
  *   </naif-datagrid>
  *
@@ -162,9 +162,9 @@ interface ColumnRun<T> {
     NaifField,
     NaifInput,
     NaifLoadingLine,
-    NaifMenu,
-    NaifMenuItem,
-    NaifMenuTrigger,
+    NaifDropdown,
+    NaifDropdownItem,
+    NaifDropdownTrigger,
     NaifMeter,
     NaifSegmented,
     NaifState,
@@ -215,7 +215,7 @@ interface ColumnRun<T> {
                 iconOnly
                 [attr.aria-label]="text.chooseColumns"
                 [naifTooltip]="text.chooseColumns"
-                [naifMenuTrigger]="columnsMenu"
+                [naifDropdownTrigger]="columnsMenu"
               ></button>
             }
             <button
@@ -230,14 +230,14 @@ interface ColumnRun<T> {
             ></button>
           }
         </div>
-        <naif-menu
+        <naif-dropdown
           #columnsMenu
-          [attr.aria-label]="text.columns"
+          [ariaLabel]="text.columns"
           [placement]="{ side: 'below', align: 'end' }"
         >
           @for (c of hideable(); track c.key) {
             <button
-              naif-menu-item
+              naifDropdownItem
               class="naif-datagrid__column-item"
               [attr.role]="'menuitemcheckbox'"
               [attr.aria-checked]="isShown(c) ? 'true' : 'false'"
@@ -247,7 +247,7 @@ interface ColumnRun<T> {
               {{ c.label }}
             </button>
           }
-        </naif-menu>
+        </naif-dropdown>
       </div>
     }
     @if (selectable() && selectedCount() > 0) {
@@ -531,7 +531,7 @@ interface ColumnRun<T> {
                           iconOnly
                           [attr.aria-label]="text.actionsFor(nameOf(row))"
                           [naifTooltip]="text.actionsFor(nameOf(row))"
-                          [naifMenuTrigger]="menu"
+                          [naifDropdownTrigger]="menu"
                         ></button>
                       }
                     </td>
@@ -1959,7 +1959,7 @@ export class NaifDatagrid<T = any> {
   }
 
   /** A row's menu and the ⋯ that opens it, if the row has one. */
-  private rowMenuOf(tr: Element): { menu: NaifMenu; opener: HTMLElement } | null {
+  private rowMenuOf(tr: Element): { menu: NaifDropdown; opener: HTMLElement } | null {
     const slot = this.actionCells().find((s) => tr.contains(s.cell));
     const menu = slot?.menu();
     const opener = slot?.cell.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
@@ -1992,7 +1992,7 @@ export class NaifDatagrid<T = any> {
       const found = this.rowMenuOf(tr);
       if (!found) return;
       event.preventDefault();
-      found.menu.open(found.opener, 'first');
+      found.menu.openFrom(found.opener, 'first');
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey) return;

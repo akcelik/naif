@@ -24,7 +24,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
-import { NaifMenu } from '@akcelik/naif/menu';
+import { NaifDropdown } from '@akcelik/naif/menu';
 import { NaifProblem, NaifState, NAIF_STATE_TEXT } from '@akcelik/naif/state';
 import { NAIF_KINDS } from '@akcelik/naif/glyph';
 import { NaifIcon } from '@akcelik/naif/icon';
@@ -162,7 +162,7 @@ interface Drawn {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon, NaifState, NaifTreeName, NgTemplateOutlet],
-  providers: [{ provide: NAIF_TREE_ROW_MENU, useFactory: () => signal<NaifMenu | null>(null) }],
+  providers: [{ provide: NAIF_TREE_ROW_MENU, useFactory: () => signal<NaifDropdown | null>(null) }],
   viewProviders: [{ provide: NAIF_STATE_TEXT, useFactory: naifTreeStateText }],
   template: `@if (problemLine(); as p) {
       <div class="naif-tree__problem">
@@ -1203,7 +1203,7 @@ export class NaifTree {
       const at = anchor?.isConnected ? anchor : this.host.querySelector<HTMLElement>(`#${dom}`);
       if (!at) return;
       if (point) this.rowMenu()?.openAt(at, point);
-      else this.rowMenu()?.open(at, 'first');
+      else this.rowMenu()?.openFrom(at, 'first');
     });
   }
 

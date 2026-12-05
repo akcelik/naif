@@ -98,8 +98,8 @@ describe('NaifBreadcrumb', () => {
     expect(fold.getAttribute('aria-haspopup'), 'it opens a menu').toBe('menu');
     expect(li[2].textContent).toContain('DC2.TnD.VG.01');
     expect(li[3].textContent).toContain('Volume1');
-    const menu = li[1].querySelector('naif-menu')!;
-    const folded = Array.from(menu.querySelectorAll('[naif-menu-item]')).map((b) =>
+    const menu = li[1].querySelector('.naif-dropdown__panel')!;
+    const folded = Array.from(menu.querySelectorAll('[naifDropdownItem]')).map((b) =>
       b.textContent!.trim(),
     );
     expect(folded, 'the folded levels, in order').toEqual([
@@ -107,7 +107,7 @@ describe('NaifBreadcrumb', () => {
       'Storage',
       'Volume groups',
     ]);
-    const noPlace = menu.querySelectorAll('[naif-menu-item]')[2];
+    const noPlace = menu.querySelectorAll('[naifDropdownItem]')[2];
     expect(noPlace.getAttribute('aria-disabled'), 'a level with no page cannot be followed').toBe(
       'true',
     );
@@ -119,7 +119,7 @@ describe('NaifBreadcrumb', () => {
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
-    const item = el.querySelector('naif-menu [naif-menu-item]') as HTMLButtonElement;
+    const item = el.querySelector('.naif-dropdown__panel [naifDropdownItem]') as HTMLButtonElement;
     item.click();
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(router.serializeUrl(navigate.mock.calls[0][0] as never)).toBe('/cl/01');
@@ -145,7 +145,7 @@ describe('NaifBreadcrumb', () => {
       ...LONG.slice(2),
     ]);
     fixture.detectChanges();
-    (el.querySelector('naif-menu [naif-menu-item]') as HTMLButtonElement).click();
+    (el.querySelector('.naif-dropdown__panel [naifDropdownItem]') as HTMLButtonElement).click();
     expect(router.serializeUrl(navigate.mock.calls[0][0] as never)).toBe('/cl/01?tab=hosts#n04');
   });
 
@@ -158,8 +158,8 @@ describe('NaifBreadcrumb', () => {
     expect(items(el).length).toBe(7);
     host.max.set(6);
     fixture.detectChanges();
-    const menu = el.querySelector('naif-menu')!;
-    expect(menu.querySelectorAll('[naif-menu-item]').length, 'two levels folded').toBe(2);
+    const menu = el.querySelector('.naif-dropdown__panel')!;
+    expect(menu.querySelectorAll('[naifDropdownItem]').length, 'two levels folded').toBe(2);
     expect(items(el).length).toBe(6);
   });
 });

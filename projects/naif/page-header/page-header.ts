@@ -24,7 +24,7 @@ import { NgTemplateOutlet } from '@angular/common';
  *     <button naif-button icon="refresh">Rescan</button>
  *     <button naif-button variant="primary" icon="plus">Add CSV</button>
  *     <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"
- *             [naifMenuTrigger]="more"></button>
+ *             [naifDropdownTrigger]="more"></button>
  *   </naif-page-header>
  *
  * - The label is the kind's word (`provideNaifText`'s `kinds`; English unless given, so it carries

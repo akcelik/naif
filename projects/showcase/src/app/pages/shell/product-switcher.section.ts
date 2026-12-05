@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
-  NaifMenuItemDescription,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
+  NaifDropdownItemDescription,
   NaifProductItem,
   NaifProductSwitcher,
   NaifStatus,
@@ -56,10 +56,10 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
   imports: [
     Demo,
     ApiTable,
-    NaifMenu,
-    NaifMenuDivider,
-    NaifMenuItem,
-    NaifMenuItemDescription,
+    NaifDropdown,
+    NaifDropdownDivider,
+    NaifDropdownItem,
+    NaifDropdownItemDescription,
     NaifProductSwitcher,
     NaifStatus,
   ],
@@ -77,7 +77,7 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
       <div class="component__notes">
         <p class="nf-note"><b>Çip</b>hayalet buton, 600; sonda aşağı ok; dar ekranda kısa ad</p>
         <p class="nf-note">
-          <b>Menü</b><code>naif-menu</code>; satır iki katlı: ad, altında sağlık 12
+          <b>Menü</b><code>naif-dropdown</code>; satır iki katlı: ad, altında sağlık 12
           <code>text-tertiary</code>, işaretiyle
         </p>
         <p class="nf-note">
@@ -115,11 +115,11 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
       >
         <ng-template>
           <div class="row">
-            <naif-menu inline aria-label="Products">
+            <naif-dropdown inline aria-label="Products">
               @for (p of products; track p.id) {
                 @if (p.disabled) {
                   <button
-                    naif-menu-item
+                    naifDropdownItem
                     [icon]="p.icon"
                     [selected]="false"
                     [disabledReason]="p.disabledReason!"
@@ -128,21 +128,21 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
                   </button>
                 } @else {
                   <a
-                    naif-menu-item
+                    naifDropdownItem
                     [icon]="p.icon"
                     [selected]="p.id === 'recovery'"
                     [attr.href]="p.href"
                   >
                     {{ p.name }}
-                    <naif-status naifMenuItemDescription [state]="p.status!">{{
+                    <naif-status naifDropdownItemDescription [state]="p.status!">{{
                       p.description
                     }}</naif-status>
                   </a>
                 }
               }
-              <naif-menu-divider />
-              <button naif-menu-item icon="settings" [selected]="false">Administration</button>
-            </naif-menu>
+              <naif-dropdown-divider />
+              <button naifDropdownItem icon="settings" [selected]="false">Administration</button>
+            </naif-dropdown>
             <naif-product-switcher [items]="[products[0]]" />
           </div>
         </ng-template>
@@ -167,8 +167,8 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
             '—',
             'Açılamaz ve neden',
           ],
-          ['[naifMenuItemDescription]', 'directive', '—', 'Menü öğesinin ikinci satırı (K-55)'],
-          ['naif-menu-item [selected]', 'boolean | null', 'null', 'Takımdan biri: menuitemradio'],
+          ['[naifDropdownItemDescription]', 'directive', '—', 'Menü öğesinin ikinci satırı (K-55)'],
+          ['naifDropdownItem [selected]', 'boolean | null', 'null', 'Takımdan biri: menuitemradio'],
         ]"
       />
     </section>

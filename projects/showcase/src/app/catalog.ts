@@ -326,12 +326,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifLayer naifPlace popover position katman',
   },
   {
-    name: 'Menu',
+    name: 'Dropdown',
     section: '§17',
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifMenu NaifMenuItem NaifMenuTrigger NaifContextMenu naif-menu naifContextMenu context menu right click sağ tık bağlam menüsü menü',
+    keys: 'NaifDropdown NaifDropdownTrigger NaifDropdownItem NaifDropdownGroup NaifDropdownDivider NaifDropdownItemAction NaifDropdownItemIcon NaifDropdownItemLabel NaifDropdownItemDescription NaifMenuItem NaifMenuService NaifMenuOpenOptions NaifContextMenuTrigger naif-dropdown naif-dropdown-item naifDropdownTrigger naifContextMenu strct-dropdown StrctMenuService menu context menu right click popover sağ tık bağlam menüsü menü açılır',
   },
   {
     name: 'Select panel',
@@ -342,12 +342,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifCombobox naif-combobox listbox panel',
   },
   {
-    name: 'Dialog',
+    name: 'Modal',
     section: '§17',
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifDialog NaifDialogFooter NaifConfirm NaifConfirmDialog naif-dialog modal confirm onay pencere',
+    keys: 'NaifModal NaifModalFooter NaifModalContent NaifModalSize NaifModalCloseReason NaifConfirm NaifConfirmDialog naif-modal naif-modal-footer naifModalFooter naifModalContent strct-modal dialog confirm onay pencere',
   },
   {
     name: 'Wizard',
@@ -363,7 +363,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifToasts NaifToast NaifToastOutlet naif-toast-outlet notification snackbar bildirim',
+    keys: 'NaifToastService NaifToastItem NaifToast NaifToastOptions NaifToastType NaifToastOutlet naif-toast naif-toast-outlet StrctToastService notification snackbar bildirim',
   },
   {
     name: 'Tooltip',
@@ -463,12 +463,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifStatStrip NaifStat naif-stat-strip kpi stats metrics gösterge',
   },
   {
-    name: 'Advisory',
+    name: 'Alert',
     section: '§10',
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifAdvisory naif-advisory alert banner notice uyarı',
+    keys: 'NaifAlert NaifAlertActions NaifAlertType naif-alert naifAlertActions strct-alert advisory banner notice uyarı',
   },
   {
     name: 'Sign in',

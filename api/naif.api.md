@@ -141,16 +141,30 @@ export declare class NaifAccordion {
 ## @akcelik/naif/advisory
 
 ```ts
-export type NaifAdvisoryTone = 'watch' | 'critical';
+export type NaifAlertType = 'info' | 'success' | 'warning' | 'critical';
+@Directive
+  selector: "[naifAlertActions]"
+export declare class NaifAlertActions {
+}
 @Component
-  selector: "naif-advisory"
-  input tone
+  selector: "naif-alert"
+  input type
+  input icon
+  input closable
+  input live
+  input dismissLabel
   input label
+  output closed
   content *
-  content [naif-button], [naifAdvisoryAction]
-export declare class NaifAdvisory {
-    readonly tone: import("@angular/core").InputSignal<NaifAdvisoryTone>;
-    readonly label: import("@angular/core").InputSignal<string>;
+  content [naifAlertActions]
+export declare class NaifAlert {
+    readonly type: import("@angular/core").InputSignal<NaifAlertType>;
+    readonly icon: import("@angular/core").InputSignal<string | null>;
+    readonly closable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly dismissLabel: import("@angular/core").InputSignal<string>;
+    readonly label: import("@angular/core").InputSignal<string | null>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
 }
 ```
 
@@ -1296,7 +1310,7 @@ export declare class NaifDatagridGroupHeader {
 export declare class NaifDatagridActionCell {
 }
 @Directive
-  selector: "naif-menu[naifDatagridRowMenu]"
+  selector: "naif-dropdown[naifDatagridRowMenu]"
 export declare class NaifDatagridRowMenu {
     constructor();
 }
@@ -1515,44 +1529,61 @@ export declare class NaifDatetimePicker extends NaifFieldControl implements Cont
 ## @akcelik/naif/dialog
 
 ```ts
-export type NaifDialogSize = 's' | 'm' | 'l';
-export type NaifDialogCloseReason = 'escape' | 'close-button' | 'scrim' | 'cancel' | 'action' | 'api';
+export type NaifModalSize = 'sm' | 'md' | 'lg' | 'xl';
+export type NaifModalCloseReason = 'escape' | 'close-button' | 'scrim' | 'cancel' | 'action' | 'api';
 @Directive
-  selector: "ng-template[naifDialogBody]"
-export declare class NaifDialogBody {
+  selector: "ng-template[naifModalContent]"
+export declare class NaifModalContent {
 }
 @Component
-  selector: "naif-dialog"
+  selector: "naif-modal"
   input open
-  input heading required
+  input title
   input size
-  input dismissable
+  input hideFooter
+  input chromeless
+  input closeLabel
+  input dismissible
+  input closeOnEscape
+  input closeOnBackdrop
+  input draggable
+  input panelClass
+  input backdropClass
+  input variant
   input initialFocus
   input returnFocus
-  input closeLabel
   input inline
   output openChange (open)
   output closed
   content *
-  content naif-dialog-footer
-export declare class NaifDialog {
+  content naif-modal-footer
+  content [naifModalFooter]
+export declare class NaifModal {
     readonly open: import("@angular/core").ModelSignal<boolean>;
-    readonly heading: import("@angular/core").InputSignal<string>;
-    readonly size: import("@angular/core").InputSignal<NaifDialogSize>;
-    readonly dismissable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly size: import("@angular/core").InputSignal<NaifModalSize>;
+    readonly hideFooter: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly chromeless: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    readonly dismissible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closeOnEscape: import("@angular/core").InputSignalWithTransform<boolean | null, string | boolean | null | undefined>;
+    readonly closeOnBackdrop: import("@angular/core").InputSignalWithTransform<boolean | null, string | boolean | null | undefined>;
+    readonly draggable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly panelClass: import("@angular/core").InputSignal<string>;
+    readonly backdropClass: import("@angular/core").InputSignal<string>;
+    readonly variant: import("@angular/core").InputSignal<"solid" | "glass">;
     readonly initialFocus: import("@angular/core").InputSignal<string>;
     readonly returnFocus: import("@angular/core").InputSignal<HTMLElement | null | undefined>;
-    readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly closed: import("@angular/core").OutputEmitterRef<NaifDialogCloseReason>;
+    readonly closed: import("@angular/core").OutputEmitterRef<NaifModalCloseReason>;
     constructor();
-    close(reason?: NaifDialogCloseReason): void;
+    close(reason?: NaifModalCloseReason): void;
 }
 @Component
-  selector: "naif-dialog-footer"
+  selector: "naif-modal-footer"
   input note
   content *
-export declare class NaifDialogFooter {
+export declare class NaifModalFooter {
     readonly note: import("@angular/core").InputSignal<string>;
 }
 export interface NaifConfirmObject {
@@ -2837,74 +2868,140 @@ export declare class NaifMediaFrame {
 ```ts
 export type NaifMenuFocus = 'first' | 'last' | null;
 @Component
-  selector: "naif-menu"
+  selector: "naif-dropdown"
+  input align
+  input popover
+  input popoverLabel
+  input focusable
   input id
-  input context
+  input title
+  input ariaLabel
   input inline
   input placement
   output opened
   output closed
+  content [naifDropdownTrigger]
   content *
-export declare class NaifMenu implements OnInit, OnDestroy {
+export declare class NaifDropdown implements OnDestroy {
+    readonly align: InputSignal<"start" | "end">;
+    readonly popover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly popoverLabel: InputSignal<string>;
+    readonly focusable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly id: InputSignal<string>;
-    readonly context: InputSignal<string>;
+    readonly title: InputSignal<string>;
+    readonly ariaLabel: InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly placement: InputSignal<NaifPlacement>;
     readonly opened: import("@angular/core").OutputEmitterRef<void>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
-    readonly isOpen: import("@angular/core").Signal<boolean>;
-    ngOnInit(): void;
+    readonly open: import("@angular/core").Signal<boolean>;
     ngOnDestroy(): void;
-    open(anchor: HTMLElement, focus?: NaifMenuFocus, parent?: NaifMenu | null): void;
+    toggle(): void;
+    openMenu(): void;
+    openFrom(anchor: HTMLElement, focus?: NaifMenuFocus, parent?: NaifDropdown | null): void;
     openAt(opener: HTMLElement, point: {
         x: number;
         y: number;
     }, focus?: NaifMenuFocus): void;
-    close(returnFocus?: boolean): void;
+    close(restoreFocus?: boolean): void;
+}
+@Directive
+  selector: "[naifDropdownTrigger]"
+  input naifDropdownTrigger (dropdown)
+export declare class NaifDropdownTrigger {
+    readonly dropdown: InputSignal<"" | NaifDropdown | null | undefined>;
+    constructor();
+}
+@Directive
+  selector: "[naifDropdownItemAction]"
+export declare class NaifDropdownItemAction {
+}
+@Directive
+  selector: "[naifDropdownItemIcon]"
+  input tone
+export declare class NaifDropdownItemIcon {
+    readonly tone: InputSignal<string>;
+}
+@Directive
+  selector: "[naifDropdownItemLabel]"
+export declare class NaifDropdownItemLabel {
+}
+@Directive
+  selector: "[naifDropdownItemDescription]"
+export declare class NaifDropdownItemDescription {
 }
 @Component
-  selector: "button[naif-menu-item], a[naif-menu-item]"
+  selector: "naif-dropdown-item, a[naifDropdownItem], button[naifDropdownItem]"
   input icon
   input shortcut
-  input note
-  input danger
+  input hint
+  input critical
   input disabled
   input disabledReason
   input naifSubmenu
   input selected
+  content [naifDropdownItemIcon]
+  content [naifDropdownItemLabel]
   content *
-  content [naifMenuItemDescription]
-export declare class NaifMenuItem {
+  content [naifDropdownItemDescription]
+  content [naifDropdownItemAction]
+export declare class NaifDropdownItem {
     readonly icon: InputSignal<NaifIconKey | undefined>;
     readonly shortcut: InputSignal<string>;
-    readonly note: InputSignal<string>;
-    readonly danger: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly hint: InputSignal<string | null | undefined>;
+    readonly critical: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: InputSignal<string>;
-    readonly naifSubmenu: InputSignal<NaifMenu | null | undefined>;
+    readonly naifSubmenu: InputSignal<NaifDropdown | null | undefined>;
     readonly selected: import("@angular/core").InputSignalWithTransform<boolean | null, unknown>;
     constructor();
 }
-@Directive
-  selector: "[naifMenuItemDescription]"
-export declare class NaifMenuItemDescription {
+@Component
+  selector: "naif-dropdown-group"
+  input label
+  content *
+export declare class NaifDropdownGroup {
+    readonly label: InputSignal<string>;
 }
 @Component
-  selector: "naif-menu-divider"
-export declare class NaifMenuDivider {
+  selector: "naif-dropdown-divider"
+export declare class NaifDropdownDivider {
 }
-@Directive
-  selector: "[naifMenuTrigger]"
-  input naifMenuTrigger (menu) required
-export declare class NaifMenuTrigger {
-    readonly menu: InputSignal<NaifMenu>;
-    constructor();
+export interface NaifMenuItem {
+    label?: string;
+    icon?: NaifIconKey;
+    critical?: boolean;
+    disabled?: boolean;
+    hint?: string;
+    divider?: boolean;
+    children?: NaifMenuItem[];
+    action?: (data?: unknown) => void;
+    data?: unknown;
+}
+export type NaifMenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right-start' | 'left-start';
+export interface NaifMenuOpenOptions {
+    x?: number;
+    y?: number;
+    anchor?: Element | DOMRect;
+    placement?: NaifMenuPlacement;
+    offset?: number;
+    items: NaifMenuItem[];
+    data?: unknown;
+    onSelect?: (item: NaifMenuItem) => void;
+}
+export declare class NaifMenuService {
+    open(options: NaifMenuOpenOptions): void;
+    close(): void;
 }
 @Directive
   selector: "[naifContextMenu]"
-  input naifContextMenu (menu) required
-export declare class NaifContextMenu {
-    readonly menu: InputSignal<NaifMenu | null | undefined>;
+  input naifContextMenu (items) required
+  input naifContextMenuData (data)
+  output menuSelect
+export declare class NaifContextMenuTrigger {
+    readonly items: InputSignal<NaifDropdown | readonly NaifMenuItem[] | null | undefined>;
+    readonly data: InputSignal<unknown>;
+    readonly menuSelect: import("@angular/core").OutputEmitterRef<NaifMenuItem>;
 }
 ```
 
@@ -4747,7 +4844,7 @@ export interface NaifText {
         tail: string;
     };
     more: (count: string) => string;
-    advisory: string;
+    alert: string;
     environment: string;
     showPassword: string;
     capsLock: string;
@@ -5044,28 +5141,47 @@ export declare class NaifTimelineItem {
 ## @akcelik/naif/toast
 
 ```ts
-export type NaifToastTone = 'ok' | 'info' | 'watch' | 'critical';
+export type NaifToastType = 'info' | 'success' | 'warning' | 'critical';
 export interface NaifToastAction {
     label: string;
     run: (toast: NaifToastRef) => void;
     keepOpen?: boolean;
 }
 export interface NaifToastOptions {
-    tone: NaifToastTone;
-    title: string;
-    meta?: string;
+    type?: NaifToastType;
+    duration?: number;
+    title?: string;
+    description?: string;
     object?: string;
     action?: NaifToastAction | readonly NaifToastAction[];
     progress?: number | 'indeterminate';
 }
+export interface NaifToast extends Omit<NaifToastOptions, 'type' | 'duration'> {
+    id: number;
+    type: NaifToastType;
+    message: string;
+    duration: number;
+}
+export type NaifToastChanges = Partial<NaifToastOptions> & {
+    message?: string;
+};
+export interface NaifNotification {
+    id: number;
+    type: NaifToastType;
+    title: string;
+    message: string;
+    timestamp: number;
+    read: boolean;
+}
+export declare const NAIF_NOTIFICATION_HISTORY_LIMIT = 50;
 export interface NaifToastRef {
     readonly id: number;
-    update(changes: Partial<NaifToastOptions>): void;
-    close(): void;
+    update(changes: NaifToastChanges): void;
+    dismiss(): void;
 }
 export interface NaifToastsConfig {
     overflow?: () => void;
-    closeLabel?: string;
+    dismissLabel?: string;
     moreLabel?: (count: number) => string;
 }
 export declare const NAIF_TOASTS_CONFIG: InjectionToken<NaifToastsConfig>;
@@ -5073,31 +5189,44 @@ export declare function provideNaifToasts(config: NaifToastsConfig): Provider;
 @Component
   selector: "naif-toast"
   input toast required
-  input closeLabel
-  output dismissed
-  output acted
-export declare class NaifToast {
-    readonly toast: import("@angular/core").InputSignal<NaifToastOptions>;
-    readonly closeLabel: import("@angular/core").InputSignal<string>;
-    readonly dismissed: import("@angular/core").OutputEmitterRef<void>;
-    readonly acted: import("@angular/core").OutputEmitterRef<NaifToastAction>;
+  input dismissLabel
+  output closed
+  output activated
+export declare class NaifToastItem {
+    readonly toast: import("@angular/core").InputSignal<NaifToastOptions & {
+        message: string;
+    }>;
+    readonly dismissLabel: import("@angular/core").InputSignal<string>;
+    readonly closed: import("@angular/core").OutputEmitterRef<void>;
+    readonly activated: import("@angular/core").OutputEmitterRef<NaifToastAction>;
 }
-export interface NaifToastItem {
-    readonly id: number;
-    readonly toast: NaifToastOptions;
-    readonly ref: NaifToastRef;
-}
-export declare class NaifToasts {
-    readonly items: Signal<readonly NaifToastItem[]>;
+export declare class NaifToastService {
+    readonly toasts: Signal<NaifToast[]>;
+    readonly history: Signal<NaifNotification[]>;
+    readonly unreadCount: Signal<number>;
     constructor();
     configure(config: NaifToastsConfig): void;
-    show(options: NaifToastOptions): NaifToastRef;
-    close(id: number): void;
+    show(message: string, options?: NaifToastOptions): number;
+    info(message: string, duration?: number): number;
+    success(message: string, duration?: number): number;
+    warning(message: string, duration?: number): number;
+    critical(message: string, duration?: number): number;
+    update(id: number, changes: NaifToastChanges): void;
+    pause(id: number): void;
+    resume(id: number): void;
+    dismiss(id: number): void;
     clear(): void;
+    markRead(id: number): void;
+    markAllRead(): void;
+    clearHistory(): void;
 }
 @Component
   selector: "naif-toast-outlet"
+  input regionLabel
+  input dismissLabel
 export declare class NaifToastOutlet {
+    readonly regionLabel: import("@angular/core").InputSignal<string>;
+    readonly dismissLabel: import("@angular/core").InputSignal<string>;
     constructor();
 }
 ```
@@ -5139,6 +5268,7 @@ export declare class NaifToolbarSpacer {
 
 ```ts
 export declare const NAIF_TOOLTIP_STYLES: string;
+export type NaifTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 export interface NaifTooltipHandle {
     update(): void;
     point(on: boolean): void;
@@ -5146,14 +5276,16 @@ export interface NaifTooltipHandle {
 }
 export declare class NaifTooltips implements OnDestroy {
     readonly id: string;
-    attach(el: HTMLElement, text: () => string | null | undefined, order?: number): NaifTooltipHandle;
+    attach(el: HTMLElement, text: () => string | null | undefined, order?: number, position?: () => NaifTooltipPosition | null | undefined): NaifTooltipHandle;
     ngOnDestroy(): void;
 }
 @Directive
   selector: "[naifTooltip]"
   input naifTooltip (text)
+  input tooltipPosition
 export declare class NaifTooltip {
     readonly text: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly tooltipPosition: import("@angular/core").InputSignal<NaifTooltipPosition>;
     constructor();
 }
 export declare function injectNaifTooltip(anchor: () => HTMLElement | null | undefined, text: () => string | null | undefined, order?: number): string;
@@ -5370,7 +5502,7 @@ export declare class NaifTreeRowAction {
     static ngTemplateContextGuard(_dir: unknown, ctx: unknown): ctx is NaifTreeRowActionContext;
 }
 @Directive
-  selector: "naif-menu[naifTreeRowMenu]"
+  selector: "naif-dropdown[naifTreeRowMenu]"
 export declare class NaifTreeRowMenu {
     constructor();
 }

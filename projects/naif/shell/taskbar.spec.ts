@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifToasts } from '@akcelik/naif/toast';
+import { NaifToastService } from '@akcelik/naif/toast';
 import { NaifAlarmSummary, NaifTaskbar } from './taskbar';
 import { NaifTasks } from './tasks';
 import { provideNaifShellText } from './text';
@@ -213,7 +213,7 @@ describe('NaifTaskbar', () => {
 
   it('leads the toasts’ "+N more" row to its panel while it exists', () => {
     const { fixture, tasks, settle } = setup();
-    const toasts = TestBed.inject(NaifToasts);
+    const toasts = TestBed.inject(NaifToastService);
     const overflow = toasts.settings().overflow;
     expect(overflow, 'given on arrival').toBeTypeOf('function');
     overflow!();
@@ -226,7 +226,7 @@ describe('NaifTaskbar', () => {
 
   it('takes the link back when its list gets the newest work', () => {
     const { tasks } = setup();
-    const toasts = TestBed.inject(NaifToasts);
+    const toasts = TestBed.inject(NaifToastService);
     const mine = toasts.settings().overflow;
     toasts.configure({ overflow: () => undefined });
     tasks.add({ name: 'Storage rescan' });

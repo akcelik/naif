@@ -20,9 +20,9 @@ import {
   NaifDatagridRowAction,
   NaifDatagridRowMenu,
   NaifDatagridSort,
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
   NaifPlacement,
   NaifProblem,
   NaifStatus,
@@ -210,9 +210,9 @@ const nameOf = (r: Vm) => r.name;
     NaifDatagridFooter,
     NaifDatagridRowAction,
     NaifDatagridRowMenu,
-    NaifMenu,
-    NaifMenuDivider,
-    NaifMenuItem,
+    NaifDropdown,
+    NaifDropdownDivider,
+    NaifDropdownItem,
     NaifStatus,
   ],
   template: `
@@ -306,31 +306,33 @@ const nameOf = (r: Vm) => r.name;
               }
             </ng-template>
             <ng-template naifDatagridRowAction let-r>
-              <naif-menu naifDatagridRowMenu [context]="'VM · ' + r.name" [placement]="menuAt">
-                <button naif-menu-item icon="console" (click)="ran('Open console', r)">
+              <naif-dropdown naifDatagridRowMenu [title]="'VM · ' + r.name" [placement]="menuAt">
+                <button naifDropdownItem icon="console" (click)="ran('Open console', r)">
                   Open console
                 </button>
                 <button
-                  naif-menu-item
+                  naifDropdownItem
                   icon="migrate"
                   [disabledReason]="r.state === 'Running' ? '' : 'not running'"
                   (click)="ran('Live migrate…', r)"
                 >
                   Live migrate…
                 </button>
-                <button naif-menu-item icon="ckpt" (click)="ran('Create checkpoint', r)">
+                <button naifDropdownItem icon="ckpt" (click)="ran('Create checkpoint', r)">
                   Create checkpoint
                 </button>
-                <naif-menu-divider />
+                <naif-dropdown-divider />
                 @if (r.state === 'Running') {
-                  <button naif-menu-item icon="power" danger (click)="ran('Shut down…', r)">
+                  <button naifDropdownItem icon="power" critical (click)="ran('Shut down…', r)">
                     Shut down…
                   </button>
                 } @else {
-                  <button naif-menu-item icon="start" (click)="ran('Start', r)">Start</button>
+                  <button naifDropdownItem icon="start" (click)="ran('Start', r)">Start</button>
                 }
-                <button naif-menu-item icon="stop" disabledReason="operator only">Turn off</button>
-              </naif-menu>
+                <button naifDropdownItem icon="stop" disabledReason="operator only">
+                  Turn off
+                </button>
+              </naif-dropdown>
             </ng-template>
             <span naifDatagridFooter>tick on each bar = 70% guardrail</span>
           </naif-datagrid>
@@ -752,7 +754,7 @@ const nameOf = (r: Vm) => r.name;
             'ng-template naifDatagridRowAction',
             'let-row, id, name, label',
             '—',
-            'Son kolon; naif-menu[naifDatagridRowMenu] varsa 28 px ⋯',
+            'Son kolon; naif-dropdown[naifDatagridRowMenu] varsa 28 px ⋯',
           ],
           [
             'ng-template naifDatagridEmpty',

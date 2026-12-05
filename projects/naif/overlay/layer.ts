@@ -165,11 +165,11 @@ export class NaifLayer {
   private warnIfInert(): void {
     const dialog = this.options.anchor()?.closest('dialog[open]');
     if (!dialog || dialog.contains(this.panel) || !dialog.matches(':modal')) return;
-    const owner = this.panel.closest('naif-menu, naif-combobox')?.localName ?? 'naif-menu';
+    const owner = this.panel.closest('naif-dropdown, naif-combobox')?.localName ?? 'naif-dropdown';
     naifWarn(
       owner as `naif-${string}`,
       'A menu or panel opened from inside a modal dialog is written outside it, ' +
-        'where the dialog makes it inert. Write it inside the <naif-dialog>.',
+        'where the dialog makes it inert. Write it inside the <naif-modal>.',
     );
   }
 

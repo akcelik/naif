@@ -1,18 +1,16 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifDialog } from './dialog';
+import { NaifModal } from './dialog';
 
-/** A dialog opened from an item of a menu that has since closed (review §6). */
+/** A modal opened from an item of a menu that has since closed (review §6). */
 @Component({
-  imports: [NaifDialog],
+  imports: [NaifModal],
   template: `
     <button id="trigger" aria-controls="row-menu">Actions</button>
     <div id="row-menu" [hidden]="menuClosed()">
       <button id="item">Delete…</button>
     </div>
-    <naif-dialog heading="Delete SQL-PRD-01?" [(open)]="open"
-      ><p>It cannot be undone.</p></naif-dialog
-    >
+    <naif-modal title="Delete SQL-PRD-01?" [(open)]="open"><p>It cannot be undone.</p></naif-modal>
   `,
 })
 class FromMenu {
@@ -20,7 +18,7 @@ class FromMenu {
   menuClosed = signal(false);
 }
 
-describe('NaifDialog gives the focus back (review §6)', () => {
+describe('NaifModal gives the focus back (review §6)', () => {
   afterEach(() => document.documentElement.style.removeProperty('overflow'));
 
   it('to the control that opened the closed menu its opener was in', async () => {

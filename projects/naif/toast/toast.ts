@@ -30,8 +30,12 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { ɵNAIF_SHELL_REGIONS as NAIF_SHELL_REGIONS } from '@akcelik/naif/core';
 
-/** A result's tone: the dot's colour and the time it stays. */
-export type NaifToastTone = 'ok' | 'info' | 'watch' | 'critical';
+/**
+ * A toast's type (UIStruct `StrctToastType`): the dot's colour and the time
+ * it stays — `success` in `status-ok`, `warning` in `status-watch`,
+ * `critical` in `status-critical`, `info` in the accent.
+ */
+export type NaifToastType = 'info' | 'success' | 'warning' | 'critical';
 
 /** Something to do about the result: "View", "Retry", "Details". */
 export interface NaifToastAction {
@@ -41,18 +45,29 @@ export interface NaifToastAction {
   keepOpen?: boolean;
 }
 
-/** One toast: the result of work the user started (spec §17). */
+/**
+ * How a toast is shown (UIStruct `StrctToastOptions`), with Naif's own
+ * parts after UIStruct's three.
+ */
 export interface NaifToastOptions {
-  tone: NaifToastTone;
-  /** What happened: "Storage rescan completed", "Live migration · 64%". */
-  title: string;
+  /** Its type; `info` by default. */
+  type?: NaifToastType;
+  /**
+   * How long it stays, in ms; 0 keeps it until it is dismissed. Left out,
+   * the spec's time for its type: success and info 6 s, warning 10 s,
+   * critical until dismissed. A toast with an action, and a running job,
+   * never time out (WCAG 2.2.1).
+   */
+  duration?: number;
+  /** A lead-in over the message, at 13/500; the message then goes under it. */
+  title?: string;
   /** A line under it, in the second ink: "4.1 s", "guest is powered off". */
-  meta?: string;
-  /** The object's name, in mono before the meta: "DC2.TnD.VG.01". */
+  description?: string;
+  /** The object's name, in mono before the description: "DC2.TnD.VG.01". */
   object?: string;
   /**
    * One action is a quiet button beside the title; several are a row under
-   * the meta, the first on a plate ("Retry"), the rest quiet ("Details").
+   * the description, the first on a plate ("Retry"), the rest quiet ("Details").
    * A toast with an action never times out: it stays until it is closed or
    * acted on, so no one loses the action to the clock (WCAG 2.2.1).
    */
@@ -65,16 +80,46 @@ export interface NaifToastOptions {
   progress?: number | 'indeterminate';
 }
 
-/** A toast on screen: change it as the job goes on, or close it. */
+/** A toast in the stack (UIStruct `StrctToast`), with Naif's own parts. */
+export interface NaifToast extends Omit<NaifToastOptions, 'type' | 'duration'> {
+  id: number;
+  type: NaifToastType;
+  message: string;
+  /** The time it stays now, in ms; 0 while it stays until dismissed. */
+  duration: number;
+}
+
+/** What `update()` may change: the message, and any option. */
+export type NaifToastChanges = Partial<NaifToastOptions> & { message?: string };
+
+/**
+ * A toast kept in the history after it went (UIStruct `StrctNotification`).
+ * Shares the toast's `id`.
+ */
+export interface NaifNotification {
+  id: number;
+  type: NaifToastType;
+  /** The toast's title; '' when it had none. */
+  title: string;
+  message: string;
+  /** Epoch ms when it was shown. */
+  timestamp: number;
+  read: boolean;
+}
+
+/** The history keeps only the newest this many. */
+export const NAIF_NOTIFICATION_HISTORY_LIMIT = 50;
+
+/** A toast on screen, as an action's `run` gets it: change it, or dismiss it. */
 export interface NaifToastRef {
   readonly id: number;
   /**
    * Change it in place. A running job becomes its result in the same toast,
-   * never in a new one: `update({ tone: 'ok', title: '…completed', progress: undefined })`.
-   * Its time starts again from the new tone.
+   * never in a new one: `update({ type: 'success', message: '…completed', progress: undefined })`.
+   * Its time starts again from the new type.
    */
-  update(changes: Partial<NaifToastOptions>): void;
-  close(): void;
+  update(changes: NaifToastChanges): void;
+  dismiss(): void;
 }
 
 /** The toasts' settings, app-wide: `provideNaifToasts({ … })`. */
@@ -85,8 +130,8 @@ export interface NaifToastsConfig {
    * the function that opens it. Without one the row is words, not a button.
    */
   overflow?: () => void;
-  /** The close button's accessible name; "Dismiss". */
-  closeLabel?: string;
+  /** Every toast's × name; "Dismiss". */
+  dismissLabel?: string;
   /** The row's words; "+N more". */
   moreLabel?: (count: number) => string;
 }
@@ -111,12 +156,13 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
 
 /**
  * One toast, drawn (spec §17): a layer — sheet and mat, no edge — with an
- * 8 px status dot, the title at 13/500, a meta line at 12 in the second ink
- * (the object's name in mono), the action and the ×. A running job draws a
- * 2 px accent line on its bottom edge. `NaifToasts` puts these in the
- * corner; place one yourself only to show it (documentation):
+ * 8 px status dot, the message at 13/500 (under a title, when there is
+ * one), a description at 12 in the second ink (the object's name in mono),
+ * the action and the ×. A running job draws a 2 px accent line on its
+ * bottom edge. `NaifToastService` puts these in the corner; place one
+ * yourself only to show it (documentation):
  *
- *   <naif-toast [toast]="{ tone: 'ok', title: 'Storage rescan completed', object: 'DC2.TnD.VG.01', meta: '4.1 s' }" />
+ *   <naif-toast [toast]="{ type: 'success', message: 'Storage rescan completed', object: 'DC2.TnD.VG.01', description: '4.1 s' }" />
  *
  * `role="status"`, polite; a critical one `role="alert"`. While the job runs
  * the toast is `aria-busy`, so its percentages are not read out — only the
@@ -129,16 +175,19 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
   imports: [NaifButton],
   template: `<span class="naif-toast__dot" aria-hidden="true"></span>
     <div class="naif-toast__text">
-      <p class="naif-toast__title">{{ toast().title }}</p>
-      @if (toast().object || toast().meta) {
-        <p class="naif-toast__meta">
+      <p class="naif-toast__title">{{ toast().title || toast().message }}</p>
+      @if (toast().title && toast().message) {
+        <p class="naif-toast__message">{{ toast().message }}</p>
+      }
+      @if (toast().object || toast().description) {
+        <p class="naif-toast__description">
           @if (toast().object) {
             <span class="naif-toast__object">{{ toast().object }}</span>
           }
-          @if (toast().object && toast().meta) {
+          @if (toast().object && toast().description) {
             ·
           }
-          {{ toast().meta }}
+          {{ toast().description }}
         </p>
       }
       @if (actions().length > 1) {
@@ -148,7 +197,7 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
               naif-button
               size="s"
               [variant]="$first ? 'secondary' : 'quiet'"
-              (click)="acted.emit(a)"
+              (click)="activated.emit(a)"
             >
               {{ a.label }}
             </button>
@@ -162,7 +211,7 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
         class="naif-toast__button"
         variant="quiet"
         size="s"
-        (click)="acted.emit(actions()[0])"
+        (click)="activated.emit(actions()[0])"
       >
         {{ actions()[0].label }}
       </button>
@@ -174,8 +223,8 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
       size="s"
       icon="close"
       iconOnly
-      [attr.aria-label]="closeLabel() || words.dismiss"
-      (click)="dismissed.emit()"
+      [attr.aria-label]="dismissLabel() || words.dismiss"
+      (click)="closed.emit()"
     ></button>
     @if (running()) {
       <span class="naif-toast__track">
@@ -185,7 +234,7 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
           aria-valuemin="0"
           aria-valuemax="100"
           [attr.aria-valuenow]="percent()"
-          [attr.aria-label]="toast().title"
+          [attr.aria-label]="toast().title || toast().message"
           [class.naif-toast__line--indeterminate]="percent() === null"
           [style.width.%]="percent()"
         ></span>
@@ -193,11 +242,11 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
     }`,
   host: {
     class: 'naif-layer naif-toast',
-    '[class.naif-toast--ok]': "toast().tone === 'ok'",
-    '[class.naif-toast--info]': "toast().tone === 'info'",
-    '[class.naif-toast--watch]': "toast().tone === 'watch'",
-    '[class.naif-toast--critical]': "toast().tone === 'critical'",
-    '[attr.role]': "toast().tone === 'critical' ? 'alert' : 'status'",
+    '[class.naif-toast--success]': "type() === 'success'",
+    '[class.naif-toast--info]': "type() === 'info'",
+    '[class.naif-toast--warning]': "type() === 'warning'",
+    '[class.naif-toast--critical]': "type() === 'critical'",
+    '[attr.role]': "type() === 'critical' ? 'alert' : 'status'",
     '[attr.aria-busy]': "running() ? 'true' : null",
   },
   styles: [
@@ -215,14 +264,14 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
         padding-block: 12px;
         padding-inline: 14px 8px;
       }
-      /* The tone's ink: the dot, and the title past the threshold. */
+      /* The type's ink: the dot, and the title past the threshold. */
       .naif-toast {
         --naif-toast-ink: var(--nf-accent);
       }
-      .naif-toast--ok {
+      .naif-toast--success {
         --naif-toast-ink: var(--nf-status-ok);
       }
-      .naif-toast--watch {
+      .naif-toast--warning {
         --naif-toast-ink: var(--nf-status-watch);
       }
       .naif-toast--critical {
@@ -248,11 +297,12 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
         overflow-wrap: anywhere;
       }
       /* Past the threshold the words take the colour (spec §9). */
-      .naif-toast--watch .naif-toast__title,
+      .naif-toast--warning .naif-toast__title,
       .naif-toast--critical .naif-toast__title {
         color: var(--naif-toast-ink);
       }
-      .naif-toast__meta {
+      .naif-toast__message,
+      .naif-toast__description {
         margin: 2px 0 0;
         font: var(--nf-type-small);
         color: var(--nf-text-secondary);
@@ -318,17 +368,18 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
     `,
   ],
 })
-export class NaifToast {
-  /** What it says. */
-  readonly toast = input.required<NaifToastOptions>();
+export class NaifToastItem {
+  /** What it says: the message, and how it is shown. */
+  readonly toast = input.required<NaifToastOptions & { message: string }>();
   /** The ×'s accessible name. Empty: the words' "Dismiss". */
-  readonly closeLabel = input('');
+  readonly dismissLabel = input('');
   protected readonly words = inject(NAIF_TEXT);
   /** The × was pressed. */
-  readonly dismissed = output<void>();
+  readonly closed = output<void>();
   /** An action's button was pressed. */
-  readonly acted = output<NaifToastAction>();
+  readonly activated = output<NaifToastAction>();
 
+  protected readonly type = computed(() => this.toast().type ?? 'info');
   protected readonly actions = computed(() => asList(this.toast().action));
   protected readonly running = computed(() => this.toast().progress !== undefined);
   protected readonly percent = computed(() => {
@@ -337,56 +388,64 @@ export class NaifToast {
   });
 }
 
-/** One toast in the stack, as the outlet reads it. */
-export interface NaifToastItem {
-  readonly id: number;
-  readonly toast: NaifToastOptions;
-  readonly ref: NaifToastRef;
-}
-
 interface Entry {
   readonly id: number;
-  readonly data: WritableSignal<NaifToastOptions>;
+  readonly data: WritableSignal<NaifToastContent>;
   readonly ref: NaifToastRef;
   timer?: ReturnType<typeof setTimeout>;
   deadline?: number;
-  /** Time left while held by the pointer or focus. */
+  /** Time left while held by the pointer, focus or `pause()`. */
   left?: number;
-  readonly holds: Set<'hover' | 'focus'>;
+  readonly holds: Set<'hover' | 'focus' | 'pause'>;
 }
 
+/** A toast's message and options, as an entry holds them. */
+type NaifToastContent = NaifToastOptions & { message: string };
+
 /**
- * Toasts: the result of work the user started — a rescan, a live
- * migration, a remediation — and nothing else (spec §17, CLAUDE.md).
- * Alarms, system events and other people's work are never toasts: they go
- * to the taskbar and the alarm list, so notifications do not tire.
+ * Toasts (UIStruct `StrctToastService`): the result of work the user
+ * started — a rescan, a live migration, a remediation — and nothing else
+ * (spec §17, CLAUDE.md). Alarms, system events and other people's work are
+ * never toasts: they go to the taskbar and the alarm list, so notifications
+ * do not tire.
  *
- *   const t = toasts.show({ tone: 'info', title: 'Live migration · 0%',
- *                           object: 'SQL-PRD-01 → HV-DC2-N01', progress: 0 });
- *   t.update({ title: 'Live migration · 64%', progress: 64 });
- *   t.update({ tone: 'ok', title: 'Live migration completed', meta: '2 m 14 s',
- *              progress: undefined, action: { label: 'View', run: () => … } });
+ *   inject(NaifToastService).success('Storage rescan completed');
+ *   toasts.critical('Remediation failed');
+ *
+ *   const id = toasts.show('Live migration · 0%', { object: 'SQL-PRD-01 → HV-DC2-N01', progress: 0 });
+ *   toasts.update(id, { message: 'Live migration · 64%', progress: 64 });
+ *   toasts.update(id, { type: 'success', message: 'Live migration completed', description: '2 m 14 s',
+ *                       progress: undefined, action: { label: 'View', run: () => … } });
+ *
+ * `show`, `info`, `success`, `warning` and `critical` return the toast's id,
+ * which `update`, `dismiss`, `pause` and `resume` take.
  *
  * In the bottom-right corner, 20 px from the edges, newest on top; three
  * at most, the rest behind a "+N more" row (`NaifToastsConfig.overflow`).
- * ok and info go after `--nf-toast-success` (6 s), watch after
- * `--nf-toast-warning` (10 s); critical stays until closed, and so does a
- * toast with an action (WCAG 2.2.1: its action is never taken away by the
- * clock); a running job stays until it has a result. The pointer over a
- * toast, or focus in it, holds its time.
+ * Without a `duration`, success and info go after `--nf-toast-success`
+ * (6 s), warning after `--nf-toast-warning` (10 s); critical stays until
+ * dismissed. A toast with an action never times out (WCAG 2.2.1: its action
+ * is never taken away by the clock); a running job stays until it has a
+ * result. The pointer over a toast, or focus in it, holds its time; so
+ * does `pause()`, until `resume()`.
+ *
+ * Every toast shown is kept in `history` (the newest
+ * `NAIF_NOTIFICATION_HISTORY_LIMIT`), unread until marked read.
  *
  * The stack (`naif-toast-outlet`) is made on first use, in `<body>`; place
  * one in the app's shell yourself to keep it in the app's theme and
  * language.
  */
 @Injectable({ providedIn: 'root' })
-export class NaifToasts {
+export class NaifToastService {
   private readonly appRef = inject(ApplicationRef);
   private readonly injector = inject(EnvironmentInjector);
   private readonly doc = inject(DOCUMENT);
   private config: NaifToastsConfig = { ...inject(NAIF_TOASTS_CONFIG, { optional: true }) };
   private readonly configured = signal(this.config);
+  /** Oldest first, as UIStruct keeps them. */
   private readonly entries = signal<readonly Entry[]>([]);
+  private readonly recorded = signal<NaifNotification[]>([]);
   private readonly arrived = signal(0);
   private serial = 0;
   /** The stacks there are, the last placed last: that one shows the toasts. */
@@ -395,9 +454,20 @@ export class NaifToasts {
   private made: ComponentRef<NaifToastOutlet> | null = null;
   private gone = false;
 
-  /** The toasts, newest first. */
-  readonly items: Signal<readonly NaifToastItem[]> = computed(() =>
-    this.entries().map((e) => ({ id: e.id, toast: e.data(), ref: e.ref })),
+  /** The toasts, oldest first. */
+  readonly toasts: Signal<NaifToast[]> = computed(() => this.entries().map((e) => this.view(e)));
+  /** Every toast shown, oldest first: the newest `NAIF_NOTIFICATION_HISTORY_LIMIT`. */
+  readonly history: Signal<NaifNotification[]> = this.recorded.asReadonly();
+  /** How many of the history are not read. */
+  readonly unreadCount: Signal<number> = computed(() =>
+    this.recorded().reduce((n, item) => n + (item.read ? 0 : 1), 0),
+  );
+  /**
+   * The toasts and their handles, newest first, as the outlet draws them.
+   * @internal
+   */
+  readonly drawn: Signal<readonly { toast: NaifToast; ref: NaifToastRef }[]> = computed(() =>
+    [...this.entries()].reverse().map((e) => ({ toast: this.view(e), ref: e.ref })),
   );
   /**
    * Counts every toast shown: the outlet raises itself above an open dialog on each.
@@ -410,8 +480,8 @@ export class NaifToasts {
    */
   readonly settings = this.configured.asReadonly();
   /**
-   * @internal The stack that shows the toasts: the one placed last, or the
-   * one made in `<body>`. Any other stack is empty, so no toast shows twice.
+   * The stack that shows the toasts: the one placed last, or the one made
+   * in `<body>`. Any other stack is empty, so no toast shows twice.
    * @internal
    */
   readonly inUse: Signal<NaifToastOutlet | null> = computed(() => this.outlets().at(-1) ?? null);
@@ -430,24 +500,75 @@ export class NaifToasts {
     this.configured.set(this.config);
   }
 
-  /** Show the result of the user's work. */
-  show(options: NaifToastOptions): NaifToastRef {
+  /** Show the result of the user's work; its id. */
+  show(message: string, options: NaifToastOptions = {}): number {
     this.ensureOutlet();
     const id = ++this.serial;
     const ref: NaifToastRef = {
       id,
       update: (changes) => this.update(id, changes),
-      close: () => this.close(id),
+      dismiss: () => this.dismiss(id),
     };
-    const entry: Entry = { id, data: signal({ ...options }), ref, holds: new Set() };
-    this.entries.update((list) => [entry, ...list]);
+    const entry: Entry = { id, data: signal({ ...options, message }), ref, holds: new Set() };
+    this.entries.update((list) => [...list, entry]);
+    this.recorded.update((list) =>
+      [
+        ...list,
+        {
+          id,
+          type: options.type ?? 'info',
+          title: options.title ?? '',
+          message,
+          timestamp: Date.now(),
+          read: false,
+        },
+      ].slice(-NAIF_NOTIFICATION_HISTORY_LIMIT),
+    );
     this.arm(entry);
     this.arrived.update((n) => n + 1);
-    return ref;
+    return id;
+  }
+
+  /** An `info` toast; its id. */
+  info(message: string, duration?: number): number {
+    return this.show(message, { type: 'info', duration });
+  }
+  /** A `success` toast; its id. */
+  success(message: string, duration?: number): number {
+    return this.show(message, { type: 'success', duration });
+  }
+  /** A `warning` toast; its id. */
+  warning(message: string, duration?: number): number {
+    return this.show(message, { type: 'warning', duration });
+  }
+  /** A `critical` toast; its id. It stays until dismissed unless given a `duration`. */
+  critical(message: string, duration?: number): number {
+    return this.show(message, { type: 'critical', duration });
+  }
+
+  /**
+   * Change a toast in place — a running job becomes its result in the same
+   * toast. Its time starts again from its new type.
+   */
+  update(id: number, changes: NaifToastChanges): void {
+    const e = this.find(id);
+    if (!e) return;
+    e.data.update((d) => ({ ...d, ...changes }));
+    this.arm(e);
+  }
+
+  /** Stop a toast's time (WCAG 2.2.1) until `resume()`. */
+  pause(id: number): void {
+    this.hold(id, 'pause', true);
+  }
+
+  /** Let its time go on, with what was left. */
+  resume(id: number): void {
+    this.hold(id, 'pause', false);
   }
 
   /** Close one. */
-  close(id: number): void {
+  dismiss(id: number): void {
     const entry = this.find(id);
     if (!entry) return;
     clearTimeout(entry.timer);
@@ -460,11 +581,26 @@ export class NaifToasts {
     this.entries.set([]);
   }
 
+  /** Mark one of the history read (the id `show` returned). */
+  markRead(id: number): void {
+    this.recorded.update((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n)));
+  }
+
+  /** Mark the whole history read. */
+  markAllRead(): void {
+    this.recorded.update((list) => list.map((n) => (n.read ? n : { ...n, read: true })));
+  }
+
+  /** Empty the history; toasts on screen stay. */
+  clearHistory(): void {
+    this.recorded.set([]);
+  }
+
   /**
    * The pointer is over it, or focus is in it: its time stops; off, it goes on.
    * @internal
    */
-  hold(id: number, by: 'hover' | 'focus', on: boolean): void {
+  hold(id: number, by: 'hover' | 'focus' | 'pause', on: boolean): void {
     const e = this.find(id);
     if (!e) return;
     if (on) {
@@ -476,34 +612,35 @@ export class NaifToasts {
       e.holds.add(by);
     } else {
       e.holds.delete(by);
-      if (!e.holds.size && e.left !== undefined) {
-        const ms = e.left;
-        e.left = undefined;
-        this.start(e, ms);
-      }
+      this.goOn(e);
     }
   }
 
   /**
-   * @internal A toast left the screen while held — pushed behind "+N more",
-   * or its stack went: no pointer or focus leaves an element that is gone,
-   * so its holds let go and its time goes on (K-13).
+   * A toast left the screen while held — pushed behind "+N more", or its
+   * stack went: no pointer or focus leaves an element that is gone, so
+   * those holds let go and its time goes on (K-13). `pause()` stays.
    * @internal
    */
   release(id: number): void {
     const e = this.find(id);
     if (!e?.holds.size) return;
-    e.holds.clear();
-    if (e.left !== undefined) {
-      const ms = e.left;
-      e.left = undefined;
-      this.start(e, ms);
-    }
+    e.holds.delete('hover');
+    e.holds.delete('focus');
+    this.goOn(e);
+  }
+
+  /** With no hold left, the time that was left runs on. */
+  private goOn(e: Entry): void {
+    if (e.holds.size || e.left === undefined) return;
+    const ms = e.left;
+    e.left = undefined;
+    this.start(e, ms);
   }
 
   /**
-   * @internal A stack says it is there. A stack placed in the app (in the
-   * shell) takes over from the one made in `<body>`, which goes.
+   * A stack says it is there. A stack placed in the app (in the shell)
+   * takes over from the one made in `<body>`, which goes.
    * @internal
    */
   attach(outlet: NaifToastOutlet): void {
@@ -512,9 +649,9 @@ export class NaifToasts {
   }
 
   /**
-   * @internal A stack goes (its page or shell went). The one placed before
-   * it shows the toasts again; with none left, toasts still on screen move
-   * to a stack made in `<body>`, so a running job's toast is never lost.
+   * A stack goes (its page or shell went). The one placed before it shows
+   * the toasts again; with none left, toasts still on screen move to a
+   * stack made in `<body>`, so a running job's toast is never lost.
    * @internal
    */
   detach(outlet: NaifToastOutlet): void {
@@ -528,18 +665,27 @@ export class NaifToasts {
     return this.entries().find((e) => e.id === id);
   }
 
-  private update(id: number, changes: Partial<NaifToastOptions>): void {
-    const e = this.find(id);
-    if (!e) return;
-    e.data.update((d) => ({ ...d, ...changes }));
-    this.arm(e);
+  /** The toast as the stack has it: its type, and the time it stays now. */
+  private view(e: Entry): NaifToast {
+    const data = e.data();
+    const toast: NaifToast = {
+      ...data,
+      id: e.id,
+      type: data.type ?? 'info',
+      duration: this.lifetime(data) ?? 0,
+    };
+    return toast;
   }
 
-  /** How long it stays, in ms; null while it runs, when it is critical or offers an action. */
-  private lifetime(toast: NaifToastOptions): number | null {
-    if (toast.progress !== undefined || toast.tone === 'critical' || asList(toast.action).length)
-      return null;
-    return toast.tone === 'watch'
+  /**
+   * How long it stays, in ms; null while it runs, when it offers an action,
+   * when it is given 0, and when it is critical and given no duration.
+   */
+  private lifetime(toast: NaifToastContent): number | null {
+    if (toast.progress !== undefined || asList(toast.action).length) return null;
+    if (typeof toast.duration === 'number') return toast.duration > 0 ? toast.duration : null;
+    if (toast.type === 'critical') return null;
+    return toast.type === 'warning'
       ? this.token('--nf-toast-warning', FALLBACK_MS.warning)
       : this.token('--nf-toast-success', FALLBACK_MS.success);
   }
@@ -554,7 +700,7 @@ export class NaifToasts {
     return m ? parseFloat(m[1]) * (m[2] === 's' ? 1000 : 1) : fallback;
   }
 
-  /** (Re)start its time from its tone. */
+  /** (Re)start its time from its type. */
   private arm(e: Entry): void {
     clearTimeout(e.timer);
     e.timer = undefined;
@@ -567,7 +713,7 @@ export class NaifToasts {
 
   private start(e: Entry, ms: number): void {
     e.deadline = Date.now() + ms;
-    e.timer = setTimeout(() => this.close(e.id), ms);
+    e.timer = setTimeout(() => this.dismiss(e.id), ms);
   }
 
   private ensureOutlet(): void {
@@ -594,10 +740,14 @@ export class NaifToasts {
  * with every new toast so it stays above an open dialog; without the
  * Popover API it is `position: fixed` on `--nf-z-toast`.
  *
- * `NaifToasts` makes one in `<body>` on first use. To keep the toasts in the
- * app's theme and language, place one in the shell instead:
+ * `NaifToastService` makes one in `<body>` on first use. To keep the
+ * toasts in the app's theme and language, place one in the shell instead
+ * (UIStruct `strct-toast-outlet`):
  *
  *   <naif-toast-outlet />
+ *
+ * The stack is a region named "Notifications" (`regionLabel`); each toast
+ * is its own live region. `dismissLabel` names every toast's ×.
  *
  * One stack shows the toasts at a time: the one placed last. A placed stack
  * takes over from the one made in `<body>`; when it goes, the one placed
@@ -612,19 +762,23 @@ export class NaifToasts {
   selector: 'naif-toast-outlet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifToast, NaifButton],
-  template: `<div class="naif-toasts__stack">
-    @for (t of visible(); track t.id) {
+  imports: [NaifToastItem, NaifButton],
+  template: `<div
+    class="naif-toasts__stack"
+    role="region"
+    [attr.aria-label]="regionLabel() || words.notificationsLabel"
+  >
+    @for (t of visible(); track t.toast.id) {
       <naif-toast
         [toast]="t.toast"
-        [closeLabel]="settings().closeLabel ?? 'Dismiss'"
-        (dismissed)="t.ref.close()"
-        (acted)="run(t, $event)"
-        (mouseenter)="hold(t.id, 'hover', true)"
-        (mouseleave)="hold(t.id, 'hover', false)"
-        (focusin)="hold(t.id, 'focus', true)"
-        (focusout)="leave($event, t.id)"
-        [attr.data-naif-toast]="t.id"
+        [dismissLabel]="dismissLabel() || settings().dismissLabel || ''"
+        (closed)="t.ref.dismiss()"
+        (activated)="run(t.ref, $event)"
+        (mouseenter)="hold(t.toast.id, 'hover', true)"
+        (mouseleave)="hold(t.toast.id, 'hover', false)"
+        (focusin)="hold(t.toast.id, 'focus', true)"
+        (focusout)="leave($event, t.toast.id)"
+        [attr.data-naif-toast]="t.toast.id"
       />
     }
     @if (more() > 0) {
@@ -684,7 +838,12 @@ export class NaifToasts {
   ],
 })
 export class NaifToastOutlet {
-  private readonly toasts = inject(NaifToasts);
+  private readonly toasts = inject(NaifToastService);
+  protected readonly words = inject(NAIF_TEXT);
+  /** The stack's name as a region. Empty: the words' "Notifications". */
+  readonly regionLabel = input('');
+  /** Every toast's × name. Empty: the settings' `dismissLabel`, else the words' "Dismiss". */
+  readonly dismissLabel = input('');
   private readonly shell = inject(NAIF_SHELL_REGIONS, { optional: true });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly popover =
@@ -693,8 +852,8 @@ export class NaifToastOutlet {
 
   protected readonly settings = this.toasts.settings;
   /** The toasts, when this is the stack in use; another stack stays empty. */
-  private readonly items: Signal<readonly NaifToastItem[]> = computed(() =>
-    this.toasts.inUse() === this ? this.toasts.items() : [],
+  private readonly items: Signal<readonly { toast: NaifToast; ref: NaifToastRef }[]> = computed(
+    () => (this.toasts.inUse() === this ? this.toasts.drawn() : []),
   );
   protected readonly visible = computed(() => this.items().slice(0, VISIBLE));
   protected readonly more = computed(() => this.items().length - VISIBLE);
@@ -717,7 +876,7 @@ export class NaifToastOutlet {
     let onScreen = new Set<number>();
     const injector = inject(Injector);
     effect(() => {
-      const now = new Set(this.visible().map((t) => t.id));
+      const now = new Set(this.visible().map((t) => t.toast.id));
       const doc = this.host.ownerDocument;
       const focused = doc.activeElement;
       let lostFocus = false;
@@ -786,8 +945,8 @@ export class NaifToastOutlet {
     this.settings().overflow?.();
   }
 
-  protected run(item: NaifToastItem, action: NaifToastAction): void {
-    action.run(item.ref);
-    if (!action.keepOpen) item.ref.close();
+  protected run(ref: NaifToastRef, action: NaifToastAction): void {
+    action.run(ref);
+    if (!action.keepOpen) ref.dismiss();
   }
 }

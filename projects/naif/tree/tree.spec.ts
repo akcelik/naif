@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { NaifProblem } from '@akcelik/naif/state';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifShellNav, NaifShell, NaifShellMain } from '@akcelik/naif/shell';
-import { NaifMenu, NaifMenuItem } from '@akcelik/naif/menu';
+import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/menu';
 import { NaifTree } from './tree';
 import { NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
 import { NaifTreeId, NaifTreeNode } from './tree-model';
@@ -111,13 +111,13 @@ function setup(init: (host: Host) => void = () => undefined) {
 
 /** A tree whose objects have a menu (D-5). */
 @Component({
-  imports: [NaifTree, NaifTreeRowAction, NaifTreeRowMenu, NaifMenu, NaifMenuItem],
+  imports: [NaifTree, NaifTreeRowAction, NaifTreeRowMenu, NaifDropdown, NaifDropdownItem],
   template: `<button id="before">Before</button>
     <naif-tree label="Hosts and clusters" [nodes]="nodes" [(expanded)]="expanded">
       <ng-template naifTreeRowAction let-node>
-        <naif-menu naifTreeRowMenu [context]="node.name">
-          <button naif-menu-item (click)="ran.push('migrate ' + node.id)">Migrate</button>
-        </naif-menu>
+        <naif-dropdown naifTreeRowMenu [title]="node.name">
+          <button naifDropdownItem (click)="ran.push('migrate ' + node.id)">Migrate</button>
+        </naif-dropdown>
       </ng-template>
     </naif-tree>`,
 })
@@ -643,9 +643,9 @@ describe('NaifTree', () => {
       const more = row.querySelector<HTMLButtonElement>('.naif-tree__more')!;
       expect(more.tabIndex, 'the pointer’s way in, never a tab stop').toBe(-1);
       press('F10', { shiftKey: true });
-      const item = el.querySelector<HTMLElement>('[naif-menu-item]')!;
+      const item = el.querySelector<HTMLElement>('[naifDropdownItem]')!;
       expect(document.activeElement, 'the menu took the focus').toBe(item);
-      expect(el.querySelector('naif-menu')?.textContent).toContain('DC2');
+      expect(el.querySelector('.naif-dropdown__panel')?.textContent).toContain('DC2');
       press('Escape');
       expect(document.activeElement, 'back on the tree').toBe(tree);
       press('ContextMenu');
@@ -663,7 +663,7 @@ describe('NaifTree', () => {
       row.querySelector<HTMLButtonElement>('.naif-tree__more')!.click();
       fixture.detectChanges();
       TestBed.tick();
-      expect(el.querySelector('naif-menu')?.textContent).toContain('DC1');
+      expect(el.querySelector('.naif-dropdown__panel')?.textContent).toContain('DC1');
       expect(
         el.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant'),
       ).toBe(row.id);
@@ -685,7 +685,7 @@ describe('NaifTree', () => {
       fixture.detectChanges();
       TestBed.tick();
       expect(event.defaultPrevented).toBe(true);
-      const menu = el.querySelector<HTMLElement>('naif-menu')!;
+      const menu = el.querySelector<HTMLElement>('.naif-dropdown__panel')!;
       expect(menu.textContent).toContain('DC1');
       expect(menu.style.left).toBe('146px');
       expect(menu.style.top).toBe('96px');

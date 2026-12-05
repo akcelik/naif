@@ -5,14 +5,14 @@ import {
   NaifConfirmDialog,
   NaifConfirmObject,
   NaifConfirmOptions,
-  NaifDialog,
-  NaifDialogBody,
-  NaifDialogCloseReason,
-  NaifDialogFooter,
+  NaifModal,
+  NaifModalContent,
+  NaifModalCloseReason,
+  NaifModalFooter,
   NaifField,
   NaifInput,
   NaifSelect,
-  NaifToasts,
+  NaifToastService,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -37,7 +37,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
   note: 'Recorded in the audit log',
 });
 
-/** §17: the dialog, and the confirmation built on it. */
+/** §17: the modal, and the confirmation built on it. */
 @Component({
   selector: 'app-dialog-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,17 +46,17 @@ const shutDown = (count: number): NaifConfirmOptions => ({
     ApiTable,
     NaifButton,
     NaifConfirmDialog,
-    NaifDialog,
-    NaifDialogBody,
-    NaifDialogFooter,
+    NaifModal,
+    NaifModalContent,
+    NaifModalFooter,
     NaifField,
     NaifInput,
     NaifSelect,
   ],
   template: `
-    <section class="component" id="dialog" aria-labelledby="dialog-h">
-      <div class="component__label nf-cetvel" lang="en">§17 · Dialog</div>
-      <h2 id="dialog-h" class="component__title">Pencere ve onay</h2>
+    <section class="component" id="modal" aria-labelledby="modal-h">
+      <div class="component__label nf-cetvel" lang="en">§17 · Modal</div>
+      <h2 id="modal-h" class="component__title">Modal ve onay</h2>
       <p class="component__lead">
         Pencere sayfanın üstüne konmuş daha büyük bir kâğıttır; arkasında sayfa bir perdeyle kararır
         ama bulanıklaşmaz. Onay penceresi bir soru sorar ve cevabı eylemin adıyla verdirir: “OK”
@@ -65,8 +65,9 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Genişlik</b>440 onay · 640 form · 880 sihirbaz; <code>dialog-w-s · m · l</code>; en
-          fazla <code>100vh − 96</code>, yalnız gövde kayar
+          <b>Genişlik</b><code>size</code> sm 440 onay · md 640 form · lg 880 sihirbaz;
+          <code>dialog-w-s · m · l</code>; xl’in token’ı yok, lg çizilir; en fazla
+          <code>100vh − 96</code>, yalnız gövde kayar
         </p>
         <p class="nf-note"><b>Başlık</b>16/600, iç boşluk 18 20; sağda 28 px ×</p>
         <p class="nf-note">
@@ -74,12 +75,18 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           Cancel sonra eylem
         </p>
         <p class="nf-note">
-          <b>Perde</b><code>overlay-scrim</code>, bulanıklık yok; tıklaması yalnız bilgi penceresini
-          kapatır
+          <b>Kapanış</b>× her zaman; Esc ve perde yalnız <code>dismissible</code> pencerede, ya da
+          <code>closeOnEscape</code> · <code>closeOnBackdrop</code> ile tek tek. Onay Esc ile
+          kapanır
         </p>
         <p class="nf-note">
           <b>Odak</b>onayda Cancel, formda ilk alan; içeride döner, kapanınca açana döner
         </p>
+        <p class="nf-note">
+          <b>Perde</b><code>overlay-scrim</code>, bulanıklık yok; <code>variant="glass"</code> düz
+          kâğıt çizilir (K-9)
+        </p>
+        <p class="nf-note"><b>Kaynak</b>spec §17; UIStruct <code>strct-modal</code></p>
       </div>
 
       <app-demo
@@ -141,7 +148,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       <app-demo
         letter="D"
         heading="Form ve bilgi"
-        description="Form penceresi 640 px; odak ilk alana gider, perdeye basmak yarım girdiyi kaybettirmez. Bilgi penceresi salt anlatır: perdeye basmak onu kapatır."
+        description="Form penceresi md, 640 px; odak ilk alana gider. Esc ve perdeye basmak yarım girdiyi kaybettirmez, × ve Cancel kapatır. Bilgi penceresi salt anlatır, dismissible’dır: Esc ve perdeye basmak onu kapatır."
       >
         <ng-template>
           <div class="triggers">
@@ -154,9 +161,10 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ saidForm() }}</p>
 
-          <naif-dialog
+          <naif-modal
             #form
-            heading="Create checkpoint"
+            title="Create checkpoint"
+            size="md"
             [(open)]="formOpen"
             (closed)="formClosed($event)"
           >
@@ -172,28 +180,28 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                 </select>
               </naif-field>
             </div>
-            <naif-dialog-footer note="Recorded in the audit log">
+            <naif-modal-footer note="Recorded in the audit log">
               <button naif-button variant="quiet" (click)="form.close('cancel')">Cancel</button>
               <button naif-button variant="primary" (click)="form.close('action')">
                 Create checkpoint
               </button>
-            </naif-dialog-footer>
-          </naif-dialog>
+            </naif-modal-footer>
+          </naif-modal>
 
-          <naif-dialog heading="About live migration" size="s" dismissable [(open)]="infoOpen">
+          <naif-modal title="About live migration" size="sm" dismissible [(open)]="infoOpen">
             <p>
               Live migration moves a running VM to another node without downtime. Memory is copied
               while the guest runs; the last pages move in a pause of a few milliseconds.
             </p>
             <p>The VM keeps its address, its disks on the CSV and its open connections.</p>
-          </naif-dialog>
+          </naif-modal>
         </ng-template>
       </app-demo>
 
       <app-demo
         letter="E"
         heading="Yalnız açıkken kurulan gövde"
-        description="Gövde naifDialogBody şablonudur: pencere kapalıyken hiçbir şey kurulmaz, her açılışta form boş başlar. Footer formun içinde yazıldı ki Add host formu göndersin; uzun formda gövde kayarken footer gövdenin dibinde durur."
+        description="Gövde naifModalContent şablonudur: pencere kapalıyken hiçbir şey kurulmaz, her açılışta form boş başlar. Footer formun içinde yazıldı ki Add host formu göndersin; uzun formda gövde kayarken footer gövdenin dibinde durur."
       >
         <ng-template>
           <div class="triggers">
@@ -201,13 +209,14 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ saidHost() }}</p>
 
-          <naif-dialog
+          <naif-modal
             #hostDialog
-            heading="Add host to HV-DC2"
+            title="Add host to HV-DC2"
+            size="md"
             [(open)]="hostOpen"
             (closed)="hostClosed($event)"
           >
-            <ng-template naifDialogBody>
+            <ng-template naifModalContent>
               <p>The host joins the cluster at once and takes workloads after validation.</p>
               <form class="form" (submit)="addHost($event, hostDialog)">
                 <naif-field label="Host name" hint="As in DNS: HV-DC2-N05.">
@@ -234,7 +243,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                 <naif-field label="Note" hint="Recorded with the change.">
                   <textarea naif-input name="note" rows="3"></textarea>
                 </naif-field>
-                <naif-dialog-footer note="Recorded in the audit log">
+                <naif-modal-footer note="Recorded in the audit log">
                   <button
                     naif-button
                     type="button"
@@ -244,20 +253,65 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                     Cancel
                   </button>
                   <button naif-button type="submit" variant="primary">Add host</button>
-                </naif-dialog-footer>
+                </naif-modal-footer>
               </form>
             </ng-template>
-          </naif-dialog>
+          </naif-modal>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="F"
+        heading="Sürüklenen pencere, footer yuvası"
+        description="draggable pencere başlığından tutulup kenara çekilir, pencerenin 8 px içinde kalır; × sürüklemeyi başlatmaz, her açılış ortadan başlar. Butonlar naifModalFooter işaretli bir ng-container’da yazıldı; footer bandında durur. Bu pencere yalnız Esc ile kapanır, perdeye basmak kapatmaz."
+      >
+        <ng-template>
+          <div class="triggers">
+            <button naif-button icon="info" (click)="dragOpen.set(true)">
+              Migration settings…
+            </button>
+          </div>
+          <naif-modal
+            title="Live migration settings"
+            size="md"
+            draggable
+            closeOnEscape
+            [(open)]="dragOpen"
+          >
+            <p>
+              Move the window aside to read the cluster behind it. Simultaneous migrations: 2 per
+              node; network LM-10G; performance option SMB.
+            </p>
+            <ng-container naifModalFooter>
+              <button naif-button variant="primary" (click)="dragOpen.set(false)">Done</button>
+            </ng-container>
+          </naif-modal>
         </ng-template>
       </app-demo>
 
       <app-api-table
-        of="NaifDialog"
+        of="NaifModal"
         [rows]="[
           ['open', 'model<boolean>', 'false', 'Açık ya da kapalı; [(open)]'],
-          ['heading', 'string', '—', 'Soru ya da eylem; “Warning”, “Confirm” değil'],
-          ['size', 's | m | l', 'm', '440 · 640 · 880 px'],
-          ['dismissable', 'boolean', 'false', 'Perdeye basmak kapatır; yalnız bilgi penceresi'],
+          [
+            'title',
+            'string',
+            '—',
+            'Soru ya da eylem; yoksa gövdenin ilk başlığı ya da paragrafı adlandırır',
+          ],
+          ['size', 'sm | md | lg | xl', 'sm', '440 · 640 · 880 px; xl lg çizilir'],
+          ['dismissible', 'boolean', 'false', 'Esc ve perde kapatır; yalnız bilgi penceresi'],
+          ['closeOnEscape · closeOnBackdrop', 'boolean | null', 'null', 'null: dismissible’a uyar'],
+          ['hideFooter', 'boolean', 'false', 'Footer’ı gizler'],
+          [
+            'chromeless',
+            'boolean',
+            'false',
+            'Başlık, iç boşluk, footer yok; lg genişlik; sihirbaz',
+          ],
+          ['draggable', 'boolean', 'false', 'Başlıktan sürüklenir; her açılış ortadan'],
+          ['panelClass · backdropClass', 'string', '—', 'Uygulamanın kendi sınıfları'],
+          ['variant', 'solid | glass', 'solid', 'glass düz kâğıt çizilir (K-9)'],
           [
             'initialFocus',
             'string (selector)',
@@ -269,19 +323,25 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           ['inline', 'boolean', 'false', 'Yerinde, kipsiz çizim; yalnız belge ve test için'],
           [
             '(closed)',
-            'NaifDialogCloseReason',
+            'NaifModalCloseReason',
             '—',
             'escape · close-button · scrim · cancel · action · api',
           ],
           ['close(reason?)', 'method', 'api', 'Footer butonları nedenini vererek kapatır'],
           [
-            'naif-dialog-footer',
+            '[naifModalFooter]',
+            'yuva',
+            '—',
+            'Footer bandına yazılan butonlar; ng-container olabilir',
+          ],
+          [
+            'naif-modal-footer',
             'note: string',
             '—',
             'Band; solda not, sağda butonlar. Gövdede (formda) yazılırsa gövdenin dibinde durur',
           ],
           [
-            'ng-template naifDialogBody',
+            'ng-template naifModalContent',
             'şablon',
             '—',
             'Yalnız açıkken kurulan gövde; her açılışta yeniden',
@@ -371,7 +431,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
 })
 export class DialogSection {
   private readonly confirm = inject(NaifConfirm);
-  private readonly toasts = inject(NaifToasts);
+  private readonly toasts = inject(NaifToastService);
 
   protected readonly rows = [
     ['CBS-APP-01', 'HV-DC2-N01', '34%'],
@@ -391,6 +451,7 @@ export class DialogSection {
   protected readonly formOpen = signal(false);
   protected readonly infoOpen = signal(false);
   protected readonly hostOpen = signal(false);
+  protected readonly dragOpen = signal(false);
   protected readonly saidHost = signal('');
   protected checkpointName = 'Before patch 2026-12';
 
@@ -422,28 +483,27 @@ export class DialogSection {
     this.checkpointName = (event.target as HTMLInputElement).value;
   }
 
-  protected addHost(event: Event, dialog: NaifDialog): void {
+  protected addHost(event: Event, dialog: NaifModal): void {
     event.preventDefault();
     const name = new FormData(event.target as HTMLFormElement).get('host');
     this.saidHost.set(`Gönderildi: ${String(name || 'adsız host')}.`);
     dialog.close('action');
   }
 
-  protected hostClosed(reason: NaifDialogCloseReason): void {
+  protected hostClosed(reason: NaifModalCloseReason): void {
     if (reason !== 'action') this.saidHost.set(`Kapandı: ${reason}.`);
   }
 
-  protected formClosed(reason: NaifDialogCloseReason): void {
+  protected formClosed(reason: NaifModalCloseReason): void {
     if (reason !== 'action') {
       this.saidForm.set(`Kapandı: ${reason}.`);
       return;
     }
     this.saidForm.set('Kapandı: action. Sonuç bir toast olarak sağ altta.');
-    this.toasts.show({
-      tone: 'ok',
-      title: 'Checkpoint created',
+    this.toasts.show('Checkpoint created', {
+      type: 'success',
       object: 'SQL-PRD-01',
-      meta: this.checkpointName,
+      description: this.checkpointName,
     });
   }
 }

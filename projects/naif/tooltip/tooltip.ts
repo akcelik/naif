@@ -18,7 +18,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { NaifLayer } from '@akcelik/naif/overlay';
+import { NaifLayer, type NaifPlacement, type NaifSide } from '@akcelik/naif/overlay';
 
 /**
  * The tooltip's look (spec §17): inverse ink — the primary text colour as
@@ -57,6 +57,9 @@ export const NAIF_TOOLTIP_STYLES = `
   .naif-tooltip::before {
     content: '';
     position: absolute;
+  }
+  .naif-tooltip[data-naif-side='above']::before,
+  .naif-tooltip[data-naif-side='below']::before {
     left: 0;
     right: 0;
     height: 6px;
@@ -66,6 +69,18 @@ export const NAIF_TOOLTIP_STYLES = `
   }
   .naif-tooltip[data-naif-side='below']::before {
     bottom: 100%;
+  }
+  .naif-tooltip[data-naif-side='after']::before,
+  .naif-tooltip[data-naif-side='before']::before {
+    top: 0;
+    bottom: 0;
+    width: 6px;
+  }
+  .naif-tooltip[data-naif-side='after']::before {
+    inset-inline-end: 100%;
+  }
+  .naif-tooltip[data-naif-side='before']::before {
+    inset-inline-start: 100%;
   }
   .naif-tooltip--inline {
     position: relative;
@@ -93,10 +108,25 @@ export const NAIF_TOOLTIP_STYLES = `
 })
 class NaifTooltipPanel {}
 
+/**
+ * The side of its element a tooltip opens on (UIStruct's values). `left`
+ * and `right` follow the text direction (K-27): `right` opens after the
+ * element, `left` before it, and under RTL they change places.
+ */
+export type NaifTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
+
+const SIDES: Record<NaifTooltipPosition, NaifSide> = {
+  top: 'above',
+  bottom: 'below',
+  left: 'before',
+  right: 'after',
+};
+
 /** What an anchor's tooltip says, from one source among several. */
 interface Source {
   order: number;
   text: () => string | null | undefined;
+  position?: () => NaifTooltipPosition | null | undefined;
 }
 
 /** An element that has a tooltip, and why it may be showing. */
@@ -166,7 +196,8 @@ function removeToken(el: Element, attr: string, token: string): void {
  *   names it — from the first moment of hover or focus, before it shows.
  *
  * It opens above, centred, 6 px away, and turns below at the top of the
- * screen. In the top layer as a manual popover where the browser has one,
+ * screen; a source may ask for another side (`NaifTooltipPosition`), which
+ * turns to its opposite at the edge in the same way. In the top layer as a manual popover where the browser has one,
  * else `position: fixed` on `--nf-z-tooltip`. For an anchor in an open
  * dialog it moves into that dialog, which a modal one leaves alone of the
  * page as the only part that is not inert. Living in `<body>`, it takes
@@ -215,15 +246,22 @@ export class NaifTooltips implements OnDestroy {
   /**
    * Give `el` a tooltip saying `text()`; empty text says nothing. `order`
    * places this source among others on the same element (lower first).
+   * `position` asks for a side; the first source that asks for one has it,
+   * and with none the tooltip opens above.
    */
-  attach(el: HTMLElement, text: () => string | null | undefined, order = 0): NaifTooltipHandle {
+  attach(
+    el: HTMLElement,
+    text: () => string | null | undefined,
+    order = 0,
+    position?: () => NaifTooltipPosition | null | undefined,
+  ): NaifTooltipHandle {
     let anchor = this.anchors.get(el);
     if (!anchor) {
       anchor = this.listen(el);
       this.anchors.set(el, anchor);
     }
     const a = anchor;
-    const source: Source = { order, text };
+    const source: Source = { order, text, position };
     a.sources = [...a.sources, source].sort((x, y) => x.order - y.order);
     return {
       update: () => this.update(a),
@@ -264,6 +302,19 @@ export class NaifTooltips implements OnDestroy {
       if (t && !words.includes(t)) words.push(t);
     }
     return words.join(' · ');
+  }
+
+  /** Where the tooltip opens for `a`: the first side a source asks for, else above. */
+  private placementOf(a: Anchor | null): NaifPlacement {
+    let side: NaifSide = 'above';
+    for (const s of a?.sources ?? []) {
+      const p = s.position?.();
+      if (p && SIDES[p]) {
+        side = SIDES[p];
+        break;
+      }
+    }
+    return { side, align: 'center', offset: 6 };
   }
 
   private listen(el: HTMLElement): Anchor {
@@ -443,9 +494,12 @@ export class NaifTooltips implements OnDestroy {
     el.id = this.id;
     el.hidden = true;
     this.doc.body.appendChild(el);
+    const placement = () => this.placementOf(this.current);
     this.layer = new NaifLayer(el, {
       anchor: () => this.current?.el,
-      placement: { side: 'above', align: 'center', offset: 6 },
+      get placement() {
+        return placement();
+      },
       // It follows its anchor when the page scrolls; a press elsewhere puts it away.
       closeOnScroll: false,
       dismiss: () => {
@@ -481,7 +535,10 @@ export class NaifTooltips implements OnDestroy {
  * goes in a tooltip, and nothing that is only there. An anchor that is not
  * a control needs `tabindex="0"` so the keyboard reaches it too. An empty
  * text shows nothing. The tooltip is linked with `aria-describedby` while it
- * belongs to the element (see `NaifTooltips`).
+ * belongs to the element (see `NaifTooltips`). It opens above; elsewhere
+ * with `tooltipPosition`:
+ *
+ *   <span tabindex="0" naifTooltip="11:02 UTC" tooltipPosition="right">14:02</span>
  */
 @Directive({
   selector: '[naifTooltip]',
@@ -489,12 +546,20 @@ export class NaifTooltips implements OnDestroy {
 export class NaifTooltip {
   /** The words; empty says nothing. */
   readonly text = input<string | null | undefined>('', { alias: 'naifTooltip' });
+  /** The side it opens on; it turns to the opposite side at the edge of the screen. */
+  readonly tooltipPosition = input<NaifTooltipPosition>('top');
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const tip = inject(NaifTooltips).attach(el, () => this.text());
+    const tip = inject(NaifTooltips).attach(
+      el,
+      () => this.text(),
+      0,
+      () => this.tooltipPosition(),
+    );
     effect(() => {
       this.text();
+      this.tooltipPosition();
       untracked(() => tip.update());
     });
     inject(DestroyRef).onDestroy(() => tip.detach());

@@ -59,8 +59,8 @@ describe('NaifConfirm', () => {
     expect(cancel().textContent?.trim()).toBe('Cancel');
     expect(action().textContent?.trim(), 'the action and its count').toBe('Shut down 2 VMs');
     expect(action().classList, 'irreversible: danger').toContain('naif-button--danger');
-    expect(dialog().classList, 'the confirmation width').toContain('naif-dialog--s');
-    expect(dialog().querySelector('.naif-dialog-footer__note')?.textContent).toBe(
+    expect(dialog().classList, 'the confirmation width').toContain('naif-modal--sm');
+    expect(dialog().querySelector('.naif-modal-footer__note')?.textContent).toBe(
       'Recorded in the audit log',
     );
     cancel().click();
@@ -89,7 +89,7 @@ describe('NaifConfirm', () => {
 
     answer = confirm.confirm(SHUT_DOWN);
     await settle();
-    (dialog().querySelector('[data-naif-dialog-close]') as HTMLButtonElement).click();
+    (dialog().querySelector('[data-naif-modal-close]') as HTMLButtonElement).click();
     await settle();
     expect(await answer, '×').toBe(false);
   });

@@ -4,8 +4,8 @@ import {
   NaifCard,
   NaifCardContext,
   NaifCardMeasure,
-  NaifDialog,
-  NaifDialogFooter,
+  NaifModal,
+  NaifModalFooter,
   NaifIcon,
   NaifList,
   NaifListAction,
@@ -55,8 +55,8 @@ interface Run {
     NaifCard,
     NaifCardContext,
     NaifCardMeasure,
-    NaifDialog,
-    NaifDialogFooter,
+    NaifModal,
+    NaifModalFooter,
     NaifIcon,
     NaifList,
     NaifListAction,
@@ -192,7 +192,7 @@ interface Run {
                 </ul>
               </div>
             </naif-card>
-            <naif-dialog inline heading="Move 3 VMs to HV-DC2-N04?" size="s">
+            <naif-modal inline title="Move 3 VMs to HV-DC2-N04?" size="sm">
               <p class="ask">Each keeps running; memory is copied while the guest works.</p>
               <ul naif-list>
                 @for (v of vms; track v[0]) {
@@ -204,11 +204,11 @@ interface Run {
                   </li>
                 }
               </ul>
-              <naif-dialog-footer>
+              <naif-modal-footer>
                 <button naif-button variant="quiet">Cancel</button>
                 <button naif-button variant="primary">Move 3 VMs</button>
-              </naif-dialog-footer>
-            </naif-dialog>
+              </naif-modal-footer>
+            </naif-modal>
           </div>
         </ng-template>
       </app-demo>

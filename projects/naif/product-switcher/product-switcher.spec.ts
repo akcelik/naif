@@ -60,7 +60,7 @@ function setup(before?: (h: Host) => void) {
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   const chip = () => el.querySelector<HTMLElement>('.naif-product-switcher__chip')!;
-  const menu = () => el.querySelector<HTMLElement>('naif-menu')!;
+  const menu = () => el.querySelector<HTMLElement>('.naif-dropdown__panel')!;
   const line = (id: string) => menu().querySelector<HTMLElement>(`[data-item="${id}"]`)!;
   const settle = () => fixture.detectChanges();
   return { fixture, host: fixture.componentInstance, el, chip, menu, line, settle };
@@ -88,18 +88,18 @@ describe('NaifProductSwitcher', () => {
     expect(radios.length).toBe(4);
     expect(line('recovery').getAttribute('aria-checked')).toBe('true');
     expect(line('compute').getAttribute('aria-checked')).toBe('false');
-    expect(line('recovery').querySelector('.naif-menu-item__check')).toBeTruthy();
-    expect(menu().querySelector('naif-menu-divider'), 'the platform after a line').toBeTruthy();
+    expect(line('recovery').querySelector('.naif-dropdown-item__check')).toBeTruthy();
+    expect(menu().querySelector('naif-dropdown-divider'), 'the platform after a line').toBeTruthy();
     expect(document.activeElement, 'focus on the first line').toBe(line('compute'));
   });
 
   it('gives each line its health under the name, with its state', () => {
     const { line } = setup();
-    const health = line('recovery').querySelector('.naif-menu-item__description')!;
+    const health = line('recovery').querySelector('.naif-dropdown-item__description')!;
     expect(health.tagName).toBe('NAIF-STATUS');
     expect(health.textContent).toContain('2 VMs past RPO');
     expect(health.classList).toContain('naif-status--watch');
-    expect(line('recovery').querySelector('.naif-menu-item__label')!.textContent!.trim()).toBe(
+    expect(line('recovery').querySelector('.naif-dropdown-item__label')!.textContent!.trim()).toBe(
       'Site Recovery',
     );
   });

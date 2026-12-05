@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { NaifMenu, NaifMenuItem } from '@akcelik/naif/menu';
+import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/menu';
 import { NaifProblem } from '@akcelik/naif/state';
 import { NaifStatus } from '@akcelik/naif/status';
 import { NaifDatagrid } from './datagrid';
@@ -78,8 +78,8 @@ const FILTERS: NaifDatagridFilter<Vm>[] = [
     NaifDatagridRowAction,
     NaifDatagridRowMenu,
     NaifDatagridFooter,
-    NaifMenu,
-    NaifMenuItem,
+    NaifDropdown,
+    NaifDropdownItem,
   ],
   template: `
     <naif-datagrid
@@ -121,9 +121,9 @@ const FILTERS: NaifDatagridFilter<Vm>[] = [
       </ng-template>
       @if (withActions()) {
         <ng-template naifDatagridRowAction let-vm>
-          <naif-menu naifDatagridRowMenu [context]="'VM · ' + vm.name">
-            <button naif-menu-item (click)="ran.push('console ' + vm.name)">Open console</button>
-          </naif-menu>
+          <naif-dropdown naifDatagridRowMenu [title]="'VM · ' + vm.name">
+            <button naifDropdownItem (click)="ran.push('console ' + vm.name)">Open console</button>
+          </naif-dropdown>
         </ng-template>
       }
       <span naifDatagridFooter>tick = 70% guardrail</span>
@@ -806,7 +806,7 @@ describe('NaifDatagrid', () => {
       more.click();
       render();
       expect(more.getAttribute('aria-expanded')).toBe('true');
-      const menu = rows()[0].querySelector<HTMLElement>('naif-menu')!;
+      const menu = rows()[0].querySelector<HTMLElement>('.naif-dropdown__panel')!;
       expect(menu.getAttribute('role')).toBe('menu');
       expect(document.activeElement?.textContent?.trim()).toBe('Open console');
       (document.activeElement as HTMLButtonElement).click();
@@ -830,7 +830,7 @@ describe('NaifDatagrid', () => {
         return event;
       };
       expect(right(rows()[1].querySelector('td')!).defaultPrevented).toBe(true);
-      const menu = rows()[1].querySelector<HTMLElement>('naif-menu')!;
+      const menu = rows()[1].querySelector<HTMLElement>('.naif-dropdown__panel')!;
       expect(menu.hidden).toBe(false);
       expect(menu.style.left).toBe('206px');
       expect(menu.style.top).toBe('106px');
@@ -842,7 +842,9 @@ describe('NaifDatagrid', () => {
       expect(menu.hidden).toBe(true);
       expect(document.activeElement).toBe(more);
       // Shift keeps the browser's menu.
-      expect(right(rows()[1].querySelector('td')!, { shiftKey: true }).defaultPrevented).toBe(false);
+      expect(right(rows()[1].querySelector('td')!, { shiftKey: true }).defaultPrevented).toBe(
+        false,
+      );
       expect(menu.hidden).toBe(true);
     });
 
@@ -866,7 +868,7 @@ describe('NaifDatagrid', () => {
       rows()[0].dispatchEvent(event);
       render();
       expect(event.defaultPrevented).toBe(true);
-      const menu = rows()[0].querySelector<HTMLElement>('naif-menu')!;
+      const menu = rows()[0].querySelector<HTMLElement>('.naif-dropdown__panel')!;
       expect(menu.hidden).toBe(false);
       expect(menu.getAttribute('data-naif-side')).toBe('below');
       expect(document.activeElement?.textContent?.trim()).toBe('Open console');

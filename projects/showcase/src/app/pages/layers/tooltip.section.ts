@@ -36,7 +36,8 @@ function moment(at: Date): { short: string; full: string } {
           <b>Mürekkep</b>zemin <code>text-primary</code>, yazı <code>text-inverse</code>, 12/400
         </p>
         <p class="nf-note">
-          <b>Ölçü</b>iç boşluk 4 8; en fazla 280 px; 6 px uzakta, üstte; ok ve paspartu yok
+          <b>Ölçü</b>iç boşluk 4 8; en fazla 280 px; 6 px uzakta, üstte ya da
+          <code>tooltipPosition</code>'ın yanında; ok ve paspartu yok
         </p>
         <p class="nf-note">
           <b>Zaman</b><code>delay-tooltip</code> 400 ms sonra açılır, anında kapanır
@@ -74,7 +75,7 @@ function moment(at: Date): { short: string; full: string } {
       <app-demo
         letter="B"
         heading="Canlı"
-        description="İmleci bekletin ya da Tab ile gelin: 400 ms sonra açılır. İmleç ipucunun üstüne geçebilir; Esc imleci ya da odağı oynatmadan kapatır. Yetkisiz butonun nedeni de bu ipucudur."
+        description="İmleci bekletin ya da Tab ile gelin: 400 ms sonra açılır. İmleç ipucunun üstüne geçebilir; Esc imleci ya da odağı oynatmadan kapatır. Yetkisiz butonun nedeni de bu ipucudur. Saat ipucunu altta, uzun ad yazı yönünde sonra açar."
       >
         <ng-template>
           <div class="live">
@@ -92,12 +93,20 @@ function moment(at: Date): { short: string; full: string } {
             <span class="value value--more" tabindex="0" [naifTooltip]="bytes"
               >{{ gb }} <span class="unit">GB</span></span
             >
-            <span class="value value--more mono" tabindex="0" [naifTooltip]="time.full">{{
-              time.short
-            }}</span>
-            <span class="value value--more name" tabindex="0" [naifTooltip]="longName">{{
-              longName
-            }}</span>
+            <span
+              class="value value--more mono"
+              tabindex="0"
+              [naifTooltip]="time.full"
+              tooltipPosition="bottom"
+              >{{ time.short }}</span
+            >
+            <span
+              class="value value--more name"
+              tabindex="0"
+              [naifTooltip]="longName"
+              tooltipPosition="right"
+              >{{ longName }}</span
+            >
           </div>
         </ng-template>
       </app-demo>
@@ -106,9 +115,15 @@ function moment(at: Date): { short: string; full: string } {
         of="NaifTooltip"
         [rows]="[
           ['[naifTooltip]', 'string', '—', 'Ek bilgi; boşsa ipucu yok'],
+          [
+            'tooltipPosition',
+            'top | bottom | left | right',
+            'top',
+            'Açıldığı yan; left/right yazı yönünde önce/sonra, kenarda karşı yana döner',
+          ],
           ['disabledReason', 'string', '—', 'Button ve tag-add nedeni ipucunda söyler'],
           [
-            'NaifTooltips.attach(el, text, order)',
+            'NaifTooltips.attach(el, text, order, position)',
             'NaifTooltipHandle',
             '—',
             'Bileşenler için; update() ve detach()',

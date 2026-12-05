@@ -1,17 +1,24 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
   NaifButton,
-  NaifContextMenu,
+  NaifCheckbox,
+  NaifContextMenuTrigger,
   NaifIcon,
   NaifList,
   NaifListAction,
   NaifListItem,
   NaifListLead,
   NaifListMeta,
-  NaifMenu,
-  NaifMenuDivider,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownGroup,
+  NaifDropdownItem,
+  NaifDropdownItemAction,
+  NaifDropdownItemDescription,
+  NaifDropdownItemLabel,
+  NaifDropdownTrigger,
   NaifMenuItem,
-  NaifMenuTrigger,
+  NaifMenuService,
   NaifSheet,
   NaifStatus,
   NaifStatusState,
@@ -20,7 +27,7 @@ import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
 
-/** §17's menu: the actions of an object, a sheet laid over the table. */
+/** §17's dropdown: the actions of an object, a sheet laid over the table. */
 @Component({
   selector: 'app-menu-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,12 +35,17 @@ import { SECTION_STYLES } from '../../ui/section.css';
     Demo,
     ApiTable,
     NaifButton,
+    NaifCheckbox,
     NaifIcon,
-    NaifMenu,
-    NaifMenuItem,
-    NaifMenuDivider,
-    NaifMenuTrigger,
-    NaifContextMenu,
+    NaifDropdown,
+    NaifDropdownItem,
+    NaifDropdownItemAction,
+    NaifDropdownItemDescription,
+    NaifDropdownItemLabel,
+    NaifDropdownDivider,
+    NaifDropdownGroup,
+    NaifDropdownTrigger,
+    NaifContextMenuTrigger,
     NaifSheet,
     NaifList,
     NaifListItem,
@@ -43,14 +55,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
     NaifStatus,
   ],
   template: `
-    <section class="component" id="menu" aria-labelledby="menu-h">
-      <div class="component__label nf-cetvel" lang="en">§17 · Menu</div>
-      <h2 id="menu-h" class="component__title">Menü</h2>
+    <section class="component" id="dropdown" aria-labelledby="dropdown-h">
+      <div class="component__label nf-cetvel" lang="en">§17 · Dropdown</div>
+      <h2 id="dropdown-h" class="component__title">Açılır menü</h2>
       <p class="component__lead">
         Bir nesnenin eylemleri, tablonun üstüne konmuş bir kâğıtta. Başta kimin için olduğu yazar;
         eylemler gruplarla ayrılır, tehlikeli olan en sondadır. Yetkisi olmayan eylem saklanmaz:
         soluk durur ve nedenini sağda söyler. İmleç satırı tonlar, klavye içine ince bir çizgi
-        çeker; hiçbir şey yerinden oynamaz.
+        çeker; hiçbir şey yerinden oynamaz. Tetikleyici menünün içine yazılır ya da menüyü adıyla
+        çağırır; menü bir diziden de kurulur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -59,15 +72,17 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <p class="nf-note"><b>Ayırıcı</b><code>line-divider</code>, iki yandan 12 px içeride</p>
         <p class="nf-note">
           <b>Hâller</b>hover <code>surface-hover</code>; klavye içte 1 px <code>accent</code>;
-          tehlikeli <code>status-critical</code>
+          <code>critical</code> öğe <code>status-critical</code>
         </p>
         <p class="nf-note">
-          <b>Yetkisiz</b><code>aria-disabled</code>, <code>text-disabled</code>; gerekçe sağda,
-          odaklanabilir
+          <b>Yetkisiz</b><code>aria-disabled</code>, <code>text-disabled</code>; gerekçe (<code
+            >disabledReason</code
+          >
+          ya da <code>hint</code>) sağda, odaklanabilir
         </p>
         <p class="nf-note">
           <b>Klavye</b>↑ ↓ döner · Home End · harf · Enter çalıştırır · Esc kapatır, odak
-          tetikleyiciye · → alt menü, ← geri
+          tetikleyiciye · → alt menü ya da ikinci eylem, ← geri · Delete ikinci eylem
         </p>
         <p class="nf-note">
           <b>Sağ tık</b>aynı menü imleçte; paspartunun köşesi imlece değer, kenarda öbür yana döner.
@@ -75,6 +90,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Tarayıcının</b>seçili metinde, alanda ve Shift'le sağ tıkta tarayıcının menüsü kalır
+        </p>
+        <p class="nf-note">
+          <b>Kaynak</b>spec §17; UIStruct <code>strct-dropdown</code>,
+          <code>StrctMenuService</code>, <code>[strctContextMenu]</code>
         </p>
       </div>
 
@@ -102,18 +121,24 @@ import { SECTION_STYLES } from '../../ui/section.css';
               }
             </div>
             <div class="stage__menu">
-              <naif-menu inline context="VM · SQL-PRD-01">
-                <button naif-menu-item icon="console" shortcut="Ctrl+↵">Open console</button>
-                <button naif-menu-item icon="migrate" data-naif-state="hover">Live migrate…</button>
-                <button naif-menu-item icon="ckpt" data-naif-state="focus">
+              <naif-dropdown inline title="VM · SQL-PRD-01">
+                <naif-dropdown-item icon="console" shortcut="Ctrl+↵"
+                  >Open console</naif-dropdown-item
+                >
+                <naif-dropdown-item icon="migrate" data-naif-state="hover">
+                  Live migrate…
+                </naif-dropdown-item>
+                <naif-dropdown-item icon="ckpt" data-naif-state="focus">
                   Create checkpoint
-                </button>
-                <naif-menu-divider />
-                <button naif-menu-item icon="tune">Apply IS policy</button>
-                <naif-menu-divider />
-                <button naif-menu-item icon="power" danger>Shut down…</button>
-                <button naif-menu-item icon="stop" disabledReason="operator only">Turn off</button>
-              </naif-menu>
+                </naif-dropdown-item>
+                <naif-dropdown-divider />
+                <naif-dropdown-item icon="tune">Apply IS policy</naif-dropdown-item>
+                <naif-dropdown-divider />
+                <naif-dropdown-item icon="power" critical>Shut down…</naif-dropdown-item>
+                <naif-dropdown-item icon="stop" disabledReason="operator only">
+                  Turn off
+                </naif-dropdown-item>
+              </naif-dropdown>
             </div>
           </div>
         </ng-template>
@@ -122,26 +147,25 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="B"
         heading="Öğenin hâlleri"
-        description="Dinlenen, imlecin altındaki, klavyenin odakladığı, tehlikeli, yetkisiz ve sağında kısayol ya da not taşıyan öğe. İçerik hiçbir hâlde yerinden oynamaz."
+        description="Dinlenen, imlecin altındaki, klavyenin odakladığı, tehlikeli, yetkisiz ve sağında kısayol ya da hint taşıyan öğe. İçerik hiçbir hâlde yerinden oynamaz."
       >
         <ng-template>
           <div class="states">
             @for (s of states; track s.id) {
               <div class="state">
                 <p class="nf-label state__name" lang="tr">{{ s.label }}</p>
-                <naif-menu inline [attr.aria-label]="s.label">
-                  <button
-                    naif-menu-item
+                <naif-dropdown inline [ariaLabel]="s.label">
+                  <naif-dropdown-item
                     [icon]="s.icon"
-                    [danger]="s.danger"
+                    [critical]="s.critical"
                     [disabledReason]="s.reason"
                     [shortcut]="s.shortcut"
-                    [note]="s.note"
+                    [hint]="s.hint"
                     [attr.data-naif-state]="s.force"
                   >
                     {{ s.words }}
-                  </button>
-                </naif-menu>
+                  </naif-dropdown-item>
+                </naif-dropdown>
               </div>
             }
           </div>
@@ -151,7 +175,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="C"
         heading="Canlı"
-        description="Gerçek bir menü. Tıklayın ya da odaklayıp ↓'ye basın: odak ilk öğeye gider. Live migrate to → ile ya da imleçle yanında bir alt menü açar; ← ve Esc geri götürür. Bir eylem çalışınca menü kapanır, odak tetikleyiciye döner."
+        description="Gerçek menüler. ⋯ menüyü adıyla çağırır; Actions · 3 VMs UIStruct’taki gibi menünün içine yazıldı ve align=end ile menüyü kendi sonuna hizalar. Tıklayın ya da odaklayıp ↓'ye basın: odak ilk öğeye gider. Live migrate to → ile ya da imleçle yanında bir alt menü açar; ← ve Esc geri götürür. Bir eylem çalışınca menü kapanır, odak tetikleyiciye döner."
       >
         <ng-template>
           <div class="live">
@@ -161,64 +185,66 @@ import { SECTION_STYLES } from '../../ui/section.css';
               icon="more"
               iconOnly
               aria-label="Actions for SQL-PRD-01"
-              [naifMenuTrigger]="actions"
+              [naifDropdownTrigger]="actions"
             ></button>
-            <button naif-button icon="chev-d" iconPosition="end" [naifMenuTrigger]="bulk">
-              Actions · 3 VMs
-            </button>
+            <naif-dropdown align="end" title="3 VMs">
+              <button naif-button icon="chev-d" iconPosition="end" naifDropdownTrigger>
+                Actions · 3 VMs
+              </button>
+              <naif-dropdown-item icon="start" (click)="ran('Start 3 VMs')"
+                >Start</naif-dropdown-item
+              >
+              <naif-dropdown-item icon="ckpt" (click)="ran('Create 3 checkpoints')">
+                Create checkpoint
+              </naif-dropdown-item>
+              <naif-dropdown-divider />
+              <naif-dropdown-item icon="power" critical (click)="ran('Shut down 3 VMs…')">
+                Shut down…
+              </naif-dropdown-item>
+            </naif-dropdown>
             <p class="live__last" aria-live="polite">
               <span class="live__key" lang="tr">Son eylem</span>
               <span class="mono">{{ last() }}</span>
             </p>
           </div>
-          <naif-menu #actions context="VM · SQL-PRD-01">
-            <button naif-menu-item icon="console" shortcut="Ctrl+↵" (click)="ran('Open console')">
+          <naif-dropdown #actions title="VM · SQL-PRD-01">
+            <naif-dropdown-item icon="console" shortcut="Ctrl+↵" (click)="ran('Open console')">
               Open console
-            </button>
-            <button naif-menu-item icon="migrate" [naifSubmenu]="hosts">Live migrate to</button>
-            <button naif-menu-item icon="ckpt" (click)="ran('Create checkpoint')">
+            </naif-dropdown-item>
+            <naif-dropdown-item icon="migrate" [naifSubmenu]="hosts"
+              >Live migrate to</naif-dropdown-item
+            >
+            <naif-dropdown-item icon="ckpt" (click)="ran('Create checkpoint')">
               Create checkpoint
-            </button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="tune" (click)="ran('Apply IS policy')">
+            </naif-dropdown-item>
+            <naif-dropdown-divider />
+            <naif-dropdown-item icon="tune" (click)="ran('Apply IS policy')">
               Apply IS policy
-            </button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="power" danger (click)="ran('Shut down…')">
+            </naif-dropdown-item>
+            <naif-dropdown-divider />
+            <naif-dropdown-item icon="power" critical (click)="ran('Shut down…')">
               Shut down…
-            </button>
-            <button
-              naif-menu-item
+            </naif-dropdown-item>
+            <naif-dropdown-item
               icon="stop"
               disabledReason="operator only"
               (click)="ran('Turn off')"
             >
               Turn off
-            </button>
-          </naif-menu>
-          <naif-menu #hosts aria-label="Live migrate to">
+            </naif-dropdown-item>
+          </naif-dropdown>
+          <naif-dropdown #hosts ariaLabel="Live migrate to">
             @for (h of targets; track h.name) {
-              <button
-                naif-menu-item
+              <naif-dropdown-item
                 icon="host"
                 [disabledReason]="h.reason"
-                [note]="h.note"
+                [hint]="h.hint"
                 (click)="ran('Live migrate to ' + h.name)"
               >
                 {{ h.name }}
-              </button>
+              </naif-dropdown-item>
             }
-          </naif-menu>
-          <naif-menu #bulk context="3 VMs">
-            <button naif-menu-item icon="start" (click)="ran('Start 3 VMs')">Start</button>
-            <button naif-menu-item icon="ckpt" (click)="ran('Create 3 checkpoints')">
-              Create checkpoint
-            </button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="power" danger (click)="ran('Shut down 3 VMs…')">
-              Shut down…
-            </button>
-          </naif-menu>
+          </naif-dropdown>
         </ng-template>
       </app-demo>
 
@@ -248,7 +274,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                     iconOnly
                     naifListAction
                     [attr.aria-label]="'Actions for ' + vm.name"
-                    [naifMenuTrigger]="vmMenu"
+                    [naifDropdownTrigger]="vmMenu"
                     (click)="vmShown.set(vm.name)"
                     (keydown)="vmShown.set(vm.name)"
                   ></button>
@@ -260,45 +286,183 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <span class="live__key" lang="tr">Son eylem</span>
             <span class="mono">{{ last() }}</span>
           </p>
-          <naif-menu #vmMenu [context]="'VM · ' + vmShown()">
-            <button naif-menu-item icon="console" (click)="ran('Open console · ' + vmShown())">
+          <naif-dropdown #vmMenu [title]="'VM · ' + vmShown()">
+            <naif-dropdown-item icon="console" (click)="ran('Open console · ' + vmShown())">
               Open console
-            </button>
-            <button naif-menu-item icon="ckpt" (click)="ran('Create checkpoint · ' + vmShown())">
+            </naif-dropdown-item>
+            <naif-dropdown-item icon="ckpt" (click)="ran('Create checkpoint · ' + vmShown())">
               Create checkpoint
-            </button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="power" danger (click)="ran('Shut down… · ' + vmShown())">
+            </naif-dropdown-item>
+            <naif-dropdown-divider />
+            <naif-dropdown-item icon="power" critical (click)="ran('Shut down… · ' + vmShown())">
               Shut down…
+            </naif-dropdown-item>
+          </naif-dropdown>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="E"
+        heading="Diziden menü"
+        description="Menü bir NaifMenuItem dizisinden kurulur: NaifMenuService.open bir butonun yanında, [naifContextMenu] sağ tıkta imleçte açar. children alt menüdür, divider ayırıcı, disabled ile hint gerekçe; seçilen öğenin action’ı veriyle çalışır, (menuSelect) hangisi olduğunu söyler."
+      >
+        <ng-template>
+          <div class="live">
+            <button naif-button icon="chev-d" iconPosition="end" (click)="openData($event)">
+              Host actions
             </button>
-          </naif-menu>
+            <p
+              class="target"
+              tabindex="0"
+              [naifContextMenu]="hostItems"
+              [naifContextMenuData]="'HV-DC2-N03'"
+              (menuSelect)="ran('menuSelect · ' + $event.label)"
+            >
+              HV-DC2-N03 · sağ tıklayın
+            </p>
+            <p class="live__last" aria-live="polite">
+              <span class="live__key" lang="tr">Son eylem</span>
+              <span class="mono">{{ last() }}</span>
+            </p>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="F"
+        heading="Gruplar, ikinci satır, ikinci eylem"
+        description="naif-dropdown-group adlı bir grup kurar; adı LABEL’dır, ok tuşları üstünden geçer. naifDropdownItemLabel ile işaretli ad ikinci satırdan önce okunur. Kayıtlı görünümün sonunda ikinci bir eylem durur: tıklaması kendinedir, öğe çalışmaz ve menü kapanmaz; → ile ona varılır, Delete ona basar."
+      >
+        <ng-template>
+          <naif-dropdown inline ariaLabel="Views">
+            <naif-dropdown-group label="Saved views">
+              @for (v of views(); track v.name) {
+                <naif-dropdown-item icon="filter" (click)="ran('Open view · ' + v.name)">
+                  <span naifDropdownItemLabel>{{ v.name }}</span>
+                  <span naifDropdownItemDescription>{{ v.said }}</span>
+                  <button
+                    naif-button
+                    naifDropdownItemAction
+                    variant="ghost"
+                    size="s"
+                    icon="trash"
+                    iconOnly
+                    [attr.aria-label]="'Delete the view ' + v.name"
+                    (click)="forget(v.name)"
+                  ></button>
+                </naif-dropdown-item>
+              }
+            </naif-dropdown-group>
+            <naif-dropdown-group label="Create">
+              <naif-dropdown-item icon="plus" (click)="ran('Save the view')">
+                Save the current view…
+              </naif-dropdown-item>
+            </naif-dropdown-group>
+          </naif-dropdown>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="G"
+        heading="Popover: denetimler taşıyan menü"
+        description="popover ile panel eylem değil denetim taşır: role=dialog, adı popoverLabel; içine basmak kapatmaz, ok tuşları denetimlerindir; Esc, tetikleyici ve dışarı basmak kapatır."
+      >
+        <ng-template>
+          <naif-dropdown popover popoverLabel="Alarm filters">
+            <button naif-button icon="filter" naifDropdownTrigger>Filters</button>
+            <div class="filters">
+              <naif-checkbox [(checked)]="onlyCritical">Only critical</naif-checkbox>
+              <naif-checkbox [(checked)]="onlyMine">Only my objects</naif-checkbox>
+            </div>
+          </naif-dropdown>
+          <p class="said" lang="tr" aria-live="polite">
+            Süzgeç: {{ onlyCritical() ? 'yalnız critical' : 'hepsi' }} ·
+            {{ onlyMine() ? 'benim nesnelerim' : 'tüm nesneler' }}
+          </p>
         </ng-template>
       </app-demo>
 
       <app-api-table
-        of="NaifMenu"
+        of="NaifDropdown"
         [rows]="[
-          ['naif-menu', 'component', '—', 'Panel: role=menu, sheet + paspartu'],
-          ['context', 'string', '—', 'LABEL satırı: VM · SQL-PRD-01, 3 VMs; menünün adı'],
-          ['placement', 'NaifPlacement', 'below · start', 'Alt menü after tarafında açılır'],
+          [
+            'naif-dropdown',
+            'component',
+            '—',
+            'Panel: role=menu, sheet + paspartu; tetikleyici içine yazılabilir',
+          ],
+          ['title', 'string', '—', 'LABEL satırı: VM · SQL-PRD-01, 3 VMs; menünün adı'],
+          ['ariaLabel', 'string', '—', 'Başlık yoksa ad; HTML aria-label da okunur'],
+          ['align', 'start | end', 'start', 'Tetikleyicinin başına ya da sonuna hizalar'],
+          ['placement', 'NaifPlacement', 'below · align', 'Alt menü after tarafında açılır'],
+          ['popover', 'boolean', 'false', 'Denetim paneli: role=dialog, içine basmak kapatmaz'],
+          ['popoverLabel', 'string', '—', 'Popover’ın adı; yoksa tetikleyici adlandırır'],
+          ['focusable', 'boolean', 'false', 'Popover’da öğeler sekme durağı olur'],
           ['inline', 'boolean', 'false', 'Sayfa akışında açık; belge ve test için'],
+          ['open', 'Signal<boolean>', 'false', 'Açık mı; salt okunur'],
+          [
+            'toggle() · openMenu() · close(restoreFocus?)',
+            'method',
+            '—',
+            'Tetikleyiciden açar, kapatır',
+          ],
+          [
+            'openFrom(anchor) · openAt(opener, point)',
+            'method',
+            '—',
+            'Bir öğenin yanında, bir noktada',
+          ],
           ['(opened) / (closed)', 'output', '—', 'Açıldı / kapandı'],
-          ['[naifMenuTrigger]', 'NaifMenu', '—', 'aria-haspopup, aria-expanded, aria-controls'],
-          ['button[naif-menu-item]', 'component', '—', 'role=menuitem; (click) eylemdir'],
+          [
+            '[naifDropdownTrigger]',
+            'NaifDropdown | boş',
+            '—',
+            'İçeride boş, dışarıda menünün adıyla; aria-haspopup, aria-expanded, aria-controls',
+          ],
+          [
+            'naif-dropdown-item · a[naifDropdownItem] · button[naifDropdownItem]',
+            'component',
+            '—',
+            'role=menuitem; (click) eylemdir; Enter ve Space çalıştırır',
+          ],
           ['icon', 'ikon adı', '—', '14 px, yazıdan 10 px önce'],
-          ['shortcut / note', 'string', '—', 'Sağda, 12 px; kısayol mono'],
-          ['danger', 'boolean', 'false', 'status-critical yazı ve ikon'],
+          ['shortcut · hint', 'string', '—', 'Sağda, 12 px; kısayol mono; hint tanımdır'],
+          ['critical', 'boolean', 'false', 'status-critical yazı ve ikon'],
           ['disabledReason', 'string', '—', 'aria-disabled + gerekçe sağda; odaklanabilir'],
-          ['disabled', 'boolean', 'false', 'Gerekçesiz pasif; yine aria-disabled'],
-          ['[naifSubmenu]', 'NaifMenu', '—', 'Yanında açılan alt menü; tek seviye'],
-          ['naif-menu-divider', 'component', '—', 'role=separator; line-divider, 12 px içeride'],
+          ['disabled', 'boolean', 'false', 'Pasif; gerekçesi hint’te'],
+          ['selected', 'boolean | null', 'null', 'Bağlanırsa menuitemradio; seçilen 500 ve ✓'],
+          ['[naifSubmenu]', 'NaifDropdown', '—', 'Yanında açılan alt menü'],
+          [
+            '[naifDropdownItemIcon] · Label · Description · Action',
+            'yuva',
+            '—',
+            'İkon (tone çizilmez), ad, ikinci satır, ikinci eylem',
+          ],
+          ['naif-dropdown-group', 'label: string', '—', 'role=group; adı LABEL'],
+          [
+            'naif-dropdown-divider',
+            'component',
+            '—',
+            'role=separator; line-divider, 12 px içeride',
+          ],
           [
             '[naifContextMenu]',
-            'NaifMenu | null',
+            'NaifMenuItem[] | NaifDropdown | null',
             '—',
-            'Sağ tıkta imleçte, Shift+F10 ve Menu tuşunda yanında açar',
+            'Sağ tıkta imleçte, Shift+F10 ve Menu tuşunda yanında; [naifContextMenuData], (menuSelect)',
           ],
-          ['openAt(opener, point)', 'method', '—', 'Bir noktada açar; odak kapanınca openera'],
+          [
+            'NaifMenuService.open',
+            'NaifMenuOpenOptions',
+            '—',
+            'items, anchor | x · y, placement, offset, data, onSelect; tek menü',
+          ],
+          [
+            'NaifMenuItem',
+            'interface',
+            '—',
+            'label, icon, critical, disabled, hint, divider, children, action, data',
+          ],
         ]"
       />
     </section>
@@ -393,6 +557,23 @@ import { SECTION_STYLES } from '../../ui/section.css';
         text-transform: uppercase;
         color: var(--nf-text-tertiary);
       }
+      .target {
+        margin: 0;
+        padding: 6px 12px;
+        background: var(--nf-fill-plate);
+        font: var(--nf-type-mono);
+        color: var(--nf-text-secondary);
+      }
+      .filters {
+        display: grid;
+        gap: 12px;
+      }
+      .said {
+        min-height: 1.4em;
+        margin: 14px 0 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
       code {
         font: var(--nf-type-mono);
       }
@@ -405,6 +586,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
   ],
 })
 export class MenuSection {
+  private readonly menus = inject(NaifMenuService);
+
   protected readonly rows = [
     ['CBS-APP-01', 'HV-DC2-N01', '34%'],
     ['SQL-PRD-01', 'HV-DC2-N03', '71%'],
@@ -417,123 +600,102 @@ export class MenuSection {
     ['DC-ADM-01', 'HV-DC2-N03', '9%'],
   ];
   protected readonly states = [
-    {
-      id: 'rest',
-      label: 'Dinlenme',
-      words: 'Open console',
-      icon: 'console',
-      force: null,
-      danger: false,
-      reason: '',
-      shortcut: '',
-      note: '',
-    },
-    {
-      id: 'hover',
-      label: 'Hover',
-      words: 'Open console',
-      icon: 'console',
-      force: 'hover',
-      danger: false,
-      reason: '',
-      shortcut: '',
-      note: '',
-    },
+    { id: 'rest', label: 'Dinlenme', words: 'Open console', icon: 'console', force: null },
+    { id: 'hover', label: 'Hover', words: 'Open console', icon: 'console', force: 'hover' },
     {
       id: 'focus',
       label: 'Klavye odağı',
       words: 'Open console',
       icon: 'console',
       force: 'focus',
-      danger: false,
-      reason: '',
-      shortcut: '',
-      note: '',
     },
+    { id: 'critical', label: 'Tehlikeli', words: 'Shut down…', icon: 'power', critical: true },
     {
-      id: 'danger',
-      label: 'Tehlikeli',
-      words: 'Shut down…',
-      icon: 'power',
-      force: null,
-      danger: true,
-      reason: '',
-      shortcut: '',
-      note: '',
-    },
-    {
-      id: 'danger-hover',
+      id: 'critical-hover',
       label: 'Tehlikeli · hover',
       words: 'Shut down…',
       icon: 'power',
       force: 'hover',
-      danger: true,
-      reason: '',
-      shortcut: '',
-      note: '',
+      critical: true,
     },
-    {
-      id: 'off',
-      label: 'Yetkisiz',
-      words: 'Turn off',
-      icon: 'stop',
-      force: null,
-      danger: false,
-      reason: 'operator only',
-      shortcut: '',
-      note: '',
-    },
+    { id: 'off', label: 'Yetkisiz', words: 'Turn off', icon: 'stop', reason: 'operator only' },
     {
       id: 'off-focus',
       label: 'Yetkisiz · odak',
       words: 'Turn off',
       icon: 'stop',
       force: 'focus',
-      danger: false,
       reason: 'operator only',
-      shortcut: '',
-      note: '',
     },
-    {
-      id: 'key',
-      label: 'Kısayol',
-      words: 'Open console',
-      icon: 'console',
-      force: null,
-      danger: false,
-      reason: '',
-      shortcut: 'Ctrl+↵',
-      note: '',
-    },
-    {
-      id: 'note',
-      label: 'Not',
-      words: 'Live migrate…',
-      icon: 'migrate',
-      force: null,
-      danger: false,
-      reason: '',
-      shortcut: '',
-      note: '2 hosts ready',
-    },
-  ];
+    { id: 'key', label: 'Kısayol', words: 'Open console', icon: 'console', shortcut: 'Ctrl+↵' },
+    { id: 'hint', label: 'Hint', words: 'Live migrate…', icon: 'migrate', hint: '2 hosts ready' },
+  ].map((s) => ({ force: null, critical: false, reason: '', shortcut: '', hint: '', ...s }));
   protected readonly targets = [
-    { name: 'HV-DC2-N01', reason: '', note: '' },
-    { name: 'HV-DC2-N02', reason: '', note: 'least loaded' },
-    { name: 'HV-DC2-N03', reason: 'current host', note: '' },
-    { name: 'HV-DC2-N04', reason: 'drained', note: '' },
+    { name: 'HV-DC2-N01', reason: '', hint: '' },
+    { name: 'HV-DC2-N02', reason: '', hint: 'least loaded' },
+    { name: 'HV-DC2-N03', reason: 'current host', hint: '' },
+    { name: 'HV-DC2-N04', reason: 'drained', hint: '' },
   ];
   protected readonly last = signal('—');
-  protected readonly vms: { name: string; state: NaifStatusState; said: string; host: string }[] =
-    [
-      { name: 'SQL-PRD-01', state: 'ok', said: 'Running', host: 'HV-DC2-N04' },
-      { name: 'WEB-03', state: 'ok', said: 'Running', host: 'HV-DC2-N02' },
-      { name: 'BUILD-11', state: 'info', said: 'Off', host: 'HV-DC2-N01' },
-    ];
+  protected readonly vms: { name: string; state: NaifStatusState; said: string; host: string }[] = [
+    { name: 'SQL-PRD-01', state: 'ok', said: 'Running', host: 'HV-DC2-N04' },
+    { name: 'WEB-03', state: 'ok', said: 'Running', host: 'HV-DC2-N02' },
+    { name: 'BUILD-11', state: 'info', said: 'Off', host: 'HV-DC2-N01' },
+  ];
   /** The VM whose row opened the shared menu. */
   protected readonly vmShown = signal('SQL-PRD-01');
 
+  /** A host's actions, as data. */
+  protected readonly hostItems: NaifMenuItem[] = [
+    { label: 'Pause node', icon: 'pause', action: (d) => this.ran(`Pause node · ${d}`) },
+    {
+      label: 'Drain roles',
+      icon: 'migrate',
+      children: [
+        {
+          label: 'To the least loaded',
+          action: (d) => this.ran(`Drain to the least loaded · ${d}`),
+        },
+        { label: 'To HV-DC2-N04', action: (d) => this.ran(`Drain to HV-DC2-N04 · ${d}`) },
+      ],
+    },
+    { divider: true },
+    {
+      label: 'Evict from cluster',
+      icon: 'trash',
+      critical: true,
+      action: (d) => this.ran(`Evict… · ${d}`),
+    },
+    {
+      label: 'Update firmware',
+      icon: 'refresh',
+      disabled: true,
+      hint: 'drain the node first',
+    },
+  ];
+
+  protected readonly onlyCritical = signal(false);
+  protected readonly onlyMine = signal(false);
+  protected readonly views = signal([
+    { name: 'Last week’s alarms', said: '12 alarms · DC2' },
+    { name: 'Hosts in maintenance', said: '2 hosts' },
+  ]);
+
   protected ran(action: string): void {
     this.last.set(action);
+  }
+
+  protected openData(event: MouseEvent): void {
+    this.menus.open({
+      anchor: event.currentTarget as HTMLElement,
+      placement: 'bottom-start',
+      items: this.hostItems,
+      data: 'HV-DC2-N03',
+    });
+  }
+
+  protected forget(name: string): void {
+    this.views.update((views) => views.filter((v) => v.name !== name));
+    this.ran(`Delete view · ${name}`);
   }
 }

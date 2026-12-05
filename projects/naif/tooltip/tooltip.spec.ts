@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifTooltip, NaifTooltips } from './tooltip';
+import { NaifTooltip, NaifTooltipPosition, NaifTooltips } from './tooltip';
 
 @Component({
   imports: [NaifTooltip, NaifButton],
@@ -295,5 +295,99 @@ describe('NaifTooltip', () => {
     vi.advanceTimersByTime(400);
     fixture.destroy();
     expect(tips.isShown).toBe(false);
+  });
+});
+
+@Component({
+  imports: [NaifTooltip, NaifButton],
+  template: `
+    <button id="pos" naifTooltip="11:02 UTC" [tooltipPosition]="side()">14:02</button>
+    <button id="rtl" style="direction: rtl" naifTooltip="UTC" tooltipPosition="right">RTL</button>
+    <button
+      id="reason"
+      naif-button
+      naifTooltip="Shut down"
+      tooltipPosition="bottom"
+      disabledReason="Requires Compute Operator role"
+    >
+      Shut down
+    </button>
+  `,
+})
+class Positioned {
+  side = signal<NaifTooltipPosition>('top');
+}
+
+describe('NaifTooltip, tooltipPosition (UIStruct)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  function place() {
+    const fixture = TestBed.createComponent(Positioned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const $ = (id: string) => {
+      const b = el.querySelector<HTMLElement>(`#${id}`)!;
+      // In the middle of the screen: every side has room.
+      b.getBoundingClientRect = () => new DOMRect(400, 300, 80, 24);
+      return b;
+    };
+    return { fixture, host: fixture.componentInstance, $, tips: TestBed.inject(NaifTooltips) };
+  }
+
+  it('opens on the side it asks for, above by default', () => {
+    const { fixture, host, $, tips } = place();
+    const pos = $('pos');
+    const sides: [NaifTooltipPosition, string][] = [
+      ['top', 'above'],
+      ['bottom', 'below'],
+      ['left', 'before'],
+      ['right', 'after'],
+    ];
+    for (const [asked, side] of sides) {
+      host.side.set(asked);
+      fixture.detectChanges();
+      enter(pos);
+      vi.advanceTimersByTime(400);
+      expect(tips.element!.getAttribute('data-naif-side'), asked).toBe(side);
+      leave(pos);
+    }
+  });
+
+  it('moves when the side changes while it shows', () => {
+    const { fixture, host, $, tips } = place();
+    const pos = $('pos');
+    enter(pos);
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.getAttribute('data-naif-side')).toBe('above');
+    host.side.set('bottom');
+    fixture.detectChanges();
+    expect(tips.element!.getAttribute('data-naif-side')).toBe('below');
+  });
+
+  it('reads left and right in the text direction (K-27)', () => {
+    const { fixture, host, $, tips } = place();
+    const ltr = $('pos');
+    host.side.set('right');
+    fixture.detectChanges();
+    enter(ltr);
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.getAttribute('data-naif-side')).toBe('after');
+    expect(parseFloat(tips.element!.style.left), 'right of the element').toBeGreaterThan(480);
+    leave(ltr);
+    const rtl = $('rtl');
+    enter(rtl);
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.getAttribute('data-naif-side')).toBe('after');
+    expect(parseFloat(tips.element!.style.left), 'under RTL, left of it').toBeLessThan(400);
+  });
+
+  it('a component’s own reason on the same element opens where the directive asks', () => {
+    const { $, tips } = place();
+    const reason = $('reason');
+    enter(reason);
+    vi.advanceTimersByTime(400);
+    expect(tips.element!.textContent).toBe('Shut down · Requires Compute Operator role');
+    expect(tips.element!.getAttribute('data-naif-side')).toBe('below');
   });
 });

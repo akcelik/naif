@@ -22,7 +22,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon } from '@akcelik/naif/icon';
-import { NaifDialog, NaifDialogFooter } from '@akcelik/naif/dialog';
+import { NaifModal, NaifModalFooter } from '@akcelik/naif/dialog';
 import type { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { ɵNAIF_STEP_STYLES as NAIF_STEP_STYLES } from '@akcelik/naif/core';
 
@@ -78,14 +78,14 @@ export class NaifWizardSummary {}
  * A wizard (decision K-38): a task done in steps, one pane at a time, most
  * often as the whole of a wide dialog.
  *
- *   <naif-dialog #dlg heading="New virtual switch" size="l" [(open)]="adding">
+ *   <naif-modal #dlg title="New virtual switch" size="lg" [(open)]="adding">
  *     <naif-wizard finishLabel="Create switch" [submitting]="saving()" (finished)="create(dlg)">
  *       <naif-wizard-step label="General" description="Name and type"
  *                         [canAdvance]="name().length > 0"> … </naif-wizard-step>
  *       <naif-wizard-step label="Uplinks" description="Adapters and teaming"> … </naif-wizard-step>
  *       <naif-wizard-step label="Review"> … </naif-wizard-step>
  *     </naif-wizard>
- *   </naif-dialog>
+ *   </naif-modal>
  *
  * - **The list** of steps stands at the start: each step's number, name and
  *   line; the one open carries the accent's 2 px mark, a passed one a check.
@@ -116,7 +116,7 @@ export class NaifWizardSummary {}
   selector: 'naif-wizard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifButton, NaifIcon, NaifDialogFooter, NgTemplateOutlet],
+  imports: [NaifButton, NaifIcon, NaifModalFooter, NgTemplateOutlet],
   template: `
     <div class="naif-wizard__frame" [class.naif-wizard__frame--summary]="summary()">
       <nav class="naif-wizard__rail" [attr.aria-label]="words.steps">
@@ -204,7 +204,7 @@ export class NaifWizardSummary {}
       }
     </div>
 
-    <naif-dialog-footer [note]="note()">
+    <naif-modal-footer [note]="note()">
       @if (dialog) {
         <button naif-button variant="quiet" (click)="dialog.close('cancel')">
           {{ words.cancel }}
@@ -228,7 +228,7 @@ export class NaifWizardSummary {}
       >
         {{ last() ? finishLabel() : words.next }}
       </button>
-    </naif-dialog-footer>
+    </naif-modal-footer>
   `,
   host: { class: 'naif-wizard', '[class.naif-wizard--page]': '!dialog' },
   styles: [
@@ -401,7 +401,7 @@ export class NaifWizard {
   private readonly injector = inject(Injector);
   protected readonly words = inject(NAIF_TEXT);
   /** The dialog the wizard is the body of, if any: its Cancel closes it. */
-  protected readonly dialog = inject(NaifDialog, { optional: true });
+  protected readonly dialog = inject(NaifModal, { optional: true });
   protected readonly summaryId = `naif-wizard-${NaifWizard.next++}-summary`;
 
   /** The open step, from 0; bind `[(current)]` to follow or set it. */

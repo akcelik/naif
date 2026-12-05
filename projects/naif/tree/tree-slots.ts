@@ -6,7 +6,7 @@ import {
   WritableSignal,
   inject,
 } from '@angular/core';
-import { NaifMenu } from '@akcelik/naif/menu';
+import { NaifDropdown } from '@akcelik/naif/menu';
 import { NaifTreeNode } from './tree-model';
 
 /** What a tree's row action template is given. */
@@ -19,14 +19,14 @@ export interface NaifTreeRowActionContext {
 
 /**
  * The objects' menu (D-5), written once for the whole tree: put a
- * `naif-menu` in it with `naifTreeRowMenu`. The tree opens it for one object
+ * `naif-dropdown` in it with `naifTreeRowMenu`. The tree opens it for one object
  * at a time, and `let-node` is that object:
  *
  *   <naif-tree [nodes]="inventory">
  *     <ng-template naifTreeRowAction let-node>
- *       <naif-menu naifTreeRowMenu [context]="node.name">
- *         <button naif-menu-item icon="migrate" (click)="migrate(node)">Live migrate…</button>
- *       </naif-menu>
+ *       <naif-dropdown naifTreeRowMenu [title]="node.name">
+ *         <button naifDropdownItem icon="migrate" (click)="migrate(node)">Live migrate…</button>
+ *       </naif-dropdown>
  *     </ng-template>
  *   </naif-tree>
  *
@@ -48,16 +48,16 @@ export class NaifTreeRowAction {
 }
 
 /** @internal Where a row menu tells its tree it is there. */
-export const NAIF_TREE_ROW_MENU = new InjectionToken<WritableSignal<NaifMenu | null>>(
+export const NAIF_TREE_ROW_MENU = new InjectionToken<WritableSignal<NaifDropdown | null>>(
   'NAIF_TREE_ROW_MENU',
 );
 
-/** Marks the `naif-menu` of a `naifTreeRowAction` template as the objects' menu. */
-@Directive({ selector: 'naif-menu[naifTreeRowMenu]' })
+/** Marks the `naif-dropdown` of a `naifTreeRowAction` template as the objects' menu. */
+@Directive({ selector: 'naif-dropdown[naifTreeRowMenu]' })
 export class NaifTreeRowMenu {
   constructor() {
     const slot = inject(NAIF_TREE_ROW_MENU, { optional: true });
-    const menu = inject(NaifMenu);
+    const menu = inject(NaifDropdown);
     slot?.set(menu);
     inject(DestroyRef).onDestroy(() => {
       if (slot?.() === menu) slot.set(null);

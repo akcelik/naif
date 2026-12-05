@@ -5,8 +5,8 @@ import {
   NaifAccordionPanel,
   NaifButton,
   NaifCode,
-  NaifDialog,
-  NaifDialogFooter,
+  NaifModal,
+  NaifModalFooter,
   NaifReadonly,
   NaifSheet,
   NaifStatus,
@@ -36,8 +36,8 @@ X-Signature: sha256=6f1c0e2a9b…
     NaifAccordionPanel,
     NaifButton,
     NaifCode,
-    NaifDialog,
-    NaifDialogFooter,
+    NaifModal,
+    NaifModalFooter,
     NaifReadonly,
     NaifSheet,
     NaifStatus,
@@ -188,18 +188,18 @@ X-Signature: sha256=6f1c0e2a9b…
                 </naif-accordion-panel>
               </naif-accordion>
             </div>
-            <naif-dialog inline heading="Export the inventory" size="s">
+            <naif-modal inline title="Export the inventory" size="sm">
               <p class="say">A CSV of every VM, with its host and its state.</p>
               <naif-accordion>
                 <naif-accordion-panel heading="Advanced options">
                   <p class="say">Columns, separator and time zone.</p>
                 </naif-accordion-panel>
               </naif-accordion>
-              <naif-dialog-footer>
+              <naif-modal-footer>
                 <button naif-button variant="quiet">Cancel</button>
                 <button naif-button variant="primary">Export</button>
-              </naif-dialog-footer>
-            </naif-dialog>
+              </naif-modal-footer>
+            </naif-modal>
           </div>
         </ng-template>
       </app-demo>

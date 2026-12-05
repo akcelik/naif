@@ -201,7 +201,7 @@ export class NaifAccordionMeta {}
         --naif-accordion-line: var(--nf-line-divider);
         border-block: 0;
       }
-      :is(.naif-sheet, .naif-dialog__body, .naif-wizard) .naif-accordion {
+      :is(.naif-sheet, .naif-modal__body, .naif-wizard) .naif-accordion {
         --naif-accordion-line: var(--nf-line-row);
         border-block: 1px solid var(--naif-accordion-line);
       }

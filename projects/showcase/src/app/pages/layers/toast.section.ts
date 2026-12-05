@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NaifButton, NaifToast, NaifToastOptions, NaifToastRef, NaifToasts } from '@akcelik/naif';
+import {
+  NaifButton,
+  NaifToastItem,
+  NaifToastOptions,
+  NaifToastRef,
+  NaifToastService,
+} from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -10,7 +16,7 @@ const noop = () => undefined;
 @Component({
   selector: 'app-toast-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifButton, NaifToast],
+  imports: [Demo, ApiTable, NaifButton, NaifToastItem],
   template: `
     <section class="component" id="toast" aria-labelledby="toast-h">
       <div class="component__label nf-cetvel" lang="en">§17 · Toast</div>
@@ -26,27 +32,34 @@ const noop = () => undefined;
           <b>Yer</b>sağ alt, kenardan 20 px; <code>toast-w</code> 360; en yeni üstte, en fazla üç
         </p>
         <p class="nf-note">
-          <b>Anatomi</b>8 px nokta · başlık 13/500 · meta 12, nesne mono · eylem quiet S · ×
+          <b>Anatomi</b>8 px nokta · ileti 13/500 (başlık varsa altında, 12) · açıklama 12, nesne
+          mono · eylem quiet S · ×
         </p>
         <p class="nf-note">
-          <b>Süre</b>ok ve info <code>toast-success</code> 6 s, watch <code>toast-warning</code> 10
-          s, critical ve eylem taşıyan kalıcı; üzerine gelince ve odakta durur
+          <b>Süre</b>success ve info <code>toast-success</code> 6 s, warning
+          <code>toast-warning</code> 10 s, critical kalıcı; <code>duration</code> verilirse o kadar,
+          0 kalıcı. Eylem taşıyan ve süren iş hiç kapanmaz; üzerine gelince, odakta ve
+          <code>pause()</code> ile durur
         </p>
         <p class="nf-note">
           <b>Süren iş</b>alt kenarda 2 px <code>accent</code> çizgi; <code>aria-busy</code>,
           yüzdeler okunmaz
         </p>
-        <p class="nf-note"><b>ARIA</b><code>role=status</code>; critical <code>role=alert</code></p>
+        <p class="nf-note">
+          <b>ARIA</b>yığın <code>role=region</code> "Notifications"; toast <code>role=status</code>,
+          critical <code>role=alert</code>
+        </p>
+        <p class="nf-note"><b>Kaynak</b>spec §17; UIStruct <code>StrctToastService</code></p>
       </div>
 
       <app-demo
         letter="A"
         heading="Üç sonuç"
-        description="Bir tarama bitti, bir canlı taşıma yüzde 64’te, bir düzeltme tutmadı. Her toast paspartulu bir kâğıttır, kenarı yoktur; durum noktada ve hatada başlığın mürekkebinde."
+        description="Bir tarama bitti, bir canlı taşıma yüzde 64’te, bir düzeltme tutmadı. Her toast paspartulu bir kâğıttır, kenarı yoktur; durum noktada ve hatada iletinin mürekkebinde."
       >
         <ng-template>
           <div class="column">
-            @for (t of samples; track t.title) {
+            @for (t of samples; track t.message) {
               <naif-toast [toast]="t" />
             }
           </div>
@@ -72,13 +85,47 @@ const noop = () => undefined;
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="C"
+        heading="Tek satırla"
+        description="UIStruct’ın dört kısayolu: yalnız ileti, türü adından. Her biri toast’ın kimliğini döndürür; update, dismiss, pause ve resume o kimliği alır. Gösterilen her toast geçmişte kalır; okunmamışlar sayılır."
+      >
+        <ng-template>
+          <div class="triggers">
+            <button naif-button (click)="one('success')">success()</button>
+            <button naif-button (click)="one('info')">info()</button>
+            <button naif-button (click)="one('warning')">warning()</button>
+            <button naif-button (click)="one('critical')">critical()</button>
+            <button naif-button variant="quiet" (click)="toasts.markAllRead()">
+              Mark all read
+            </button>
+          </div>
+          <p class="said" lang="tr" aria-live="polite">
+            Geçmişte {{ toasts.history().length }}, okunmamış {{ toasts.unreadCount() }}.
+          </p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
-        of="NaifToasts"
+        of="NaifToastService"
         [rows]="[
-          ['show(options)', 'NaifToastRef', '—', 'Yalnız kullanıcının başlattığı işin sonucu'],
-          ['tone', 'ok | info | watch | critical', '—', 'Nokta rengi ve süre'],
-          ['title', 'string', '—', 'Ne oldu; 13/500'],
-          ['meta · object', 'string · string', '—', 'Alt satır, 12; nesne adı mono'],
+          ['show(message, options?)', 'number', '—', 'Yalnız kullanıcının başlattığı işin sonucu'],
+          [
+            'success · info · warning · critical',
+            '(message, duration?) => number',
+            '—',
+            'Türü adından',
+          ],
+          ['update(id, changes)', 'method', '—', 'Aynı toast sonuca döner; süre yeniden başlar'],
+          ['dismiss(id) · clear()', 'method', '—', 'Birini, hepsini kapatır'],
+          ['pause(id) · resume(id)', 'method', '—', 'Süreyi durdurur, kalanıyla sürdürür'],
+          ['toasts', 'Signal<NaifToast[]>', '—', 'Ekrandakiler, eskiden yeniye'],
+          ['history · unreadCount', 'Signal', '—', 'Son 50 toast; okunmamışların sayısı'],
+          ['markRead(id) · markAllRead() · clearHistory()', 'method', '—', 'Geçmiş'],
+          ['type', 'info | success | warning | critical', 'info', 'Nokta rengi ve süre'],
+          ['duration', 'number', 'türün süresi', 'ms; 0 kalıcı'],
+          ['title', 'string', '—', 'İletinin üstünde, 13/500'],
+          ['description · object', 'string · string', '—', 'Alt satır, 12; nesne adı mono'],
           [
             'action',
             'NaifToastAction | NaifToastAction[]',
@@ -86,15 +133,13 @@ const noop = () => undefined;
             'label, run(ref), keepOpen; eylemli toast süreyle kapanmaz',
           ],
           ['progress', 'number | indeterminate', '—', 'Süren iş: 2 px accent çizgi'],
-          ['ref.update(changes)', 'method', '—', 'Aynı toast sonuca döner; süre yeniden başlar'],
-          ['ref.close()', 'method', '—', 'Kapatır'],
-          ['provideNaifToasts', 'NaifToastsConfig', '—', 'overflow, closeLabel, moreLabel'],
+          ['provideNaifToasts', 'NaifToastsConfig', '—', 'overflow, dismissLabel, moreLabel'],
           ['overflow', '() => void', '—', '“+N more” satırı; görev paneline bağlanır'],
           [
             '<naif-toast-outlet>',
             'element',
             'body’de kendiliğinden',
-            'Kabukta yerleştirilirse temayı ve dili oradan alır',
+            'Kabukta yerleştirilirse temayı ve dili oradan alır; regionLabel, dismissLabel',
           ],
           ['--naif-toasts-bottom', 'CSS', '20px', 'Faz 3: görev çubuğunun 12 px üstü'],
         ]"
@@ -128,31 +173,31 @@ const noop = () => undefined;
   ],
 })
 export class ToastSection {
-  private readonly toasts = inject(NaifToasts);
+  protected readonly toasts = inject(NaifToastService);
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   protected readonly said = signal('');
-  protected readonly samples: NaifToastOptions[] = [
+  protected readonly samples: (NaifToastOptions & { message: string })[] = [
     {
-      tone: 'ok',
-      title: 'Storage rescan completed',
+      type: 'success',
+      message: 'Storage rescan completed',
       object: 'DC2.TnD.VG.01',
-      meta: '4.1 s',
+      description: '4.1 s',
       action: { label: 'View', run: noop },
     },
     {
-      tone: 'info',
-      title: 'Live migration · 64%',
+      type: 'info',
+      message: 'Live migration · 64%',
       object: 'SQL-PRD-01 → HV-DC2-N01',
-      meta: '2\u00a0m 14\u00a0s',
+      description: '2 m 14 s',
       action: { label: 'Open task', run: noop },
       progress: 64,
     },
     {
-      tone: 'critical',
-      title: 'Remediation failed',
+      type: 'critical',
+      message: 'Remediation failed',
       object: 'BATCH-NGT-07',
-      meta: 'guest is powered off',
+      description: 'guest is powered off',
       action: [
         { label: 'Retry', run: noop },
         { label: 'Details', run: noop },
@@ -177,9 +222,7 @@ export class ToastSection {
 
   /** A known share: the line grows, then the same toast is the result. */
   protected migrate(): void {
-    const job = this.toasts.show({
-      tone: 'info',
-      title: 'Live migration · 0%',
+    const job = this.toasts.show('Live migration · 0%', {
       object: 'SQL-PRD-01 → HV-DC2-N01',
       progress: 0,
     });
@@ -187,13 +230,13 @@ export class ToastSection {
     const step = () => {
       percent += 8;
       if (percent < 100) {
-        job.update({ title: `Live migration · ${percent}%`, progress: percent });
+        this.toasts.update(job, { message: `Live migration · ${percent}%`, progress: percent });
         this.later(320, step);
       } else {
-        job.update({
-          tone: 'ok',
-          title: 'Live migration completed',
-          meta: '4.0 s',
+        this.toasts.update(job, {
+          type: 'success',
+          message: 'Live migration completed',
+          description: '4.0 s',
           progress: undefined,
           action: { label: 'View', run: () => this.said.set('View: SQL-PRD-01 açılırdı.') },
         });
@@ -204,17 +247,15 @@ export class ToastSection {
 
   /** An unknown share: the line drifts until the result. */
   protected rescan(): void {
-    const job = this.toasts.show({
-      tone: 'info',
-      title: 'Rescanning storage',
+    const job = this.toasts.show('Rescanning storage', {
       object: 'DC2.TnD.VG.01',
       progress: 'indeterminate',
     });
     this.later(2400, () =>
-      job.update({
-        tone: 'ok',
-        title: 'Storage rescan completed',
-        meta: '2.4 s',
+      this.toasts.update(job, {
+        type: 'success',
+        message: 'Storage rescan completed',
+        description: '2.4 s',
         progress: undefined,
       }),
     );
@@ -222,11 +263,10 @@ export class ToastSection {
 
   /** A failure stays; Retry turns it back into a running job, in place. */
   protected remediate(): void {
-    this.toasts.show({
-      tone: 'critical',
-      title: 'Remediation failed',
+    this.toasts.show('Remediation failed', {
+      type: 'critical',
       object: 'BATCH-NGT-07',
-      meta: 'guest is powered off',
+      description: 'guest is powered off',
       action: [
         { label: 'Retry', keepOpen: true, run: (t) => this.retry(t) },
         { label: 'Details', run: () => this.said.set('Details: görev kaydı açılırdı.') },
@@ -236,39 +276,48 @@ export class ToastSection {
 
   private retry(toast: NaifToastRef): void {
     toast.update({
-      tone: 'info',
-      title: 'Retrying remediation',
-      meta: 'starting the guest',
+      type: 'info',
+      message: 'Retrying remediation',
+      description: 'starting the guest',
       progress: 'indeterminate',
       action: undefined,
     });
     this.later(2400, () =>
       toast.update({
-        tone: 'ok',
-        title: 'Remediation completed',
-        meta: '2 settings applied',
+        type: 'success',
+        message: 'Remediation completed',
+        description: '2 settings applied',
         progress: undefined,
       }),
     );
   }
 
   protected policy(): void {
-    this.toasts.show({
-      tone: 'watch',
-      title: 'Policy applied with 2 warnings',
+    this.toasts.show('Policy applied with 2 warnings', {
+      type: 'warning',
       object: 'CL-DC2-01',
-      meta: '2 nodes need a restart',
+      description: '2 nodes need a restart',
     });
   }
 
   protected many(): void {
-    for (const [n, meta] of ['1.9 s', '2.6 s', '3.3 s', '4.1 s', '4.8 s'].entries()) {
-      this.toasts.show({
-        tone: 'ok',
-        title: 'Storage rescan completed',
+    for (const [n, description] of ['1.9 s', '2.6 s', '3.3 s', '4.1 s', '4.8 s'].entries()) {
+      this.toasts.show('Storage rescan completed', {
+        type: 'success',
         object: `DC2.TnD.VG.0${n + 1}`,
-        meta,
+        description,
       });
     }
+  }
+
+  /** UIStruct's one-liners: the message, its type from the name. */
+  protected one(type: 'success' | 'info' | 'warning' | 'critical'): void {
+    const words = {
+      success: 'Backup policy applied to SQL-PRD-01',
+      info: 'Rescan queued for DC2.TnD.VG.01',
+      warning: 'Checkpoint kept: VLAN 120 is still in use',
+      critical: 'Could not reach HV-DC2-N03',
+    };
+    this.toasts[type](words[type]);
   }
 }

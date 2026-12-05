@@ -23,10 +23,10 @@ import {
   NaifIcon,
   NaifInput,
   NaifKind,
-  NaifMenu,
-  NaifMenuDivider,
-  NaifMenuItem,
-  NaifMenuTrigger,
+  NaifDropdown,
+  NaifDropdownDivider,
+  NaifDropdownItem,
+  NaifDropdownTrigger,
   NaifPageHeader,
   NaifShell,
   NaifShellBar,
@@ -44,7 +44,7 @@ import {
   NaifTaskbar,
   NaifTasks,
   NaifToastOutlet,
-  NaifToasts,
+  NaifToastService,
   NaifTooltip,
   NaifTree,
   NaifTreeId,
@@ -210,10 +210,10 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
     NaifStatStrip,
     NaifStat,
     NaifTooltip,
-    NaifMenu,
-    NaifMenuItem,
-    NaifMenuDivider,
-    NaifMenuTrigger,
+    NaifDropdown,
+    NaifDropdownItem,
+    NaifDropdownDivider,
+    NaifDropdownTrigger,
     NaifTree,
     NaifToastOutlet,
   ],
@@ -251,17 +251,17 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             size="s"
             icon="user"
             aria-label="ops-compute"
-            [naifMenuTrigger]="userMenu"
+            [naifDropdownTrigger]="userMenu"
           >
             <span class="mono user__name">ops-compute</span>
             <naif-icon name="chev-d" [size]="12" />
           </button>
-          <naif-menu #userMenu context="ops-compute">
-            <button naif-menu-item icon="user">Profile</button>
-            <button naif-menu-item icon="tune">Preferences</button>
-            <naif-menu-divider />
-            <button naif-menu-item icon="logout">Sign out</button>
-          </naif-menu>
+          <naif-dropdown #userMenu title="ops-compute">
+            <button naifDropdownItem icon="user">Profile</button>
+            <button naifDropdownItem icon="tune">Preferences</button>
+            <naif-dropdown-divider />
+            <button naifDropdownItem icon="logout">Sign out</button>
+          </naif-dropdown>
         </header>
       }
       @if (nav()) {
@@ -389,7 +389,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
 })
 export class InventoryShell implements OnInit {
   protected readonly tasks = inject(NaifTasks);
-  private readonly toasts = inject(NaifToasts);
+  private readonly toasts = inject(NaifToastService);
   private readonly injector = inject(Injector);
   private readonly tree = viewChild(NaifTree);
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
@@ -516,9 +516,7 @@ export class InventoryShell implements OnInit {
 
   private job(object: string, ms: number, failure: string | null): void {
     const task = this.tasks.add({ name: 'Storage rescan', object });
-    const toast = this.toasts.show({
-      tone: 'info',
-      title: 'Storage rescan',
+    const toast = this.toasts.show('Storage rescan', {
       object,
       progress: 'indeterminate',
       action: { label: 'Open task', run: () => this.tasks.showPanel(true), keepOpen: true },
@@ -527,19 +525,19 @@ export class InventoryShell implements OnInit {
     this.later(ms, () => {
       if (failure) {
         task.fail(failure);
-        toast.update({
-          tone: 'critical',
-          title: 'Storage rescan failed',
-          meta: failure,
+        this.toasts.update(toast, {
+          type: 'critical',
+          message: 'Storage rescan failed',
+          description: failure,
           progress: undefined,
           action: { label: 'Open task', run: () => this.tasks.showPanel(true) },
         });
       } else {
         task.finish(seconds);
-        toast.update({
-          tone: 'ok',
-          title: 'Storage rescan completed',
-          meta: seconds,
+        this.toasts.update(toast, {
+          type: 'success',
+          message: 'Storage rescan completed',
+          description: seconds,
           progress: undefined,
           action: undefined,
         });
