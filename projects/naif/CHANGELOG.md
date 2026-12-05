@@ -7,13 +7,88 @@ change what was there.
 
 ## Unreleased
 
-UIStruct is the measure (decision K-60): an application built on UIStruct
-should move to Naif by its prefix, so where UIStruct names a thing, Naif
-names it the same. The surface 0.10 added was reviewed before 1.0 (K-59);
-what it found is fixed where it was a rule, a bug or a leak, and UIStruct's
-names stay. Nothing looks different.
+UIStruct is the measure (decisions K-60, K-61): an application built on
+UIStruct moves to Naif by its prefix (`strct-` → `naif-`, `Strct` →
+`Naif`). Where UIStruct names a component, input, output, slot, type or
+value, Naif now names it the same, and takes the part's whole API; where
+UIStruct departs from its own vocabulary, Naif keeps one canonical name
+and accepts UIStruct's as well (K-62, `docs/naif/naif-sozluk.md`). Values
+are UIStruct's words everywhere (`neutral`, `accent`, `success`,
+`warning`, `critical`; `sm`, `md`, `lg`), drawn as before. What UIStruct
+asks for and a visual rule refuses is accepted and drawn the Naif way;
+the transition table (`docs/naif/naif-gecis.md`) lists each case. Naif
+is used nowhere yet, so the renames are made outright, without aliases.
 
 ### Breaking changes
+
+- **Status (K-61):** `naif-status` is UIStruct's badge, `naif-badge`
+  (`NaifBadge`: `state` → `status`, `srLabel` → `label`; adds `solid`,
+  `tone`). `NaifStatus` is UIStruct's status type
+  (`neutral | accent | success | warning | critical`); Naif's other marks
+  are `NaifStatusExtra` (`off`, `pending`, `unknown`). New
+  `naif-status-dot`. Every status-valued type takes UIStruct's words:
+  `NaifStatTone` → `NaifMetricStatus`, `NaifChartLevel` →
+  `NaifChartStatus`, and `watch` → `warning`, `ok` → `success`, `info` →
+  `accent` in the card, property, tab count, gauge, heatmap, alarm
+  summary, datagrid tone and scopes, segmented options, flow, wiring,
+  legend and tree.
+- **Empty state:** `naif-state` is `naif-empty-state` (`NaifEmptyState`):
+  `state` → `variant` (`forbidden` → `denied`, `not-found` → `notfound`),
+  `heading` → `title`, `headingLevel` → `titleLevel`, `sentence` →
+  `description`; adds `icon`, `tone`, `size`. `NaifStateText` →
+  `NaifEmptyStateText`, `provideNaifStateText` → `provideNaifEmptyStateText`,
+  `NaifProblem.sentence` → `description`.
+- **Button:** variants `primary | neutral | critical | outline | flat |
+  link` (`secondary` → `neutral`, `danger` → `critical`, `quiet` and
+  `ghost` → `flat`), sizes `sm | md | lg | mini` (`s/m/l` → `sm/md/lg`),
+  `busy` → `loading`; adds `solid`, `disabledReasonPosition`. A reason
+  acts while the button is `disabled`, as in UIStruct.
+- **Modal:** `naif-dialog` → `naif-modal` (`NaifDialog*` → `NaifModal*`),
+  `heading` → `title` (optional), `dismissable` → `dismissible`, sizes
+  `sm | md | lg | xl`, `ng-template[naifDialogBody]` →
+  `[naifModalContent]`, `naif-dialog-footer` → `naif-modal-footer` and
+  `[naifModalFooter]`. Esc and the scrim close only a `dismissible` modal
+  (or with `closeOnEscape` / `closeOnBackdrop`), as in UIStruct; the
+  confirm dialog keeps Esc as Cancel.
+- **Alert:** `naif-advisory` → `naif-alert` (`NaifAlert`): `tone` →
+  `type` (`info | success | warning | critical`), the action slot is
+  `[naifAlertActions]`, `NaifText.advisory` → `NaifText.alert`.
+- **Toasts:** `NaifToasts` → `NaifToastService`; `show(options)` →
+  `show(message, options?)` returning an id; `tone` → `type`, `meta` →
+  `description`, `close` → `dismiss`, `items` → `toasts`; the item's
+  `(dismissed)` → `(closed)`, `(acted)` → `(activated)`.
+- **Dropdown:** the menu family is UIStruct's dropdown: `naif-menu` →
+  `naif-dropdown` (the trigger is projected inside, or given by
+  reference), `naif-menu-item` → `naif-dropdown-item` /
+  `a[naifDropdownItem]` / `button[naifDropdownItem]` (`danger` →
+  `critical`, `note` → `hint`), `naif-menu-divider` →
+  `naif-dropdown-divider`, `[naifMenuTrigger]` → `[naifDropdownTrigger]`,
+  `context` → `title`, `open(anchor)` → `openFrom(anchor)`, `isOpen` →
+  `open`; `NaifContextMenu` → `NaifContextMenuTrigger`. `NaifMenuItem` is
+  now UIStruct's item interface.
+- **Forms:** `naif-switch` → `naif-toggle` (entry `@akcelik/naif/toggle`);
+  `select[naif-select]` → `select[naif-input]`; `naif-select` is
+  UIStruct's options-array select and `NaifOption` its option interface
+  (the `naif-option` element is gone); `naif-combobox` is UIStruct's
+  editable combobox; `noMatchText` → `emptyText`; control sizes `s/m/l`
+  → `sm/md/lg` (`NaifControlSize`); radio group and segmented `label` →
+  `ariaLabel`; radio group `choose()` → `select()`; checkbox and toggle
+  `toggle()` → `onToggle()`.
+- **Datagrid:** rebuilt on UIStruct's model. `trackBy` → `rowId`;
+  `label`/`labelledby` → `ariaLabel`/`ariaLabelledby`; `searchable` and
+  `[(search)]` → `filtering.quick` and `[(quickFilter)]`; `filters` →
+  `scopes` (`NaifDatagridFilter` → `NaifDatagridScope`); `[(sort)]` and
+  `[(hiddenColumns)]` → `[(columnState)]`; `tools` → `columnChooser` and
+  `densityToggle`; `density` → `compact`; `framed` → `flush`; `pageSize`,
+  `total`, `mode`, `(query)` → `paging` and `(lazyLoad)`
+  (`NaifDatagridQuery` → `NaifDatagridLazyState`); `selectable` and the
+  `Set` selection → `selection` and `[(selectedIds)]`; `activatable` →
+  `interactionMode="grid"`; `groupBy` → `sections`; column `sub` →
+  `description`, `compare` → `comparator`; `[naifDatagridToolbar]` →
+  `[naifDatagridActionBar]`; `[naifDatagridCell]` → `[naifCell]`.
+- **Table:** `NaifTableColumn` → `NaifColumn`, `NaifTableRow` →
+  `NaifRow`, `NaifTableCellContext` → `NaifCellContext`,
+  `[naifTableCell]` → `[naifCell]`.
 
 - **Searchbox:** `(searched)` → `(search)`, UIStruct's name; the input's
   own native `search` event is stopped inside, as in the filter bar.
@@ -28,6 +103,25 @@ names stay. Nothing looks different.
   kept.
 
 ### Added
+
+- **UIStruct's API on every part the four batches touched:** the modal's
+  `hideFooter`, `chromeless`, `draggable`, `panelClass`,
+  `backdropClass`, `variant`; the alert's `icon`, `closable`,
+  `(closed)`; the toast service's `info`, `success`, `warning`,
+  `critical`, `update`, `pause`, `resume` and read history; the
+  dropdown's `align`, `popover`, item slots and groups, item-array menus
+  (`NaifMenuService`, `[naifContextMenu]` with items); the tooltip's
+  `tooltipPosition`; the field's `layout`, prefix and suffix slots,
+  `[naifFieldValue]`, `ng-template[naifFieldHint]`,
+  `provideNaifFieldDefaults`, an optional label; `[naifControlSize]` and
+  `[naifControlDescription]`; the input's `size` and `mono`; the
+  combobox's `clearable`, `multiple`, `loading`, `allowCustomValue`; the
+  radio group's `card` variant; segmented `size`, `block` and counts;
+  sizes on the searchbox, number, password, input-otp and time range;
+  the datagrid's virtual rows, paging, header filters, resizing and
+  reordering, in-place editing, row detail, detail pane, grouping,
+  `(syncChange)`, `toCSV`/`toXLSX` (a dependency-free writer) and
+  `provideNaifDatagridDefaults`.
 
 - **`disabledReason`** on the cascade select, colour picker, datepicker,
   datetime picker and tree select: the trigger stays focusable and

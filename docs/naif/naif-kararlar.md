@@ -1128,3 +1128,36 @@ UIStruct'ın gerçek kullanımı bileşen bileşen ölçüldü. Ölçülenler ha
   - Sözlük (`docs/naif/naif-sozluk.md`) UIStruct'ın bütün girdi, çıktı ve slot envanterinden çıkarılır. Her satırında kavram, kanonik ad, uyum adları ve parçalar yazar.
   - K-61'in 1. turu UIStruct'ın adlarını getirir, yani tabanı kurar. Birleşince bir tutarlılık geçişi kütüphaneyi sözlüğe göre düzeltir.
   - 2. tur ajanları sözlükle başlar.
+
+**K-63 — UIStruct uyumu, 1. tur: ortak sözlük, datagrid, formlar ve katmanlar.** (K-61'in 1. turu; ajanlar ayrı çalışma ağaçlarında, birleştirme sırası D, C, B, A)
+Ad değişikliklerinin listesi CHANGELOG'da, görünüşün UIStruct'tan ayrıldığı yerler `naif-gecis.md`'de. Burada yalnız ajanların verdiği ve kayda geçmesi gereken kararlar var.
+- **Modalda Esc ve perde (spec §17'den sapma):**
+  - Esc ve perde yalnız `dismissible` bir modalı kapatır, ya da `closeOnEscape` / `closeOnBackdrop` verildiyse. Bu UIStruct'ın davranışıdır: yarım bir iş, başıboş bir tuşla ya da tıklamayla kaybolmaz.
+  - × ve Cancel klavyeyle her zaman erişilebilir.
+  - Onay penceresi `closeOnEscape` taşır; Esc orada Cancel'dır.
+  - `closed` her kapanışta nedenini söylemeye devam eder; UIStruct'ta void'dir.
+- **Butonun gerekçesi:**
+  - UIStruct'taki gibi `disabledReason` yalnız `disabled` iken işler.
+  - Naif'in öteki parçalarında gerekçe tek başına parçayı kullanılamaz yapar (menubar, transfer, seçiciler).
+  - Bu ikilik tutarlılık geçişinde tek kalıba indirilecek (K-62).
+- **Badge ve nokta:**
+  - `naif-badge`, Naif'in durum çizimidir: nokta ve söz.
+  - `naif-status-dot` yalnız noktadır; iki boyutu da 6 px çizer.
+- **Empty state:** `denied` nötr mürekkeple çizilir. Yetkisizlik bir arıza değildir; UIStruct'ta uyarı tonundadır.
+- **Gauge:** renk yalnız eşik aşılınca gelir, eşitlik aşmak sayılmaz (K-20). UIStruct'ta `>=`'dir.
+- **Datagrid:**
+  - UIStruct'ın modeli üstüne yeniden kuruldu.
+  - Naif'in ekleri adlarıyla kaldı: scopes, toplu eylemler, problem, satır tonu ve durumu, bölümler, sıralama işareti, sabit başlık.
+  - Stil iki sheet'e bölündü, çünkü tek sheet bileşen başına 16 kB sınırına dayanıyordu. Sıra korundu.
+  - UIStruct'ın `rowActions` / `(rowAction)`'ı 2. tura kaldı; bugün `naifDatagridRowAction` ve `naifDatagridRowMenu` var.
+- **Formlar:**
+  - Input, field'ın dışında kendi plakasını çizer.
+  - Field dışındaki native select platformun okunu korur.
+  - Etiketi olmayan field ve kendi kendini adlandıran input tek başına durabilir; UIStruct'ta da öyledir.
+  - `@akcelik/naif/switch` girişi `@akcelik/naif/toggle` oldu. Bu, K-61'in "giriş klasörleri adlarını korur" kuralına bir istisna. Tutarlılık geçişi giriş adlarını ya hep parçanın adına çevirecek ya da hiç çevirmeyecek.
+- **Toast:**
+  - UIStruct'ın servisi alındı. Naif'in koşan iş, eylem ve nesne alanları ek olarak kaldı.
+  - `duration: 0` toast'ı açık tutar.
+  - Toast'ın ne zaman kullanılacağı değişmedi: yalnız kullanıcının başlattığı işin sonucu için.
+- **Önerilen token:** `--nf-dialog-w-xl`. Gelene kadar `xl` ve `chromeless` modallar `lg` genişliğinde çizilir.
+- **Birleştirme:** Ajanların çalışma ağaçları yerel `main`'den değil, daha eski commit'lerden dallanmıştı (`c52eb78`, `1ff497a`, `be74959`). Birleştirmeler üç yönlü yapıldı ve K-58–K-62'nin değişiklikleri korundu. 2. turda ajanlar işe yerel `main`'den başlar.
