@@ -89,7 +89,7 @@ function utc(d: Date): string {
       class="naif-time-range__trigger"
       icon="clock"
       aria-haspopup="dialog"
-      [size]="size()"
+      [size]="size() === 's' ? 'sm' : 'md'"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
       [naifTooltip]="utcText()"
@@ -171,7 +171,7 @@ function utc(d: Date): string {
           naif-button
           class="naif-time-range__apply"
           variant="primary"
-          size="s"
+          size="sm"
           [disabled]="applyDisabled()"
           (click)="applyAbsolute() && close()"
         >

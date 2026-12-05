@@ -39,7 +39,7 @@ const NETWORKS: NaifTransferItem[] = [
           <code>line-row</code>
         </p>
         <p class="nf-note">
-          <b>Taşı</b>secondary ikon butonları; seçim yokken “Select items first”
+          <b>Taşı</b>neutral ikon butonları; seçim yokken “Select items first”
           (<code>disabledReason</code>)
         </p>
         <p class="nf-note"><b>Boş, eşleşme yok</b>naif-empty-state, listenin yerinde</p>

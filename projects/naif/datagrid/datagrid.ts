@@ -210,7 +210,7 @@ interface ColumnRun<T> {
             @if (hideable().length) {
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="columns"
                 iconOnly
                 [attr.aria-label]="text.chooseColumns"
@@ -220,7 +220,7 @@ interface ColumnRun<T> {
             }
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="density"
               iconOnly
               [attr.aria-label]="text.compactRows"
@@ -264,14 +264,15 @@ interface ColumnRun<T> {
         @for (a of bulkActions(); track a.id) {
           <button
             naif-button
-            [variant]="a.tone === 'danger' ? 'danger' : 'secondary'"
+            [variant]="a.tone === 'danger' ? 'critical' : 'neutral'"
+            [disabled]="!!a.disabledReason"
             [disabledReason]="a.disabledReason ?? ''"
             (click)="runBulk(a)"
           >
             {{ a.label }}
           </button>
         }
-        <button naif-button variant="quiet" class="naif-datagrid__clear" (click)="clearSelection()">
+        <button naif-button variant="flat" class="naif-datagrid__clear" (click)="clearSelection()">
           {{ text.clearSelection }}
         </button>
       </div>
@@ -526,8 +527,8 @@ interface ColumnRun<T> {
                       @if (slot.menu(); as menu) {
                         <button
                           naif-button
-                          variant="ghost"
-                          size="s"
+                          variant="flat"
+                          size="sm"
                           icon="more"
                           iconOnly
                           [attr.aria-label]="text.actionsFor(nameOf(row))"
@@ -618,12 +619,13 @@ interface ColumnRun<T> {
           <div class="naif-datagrid__pager" role="group" [attr.aria-label]="text.pages">
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="chev-l"
               iconOnly
               [attr.aria-label]="text.previousPage"
               [naifTooltip]="text.previousPage"
+              [disabled]="currentPage() <= 1"
               [disabledReason]="currentPage() <= 1 ? text.firstPage : ''"
               (click)="goTo(currentPage() - 1)"
             ></button>
@@ -635,12 +637,13 @@ interface ColumnRun<T> {
             >
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="chev-r"
               iconOnly
               [attr.aria-label]="text.nextPage"
               [naifTooltip]="text.nextPage"
+              [disabled]="currentPage() >= pageCount()"
               [disabledReason]="currentPage() >= pageCount() ? text.lastPage : ''"
               (click)="goTo(currentPage() + 1)"
             ></button>
@@ -888,8 +891,8 @@ interface ColumnRun<T> {
         text-align: end;
       }
       /* A row action that is a plate (a 28px secondary "Apply") stands 16px
-         from the frame, under the toolbar's buttons; the ghost ⋯ keeps 12. */
-      .naif-datagrid__table:has(td.naif-datagrid__action .naif-button:not(.naif-button--ghost))
+         from the frame, under the toolbar's buttons; the flat ⋯ keeps 12. */
+      .naif-datagrid__table:has(td.naif-datagrid__action .naif-button:not(.naif-button--flat))
         :is(th, td).naif-datagrid__action {
         padding-inline-end: 16px;
       }

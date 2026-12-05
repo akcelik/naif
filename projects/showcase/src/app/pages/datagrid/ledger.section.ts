@@ -258,7 +258,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
             <button naif-button [icon]="ticking() ? 'stop' : 'start'" (click)="toggleLive()">
               {{ ticking() ? 'Stop live updates' : 'Start live updates' }}
             </button>
-            <button naif-button variant="quiet" (click)="resetLive()">Reset</button>
+            <button naif-button variant="flat" (click)="resetLive()">Reset</button>
           </div>
         </ng-template>
       </app-demo>

@@ -49,7 +49,7 @@ export class NaifListMeta {}
 
 /**
  * What can be done with the row's thing, at its end — a 28px button, or
- * several in one element: `<button naif-button size="s" naifListAction>
+ * several in one element: `<button naif-button size="sm" naifListAction>
  * Acknowledge</button>`. Each keeps its own tab stop.
  */
 @Directive({ selector: '[naifListAction]' })
@@ -104,7 +104,7 @@ const OWN = 'a, button, input, select, textarea, label, summary, [tabindex], [co
  *     Datastore latency above 40 ms
  *     <span naifListDetail mono>DS-DC2-03</span>
  *     <span naifListMeta>11:46</span>
- *     <button naif-button size="s" naifListAction>Acknowledge</button>
+ *     <button naif-button size="sm" naifListAction>Acknowledge</button>
  *   </li>
  *
  * Every part but the title may be left out. The title and the detail wrap;

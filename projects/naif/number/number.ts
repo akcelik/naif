@@ -66,7 +66,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
     <span class="naif-number__steps">
       <button
         naif-button
-        variant="ghost"
+        variant="flat"
         iconOnly
         icon="minus"
         tabindex="-1"
@@ -77,7 +77,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
       ></button>
       <button
         naif-button
-        variant="ghost"
+        variant="flat"
         iconOnly
         icon="plus"
         tabindex="-1"
@@ -145,7 +145,7 @@ export class NaifNumber extends NaifFieldControl implements ControlValueAccessor
   protected readonly typed = signal('');
   private readonly formsDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
-  protected readonly buttonSize = computed(() => (this.field?.size() === 'l' ? 'm' : 's'));
+  protected readonly buttonSize = computed(() => (this.field?.size() === 'l' ? 'md' : 'sm'));
   protected readonly atMin = computed(() => {
     const value = this.value();
     const min = this.min();

@@ -58,7 +58,7 @@ describe('NaifConfirm', () => {
     expect(document.activeElement, 'focus on Cancel').toBe(cancel());
     expect(cancel().textContent?.trim()).toBe('Cancel');
     expect(action().textContent?.trim(), 'the action and its count').toBe('Shut down 2 VMs');
-    expect(action().classList, 'irreversible: danger').toContain('naif-button--danger');
+    expect(action().classList, 'irreversible: danger').toContain('naif-button--critical');
     expect(dialog().classList, 'the confirmation width').toContain('naif-dialog--s');
     expect(dialog().querySelector('.naif-dialog-footer__note')?.textContent).toBe(
       'Recorded in the audit log',

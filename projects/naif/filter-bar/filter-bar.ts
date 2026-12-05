@@ -39,7 +39,7 @@ export interface NaifFilterChip {
  *
  * The search is `naif-field` with a native search input (Esc empties it,
  * Enter sends `(search)`); the filters are `naif-tag`s; "Clear filters" is a
- * quiet button; the count is said politely (`aria-live`) as it changes.
+ * flat button; the count is said politely (`aria-live`) as it changes.
  * When a tag's remove button takes its tag away, the focus goes to the
  * remove button now in its place, else to the search field — never to
  * `<body>`.
@@ -77,7 +77,7 @@ export interface NaifFilterChip {
       >
     }
     @if (filters().length > 0) {
-      <button naif-button variant="quiet" size="s" (click)="cleared.emit()">
+      <button naif-button variant="flat" size="sm" (click)="cleared.emit()">
         {{ clearLabel() || words.clearFilters }}
       </button>
     }

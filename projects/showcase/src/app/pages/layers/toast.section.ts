@@ -66,7 +66,7 @@ const noop = () => undefined;
             <button naif-button icon="refresh" (click)="rescan()">Rescan storage</button>
             <button naif-button icon="wand" (click)="remediate()">Remediate BATCH-NGT-07</button>
             <button naif-button icon="shield" (click)="policy()">Apply policy</button>
-            <button naif-button variant="quiet" (click)="many()">Five rescans at once</button>
+            <button naif-button variant="flat" (click)="many()">Five rescans at once</button>
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>
         </ng-template>

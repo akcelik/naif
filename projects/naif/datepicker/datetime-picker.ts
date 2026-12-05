@@ -72,15 +72,15 @@ let next = 0;
     <button
       naif-button
       class="naif-datepicker__open"
-      variant="ghost"
+      variant="flat"
       iconOnly
       icon="calendar"
       aria-haspopup="dialog"
-      [size]="field?.size() === 'l' ? 'm' : 's'"
+      [size]="field?.size() === 'l' ? 'md' : 'sm'"
       [attr.aria-label]="openLabel() || words.openCalendar"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
-      [disabled]="nativeOff()"
+      [disabled]="isDisabled()"
       [disabledReason]="disabledReason()"
       (click)="toggle()"
     ></button>

@@ -569,7 +569,7 @@ describe('NaifTree', () => {
       expect(tree(), 'no empty tree for a screen reader').toBeNull();
       const button = el.querySelector<HTMLButtonElement>('.naif-tree__none button')!;
       expect(button.textContent?.trim()).toBe('Clear filter');
-      expect(button.classList).toContain('naif-button--quiet');
+      expect(button.classList).toContain('naif-button--flat');
       button.click();
       render();
       expect(host.filter(), 'the filter is emptied: filterChange').toBe('');

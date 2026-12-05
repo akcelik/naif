@@ -24,7 +24,7 @@ export class NaifSectionHeaderActions {}
  *
  *   <naif-section-header heading="Proxy" description="How the appliance reaches the internet.">
  *     <naif-badge naifSectionHeaderMeta status="success">Tested</naif-badge>
- *     <button naif-button naifSectionHeaderActions size="s">Edit proxy…</button>
+ *     <button naif-button naifSectionHeaderActions size="sm">Edit proxy…</button>
  *   </naif-section-header>
  *
  * - A real heading, `h2` to `h6` (`headingLevel`, 2 by default); the look

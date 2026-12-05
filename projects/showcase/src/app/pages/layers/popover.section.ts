@@ -74,8 +74,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <naif-badge status="warning">Certificate expires in 9 days</naif-badge>
                 </div>
                 <div class="actions">
-                  <button naif-button size="s" variant="quiet">Acknowledge all</button>
-                  <button naif-button size="s">Open alarms</button>
+                  <button naif-button size="sm" variant="flat">Acknowledge all</button>
+                  <button naif-button size="sm">Open alarms</button>
                 </div>
               </naif-popover>
             </div>
@@ -86,8 +86,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <input naif-input value="SQL-PRD-01" />
                 </naif-field>
                 <div class="actions">
-                  <button naif-button size="s" variant="quiet">Cancel</button>
-                  <button naif-button size="s" variant="primary">Rename</button>
+                  <button naif-button size="sm" variant="flat">Cancel</button>
+                  <button naif-button size="sm" variant="primary">Rename</button>
                 </div>
               </naif-popover>
             </div>
@@ -126,10 +126,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <input naif-input [value]="name()" (input)="draft = $any($event.target).value" />
             </naif-field>
             <div class="actions">
-              <button naif-button size="s" variant="quiet" (click)="renaming.set(false)">
+              <button naif-button size="sm" variant="flat" (click)="renaming.set(false)">
                 Cancel
               </button>
-              <button naif-button size="s" variant="primary" (click)="rename()">Rename</button>
+              <button naif-button size="sm" variant="primary" (click)="rename()">Rename</button>
             </div>
           </naif-popover>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>

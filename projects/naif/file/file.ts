@@ -101,8 +101,8 @@ export function naifFileAccepted(file: File, accept: string): boolean {
             >
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="close"
               iconOnly
               [attr.aria-label]="removeName(file)"

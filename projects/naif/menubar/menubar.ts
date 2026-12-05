@@ -92,8 +92,8 @@ let nextId = 0;
         <button
           naif-button
           class="naif-menubar__top"
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           role="menuitem"
           aria-haspopup="menu"
           [id]="topId(i)"
@@ -168,7 +168,7 @@ let nextId = 0;
         min-width: 0;
       }
       /* A menu's title: the menu's words (13/400, the first ink) on the
-         ghost's plate; the one whose menu is open keeps the plate. */
+         flat button's plate; the one whose menu is open keeps the plate. */
       .naif-button.naif-menubar__top {
         padding: 0 10px;
         font: var(--nf-type-control);

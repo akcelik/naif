@@ -23,7 +23,7 @@ import { NgTemplateOutlet } from '@angular/common';
  *     <naif-badge status="success">Healthy</naif-badge>
  *     <button naif-button icon="refresh">Rescan</button>
  *     <button naif-button variant="primary" icon="plus">Add CSV</button>
- *     <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"
+ *     <button naif-button variant="flat" icon="more" iconOnly aria-label="More actions"
  *             [naifMenuTrigger]="more"></button>
  *   </naif-page-header>
  *

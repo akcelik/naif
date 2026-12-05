@@ -45,7 +45,7 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
  *   <naif-drawer [(open)]="editing" side="end" title="SQL-PRD-01">
  *     … body …
  *     <ng-container naifDrawerFooter>
- *       <button naif-button variant="quiet" (click)="editing.set(false)">Cancel</button>
+ *       <button naif-button variant="flat" (click)="editing.set(false)">Cancel</button>
  *       <button naif-button variant="primary" (click)="save()">Save</button>
  *     </ng-container>
  *   </naif-drawer>
@@ -100,8 +100,8 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
             <button
               naif-button
               class="naif-drawer__close"
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               icon="close"
               iconOnly
               [attr.aria-label]="closeLabel() || words.close"

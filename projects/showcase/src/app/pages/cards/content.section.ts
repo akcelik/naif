@@ -212,10 +212,10 @@ import { ForceState } from '../shell/tabs.section';
       >
         <ng-template>
           <div class="row">
-            <button naif-button size="s">Start</button>
-            <button naif-button size="s">Stop</button>
+            <button naif-button size="sm">Start</button>
+            <button naif-button size="sm">Stop</button>
             <naif-divider vertical />
-            <button naif-button size="s" icon="snapshot">Snapshot</button>
+            <button naif-button size="sm" icon="snapshot">Snapshot</button>
             <naif-divider vertical />
             <naif-badge status="success">Running</naif-badge>
           </div>
@@ -269,7 +269,7 @@ import { ForceState } from '../shell/tabs.section';
               divider
             >
               <naif-badge naifSectionHeaderMeta status="success">Tested</naif-badge>
-              <button naif-button naifSectionHeaderActions size="s" class="edit">
+              <button naif-button naifSectionHeaderActions size="sm" class="edit">
                 Edit proxy…
               </button>
             </naif-section-header>
@@ -280,7 +280,7 @@ import { ForceState } from '../shell/tabs.section';
               [headingLevel]="3"
             >
               <naif-badge naifSectionHeaderMeta status="warning">Expiring</naif-badge>
-              <button naif-button naifSectionHeaderActions size="s">Renew…</button>
+              <button naif-button naifSectionHeaderActions size="sm">Renew…</button>
             </naif-section-header>
           </div>
         </ng-template>

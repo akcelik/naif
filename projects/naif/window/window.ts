@@ -118,7 +118,7 @@ export class NaifWindows {
  *
  *   <naif-window [(open)]="open" [(minimized)]="min" heading="APP01" palette="dark">
  *     <naif-badge naifWindowTitleMeta status="success">Running</naif-badge>
- *     <button naifWindowActions naif-button variant="ghost" size="s">Send Ctrl+Alt+Del</button>
+ *     <button naifWindowActions naif-button variant="flat" size="sm">Send Ctrl+Alt+Del</button>
  *     …the console…
  *     <span naifWindowStatus>Connected · 1280 × 800</span>
  *   </naif-window>
@@ -137,7 +137,7 @@ export class NaifWindows {
  * - Four corner grips resize it down to `minWidth` × `minHeight`: by the
  *   pointer, or focused, by the arrows. They show only under the focus.
  * - `palette` holds a colour scheme inside it (a console is dark).
- * - The controls are ghost icon buttons with their names in Naif tooltips;
+ * - The controls are flat icon buttons with their names in Naif tooltips;
  *   `labels` and their hints replace the words.
  */
 @Component({
@@ -186,8 +186,8 @@ export class NaifWindows {
           <span class="naif-window__controls">
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               iconOnly
               icon="minus"
               [attr.aria-label]="words().minimize"
@@ -196,8 +196,8 @@ export class NaifWindows {
             ></button>
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               iconOnly
               [icon]="maximized() ? 'exit-fullscreen' : 'fullscreen'"
               [attr.aria-label]="maximized() ? words().restore : words().maximize"
@@ -210,8 +210,8 @@ export class NaifWindows {
             ></button>
             <button
               naif-button
-              variant="ghost"
-              size="s"
+              variant="flat"
+              size="sm"
               iconOnly
               icon="close"
               [attr.aria-label]="words().close"
@@ -752,7 +752,7 @@ export class NaifWindowDockItem {}
     <span class="naif-window-dock__chip">
       <button
         naif-button
-        size="s"
+        size="sm"
         class="naif-window-dock__open"
         [attr.aria-label]="restoreText(w)"
         (click)="onRestore(w)"
@@ -768,8 +768,8 @@ export class NaifWindowDockItem {}
       </button>
       <button
         naif-button
-        variant="ghost"
-        size="s"
+        variant="flat"
+        size="sm"
         iconOnly
         icon="close"
         class="naif-window-dock__close"

@@ -90,10 +90,10 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         <button
           naif-button
           class="naif-searchbox__clear"
-          variant="ghost"
+          variant="flat"
           iconOnly
           icon="close"
-          [size]="field?.size() === 'l' ? 'm' : 's'"
+          [size]="field?.size() === 'l' ? 'md' : 'sm'"
           [attr.aria-label]="clearLabel() || words.clearSearch"
           (click)="clear(); focus()"
         ></button>

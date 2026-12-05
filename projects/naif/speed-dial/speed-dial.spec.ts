@@ -12,7 +12,7 @@ import { NaifSpeedDial, NaifSpeedDialDirection } from './speed-dial';
       <naif-speed-dial icon="plus" [aria-label]="label()" [direction]="direction()">
         <button
           naif-button
-          variant="ghost"
+          variant="flat"
           icon="vm"
           iconOnly
           aria-label="Virtual machine"
@@ -20,10 +20,11 @@ import { NaifSpeedDial, NaifSpeedDialDirection } from './speed-dial';
         ></button>
         <button
           naif-button
-          variant="ghost"
+          variant="flat"
           icon="volume"
           iconOnly
           aria-label="Volume"
+          disabled
           disabledReason="Requires Storage Operator role"
           (click)="made.push('volume')"
         ></button>
@@ -166,13 +167,7 @@ describe('NaifSpeedDial', () => {
       imports: [NaifSpeedDial, NaifButton],
       changeDetection: ChangeDetectionStrategy.OnPush,
       template: `<naif-speed-dial inline direction="left">
-        <button
-          naif-button
-          variant="ghost"
-          icon="vm"
-          iconOnly
-          aria-label="Virtual machine"
-        ></button>
+        <button naif-button variant="flat" icon="vm" iconOnly aria-label="Virtual machine"></button>
       </naif-speed-dial>`,
     })
     class Inline {}

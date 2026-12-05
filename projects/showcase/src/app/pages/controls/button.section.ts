@@ -21,9 +21,21 @@ import { SECTION_STYLES } from '../../ui/section.css';
         söyler.
       </p>
       <div class="component__notes">
-        <p class="nf-note"><b>Ölçü</b>28 · 32 · 40 px; iç boşluk 10 · 14 · 18</p>
+        <p class="nf-note">
+          <b>Ölçü</b>sm · md · lg: 28 · 32 · 40 px; iç boşluk 10 · 14 · 18 · mini etiketin ölçüsü: 2
+          8, 12/500, ikon 12
+        </p>
         <p class="nf-note">
           <b>Plaka</b><code>fill-plate</code>; primary <code>fill-accent-plate</code>
+        </p>
+        <p class="nf-note">
+          <b>Varyant</b>neutral plaka · primary soluk accent · critical kritik söz · flat plakasız
+          accent söz; yalnız ikonsa sessiz mürekkep · link metnin içinde accent söz, çizgisiz ·
+          outline neutral gibi çizilir, <code>solid</code> dolgu eklemez (K-7)
+        </p>
+        <p class="nf-note">
+          <b>Gerekçe</b><code>disabled</code> + <code>disabledReason</code>: odaklanabilir,
+          <code>aria-disabled</code>, gerekçe Naif ipucunda; gerekçe tek başına bir şey yapmaz
         </p>
         <p class="nf-note">
           <b>Hareket</b>ton belirir ve söner, 320 ms; basış anidir; azaltılmış harekette durur
@@ -44,25 +56,25 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   state.label
                 }}</span>
               }
-              @for (v of variants; track v.id) {
-                <span class="col col--row">{{ v.id }}</span>
+              @for (v of variants; track v.name) {
+                <span class="col col--row">{{ v.name }}</span>
                 @for (state of states; track state.id) {
                   <span class="cell">
                     <button
                       naif-button
                       [variant]="v.id"
-                      [iconOnly]="v.id === 'ghost'"
-                      [icon]="v.id === 'ghost' ? 'more' : undefined"
-                      [attr.aria-label]="v.id === 'ghost' ? 'More actions' : null"
+                      [iconOnly]="v.iconOnly"
+                      [icon]="v.iconOnly ? 'more' : undefined"
+                      [attr.aria-label]="v.iconOnly ? 'More actions' : null"
                       [attr.data-naif-state]="state.force"
-                      [disabled]="state.id === 'disabled'"
+                      [disabled]="state.id === 'disabled' || state.id === 'reason'"
                       [disabledReason]="
                         state.id === 'reason' ? 'Requires Compute Operator role' : ''
                       "
-                      [busy]="state.id === 'busy' ? true : false"
+                      [loading]="state.id === 'loading' ? true : false"
                       tabindex="-1"
                     >
-                      {{ state.id === 'busy' ? v.busyLabel : v.label }}
+                      {{ state.id === 'loading' ? v.loadingLabel : v.label }}
                     </button>
                   </span>
                 }
@@ -90,11 +102,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <button naif-button icon="refresh">Rescan</button>
               <button naif-button icon="download">Export</button>
               <button naif-button variant="primary" icon="plus">Add CSV</button>
-              <button naif-button variant="danger">Remove</button>
-              <button naif-button variant="quiet">Activity</button>
+              <button naif-button variant="critical">Remove</button>
+              <button naif-button variant="flat">Activity</button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="more"
                 iconOnly
                 aria-label="More actions"
@@ -107,23 +119,26 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="C"
         heading="Boyutlar"
-        description="S 28 px, M 32 px (varsayılan), L 40 px. İkon her boyutta 14 px. Dokunmatik yoğunlukta L kullanılır."
+        description="sm 28 px, md 32 px (varsayılan), lg 40 px: alanlarla aynı hizada. İkon her boyutta 14 px. Dokunmatik yoğunlukta lg kullanılır. mini ölçeğin altındadır, bilerek: bir araç çubuğunun köşesindeki küçük bir çip, etiketin ölçüsünde, ikonu 12 px."
       >
         <ng-template>
           <div class="row">
-            <button naif-button size="s" icon="plus">Add CSV</button>
+            <button naif-button size="mini" icon="plus">Add CSV</button>
+            <button naif-button size="sm" icon="plus">Add CSV</button>
             <button naif-button icon="plus">Add CSV</button>
-            <button naif-button size="l" icon="plus">Add CSV</button>
+            <button naif-button size="lg" icon="plus">Add CSV</button>
           </div>
           <div class="row">
-            <button naif-button variant="primary" size="s">Live migrate</button>
+            <button naif-button variant="primary" size="mini">Live migrate</button>
+            <button naif-button variant="primary" size="sm">Live migrate</button>
             <button naif-button variant="primary">Live migrate</button>
-            <button naif-button variant="primary" size="l">Live migrate</button>
+            <button naif-button variant="primary" size="lg">Live migrate</button>
           </div>
           <div class="row">
-            <button naif-button size="s" icon="refresh" iconOnly aria-label="Refresh"></button>
+            <button naif-button size="mini" icon="refresh" iconOnly aria-label="Refresh"></button>
+            <button naif-button size="sm" icon="refresh" iconOnly aria-label="Refresh"></button>
             <button naif-button icon="refresh" iconOnly aria-label="Refresh"></button>
-            <button naif-button size="l" icon="refresh" iconOnly aria-label="Refresh"></button>
+            <button naif-button size="lg" icon="refresh" iconOnly aria-label="Refresh"></button>
           </div>
         </ng-template>
       </app-demo>
@@ -131,36 +146,41 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="D"
         heading="İkon, yön oku ve bağlantı"
-        description="İkon etiketten önce; yön oku etiketten sonra. Bir yere götüren eylem bir <a>'dır."
+        description="İkon etiketten önce; yön oku etiketten sonra. Bir yere götüren eylem bir <a>'dır. Metnin içindeki bir eylem link varyantıdır: bir buton, ama cümlenin harfiyle ve boyuyla; plakası yok, imleç onu koyulaştırır, odak çevresinde hâledir."
       >
         <ng-template>
           <div class="row">
             <button naif-button icon="refresh">Rescan</button>
             <button naif-button icon="download">Export</button>
-            <a naif-button variant="quiet" href="#" icon="arrow-r" iconPosition="end"
+            <a naif-button variant="flat" href="#" icon="arrow-r" iconPosition="end"
               >Open cluster</a
             >
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="More actions"
             ></button>
           </div>
+          <p class="prose" lang="en">
+            4 of 6 hosts in DC2.TnD.CL.01 report;
+            <button naif-button variant="link">show the 2 silent ones</button> or
+            <button naif-button variant="link" data-naif-state="hover">rescan the cluster</button>.
+          </p>
         </ng-template>
       </app-demo>
 
       <app-demo
         letter="E"
-        heading="Busy"
+        heading="Loading"
         description="Etiket fiile döner, ilerleme plakaya bir ton olarak işler: yüzde biliniyorsa plaka o kadar dolar, bilinmiyorsa ton kayar (azaltılmış harekette tam genişlikte, %40 opaklıkta durur). Tıklama yok sayılır."
       >
         <ng-template>
           <div class="row">
-            <button naif-button variant="primary" [busy]="true">Adding…</button>
-            <button naif-button [busy]="64">Rescanning… 64%</button>
-            <button naif-button variant="danger" [busy]="true">Shutting down…</button>
+            <button naif-button variant="primary" [loading]="true">Adding…</button>
+            <button naif-button [loading]="64">Rescanning… 64%</button>
+            <button naif-button variant="critical" [loading]="true">Shutting down…</button>
           </div>
         </ng-template>
       </app-demo>
@@ -168,7 +188,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="F"
         heading="Bileşik butonlar"
-        description="Bitişik grupta plakalar yan yana, aralarında bir kıl payı zemin. Split: primary ve kare bir chevron; chevron'un etiketi zorunludur."
+        description="Bitişik grupta plakalar yan yana, aralarında bir kıl payı zemin. Split: primary ve kare bir chevron; chevron'un etiketi zorunludur. Bir araç çubuğunun köşesinde mini butonlar da gruplanır."
       >
         <ng-template>
           <div class="row">
@@ -187,6 +207,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 aria-label="More ways to add"
               ></button>
             </naif-button-group>
+            <naif-button-group>
+              <button naif-button size="mini">1 h</button>
+              <button naif-button size="mini">24 h</button>
+              <button naif-button size="mini" variant="primary">7 d</button>
+            </naif-button-group>
           </div>
         </ng-template>
       </app-demo>
@@ -200,7 +225,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <div class="narrow">
             <button naif-button variant="primary" block>Sign in</button>
             <button naif-button block data-naif-state="hover">Use a recovery code</button>
-            <button naif-button block [busy]="true">Checking…</button>
+            <button naif-button block [loading]="true">Checking…</button>
           </div>
         </ng-template>
       </app-demo>
@@ -210,16 +235,28 @@ import { SECTION_STYLES } from '../../ui/section.css';
         [rows]="[
           [
             'variant',
-            'primary | secondary | quiet | danger | ghost',
-            'secondary',
-            'Ekranda en fazla bir primary',
+            'NaifButtonVariant: primary | critical | outline | flat | neutral | link',
+            'neutral',
+            'Ekranda en fazla bir primary; outline neutral gibi çizilir',
           ],
-          ['size', 's | m | l', 'm', ''],
+          ['size', 'NaifButtonSize: sm | md | lg | mini', 'md', 'mini etiketin ölçüsünde'],
+          ['solid', 'boolean', 'false', 'Kabul edilir, dolgu eklemez (K-7)'],
           ['icon / iconPosition', 'ikon adı / start | end', '— / start', ''],
           ['iconOnly', 'boolean', 'false', 'Butonun aria-label’ı zorunlu'],
-          ['busy', 'boolean | number (0–100)', 'false', 'Sayı = belirli ilerleme'],
-          ['disabled', 'boolean', 'false', 'Native disabled'],
-          ['disabledReason', 'string', '—', 'aria-disabled + gerekçe; odaklanabilir kalır'],
+          ['loading', 'boolean | number (0–100)', 'false', 'Sayı = belirli ilerleme'],
+          ['disabled', 'boolean', 'false', 'Tek başına native disabled'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'disabled iken: aria-disabled + gerekçe; odaklanabilir kalır',
+          ],
+          [
+            'disabledReasonPosition',
+            'top | bottom | left | right',
+            'top',
+            'Kabul edilir; Naif ipucu yerini kendi seçer',
+          ],
           ['type', 'button | submit | reset', 'button', ''],
           ['block', 'boolean', 'false', 'Tutucunun bütün genişliği (K-54)'],
         ]"
@@ -260,6 +297,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
       }
       .row + .row {
         margin-top: 14px;
+      }
+      .prose {
+        max-width: 60ch;
+        margin: 20px 0 0;
+        font: var(--nf-type-body);
       }
       .narrow {
         display: grid;
@@ -307,12 +349,37 @@ import { SECTION_STYLES } from '../../ui/section.css';
   ],
 })
 export class ButtonSection {
-  protected readonly variants: { id: NaifButtonVariant; label: string; busyLabel: string }[] = [
-    { id: 'primary', label: 'Live migrate', busyLabel: 'Migrating…' },
-    { id: 'secondary', label: 'Rescan', busyLabel: 'Rescanning…' },
-    { id: 'quiet', label: 'Show all', busyLabel: 'Loading…' },
-    { id: 'danger', label: 'Shut down', busyLabel: 'Shutting…' },
-    { id: 'ghost', label: '', busyLabel: '' },
+  protected readonly variants: {
+    id: NaifButtonVariant;
+    name: string;
+    iconOnly: boolean;
+    label: string;
+    loadingLabel: string;
+  }[] = [
+    {
+      id: 'neutral',
+      name: 'neutral',
+      iconOnly: false,
+      label: 'Rescan',
+      loadingLabel: 'Rescanning…',
+    },
+    {
+      id: 'primary',
+      name: 'primary',
+      iconOnly: false,
+      label: 'Live migrate',
+      loadingLabel: 'Migrating…',
+    },
+    {
+      id: 'critical',
+      name: 'critical',
+      iconOnly: false,
+      label: 'Shut down',
+      loadingLabel: 'Shutting…',
+    },
+    { id: 'flat', name: 'flat', iconOnly: false, label: 'Show all', loadingLabel: 'Loading…' },
+    { id: 'flat', name: 'flat · ikon', iconOnly: true, label: '', loadingLabel: '' },
+    { id: 'link', name: 'link', iconOnly: false, label: 'Show all', loadingLabel: 'Loading…' },
   ];
   protected readonly states = [
     { id: 'rest', label: 'Rest', force: null },
@@ -321,6 +388,6 @@ export class ButtonSection {
     { id: 'focus', label: 'Focus', force: 'focus' },
     { id: 'disabled', label: 'Disabled', force: null },
     { id: 'reason', label: 'Yetkisiz', force: null },
-    { id: 'busy', label: 'Busy', force: null },
+    { id: 'loading', label: 'Loading', force: null },
   ];
 }

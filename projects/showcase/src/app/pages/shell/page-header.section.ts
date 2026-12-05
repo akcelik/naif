@@ -35,7 +35,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         Nesne kendini tanıtır: türünün glifi, TÜR · BAĞLAM etiketi, adı ve durumu. Her kart ve her
         sayfa aynı kimlikle açılır; operatör hangi nesnenin başında durduğunu adı okumadan da bilir.
         Ad sayfanın başlığıdır ve en büyük yazıdır; durum onun yanında, aynı satırda söylenir. Sağda
-        sayfanın eylemleri durur: en çok bir primary, yanında secondary ve bir "daha fazla" menüsü.
+        sayfanın eylemleri durur: en çok bir primary, yanında neutral ve bir "daha fazla" menüsü.
         Sayfa daralınca eylemler adın altına iner; hiçbiri saklanmaz.
       </p>
       <div class="component__notes">
@@ -50,7 +50,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Durum</b>adın yanında, aynı taban çizgisinde, 12 px sonra (§2 kural 4)
         </p>
         <p class="nf-note">
-          <b>Eylemler</b>8 px aralık: secondary, primary, ghost "more"; dar sayfada alta sarar
+          <b>Eylemler</b>8 px aralık: neutral, primary, flat "more"; dar sayfada alta sarar
         </p>
         <p class="nf-note">
           <b>Etiket</b>tür sözü <code>NAIF_KINDS</code>'tan, İngilizce, <code>lang="en"</code>;
@@ -71,7 +71,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <button naif-button variant="primary" icon="plus">Add CSV</button>
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="More actions"
@@ -120,7 +120,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <button naif-button variant="primary" icon="plus">Add CSV</button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="more"
                 iconOnly
                 aria-label="More actions"

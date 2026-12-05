@@ -145,8 +145,8 @@ let nextId = 0;
       <button
         #toggle
         naif-button
-        variant="ghost"
-        size="s"
+        variant="flat"
+        size="sm"
         iconOnly
         [icon]="open() ? 'chev-d' : 'chev-u'"
         [attr.aria-label]="toggleLabel()"
@@ -167,8 +167,8 @@ let nextId = 0;
           <button
             naif-button
             class="naif-taskbar__clear"
-            variant="quiet"
-            size="s"
+            variant="flat"
+            size="sm"
             (click)="tasks.clearEnded()"
           >
             {{ text.clearEnded }}

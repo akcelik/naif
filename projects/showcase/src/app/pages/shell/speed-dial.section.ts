@@ -44,7 +44,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <naif-speed-dial icon="plus" aria-label="Create" direction="up">
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="vm"
                 iconOnly
                 aria-label="Virtual machine"
@@ -53,7 +53,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               ></button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="volume"
                 iconOnly
                 aria-label="Volume"
@@ -62,7 +62,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               ></button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="net"
                 iconOnly
                 aria-label="Virtual network"
@@ -73,7 +73,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <naif-speed-dial direction="left">
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="snapshot"
                 iconOnly
                 aria-label="Checkpoint"
@@ -82,7 +82,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               ></button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="refresh"
                 iconOnly
                 aria-label="Restart"
@@ -106,24 +106,25 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <naif-speed-dial inline icon="plus" [aria-label]="'Create, ' + d" [direction]="d">
                 <button
                   naif-button
-                  variant="ghost"
+                  variant="flat"
                   icon="vm"
                   iconOnly
                   aria-label="Virtual machine"
                 ></button>
                 <button
                   naif-button
-                  variant="ghost"
+                  variant="flat"
                   icon="volume"
                   iconOnly
                   aria-label="Volume"
                 ></button>
                 <button
                   naif-button
-                  variant="ghost"
+                  variant="flat"
                   icon="trash"
                   iconOnly
                   aria-label="Delete"
+                  disabled
                   disabledReason="Requires Compute Operator role"
                 ></button>
               </naif-speed-dial>

@@ -203,7 +203,7 @@ describe('NaifStateCompare', () => {
     expect(text(status)).toBe('Pending apply');
     const button = c[5].querySelector('button')!;
     expect(text(button)).toBe('Apply');
-    expect(button.classList.contains('naif-button--s'), '28 px').toBe(true);
+    expect(button.classList.contains('naif-button--sm'), '28 px').toBe(true);
     expect(button.classList.contains('naif-button--primary'), 'secondary').toBe(false);
     expect(button.getAttribute('aria-label'), 'named with its property').toBe(
       'Apply Storage QoS policy',

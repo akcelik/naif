@@ -98,9 +98,9 @@ export function naifPasswordScore(value: string): number {
     <button
       naif-button
       class="naif-password__eye"
-      variant="ghost"
+      variant="flat"
       iconOnly
-      [size]="field?.size() === 'l' ? 'm' : 's'"
+      [size]="field?.size() === 'l' ? 'md' : 'sm'"
       [icon]="revealed() ? 'eye-off' : 'eye'"
       [attr.aria-label]="eyeLabel()"
       [attr.aria-pressed]="revealed() ? 'true' : 'false'"

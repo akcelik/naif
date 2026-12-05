@@ -185,7 +185,7 @@ interface Compact {
               </div>
               <div naifCardActions>
                 <button naif-button>Review plan</button>
-                <a naif-button variant="quiet" href="#object-card">Open</a>
+                <a naif-button variant="flat" href="#object-card">Open</a>
               </div>
             </naif-card>
 
@@ -207,7 +207,7 @@ interface Compact {
               </div>
               <div naifCardActions>
                 <a naif-button href="#object-card">Open host</a>
-                <button naif-button variant="quiet">Drain roles</button>
+                <button naif-button variant="flat">Drain roles</button>
               </div>
             </naif-card>
 
@@ -241,7 +241,7 @@ interface Compact {
               </dl>
               <div naifCardActions>
                 <button naif-button>Console</button>
-                <button naif-button variant="quiet">Live migrate</button>
+                <button naif-button variant="flat">Live migrate</button>
               </div>
             </naif-card>
 
@@ -263,7 +263,7 @@ interface Compact {
               </div>
               <div naifCardActions>
                 <a naif-button href="#object-card">Open volume</a>
-                <button naif-button variant="quiet">Move owner</button>
+                <button naif-button variant="flat">Move owner</button>
               </div>
             </naif-card>
           </naif-card-grid>
@@ -380,7 +380,7 @@ interface Compact {
             'label, value (number | string), unit, tone, toneLabel',
           ],
           ['[naifCardContext]', 'directive', '—', 'Bağlam bölgesi; kalan yüksekliği alır'],
-          ['[naifCardActions]', 'directive', '—', 'Bir secondary + bir quiet; kartı article yapar'],
+          ['[naifCardActions]', 'directive', '—', 'Bir neutral + bir flat; kartı article yapar'],
           [
             'naif-card-grid',
             'component',

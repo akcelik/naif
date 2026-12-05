@@ -93,8 +93,8 @@ interface Line {
                   <div naif-stack-item label="VMs moved">9 of 14</div>
                 </naif-stack>
                 <span naifChatMessageActions>
-                  <button naif-button variant="ghost" size="s" icon="copy">Copy</button>
-                  <button naif-button variant="ghost" size="s" icon="maintenance">
+                  <button naif-button variant="flat" size="sm" icon="copy">Copy</button>
+                  <button naif-button variant="flat" size="sm" icon="maintenance">
                     Put in maintenance
                   </button>
                 </span>

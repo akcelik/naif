@@ -225,7 +225,7 @@ const byId = (r: { id: string }) => r.id;
         </p>
         <p class="nf-note">
           <b>Eşleşme yok</b>başlık satırının altında tek satır, 14 16; 13
-          <code>text-secondary</code>, sorgu 600 <code>text-primary</code>, metin olarak · quiet
+          <code>text-secondary</code>, sorgu 600 <code>text-primary</code>, metin olarak · flat
           Clear filter · glif yok
         </p>
         <p class="nf-note">
@@ -242,7 +242,7 @@ const byId = (r: { id: string }) => r.id;
           <b>Kısmi · eski</b>verinin üstünde bir satır, 8 16, en az 44, altında
           <code>line-row</code> · uyarı 14 <code>status-watch</code> ya da 6 px kesik halka
           <code>text-tertiary</code> (§9) · kaynak mono, saat <code>&lt;time&gt;</code>, UTC'si
-          ipucunda · quiet s Retry now
+          ipucunda · flat sm Retry now
         </p>
         <p class="nf-note">
           <b>Hata</b>24 · 6 px nokta ve başlık <code>status-critical</code> · cümle en fazla 72ch ·
@@ -322,7 +322,7 @@ const byId = (r: { id: string }) => r.id;
                   [live]="false"
                 >
                   <button naif-button variant="primary" icon="plus">Create VM</button>
-                  <button naif-button variant="quiet">Import from vSphere</button>
+                  <button naif-button variant="flat">Import from vSphere</button>
                 </naif-empty-state>
               </ng-template>
             </naif-datagrid>

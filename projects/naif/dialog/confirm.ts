@@ -42,7 +42,7 @@ export interface NaifConfirmOptions {
   body?: string;
   /** The action's name and count: "Shut down 2 VMs". Never "OK" or "Yes". */
   action: string;
-  /** It cannot be undone: the action button is `danger`. */
+  /** It cannot be undone: the action button is `critical`. */
   danger?: boolean;
   /** The objects it touches; past five, the first five and "+N more". */
   objects?: readonly NaifConfirmObject[];
@@ -133,13 +133,14 @@ export interface NaifConfirmOptions {
       </div>
     }
     <naif-dialog-footer [note]="options().note ?? ''">
-      <button naif-button variant="quiet" data-naif-confirm-cancel (click)="answer(false)">
+      <button naif-button variant="flat" data-naif-confirm-cancel (click)="answer(false)">
         {{ options().cancelLabel ?? words.cancel }}
       </button>
       <button
         naif-button
         data-naif-confirm-action
-        [variant]="options().danger ? 'danger' : 'primary'"
+        [variant]="options().danger ? 'critical' : 'primary'"
+        [disabled]="!!blocked()"
         [disabledReason]="blocked()"
         (click)="answer(true)"
       >

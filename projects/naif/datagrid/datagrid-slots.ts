@@ -115,7 +115,7 @@ export interface NaifDatagridRowActionContext<T = any> {
 
 /**
  * The row's action, in its last column (spec §12). Put a `naif-menu` in it
- * with `naifDatagridRowMenu` and the grid draws the 28 px ghost ⋯ that opens
+ * with `naifDatagridRowMenu` and the grid draws the 28 px flat ⋯ that opens
  * it, named "Actions for <name>":
  *
  *   <ng-template naifDatagridRowAction let-vm>
@@ -186,7 +186,7 @@ export class NaifDatagridActionCell {
 
 /**
  * Marks a `naif-menu` in a row action template as the row's menu: the grid
- * draws the ⋯ ghost button for it, `aria-label="Actions for <name>"`.
+ * draws the ⋯ flat button for it, `aria-label="Actions for <name>"`.
  */
 @Directive({ selector: 'naif-menu[naifDatagridRowMenu]' })
 export class NaifDatagridRowMenu {

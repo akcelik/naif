@@ -25,7 +25,7 @@ import { NaifTooltips } from '@akcelik/naif/tooltip';
  *   <naif-tag>env:prod</naif-tag>
  *   <naif-tag removable (removed)="drop('env:prod')">env:prod</naif-tag>
  *
- * `removable` adds a 16px ghost remove button inside the plate, a native
+ * `removable` adds a 16px flat remove button inside the plate, a native
  * `<button>` named "Remove <text>"; it emits `removed` and leaves the removing
  * to the page. The name is read from the projected words; give `label` when
  * they are not the words a listener should hear.

@@ -42,8 +42,8 @@ import { NAIF_TREE_TEXT } from './tree-text';
       <span class="naif-tree-panel__tools" [attr.lang]="text.lang">
         <button
           naif-button
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="target"
           iconOnly
           [attr.aria-label]="text.reveal"
@@ -52,8 +52,8 @@ import { NAIF_TREE_TEXT } from './tree-text';
         ></button>
         <button
           naif-button
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="collapse"
           iconOnly
           [attr.aria-label]="text.collapseAll"
@@ -94,7 +94,7 @@ import { NAIF_TREE_TEXT } from './tree-text';
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }
-      /* The band head: the view's name, the two ghost tools. */
+      /* The band head: the view's name, the two flat tools. */
       .naif-tree-panel__band {
         display: flex;
         flex: none;

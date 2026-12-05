@@ -143,7 +143,7 @@ X-Signature: sha256=6f1c0e2a9b…
               </naif-accordion-panel>
               <naif-accordion-panel heading="Disk 2 · data.vhdx">
                 <naif-badge naifAccordionMeta status="warning">Changed</naif-badge>
-                <button naif-button size="s" variant="quiet" naifAccordionMeta>Undo</button>
+                <button naif-button size="sm" variant="flat" naifAccordionMeta>Undo</button>
                 <div class="facts">
                   <naif-readonly label="Size"
                     ><span dir="ltr"
@@ -196,7 +196,7 @@ X-Signature: sha256=6f1c0e2a9b…
                 </naif-accordion-panel>
               </naif-accordion>
               <naif-dialog-footer>
-                <button naif-button variant="quiet">Cancel</button>
+                <button naif-button variant="flat">Cancel</button>
                 <button naif-button variant="primary">Export</button>
               </naif-dialog-footer>
             </naif-dialog>

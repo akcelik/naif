@@ -73,7 +73,7 @@ export interface NaifProductItem {
  *   <naif-product-switcher [items]="products" [(current)]="productId"
  *     [footerItems]="[admin]" (opened)="loadHealth()" (itemSelect)="go($event)" />
  *
- * - The chip is a ghost button (600, a chevron after it) opening a Naif
+ * - The chip is a flat button in the quiet ink (600, a chevron after it) opening a Naif
  *   menu; its name is the product's and what it does: "Backup — switch
  *   product". Below `shortLabelWidth` it shows the short label.
  * - Each product is a `menuitemradio`, checked on the one you are in; a
@@ -113,7 +113,7 @@ export interface NaifProductItem {
       <button
         naif-button
         class="naif-product-switcher__chip"
-        variant="ghost"
+        variant="flat"
         icon="chev-d"
         iconPosition="end"
         [attr.aria-label]="chipName()"
@@ -213,6 +213,10 @@ export interface NaifProductItem {
       .naif-button.naif-product-switcher__chip {
         max-width: 100%;
         font-weight: 600;
+        color: var(--nf-text-secondary);
+      }
+      .naif-button.naif-product-switcher__chip:is(:hover, :active, [data-naif-state~='hover']) {
+        color: var(--nf-text-primary);
       }
       .naif-product-switcher__chip .naif-button__label {
         display: inline-flex;

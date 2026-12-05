@@ -45,7 +45,7 @@ const MARK: Record<NaifStateRibbonTone, NaifStatus | null> = {
  *       The appliance has not answered since 15:56.
  *       <ng-container naifRibbonActions>
  *         <naif-live-indicator state="reconnecting" />
- *         <button naif-button size="s">Read now</button>
+ *         <button naif-button size="sm">Read now</button>
  *       </ng-container>
  *     </naif-state-ribbon>
  *     …

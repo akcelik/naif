@@ -111,9 +111,9 @@ const WRAP_CAP = 10_000;
       <span class="naif-log-viewer__count">{{ count() }}</span>
       <button
         naif-button
-        size="s"
+        size="sm"
         class="naif-log-viewer__wrap"
-        [variant]="wrapActive() ? 'primary' : 'secondary'"
+        [variant]="wrapActive() ? 'primary' : 'neutral'"
         [attr.aria-pressed]="wrapActive() ? 'true' : 'false'"
         [naifTooltip]="wrapCapped() ? wrapNote() : ''"
         (click)="wrapMode.set(!wrapMode())"
@@ -122,10 +122,10 @@ const WRAP_CAP = 10_000;
       </button>
       <button
         naif-button
-        size="s"
+        size="sm"
         icon="chev-double-d"
         class="naif-log-viewer__follow"
-        [variant]="follow() ? 'primary' : 'secondary'"
+        [variant]="follow() ? 'primary' : 'neutral'"
         [attr.aria-pressed]="follow() ? 'true' : 'false'"
         (click)="toggleFollow()"
       >

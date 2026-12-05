@@ -195,11 +195,11 @@ const RULES: Rule[] = [
           <code>status-watch</code> 600. Ekran okuyucu farkı sözle duyar
         </p>
         <p class="nf-note">
-          <b>Eylem</b>28 px secondary Apply / Remediate; sağa yaslı, kenardan 16 px
+          <b>Eylem</b>28 px neutral Apply / Remediate; sağa yaslı, kenardan 16 px
         </p>
         <p class="nf-note">
           <b>Araç çubuğu</b>özet 13 <code>text-tertiary</code>, sayılar 600 ve durum renginde
-          (sıfırken sessiz); secondary History + primary Reconcile now, 8 px
+          (sıfırken sessiz); neutral History + primary Reconcile now, 8 px
         </p>
         <p class="nf-note">
           <b>Alt bant</b>üç terimin birer satırlık açıklaması, 12.5; terim
@@ -280,7 +280,7 @@ const RULES: Rule[] = [
             (reconcile)="reconcileLive()"
           />
           <div class="actions">
-            <button naif-button variant="quiet" icon="refresh" (click)="reset()">Start over</button>
+            <button naif-button variant="flat" icon="refresh" (click)="reset()">Start over</button>
             <span class="quiet">{{ liveNote() }}</span>
           </div>
         </ng-template>

@@ -14,7 +14,7 @@ import { NaifCopy } from './copy';
 /**
  * A value that is read, not edited (spec §8, as revised in K-8): a label and
  * the value, on no plate and over no line. Identifiers take the mono face.
- * The text stays selectable; `copy` adds a ghost button that puts the value
+ * The text stays selectable; `copy` adds a flat button that puts the value
  * on the clipboard.
  *
  *   <naif-readonly label="Volume group" value="DC2.TnD.VG.01" mono copy />
@@ -88,7 +88,7 @@ export class NaifReadonly {
   readonly value = input('');
   /** Set the value in the mono face — for identifiers, paths, addresses. */
   readonly mono = input(false, { transform: booleanAttribute });
-  /** Add a ghost button that copies the value. */
+  /** Add a flat button that copies the value. */
   readonly copy = input(false, { transform: booleanAttribute });
   /** The copy button's accessible name; unset, "Copy" and the label. */
   readonly copyLabel = input('');

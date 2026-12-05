@@ -39,7 +39,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Band</b>grup adı LABEL <code>text-primary</code>, h3; sağda quiet Edit, 28 px
+          <b>Band</b>grup adı LABEL <code>text-primary</code>, h3; sağda flat Edit, 28 px
         </p>
         <p class="nf-note">
           <b>Satır</b>190 px + 1fr, aralık 16; en az 44 px, iç boşluk 0 16 (sarılan değere 6 px
@@ -51,7 +51,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <code>dd</code> <code>text-primary</code>, 14
         </p>
         <p class="nf-note">
-          <b>Kimlik · bağlantı</b>mono 13 + 28 px ghost kopyala; bağlı nesne <code>accent</code>
+          <b>Kimlik · bağlantı</b>mono 13 + 28 px flat kopyala; bağlı nesne <code>accent</code>
           500, alt çizgisiz
         </p>
         <p class="nf-note">
@@ -59,7 +59,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Düzenleme</b>zemin <code>surface-selected</code>, altında <code>line-selected</code>;
-          alan 96 px, birim soneki; primary Save, quiet Cancel, yardımcı 12
+          alan 96 px, birim soneki; primary Save, flat Cancel, yardımcı 12
           <code>text-tertiary</code>; bandda “1 field editing”
         </p>
         <p class="nf-note">
@@ -122,7 +122,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 </div>
                 <div naif-property label="Storage QoS" tone="watch">
                   None
-                  <button naif-button size="s" naifPropertyAction>Assign</button>
+                  <button naif-button size="sm" naifPropertyAction>Assign</button>
                 </div>
                 <div naif-property label="Alert on redirected I/O" editable value="On">On</div>
               </naif-property-sheet>
@@ -220,7 +220,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['naif-property-sheet', 'component', '—', 'Sheet + band; satırlar bir dl'],
           ['heading', 'string', '—', 'Grup adı, LABEL text-primary; zorunlu'],
           ['headingLevel', '2 | 3 | 4 | 5 | 6', '3', 'Başlığın düzeyi'],
-          ['editable', 'boolean', 'false', 'Bandda quiet Edit (28 px), adı Edit General'],
+          ['editable', 'boolean', 'false', 'Bandda flat Edit (28 px), adı Edit General'],
           ['(editRequested)', 'void', '—', 'Bandın Edit’i: grubu sayfa düzenler'],
           ['editLabel / editingNote', 'string', 'Edit / 1 field editing', 'Bandın sözleri'],
           [
@@ -241,7 +241,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'mono / copy / copyLabel',
             'boolean / boolean / string',
             'false',
-            'Mono 13; 28 px ghost kopyala',
+            'Mono 13; 28 px flat kopyala',
           ],
           [
             'tone / toneLabel',
@@ -249,8 +249,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'neutral',
             'Durum rengi 600 + görünmez söz',
           ],
-          ['[naifPropertyAction]', 'directive', '—', 'Sağda eylem: 28 px secondary Assign'],
-          ['editable', 'boolean', 'false', 'Sağda 28 px ghost kalem; yerinde düzenleme'],
+          ['[naifPropertyAction]', 'directive', '—', 'Sağda eylem: 28 px neutral Assign'],
+          ['editable', 'boolean', 'false', 'Sağda 28 px flat kalem; yerinde düzenleme'],
           [
             'value / unit / helper',
             'string | number / string / string',

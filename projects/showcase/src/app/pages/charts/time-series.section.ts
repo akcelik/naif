@@ -376,7 +376,7 @@ function stall(): NaifChartSeries[] {
                 <p class="state__line">
                   Collector on HV-DC1-N02 has not answered since 14:02 · WinRM timeout
                 </p>
-                <button naif-button size="s">Retry</button>
+                <button naif-button size="sm">Retry</button>
               </div>
             </naif-time-series>
           </div>

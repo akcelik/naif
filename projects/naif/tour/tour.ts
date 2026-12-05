@@ -95,14 +95,14 @@ let nextId = 0;
         <h2 class="naif-tour__title" [id]="titleId">{{ step.title }}</h2>
         <p class="naif-tour__body" [id]="bodyId">{{ step.body }}</p>
         <div class="naif-tour__nav">
-          <button naif-button variant="ghost" size="s" (click)="close()">
+          <button naif-button variant="flat" size="sm" (click)="close()">
             {{ skipLabel() || words.skip }}
           </button>
           <span class="naif-tour__grow"></span>
           @if (index() > 0) {
-            <button naif-button size="s" (click)="prev()">{{ backLabel() || words.back }}</button>
+            <button naif-button size="sm" (click)="prev()">{{ backLabel() || words.back }}</button>
           }
-          <button naif-button variant="primary" size="s" class="naif-tour__next" (click)="next()">
+          <button naif-button variant="primary" size="sm" class="naif-tour__next" (click)="next()">
             {{ last() ? doneLabel() || words.done : nextLabel() || words.next }}
           </button>
         </div>

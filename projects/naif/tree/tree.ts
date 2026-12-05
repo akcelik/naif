@@ -140,7 +140,7 @@ interface Drawn {
  *   after the last key; the matches and their ancestors show, the ancestors
  *   held open; the match is a `<mark>`. Nothing found: the state
  *   component's no-match line (spec §19), "No objects match “x”." with a
- *   quiet "Clear filter", in the tree's own words (`NAIF_TREE_TEXT`),
+ *   flat "Clear filter", in the tree's own words (`NAIF_TREE_TEXT`),
  *   said politely.
  * - Only the rows in view are drawn (a scroll area of its own,
  *   `overscroll-behavior: contain`). Give the tree a height — or let a
@@ -521,7 +521,7 @@ interface Drawn {
       /* The objects' menu, for the pointer (D-5): a quiet ⋯ at the row's end,
          on the row under the pointer and on the active one; never a tab
          stop — the tree is one, and Shift+F10 opens the menu there. Felt,
-         not drawn: a plate on hover, as a ghost button (K-7). */
+         not drawn: a plate on hover, as a flat button (K-7). */
       .naif-tree__more {
         display: none;
         flex: none;

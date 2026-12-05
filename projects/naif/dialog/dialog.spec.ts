@@ -27,9 +27,7 @@ import { NaifDialog, NaifDialogBody, NaifDialogCloseReason, NaifDialogFooter } f
         <input id="plain" type="search" aria-label="Plain search" />
       }
       <naif-dialog-footer note="Recorded in the audit log">
-        <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
-          Cancel
-        </button>
+        <button naif-button id="cancel" variant="flat" (click)="dlg.close('cancel')">Cancel</button>
         <button naif-button id="action" variant="primary" (click)="dlg.close('action')">
           Create checkpoint
         </button>
@@ -78,7 +76,7 @@ class ComboFirst {
       >
         <p>Changes apply at the next restart.</p>
         <naif-dialog-footer>
-          <button naif-button id="cancel" variant="quiet" (click)="dlg.close('cancel')">
+          <button naif-button id="cancel" variant="flat" (click)="dlg.close('cancel')">
             Cancel
           </button>
         </naif-dialog-footer>
@@ -116,7 +114,7 @@ class Probe {
         <form id="form" (submit)="$event.preventDefault()">
           <naif-field label="Name"><input naif-input id="host-name" /></naif-field>
           <naif-dialog-footer>
-            <button naif-button variant="quiet" type="button" (click)="dlg.close('cancel')">
+            <button naif-button variant="flat" type="button" (click)="dlg.close('cancel')">
               Cancel
             </button>
             <button naif-button id="add" variant="primary" type="submit">Add host</button>

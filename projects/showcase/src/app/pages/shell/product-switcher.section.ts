@@ -75,7 +75,7 @@ const ADMIN: NaifProductItem = { id: 'admin', name: 'Administration', icon: 'set
         kişi bir menü değil, düz bir çip görür.
       </p>
       <div class="component__notes">
-        <p class="nf-note"><b>Çip</b>hayalet buton, 600; sonda aşağı ok; dar ekranda kısa ad</p>
+        <p class="nf-note"><b>Çip</b>flat buton, 600; sonda aşağı ok; dar ekranda kısa ad</p>
         <p class="nf-note">
           <b>Menü</b><code>naif-menu</code>; satır iki katlı: ad, altında sağlık 12
           <code>text-tertiary</code>, işaretiyle

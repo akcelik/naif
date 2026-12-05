@@ -8,7 +8,7 @@ import { NaifAdvisory, NaifAdvisoryTone } from './advisory';
   template: `
     <naif-advisory [tone]="tone()" [label]="label()">
       No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
-      <button naif-button variant="quiet">Assign policy</button>
+      <button naif-button variant="flat">Assign policy</button>
     </naif-advisory>
     <naif-advisory id="plain">Witness disk is on the same CSV as the VMs.</naif-advisory>
   `,

@@ -25,7 +25,7 @@ let nextNote = 0;
  *   <naif-progress label="Restore of SQL-PRD-01" [value]="64" inline />   in a row
  *
  * The meter's line in the accent, the colour of work in hand (the toast's,
- * the taskbar's, the busy button's): a 2px fill on the divider's tone, the
+ * the taskbar's, the loading button's): a 2px fill on the divider's tone, the
  * name above on the left, the share on the right, a quiet note under it. A
  * share not known (`null`) is the loading line's stroke, drifting — still,
  * across the track, under reduced motion. `inline` is a 56px line and the

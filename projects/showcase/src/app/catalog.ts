@@ -115,7 +115,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifButton NaifButtonGroup button[naif-button] split busy buton düğme',
+    keys: 'NaifButton NaifButtonGroup NaifButtonVariant NaifButtonSize button[naif-button] strct-button split loading link mini buton düğme',
   },
   {
     name: 'Text field',

@@ -23,7 +23,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 /**
  * Words edited where they stand (UIStruct `strct-inline-edit`, decision
  * K-51): a name in a heading, a note in a cell. Reading, the value is a
- * quiet button — the plate comes with the pointer, a pencil beside it —
+ * flat button — the plate comes with the pointer, a pencil beside it —
  * and a press on either opens a field in its place; Enter or leaving the
  * field saves, Esc puts it back. What was saved is said politely. The value
  * is a string, a form's too.
@@ -70,8 +70,8 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         <button
           naif-button
           class="naif-inline-edit__pencil"
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           iconOnly
           icon="pencil"
           tabindex="-1"

@@ -40,7 +40,7 @@ let nextId = 0;
  * the taskbar's. Alarms and system events are not notifications: they are
  * the alarm summary's and the object's state (spec §17).
  *
- * - The bell is a ghost button; with results unread it says how many
+ * - The bell is a flat button; with results unread it says how many
  *   beside the bell (the critical ink when a failure is among them), and
  *   its name says it too: "Notifications, 3 unread".
  * - It opens a non-modal panel (`role="dialog"`, the layer's sheet and
@@ -61,7 +61,7 @@ let nextId = 0;
       #bell
       naif-button
       class="naif-notification-center__bell"
-      variant="ghost"
+      variant="flat"
       icon="bell"
       [iconOnly]="!unread().length"
       [attr.aria-label]="bellName()"
@@ -99,10 +99,10 @@ let nextId = 0;
           >{{ heading() }}</span
         >
         @if (items().length) {
-          <button naif-button variant="quiet" size="s" (click)="tasks.markAllRead()">
+          <button naif-button variant="flat" size="sm" (click)="tasks.markAllRead()">
             {{ markAllReadLabel() || text.notificationsMarkRead }}
           </button>
-          <button naif-button variant="quiet" size="s" (click)="clearAll()">
+          <button naif-button variant="flat" size="sm" (click)="clearAll()">
             {{ clearLabel() || text.notificationsClear }}
           </button>
         }

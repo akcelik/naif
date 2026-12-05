@@ -116,8 +116,12 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       >
         <ng-template>
           <div class="triggers">
-            <button naif-button variant="danger" (click)="askShutDown(2)">Shut down 2 VMs…</button>
-            <button naif-button variant="danger" (click)="askShutDown(7)">Shut down 7 VMs…</button>
+            <button naif-button variant="critical" (click)="askShutDown(2)">
+              Shut down 2 VMs…
+            </button>
+            <button naif-button variant="critical" (click)="askShutDown(7)">
+              Shut down 7 VMs…
+            </button>
           </div>
           <p class="said" lang="tr" aria-live="polite">{{ said() }}</p>
         </ng-template>
@@ -130,7 +134,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       >
         <ng-template>
           <div class="triggers">
-            <button naif-button variant="danger" icon="trash" (click)="askDelete()">
+            <button naif-button variant="critical" icon="trash" (click)="askDelete()">
               Delete SQL-PRD-01…
             </button>
           </div>
@@ -148,7 +152,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
             <button naif-button icon="snapshot" (click)="formOpen.set(true)">
               Create checkpoint…
             </button>
-            <button naif-button variant="quiet" (click)="infoOpen.set(true)">
+            <button naif-button variant="flat" (click)="infoOpen.set(true)">
               About live migration
             </button>
           </div>
@@ -173,7 +177,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
               </naif-field>
             </div>
             <naif-dialog-footer note="Recorded in the audit log">
-              <button naif-button variant="quiet" (click)="form.close('cancel')">Cancel</button>
+              <button naif-button variant="flat" (click)="form.close('cancel')">Cancel</button>
               <button naif-button variant="primary" (click)="form.close('action')">
                 Create checkpoint
               </button>
@@ -238,7 +242,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
                   <button
                     naif-button
                     type="button"
-                    variant="quiet"
+                    variant="flat"
                     (click)="hostDialog.close('cancel')"
                   >
                     Cancel

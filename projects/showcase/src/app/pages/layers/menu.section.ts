@@ -158,7 +158,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <div class="live">
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="Actions for SQL-PRD-01"
@@ -243,8 +243,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <span naifListMeta>{{ vm.host }}</span>
                   <button
                     naif-button
-                    variant="ghost"
-                    size="s"
+                    variant="flat"
+                    size="sm"
                     icon="more"
                     iconOnly
                     naifListAction

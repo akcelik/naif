@@ -14,14 +14,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <div class="component__label nf-cetvel" lang="en">§12 · Pagination</div>
       <h2 id="pagination-h" class="component__title">Sayfalama</h2>
       <p class="component__lead">
-        Sunucunun sayfa sayfa verdiği bir listenin altında durur. Sayfalar 28 px'lik hayalet
+        Sunucunun sayfa sayfa verdiği bir listenin altında durur. Sayfalar 28 px'lik flat
         butonlardır; bulunulan sayfa soluk accent plakasında, accent yazıyla durur ve
         <code>aria-current</code> taşır. Uzak sayfalar üç noktaya çekilir. Baştayken “önceki”,
         sondayken “sonraki” gizlenmez ve kapanmaz: pasif görünür, nedenini ipucunda söyler.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Sayfa</b>ghost s 28 px, mono; seçili <code>fill-accent-plate</code> +
+          <b>Sayfa</b>flat sm 28 px, mono; seçili <code>fill-accent-plate</code> +
           <code>accent</code> 500
         </p>
         <p class="nf-note">
@@ -60,7 +60,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-api-table
         of="NaifPagination"
         [rows]="[
-          ['naif-pagination', 'component', '—', 'nav; sayfalar ghost buton'],
+          ['naif-pagination', 'component', '—', 'nav; sayfalar flat buton'],
           ['total', 'number', '—', 'Kayıt sayısı'],
           ['pageSize', 'number', '10', 'Sayfadaki kayıt'],
           ['page', 'model<number>', '1', 'Bulunulan sayfa, 1’den; aralığa çekilir'],

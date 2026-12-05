@@ -17,27 +17,46 @@ import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 
-export type NaifButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'ghost';
-export type NaifButtonSize = 's' | 'm' | 'l';
+/** The button's variants (UIStruct's `StrctButtonVariant`). */
+export type NaifButtonVariant = 'primary' | 'critical' | 'outline' | 'flat' | 'neutral' | 'link';
+/**
+ * The shared control sizes, plus the button's own `mini` — a chip for a
+ * toolbar's corner, below the scale on purpose (UIStruct's `StrctButtonSize`).
+ */
+export type NaifButtonSize = 'sm' | 'md' | 'lg' | 'mini';
+/** Where the reason of an unavailable button is wished to appear. */
+export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
 
 /**
- * A button (spec §7, as revised in docs/naif/naif-kararlar.md, K-7): felt,
- * not outlined — a plate one tone off the surface, no edge, no line; the
- * primary is the same plate in a quiet tint of the accent. On hover a deeper tone soaks across the
- * plate, as ink into prepared paper: the button's "I am a button". Native
- * first — put it on a `<button>`, or on an `<a>` when it goes somewhere:
+ * A button (spec §7, as revised in docs/naif/naif-kararlar.md, K-7; UIStruct's
+ * `strct-button`): felt, not outlined — a plate one tone off the surface, no
+ * edge, no line; the primary is the same plate in a quiet tint of the accent.
+ * On hover a deeper tone soaks across the plate, as ink into prepared paper:
+ * the button's "I am a button". Native first — put it on a `<button>`, or on
+ * an `<a>` when it goes somewhere:
  *
  *   <button naif-button variant="primary">Add CSV</button>
  *   <button naif-button icon="refresh">Rescan</button>
- *   <button naif-button variant="ghost" icon="more" iconOnly aria-label="More actions"></button>
+ *   <button naif-button variant="flat" icon="more" iconOnly aria-label="More actions"></button>
  *   <a naif-button href="/clusters/c2" icon="arrow-r" iconPosition="end">Open cluster</a>
+ *   <p>See <button naif-button variant="link">all hosts</button> for the rest.</p>
  *
- * Unavailable actions stay on screen (spec §9). `disabledReason` keeps the
- * button focusable and hoverable, sets `aria-disabled` and says why in the
- * Naif tooltip (spec §17), linked with `aria-describedby`; plain `disabled`
- * uses the native attribute. `busy` turns the label into the
- * caller's verb and draws the 2px progress line; clicks are ignored while it
- * runs.
+ * Variants: `neutral` (the default) is the plate; `primary` its accent tint;
+ * `critical` the critical word, its tone soaking in; `flat` a word in the
+ * accent with no plate until the pointer comes (icon only, it is the quiet
+ * ink of a toolbar); `link` an action in running text, the accent word and
+ * nothing else. `outline` draws as `neutral`: a button is felt, never drawn
+ * (K-7). `solid` is accepted and adds no fill — every plate is solid already.
+ * Sizes: `sm`, `md`, `lg` share the fields' heights; `mini` is the tag's
+ * measure.
+ *
+ * Unavailable actions stay on screen (spec §9). `disabled` with a
+ * `disabledReason` keeps the button focusable and hoverable, sets
+ * `aria-disabled` and says why in the Naif tooltip (spec §17), linked with
+ * `aria-describedby`; `disabled` alone uses the native attribute. A reason
+ * without `disabled` says nothing, as UIStruct's. `loading` draws the 2px
+ * progress line in the plate (the caller turns the label into its verb);
+ * clicks are ignored while it runs.
  *
  * `data-naif-state="hover|active|focus"` shows a state without the pointer or
  * the keyboard — for documentation and visual tests, never for real UI.
@@ -56,28 +75,29 @@ export type NaifButtonSize = 's' | 'm' | 'l';
     @if (icon() && iconPosition() === 'end') {
       <naif-icon [name]="icon()!" />
     }
-    @if (busy() !== false) {
+    @if (loading() !== false) {
       <span
-        class="naif-button__busy"
-        [class.naif-button__busy--indeterminate]="busy() === true"
-        [style.width.%]="busyPercent()"
+        class="naif-button__loading"
+        [class.naif-button__loading--indeterminate]="loading() === true"
+        [style.width.%]="loadingPercent()"
         aria-hidden="true"
       ></span>
     }`,
   host: {
     class: 'naif-button',
     '[class.naif-button--primary]': "variant() === 'primary'",
-    '[class.naif-button--quiet]': "variant() === 'quiet'",
-    '[class.naif-button--danger]': "variant() === 'danger'",
-    '[class.naif-button--ghost]': "variant() === 'ghost'",
-    '[class.naif-button--s]': "size() === 's'",
-    '[class.naif-button--l]': "size() === 'l'",
+    '[class.naif-button--critical]': "variant() === 'critical'",
+    '[class.naif-button--flat]': "variant() === 'flat'",
+    '[class.naif-button--link]': "variant() === 'link'",
+    '[class.naif-button--sm]': "size() === 'sm'",
+    '[class.naif-button--lg]': "size() === 'lg'",
+    '[class.naif-button--mini]': "size() === 'mini'",
     '[class.naif-button--icon]': 'iconOnly()',
-    '[class.naif-button--off]': 'off()',
+    '[class.naif-button--off]': 'disabled()',
     '[class.naif-button--block]': 'block()',
     '[attr.disabled]': 'nativeDisabled() ? "" : null',
     '[attr.aria-disabled]': 'ariaDisabled() ? "true" : null',
-    '[attr.aria-busy]': 'busy() !== false ? "true" : null',
+    '[attr.aria-busy]': 'loading() !== false ? "true" : null',
     '[attr.type]': 'isButton ? type() : null',
   },
   styles: [
@@ -107,7 +127,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         vertical-align: middle;
         overflow: hidden;
         cursor: pointer;
-        --naif-icon-size: 14px;
+        --naif-icon-size: var(--nf-icon-m);
         --naif-button-wash: var(--nf-fill-plate-hover);
         --naif-button-press: var(--nf-fill-plate-pressed);
       }
@@ -141,13 +161,13 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         box-shadow: var(--nf-focus-halo);
       }
 
-      .naif-button--s {
+      .naif-button--sm {
         height: var(--nf-control-s);
         padding: 0 10px;
         font: var(--nf-type-meta);
         font-weight: 500;
       }
-      .naif-button--l {
+      .naif-button--lg {
         height: var(--nf-control-l);
         padding: 0 18px;
         font: var(--nf-type-body);
@@ -173,10 +193,10 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         width: var(--nf-control-m);
         padding: 0;
       }
-      .naif-button--icon.naif-button--s {
+      .naif-button--icon.naif-button--sm {
         width: var(--nf-control-s);
       }
-      .naif-button--icon.naif-button--l {
+      .naif-button--icon.naif-button--lg {
         width: var(--nf-control-l);
       }
 
@@ -194,39 +214,89 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         color: var(--nf-accent-hover);
       }
 
-      /* danger: the critical word on the plate; as the hand comes near, the
-         critical tone soaks in; pressed, it deepens one step — a tone, as
+      /* critical: the critical word on the plate; as the hand comes near,
+         the critical tone soaks in; pressed, it deepens one step — a tone, as
          every press is, never a flood of red (K-7, 2 Dec 2026) */
-      .naif-button--danger {
+      .naif-button--critical {
         color: var(--nf-status-critical);
         --naif-button-wash: var(--nf-fill-critical-quiet);
         --naif-button-press: var(--nf-fill-critical-pressed);
       }
-      .naif-button--danger:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
+      .naif-button--critical:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
         color: var(--nf-status-critical-pressed);
       }
 
-      /* quiet: a word in the accent with no plate; the plate soaks in */
-      .naif-button--quiet {
-        padding: 0 6px;
+      /* flat: a word in the accent with no plate; the plate soaks in */
+      .naif-button--flat {
         background: transparent;
         color: var(--nf-accent);
         --naif-button-wash: var(--nf-fill-plate);
         --naif-button-press: var(--nf-fill-plate-hover);
       }
-      .naif-button--quiet:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
+      .naif-button--flat:not(.naif-button--icon) {
+        padding: 0 6px;
+      }
+      .naif-button--flat:not(.naif-button--off):is(:active, [data-naif-state~='active']) {
         color: var(--nf-accent-hover);
       }
-
-      /* ghost: an icon alone; the plate comes with the pointer */
-      .naif-button--ghost {
-        background: transparent;
+      /* An icon alone is a toolbar's quiet ink, not the accent: a row of
+         icons in blue would outshout the page. The plate and the darker
+         ink come with the pointer. */
+      .naif-button--flat.naif-button--icon {
         color: var(--nf-text-secondary);
-        --naif-button-wash: var(--nf-fill-plate);
-        --naif-button-press: var(--nf-fill-plate-hover);
       }
-      .naif-button--ghost:not(.naif-button--off):is(:hover, [data-naif-state~='hover']) {
+      .naif-button--flat.naif-button--icon:not(.naif-button--off):is(
+          :hover,
+          :active,
+          [data-naif-state~='hover'],
+          [data-naif-state~='active']
+        ) {
         color: var(--nf-text-primary);
+      }
+
+      /* mini: the tag's measure, a chip for a toolbar's corner — below the
+         fields' scale on purpose, the one size that does not line up with
+         them. */
+      .naif-button.naif-button--mini {
+        gap: var(--nf-space-4);
+        height: auto;
+        padding: var(--nf-space-2) var(--nf-space-8);
+        font: var(--nf-type-small);
+        font-weight: 500;
+        --naif-icon-size: var(--nf-icon-s);
+      }
+      .naif-button.naif-button--mini.naif-button--icon {
+        width: auto;
+        padding: var(--nf-space-4);
+      }
+
+      /* link: an action inside running text — the accent word and nothing
+         else; it takes the text's own size. No plate soaks in: the pointer
+         darkens the word, as on every Naif link (no underline, K-7); focus
+         is the halo round it. */
+      .naif-button.naif-button--link {
+        display: inline;
+        height: auto;
+        padding: 0;
+        background: transparent;
+        color: var(--nf-accent);
+        font: inherit;
+        letter-spacing: inherit;
+        white-space: normal;
+        text-align: start;
+        vertical-align: baseline;
+        overflow: visible;
+      }
+      .naif-button--link::before {
+        display: none;
+      }
+      .naif-button--link:not(.naif-button--off):is(
+          :hover,
+          :active,
+          [data-naif-state~='hover'],
+          [data-naif-state~='active']
+        ) {
+        color: var(--nf-accent-hover);
       }
 
       /* unavailable: a quiet plate and the disabled ink — still on screen,
@@ -236,20 +306,21 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         color: var(--nf-text-disabled);
         cursor: default;
       }
-      .naif-button--quiet.naif-button--off,
-      .naif-button--ghost.naif-button--off {
+      .naif-button.naif-button--flat.naif-button--off,
+      .naif-button.naif-button--link.naif-button--off {
         background: transparent;
+        color: var(--nf-text-disabled);
       }
 
-      /* busy: progress soaks into the plate — to its share when known, as a
-         drifting tone when not; no hover over it */
+      /* loading: progress soaks into the plate — to its share when known, as
+         a drifting tone when not; no hover over it */
       .naif-button[aria-busy='true'] {
         cursor: progress;
       }
       .naif-button[aria-busy='true']::before {
         display: none;
       }
-      .naif-button__busy {
+      .naif-button__loading {
         position: absolute;
         top: 0;
         bottom: 0;
@@ -257,15 +328,15 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         z-index: -1;
         background: var(--naif-button-wash);
       }
-      /* Right to left, the busy tone drifts that way. */
-      .naif-button__busy:dir(rtl) {
+      /* Right to left, the loading tone drifts that way. */
+      .naif-button__loading:dir(rtl) {
         --naif-ltr: -1;
       }
-      .naif-button__busy--indeterminate {
+      .naif-button__loading--indeterminate {
         width: 40%;
-        animation: naif-button-busy var(--nf-motion-loading) infinite;
+        animation: naif-button-loading var(--nf-motion-loading) infinite;
       }
-      @keyframes naif-button-busy {
+      @keyframes naif-button-loading {
         from {
           transform: translateX(calc(-100% * var(--naif-ltr, 1)));
         }
@@ -274,7 +345,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .naif-button__busy--indeterminate {
+        .naif-button__loading--indeterminate {
           animation: none;
           width: 100%;
           opacity: 0.4;
@@ -294,7 +365,7 @@ export type NaifButtonSize = 's' | 'm' | 'l';
          Hovered or pressed, the wash is the highlight at once (no spread:
          a half-washed plate would hide half the word) and the words on it
          are the highlight's text, with no backplate of their own, as on a
-         system button. An unavailable or busy button takes no wash; the
+         system button. An unavailable or loading button takes no wash; the
          unavailable one is in the system's grey, as native disabled is. */
       @media (forced-colors: active) {
         .naif-button {
@@ -304,12 +375,23 @@ export type NaifButtonSize = 's' | 'm' | 'l';
           border-color: GrayText;
           color: GrayText;
         }
-        .naif-button--quiet,
-        .naif-button--ghost {
+        .naif-button--flat {
           border-color: transparent;
         }
+        /* The link stays a word in the line: no edge; the pointer
+           underlines it, as a link under forced colours. */
+        .naif-button.naif-button--link {
+          border: 0;
+          color: LinkText;
+        }
+        .naif-button.naif-button--link.naif-button--off {
+          color: GrayText;
+        }
+        .naif-button--link:not(.naif-button--off):is(:hover, [data-naif-state~='hover']) {
+          text-decoration: underline;
+        }
         .naif-button::before,
-        .naif-button__busy {
+        .naif-button__loading {
           forced-color-adjust: none;
           background: Highlight;
           transition: none;
@@ -348,9 +430,15 @@ export class NaifButton {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly isButton = this.host.tagName === 'BUTTON';
 
-  /** `secondary` is the default; at most one primary on a screen. */
-  readonly variant = input<NaifButtonVariant>('secondary');
-  readonly size = input<NaifButtonSize>('m');
+  /** `neutral` is the default; at most one primary on a screen. */
+  readonly variant = input<NaifButtonVariant>('neutral');
+  /** `md` is the default; `sm` and `lg` line up with the fields, `mini` is a chip. */
+  readonly size = input<NaifButtonSize>('md');
+  /**
+   * UIStruct's filled neutral. Every Naif plate is solid already, so it adds
+   * no fill (K-7); accepted, and drawn as the variant is.
+   */
+  readonly solid = input(false, { transform: booleanAttribute });
   /** A Naif icon name drawn at 14px beside the label. */
   readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
   readonly iconPosition = input<'start' | 'end'>('start');
@@ -360,26 +448,41 @@ export class NaifButton {
    */
   readonly iconOnly = input(false, { transform: booleanAttribute });
   /** `true` runs the indeterminate line; a number 0–100 is the progress itself. */
-  readonly busy = input<boolean | number>(false);
-  /** Unavailable, with the native attribute. Prefer `disabledReason` for permissions. */
+  readonly loading = input<boolean | number>(false);
+  /**
+   * Unavailable. Alone it is the native attribute; with a `disabledReason`
+   * the button stays focusable and says why.
+   */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** Unavailable and why ("Requires Compute Operator role"): stays focusable, says so. */
+  /**
+   * Why the action cannot be taken ("Requires Compute Operator role"), said
+   * while `disabled`: the button keeps its tab stop, says no through
+   * `aria-disabled`, and the reason appears in the Naif tooltip on hover and
+   * on focus, in `aria-describedby` too. Without `disabled` it says nothing.
+   */
   readonly disabledReason = input('');
+  /**
+   * Where the reason is wished to appear. Naif's tooltip places itself —
+   * above, or below at the top of the screen — so this is accepted and not
+   * yet taken.
+   */
+  readonly disabledReasonPosition = input<NaifButtonReasonPosition>('top');
   /** The button's `type`; `button` unless it submits a form. */
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   /** The holder's whole width: a narrow form's one button. */
   readonly block = input(false, { transform: booleanAttribute });
 
-  protected readonly off = computed(() => this.disabled() || !!this.disabledReason());
+  /** The reason, while there is one to give. */
+  private readonly reason = computed(() => (this.disabled() ? this.disabledReason() : ''));
   protected readonly nativeDisabled = computed(
-    () => this.isButton && this.disabled() && !this.disabledReason(),
+    () => this.isButton && this.disabled() && !this.reason(),
   );
   protected readonly ariaDisabled = computed(
-    () => !!this.disabledReason() || (!this.isButton && this.disabled()),
+    () => this.disabled() && (!!this.reason() || !this.isButton),
   );
-  protected readonly busyPercent = computed(() => {
-    const busy = this.busy();
-    return typeof busy === 'number' ? Math.max(0, Math.min(100, busy)) : null;
+  protected readonly loadingPercent = computed(() => {
+    const loading = this.loading();
+    return typeof loading === 'number' ? Math.max(0, Math.min(100, loading)) : null;
   });
 
   constructor() {
@@ -388,7 +491,7 @@ export class NaifButton {
     // has to check.
     // A middle click too: a link that cannot act does not open in a new tab (§6).
     const stop = (event: Event) => {
-      if (this.ariaDisabled() || this.busy() !== false) {
+      if (this.ariaDisabled() || this.loading() !== false) {
         event.preventDefault();
         event.stopImmediatePropagation();
       }
@@ -397,9 +500,9 @@ export class NaifButton {
     this.host.addEventListener('auxclick', stop, true);
     // Why it cannot act is said in the tooltip, after any words of its own
     // (`naifTooltip` on the same button).
-    const tip = inject(NaifTooltips).attach(this.host, () => this.disabledReason(), 1);
+    const tip = inject(NaifTooltips).attach(this.host, () => this.reason(), 1);
     effect(() => {
-      this.disabledReason();
+      this.reason();
       untracked(() => tip.update());
     });
     inject(DestroyRef).onDestroy(() => tip.detach());

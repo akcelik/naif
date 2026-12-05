@@ -40,7 +40,7 @@ let next = 0;
  *   <naif-hero status="success" icon="shield" heading="High availability is on">
  *     The standby node takes over if this one fails.
  *     <naif-tag naifHeroMeta>HA on</naif-tag>
- *     <button naif-button naifHeroActions size="s">Switch over</button>
+ *     <button naif-button naifHeroActions size="sm">Switch over</button>
  *   </naif-hero>
  *
  * - A sheet on the page, closed on four sides (`line-frame`), 18 px in. Not

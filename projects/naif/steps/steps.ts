@@ -38,7 +38,7 @@ export type NaifStepsLabels = NaifText['stepState'];
  * the step:
  *
  *   <ng-template naifStepAction let-step>
- *     <button naif-button size="s" (click)="run(step)">Run</button>
+ *     <button naif-button size="sm" (click)="run(step)">Run</button>
  *   </ng-template>
  */
 @Directive({ selector: 'ng-template[naifStepAction]' })

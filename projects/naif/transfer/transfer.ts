@@ -58,7 +58,7 @@ let nextTransfer = 0;
  *
  * Each side is a sheet in the frame (spec §6): its name and count on the
  * band, the search under it, the items on `line-row`; a picked item takes the
- * selected tone, as a datagrid row does. The moves are secondary buttons;
+ * selected tone, as a datagrid row does. The moves are neutral buttons;
  * with nothing picked they stay and say why (`disabledReason`), so the focus
  * is never lost. Nothing on a side, or nothing matching its search, is said
  * in the list's place by `naif-empty-state`. Narrower than 480 px the sides stand
@@ -97,6 +97,7 @@ let nextTransfer = 0;
           iconOnly
           [attr.aria-label]="assignName()"
           [naifTooltip]="assignName()"
+          [disabled]="!sourceChecked().size"
           [disabledReason]="sourceChecked().size ? '' : words.selectFirst"
           (click)="assign()"
         ></button>
@@ -106,6 +107,7 @@ let nextTransfer = 0;
           iconOnly
           [attr.aria-label]="unassignName()"
           [naifTooltip]="unassignName()"
+          [disabled]="!targetChecked().size"
           [disabledReason]="targetChecked().size ? '' : words.selectFirst"
           (click)="unassign()"
         ></button>

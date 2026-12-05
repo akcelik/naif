@@ -204,7 +204,8 @@ const ACTION = 'naif-state-compare__act';
           #reconcileButton
           naif-button
           variant="primary"
-          [busy]="reconciling()"
+          [loading]="reconciling()"
+          [disabled]="!!reconcileDisabledReason()"
           [disabledReason]="reconcileDisabledReason()"
           (click)="reconcile.emit()"
         >
@@ -288,11 +289,12 @@ const ACTION = 'naif-state-compare__act';
         @if (r.comparison.action; as action) {
           <button
             naif-button
-            size="s"
+            size="sm"
             class="naif-state-compare__act"
             [attr.data-naif-row]="r.id"
             [attr.aria-label]="actionWord(action) + ' ' + r.property.name"
-            [busy]="r.property.busy ?? false"
+            [loading]="r.property.busy ?? false"
+            [disabled]="!!r.property.disabledReason"
             [disabledReason]="r.property.disabledReason ?? ''"
             (click)="act(r, action)"
           >

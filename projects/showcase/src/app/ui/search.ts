@@ -133,8 +133,8 @@ const INDEX = CHAPTERS.map((t) => ({
     <button
       class="search__open"
       naif-button
-      variant="ghost"
-      size="s"
+      variant="flat"
+      size="sm"
       icon="search"
       aria-keyshortcuts="/ Control+K"
       naifTooltip="Kısayol: /"
@@ -229,8 +229,14 @@ const INDEX = CHAPTERS.map((t) => ({
     :host {
       display: contents;
     }
+    /* The bar's tool, not the page's action: the quiet ink of a flat
+       button, darkened by the pointer. */
     .search__open {
       margin-inline-end: 16px;
+      color: var(--nf-text-secondary);
+    }
+    .search__open:hover {
+      color: var(--nf-text-primary);
     }
     /* In a narrow bar the glyph alone, so the tools still fit beside the
        mark; the word stays the button's name. */

@@ -132,7 +132,7 @@ interface TriggerState {
             <span
               >value <code>{{ policy.value ?? 'null' }}</code></span
             >
-            <button naif-button size="s" type="button" (click)="toggleLock()">
+            <button naif-button size="sm" type="button" (click)="toggleLock()">
               {{ locked() ? 'Enable' : 'Disable' }}
             </button>
           </div>

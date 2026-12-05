@@ -35,7 +35,7 @@ export type NaifPropertyTone = 'neutral' | 'watch' | 'critical';
  * An action at the right end of a property's row — the 28px secondary that
  * mends a troubled value:
  *
- *   <button naif-button size="s" naifPropertyAction>Assign</button>
+ *   <button naif-button size="sm" naifPropertyAction>Assign</button>
  */
 @Directive({
   selector: '[naifPropertyAction]',
@@ -51,18 +51,18 @@ export class NaifPropertyAction {}
  *   <div naif-property label="Object ID" mono copy>01JDZ8K4T6R2M9V3QX5HB7C1NE</div>
  *   <div naif-property label="Cluster"><a href="/clusters/dc2-tnd-cl-01">DC2.TnD.CL.01</a></div>
  *   <div naif-property label="Storage QoS" tone="watch">
- *     None <button naif-button size="s" naifPropertyAction>Assign</button>
+ *     None <button naif-button size="sm" naifPropertyAction>Assign</button>
  *   </div>
  *   <div naif-property label="Rebalance above" editable [value]="15" unit="pts"
  *        helper="spread now 2.0" (saved)="setSpread($event)">15 pts</div>
  *
  * The name is `text-tertiary`, the value `text-primary`. `mono` sets an
- * identifier in mono 13; `copy` adds a 28px ghost button that copies the
+ * identifier in mono 13; `copy` adds a 28px flat button that copies the
  * value's text. A linked object's name is a link: 500, no underline. A
  * troubled value (`tone`) is `status-watch` 600, with a word for the screen
  * reader, and its mending action on the right.
  *
- * `editable` edits in place: a 28px ghost pencil on the right opens the row
+ * `editable` edits in place: a 28px flat pencil on the right opens the row
  * — `surface-selected`, a `line-selected` line under it — with a field in
  * focus (96px for a number, the unit after it; words take the row's room),
  * a primary Save, a quiet Cancel and a quiet helper. Outside a property
@@ -91,11 +91,12 @@ export class NaifPropertyAction {}
           <button
             #trigger
             naif-button
-            variant="ghost"
-            size="s"
+            variant="flat"
+            size="sm"
             iconOnly
             icon="pencil"
             [attr.aria-label]="(editLabel() || wording.edit) + ' ' + label()"
+            [disabled]="!!waitReason()"
             [disabledReason]="waitReason()"
             (click)="edit()"
           ></button>
@@ -122,7 +123,7 @@ export class NaifPropertyAction {}
           <button naif-button variant="primary" (click)="commit()">
             {{ saveLabel() || wording.save }}
           </button>
-          <button naif-button variant="quiet" (click)="dismiss()">
+          <button naif-button variant="flat" (click)="dismiss()">
             {{ cancelLabel() || wording.cancel }}
           </button>
           @if (helper()) {
@@ -313,7 +314,7 @@ export class NaifProperty {
   readonly label = input.required<string>();
   /** Set the value in mono 13 — identifiers, hosts, paths. */
   readonly mono = input(false, { transform: booleanAttribute });
-  /** Add a 28px ghost button that copies the value's text. */
+  /** Add a 28px flat button that copies the value's text. */
   readonly copy = input(false, { transform: booleanAttribute });
   /** The copy button's name; unset, "Copy" and the label. */
   readonly copyLabel = input('');
@@ -446,8 +447,8 @@ export class NaifProperty {
       <button
         naif-button
         naifSheetActions
-        variant="quiet"
-        size="s"
+        variant="flat"
+        size="sm"
         [attr.aria-label]="(editLabel() || wording.edit) + ' ' + heading()"
         (click)="editRequested.emit()"
       >

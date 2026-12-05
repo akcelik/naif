@@ -82,7 +82,7 @@ export class NaifDialogBody {
  *     <p>A checkpoint saves the state, data and configuration of SQL-PRD-01.</p>
  *     <naif-field label="Name"><input naif-input /></naif-field>
  *     <naif-dialog-footer note="Recorded in the audit log">
- *       <button naif-button variant="quiet" (click)="dlg.close('cancel')">Cancel</button>
+ *       <button naif-button variant="flat" (click)="dlg.close('cancel')">Cancel</button>
  *       <button naif-button variant="primary" (click)="create()">Create checkpoint</button>
  *     </naif-dialog-footer>
  *   </naif-dialog>
@@ -140,8 +140,8 @@ export class NaifDialogBody {
         <button
           naif-button
           class="naif-dialog__close"
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           icon="close"
           iconOnly
           data-naif-dialog-close

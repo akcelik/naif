@@ -35,12 +35,12 @@ function elevenFortySix(): Date {
       <p class="component__lead">
         Etiket bir kelimedir, bir plaka üzerinde: kenarsız, çizgisiz, zeminden bir ton ayrı. Değer
         mono yazılır, çünkü çoğu zaman bir kimliktir (env:prod). Kaldırılabilir etiketin içinde 16
-        px'lik hayalet bir × butonu vardır; adı etiketin kendisidir ("Remove env:prod"). Ekle
-        butonunun plakası yoktur; plaka işaretçiyle gelir.
+        px'lik flat bir × butonu vardır; adı etiketin kendisidir ("Remove env:prod"). Ekle butonunun
+        plakası yoktur; plaka işaretçiyle gelir.
       </p>
       <div class="component__notes">
         <p class="nf-note"><b>Ölçü</b>mono 12; iç boşluk 2 8</p>
-        <p class="nf-note"><b>Kaldır</b>16 px ghost ×; ekle plakasız, hover’da plaka</p>
+        <p class="nf-note"><b>Kaldır</b>16 px flat ×; ekle plakasız, hover’da plaka</p>
       </div>
 
       <app-demo

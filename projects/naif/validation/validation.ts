@@ -131,7 +131,7 @@ export function naifValidationMark(status: NaifValidationStatus): NaifStatus | n
         white-space: nowrap;
       }
       /* Under way: the words quiet, the loading line under them — the same
-         2 px line as the grid's and the button's busy. */
+         2 px line as the grid's and the loading button's. */
       .naif-cell-status--checking {
         min-width: 24px;
         padding-bottom: 4px;

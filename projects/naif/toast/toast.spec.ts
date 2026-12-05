@@ -290,14 +290,14 @@ describe('NaifToasts', () => {
     render();
     const view = shown()[0].querySelector('.naif-toast__button') as HTMLButtonElement;
     expect(view.textContent?.trim()).toBe('View');
-    expect(view.classList).toContain('naif-button--quiet');
+    expect(view.classList).toContain('naif-button--flat');
     view.click();
     render();
     expect(run).toHaveBeenCalledWith(ref);
     expect(shown().length).toBe(0);
   });
 
-  it('sets several actions in a row: the first on a plate, the rest quiet', () => {
+  it('sets several actions in a row: the first on a plate, the rest flat', () => {
     const retry = vi.fn();
     toasts.show({
       tone: 'critical',
@@ -312,8 +312,8 @@ describe('NaifToasts', () => {
       shown()[0].querySelectorAll<HTMLButtonElement>('.naif-toast__actions button'),
     );
     expect(first.textContent?.trim()).toBe('Retry');
-    expect(first.className).not.toMatch(/--quiet/);
-    expect(second.classList).toContain('naif-button--quiet');
+    expect(first.className).not.toMatch(/--flat/);
+    expect(second.classList).toContain('naif-button--flat');
     first.click();
     render();
     expect(retry).toHaveBeenCalled();

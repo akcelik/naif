@@ -18,7 +18,7 @@ type Scenario = 'none' | 'done' | 'failed';
   template: `<div class="bar">
       <naif-notification-center [inline]="inline()" (activated)="opened.set($event.name)" />
       @if (!inline()) {
-        <button naif-button variant="quiet" size="s" (click)="finishOne()">Finish a task</button>
+        <button naif-button variant="flat" size="sm" (click)="finishOne()">Finish a task</button>
       }
     </div>
     @if (opened()) {
@@ -94,7 +94,7 @@ export class NcFigure implements OnInit {
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Zil</b>hayalet buton; sayı mono, <code>text-primary</code>; hata varsa
+          <b>Zil</b>flat buton; sayı mono, <code>text-primary</code>; hata varsa
           <code>status-critical</code> 600
         </p>
         <p class="nf-note">

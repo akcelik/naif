@@ -189,7 +189,7 @@ interface Mark {
     [rowTone]="rowTone"
   >
     @if (isZoomed()) {
-      <button naif-button naifChartBand variant="quiet" size="s" (click)="zoomOut()">
+      <button naif-button naifChartBand variant="flat" size="sm" (click)="zoomOut()">
         {{ text.resetZoom }}
       </button>
     }

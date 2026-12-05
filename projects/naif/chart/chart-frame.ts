@@ -216,15 +216,15 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
           <naif-badge status="unknown">{{ text.stale }}</naif-badge>
         }
         @if (retryable()) {
-          <button naif-button variant="quiet" size="s" icon="refresh" (click)="retry.emit()">
+          <button naif-button variant="flat" size="sm" icon="refresh" (click)="retry.emit()">
             {{ text.retry }}
           </button>
         }
         <ng-content select="[naifChartBand]" />
         <button
           naif-button
-          variant="quiet"
-          size="s"
+          variant="flat"
+          size="sm"
           class="naif-chart__view"
           [attr.aria-controls]="bodyId"
           (click)="table.set(!table())"

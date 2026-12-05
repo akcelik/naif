@@ -48,7 +48,7 @@ const hhmm = (d: Date) =>
   >
     @if (actions()) {
       <button naif-button variant="primary" icon="plus">Create VM</button>
-      <button naif-button variant="quiet">Import from vSphere</button>
+      <button naif-button variant="flat">Import from vSphere</button>
     }
   </naif-empty-state>`,
 })
@@ -195,7 +195,7 @@ describe('NaifEmptyState', () => {
       expect(el.querySelector('.naif-empty-state__box'), 'no glyph').toBeNull();
       const clear = el.querySelector<HTMLButtonElement>('button')!;
       expect(clear.textContent?.trim()).toBe('Clear filter');
-      expect(clear.classList).toContain('naif-button--quiet');
+      expect(clear.classList).toContain('naif-button--flat');
       clear.click();
       render();
       expect(host.cleared).toBe(1);

@@ -18,7 +18,7 @@ export type NaifAdvisoryTone = 'watch' | 'critical';
  *
  *   <naif-advisory>
  *     No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
- *     <a naif-button variant="quiet" href="/policies/qos" icon="arrow-r" iconPosition="end">
+ *     <a naif-button variant="flat" href="/policies/qos" icon="arrow-r" iconPosition="end">
  *       Assign policy
  *     </a>
  *   </naif-advisory>

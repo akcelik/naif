@@ -51,8 +51,8 @@ export interface NaifToastOptions {
   /** The object's name, in mono before the meta: "DC2.TnD.VG.01". */
   object?: string;
   /**
-   * One action is a quiet button beside the title; several are a row under
-   * the meta, the first on a plate ("Retry"), the rest quiet ("Details").
+   * One action is a flat button beside the title; several are a row under
+   * the meta, the first on a plate ("Retry"), the rest flat ("Details").
    * A toast with an action never times out: it stays until it is closed or
    * acted on, so no one loses the action to the clock (WCAG 2.2.1).
    */
@@ -146,8 +146,8 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
           @for (a of actions(); track $index) {
             <button
               naif-button
-              size="s"
-              [variant]="$first ? 'secondary' : 'quiet'"
+              size="sm"
+              [variant]="$first ? 'neutral' : 'flat'"
               (click)="acted.emit(a)"
             >
               {{ a.label }}
@@ -160,8 +160,8 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
       <button
         naif-button
         class="naif-toast__button"
-        variant="quiet"
-        size="s"
+        variant="flat"
+        size="sm"
         (click)="acted.emit(actions()[0])"
       >
         {{ actions()[0].label }}
@@ -170,8 +170,8 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
     <button
       naif-button
       class="naif-toast__button"
-      variant="ghost"
-      size="s"
+      variant="flat"
+      size="sm"
       icon="close"
       iconOnly
       [attr.aria-label]="closeLabel() || words.dismiss"
@@ -630,7 +630,7 @@ export class NaifToasts {
     @if (more() > 0) {
       <div class="naif-layer naif-toasts__more">
         @if (settings().overflow) {
-          <button naif-button variant="quiet" size="s" (click)="openOverflow()">
+          <button naif-button variant="flat" size="sm" (click)="openOverflow()">
             {{ moreText() }}
           </button>
         } @else {

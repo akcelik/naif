@@ -231,13 +231,13 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           <naif-field naifShellSearch label="Search" labelHidden unit="Ctrl K">
             <input naif-input type="search" placeholder="Search objects, tasks and settings" />
           </naif-field>
-          <button naif-button class="jobs" variant="ghost" size="s" (click)="tasks.showPanel(true)">
+          <button naif-button class="jobs" variant="flat" size="sm" (click)="tasks.showPanel(true)">
             <naif-badge status="accent">{{ runningWords() }}</naif-badge>
           </button>
           <button
             naif-button
             class="bell"
-            variant="ghost"
+            variant="flat"
             icon="bell"
             aria-label="Notifications, 1 critical"
             naifTooltip="Notifications"
@@ -247,8 +247,8 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           <button
             naif-button
             class="user"
-            variant="ghost"
-            size="s"
+            variant="flat"
+            size="sm"
             icon="user"
             aria-label="ops-compute"
             [naifMenuTrigger]="userMenu"
@@ -311,7 +311,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
             <button naif-button icon="refresh" (click)="rescan()">Rescan</button>
             <button
               naif-button
-              variant="ghost"
+              variant="flat"
               icon="more"
               iconOnly
               aria-label="More actions"

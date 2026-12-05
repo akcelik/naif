@@ -118,12 +118,12 @@ export class NaifCardMeasure {
 export class NaifCardContext {}
 
 /**
- * A card's actions (spec §11): one secondary and one quiet button. With
+ * A card's actions (spec §11): one neutral and one flat button. With
  * them the card is an `<article>` and only its name is a link.
  *
  *   <div naifCardActions>
  *     <button naif-button>Review plan</button>
- *     <a naif-button variant="quiet" href="/clusters/dc2-prd-cl-01">Open</a>
+ *     <a naif-button variant="flat" href="/clusters/dc2-prd-cl-01">Open</a>
  *   </div>
  */
 @Directive({
@@ -144,7 +144,7 @@ export class NaifCardActions {}
  *     <div naif-card-measure label="Cores" [value]="64"></div>
  *     <div naif-card-measure label="RAM" value="1.0" unit="TB"></div>
  *     <div naifCardContext> two meters </div>
- *     <div naifCardActions> a secondary and a quiet button </div>
+ *     <div naifCardActions> a neutral and a flat button </div>
  *   </naif-card>
  *
  * Interaction (mandatory): with no buttons inside, the whole card is one
@@ -428,7 +428,7 @@ export class NaifCardActions {}
         padding-bottom: 16px;
       }
 
-      /* 4 · Actions: a secondary and a quiet button, on the bottom line. */
+      /* 4 · Actions: a neutral and a flat button, on the bottom line. */
       .naif-card__actions {
         display: flex;
         flex-wrap: wrap;

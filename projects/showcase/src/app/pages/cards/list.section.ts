@@ -118,7 +118,7 @@ interface Run {
       >
         <ng-template>
           <naif-sheet class="wide" heading="Active alarms">
-            <a naif-button variant="quiet" size="s" naifSheetActions href="#list">View all</a>
+            <a naif-button variant="flat" size="sm" naifSheetActions href="#list">View all</a>
             <ul naif-list>
               @for (a of alarms; track a.what) {
                 <li naif-list-item>
@@ -128,8 +128,9 @@ interface Run {
                   <span naifListMeta>{{ a.at }}</span>
                   <button
                     naif-button
-                    size="s"
+                    size="sm"
                     naifListAction
+                    [disabled]="!!a.acked"
                     [disabledReason]="a.acked ? 'Acknowledged by ' + a.acked : ''"
                   >
                     Acknowledge
@@ -206,7 +207,7 @@ interface Run {
                 }
               </ul>
               <naif-dialog-footer>
-                <button naif-button variant="quiet">Cancel</button>
+                <button naif-button variant="flat">Cancel</button>
                 <button naif-button variant="primary">Move 3 VMs</button>
               </naif-dialog-footer>
             </naif-dialog>

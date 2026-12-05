@@ -201,7 +201,7 @@ let nextSegmented = 0;
       }
       /* Round: each glyph a circle, the shape of the radio it is (K-33),
          four apart. At rest only the glyph; the plate comes with the
-         pointer, fading in and out like a ghost button's (the plates' own
+         pointer, fading in and out like a flat button's (the plates' own
          tone transition), above the square plates' hover; the chosen circle
          keeps the accent's tint. */
       .naif-segmented--round {

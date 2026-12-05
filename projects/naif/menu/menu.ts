@@ -34,7 +34,7 @@ const TYPEAHEAD_RESET = 500;
  * A menu (spec §17, decision K-9): a sheet of actions laid on the page with
  * its mat, no edge. Written in the template, opened by a trigger:
  *
- *   <button naif-button variant="ghost" icon="more" iconOnly aria-label="Actions for SQL-PRD-01"
+ *   <button naif-button variant="flat" icon="more" iconOnly aria-label="Actions for SQL-PRD-01"
  *           [naifMenuTrigger]="actions"></button>
  *   <naif-menu #actions context="VM · SQL-PRD-01">
  *     <button naif-menu-item icon="console" shortcut="Ctrl+↵" (click)="open()">Open console</button>

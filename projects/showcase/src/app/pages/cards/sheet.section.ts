@@ -79,7 +79,7 @@ interface Operation {
       >
         <ng-template>
           <naif-sheet class="activity" heading="Recent operations">
-            <a naif-button variant="quiet" size="s" naifSheetActions href="#sheet">View all</a>
+            <a naif-button variant="flat" size="sm" naifSheetActions href="#sheet">View all</a>
             <ol class="list">
               @for (op of operations; track op.at) {
                 <li naifSheetRow class="op">
@@ -109,8 +109,8 @@ interface Operation {
             <naif-sheet heading="Cluster shared volumes" note="Refreshing…">
               <button
                 naif-button
-                variant="ghost"
-                size="s"
+                variant="flat"
+                size="sm"
                 icon="refresh"
                 iconOnly
                 aria-label="Refresh volumes"

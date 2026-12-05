@@ -85,10 +85,10 @@ let next = 0;
       <button
         naif-button
         class="naif-tree-select__clear"
-        variant="ghost"
+        variant="flat"
         iconOnly
         icon="close"
-        size="s"
+        size="sm"
         [attr.aria-label]="clearLabel() || words.clearSelection"
         (click)="clear()"
       ></button>

@@ -71,7 +71,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                   <dd>Before patch 2026-12</dd>
                 </dl>
                 <ng-container naifDrawerFooter>
-                  <button naif-button variant="quiet">Cancel</button>
+                  <button naif-button variant="flat">Cancel</button>
                   <button naif-button variant="primary">Save settings</button>
                 </ng-container>
               </naif-drawer>
@@ -120,11 +120,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
           </div>
           <div class="triggers">
             @for (z of sizes; track z) {
-              <button naif-button variant="quiet" (click)="show('end', z, true)">
+              <button naif-button variant="flat" (click)="show('end', z, true)">
                 end · {{ z }}
               </button>
             }
-            <button naif-button variant="quiet" (click)="show('end', 'md', false)">
+            <button naif-button variant="flat" (click)="show('end', 'md', false)">
               Not dismissable
             </button>
           </div>
@@ -153,7 +153,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             </dl>
             <ng-container naifDrawerFooter>
               @if (dismissable()) {
-                <button naif-button variant="quiet" (click)="open.set(false)">Cancel</button>
+                <button naif-button variant="flat" (click)="open.set(false)">Cancel</button>
               }
               <button naif-button variant="primary" (click)="open.set(false)">
                 {{ dismissable() ? 'Enter maintenance' : 'Done' }}

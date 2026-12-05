@@ -48,12 +48,12 @@ const KEY =
       <h2 id="code-h" class="component__title">Kod</h2>
       <p class="component__lead">
         Yazıldığı gibi okunacak metin: bir yapılandırma dosyası, çalıştırılacak bir komut, bir
-        anahtar, bir isteğin gövdesi, bir günlüğün satırları. Hata durumunun kod kutusunun
-        büyümüş hâlidir: zeminin tonunda, çerçeveyle kapanan mono metin. Adı ya da dili varsa
-        üstüne bir band şerit gelir; ad kendi harfiyle yazılır, çünkü bir dosyanın adı büyütülünce
-        başka bir ad olur. Kopyala butonu ya şeridin sonunda ya da başsız kutunun köşesinde, kendi
-        kolonunda durur; hiçbir sözün üstüne binmez. Dilin renkleri yoktur: Naif'te renk durumdur,
-        kırmızı bir söz hata diye okunur.
+        anahtar, bir isteğin gövdesi, bir günlüğün satırları. Hata durumunun kod kutusunun büyümüş
+        hâlidir: zeminin tonunda, çerçeveyle kapanan mono metin. Adı ya da dili varsa üstüne bir
+        band şerit gelir; ad kendi harfiyle yazılır, çünkü bir dosyanın adı büyütülünce başka bir ad
+        olur. Kopyala butonu ya şeridin sonunda ya da başsız kutunun köşesinde, kendi kolonunda
+        durur; hiçbir sözün üstüne binmez. Dilin renkleri yoktur: Naif'te renk durumdur, kırmızı bir
+        söz hata diye okunur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -62,7 +62,7 @@ const KEY =
         </p>
         <p class="nf-note">
           <b>Baş</b>band şerit, en az 40 px, altında <code>line-frame</code>; ad 12.5/500 kendi
-          harfiyle, dil LABEL <code>text-tertiary</code>; kopyala 28 px ghost, sonda
+          harfiyle, dil LABEL <code>text-tertiary</code>; kopyala 28 px flat, sonda
         </p>
         <p class="nf-note">
           <b>Metin</b>mono 12.5 <code>text-primary</code>, iç boşluk 12 16; satır numarası
@@ -79,9 +79,7 @@ const KEY =
         <p class="nf-note">
           <b>Odak</b>sığmayan metin klavyeyle kaydırılsın diye odak alır: içe dönük hâle (K-14)
         </p>
-        <p class="nf-note">
-          <b>Yön</b>kod her dilde soldan sağa; baş ve kopyala sayfanın yönünde
-        </p>
+        <p class="nf-note"><b>Yön</b>kod her dilde soldan sağa; baş ve kopyala sayfanın yönünde</p>
         <p class="nf-note"><b>Kaynak</b>spec §4, §5, §19; K-45</p>
       </div>
 
@@ -111,7 +109,7 @@ const KEY =
             <p class="ask">Run these on HV-DC2-N06, as an administrator, then come back:</p>
             <naif-code [code]="join" />
             <naif-dialog-footer>
-              <button naif-button variant="quiet">Cancel</button>
+              <button naif-button variant="flat">Cancel</button>
               <button naif-button variant="primary">Check HV-DC2-N06</button>
             </naif-dialog-footer>
           </naif-dialog>

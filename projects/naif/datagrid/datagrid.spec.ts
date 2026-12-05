@@ -780,7 +780,7 @@ describe('NaifDatagrid', () => {
         { id: 'migrate', ids: ['vm-1', 'vm-4'] },
         { id: 'shutdown', ids: ['vm-1', 'vm-4'] },
       ]);
-      expect(button('Shut down').classList).toContain('naif-button--danger');
+      expect(button('Shut down').classList).toContain('naif-button--critical');
     });
 
     it('Clear selection clears it and gives the focus to the header box', () => {
@@ -796,12 +796,12 @@ describe('NaifDatagrid', () => {
   });
 
   describe('row actions', () => {
-    it('draws a 28px ghost ⋯ named for the row that opens the row’s menu', () => {
+    it('draws a 28px flat ⋯ named for the row that opens the row’s menu', () => {
       const { rows, render, host } = setup();
       const more = rows()[0].querySelector<HTMLButtonElement>('td.naif-datagrid__action > button')!;
       expect(more.getAttribute('aria-label')).toBe('Actions for VM-01');
-      expect(more.classList).toContain('naif-button--ghost');
-      expect(more.classList).toContain('naif-button--s');
+      expect(more.classList).toContain('naif-button--flat');
+      expect(more.classList).toContain('naif-button--sm');
       expect(more.getAttribute('aria-haspopup')).toBe('menu');
       more.click();
       render();

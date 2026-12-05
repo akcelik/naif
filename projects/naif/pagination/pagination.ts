@@ -25,7 +25,7 @@ type PageToken = number | 'dots';
  *
  * Up to seven pages every page is shown; past that the first and the last,
  * the current one and its two neighbours, "…" for the rest. Each page is a
- * ghost button (K-7); the current one is the place of interaction, the
+ * flat button in the quiet ink (K-7); the current one is the place of interaction, the
  * accent's faint plate, `aria-current="page"`. At the ends previous and next
  * stay where they are and say why they do not go (`disabledReason`), so the
  * focus is never lost (K-18). The page is pulled back into range when
@@ -41,13 +41,14 @@ type PageToken = number | 'dots';
   imports: [NaifButton, NaifIcon, NaifTooltip],
   template: `<button
       naif-button
-      variant="ghost"
-      size="s"
+      variant="flat"
+      size="sm"
       icon="chev-l"
       iconOnly
       class="naif-pagination__step"
       [attr.aria-label]="prevLabel() || words.previousPage"
       [naifTooltip]="prevLabel() || words.previousPage"
+      [disabled]="page() <= 1"
       [disabledReason]="page() <= 1 ? words.firstPage : ''"
       (click)="go(page() - 1)"
     ></button>
@@ -59,8 +60,8 @@ type PageToken = number | 'dots';
       } @else {
         <button
           naif-button
-          variant="ghost"
-          size="s"
+          variant="flat"
+          size="sm"
           class="naif-pagination__page"
           [class.naif-pagination__page--current]="token === page()"
           [attr.aria-current]="token === page() ? 'page' : null"
@@ -73,13 +74,14 @@ type PageToken = number | 'dots';
     }
     <button
       naif-button
-      variant="ghost"
-      size="s"
+      variant="flat"
+      size="sm"
       icon="chev-r"
       iconOnly
       class="naif-pagination__step"
       [attr.aria-label]="nextLabel() || words.nextPage"
       [naifTooltip]="nextLabel() || words.nextPage"
+      [disabled]="page() >= pageCount()"
       [disabledReason]="page() >= pageCount() ? words.lastPage : ''"
       (click)="go(page() + 1)"
     ></button>`,
@@ -96,16 +98,21 @@ type PageToken = number | 'dots';
         align-items: center;
         gap: 4px;
       }
-      /* A page: a 28 px ghost button, as wide as its number needs. */
+      /* A page: a 28 px flat button in the quiet ink, as wide as its number
+         needs; the pointer darkens it. */
       .naif-pagination .naif-pagination__page.naif-button {
         min-width: var(--nf-control-s);
         padding-inline: 6px;
         font-family: var(--nf-font-mono);
         font-weight: 400;
+        color: var(--nf-text-secondary);
+      }
+      .naif-pagination .naif-pagination__page.naif-button:is(:hover, [data-naif-state~='hover']) {
+        color: var(--nf-text-primary);
       }
       /* The current page is the place of interaction: the accent's faint
          plate, its number in the accent (K-8). */
-      .naif-pagination .naif-pagination__page.naif-pagination__page--current.naif-button--ghost {
+      .naif-pagination .naif-pagination__page.naif-pagination__page--current.naif-button--flat {
         background: var(--nf-fill-accent-plate);
         color: var(--nf-accent);
         font-weight: 500;
@@ -126,7 +133,7 @@ type PageToken = number | 'dots';
       }
 
       @media (forced-colors: active) {
-        .naif-pagination .naif-pagination__page.naif-pagination__page--current.naif-button--ghost {
+        .naif-pagination .naif-pagination__page.naif-pagination__page--current.naif-button--flat {
           forced-color-adjust: none;
           border-color: Highlight;
           background: Highlight;

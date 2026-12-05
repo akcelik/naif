@@ -60,7 +60,7 @@ import { VG_SECTIONS } from './tabs.section';
           <b>Renk</b>ikon ve etiket <code>status-watch</code>, kritikte
           <code>status-critical</code>; cümle <code>text-primary</code>
         </p>
-        <p class="nf-note"><b>Eylem</b>quiet buton, sağda; dar sayfada cümlenin altına iner</p>
+        <p class="nf-note"><b>Eylem</b>flat buton, sağda; dar sayfada cümlenin altına iner</p>
         <p class="nf-note"><b>Erişim</b><code>role="note"</code>; canlı bölge değildir</p>
         <p class="nf-note">
           <b>Ritim</b>beş parça sırayla kardeşken araları kendiliğinden: breadcrumb altı 18,
@@ -77,7 +77,7 @@ import { VG_SECTIONS } from './tabs.section';
         <ng-template>
           <naif-advisory>
             No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
-            <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+            <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
               Assign policy
             </button>
           </naif-advisory>
@@ -93,7 +93,7 @@ import { VG_SECTIONS } from './tabs.section';
           <naif-advisory tone="critical">
             The quorum witness is unreachable since 14:20 — losing one more node stops
             DC2.TnD.CL.01.
-            <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+            <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
               Open witness
             </button>
           </naif-advisory>
@@ -115,7 +115,7 @@ import { VG_SECTIONS } from './tabs.section';
               <button naif-button variant="primary" icon="plus">Add CSV</button>
               <button
                 naif-button
-                variant="ghost"
+                variant="flat"
                 icon="more"
                 iconOnly
                 aria-label="More actions"
@@ -159,7 +159,7 @@ import { VG_SECTIONS } from './tabs.section';
             </naif-stat-strip>
             <naif-advisory>
               No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
-              <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+              <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
                 Assign policy
               </button>
             </naif-advisory>

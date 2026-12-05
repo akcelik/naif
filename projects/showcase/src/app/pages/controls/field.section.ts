@@ -165,7 +165,7 @@ interface FieldState {
       <app-demo
         letter="E"
         heading="Read-only"
-        description='Plaka yok, kesik çizgi yok: etiket ve değer. Kimlikler mono. Kopyala isteğe bağlı bir ghost butondur; değeri panoya yazar, ekran okuyucuya "Copied" der. Metin her zaman seçilebilir. Satır bir kontrol yüksekliğindedir; yanındaki alanlarla aynı hizaya oturur.'
+        description='Plaka yok, kesik çizgi yok: etiket ve değer. Kimlikler mono. Kopyala isteğe bağlı bir flat butondur; değeri panoya yazar, ekran okuyucuya "Copied" der. Metin her zaman seçilebilir. Satır bir kontrol yüksekliğindedir; yanındaki alanlarla aynı hizaya oturur.'
       >
         <ng-template>
           <div class="grid">
@@ -191,7 +191,7 @@ interface FieldState {
                 <naif-field [label]="z.label" labelHidden [size]="z.size">
                   <input naif-input type="search" placeholder="Filter by name" />
                 </naif-field>
-                <button naif-button [size]="z.size" icon="refresh">Refresh</button>
+                <button naif-button [size]="z.button" icon="refresh">Refresh</button>
               </div>
             }
           </div>
@@ -308,9 +308,9 @@ interface FieldState {
 })
 export class FieldSection {
   protected readonly sizes = [
-    { size: 's', label: 'Filter, small' },
-    { size: 'm', label: 'Filter, medium' },
-    { size: 'l', label: 'Filter, large' },
+    { size: 's', button: 'sm', label: 'Filter, small' },
+    { size: 'm', button: 'md', label: 'Filter, medium' },
+    { size: 'l', button: 'lg', label: 'Filter, large' },
   ] as const;
   protected readonly states: FieldState[] = [
     { id: 'rest', label: 'Name · rest', value: '', force: null },

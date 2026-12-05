@@ -250,7 +250,7 @@ function firstLine(value: string): string {
               >{{ noMatch().tail }}</span
             >
           }
-          <button naif-button variant="quiet" size="s" (click)="clear.emit()">
+          <button naif-button variant="flat" size="sm" (click)="clear.emit()">
             {{ text.clearFilter }}
           </button>
         </p>
@@ -278,7 +278,7 @@ function firstLine(value: string): string {
           @if (code()) {
             <button
               naif-button
-              variant="quiet"
+              variant="flat"
               [icon]="copied() ? 'check' : 'copy'"
               (click)="copyDetails()"
               (blur)="copied.set(false)"
@@ -317,7 +317,7 @@ function firstLine(value: string): string {
                 <a
                   naif-button
                   class="naif-empty-state__back"
-                  variant="quiet"
+                  variant="flat"
                   icon="arrow-l"
                   [routerLink]="to.commands"
                   [queryParams]="to.queryParams"
@@ -328,7 +328,7 @@ function firstLine(value: string): string {
                 <a
                   naif-button
                   class="naif-empty-state__back"
-                  variant="quiet"
+                  variant="flat"
                   icon="arrow-l"
                   [attr.href]="p.href"
                   >{{ text.backTo(p.label) }}</a
@@ -357,7 +357,7 @@ function firstLine(value: string): string {
       </p>
       <span class="naif-empty-state__actions">
         @if (retryable()) {
-          <button naif-button variant="quiet" size="s" (click)="retry.emit()">
+          <button naif-button variant="flat" size="sm" (click)="retry.emit()">
             {{ text.retryNow }}
           </button>
         }

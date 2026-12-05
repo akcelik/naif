@@ -239,7 +239,7 @@ const nameOf = (r: Vm) => r.name;
         </p>
         <p class="nf-note">
           <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; arama 260 px, sayaçlı
-          segmented, sağda 32 px ghost ikonlar
+          segmented, sağda 32 px flat ikonlar
         </p>
         <p class="nf-note">
           <b>Seçim bandı</b><code>surface-selected</code>, altında <code>line-selected</code>; iç
