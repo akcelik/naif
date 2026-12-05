@@ -22,6 +22,8 @@ describe('the controls chapter', () => {
     return text.replace(/\s+/g, ' ').trim();
   };
 
+  // The whole chapter renders here; on a busy machine that takes longer
+  // than the default 15 s.
   it('names every scroll region, each one apart (the künye of each component)', () => {
     const page = render();
     document.body.append(page);
@@ -35,7 +37,7 @@ describe('the controls chapter', () => {
     } finally {
       page.remove();
     }
-  });
+  }, 60_000);
 
   it('sets the wide figures in their own scroll regions, which the keyboard reaches (WCAG 1.4.10)', () => {
     const page = render();
