@@ -4935,9 +4935,11 @@ export interface NaifText {
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
-export declare function provideNaifText(text: Partial<Omit<NaifText, 'kinds'>> & {
-    kinds?: Partial<Record<NaifKind, string>>;
-}): Provider;
+type NaifTextPart<T> = T extends ((...args: never[]) => unknown) ? T : T extends readonly unknown[] ? T : T extends object ? {
+    [K in keyof T]?: NaifTextPart<T[K]>;
+} : T;
+export type NaifTextOverrides = NaifTextPart<NaifText>;
+export declare function provideNaifText(text: NaifTextOverrides): Provider;
 export interface NaifMoment {
     local: string;
     iso: string;
