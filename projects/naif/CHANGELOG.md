@@ -178,15 +178,61 @@ aliases.
 - **No longer public:** `isDisabled` on the cascade select, chips,
   datepicker, datetime picker, inline edit, searchbox and tree select;
   `NaifDatetimePicker.date`, `hour` and `minute`;
-  `NaifTreeSelect.expandedIds`; `NaifMarkdownToken.template`; the
-  markdown's `inheritedTokens` input (a nested view finds its templates
-  through the injector). `open` on the colour picker, the speed dial and
-  the notification center is a read-only `Signal`: `toggle()` and
-  `close()` open and close them, with the layer placed and the focus
-  kept.
+  `NaifTreeSelect.expandedIds`; `NaifMarkdownToken.template`. `open` on
+  the colour picker, the speed dial and the notification center is a
+  read-only `Signal`: `toggle()` and `close()` open and close them, with
+  the layer placed and the focus kept.
+- **Services (K-66):** `NaifHotkeys` → `NaifHotkeysService` and
+  `NaifWindows` → `NaifWindowService`, as UIStruct names them. The window
+  service takes UIStruct's members: `windows` is a writable signal,
+  `register()` and `unregister()` are new, and `raise()` returns the next
+  stacking order (it was `raise(window)`; a window raises itself with its
+  own `raise()`).
+- **Cascade select (K-66):** its panel is drawn by `naif-cascade-column`,
+  and the panel's CSS classes take the column's name:
+  `naif-cascade-select__columns`, `__column`, `__column--sub`, `__item`,
+  `__label`, `__more`, `__check` and `__empty` →
+  `naif-cascade-column`, `naif-cascade-column--sub`,
+  `naif-cascade-column__item`, `__label`, `__more`, `__check` and
+  `__empty`.
 
 ### Added
 
+- **Round 3 (K-66): the rest of UIStruct's surface.**
+  - `naif-tree-node`: a tree written as content, drawn by the same code
+    as `nodes` (`health` and `(nodeActivated)` are UIStruct's names for
+    `status` and `(nodeActivate)`).
+  - `naif-shell` lays out `naif-header`, `naif-state-ribbon` and
+    `naif-footer` in UIStruct's order; `NaifShellService.leadColumns` is
+    measured. The wizard takes a default slot.
+  - `naif-alert-bar` with `NaifAlertBarItem`, `NaifAlertBarLabels`,
+    `NAIF_ALERT_BAR_LABELS` and `provideNaifAlertBarText` (`closable` is
+    UIStruct's name for `dismissible`).
+  - `naif-nav` and `naif-nav-item` (`@akcelik/naif/nav`);
+    `naif-split-button` (`@akcelik/naif/split-button`; `(picked)` is
+    UIStruct's name for `(select)`); `NaifText.moreActions`.
+  - `naif-menu-panel` (the dropdown's panel, now public) and
+    `naif-submenu`; `naif-cascade-column` and `NaifCascadeHost`; the
+    cascade select's `size`, `isSelected()`, `openPanel()` and
+    `closePanel()`. `(close)` is UIStruct's name for `(closed)` on the
+    panel and the column.
+  - `[naifOverlay]` and `NaifOverlayPlacement`.
+  - `NaifAnnouncer` (`@akcelik/naif/announcer`); the reorder list speaks
+    through it.
+  - The window's `title` (`heading` is UIStruct's name for it).
+  - The knob's `status` (`NaifKnobStatus`) and `thickness`; `size` on the
+    input mask, datepicker, datetime picker, colour picker and tree
+    select; the tree select's `openPanel()` and `closePanel()`, the
+    colour picker's `toggle()` and `pick()`; the watermark's `fontSize`;
+    the markdown's `inheritedTokens`.
+  - `[naifModalContent]` on any element (`*naifModalContent`); the stack
+    item as `div[naifStackItem]` and `naif-stack-item`.
+  - `NaifConfirmRequest`; `naifShowTooltip`; `naifCheckHostInputs` and
+    `naifCheckHostDisplay`, the first run in development by the alert,
+    badge, status dot and tag; `NAIF_DP_MONTHS`, `NAIF_DP_DOW`,
+    `NAIF_DP_DOW_FULL` and `naifDpPad`.
+  - `NaifTextPart<T>` in core: every `provideNaif…Text` takes a deep
+    partial and merges it key by key.
 - **Round 2 (K-65):** UIStruct's frame beside Naif's shell
   (`naif-header` and header actions, `naif-vertical-nav`, `naif-rail`,
   `naif-footer`, `NaifShellService`); the tree's data, menus, drag and
@@ -238,6 +284,12 @@ aliases.
 
 ### Changed
 
+- **Shell (K-66):** the drawer of a narrow shell leans on the bars, the
+  rail and the window's edge; its mat is only on the side that faces the
+  content.
+- **Dropdown:** an item belongs to the menu it is drawn in. An inline
+  menu follows the pointer with the focus only once the reader is in it,
+  so the pointer passing over does not take the focus from a field.
 - **Markdown:** `NAIF_MD_LIMITS` holds numbers, not its values as literal
   types, so a limit can be retuned without a type change.
 

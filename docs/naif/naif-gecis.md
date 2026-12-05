@@ -85,6 +85,25 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | gauge `thickness`, heatmap eşiği `>=` | çizilmez; `>` | K-20 |
 | bytes, duration, `digits` | 1024 tabanında GB/TB, üç hane; "2 m 14 s" | K-18 |
 | confirm `confirmLabel` verilmezse | outlet'in sözü, o da yoksa "Confirm" ve geliştirme uyarısı | §17 |
+| `strct-tree-node` ile yazılmış ağaç | ağaç düğümleri veri satırı olarak çizer: tek `role="tree"`, düz satırlar, `aria-activedescendant`; ağaç tek sekme durağıdır | K-66 |
+| düğümün `rowEl()?.focus()`'u | `rowEl()` satırı verir, satır odak almaz; `tree.reveal(id, { focus: true })` | tek odak modeli |
+| içerikle yazılmış ağaçta ağacın `nodeMenu`'sü | yazılan satırlara da uygulanır (UIStruct'ta içerik satırının menüsü yoktu) | |
+| kabuğun perdesi `role=button`, adı `closeNavLabel` | perde `aria-hidden`; çekmece Esc, kapatma düğmesi ya da biten gezinmeyle kapanır; `closeNavLabel` kapatma düğmesinin adıdır | önce native öğe |
+| kabuğun çekmecesi görüntü alanına sabit | kabuğun ızgarasında, çubuklara yaslı; paspartusu yalnız içeriğe bakan yanında | K-66 |
+| alert bar'ın tek satıra kesilen mesajı | kendi kolonunda sarar, düğmeler yerinde kalır | metin seçilebilir kalır |
+| alert bar'da okunan türün renkli çerçevesi | accent'in soluk plakası | K-8 |
+| alert bar'ın `StrctAnnouncer` ile duyurusu | kendi gizli `aria-live` satırları; yeni kritik hemen, sayfa çevirmek nazikçe | K-66 |
+| knob `thickness` | alınır, çizilmez; yay meter'in 2 px çizgisidir | tek çizgi kalınlığı |
+| watermark `fontSize` | en yakın yazı rolü | yazı yalnız token'la |
+| `<strct-stack-item>` öğe biçimi | çizilir ama `dl`'yi bozar; geliştirme uyarısı | erişilebilirlik |
+| `StrctWindowService.raise()` | sıradaki katmanı döndürür; pencere kendini kendi `raise()`'iyle öne alır | |
+| `STRCT_DP_MONTHS`, `STRCT_DP_DOW`, `STRCT_DP_DOW_FULL` | `NAIF_DP_*` UIStruct'ın İngilizce sözleridir; datepicker'ın varsayılanı `Intl`'in adlarıdır | §9 |
+| nav item | 32 px kare, rayın görünüşü; `aria-pressed`'li native buton; adı Naif tooltip'inde | K-13 |
+| split button'un çizgili accent bölümleri | iki primary plaka, 1 px aralıklı; `solid` dolgu getirmez; öğenin `hint`'i satırın sonunda | K-7 |
+| menu panel, alt menü | pasif öğeye oklar uğrar; `hint` satırın sonunda; iç içe alt menüde Esc yalnız onu kapatır; varsayılan aralık paspartu (6 px) | K-13, K-9 |
+| alt menünün CSS ile yana açılması | öğesinin yanında bir dropdown katmanı, ekranın kenarında döner | K-9 |
+| sayfadaki menünün işaretçiyle odağı alması | okur menüdeyken; geçen işaretçi bir alandaki odağı almaz | K-66 |
+| overlay `right` / `left`, `gap` 5 px, `matchWidth` | sağdan sola aynalanır; aralık paspartu (6 px); `matchWidth` en az genişliktir; katmanın görünüşü | D-3, K-27, K-9 |
 
 ## 3. Naif'e gelmeyenler
 
@@ -93,13 +112,11 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | `strct-spinner` | `naif-loading-line`, butonda `loading`, ya da `naif-empty-state variant="loading"`; metin varsa `description` |
 | `strct-skeleton` | yok; içerik yerinde `naif-empty-state variant="loading"` (§19) |
 | modal ve katmanlarda bulanıklık (glass) | yok (K-9) |
-| dropdown: `strct-submenu` ve `strct-menu-panel`'i doğrudan gömmek | alt menü `NaifMenuItem.children` ile |
 | dropdown `openMenu()`'nün seçili öğeye odaklanması | ilk öğeye odaklanır |
-| tooltip'in imperatif `strctShowTooltip` / `placeTooltip` | `NaifTooltips.attach` ve `injectNaifTooltip` |
-| ağacın içerik kipli düğümü `strct-tree-node` | henüz yok (3. tur) |
-| `strct-nav`, `strct-nav-item` | henüz yok (3. tur) |
-| iç panellerin `(close)`'u (`strct-cascade-column`, `strct-menu-panel`) | public karşılığı yok |
-| markdown `inheritedTokens` | yok; iç içe görünüm şablonlarını injector'dan bulur (K-59) |
+| tooltip'in `placeTooltip`'i | overlay'in `naifPlace`'i |
+| öneksiz sızmış adlar (`parseAnsi`, `lockBodyScroll`, `DgItem`, `__qrInternals` …) | yok; tasarlanmış API değil (K-66) |
+| `STRCT_ICON_DEFS`, `STRCT_ICON_DERIVED_DEFS` | UIStruct da dışa açmaz; adlar `NAIF_ICON_NAMES` ve `NAIF_ICON_ALIASES`'ta |
+| ağacın düğümleri sürmek için açtığı üyeler (`registerNode` … `endDrag`) | yok; ağaç odağı, klavyeyi ve sürüklemeyi kendisi yürütür |
 
 ## 4. Tema değişkenleri
 

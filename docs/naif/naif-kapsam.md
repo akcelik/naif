@@ -4,7 +4,7 @@ Naif, UIStruct'ın bütün bileşenlerini kapsar. UIStruct'taki her bileşen Nai
 
 **Kural (taşı, yeniden keşfetme):** eksik bir bileşen yazılırken UIStruct'taki API (girdi ve çıktı adları, yuvalar), durumlar ve klavye davranışı olduğu gibi alınır. Değişen yalnız görünüştür: Naif'in token'ları, plakaları ve çizgileri. UIStruct'tan bir sapma yalnız Naif'in bağlayıcı bir kuralı (spec, CLAUDE.md) gerektirdiğinde yapılır ve karar kaydına yalnız o sapma yazılır. Vitrin, UIStruct'taki her durumu çizer.
 
-**Not (K-61–K-65):** bu tablo K-60'tan önceki kapsam çalışmasının kaydıdır. UIStruct'ın her parçası artık önek değişimiyle Naif'tedir; güncel eşleme `naif-gecis.md`'de, adlar `api/naif.api.md`'dedir.
+**Not (K-61–K-66):** bu tablo K-60'tan önceki kapsam çalışmasının kaydıdır. UIStruct'ın her parçası artık önek değişimiyle Naif'tedir; güncel eşleme `naif-gecis.md`'de, adlar `api/naif.api.md`'dedir.
 
 Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te başka bir biçimde görülür (sağdaki sütun nasıl) · **kısmen** bir kısmı var · **yapılacak** yok · **bilerek yok** spec yasaklar.
 

@@ -32,12 +32,12 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
 | Gösterecek bir şey yokken çıkan cümle | `emptyText` | 13 | `emptyLabel` (log-viewer, transfer) |
 | Görünüş biçimi | `variant` | 5 | `appearance` (accordion, card, legend, section-header, steps) |
 | Durum sözü taşıyan girdi | `status` | 16 | `type` (alert), `tone` (state-ribbon, empty-state), `health` (tree düğümü), `bandTone` (login, `bandStatus`) |
-| Kapatılabilirlik | `dismissible` | 1 | `dismissable` (drawer), `closable` (alert) |
+| Kapatılabilirlik | `dismissible` | 1 | `dismissable` (drawer), `closable` (alert, alert-bar) |
 | Kapatma düğmesinin adı | `closeLabel` | 6 | `dismissLabel` (alert, toast) |
-| Parça kapandı | `(closed)` | 3 | `(close)` (cascade-select, context-menu), `(dismissed)` (tour) |
+| Parça kapandı | `(closed)` | 3 | `(close)` (cascade-column, menu-panel), `(dismissed)` (tour) |
 | Parçanın kendisi etkinleşti | `(activated)` | 8 | — |
 | Parçanın taşıdığı kümeden bir öğe seçildi | `(select)` | 4 | `(picked)` (split button, command-palette, menubar) |
-| Bir alt öğe etkinleşti | `(<öğe>Activate)` | 5 | `(nodeActivated)` (tree) |
+| Bir alt öğe etkinleşti | `(<öğe>Activate)` | 5 | `(nodeActivated)` (tree, tree-node) |
 | Sık yerleşim | `dense` | 4 | `compact` (datagrid) |
 | Yön | `orientation` | 4 | `vertical` (divider, splitter, wizard) |
 | Açılan katmanın yeri | `placement` | 3 | `position` (signpost) |

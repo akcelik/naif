@@ -1253,3 +1253,55 @@ Ad değişiklikleri CHANGELOG'da, görünüşün UIStruct'tan ayrıldığı yerl
 
   K-60 hepsini ister; bunlar 3. turdadır.
 - **Bakılacak:** kabuğun çekmecesinin çevresinde 900 px'te ince bir zemin payı kalıyor (vitrinde Şekil G).
+
+**K-66 — UIStruct uyumu, 3. tur: yüzeyin geri kalanı.** (K-61'in 3. turu; birleştirme sırası J, K, L, I)
+Kapsam, UIStruct 7.27.1'in bütün public yüzeyinin Naif'in API kaydıyla ad ad karşılaştırılmasından çıktı: her bileşen, girdi, çıktı, yuva, üye, tip, değer, fonksiyon ve sabit. 7.28.0 API eklemedi. Ad değişiklikleri CHANGELOG'da, görünüşün UIStruct'tan ayrıldığı yerler `naif-gecis.md`'de.
+- **Ağaç içerikle yazılır** (`naif-tree-node`):
+  - Ağaç, yazılan düğümleri veri olarak okur ve `nodes` ile aynı kodla çizer: tek `role="tree"`, düz satırlar, `aria-activedescendant`. `nodes` verilirse o kazanır.
+  - Yazılan düğümün `id`'si yoktur (UIStruct'ta da yok); anahtarı üretilir, seçimi `active` söyler.
+  - Başka bir bileşenin görünümünde tanımlanıp ağaca konan düğümler bulunmaz (içerik sorgusu görünüm sınırını geçmez).
+- **Kabuk:** yuvalar UIStruct'ın sırasıyladır: atlama bağlantısı, header, state ribbon (tam genişlikte bir satır), içerik, footer. Bölgeler yazıldıkları sırada değil, bu sırada çizilir.
+- **Kabuğun çekmecesi (K-52'yi değiştirir):**
+  - Çekmece çubuklara, raya, şeride ve pencerenin kenarına yaslanır; paspartusu yalnız içeriğe bakan yanındadır.
+  - Paspartu katmanı altındaki içerikten ayırır, kabuğun kendi yüzeylerinden değil. Dört yandaki zemin şeridi kazara kalmış bir pay gibi okunuyordu (K-65'in bakılacağı).
+  - `naif-drawer` değişmez: pencereden bir paspartu içeride durur.
+- **Sihirbaz:** varsayılan yuvası vardır. Adım ya da özet olmayan içerik, yazıldığı yerde, her adımda bölmede görünür.
+- **Alert bar:**
+  - Bir banttır; toast ya da katman değildir. Tek bir `naif-alert` çizer.
+  - Rengi ve işareti listedeki en kötü uyarınındır. Sonda türlerin defteri (en kötüsü önce) ve sayfa düğmeleri durur. Okunan tür accent'in soluk plakasındadır, çünkü etkileşimin yeridir (K-8).
+  - İlk açılışta en kötü uyarı gösterilir. Yeni bir kritik hemen ve bir kez söylenir.
+- **Servisler:** UIStruct'ın adları: `NaifHotkeysService`, `NaifWindowService` (K-61 kural 1; eski adlar kalmaz). Pencere `title` alır, `heading` uyum adıdır.
+- **Duyurucu (`NaifAnnouncer`):**
+  - Bağlamı olmayan duyurular (reorder) duyurucudan geçer.
+  - Parçanın bağlamındaki canlı satırlar (grid, grafik, toast) yerinde kalır: bağlamlarındadırlar ve sunucuda çizilirler.
+  - Açık bir modal varken duyuru bölgeleri modalın içine taşınır, çünkü sayfanın geri kalanı etkisizdir.
+- **Knob:** `status` yayı ve çentiği durum token'larıyla çizer; `accent` varsayılan kalır, çünkü knob bir kontroldür. `thickness` alınır, çizilmez.
+- **Boyut:**
+  - cascade-select, input-mask, datepicker, datetime-picker, color-picker ve tree-select `size` alır.
+  - Tek başına plaka çizen kontroller K-63'teki gibidir; cascade-select onlara katılır. Seçiciler alanın içinde boyutlanır.
+- **Watermark `fontSize`:** en yakın yazı rolüne çevrilir; yeni bir boyut uydurulmaz.
+- **Bölünmüş düğme:**
+  - Spec §7'nin bölünmüşüdür: iki primary plaka, 1 px aralıklı. `solid` dolgu getirmez (K-7).
+  - Menüden seçilen öğe kendi `action`'ını çalıştırmaz; UIStruct'ta da öyledir.
+- **Overlay:** `right` ve `left` sağdan sola aynalanır; UIStruct'ta fizikseldi (D-3, K-27). Varsayılan aralık paspartudur.
+- **Menü:**
+  - Dropdown'ın paneli public `naif-menu-panel` olur; ikinci bir panel yazılmaz. Bir öğe, çizildiği menünündür.
+  - Sayfadaki (inline) bir menü, üstünden geçen işaretçiye odağı vermez; okur bir alana yazıyor olabilir. Okur menüye girince odak ve alt menü işaretçiyi izler.
+- **Kademeli seçim:** panel `naif-cascade-column` ile çizilir; sütunun CSS sınıfları onun adını taşır.
+- **Sözcük sağlayıcıları:**
+  - Her `provideNaif…Text` derin kısmi alır (`NaifTextPart<T>`, core) ve anahtar anahtar birleşir.
+  - K-65'in açık işi böylece kapandı.
+- **Geliştirme denetimleri:**
+  - UIStruct'ın `strctCheckHostInputs`'u alert, badge, status-dot ve tag'de çalışır. Kardeşinin girdisiyle yazılmış bir parça (`<naif-badge variant="warning">`) geliştirme kipinde söylenir.
+  - Görüntü denetimi yardımcı olarak vardır ama bağlanmadı, çünkü Naif'in konak görüntüleri UIStruct'ınkinden farklıdır.
+- **Alınmayanlar:**
+  - Spinner ve skeleton (K-61 kural 6).
+  - UIStruct'ın öneksiz sızmış adları (`parseAnsi`, `lockBodyScroll`, `DgItem`, `__qrInternals` …): tasarlanmış API değildir.
+  - `STRCT_ICON_DEFS` ve `STRCT_ICON_DERIVED_DEFS`: UIStruct dışa açmaz, yalnız ikon adının tipinde vardır.
+  - Yalnız şablonun ya da üst parçanın kullandığı üyeler:
+    - `onKeydown`, `isDisabled`, `template`, `setActive`;
+    - ağacın düğümleri sürmek için açtığı üyeler;
+    - datagrid'in yapılandırma nesnelerinin hesaplanmış yansımaları.
+  - Yaşam döngüsü kancaları: Naif `DestroyRef` kullanır.
+
+  Yüzey karşılaştırmasında UIStruct'tan geriye yalnız bunlar kalır.
