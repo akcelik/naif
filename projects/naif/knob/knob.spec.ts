@@ -34,7 +34,7 @@ function setup() {
 
 @Component({
   imports: [NaifKnob, NaifInput],
-  template: `<naif-knob label="Queue depth" /><input naif-input aria-label="Unwired" />`,
+  template: `<naif-knob label="Queue depth" /><input naif-input />`,
 })
 class Alone {}
 
