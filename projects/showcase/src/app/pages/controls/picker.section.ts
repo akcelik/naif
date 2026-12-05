@@ -24,9 +24,17 @@ interface Shown<T> {
   error?: string;
   hint?: string;
   required?: boolean;
+  reason?: string;
 }
 
-function states<T>(name: string, empty: T, filled: T, error: string, hint: string): Shown<T>[] {
+function states<T>(
+  name: string,
+  empty: T,
+  filled: T,
+  error: string,
+  hint: string,
+  reason: string,
+): Shown<T>[] {
   const make = (value: T, disabled = false) =>
     new FormControl({ value, disabled }) as FormControl<T>;
   return [
@@ -36,6 +44,7 @@ function states<T>(name: string, empty: T, filled: T, error: string, hint: strin
     { label: `${name} · filled`, force: null, control: make(filled), hint },
     { label: `${name} · error`, force: null, control: make(empty), error, required: true },
     { label: `${name} · disabled`, force: null, control: make(filled, true) },
+    { label: `${name} · unauthorised`, force: null, control: make(filled), reason },
   ];
 }
 
@@ -153,7 +162,7 @@ const NETWORKS: NaifCascadeOption[] = [
       <app-demo
         letter="B"
         heading="Durumlar"
-        description="Alanın bütün hâlleri; hover ve odak burada data-naif-state ile sabitlendi. Zorunlu alan etiketinin ardında sessiz bir yıldız taşır; ekran okuyucuya aria-required söyler."
+        description="Alanın bütün hâlleri; hover ve odak burada data-naif-state ile sabitlendi. Zorunlu alan etiketinin ardında sessiz bir yıldız taşır; ekran okuyucuya aria-required söyler. Yetkisiz alan kapalı görünür ama input ve buton odak alır; gerekçe Naif tooltip'indedir."
       >
         <ng-template>
           <div class="grid">
@@ -165,7 +174,7 @@ const NETWORKS: NaifCascadeOption[] = [
                 [required]="!!s.required"
                 [attr.data-naif-state]="s.force"
               >
-                <naif-datepicker [formControl]="s.control" />
+                <naif-datepicker [formControl]="s.control" [disabledReason]="s.reason ?? ''" />
               </naif-field>
             }
           </div>
@@ -200,6 +209,12 @@ const NETWORKS: NaifCascadeOption[] = [
           ['prevMonthLabel / nextMonthLabel', 'string', 'Previous / Next month', 'Ay butonları'],
           ['openLabel', 'string', 'Open calendar', 'Takvim butonunun adı'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; input ve buton odak alır, takvim açılmaz',
+          ],
           ['inline', 'boolean', 'false', 'Takvimi yerinde açık çizer; belge ve test'],
           ['toggle() / close() / pick(iso)', '—', '—', 'Sayfadan açar, kapatır, seçer'],
         ]"
@@ -241,7 +256,7 @@ const NETWORKS: NaifCascadeOption[] = [
       <app-demo
         letter="B"
         heading="Durumlar"
-        description="Alanın hâlleri; dakika adımı 15. Saat ve dakika plakanın içinde ayrı odaklanır, odakları plakadan bir ton koyu soluk çini mavisidir."
+        description="Alanın hâlleri; dakika adımı 15. Saat ve dakika plakanın içinde ayrı odaklanır, odakları plakadan bir ton koyu soluk çini mavisidir. Yetkisizken tarih ve takvim butonu odak alır ve gerekçeyi Naif tooltip'inde söyler; saat ve dakika kapalıdır."
       >
         <ng-template>
           <div class="grid">
@@ -253,7 +268,11 @@ const NETWORKS: NaifCascadeOption[] = [
                 [required]="!!s.required"
                 [attr.data-naif-state]="s.force"
               >
-                <naif-datetime-picker [formControl]="s.control" [minuteStep]="15" />
+                <naif-datetime-picker
+                  [formControl]="s.control"
+                  [minuteStep]="15"
+                  [disabledReason]="s.reason ?? ''"
+                />
               </naif-field>
             }
           </div>
@@ -269,6 +288,12 @@ const NETWORKS: NaifCascadeOption[] = [
           ['placeholder', 'string', 'Select a date', 'Boşken'],
           ['weekStart · monthNames · …', '—', 'Intl', 'Datepicker ile aynı'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; input ve buton odak alır, saat ve dakika kapalı',
+          ],
           ['inline', 'boolean', 'false', 'Takvimi yerinde açık çizer; belge ve test'],
         ]"
       />
@@ -382,7 +407,7 @@ const NETWORKS: NaifCascadeOption[] = [
       <app-demo
         letter="B"
         heading="Durumlar"
-        description="Alanın hâlleri; hover, odak ve açık hâl data-naif-state ile sabitlendi. Açıkken plaka odağın tonunu alır, chevron yukarı döner (K-9)."
+        description="Alanın hâlleri; hover, odak ve açık hâl data-naif-state ile sabitlendi. Açıkken plaka odağın tonunu alır, chevron yukarı döner (K-9). Yetkisiz tetikleyici odak alır, açılmaz; gerekçe Naif tooltip'indedir."
       >
         <ng-template>
           <div class="grid">
@@ -394,7 +419,12 @@ const NETWORKS: NaifCascadeOption[] = [
                 [required]="!!s.required"
                 [attr.data-naif-state]="s.force"
               >
-                <naif-tree-select [nodes]="inventory" [formControl]="s.control" clearable />
+                <naif-tree-select
+                  [nodes]="inventory"
+                  [formControl]="s.control"
+                  clearable
+                  [disabledReason]="s.reason ?? ''"
+                />
               </naif-field>
             }
           </div>
@@ -411,8 +441,13 @@ const NETWORKS: NaifCascadeOption[] = [
           ['emptyText', 'string', 'No items', 'Düğüm yokken panelin satırı'],
           ['clearLabel', 'string', 'Clear selection', '×’in adı'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+          ],
           ['inline', 'boolean', 'false', 'Paneli yerinde açık çizer; belge ve test'],
-          ['expandedIds', 'Set<NaifTreeId>', '—', 'Ağacın açık dalları; açılışta seçimin yolu'],
         ]"
       />
     </section>
@@ -459,7 +494,7 @@ const NETWORKS: NaifCascadeOption[] = [
       <app-demo
         letter="B"
         heading="Durumlar"
-        description="Alanın hâlleri; hover, odak ve açık hâl data-naif-state ile sabitlendi. Tetikleyici yalnız yaprağın adını yazar."
+        description="Alanın hâlleri; hover, odak ve açık hâl data-naif-state ile sabitlendi. Tetikleyici yalnız yaprağın adını yazar. Yetkisiz tetikleyici odak alır, açılmaz; gerekçe Naif tooltip'indedir."
       >
         <ng-template>
           <div class="grid">
@@ -471,7 +506,11 @@ const NETWORKS: NaifCascadeOption[] = [
                 [required]="!!s.required"
                 [attr.data-naif-state]="s.force"
               >
-                <naif-cascade-select [options]="networks" [formControl]="s.control" />
+                <naif-cascade-select
+                  [options]="networks"
+                  [formControl]="s.control"
+                  [disabledReason]="s.reason ?? ''"
+                />
               </naif-field>
             }
           </div>
@@ -487,6 +526,12 @@ const NETWORKS: NaifCascadeOption[] = [
           ['emptyText', 'string', 'No items', 'Boş sütunun satırı'],
           ['compareWith', '(a, b) => boolean', '===', 'Nesne değerlerinde kimlik'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+          ],
           ['inline', 'boolean', 'false', 'Sütunları yerinde açık çizer; belge ve test'],
           ['toggle() / close() / pick(value)', '—', '—', 'Sayfadan'],
         ]"
@@ -570,6 +615,7 @@ export class PickerSection {
     '2026-12-08',
     'Choose the first day of the window.',
     'Times are in your time zone.',
+    'Requires Maintenance Admin role',
   );
 
   protected readonly snapshot = new FormControl('2026-12-08T22:30');
@@ -579,6 +625,7 @@ export class PickerSection {
     '2026-12-08T22:30',
     'Choose when the snapshot is taken.',
     'Every 15 minutes.',
+    'Requires Backup Admin role',
   );
 
   private readonly hour = 3_600_000;
@@ -616,6 +663,7 @@ export class PickerSection {
       'HV-DC2-N02',
       'Choose a host in the cluster.',
       'The VM moves live.',
+      'Requires Compute Operator role',
     ),
     { label: 'Move to host · open', force: 'open', control: new FormControl('HV-DC1-A01') },
   ];
@@ -623,7 +671,14 @@ export class PickerSection {
   protected readonly networks = NETWORKS;
   protected readonly portGroup = new FormControl<unknown>('pg-oob-10');
   protected readonly cascades: Shown<unknown>[] = [
-    ...states<unknown>('Port group', null, 'pg-db-220', 'Choose a port group.', 'VLAN 220.'),
+    ...states<unknown>(
+      'Port group',
+      null,
+      'pg-db-220',
+      'Choose a port group.',
+      'VLAN 220.',
+      'Requires Network Admin role',
+    ),
     { label: 'Port group · open', force: 'open', control: new FormControl<unknown>('pg-mgmt-20') },
   ];
 }

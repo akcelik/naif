@@ -20,6 +20,7 @@ import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
+import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 
 /**
  * UIStruct's twelve swatches. They are data — the colours a user may give a
@@ -63,6 +64,10 @@ let nextPicker = 0;
  * and not the library's chrome. Each is framed by a line so a colour close
  * to the sheet still has an edge; the chosen one carries a 2 px accent
  * ring, `aria-pressed` and its hex as its name.
+ *
+ * `disabledReason` keeps the trigger focusable and `aria-disabled`, says why
+ * in the Naif tooltip and does not open; plain `disabled`, and a form's, use
+ * the native attribute (review R-37).
  */
 @Component({
   selector: 'naif-color-picker',
@@ -79,11 +84,12 @@ let nextPicker = 0;
       class="naif-color-picker__trigger"
       aria-haspopup="dialog"
       [attr.id]="id() || null"
-      [attr.aria-describedby]="describedBy()"
+      [attr.aria-describedby]="triggerDescribedBy()"
+      [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.error() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
       (click)="toggle()"
     >
       <span
@@ -174,7 +180,7 @@ let nextPicker = 0;
         outline: none;
         box-shadow: none;
       }
-      .naif-color-picker__trigger:disabled {
+      .naif-color-picker__trigger:is(:disabled, [aria-disabled='true']) {
         cursor: default;
       }
       /* The chosen colour: a square framed by a line, so a pale one still has an edge. */
@@ -326,8 +332,14 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   readonly swatches = input<readonly string[]>(NAIF_COLOR_SWATCHES);
   /** The trigger's words while no colour is chosen; empty: the words' ("Pick a color"). */
   readonly placeholder = input('');
-  /** Unavailable; forms' `setDisabledState` sets it too. */
+  /** Unavailable: the trigger is natively disabled. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable and why ("Requires Facilities Admin role"): the trigger stays
+   * focusable and `aria-disabled`, the Naif tooltip says why, it does not
+   * open (review R-37).
+   */
+  readonly disabledReason = input('');
   /** Draw the panel open in place, with no layer — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
@@ -335,12 +347,30 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   readonly value = signal('');
   /** What the hex field holds, perhaps not yet a colour. */
   protected readonly draft = signal('');
+  private readonly opened = signal(false);
   /** The panel is open. */
-  readonly open = signal(false);
+  readonly open = this.opened.asReadonly();
   private readonly formsDisabled = signal(false);
   /** The panel is showing: open, or drawn inline. */
-  protected readonly expanded = computed(() => this.inline() || this.open());
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly expanded = computed(() => this.inline() || this.opened());
+  protected readonly isDisabled = computed(
+    () => this.disabled() || this.formsDisabled() || !!this.disabledReason(),
+  );
+  /** Plain `disabled`, or a form's: the native attribute. A reason keeps the focus. */
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formsDisabled()) && !this.disabledReason(),
+  );
+  /** The reason is said in the Naif tooltip of the trigger. */
+  private readonly tipId = injectNaifTooltip(
+    () => this.trigger().nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
+  protected readonly triggerDescribedBy = computed(
+    () =>
+      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
+      null,
+  );
   /** A hex typed whole but not a colour. */
   protected readonly badHex = computed(() => {
     const d = this.draft().trim();
@@ -371,7 +401,7 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   /** Open the panel, or close it. */
   protected toggle(): void {
     if (this.inline()) return;
-    if (this.open()) this.close(true);
+    if (this.opened()) this.close(true);
     else this.show();
   }
 
@@ -386,7 +416,7 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
       dismiss: (reason) =>
         this.close(reason === 'scroll' && panel.contains(panel.ownerDocument.activeElement)),
     });
-    this.open.set(true);
+    this.opened.set(true);
     this.layer.open();
     // Into the panel: the chosen swatch, else the first.
     afterNextRender(
@@ -401,8 +431,8 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
 
   /** Close the panel; `returnFocus` gives the focus back to the trigger. */
   close(returnFocus = false): void {
-    if (!this.open()) return;
-    this.open.set(false);
+    if (!this.opened()) return;
+    this.opened.set(false);
     this.layer?.close();
     if (returnFocus) this.trigger().nativeElement.focus({ preventScroll: true });
     this.onTouched();
@@ -416,7 +446,7 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
 
   /** Esc in the panel: it closes and the focus goes back to the trigger. */
   protected onEscape(event: Event): void {
-    if (!this.open()) return;
+    if (!this.opened()) return;
     event.stopPropagation();
     this.close(true);
   }

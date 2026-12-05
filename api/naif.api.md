@@ -337,6 +337,7 @@ export interface NaifCascadeOption {
   input placeholder
   input emptyText
   input disabled
+  input disabledReason
   input compareWith
   input inline
 export declare class NaifCascadeSelect extends NaifFieldControl implements ControlValueAccessor {
@@ -344,11 +345,11 @@ export declare class NaifCascadeSelect extends NaifFieldControl implements Contr
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly compareWith: import("@angular/core").InputSignal<(a: unknown, b: unknown) => boolean>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<unknown>;
     readonly open: import("@angular/core").Signal<boolean>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
@@ -947,7 +948,6 @@ export declare class NaifChips extends NaifFieldControl implements ControlValueA
     readonly allowDuplicates: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<string[]>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     remove(index: number): void;
     writeValue(value: string[] | null): void;
     registerOnChange(fn: (value: string[]) => void): void;
@@ -989,14 +989,16 @@ export declare const NAIF_COLOR_SWATCHES: readonly string[];
   input swatches
   input placeholder
   input disabled
+  input disabledReason
   input inline
 export declare class NaifColorPicker extends NaifFieldControl implements ControlValueAccessor {
     readonly swatches: import("@angular/core").InputSignal<readonly string[]>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<string>;
-    readonly open: import("@angular/core").WritableSignal<boolean>;
+    readonly open: import("@angular/core").Signal<boolean>;
     constructor();
     close(returnFocus?: boolean): void;
     writeValue(value: string | null): void;
@@ -1441,6 +1443,7 @@ export declare class NaifDatagrid<T = any> {
   input nextMonthLabel
   input openLabel
   input disabled
+  input disabledReason
   input inline
 export declare class NaifDatepicker extends NaifFieldControl implements ControlValueAccessor {
     readonly placeholder: import("@angular/core").InputSignal<string>;
@@ -1452,10 +1455,10 @@ export declare class NaifDatepicker extends NaifFieldControl implements ControlV
     readonly nextMonthLabel: import("@angular/core").InputSignal<string>;
     readonly openLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<string>;
     readonly open: import("@angular/core").Signal<boolean>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
@@ -1480,6 +1483,7 @@ export declare class NaifDatepicker extends NaifFieldControl implements ControlV
   input hourLabel
   input minuteLabel
   input disabled
+  input disabledReason
   input inline
 export declare class NaifDatetimePicker extends NaifFieldControl implements ControlValueAccessor {
     readonly placeholder: import("@angular/core").InputSignal<string>;
@@ -1494,13 +1498,10 @@ export declare class NaifDatetimePicker extends NaifFieldControl implements Cont
     readonly hourLabel: import("@angular/core").InputSignal<string>;
     readonly minuteLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<string>;
-    readonly date: import("@angular/core").WritableSignal<string>;
-    readonly hour: import("@angular/core").WritableSignal<string>;
-    readonly minute: import("@angular/core").WritableSignal<string>;
     readonly open: import("@angular/core").Signal<boolean>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
@@ -2363,7 +2364,6 @@ export declare class NaifInlineEdit implements ControlValueAccessor {
     readonly announcement: import("@angular/core").InputSignal<((value: string) => string) | null>;
     readonly editing: import("@angular/core").ModelSignal<boolean>;
     readonly value: import("@angular/core").WritableSignal<string>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3035,7 +3035,7 @@ export declare class NaifNotificationCenter {
     readonly timeFormat: import("@angular/core").InputSignal<((timestamp: number) => string) | null>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly activated: import("@angular/core").OutputEmitterRef<NaifTask>;
-    readonly open: import("@angular/core").WritableSignal<boolean>;
+    readonly open: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
@@ -3550,7 +3550,6 @@ export declare class NaifSearchbox extends NaifFieldControl implements ControlVa
     readonly value: import("@angular/core").ModelSignal<string>;
     readonly searched: import("@angular/core").OutputEmitterRef<string>;
     readonly activated: import("@angular/core").OutputEmitterRef<void>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     clear(): void;
     focus(): void;
     writeValue(value: string | null): void;
@@ -4012,7 +4011,7 @@ export declare class NaifSpeedDial {
     readonly ariaLabel: InputSignal<string>;
     readonly direction: InputSignal<NaifSpeedDialDirection>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly open: import("@angular/core").WritableSignal<boolean>;
+    readonly open: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
@@ -5201,6 +5200,7 @@ export interface NaifTransferItem {
     label: string;
     icon?: NaifIconKey;
     disabled?: boolean;
+    disabledReason?: string;
     data?: unknown;
 }
 export interface NaifTransferMove {
@@ -5247,6 +5247,7 @@ export declare class NaifTransfer {
   input emptyText
   input clearLabel
   input disabled
+  input disabledReason
   input inline
 export declare class NaifTreeSelect extends NaifFieldControl implements ControlValueAccessor {
     readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNode[]>;
@@ -5255,11 +5256,10 @@ export declare class NaifTreeSelect extends NaifFieldControl implements ControlV
     readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<string | null>;
-    readonly expandedIds: import("@angular/core").WritableSignal<ReadonlySet<string>>;
     readonly open: import("@angular/core").Signal<boolean>;
-    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;

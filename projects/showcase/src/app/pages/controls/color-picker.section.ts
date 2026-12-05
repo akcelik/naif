@@ -11,6 +11,7 @@ interface Shown {
   force: 'hover' | 'focus' | null;
   control: FormControl<string | null>;
   error?: string;
+  reason?: string;
 }
 
 /** Decision K-56: a colour the user gives a thing — a tag, a rack, a cluster on a map. */
@@ -50,7 +51,7 @@ interface Shown {
       <app-demo
         letter="A"
         heading="Seçicinin durumları"
-        description="Alanın içinde boş, imleç üstündeyken, odaktayken, dolu, hatalı ve kapalı. Boşken örnek kesik çerçevedir; düğme açıldığında örnekler bir katmanda belirir."
+        description="Alanın içinde boş, imleç üstündeyken, odaktayken, dolu, hatalı, kapalı ve yetkisiz. Boşken örnek kesik çerçevedir; düğme açıldığında örnekler bir katmanda belirir. Yetkisiz düğme odak alır, açılmaz; gerekçe Naif tooltip'indedir."
       >
         <ng-template>
           <div class="states">
@@ -62,7 +63,7 @@ interface Shown {
                   [error]="s.error ?? ''"
                   [attr.data-naif-state]="s.force"
                 >
-                  <naif-color-picker [formControl]="s.control" />
+                  <naif-color-picker [formControl]="s.control" [disabledReason]="s.reason ?? ''" />
                 </naif-field>
               </div>
             }
@@ -92,6 +93,12 @@ interface Shown {
           ['placeholder', 'string', 'Pick a color', 'Boşken düğmenin sözü'],
           ['inline', 'boolean', 'false', 'Paneli sayfanın akışında açık çizer (belge)'],
           ['disabled', 'boolean', 'false', 'Kapalı; formun disable() çağrısı da kapatır'],
+          [
+            'disabledReason',
+            'string',
+            '—',
+            'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+          ],
         ]"
       />
     </section>
@@ -148,6 +155,12 @@ export class ColorPickerSection {
       label: 'disabled',
       force: null,
       control: new FormControl({ value: '#bfae6a', disabled: true }),
+    },
+    {
+      label: 'unauthorised',
+      force: null,
+      control: new FormControl('#bfae6a'),
+      reason: 'Requires Facilities Admin role',
     },
   ];
   protected readonly clusterColours = [

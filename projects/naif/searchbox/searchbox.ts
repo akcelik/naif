@@ -200,7 +200,7 @@ export class NaifSearchbox extends NaifFieldControl implements ControlValueAcces
 
   protected readonly focused = signal(false);
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   protected readonly shownPlaceholder = computed(() => this.placeholder() || this.words.search);
   /** The button's name: what it shows first, then the extra words. */
   protected readonly triggerName = computed(() => {

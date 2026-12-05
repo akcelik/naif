@@ -21,6 +21,7 @@ import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer, NaifPlacement } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
+import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 
 /** One choice of a cascade: a leaf with a `value`, or a group with `children`. */
 export interface NaifCascadeOption {
@@ -50,6 +51,10 @@ let next = 0;
  * group or choose a leaf, Esc closes and gives the focus back, Tab closes
  * and goes on. The pointer opens a group's column as it comes onto it.
  *
+ * `disabledReason` keeps the trigger focusable and `aria-disabled`, says why
+ * in the Naif tooltip and does not open; plain `disabled`, and a form's, use
+ * the native attribute (review R-37).
+ *
  * `inline` draws the columns open in place, the chosen leaf's way open —
  * documentation and tests.
  */
@@ -69,12 +74,13 @@ let next = 0;
       class="naif-cascade-select__trigger"
       aria-haspopup="menu"
       [attr.id]="id() || triggerId"
-      [attr.aria-describedby]="describedBy()"
+      [attr.aria-describedby]="triggerDescribedBy()"
+      [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="expanded() ? columnId(0) : null"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onTriggerKeydown($event)"
     >
@@ -187,7 +193,7 @@ let next = 0;
         outline: none;
         box-shadow: none;
       }
-      .naif-cascade-select__trigger:disabled {
+      .naif-cascade-select__trigger:is(:disabled, [aria-disabled='true']) {
         cursor: default;
       }
       .naif-cascade-select__value {
@@ -334,8 +340,14 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   readonly placeholder = input('');
   /** The column's line when there is nothing to choose; empty: the words' ("No items"). */
   readonly emptyText = input('');
-  /** Unavailable; forms' `setDisabledState` sets it too. */
+  /** Unavailable: the trigger is natively disabled. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable and why ("Requires Network Admin role"): the trigger stays
+   * focusable and `aria-disabled`, the Naif tooltip says why, it does not
+   * open (review R-37).
+   */
+  readonly disabledReason = input('');
   /** How a value is matched to a leaf's; `===` by default (objects: compare ids). */
   readonly compareWith = input<(a: unknown, b: unknown) => boolean>((a, b) => a === b);
   /** Draw the columns open in place, the chosen leaf's way open — documentation and tests. */
@@ -347,7 +359,13 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   /** The cascade is open. */
   readonly open = this.opened.asReadonly();
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(
+    () => this.disabled() || this.formsDisabled() || !!this.disabledReason(),
+  );
+  /** Plain `disabled`, or a form's: the native attribute. A reason keeps the focus. */
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formsDisabled()) && !this.disabledReason(),
+  );
   protected readonly expanded = computed(() => this.inline() || this.opened());
 
   /** The open groups, one index a column: column k+1 is the children of trail[k]. */
@@ -368,6 +386,17 @@ export class NaifCascadeSelect extends NaifFieldControl implements ControlValueA
   );
 
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  /** The reason is said in the Naif tooltip of the trigger. */
+  private readonly tipId = injectNaifTooltip(
+    () => this.trigger().nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
+  protected readonly triggerDescribedBy = computed(
+    () =>
+      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
+      null,
+  );
   private readonly columnEls = viewChildren<ElementRef<HTMLElement>>('column');
   private layers: NaifLayer[] = [];
   /** What each layer was last placed beside: a layer is placed again only when that changes. */

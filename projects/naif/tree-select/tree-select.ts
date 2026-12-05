@@ -20,6 +20,7 @@ import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
+import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { NaifTree, NaifTreeId, NaifTreeNode, naifTreePath } from '@akcelik/naif/tree';
 
 let next = 0;
@@ -42,6 +43,10 @@ let next = 0;
  * gives the focus back; Tab goes on from the trigger. `clearable` adds an ×
  * that empties the value.
  *
+ * `disabledReason` keeps the trigger focusable and `aria-disabled`, says why
+ * in the Naif tooltip and does not open; plain `disabled`, and a form's, use
+ * the native attribute (review R-37).
+ *
  * `inline` draws the panel open in place — documentation and tests.
  */
 @Component({
@@ -60,12 +65,13 @@ let next = 0;
       class="naif-tree-select__trigger"
       aria-haspopup="tree"
       [attr.id]="id() || null"
-      [attr.aria-describedby]="describedBy()"
+      [attr.aria-describedby]="triggerDescribedBy()"
+      [attr.aria-disabled]="disabledReason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
-      [disabled]="isDisabled()"
+      [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onTriggerKeydown($event)"
     >
@@ -154,7 +160,7 @@ let next = 0;
         outline: none;
         box-shadow: none;
       }
-      .naif-tree-select__trigger:disabled {
+      .naif-tree-select__trigger:is(:disabled, [aria-disabled='true']) {
         cursor: default;
       }
       .naif-tree-select__value {
@@ -239,20 +245,32 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   readonly emptyText = input('');
   /** The ×'s name; empty: the words' ("Clear selection"). */
   readonly clearLabel = input('');
-  /** Unavailable; forms' `setDisabledState` sets it too. */
+  /** Unavailable: the trigger is natively disabled. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /**
+   * Unavailable and why ("Requires Compute Operator role"): the trigger
+   * stays focusable and `aria-disabled`, the Naif tooltip says why, it does
+   * not open (review R-37).
+   */
+  readonly disabledReason = input('');
   /** Draw the panel open in place, with no layer — documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
   /** The chosen node's id; null for none. */
   readonly value = signal<NaifTreeId | null>(null);
   /** The tree's open branches: the chosen node's way on every opening, then the tree's own. */
-  readonly expandedIds = signal<ReadonlySet<NaifTreeId>>(new Set());
+  protected readonly expandedIds = signal<ReadonlySet<NaifTreeId>>(new Set());
   private readonly opened = signal(false);
   /** The panel is open. */
   readonly open = this.opened.asReadonly();
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(
+    () => this.disabled() || this.formsDisabled() || !!this.disabledReason(),
+  );
+  /** Plain `disabled`, or a form's: the native attribute. A reason keeps the focus. */
+  protected readonly nativeOff = computed(
+    () => (this.disabled() || this.formsDisabled()) && !this.disabledReason(),
+  );
   protected readonly expanded = computed(() => this.inline() || this.opened());
 
   /** The chosen node's path, root first: "DC2 / CL-01 / HV-N02". */
@@ -266,6 +284,17 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   );
 
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
+  /** The reason is said in the Naif tooltip of the trigger. */
+  private readonly tipId = injectNaifTooltip(
+    () => this.trigger().nativeElement,
+    () => this.disabledReason(),
+    1,
+  );
+  protected readonly triggerDescribedBy = computed(
+    () =>
+      [this.describedBy(), this.disabledReason() ? this.tipId : ''].filter(Boolean).join(' ') ||
+      null,
+  );
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly tree = viewChild(NaifTree);
   private layer: NaifLayer | null = null;

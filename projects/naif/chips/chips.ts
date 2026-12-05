@@ -111,7 +111,7 @@ export class NaifChips extends NaifFieldControl implements ControlValueAccessor 
   /** The words being typed. */
   protected readonly draft = signal('');
   private readonly formsDisabled = signal(false);
-  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
 
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
   private onChange: (value: string[]) => void = () => undefined;

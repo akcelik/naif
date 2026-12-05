@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NAIF_COLOR_SWATCHES, NaifColorPicker } from './color-picker';
 
 @Component({
@@ -17,6 +18,17 @@ class Host {
   error = signal('');
   colour = new FormControl('');
   tag = new FormControl('#5A5A64');
+}
+
+/** A colour the user may not change, and why (review R-37). */
+@Component({
+  imports: [NaifField, NaifColorPicker],
+  template: `<naif-field label="Rack colour">
+    <naif-color-picker disabledReason="Requires Facilities Admin role" />
+  </naif-field>`,
+})
+class Reasoned {
+  readonly picker = viewChild.required(NaifColorPicker);
 }
 
 function setup() {
@@ -122,8 +134,41 @@ describe('NaifColorPicker', () => {
     host.colour.disable();
     fixture.detectChanges();
     expect(trigger(0).disabled).toBe(true);
+    expect(
+      trigger(0).getAttribute('aria-disabled'),
+      'no reason: the native attribute alone',
+    ).toBeNull();
     trigger(0).click();
     fixture.detectChanges();
     expect(trigger(0).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('with a reason keeps the trigger focusable, says why and does not open (R-37)', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.append(el);
+    const trigger = el.querySelector('.naif-color-picker__trigger') as HTMLButtonElement;
+    expect(trigger.disabled, 'never natively disabled: it keeps the focus and the tooltip').toBe(
+      false,
+    );
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    const tip = TestBed.inject(NaifTooltips).id;
+    expect(trigger.getAttribute('aria-describedby')?.split(' ')).toContain(tip);
+    expect(el.querySelector('.naif-field__plate')?.getAttribute('aria-disabled')).toBe('true');
+    trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(fixture.componentInstance.picker().open()).toBe(false);
+  });
+
+  it('its open state is read-only from outside', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.detectChanges();
+    const open = fixture.componentInstance.picker().open;
+    expect('set' in open, 'opened only by the trigger, which places and focuses it').toBe(false);
   });
 });
