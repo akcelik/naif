@@ -92,7 +92,8 @@ export function naifCheckHostDisplay(host: HTMLElement, selector: string, expect
     return;
   }
   const actual = host.ownerDocument.defaultView?.getComputedStyle(host).display;
-  if (!actual || actual === expected) return;
+  // Hidden on purpose (`hidden`, a closed state): nothing is laid out to break.
+  if (!actual || actual === expected || actual === 'none') return;
   naifWarn(
     source(selector),
     `<${selector}> needs display: ${expected}, but it computes to ${actual}. ` +

@@ -1033,6 +1033,32 @@ export class NaifTree {
     for (const [id, node] of this.written().plain) if (node.expanded()) open.add(id);
     return open;
   });
+  /** The written nodes met so far, and the `id`s of those that were open. */
+  private readonly metNodes = new WeakSet<NaifTreeNode>();
+  private readonly openWritten = new Set<NaifTreeId>();
+  /**
+   * A live update keeps the open branches (spec §14): a written node drawn
+   * anew under an `id` that was open opens again. Only nodes given an `id`
+   * are remembered; one of its own dies with its component.
+   */
+  private readonly keepWrittenOpen = effect(() => {
+    const states = [...this.written().plain].map(([id, node]) => ({
+      id,
+      node,
+      on: node.expanded(),
+    }));
+    untracked(() => {
+      if (this.expandedIds() != null) return;
+      for (const { id, node, on } of states) {
+        if (node.id() === undefined) continue;
+        const fresh = !this.metNodes.has(node);
+        this.metNodes.add(node);
+        if (fresh && !on && this.openWritten.has(id)) node.expanded.set(true);
+        else if (on) this.openWritten.add(id);
+        else this.openWritten.delete(id);
+      }
+    });
+  });
 
   /** The roots — `nodes`, else the nodes written in the tree — `[]` for none. */
   protected readonly list = computed(() => this.nodes() ?? this.written().roots);
@@ -1998,6 +2024,9 @@ export class NaifTree {
  *   words); `badge`, `mode`, `reach`, `power`, `rollup` and `stateLabel` as
  *   in `NaifTreeNodeData`.
  * - `[(expanded)]` is its row's: the arrow, → and ← write it back.
+ * - `id` is who it is. A node drawn anew with the same `id` — a page that
+ *   makes new objects on each poll — keeps its row open, selected and
+ *   focused (spec §14: a live update keeps the open branches).
  * - `active` makes it the selected one. Choosing it — a click, Enter,
  *   Space — says `(activated)`.
  * - `nodeMenu` gives its own menu (else the tree's); `(nodeMenuSelect)` says
@@ -2022,7 +2051,7 @@ export class NaifTree {
     @if (alone) {
       <naif-tree [ariaLabel]="typeaheadLabel() || null" />
     }`,
-  host: { class: 'naif-tree-node' },
+  host: { class: 'naif-tree-node', '[attr.id]': 'null' },
   styles: [
     `
       /* Written in a tree, a node is read, never set down: only a node
@@ -2039,6 +2068,13 @@ export class NaifTreeNode {
 
   /** A data node (UIStruct's data mode): it is drawn with its `children`; what is written in it is not. */
   readonly node = input<NaifTreeNodeData | null>(null);
+  /**
+   * Who it is, as a data node's `id`. A page that draws its nodes anew on
+   * each update (a new object per poll) gives it, so its row stays open,
+   * selected and focused. Unset, one of its own, which lasts as long as the
+   * component. It is not set on the element: the page's ids stay its own.
+   */
+  readonly id = input<NaifTreeId | undefined>(undefined);
   /** The name on the row. */
   readonly label = input('');
   /** The glyph's name (`host`, `vm`, `datacenter` …); none, no glyph. */
@@ -2098,7 +2134,7 @@ export class NaifTreeNode {
   /** @internal Its key in the tree: its `node`'s, else one of its own. */
   readonly key = computed(() => {
     const data = this.node();
-    return data ? naifTreeKey(data) : this.uid;
+    return data ? naifTreeKey(data) : (this.id() ?? this.uid);
   });
   /** @internal What the tree draws for it: `node`, else its inputs and the nodes written in it. */
   readonly drawnData: Signal<NaifTreeNodeData> = computed(() => {
@@ -2107,7 +2143,7 @@ export class NaifTreeNode {
     const children = this.children().map((c) => c.drawnData());
     const rollup = this.rollup();
     return {
-      id: this.uid,
+      id: this.id() ?? this.uid,
       label: this.label(),
       icon: this.icon(),
       status: this.status(),

@@ -1,8 +1,9 @@
-import { type NaifStatus } from '@akcelik/naif/core';
+import { naifCheckHostDisplay, type NaifStatus } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
   Directive,
+  ElementRef,
   ViewEncapsulation,
   afterNextRender,
   booleanAttribute,
@@ -228,7 +229,18 @@ export class NaifStateRibbon {
   private last = '';
 
   constructor() {
-    afterNextRender(() => this.drawn.set(true));
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      this.drawn.set(true);
+      // Dev only (UIStruct's check): a display set on the ribbon breaks it.
+      // In the shell's grid it is a row of that grid.
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostDisplay(
+          host,
+          'naif-state-ribbon',
+          host.parentElement?.classList.contains('naif-shell__grid') ? 'grid' : 'flex',
+        );
+    });
     effect(() => {
       const message = this.state().trim();
       const key = `${this.statusWord()}|${message}`;

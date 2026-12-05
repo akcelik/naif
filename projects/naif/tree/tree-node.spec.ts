@@ -373,6 +373,51 @@ describe('NaifTreeNode — the tree written as content (UIStruct content mode)',
     expect(items().at(-1)!.getAttribute('aria-level')).toBe('2');
   });
 
+  it('a node drawn anew under the same id keeps its row open and active; without one it closes', () => {
+    @Component({
+      imports: [NaifTree, NaifTreeNode],
+      template: `<naif-tree ariaLabel="Hosts">
+        @for (h of hosts(); track h) {
+          <naif-tree-node [id]="keyed() ? h.id : undefined" [label]="h.name">
+            <naif-tree-node [label]="h.name + '-VM'" />
+          </naif-tree-node>
+        }
+      </naif-tree>`,
+    })
+    class Polled {
+      keyed = signal(true);
+      hosts = signal([
+        { id: 'h1', name: 'HV-01' },
+        { id: 'h2', name: 'HV-02' },
+      ]);
+      /** A poll: the same hosts as new objects, so every node is made anew. */
+      poll() {
+        this.hosts.set(this.hosts().map((h) => ({ ...h })));
+      }
+    }
+    const { page, render, names, focus, key, active, el } = mount(Polled);
+    focus();
+    key('ArrowRight');
+    expect(names()).toEqual(['HV-01', 'HV-01-VM', 'HV-02']);
+    key('ArrowDown');
+    key('ArrowDown');
+    expect(active()).toBe('HV-02');
+    page.poll();
+    render();
+    expect(names(), 'still open').toEqual(['HV-01', 'HV-01-VM', 'HV-02']);
+    expect(active(), 'still the active row').toBe('HV-02');
+    expect(el.querySelector('naif-tree-node[id]'), 'the id is not set on the element').toBeNull();
+
+    page.keyed.set(false);
+    render();
+    key('Home');
+    key('ArrowRight');
+    expect(names()).toEqual(['HV-01', 'HV-01-VM', 'HV-02']);
+    page.poll();
+    render();
+    expect(names(), 'one of its own dies with its component').toEqual(['HV-01', 'HV-02']);
+  });
+
   it('status is the canonical name; health, UIStruct’s, counts only without it (K-62)', () => {
     @Component({
       imports: [NaifTree, NaifTreeNode],

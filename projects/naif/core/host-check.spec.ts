@@ -87,4 +87,12 @@ describe('naifCheckHostInputs and naifCheckHostDisplay', () => {
     );
     expect(warnings.length, 'the display it needs: silence').toBe(1);
   });
+
+  it('says nothing about a host hidden on purpose', () => {
+    const el = document.body.appendChild(document.createElement('div'));
+    el.hidden = true;
+    el.style.display = 'none';
+    naifCheckHostDisplay(el, 'naif-alert', 'block');
+    expect(warnings).toEqual([]);
+  });
 });

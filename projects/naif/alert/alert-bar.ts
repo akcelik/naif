@@ -18,7 +18,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { type NaifTextPart } from '@akcelik/naif/core';
+import { naifCheckHostDisplay, type NaifTextPart } from '@akcelik/naif/core';
 import { NAIF_TEXT, NAIF_TEXT_EN, type NaifAlertBarLabels } from '@akcelik/naif/text';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifIcon } from '@akcelik/naif/icon';
@@ -200,17 +200,21 @@ const same = (a: NaifAlertBarItem, b: NaifAlertBarItem): boolean =>
       /* Paging, the sentence keeps its column and the controls their place
          at the end, so the next button stays under the pointer from one
          alert to the next; the sentence wraps rather than being cut. */
-      .naif-alert-bar__alert--paged.naif-alert {
-        flex-wrap: nowrap;
+      .naif-alert-bar__alert--paged .naif-alert__row {
         align-items: flex-start;
       }
-      .naif-alert-bar__alert--paged > .naif-alert__text {
-        flex: 1 1 auto;
+      /* The mark and the LABEL stand by the sentence's first line. */
+      @container naif-alert-bar (width >= 560px) {
+        .naif-alert-bar__alert--paged .naif-alert__icon {
+          margin-block-start: var(--nf-space-2);
+        }
+        .naif-alert-bar__alert--paged .naif-alert__label {
+          margin-block-start: var(--nf-space-4);
+        }
       }
-      .naif-alert-bar__alert--paged > .naif-alert__action {
-        flex: none;
-      }
-      .naif-alert-bar__alert--paged > :is(.naif-alert__action, .naif-alert__close) {
+      .naif-alert-bar__alert--paged
+        .naif-alert__row
+        > :is(.naif-alert__action, .naif-alert__close) {
         margin-block: -4px;
       }
       .naif-alert-bar__controls {
@@ -289,21 +293,10 @@ const same = (a: NaifAlertBarItem, b: NaifAlertBarItem): boolean =>
         clip-path: inset(50%);
         white-space: nowrap;
       }
-      /* Narrow: the sentence keeps the line, the controls go under it, at
-         the end. The sentence leaves room for the mark, the × and their two
-         gaps (16 + 28 + 2 × 14, rounded up), so without a LABEL the three
-         share one line; with it the LABEL stands above, beside the mark. */
+      /* Narrow, the alert folds its own line (the controls under the
+         sentence, at the end); they stand in it at their own height. */
       @container naif-alert-bar (width < 560px) {
-        .naif-alert-bar__alert--paged.naif-alert {
-          flex-wrap: wrap;
-        }
-        .naif-alert-bar__alert--paged > .naif-alert__text {
-          flex-basis: calc(100% - 80px);
-        }
-        .naif-alert-bar__alert--paged > .naif-alert__action {
-          order: 3;
-          justify-content: flex-end;
-          width: 100%;
+        .naif-alert-bar__alert--paged .naif-alert__row > .naif-alert__action {
           margin-block: 0;
         }
       }
@@ -427,7 +420,12 @@ export class NaifAlertBar {
   protected readonly typeOf = typeOf;
 
   constructor() {
-    afterNextRender(() => this.drawn.set(true));
+    afterNextRender(() => {
+      this.drawn.set(true);
+      // Dev only (UIStruct's check): a display set on the bar breaks it.
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostDisplay(this.host, 'naif-alert-bar', 'block');
+    });
     // The bar pages, so it is no live region: a critical that arrives while
     // the reader is on another alert is said at once, without moving them —
     // once, when several arrive together. A lone alert is its own live region.

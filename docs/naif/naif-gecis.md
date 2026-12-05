@@ -38,6 +38,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | modal `chromeless` | `lg` genişliğinde | aynı |
 | modal `variant="glass"` | düz sheet, bulanıklık yok | K-9 |
 | alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve etikette | §17, renk durumdur |
+| alert dar yerde (560 px'ten dar) | işaret, etiket ve × ilk satırda; eylem cümlenin altına, sona iner. UIStruct'ta tek satırdı, eylem cümlenin ilk satırının sonunda | K-68 |
 | alert, toast türleri | success → `status-ok`, warning → `status-watch`, critical → `status-critical`, info → accent | §9 |
 | dropdown öğesi ikonunun `tone`'u | çizilmez | renk durumdur |
 | dropdown öğesinin `hint`'i | native `title` değil, öğenin sonunda söz | K-13 |
@@ -86,6 +87,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | bytes, duration, `digits` | 1024 tabanında GB/TB, üç hane; "2 m 14 s" | K-18 |
 | confirm `confirmLabel` verilmezse | outlet'in sözü, o da yoksa "Confirm" ve geliştirme uyarısı | §17 |
 | `strct-tree-node` ile yazılmış ağaç | ağaç düğümleri veri satırı olarak çizer: tek `role="tree"`, düz satırlar, `aria-activedescendant`; ağaç tek sekme durağıdır | K-66 |
+| yazılmış düğümün kimliği | UIStruct'ta yok; Naif'te `id` girdisi: yeniden çizilen düğüm açık ve seçili kalır. Verilmezse anahtar bileşenle yaşar | K-68 |
 | düğümün `rowEl()?.focus()`'u | `rowEl()` satırı verir, satır odak almaz; `tree.reveal(id, { focus: true })` | tek odak modeli |
 | içerikle yazılmış ağaçta ağacın `nodeMenu`'sü | yazılan satırlara da uygulanır (UIStruct'ta içerik satırının menüsü yoktu) | |
 | kabuğun perdesi `role=button`, adı `closeNavLabel` | perde `aria-hidden`; çekmece Esc, kapatma düğmesi ya da biten gezinmeyle kapanır; `closeNavLabel` kapatma düğmesinin adıdır | önce native öğe |

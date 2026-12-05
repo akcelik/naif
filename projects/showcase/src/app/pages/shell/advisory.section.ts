@@ -68,8 +68,8 @@ import { VG_SECTIONS } from './tabs.section';
           <code>accent</code>; cümle <code>text-primary</code>
         </p>
         <p class="nf-note">
-          <b>Eylem</b><code>[naifAlertActions]</code> sağda; dar sayfada cümlenin altına iner;
-          <code>dismissible</code> × en sonda
+          <b>Eylem</b><code>[naifAlertActions]</code> sağda; <code>dismissible</code> × en sonda.
+          560 px'ten darda eylem cümlenin altına, sona iner; × ilk satırda kalır
         </p>
         <p class="nf-note">
           <b>Erişim</b><code>role="status"</code>, kritikte <code>role="alert"</code>;
@@ -229,6 +229,28 @@ import { VG_SECTIONS } from './tabs.section';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="E"
+        heading="Dar"
+        description="560 px'ten dar bir yerde (burada 360 px) işaret, etiket ve × ilk satırda kalır; cümle altında sarar, eylem onun altına, sona iner. Etiketsiz uyarıda cümle işaretle × arasındadır. İşaret ve ×, cümlenin ortasında değil, ilk satırının hizasında durur."
+      >
+        <ng-template>
+          <div class="narrow">
+            <naif-alert status="warning" dismissible>
+              No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
+              <span naifAlertActions>
+                <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
+                  Assign policy
+                </button>
+              </span>
+            </naif-alert>
+            <naif-alert dismissible>
+              Storage rescans run every 6 hours; the next one starts at 18:00.
+            </naif-alert>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifAlert"
         [rows]="[
@@ -258,6 +280,9 @@ import { VG_SECTIONS } from './tabs.section';
       }
       .again {
         margin: 8px 0 0;
+      }
+      .narrow {
+        max-inline-size: 360px;
       }
       code {
         font: var(--nf-type-mono);

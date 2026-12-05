@@ -11,7 +11,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { naifCheckHostInputs } from '@akcelik/naif/core';
+import { naifCheckHostDisplay, naifCheckHostInputs } from '@akcelik/naif/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifButton } from '@akcelik/naif/button';
@@ -51,8 +51,12 @@ export class NaifAlertActions {}
  *   </naif-alert>
  *
  * - The 16 px mark of the type, in its colour; the sentence in the primary
- *   ink; the actions (`[naifAlertActions]`) on the right, under the sentence
- *   on a narrow page; a × at the end when `dismissible`.
+ *   ink; the actions (`[naifAlertActions]`) on the right; a × at the end
+ *   when `dismissible`. Narrower than 560 px the actions go under the
+ *   sentence, and the × stays on the first line.
+ * - The host is a block, as UIStruct's: a page may set its margin, or its
+ *   display to block, without breaking the line (a dev-mode check says
+ *   when another display is set).
  * - A warning or a critical alert carries the LABEL "ADVISORY" in its
  *   colour, before the sentence — the object page's advisory (spec §10).
  *   `label` gives it another word, or one to an info or success alert.
@@ -70,7 +74,10 @@ export class NaifAlertActions {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon, NaifButton],
-  template: `<naif-icon class="naif-alert__icon" [name]="iconName()" [size]="16" />
+  // The row carries the layout, not the host (UIStruct): a page that sets
+  // the host's display for its spacing does not break the line.
+  template: `<div class="naif-alert__row">
+    <naif-icon class="naif-alert__icon" [name]="iconName()" [size]="16" />
     @if (labelText()) {
       <span class="naif-alert__label" [attr.lang]="label() === null ? words.lang : null">{{
         labelText()
@@ -89,7 +96,8 @@ export class NaifAlertActions {}
         [attr.aria-label]="closeLabel() || dismissLabel() || words.dismiss"
         (click)="closed.emit()"
       ></button>
-    }`,
+    }
+  </div>`,
   host: {
     class: 'naif-alert',
     '[attr.role]': 'role()',
@@ -100,16 +108,22 @@ export class NaifAlertActions {}
   },
   styles: [
     `
-      /* One line on the ground: 8 px above and below, the rule under it. */
+      /* One line on the ground: 8 px above and below, the rule under it.
+         Its width is the one it is given: the line folds by it. */
       .naif-alert {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px 14px;
+        display: block;
+        container: naif-alert / inline-size;
         padding: 8px 0;
         border-bottom: 1px solid var(--nf-line-rule);
         color: var(--nf-text-primary);
         --naif-alert-tone: var(--nf-accent);
+      }
+      /* The mark, the LABEL, the sentence, the actions, the ×: the sentence
+         takes what is left and wraps in it. */
+      .naif-alert__row {
+        display: flex;
+        align-items: center;
+        gap: 8px 14px;
       }
       .naif-alert--success {
         --naif-alert-tone: var(--nf-status-ok);
@@ -129,8 +143,11 @@ export class NaifAlertActions {}
         text-transform: uppercase;
         color: var(--naif-alert-tone);
       }
+      .naif-alert__icon {
+        flex: none;
+      }
       .naif-alert__text {
-        flex: 0 1 auto;
+        flex: 1 1 auto;
         min-width: 0;
         font: var(--nf-type-body);
         letter-spacing: var(--nf-type-body-tracking);
@@ -138,19 +155,49 @@ export class NaifAlertActions {}
       }
       .naif-alert__action {
         display: inline-flex;
+        flex: none;
         gap: 8px;
-        margin-inline-start: auto;
       }
       .naif-alert__action:empty {
         display: none;
       }
-      /* The ×: after the actions, or alone on the right. */
+      /* The ×: at the end, after the actions. */
       .naif-button.naif-alert__close {
         flex: none;
         margin-block: -4px;
       }
-      .naif-alert__action:empty + .naif-alert__close {
-        margin-inline-start: auto;
+      /* Narrow: the mark, the sentence and the × keep the first line — the
+         LABEL, where there is one, between the mark and the × — and the
+         actions go under the sentence, at the end. The mark and the × stand
+         by the sentence's first line, not its middle. */
+      @container naif-alert (width < 560px) {
+        .naif-alert__row {
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          align-items: start;
+        }
+        .naif-alert__icon {
+          grid-area: 1 / 1;
+          margin-block-start: var(--nf-space-2);
+        }
+        .naif-alert__label,
+        .naif-alert__text,
+        .naif-alert__action {
+          grid-column: 2;
+        }
+        .naif-alert__label {
+          align-self: center;
+        }
+        .naif-alert__action {
+          justify-self: end;
+        }
+        /* With a ×, the actions end where it does: at the alert's end. */
+        .naif-alert__row:has(> .naif-alert__close) > .naif-alert__action {
+          grid-column: 2 / span 2;
+        }
+        .naif-button.naif-alert__close {
+          grid-area: 1 / 3;
+        }
       }
 
       /* Under the strip, the tabs or the header of an object page. */
@@ -175,6 +222,8 @@ export class NaifAlert {
           type: 'info, success, warning, critical',
           label: 'its accessible name',
         });
+      if (typeof ngDevMode !== 'undefined' && ngDevMode)
+        naifCheckHostDisplay(host, 'naif-alert', 'block');
     });
   }
   /** What it is about: `info` (the default), `success`, `warning` or `critical`. */

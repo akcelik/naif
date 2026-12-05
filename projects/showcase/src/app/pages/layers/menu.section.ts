@@ -438,7 +438,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="I"
         heading="Sayfaya yazılan menü paneli"
-        description="naif-menu-panel menüyü bir diziden çizer: menü servisinin ve [naifContextMenu]’nün paneli, sayfa da yazabilir. Çizilince açılır: anchorRect verildiyse onun yanında, placement tarafında, offset uzakta; yoksa x · y noktasında. Seçim select ile söylenir, girdinin action’ını sayfa çalıştırır; kapanınca closed der, sayfa onu kaldırır. submenu ile sayfanın akışında çizilir; orada ← sayfadan onu kaldırmasını ister (back)."
+        description="naif-menu-panel menüyü bir diziden çizer: menü servisinin ve [naifContextMenu]’nün paneli, sayfa da yazabilir. Çizilince açılır: anchorRect verildiyse onun yanında, placement tarafında, offset uzakta; yoksa x · y noktasında. Seçim select ile söylenir, girdinin action’ını sayfa çalıştırır; kapanınca closed der, sayfa onu kaldırır. submenu ile sayfanın akışında çizilir; orada ← sayfadan onu kaldırmasını ister (back). Açan düğmeye yeniden basmak menüyü kapatır: anchorRect’in kutusundaki basış düğmenindir, dışarısı sayılmaz."
       >
         <ng-template>
           <div class="live">
@@ -448,7 +448,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
               iconPosition="end"
               aria-haspopup="menu"
               [attr.aria-expanded]="panelAt() ? 'true' : 'false'"
-              (click)="openPanel($event)"
+              (click)="togglePanel($event)"
             >
               Cluster actions
             </button>
@@ -866,8 +866,11 @@ export class MenuSection {
   /** The button that showed the panel in the page: the focus goes back to it. */
   private flowButton: HTMLElement | null = null;
 
-  protected openPanel(event: Event): void {
-    this.panelAt.set((event.currentTarget as HTMLElement).getBoundingClientRect());
+  /** Pressed again, the button closes it: a press in the box is the button's, not outside. */
+  protected togglePanel(event: Event): void {
+    this.panelAt.update((open) =>
+      open ? null : (event.currentTarget as HTMLElement).getBoundingClientRect(),
+    );
   }
 
   protected toggleFlow(event: Event): void {

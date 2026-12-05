@@ -7274,6 +7274,7 @@ export declare class NaifTree {
 @Component
   selector: "naif-tree-node"
   input node
+  input id
   input label
   input icon
   input badge
@@ -7296,6 +7297,7 @@ export declare class NaifTree {
   content *
 export declare class NaifTreeNode {
     readonly node: import("@angular/core").InputSignal<NaifTreeNodeData | null>;
+    readonly id: import("@angular/core").InputSignal<string | undefined>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly icon: import("@angular/core").InputSignal<string | undefined>;
     readonly badge: import("@angular/core").InputSignal<NaifIconBadge>;

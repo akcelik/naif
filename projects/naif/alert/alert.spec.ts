@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifAlert, NaifAlertActions, NaifAlertType } from './alert';
 
@@ -180,4 +181,33 @@ describe('NaifAlert', () => {
       'Close',
     );
   });
+
+  it('draws its line in a row of its own: the host stays a block, as UIStruct’s', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('naif-alert')!;
+    const row = alert.firstElementChild!;
+    expect(row.classList).toContain('naif-alert__row');
+    expect(row.querySelector('.naif-alert__icon')).toBeTruthy();
+    expect(row.querySelector('.naif-alert__text')).toBeTruthy();
+  });
+
+  it('tells in development when the page changes its display; block is fine', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Displayed);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const said = warn.mock.calls.map((c) => String(c[0])).filter((m) => m.includes('display'));
+    expect(said, 'only the flex one').toHaveLength(1);
+    expect(said[0]).toContain('<naif-alert> needs display: block, but it computes to flex');
+    warn.mockRestore();
+    naifForgetWarnings();
+  });
 });
+
+@Component({
+  imports: [NaifAlert],
+  template: `<naif-alert style="display: flex">Spaced by flex</naif-alert>
+    <naif-alert style="display: block; margin-block-end: 16px">Spaced by a margin</naif-alert>`,
+})
+class Displayed {}

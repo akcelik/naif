@@ -51,7 +51,11 @@ export const NAIF_LAYER_STYLES = `
 export type NaifDismissReason = 'outside' | 'scroll';
 
 export interface NaifLayerOptions {
-  /** What opened the layer; it is placed next to this and counts as inside. */
+  /**
+   * What opened the layer; it is placed next to this and counts as inside.
+   * An anchor that takes no presses (`pointer-events: none`, a box laid
+   * over the opener) counts by its box.
+   */
   anchor: () => Element | null | undefined;
   /**
    * A point to open at in place of the anchor's side — a context menu, where
@@ -187,8 +191,33 @@ export class NaifLayer {
   }
 
   private readonly onPointerDown = (event: Event): void => {
-    if (!this.contains(event.target)) this.options.dismiss?.('outside');
+    if (!this.contains(event.target) && !this.onAnchorBox(event)) this.options.dismiss?.('outside');
   };
+
+  /**
+   * A press in the anchor's box, where the anchor takes no presses itself:
+   * a box given in place of an element (a menu panel's `anchorRect`), laid
+   * over what opened the menu. The press is on the opener, as with an
+   * element anchor, so the opener's own click decides — pressed again, it
+   * closes the menu rather than the press closing it and the click opening
+   * it again.
+   */
+  private onAnchorBox(event: Event): boolean {
+    const anchor = this.options.anchor();
+    if (!(anchor instanceof HTMLElement) || !('clientX' in event)) return false;
+    const view = this.doc.defaultView;
+    if (!view || view.getComputedStyle(anchor).pointerEvents !== 'none') return false;
+    const box = anchor.getBoundingClientRect();
+    const { clientX: x, clientY: y } = event as MouseEvent;
+    return (
+      box.width > 0 &&
+      box.height > 0 &&
+      x >= box.left &&
+      x <= box.right &&
+      y >= box.top &&
+      y <= box.bottom
+    );
+  }
 
   private readonly onScroll = (event: Event): void => {
     // A list scrolling inside the layer is the layer's own business.

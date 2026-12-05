@@ -1067,6 +1067,36 @@ describe('NaifMenuPanel written in a page (UIStruct strct-menu-panel)', () => {
     }
   });
 
+  it('beside anchorRect, a press on the opener is the opener’s: its click decides, not the press', () => {
+    const real = HTMLElement.prototype.getBoundingClientRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (!this.classList.contains('naif-menu-panel__anchor')) return real.call(this);
+      const [top, left, width, height] = ['top', 'left', 'width', 'height'].map(
+        (side) => parseFloat(this.style.getPropertyValue(side)) || 0,
+      );
+      return { top, left, width, height, bottom: top + height, right: left + width } as DOMRect;
+    });
+    try {
+      const rect = { top: 100, left: 100, width: 80, height: 28, bottom: 128, right: 180 };
+      const { fixture, host, opener, panel } = written({ x: 0, y: 0, rect: rect as DOMRect });
+      const press = (target: Element, x: number, y: number) => {
+        target.dispatchEvent(
+          new MouseEvent('pointerdown', { bubbles: true, composed: true, clientX: x, clientY: y }),
+        );
+        fixture.detectChanges();
+      };
+      press(opener, 140, 114);
+      expect(host.log, 'in the box: not outside').toEqual([]);
+      expect(panel()).not.toBeNull();
+      press(document.body, 400, 300);
+      expect(host.log, 'outside the box: closed').toEqual(['closed', 'close']);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('choosing says which, then that it closed; the page runs nothing, the focus goes back', () => {
     const { fixture, host, opener, panel, entries } = written({ x: 10, y: 10, rect: null });
     entries()[1].click();

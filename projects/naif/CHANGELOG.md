@@ -9,7 +9,7 @@ change what was there.
 
 A migration rehearsal moved an application written on UIStruct to Naif by
 its prefix alone, and built it. It found two gaps; both are closed here
-(K-67).
+(K-67). Four small things round 3 left open are closed too (K-68).
 
 ### Added
 
@@ -30,6 +30,30 @@ its prefix alone, and built it. It found two gaps; both are closed here
   corners are square, shadows are none or the layer's mat, type sizes are
   those of Naif's roles. The file is `styles/uistruct.css`; `naif.css` does
   not load it.
+- **Tree:** a written `naif-tree-node` takes an `id`, a data node's field
+  name. A page that draws its nodes anew on each update keeps the row open,
+  selected and focused. The id is not set on the element.
+
+### Changed
+
+- **Alert:** the line is drawn in a row inside the host (`naif-alert__row`),
+  and the host is a block, as in UIStruct: a page may set its margin, or its
+  display to block. Narrower than 560 px the mark, the LABEL and the × keep
+  the first line, the sentence wraps under them and the actions go under
+  it, at the end; the × no longer drops to a row of its own. The mark and
+  the × stand by the sentence's first line. The alert takes the width it is
+  given (`container: naif-alert / inline-size`).
+- **Dev-mode display checks** are wired where UIStruct wires them:
+  `naif-alert` (block), `naif-alert-bar` (block), `naif-state-ribbon` (flex,
+  grid in the shell). A host hidden with `display: none` is not reported.
+
+### Fixed
+
+- **Menu panel:** opened beside `anchorRect` (no element), a second press on
+  the button that opened it was counted as outside, so the menu closed and
+  the button's click opened it again. A press in the anchor's box now
+  belongs to the button, as with an element anchor; the layer counts an
+  anchor that takes no presses by its box.
 
 ## 1.0.0-rc.0 — 2026-12-05
 

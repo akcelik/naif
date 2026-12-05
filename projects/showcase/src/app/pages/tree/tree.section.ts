@@ -658,6 +658,12 @@ if (d &gt; 0)
             '—',
             'Ağacın içine yazılan düğüm; ağaç onu veri olarak okur, nodes gibi çizer. Ağaç dışında kendi ağacını çizer',
           ],
+          [
+            'id',
+            'NaifTreeId',
+            '—',
+            'Kim olduğu; yeniden çizilen düğüm açık ve seçili kalır. Öğeye konmaz',
+          ],
           ['label / icon', 'string', '“” / —', 'Satırdaki ad; glifin adı'],
           [
             'status',

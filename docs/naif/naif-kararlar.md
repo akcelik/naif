@@ -1329,3 +1329,22 @@ Bir göç provası yapıldı: UIStruct üzerine yazılmış bir uygulama yalnız
   - Paletler (`data-palette`) ve 6.x görünüşü (`data-visual`) alınmaz: tek bir Naif vardır.
   - `npm run check:package`, theme.scss'in kullandığı dosyaların pakette olduğunu ve naif.css'in bu değişkenleri yüklemediğini denetler.
 - **Prova:** önek değişimi, derleme ve okunan değişkenlerin sayımı uyumun ölçüsü olarak kalır. Sonuçları depoya girmez.
+
+**K-68 — UIStruct uyumunun dört küçük açığı.** (K-66'nın açık bıraktıkları; K-66'yı iki yerde değiştirir)
+- **Alert'in düzeni bir satırdadır, konak bir bloktur:**
+  - UIStruct'ta düzen iç bir satırdadır ve konak `block`'tur. UIStruct, sayfanın aralık için uyarıya `display: block` vermesine bilerek izin verir. Naif'te düzen konaktaydı; böyle yazılmış bir sayfa satırı bozardı. Düzen `naif-alert__row`'a taşındı.
+  - Geniş yerde satır tektir: cümle kalanı alır ve içinde sarar, eylemler ve × sonda durur.
+  - 560 px'ten dar bir yerde (alert-bar'ın eşiği) işaret, etiket ve × ilk satırda kalır. Cümle altında sarar, eylemler onun altına, sona iner. İşaret ve ×, cümlenin ortasında değil, ilk satırının hizasında durur. Önceden × tek başına bir satıra düşüyordu.
+  - Uyarı verildiği genişliği alır (`container: naif-alert / inline-size`). İçeriğine göre daralan bir kabın içinde kendi genişliği verilmelidir.
+- **Görüntü denetimi bağlandı (K-66'yı değiştirir):** UIStruct'ın bağladığı üç yerde, Naif'in kendi konak düzenleriyle çalışır.
+  - alert `block`, alert-bar `block`;
+  - state-ribbon `flex`, kabuğun ızgarasında `grid`.
+  - `display: none` ile bilerek gizlenmiş konak için bir şey söylenmez.
+- **Yazılan ağaç düğümünün `id`'si (K-66'yı değiştirir):**
+  - `naif-tree-node` artık bir veri düğümünün alanıyla aynı adı taşıyan `id` alır. UIStruct'ta yoktur; bir eklemedir.
+  - Her güncellemede düğümlerini yeni nesnelerle yeniden çizen bir sayfada satır açık, seçili ve odakta kalır (§14).
+  - `id` öğeye konmaz: sayfanın kimlikleri kendisinindir. Verilmezse anahtar bileşenle yaşar.
+- **`anchorRect` ile açılan menü:**
+  - Öğesi olmayan bir menüde, bağlandığı kutuya yapılan basış açan düğmenindir; dışarısı sayılmaz.
+  - Açan düğmeye yeniden basınca karar düğmenin tıklamasınındır. Önceden basış menüyü kapatıyor, tıklama yeniden açıyordu.
+  - Kural katmandadır: basış almayan (`pointer-events: none`) bir bağ öğesi kutusuyla sayılır.
