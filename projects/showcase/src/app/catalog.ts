@@ -123,7 +123,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifField NaifInput naif-field input[naif-input] NaifCopy NaifReadonly input copy alan metin',
+    keys: 'NaifField NaifInput naif-field input[naif-input] NaifControlSizeDirective naifControlSize NaifCopy NaifReadonly input copy alan metin',
   },
   {
     name: 'Select',
@@ -131,7 +131,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifSelect select[naif-select] NaifCombobox naif-combobox NaifOption dropdown açılır seçim',
+    keys: 'select[naif-input] NaifSelect naif-select NaifCombobox naif-combobox NaifOption dropdown açılır seçim',
   },
   {
     name: 'Password',
@@ -339,7 +339,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifCombobox naif-combobox listbox panel',
+    keys: 'NaifSelect naif-select NaifCombobox naif-combobox NaifOption listbox panel',
   },
   {
     name: 'Dialog',

@@ -194,7 +194,7 @@ let nextId = 0;
     >
       @if (open() || inline()) {
         <div class="naif-command-palette__search">
-          <naif-field [label]="placeholderText()" labelHidden icon="search" size="l">
+          <naif-field [label]="placeholderText()" labelHidden icon="search" size="lg">
             <input
               #input
               naif-input

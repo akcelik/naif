@@ -115,7 +115,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         text-align: center;
         transition: background-color var(--nf-motion-hover);
       }
-      .naif-field[data-naif-size='l'] .naif-input-otp__cell {
+      .naif-field[data-naif-size='lg'] .naif-input-otp__cell {
         font: var(--nf-type-value);
         font-family: var(--nf-font-mono);
       }

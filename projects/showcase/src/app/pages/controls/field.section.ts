@@ -1,6 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NaifButton, NaifField, NaifInput, NaifReadonly, NaifSelect } from '@akcelik/naif';
+import {
+  NaifButton,
+  NaifControlSizeDirective,
+  NaifField,
+  NaifFieldGroup,
+  NaifFieldHint,
+  NaifFieldPrefix,
+  NaifFieldSuffix,
+  NaifFieldValue,
+  NaifInput,
+  NaifReadonly,
+} from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -26,8 +37,13 @@ interface FieldState {
     NaifButton,
     NaifField,
     NaifInput,
-    NaifSelect,
     NaifReadonly,
+    NaifControlSizeDirective,
+    NaifFieldGroup,
+    NaifFieldHint,
+    NaifFieldPrefix,
+    NaifFieldSuffix,
+    NaifFieldValue,
   ],
   template: `
     <section class="component" id="text-field" aria-labelledby="field-h">
@@ -96,7 +112,7 @@ interface FieldState {
                 <input naif-input formControlName="size" inputmode="numeric" />
               </naif-field>
               <naif-field label="Cluster">
-                <select naif-select formControlName="cluster">
+                <select naif-input formControlName="cluster">
                   @for (c of clusters; track c.id) {
                     <option [value]="c.id">{{ c.name }}</option>
                   }
@@ -145,13 +161,13 @@ interface FieldState {
         id="select"
         letter="D"
         heading="Select"
-        description="Faz 2'de native select[naif-select]: alan ölçüsünde, appearance: none, sağda field'ın çizdiği 12 px chev-d. Bütün plaka listeyi açar; chevron işaretçiyi geçirir. Naif'in kendi paneliyle seçim naif-combobox'tır (Katmanlar, §17)."
+        description="Native select de bir naif-input'tur (select[naif-input]): alan ölçüsünde, appearance: none, sağda field'ın çizdiği 12 px chev-d. Bütün plaka listeyi açar; chevron işaretçiyi geçirir. Naif'in kendi paneliyle seçim naif-select, yazarak daraltılan naif-combobox'tır (Katmanlar, §17)."
       >
         <ng-template>
           <div class="grid grid--3">
             @for (s of selects; track s.id) {
               <naif-field [label]="s.label" [attr.data-naif-state]="s.force">
-                <select naif-select [disabled]="s.disabled">
+                <select naif-input [disabled]="s.disabled">
                   <option>Least-loaded node</option>
                   <option>Preferred owner</option>
                   <option>Do not move</option>
@@ -191,9 +207,80 @@ interface FieldState {
                 <naif-field [label]="z.label" labelHidden [size]="z.size">
                   <input naif-input type="search" placeholder="Filter by name" />
                 </naif-field>
-                <button naif-button [size]="z.size" icon="refresh">Refresh</button>
+                <button naif-button [size]="z.button" icon="refresh">Refresh</button>
               </div>
             }
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="G"
+        heading="Yan yana"
+        description="layout='inline': etiket solda bir sütunda, plaka sağda; ayar sayfaları ve özellik listeleri için. Ardışık satırlar arasına sayfa çizgisi girer; naifFieldGroup içinde çizgi düşer, satırlar sıkışır. Dar bir kapta (480 px altı) etiket yine üste geçer."
+      >
+        <ng-template>
+          <div class="inline">
+            <naif-field label="Display name" layout="inline" hint="Shown in lists.">
+              <input naif-input value="DC2.TnD.VG.01" />
+            </naif-field>
+            <naif-field label="Retention" layout="inline" unit="days">
+              <input naif-input value="30" inputmode="numeric" />
+            </naif-field>
+            <naif-field label="Owner node" layout="inline">
+              <span naifFieldValue>TND-HV-04</span>
+            </naif-field>
+            <div naifFieldGroup>
+              <naif-field label="Warn at" layout="inline" density="compact" unit="%">
+                <input naif-input value="70" inputmode="numeric" />
+              </naif-field>
+              <naif-field label="Critical at" layout="inline" density="compact" unit="%">
+                <input naif-input value="85" inputmode="numeric" />
+              </naif-field>
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="H"
+        heading="Önek, sonek, değer"
+        description="naifFieldPrefix ve naifFieldSuffix plakanın iki ucuna söz ya da küçük bir düğme koyar; söz olan uç kontrolü de anlatır (aria-describedby). naifFieldValue alanın yerine okunacak bir değer koyar: plaka çekilir, etiket yerinde kalır. ng-template[naifFieldHint] ipucuna biçimli söz koyar."
+      >
+        <ng-template>
+          <div class="grid grid--3">
+            <naif-field label="Address">
+              <span naifFieldPrefix>https://</span>
+              <input naif-input value="portal.example" />
+              <span naifFieldSuffix>:443</span>
+            </naif-field>
+            <naif-field label="Object ID">
+              <span naifFieldValue="control" class="mono">01JDZ8K4T6R2M9V3QX5HB7C1NE</span>
+            </naif-field>
+            <naif-field label="Tag">
+              <input naif-input mono value="vg-tier-1" />
+              <ng-template naifFieldHint>
+                Only <code>a–z</code>, <code>0–9</code> and hyphens.
+              </ng-template>
+            </naif-field>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="I"
+        heading="Tek başına"
+        description="Alan dışındaki bir naif-input kendi plakasını taşır; adını aria-label verir. naifControlSize bir kabın içindeki bütün kontrollere boy söyler: kendi size'ı olan kendi boyunda kalır, alan kendi boyunu verir, gerisi en yakın naifControlSize'ı alır."
+      >
+        <ng-template>
+          <div class="alone" naifControlSize="sm">
+            <input naif-input type="search" aria-label="Filter hosts" placeholder="Filter hosts" />
+            <select naif-input aria-label="Cluster">
+              @for (c of clusters; track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+            <input naif-input size="md" aria-label="Limit" value="80" />
           </div>
         </ng-template>
       </app-demo>
@@ -201,21 +288,43 @@ interface FieldState {
       <app-api-table
         of="NaifField"
         [rows]="[
-          ['label', 'string', '—', 'Zorunlu; gerçek <label for>'],
+          ['label', 'string', '—', 'Gerçek <label for>; yoksa kontrolün kendi adı'],
           ['labelHidden', 'boolean', 'false', 'Etiket yalnız yardımcı teknolojiye'],
           ['hint', 'string', '—', 'Plakanın altında; aria-describedby'],
-          ['error', 'string', '—', 'Plaka fill-critical-quiet; aria-invalid + aria-describedby'],
+          [
+            'error',
+            'string | string[]',
+            '—',
+            'İlki gösterilir; plaka fill-critical-quiet, aria-invalid',
+          ],
           ['unit', 'string', '—', 'Plakanın içinde, değerden sonra; aria-describedby'],
           ['icon', 'ikon adı', '— (search: search)', '14 px, 8 px aralık'],
-          ['size', 's | m | l', 'm', 'Plaka 28 · 32 · 40 px; butonun boylarıyla aynı çizgi'],
+          ['size', 'sm | md | lg', 'md', 'Plaka 28 · 32 · 40 px; butonun boylarıyla aynı çizgi'],
+          ['layout', 'stacked | inline', 'stacked', 'inline: etiket solda bir sütunda'],
+          [
+            'density',
+            'comfortable | compact',
+            'comfortable',
+            'provideNaifFieldDefaults ile uygulama geneli',
+          ],
+          ['[naifFieldPrefix] / [naifFieldSuffix]', 'öğe', '—', 'Plakanın iki ucu'],
+          ['[naifFieldValue]', 'text | control', '—', 'Okunacak değer; plaka çekilir'],
+          ['ng-template[naifFieldHint]', 'şablon', '—', 'Biçimli ipucu'],
+          ['[naifFieldGroup]', 'öğe', '—', 'Yan yana alanlar arasında çizgi yok'],
           ['data-naif-state', 'hover | focus', '—', 'Yalnız belge ve görsel test'],
           [
             'input[naif-input]',
-            'input | textarea',
+            'input | textarea | select',
             '—',
-            'Field id verir; type=search: Esc temizler',
+            'Field id verir; type=search: Esc temizler; select: chevron’u field çizer',
           ],
-          ['select[naif-select]', 'select', '—', 'Native; chevron’u field çizer'],
+          [
+            'naif-input: size / mono',
+            'sm | md | lg / boolean',
+            '— / false',
+            'Alan dışında kendi plakası',
+          ],
+          ['[naifControlSize]', 'sm | md | lg', 'md', 'İçindeki kontrollerin boyu'],
           ['naif-readonly: label / value', 'string', '—', 'value boşsa içerik değerdir'],
           ['mono', 'boolean', 'false', 'Kimlikler için type-mono'],
           ['copy', 'boolean', 'false', 'Ghost kopyala butonu (navigator.clipboard)'],
@@ -244,6 +353,20 @@ interface FieldState {
       }
       .sizes__row naif-field {
         flex: 1;
+      }
+      .inline {
+        max-width: 560px;
+      }
+      .alone {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 220px));
+        align-items: center;
+        gap: 8px;
+      }
+      @media (max-width: 600px) {
+        .alone {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
       .grid {
         display: grid;
@@ -308,9 +431,9 @@ interface FieldState {
 })
 export class FieldSection {
   protected readonly sizes = [
-    { size: 's', label: 'Filter, small' },
-    { size: 'm', label: 'Filter, medium' },
-    { size: 'l', label: 'Filter, large' },
+    { size: 'sm', button: 's', label: 'Filter, small' },
+    { size: 'md', button: 'm', label: 'Filter, medium' },
+    { size: 'lg', button: 'l', label: 'Filter, large' },
   ] as const;
   protected readonly states: FieldState[] = [
     { id: 'rest', label: 'Name · rest', value: '', force: null },

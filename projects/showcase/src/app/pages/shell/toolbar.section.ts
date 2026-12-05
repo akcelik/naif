@@ -95,7 +95,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         <ng-template>
           <div class="row">
             <naif-toolbar aria-label="Host filters">
-              <naif-field label="Filter hosts" labelHidden size="s">
+              <naif-field label="Filter hosts" labelHidden size="sm">
                 <input naif-input placeholder="Filter hosts" />
               </naif-field>
               <button naif-button size="s" icon="filter">Filters</button>

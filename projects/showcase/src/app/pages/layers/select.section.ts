@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NaifButton, NaifCombobox, NaifField, NaifOption } from '@akcelik/naif';
+import { NaifButton, NaifCombobox, NaifField, NaifOption, NaifSelect } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -15,11 +22,11 @@ interface TriggerState {
   reason?: string;
 }
 
-/** §17's select panel: Naif's own list under a field's plate — a combobox. */
+/** §17's select panel: Naif's own list under a field's plate — a select, and a combobox to type in. */
 @Component({
   selector: 'app-select-panel-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, ReactiveFormsModule, NaifButton, NaifField, NaifCombobox, NaifOption],
+  imports: [Demo, ApiTable, ReactiveFormsModule, NaifButton, NaifField, NaifSelect, NaifCombobox],
   template: `
     <section class="component" id="select-panel" aria-labelledby="select-panel-h">
       <div class="component__label nf-cetvel" lang="en">§17 · Select</div>
@@ -31,6 +38,8 @@ interface TriggerState {
         işaretiyle okunur; seçilemeyen saklanmaz, nedenini sağında söyler. Sekizden fazla seçenekte
         üstte bir filtre çıkar. Platformun listesi bu dille çizilemediği için combobox deseni
         kullanılır: odak tetikleyicide kalır, liste <code>aria-activedescendant</code> ile gezilir.
+        Seçenekler bir dizidir (<code>options</code>); her biri bir değer ve bir sözdür, isterse bir
+        grup, bir ikon ve bir açıklama satırı taşır.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -63,17 +72,7 @@ interface TriggerState {
         <ng-template>
           <div class="open">
             <naif-field label="On owner failure">
-              <naif-combobox inline value="least">
-                @for (p of policies; track p.value) {
-                  <naif-option
-                    [value]="p.value"
-                    [disabled]="!!p.reason"
-                    [disabledReason]="p.reason ?? ''"
-                    [attr.data-naif-state]="p.value === 'domain' ? 'hover' : null"
-                    >{{ p.label }}</naif-option
-                  >
-                }
-              </naif-combobox>
+              <naif-select #opened inline value="least" [options]="policies" />
             </naif-field>
           </div>
         </ng-template>
@@ -92,16 +91,13 @@ interface TriggerState {
                 [error]="s.error ?? ''"
                 [attr.data-naif-state]="s.force"
               >
-                <naif-combobox
+                <naif-select
                   placeholder="Choose a policy"
+                  [options]="choices"
                   [value]="s.value"
                   [disabled]="!!s.disabled"
                   [disabledReason]="s.reason ?? ''"
-                >
-                  @for (p of policies; track p.value) {
-                    <naif-option [value]="p.value">{{ p.label }}</naif-option>
-                  }
-                </naif-combobox>
+                />
               </naif-field>
             }
           </div>
@@ -116,16 +112,7 @@ interface TriggerState {
         <ng-template>
           <div class="live">
             <naif-field label="On owner failure" hint="Where the role goes when its owner fails.">
-              <naif-combobox [formControl]="policy">
-                @for (p of policies; track p.value) {
-                  <naif-option
-                    [value]="p.value"
-                    [disabled]="!!p.reason"
-                    [disabledReason]="p.reason ?? ''"
-                    >{{ p.label }}</naif-option
-                  >
-                }
-              </naif-combobox>
+              <naif-select [options]="policies" [formControl]="policy" />
             </naif-field>
           </div>
           <div class="readout">
@@ -142,21 +129,12 @@ interface TriggerState {
       <app-demo
         letter="D"
         heading="Uzun liste"
-        description="On dört seçenek: panelin üstünde bir filtre çıkar ve açılınca odak ona geçer. Yazdıkça liste daralır; ↑ ↓ ve Enter filtreden çalışır. Panel 320 px'te durur, liste kayar; klavyenin üzerinde durduğu seçenek görünür kalır. Bakımdaki node gizlenmez."
+        description="On dört seçenek, iki grupta: panelin üstünde bir filtre çıkar ve açılınca odak ona geçer. Yazdıkça liste daralır; ↑ ↓ ve Enter filtreden çalışır. Panel 320 px'te durur, liste kayar; klavyenin üzerinde durduğu seçenek görünür kalır. Bakımdaki node gizlenmez."
       >
         <ng-template>
           <div class="live">
             <naif-field label="Preferred owner">
-              <naif-combobox placeholder="Any node" [(value)]="owner">
-                @for (n of nodes; track n.name) {
-                  <naif-option
-                    [value]="n.name"
-                    [disabled]="!!n.reason"
-                    [disabledReason]="n.reason ?? ''"
-                    >{{ n.name }}</naif-option
-                  >
-                }
-              </naif-combobox>
+              <naif-select placeholder="Any node" [options]="nodes" [(value)]="owner" />
             </naif-field>
           </div>
           <p class="readout">
@@ -165,11 +143,65 @@ interface TriggerState {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        id="combobox"
+        letter="E"
+        heading="Yazarak seçim"
+        description="naif-combobox aynı listeyi bir metin alanının altında açar: yazılan sözler listeyi daraltır ve bulunan yer sözün ağırlığıyla gösterilir. clearable seçimi silen bir × koyar. multiple değeri bir diziye çevirir; seçilenler plakada çip olur, liste seçerken açık kalır, boş alanda Backspace son çipi kaldırır. allowCustomValue hiçbir seçeneğe uymayan sözü değerin kendisi olarak önerir."
+      >
+        <ng-template>
+          <div class="grid">
+            <naif-field label="Host">
+              <naif-combobox
+                placeholder="Pick a host"
+                clearable
+                [options]="hosts"
+                [formControl]="host"
+              />
+            </naif-field>
+            <naif-field label="Tags" hint="Pick several; Backspace takes the last off.">
+              <naif-combobox multiple clearable [options]="tags" [formControl]="picked" />
+            </naif-field>
+            <naif-field label="Label" hint="Type a label of your own.">
+              <naif-combobox allowCustomValue placeholder="Any label" [options]="tags" />
+            </naif-field>
+          </div>
+          <p class="readout">
+            tags <code>{{ picked.value.join(', ') || '—' }}</code>
+          </p>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="F"
+        heading="Yüklenirken"
+        description="Seçenekler yoldayken (loading) panel en üstte 2 px yükleme çizgisini çizer ve bunu söyler; satır yoktur, iskelet de yoktur. Liste gelince satırlar yerine oturur. Açıp düğmeye basın."
+      >
+        <ng-template>
+          <div class="live">
+            <naif-field label="Datastore">
+              <naif-combobox
+                placeholder="Pick a datastore"
+                [loading]="fetching()"
+                [options]="stores()"
+              />
+            </naif-field>
+          </div>
+          <div class="readout">
+            <button naif-button size="s" type="button" (click)="refetch()">Reload</button>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
-        of="NaifCombobox"
+        of="NaifSelect"
         [rows]="[
+          ['options', 'NaifOption<T>[]', '[]', 'Seçenekler; group başlık çizer'],
           ['value', 'T | null', 'null', 'İki yönlü [(value)]; formControl ve ngModel de bağlanır'],
           ['placeholder', 'string', 'Select…', 'Seçim yokken; alanın sessiz mürekkebi'],
+          ['ariaLabel', 'string', '—', 'Alan dışında tetikleyicinin adı'],
+          ['listLabel', 'string', 'alanın etiketi', 'Listenin adı'],
+          ['emptyText', 'string', 'No options / No match', 'Gösterilecek seçenek yokken'],
           ['disabled', 'boolean', 'false', 'Native disabled; formdan setDisabledState'],
           [
             'disabledReason',
@@ -178,23 +210,49 @@ interface TriggerState {
             'aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
           ['compareWith', '(a, b) => boolean', '===', 'Nesne değerlerinde kimlik karşılaştırması'],
+          ['size', 'sm | md | lg', 'alanın', 'Tetikleyici 28 · 32 · 40 px'],
           [
             'filterLabel',
             'string',
             'Filter',
             'Filtrenin adı ve placeholder’ı; 8’den fazla seçenek',
           ],
-          ['noMatchText', 'string', 'No match', 'Filtre bir şey bulamayınca, text-tertiary'],
           ['inline', 'boolean', 'false', 'Paneli yerinde açık çizer; belge ve test'],
-          ['naif-option: value', 'T', '—', 'Zorunlu; içerik seçeneğin sözüdür'],
-          ['label', 'string', 'içerik', 'Tetikleyici, filtre ve harfle atlama bunu okur'],
+          ['data-naif-state', 'open', '—', 'Alanda; yalnız belge ve görsel test'],
+        ]"
+      />
+      <app-api-table
+        of="NaifCombobox"
+        [rows]="[
+          ['options', 'NaifOption<T>[]', '[]', 'Yazılan söz bunları daraltır'],
+          ['placeholder · ariaLabel', 'string', '—', 'Boşken söz; alan dışında ad'],
+          ['clearable', 'boolean', 'false', 'Seçimi silen ×'],
+          ['multiple', 'boolean', 'false', 'Değer dizi; seçilenler çip'],
+          ['loading', 'boolean', 'false', 'Panelde 2 px yükleme çizgisi, aria-busy'],
+          ['emptyText', 'string', 'No match', 'Söz hiçbir seçeneğe uymayınca'],
+          [
+            'allowCustomValue · customText',
+            'boolean · string',
+            'false · Use',
+            'Yazılan söz değer olur',
+          ],
+          ['clearLabel · removeLabel', 'string', 'Clear selection · Remove', '× düğmelerinin adı'],
+          ['disabled · compareWith · size', '', '', 'naif-select ile aynı'],
+        ]"
+      />
+      <app-api-table
+        of="NaifOption"
+        [rows]="[
+          ['value', 'T', '—', 'Zorunlu'],
+          ['label', 'string', '—', 'Zorunlu; tetikleyici, filtre ve harfle atlama bunu okur'],
+          ['group', 'string', '—', 'Grubun ilk seçeneğinden önce başlık'],
+          ['icon · description', 'ikon adı · string', '—', 'Solda 14 px ikon; altta ikinci satır'],
           [
             'disabled · disabledReason',
             'boolean · string',
             'false · —',
             'aria-disabled; neden sağda; oklarla okunur, seçilmez. Neden tek başına yeter',
           ],
-          ['data-naif-state', 'open | hover | active', '—', 'Yalnız belge ve görsel test'],
         ]"
       />
     </section>
@@ -238,12 +296,17 @@ interface TriggerState {
   ],
 })
 export class SelectPanelSection {
-  protected readonly policies: { value: string; label: string; reason?: string }[] = [
+  protected readonly policies: NaifOption<string>[] = [
     { value: 'preferred', label: 'Move to preferred owner' },
     { value: 'least', label: 'Least-loaded node' },
     { value: 'domain', label: 'Same fault domain' },
-    { value: 'none', label: 'Do not move', reason: 'locked by policy' },
+    { value: 'none', label: 'Do not move', disabledReason: 'locked by policy' },
   ];
+  /** The trigger's states show the words only: no reason row in the closed list. */
+  protected readonly choices: NaifOption<string>[] = this.policies.map(({ value, label }) => ({
+    value,
+    label,
+  }));
 
   protected readonly states: TriggerState[] = [
     { id: 'rest', label: 'Failover · rest', value: 'least', force: null },
@@ -267,18 +330,62 @@ export class SelectPanelSection {
     },
   ];
 
-  protected readonly nodes: { name: string; reason?: string }[] = [
-    ...Array.from({ length: 8 }, (_, i) => ({ name: `TND-HV-0${i + 1}` })),
-    ...Array.from({ length: 6 }, (_, i) => ({ name: `DC3-HV-0${i + 1}` })),
-  ].map((n) => (n.name === 'TND-HV-05' ? { ...n, reason: 'in maintenance' } : n));
+  protected readonly nodes: NaifOption<string>[] = [
+    ...Array.from({ length: 8 }, (_, i) => ({ name: `TND-HV-0${i + 1}`, group: 'TnD' })),
+    ...Array.from({ length: 6 }, (_, i) => ({ name: `DC3-HV-0${i + 1}`, group: 'DC3' })),
+  ].map((n) => ({
+    value: n.name,
+    label: n.name,
+    group: n.group,
+    disabledReason: n.name === 'TND-HV-05' ? 'in maintenance' : undefined,
+  }));
+
+  protected readonly hosts: NaifOption<string>[] = [
+    { value: 'hv-01', label: 'TND-HV-01', icon: 'host', description: '24 cores · 256 GiB' },
+    { value: 'hv-02', label: 'TND-HV-02', icon: 'host', description: '24 cores · 256 GiB' },
+    { value: 'hv-03', label: 'TND-HV-03', icon: 'host', description: '48 cores · 512 GiB' },
+    { value: 'hv-04', label: 'DC3-HV-01', icon: 'host', disabledReason: 'in maintenance' },
+  ];
+  protected readonly tags: NaifOption<string>[] = [
+    { value: 'gold', label: 'gold', group: 'Tier' },
+    { value: 'silver', label: 'silver', group: 'Tier' },
+    { value: 'bronze', label: 'bronze', group: 'Tier' },
+    { value: 'backup', label: 'backup', group: 'Role' },
+    { value: 'replica', label: 'replica', group: 'Role' },
+  ];
+  protected readonly host = new FormControl<string | null>('hv-02');
+  protected readonly picked = new FormControl<string[]>(['gold', 'backup'], { nonNullable: true });
 
   protected readonly policy = new FormControl<string | null>('least');
   protected readonly locked = signal(false);
   protected readonly owner = signal<string | null>(null);
 
+  protected readonly fetching = signal(false);
+  protected readonly stores = signal<NaifOption<string>[]>([
+    { value: 'ds-01', label: 'DC2.TnD.DS.01' },
+    { value: 'ds-02', label: 'DC2.TnD.DS.02' },
+  ]);
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** The open panel's third row under the pointer: the hover a picture cannot hold. */
+  private readonly opened = viewChild('opened', { read: ElementRef });
+
+  constructor() {
+    afterRenderEffect(() => {
+      const host = this.opened()?.nativeElement as HTMLElement | undefined;
+      host?.querySelectorAll('.naif-listbox__option')[2]?.setAttribute('data-naif-state', 'hover');
+    });
+  }
+
   protected toggleLock(): void {
     this.locked.update((v) => !v);
     if (this.locked()) this.policy.disable();
     else this.policy.enable();
+  }
+
+  protected refetch(): void {
+    clearTimeout(this.timer);
+    this.fetching.set(true);
+    this.timer = setTimeout(() => this.fetching.set(false), 2000);
   }
 }

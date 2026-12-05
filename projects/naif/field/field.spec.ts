@@ -2,15 +2,25 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { NaifField, NaifInput, NaifSelect } from './field';
+import { NaifControlSizeDirective } from '@akcelik/naif/core';
+import {
+  NaifField,
+  NaifFieldGroup,
+  NaifFieldHint,
+  NaifFieldPrefix,
+  NaifFieldSuffix,
+  NaifFieldValue,
+  NaifInput,
+  provideNaifFieldDefaults,
+} from './field';
 
 /** The three heights (review R-43). */
 @Component({
   imports: [NaifField, NaifInput],
   template: `
-    <naif-field label="Small" size="s"><input naif-input /></naif-field>
+    <naif-field label="Small" size="sm"><input naif-input /></naif-field>
     <naif-field label="Medium"><input naif-input /></naif-field>
-    <naif-field label="Large" size="l"><input naif-input /></naif-field>
+    <naif-field label="Large" size="lg"><input naif-input /></naif-field>
   `,
 })
 class Sized {}
@@ -31,7 +41,7 @@ class Sized {}
 class Unwired {}
 
 @Component({
-  imports: [NaifField, NaifInput, NaifSelect, ReactiveFormsModule],
+  imports: [NaifField, NaifInput, ReactiveFormsModule],
   template: `
     <naif-field class="name" label="Name" [hint]="hint()" [error]="error()">
       <input naif-input [formControl]="name" />
@@ -43,7 +53,7 @@ class Unwired {}
       <input naif-input type="search" [formControl]="filter" />
     </naif-field>
     <naif-field class="policy" label="On owner failure">
-      <select naif-select [formControl]="policy">
+      <select naif-input [formControl]="policy">
         <option value="least">Least-loaded node</option>
         <option value="preferred">Preferred owner</option>
       </select>
@@ -123,7 +133,7 @@ describe('NaifField', () => {
     const fixture = TestBed.createComponent(Sized);
     fixture.detectChanges();
     const fields = [...(fixture.nativeElement as HTMLElement).querySelectorAll('naif-field')];
-    expect(fields.map((f) => f.getAttribute('data-naif-size'))).toEqual(['s', 'm', 'l']);
+    expect(fields.map((f) => f.getAttribute('data-naif-size'))).toEqual(['sm', null, 'lg']);
   });
 
   it('gives its control an id and a real label for it', () => {
@@ -232,7 +242,7 @@ describe('NaifField', () => {
   it('a select gets the 12px chevron, drawn by the field', () => {
     const { field, control } = setup();
     const select = control<HTMLSelectElement>('policy');
-    expect(select.classList).toContain('naif-select');
+    expect(select.classList).toContain('naif-input');
     expect(field('policy').classList).toContain('naif-field--select');
     const chevron = field('policy').querySelector('naif-icon.naif-field__chevron') as HTMLElement;
     expect(chevron, 'chevron').toBeTruthy();
@@ -287,5 +297,277 @@ describe('NaifField', () => {
     const { field, control } = setup();
     expect(field('notes').classList).toContain('naif-field--multiline');
     expect(control<HTMLTextAreaElement>('notes').classList).toContain('naif-input');
+  });
+});
+
+/** UIStruct's strct-field, after the prefix swap (K-61). */
+@Component({
+  imports: [
+    NaifField,
+    NaifInput,
+    NaifFieldPrefix,
+    NaifFieldSuffix,
+    NaifFieldHint,
+    NaifFieldValue,
+    NaifFieldGroup,
+  ],
+  template: `
+    <naif-field class="memory" label="Minimum memory">
+      <input naifInput type="number" />
+      <span naifFieldSuffix>MB</span>
+    </naif-field>
+    <naif-field class="ask" label="Ask">
+      <input naif-input />
+      <button naifFieldSuffix type="button">Send</button>
+    </naif-field>
+    <naif-field class="path" label="Path">
+      <span naifFieldPrefix>/var</span>
+      <input naif-input />
+    </naif-field>
+    <naif-field class="rich" label="Switch name" hint="plain">
+      <input naif-input />
+      <ng-template naifFieldHint>Hosts with <strong>vSwitch0</strong> join it.</ng-template>
+    </naif-field>
+    <div naifFieldGroup>
+      <naif-field class="owner" layout="inline" label="Owner node">
+        <span naifFieldValue>TND-HV-04</span>
+      </naif-field>
+      <naif-field class="scope" layout="inline" label="Scope">
+        <span naifFieldValue="control"><button type="button">All</button></span>
+      </naif-field>
+    </div>
+    <naif-field class="nameless"><input naif-input aria-label="Filter" /></naif-field>
+    <naif-field class="errors" label="Name" [error]="errors()">
+      <input naif-input [mono]="mono()" />
+    </naif-field>
+  `,
+})
+class UiStructField {
+  errors = signal<string[] | null>(['Required.', 'Too short.']);
+  mono = signal(false);
+}
+
+@Component({
+  imports: [NaifField, NaifInput],
+  template: `
+    <naif-field layout="inline" label="vCPUs" hint="Cores for the guest.">
+      <input naif-input />
+    </naif-field>
+    <naif-field layout="inline" density="comfortable" label="Memory">
+      <input naif-input />
+    </naif-field>
+  `,
+})
+class Density {}
+
+@Component({
+  imports: [NaifField, NaifInput, NaifControlSizeDirective],
+  template: `
+    <div naifControlSize="sm">
+      <naif-field class="inherits" label="Filter"><input naif-input /></naif-field>
+      <naif-field class="field-own" label="Filter" size="lg"><input naif-input /></naif-field>
+      <naif-field class="control-own" label="Filter"><input naif-input size="md" /></naif-field>
+      <input class="alone" naif-input aria-label="Quick filter" />
+    </div>
+    <input class="alone-own" naif-input aria-label="Name" size="lg" />
+    <select class="alone-select" naifInput aria-label="Policy">
+      <option>Least-loaded node</option>
+    </select>
+  `,
+})
+class Sizes {}
+
+@Component({ imports: [NaifInput], template: '<input naif-input />' })
+class Nameless {}
+
+describe('NaifField — UIStruct strct-field (K-61)', () => {
+  afterEach(() => naifForgetWarnings());
+
+  function build() {
+    const fixture = TestBed.createComponent(UiStructField);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const field = (name: string) => el.querySelector(`naif-field.${name}`) as HTMLElement;
+    return { fixture, el, field };
+  }
+
+  it('draws words and controls before and after the value, on the plate', () => {
+    const { field } = build();
+    expect(field('memory').classList).toContain('naif-field--suffix');
+    expect(field('memory').classList).not.toContain('naif-field--prefix');
+    const suffix = field('memory').querySelector('.naif-field__addon--suffix') as HTMLElement;
+    expect(suffix.textContent?.trim()).toBe('MB');
+    expect(suffix.closest('.naif-field__plate')).toBeTruthy();
+    expect(field('path').classList).toContain('naif-field--prefix');
+    const plate = field('path').querySelector('.naif-field__plate') as HTMLElement;
+    const prefix = plate.querySelector('.naif-field__addon--prefix') as HTMLElement;
+    expect(prefix.textContent?.trim()).toBe('/var');
+    const after = prefix.compareDocumentPosition(plate.querySelector('input')!);
+    expect(after & Node.DOCUMENT_POSITION_FOLLOWING, 'the prefix comes first').toBeTruthy();
+  });
+
+  it('words beside the value describe the control; a control there does not', () => {
+    const { field } = build();
+    const memory = field('memory').querySelector('input') as HTMLInputElement;
+    const unitId = field('memory').querySelector('.naif-field__addon--suffix')!.id;
+    expect(memory.getAttribute('aria-describedby')?.split(' ')).toContain(unitId);
+    const ask = field('ask').querySelector('input') as HTMLInputElement;
+    const sendId = field('ask').querySelector('.naif-field__addon--suffix')!.id;
+    expect(ask.getAttribute('aria-describedby')?.split(' ') ?? []).not.toContain(sendId);
+  });
+
+  it('a press on a control beside the value is its own', () => {
+    const { field } = build();
+    const send = field('ask').querySelector('button') as HTMLButtonElement;
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    send.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
+  });
+
+  it('a hint template is drawn where the hint is, with its id, over the string', () => {
+    const { field } = build();
+    const hint = field('rich').querySelector('.naif-field__hint') as HTMLElement;
+    expect(hint.querySelector('strong')?.textContent).toBe('vSwitch0');
+    expect(hint.textContent).not.toContain('plain');
+    const input = field('rich').querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(hint.id);
+  });
+
+  it('a value read here takes the control’s place, on no plate, and warns of nothing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { fixture, field } = build();
+    await fixture.whenStable();
+    const owner = field('owner');
+    expect(owner.classList).toContain('naif-field--value');
+    expect(owner.classList).toContain('naif-field--inline');
+    const value = owner.querySelector('[naifFieldValue]') as HTMLElement;
+    expect(value.classList).toContain('naif-field__value');
+    expect(value.classList).not.toContain('naif-field__value--control');
+    expect(value.closest('.naif-field__plate')).toBeTruthy();
+    expect(owner.querySelector('label')?.hasAttribute('for'), 'nothing to point at').toBe(false);
+    const scope = field('scope').querySelector('[naifFieldValue]') as HTMLElement;
+    expect(scope.classList, 'a control slot is marked apart').toContain(
+      'naif-field__value--control',
+    );
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).not.toMatch(/Owner node/);
+    warn.mockRestore();
+  });
+
+  it('a field without a label draws none; its control keeps its own name', () => {
+    const { field } = build();
+    expect(field('nameless').querySelector('label')).toBeNull();
+    expect(field('nameless').querySelector('input')?.getAttribute('aria-label')).toBe('Filter');
+  });
+
+  it('an error list says its first', () => {
+    const { fixture, field } = build();
+    const error = () => field('errors').querySelector('.naif-field__error');
+    expect(error()?.textContent?.trim()).toBe('Required.');
+    fixture.componentInstance.errors.set(null);
+    fixture.detectChanges();
+    expect(error()).toBeNull();
+  });
+
+  it('[mono] sets the mono face, opt-in', () => {
+    const { fixture, field } = build();
+    const input = field('errors').querySelector('input') as HTMLInputElement;
+    expect(input.classList).not.toContain('naif-input--mono');
+    fixture.componentInstance.mono.set(true);
+    fixture.detectChanges();
+    expect(input.classList).toContain('naif-input--mono');
+  });
+
+  it('stacked by default; inline marks the host', () => {
+    const fixture = TestBed.createComponent(NaifField);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.classList).not.toContain('naif-field--inline');
+    fixture.componentRef.setInput('layout', 'inline');
+    fixture.detectChanges();
+    expect(el.classList).toContain('naif-field--inline');
+  });
+
+  it('comfortable is the default density; compact marks the host', () => {
+    const f = TestBed.createComponent(Density);
+    f.detectChanges();
+    const host = f.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('.naif-field--compact').length).toBe(0);
+    const one = TestBed.createComponent(NaifField);
+    one.componentRef.setInput('layout', 'inline');
+    one.componentRef.setInput('density', 'compact');
+    one.detectChanges();
+    expect((one.nativeElement as HTMLElement).classList).toContain('naif-field--compact');
+    expect(one.componentInstance.density()).toBe('compact');
+  });
+
+  it('provideNaifFieldDefaults sets it for a whole form; a row opts back out', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideNaifFieldDefaults({ density: 'compact' })],
+    });
+    const f = TestBed.createComponent(Density);
+    f.detectChanges();
+    const rows = (f.nativeElement as HTMLElement).querySelectorAll('naif-field');
+    expect(rows[0].classList).toContain('naif-field--compact');
+    expect(rows[1].classList).not.toContain('naif-field--compact');
+  });
+
+  it('the hint still describes its control in an inline row', () => {
+    const f = TestBed.createComponent(Density);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const hint = el.querySelector('.naif-field__hint') as HTMLElement;
+    const described = el.querySelector('input')?.getAttribute('aria-describedby') ?? '';
+    expect(described.split(' ')).toContain(hint.id);
+  });
+});
+
+describe('NaifInput and NaifControlSizeDirective (K-61)', () => {
+  afterEach(() => naifForgetWarnings());
+
+  it('a size comes from the control, else the field, else a [naifControlSize] round them', () => {
+    const fixture = TestBed.createComponent(Sizes);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const size = (cls: string) =>
+      el.querySelector(`naif-field.${cls}`)?.getAttribute('data-naif-size');
+    expect(size('inherits')).toBe('sm');
+    expect(size('field-own')).toBe('lg');
+    expect(size('control-own')).toBe('md');
+    const block = el.querySelector('[naifControlSize]') as HTMLElement;
+    expect(block.style.getPropertyValue('--naif-control-h')).toBe('var(--nf-control-s)');
+  });
+
+  it('outside a field the control draws the plate itself, at its size', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Sizes);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const alone = el.querySelector('input.alone') as HTMLInputElement;
+    expect(alone.classList).toContain('naif-alone');
+    expect(alone.getAttribute('data-naif-size')).toBe('sm');
+    expect(el.querySelector('input.alone-own')?.getAttribute('data-naif-size')).toBe('lg');
+    const inField = el.querySelector('naif-field input') as HTMLInputElement;
+    expect(inField.classList).not.toContain('naif-alone');
+    expect(inField.hasAttribute('data-naif-size')).toBe(false);
+    const select = el.querySelector('select.alone-select') as HTMLSelectElement;
+    expect(select.classList).toContain('naif-input');
+    expect(select.options.length, 'its options are given back').toBe(1);
+    const said = warn.mock.calls.map((c) => String(c[0]));
+    expect(
+      said.filter((w) => w.startsWith('[naif-field]')),
+      'named: no word',
+    ).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('a nameless control outside a field says so in development', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(Nameless);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(/has no label/);
+    warn.mockRestore();
   });
 });

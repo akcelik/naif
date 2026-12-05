@@ -6,7 +6,6 @@ import {
   NaifDialogCloseReason,
   NaifField,
   NaifInput,
-  NaifSelect,
   NaifToasts,
   NaifWizard,
   NaifWizardStep,
@@ -34,7 +33,6 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
     NaifDialogBody,
     NaifField,
     NaifInput,
-    NaifSelect,
     NaifWizard,
     NaifWizardStep,
     NaifWizardSummary,
@@ -93,14 +91,14 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                 <naif-wizard-step label="Placement" description="Host and storage">
                   <div class="form">
                     <naif-field label="Host">
-                      <select naif-select>
+                      <select naif-input>
                         @for (h of hosts; track h) {
                           <option [selected]="h === 'HV-DC2-N03'">{{ h }}</option>
                         }
                       </select>
                     </naif-field>
                     <naif-field label="Storage" hint="Cluster shared volume for the disks.">
-                      <select naif-select>
+                      <select naif-input>
                         @for (s of stores; track s) {
                           <option>{{ s }}</option>
                         }
@@ -177,7 +175,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                       />
                     </naif-field>
                     <naif-field label="Generation">
-                      <select naif-select (change)="vmGeneration.set(value($event))">
+                      <select naif-input (change)="vmGeneration.set(value($event))">
                         <option>2</option>
                         <option>1</option>
                       </select>
@@ -187,14 +185,14 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                 <naif-wizard-step label="Placement" description="Host and storage">
                   <div class="form">
                     <naif-field label="Host">
-                      <select naif-select (change)="vmHost.set(value($event))">
+                      <select naif-input (change)="vmHost.set(value($event))">
                         @for (h of hosts; track h) {
                           <option>{{ h }}</option>
                         }
                       </select>
                     </naif-field>
                     <naif-field label="Storage">
-                      <select naif-select (change)="vmStore.set(value($event))">
+                      <select naif-input (change)="vmStore.set(value($event))">
                         @for (s of stores; track s) {
                           <option>{{ s }}</option>
                         }
@@ -205,7 +203,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                 <naif-wizard-step label="Network" description="Switch and VLAN">
                   <div class="form">
                     <naif-field label="Virtual switch">
-                      <select naif-select (change)="vmSwitch.set(value($event))">
+                      <select naif-input (change)="vmSwitch.set(value($event))">
                         @for (s of switches; track s) {
                           <option>{{ s }}</option>
                         }
@@ -280,7 +278,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
                 <naif-wizard-step label="Network" description="Switch and VLAN">
                   <div class="form">
                     <naif-field label="Virtual switch">
-                      <select naif-select>
+                      <select naif-input>
                         @for (s of switches; track s) {
                           <option>{{ s }}</option>
                         }

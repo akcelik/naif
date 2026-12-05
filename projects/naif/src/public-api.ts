@@ -8,6 +8,13 @@
  *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
 export type { NaifRouterLink } from '@akcelik/naif/core';
+export {
+  type NaifControlSize,
+  NaifControlSizeDirective,
+  naifControlHeight,
+  naifIconSize,
+  NaifControlDescription,
+} from '@akcelik/naif/core';
 export * from '@akcelik/naif/text';
 export * from '@akcelik/naif/icon';
 export * from '@akcelik/naif/theme';

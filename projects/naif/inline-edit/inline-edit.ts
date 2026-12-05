@@ -46,7 +46,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => NaifInlineEdit), multi: true },
   ],
   template: `@if (editing()) {
-      <naif-field class="naif-inline-edit__field" size="s" labelHidden [label]="shownEditLabel()">
+      <naif-field class="naif-inline-edit__field" size="sm" labelHidden [label]="shownEditLabel()">
         <input
           naif-input
           class="naif-inline-edit__input"

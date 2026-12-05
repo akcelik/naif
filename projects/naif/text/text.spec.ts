@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifBreadcrumb } from '@akcelik/naif/breadcrumb';
 import { NaifCard } from '@akcelik/naif/card';
-import { NaifCombobox, NaifOption } from '@akcelik/naif/combobox';
+import { NaifSelect } from '@akcelik/naif/combobox';
 import { NaifDialog } from '@akcelik/naif/dialog';
 import { NaifField, NaifCopy } from '@akcelik/naif/field';
 import { NaifMeter } from '@akcelik/naif/meter';
@@ -14,8 +14,7 @@ import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
   imports: [
     NaifBreadcrumb,
     NaifCard,
-    NaifCombobox,
-    NaifOption,
+    NaifSelect,
     NaifCopy,
     NaifDialog,
     NaifField,
@@ -30,7 +29,7 @@ import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
     <naif-status state="ok" stale>Çalışıyor</naif-status>
     <naif-breadcrumb [items]="[{ label: 'DC2' }]" />
     <naif-field label="Politika">
-      <naif-combobox><naif-option value="a">A</naif-option></naif-combobox>
+      <naif-select [options]="[{ value: 'a', label: 'A' }]" />
     </naif-field>
     <naif-dialog heading="Kontrol noktası oluştur" inline />
     <naif-card kind="vm" name="SQL-PRD-01" />
@@ -63,7 +62,7 @@ describe('provideNaifText (R-42)', () => {
     expect(el.querySelector('naif-meter')?.getAttribute('aria-label')).toBe('Okunmadı');
     expect(el.querySelector('.naif-status__as-of')?.textContent?.trim()).toBe('· eski');
     expect(el.querySelector('naif-breadcrumb nav')?.getAttribute('aria-label')).toBe('Konum');
-    expect(el.querySelector('.naif-combobox__value')?.textContent?.trim()).toBe('Seçin…');
+    expect(el.querySelector('.naif-select__value')?.textContent?.trim()).toBe('Seçin…');
     expect(el.querySelector('[data-naif-dialog-close]')?.getAttribute('aria-label')).toBe('Kapat');
     const kind = el.querySelector('.naif-card__kind')!;
     expect(kind.textContent?.trim()).toBe('Sanal makine');

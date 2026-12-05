@@ -145,7 +145,7 @@ function utc(d: Date): string {
         >
           {{ absoluteLabel() || words.absoluteRange }}
         </div>
-        <naif-field [label]="fromLabel() || words.from" size="s">
+        <naif-field [label]="fromLabel() || words.from" size="sm">
           <input
             naif-input
             type="datetime-local"
@@ -156,7 +156,7 @@ function utc(d: Date): string {
         </naif-field>
         <naif-field
           [label]="toLabel() || words.to"
-          size="s"
+          size="sm"
           [error]="draftError() ? invalidLabel() || words.rangeOrder : ''"
         >
           <input

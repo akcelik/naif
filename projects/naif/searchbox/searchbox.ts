@@ -93,7 +93,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
           variant="ghost"
           iconOnly
           icon="close"
-          [size]="field?.size() === 'l' ? 'm' : 's'"
+          [size]="field?.shownSize() === 'lg' ? 'm' : 's'"
           [attr.aria-label]="clearLabel() || words.clearSearch"
           (click)="clear(); focus()"
         ></button>

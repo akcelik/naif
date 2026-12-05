@@ -501,9 +501,9 @@ export class EntrySection {
     },
     64,
   );
-  protected readonly sizes = (['s', 'm', 'l'] as const).map((size) => ({
+  protected readonly sizes = (['sm', 'md', 'lg'] as const).map((size) => ({
     size,
-    label: `Size · ${size === 's' ? 'small' : size === 'm' ? 'medium' : 'large'}`,
+    label: `Size · ${size === 'sm' ? 'small' : size === 'md' ? 'medium' : 'large'}`,
     control: new FormControl<number | null>(127.5),
   }));
 
@@ -561,9 +561,9 @@ export class EntrySection {
     { error: 'The code has expired. Request a new one.', hint: 'Sent to the authenticator app.' },
     '913',
   );
-  protected readonly pins = (['s', 'm', 'l'] as const).map((size) => ({
+  protected readonly pins = (['sm', 'md', 'lg'] as const).map((size) => ({
     size,
-    label: `PIN · ${size === 's' ? 'small' : size === 'm' ? 'medium' : 'large'}`,
+    label: `PIN · ${size === 'sm' ? 'small' : size === 'md' ? 'medium' : 'large'}`,
     control: new FormControl('4071'),
   }));
 

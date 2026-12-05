@@ -145,7 +145,7 @@ export class NaifNumber extends NaifFieldControl implements ControlValueAccessor
   protected readonly typed = signal('');
   private readonly formsDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
-  protected readonly buttonSize = computed(() => (this.field?.size() === 'l' ? 'm' : 's'));
+  protected readonly buttonSize = computed(() => (this.field?.shownSize() === 'lg' ? 'm' : 's'));
   protected readonly atMin = computed(() => {
     const value = this.value();
     const min = this.min();

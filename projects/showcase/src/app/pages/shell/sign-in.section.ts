@@ -100,10 +100,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
               <form class="form" (submit)="$event.preventDefault()">
                 <naif-page-header heading="Sign in" [level]="3" />
                 <p class="say">Use your directory account.</p>
-                <naif-field label="Username" size="l">
+                <naif-field label="Username" size="lg">
                   <input naif-input autocomplete="username" spellcheck="false" />
                 </naif-field>
-                <naif-field label="Password" size="l">
+                <naif-field label="Password" size="lg">
                   <input naif-input type="password" autocomplete="current-password" />
                 </naif-field>
                 <div class="actions">
@@ -137,7 +137,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 <p class="say">Step 2 of 2. Open your authenticator app for ops-compute.</p>
                 <naif-field
                   label="Code"
-                  size="l"
+                  size="lg"
                   error="That code has expired. Enter the one your app shows now."
                 >
                   <input
