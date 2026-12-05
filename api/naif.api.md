@@ -6932,6 +6932,7 @@ interface Drawn {
     busy: boolean;
     menu: boolean;
     said: string;
+    trailing: TemplateRef<unknown> | null;
     count: string | null;
     parts: {
         before: string;
@@ -6974,6 +6975,7 @@ interface Drawn {
   output dropRefused
   output nodeMenuSelect
   output retry
+  content *
 export declare class NaifTree {
     readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNodeData[] | null>;
     readonly expandedIds: import("@angular/core").ModelSignal<string[] | null>;
@@ -7015,6 +7017,57 @@ export declare class NaifTree {
     }): boolean;
     collapseAll(): void;
     expandAll(): void;
+}
+@Component
+  selector: "naif-tree-node"
+  input node
+  input label
+  input icon
+  input badge
+  input mode
+  input stateLabel
+  input reach
+  input power
+  input status
+  input health
+  input rollup
+  input active
+  input expanded
+  input nodeMenu
+  output expandedChange (expanded)
+  output activated
+  output nodeActivate
+  output nodeActivated
+  output nodeMenuSelect
+  content [naifTreeTrailing]
+  content *
+export declare class NaifTreeNode {
+    readonly node: import("@angular/core").InputSignal<NaifTreeNodeData | null>;
+    readonly label: import("@angular/core").InputSignal<string>;
+    readonly icon: import("@angular/core").InputSignal<string | undefined>;
+    readonly badge: import("@angular/core").InputSignal<NaifIconBadge>;
+    readonly mode: import("@angular/core").InputSignal<NaifIconMode>;
+    readonly stateLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly reach: import("@angular/core").InputSignal<NaifTreeReach>;
+    readonly power: import("@angular/core").InputSignal<NaifTreePower>;
+    readonly status: import("@angular/core").InputSignal<NaifStatus | NaifStatusExtra | undefined>;
+    readonly health: import("@angular/core").InputSignal<NaifTreeHealth | undefined>;
+    readonly rollup: import("@angular/core").InputSignal<NaifTreeRollup | null>;
+    readonly active: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly expanded: import("@angular/core").ModelSignal<boolean>;
+    readonly nodeMenu: import("@angular/core").InputSignal<NaifTreeNodeMenuFn | null>;
+    readonly activated: import("@angular/core").OutputEmitterRef<void>;
+    readonly nodeActivate: import("@angular/core").OutputEmitterRef<NaifTreeNodeData>;
+    readonly nodeActivated: import("@angular/core").OutputEmitterRef<NaifTreeNodeData>;
+    readonly nodeMenuSelect: import("@angular/core").OutputEmitterRef<NaifTreeMenuEvent>;
+    readonly parent: NaifTreeNode | null;
+    readonly level: number;
+    readonly hasChildren: Signal<boolean>;
+    readonly isOpen: Signal<boolean>;
+    toggle(): void;
+    contentChildNodes(): readonly NaifTreeNode[];
+    typeaheadLabel(): string;
+    rowEl(): HTMLElement | null;
 }
 @Component
   selector: "naif-tree-panel"

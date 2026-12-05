@@ -772,7 +772,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5',
     progress: 'done',
     path: '/agac',
-    keys: 'NaifTree NaifTreePanel NaifTreeNodeData naif-tree hierarchy inventory ağaç drag drop',
+    keys: 'NaifTree NaifTreePanel NaifTreeNodeData NaifTreeNode naif-tree naif-tree-node strct-tree-node hierarchy inventory ağaç drag drop',
   },
   {
     name: 'Empty state',
