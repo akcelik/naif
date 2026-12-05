@@ -37,6 +37,10 @@ Add the theme to `angular.json` → `styles`:
 "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
 ```
 
+Or from a Sass stylesheet, as a UIStruct app does:
+`@use '@akcelik/naif/styles/theme';` (in `angular.json` the path needs its
+extension: `@akcelik/naif/styles/theme.scss`).
+
 ## Use
 
 ```ts
@@ -57,8 +61,8 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   library's own and may change in any version.
 
 - **Theme:** follows `<html data-theme="light|dark">`; without the attribute
-  it follows the operating system. `NaifTheme` writes the attribute.
-- **Before the first paint:** `NaifTheme` and `NaifDensity` act once
+  it follows the operating system. `NaifThemeService` writes the attribute.
+- **Before the first paint:** `NaifThemeService` and `NaifDensity` act once
   Angular runs. So that a dark choice on a light system does not paint light
   first, and a compact page does not jump, put `NAIF_BOOT_SCRIPT` as it is in
   an inline script in `<head>`:

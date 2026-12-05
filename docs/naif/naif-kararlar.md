@@ -1193,3 +1193,59 @@ K-62 kuralı koydu, sözlük adları tuttu. Bu karar, 1. turdan sonra Naif'in ke
 - **Kim yapar:**
   - 1. turun parçaları ile 2. tura girmeyen parçalar tutarlılık geçişinde düzeltilir.
   - 2. turun parçaları kendi taşınmalarıyla birlikte düzeltilir. Ajanlar K-62'yi ve sözlüğü kendi parçalarına uygular.
+
+**K-65 — UIStruct uyumu, 2. tur ve tutarlılık geçişi: içerik, kabuk, ölçüler, tema.** (K-61'in 2. turu ve K-64'ün uygulanışı; birleştirme sırası H, F, E, G)
+Ad değişiklikleri CHANGELOG'da, görünüşün UIStruct'tan ayrıldığı yerler `naif-gecis.md`'de. Burada yalnız verilen kararlar var.
+- **Kart:**
+  - UIStruct'ın kartı `naif-card` adını alır (K-61 kural 2).
+  - Naif'in başka bir nesneyi temsil eden kartı `naif-object-card` olur ve kendi girişine taşınır.
+  - Property satırı açıklama listesine geçer: `naif-desc`, `@akcelik/naif/description-list`.
+- **Kabuk:**
+  - UIStruct'ın çerçevesi Naif'in kabuğunun yanına, aynı ızgara alanlarına girer: header, vertical nav, rail, footer ve shell service. İki model de public kalır, çünkü adları çakışmaz.
+  - Kabuktaki düz bir `<main>` içerik bölgesi olur.
+- **Ağaç:**
+  - UIStruct'ın veri modelini alır (`NaifTreeNodeData`).
+  - Durum sözleri halkaya ve noktaya çevrilir; sayı çipi yoktur.
+  - Satır 30 px kalır; `density` yalnız öznitelik olarak yazılır.
+- **Sihirbaz:** varsayılan yön Naif'te dikey kalır. `provideNaifWizardDefaults({ orientation: 'horizontal' })` UIStruct'ın varsayılanını verir.
+- **Tema:**
+  - `NaifThemeService` UIStruct'ın üyelerini alır. Varsayılan seçim sistemdir; UIStruct'ta koyudur.
+  - Paletler saklanır ama çizilmez: Naif'in tek paleti vardır, `data-palette` yazılmaz.
+- **Metric tile:** renkli kenar şeridi yoktur; durum, değerin rengindedir. Kartın kuralı da budur.
+- **Avatar:** UIStruct'ın `accent` ve `accent-soft` tonları alınır, nötr çizilir. Accent yalnız etkileşimdir; 2. turda önerilen accent çerçeve geri alındı.
+- **Eşik her parçada aynı:**
+  - `NaifThresholds` `core`'dadır.
+  - Aşmak, üstüne çıkmaktır; eşitlik aşmak sayılmaz (K-20). Bu kural progress, gauge ve heatmap'te birdir.
+  - Heatmap `>=`'den `>`'ye döndü; özet sözü `atOrAbove` yerine `above` oldu.
+- **Biçim:** Naif'in çıktısı geçerlidir (K-18): 1024 tabanında GB/TB ve üç hane. UIStruct'ın `digits`'i kabul edilir.
+- **Yardımcı sınıflar ve Sass teması:**
+  - `naif-text-*`, `naif-mono` ve `naif-sr-only` `base.css`'tedir ve yalnız token okur.
+  - `@akcelik/naif/styles/theme` Sass'tan (`@use`, `@import`) çözülür.
+  - `angular.json`'da ise yolun uzantısı gerekir (`theme.scss`), çünkü Angular'ın şeması uzantısız bir yolu reddeder.
+- **İkon:**
+  - UIStruct'ın adlarını, setlerini ve işaretlerini alır (durum, rozet, kip, sayı).
+  - `lg` 20 px'tir; UIStruct'ta 18'dir. Ölçü token'dan gelir.
+  - Beş üretici işareti eklendi.
+- **Onay penceresi:**
+  - UIStruct'ın servisi `NaifConfirmService` olur. Spec §17 korunur: başlık bir sorudur, odak Cancel'da açılır, geri dönüşsüz silmede nesnenin adı yazdırılır.
+  - `confirmLabel` verilmezse outlet'in sözü kullanılır. O da yoksa buton "Confirm" der ve geliştirme kipinde uyarı yazılır.
+- **Bilerek ayrı tutulanlar (sözlüğe eklendi):**
+  - Context menu tetikleyicisinin `(menuSelect)`'i `(select)` olmaz. Bir yönergedeki `(select)` çıktısı, içindeki input'lardan kabaran native `select` olayını da yakalardı.
+  - Datagrid toplu eyleminin `tone`'u (`default | critical`) onayın tonudur, durum sözü değildir.
+  - Akışın `direction`'ı yönelim değil, akışın yönüdür.
+  - Chart'ın `type`'ı grafiğin türüdür.
+  - Tema seçicinin `tone`'u durduğu yeri söyler.
+- **Sözcük sağlayıcıları:**
+  - Ledger ve state-compare `Partial<…Text>` alır.
+  - Tip düzeyinde verilen bir grup bütün olmalıdır; çalışırken anahtar anahtar birleşir.
+  - K-59'un derin kısmi kalıbıyla birleştirilmeleri açık iştir.
+- **Birleşim sırası:**
+  - API raporu, değişmezlerden oluşan birleşimleri sıralı yazar.
+  - Derleyicinin çıkarılmış birleşimi her derlemede başka sırayla yazması `check:package`'ı rastgele düşürüyordu.
+- **Alınmayanlar (açık):**
+  - Ağacın içerik kipli düğümü (`strct-tree-node`).
+  - `StrctNav` / `StrctNavItem`.
+  - İç panellerin `(close)`'u (`strct-cascade-column`, `strct-menu-panel`).
+
+  K-60 hepsini ister; bunlar 3. turdadır.
+- **Bakılacak:** kabuğun çekmecesinin çevresinde 900 px'te ince bir zemin payı kalıyor (vitrinde Şekil G).

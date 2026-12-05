@@ -55,6 +55,36 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | datagrid `expandable` | 140 ms çevirme oku | §hareket |
 | datagrid `toolbarSize` | yalnız arama alanının boyu | |
 | datagrid `compact` | `data-naif-density="compact"` | K-15 |
+| card, metric tile, list, accordion: durum rayı | rayı yok: başta nokta ve söz; kritik kartın başlığı soluk plakada, metric tile'da değer durumun renginde | renk durumdur, çerçeve tek çizgi |
+| card, metric tile `interactive` yükselmesi | çerçeve koyulaşır; seçili ya da basılı olan çift mürekkep çizgi | gölge yok |
+| card, metric tile `loading`, iskelet | üst kenarda yükleme çizgisi, `aria-busy`; değerin yerinde sessiz tire | §19: iskelet yok |
+| list `div role=button`, breadcrumb `role=button` span | native buton | önce native öğe |
+| list'te pasif öğenin opaklığı ve `not-allowed` imleci | `text-disabled` mürekkep, gerekçe Naif tooltip'inde | K-13 |
+| list'in varsayılan kesmesi (ellipsis) | Naif hep sarar | metin seçilebilir kalır |
+| tabs native `disabled` | `aria-disabled`: oklar sekmeye uğrar, açmaz | K-13 |
+| code'un katlama oku | ağacın 140 ms dönüşü; satır içi kod kutusuz mono | §hareket |
+| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; söylenir, çizilmez | renk durumdur |
+| tree `density` | yalnız öznitelik; satır 30 px | |
+| header `accent`, shell service `railTone` | çizilmez | renk durumdur |
+| header'ın çekmece düğmesi 768 px ekran altında | kabuğun 1080 px genişliği altında (container query) | |
+| rail'in etkin satırı, daraltılmış rayın `title`'ı | soluk accent plaka; Naif tooltip'i | K-8, K-13 |
+| wizard'ın yatay varsayılanı | dikey; `provideNaifWizardDefaults({ orientation: 'horizontal' })` UIStruct'ınkini verir | K-65 |
+| login `art` (network, grid) | çizilmez; resim `[naifLoginArt]`'a | |
+| theme paletleri, varsayılan koyu | saklanır, çizilmez, `data-palette` yok; varsayılan sistem | Naif'in tek paleti |
+| theme-switcher'ın palet noktaları, `tone` | çizilmez | |
+| icon `strokeWidth`, `lg` 18 px | çizilmez; `lg` 20 px | ölçü token'dan |
+| icon sayı hapı | glifin yanında mono sayı | |
+| progress eşiğin altında yeşil, eşitlikte renk | sessiz nötr; eşitlik aşmak değildir | K-20 |
+| progress işaretleri | 1 × 10 px çentik | |
+| tag `shape="pill"`, `mono` | kare; tag hep mono | köşe 0 |
+| avatar daire, `accent` / `accent-soft` | kare; accent tonları nötr | köşe 0, accent yalnız etkileşim |
+| chart `glow`, `dots`, `strokeWidth`, yumuşak eğri, gradyan alan | kabul edilir, çizilmez; düz çizgi, düz alan | gölge ve gradyan yok |
+| chart `chart-1` … `chart-8` renkleri, legend ve donut `color` | dört mürekkep, düz ya da kesik | §20 |
+| chart eşik çizgisi, canlı kaydırma, nabız, hover noktaları | üçüncül kesik çizgi, aşılan kısım durum renginde; hareket yok | §hareket |
+| ▲ ▼ değişim okları | `+` `−` `±` | |
+| gauge `thickness`, heatmap eşiği `>=` | çizilmez; `>` | K-20 |
+| bytes, duration, `digits` | 1024 tabanında GB/TB, üç hane; "2 m 14 s" | K-18 |
+| confirm `confirmLabel` verilmezse | outlet'in sözü, o da yoksa "Confirm" ve geliştirme uyarısı | §17 |
 
 ## 3. Naif'e gelmeyenler
 
@@ -66,6 +96,10 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | dropdown: `strct-submenu` ve `strct-menu-panel`'i doğrudan gömmek | alt menü `NaifMenuItem.children` ile |
 | dropdown `openMenu()`'nün seçili öğeye odaklanması | ilk öğeye odaklanır |
 | tooltip'in imperatif `strctShowTooltip` / `placeTooltip` | `NaifTooltips.attach` ve `injectNaifTooltip` |
+| ağacın içerik kipli düğümü `strct-tree-node` | henüz yok (3. tur) |
+| `strct-nav`, `strct-nav-item` | henüz yok (3. tur) |
+| iç panellerin `(close)`'u (`strct-cascade-column`, `strct-menu-panel`) | public karşılığı yok |
+| markdown `inheritedTokens` | yok; iç içe görünüm şablonlarını injector'dan bulur (K-59) |
 
 ## 4. Tema değişkenleri
 
@@ -92,5 +126,16 @@ UIStruct'ın öneksiz tema değişkenleri (`--b1`, `--t2` …) önek değişimiy
 | `--shadow-*` | yok; katman paspartuyla ayrılır (K-9) |
 | `--chart-1` … `--chart-8` | seriler mürekkep tonuyla çizilir (§20) |
 | `--mono` | `--nf-font-mono` |
+| `--strct-font-size-md` | `font: var(--nf-type-body)`; UIStruct onu tanımlamaz, Naif'te karşılığı yok |
+| `--strct-text-subtle` | `var(--nf-text-tertiary)`; aynı |
 
-Bu bölüm 2. turda yardımcı sınıflar (`naif-text-hint` …) ve stil yolu (`@akcelik/naif/styles/theme`) geldikçe tamamlanacak.
+## 5. Yardımcı sınıflar ve stil yolu
+
+| UIStruct | Naif |
+| --- | --- |
+| `strct-text-hint`, `-muted`, `-secondary`, `-lede`, `-overline` | `naif-text-hint`, `-muted`, `-secondary`, `-lede`, `-overline` (önek değişimiyle) |
+| `strct-text-success`, `-warning`, `-critical`, `-accent` | `naif-text-success`, `-warning`, `-critical`, `-accent` |
+| `strct-mono`, `strct-sr-only` | `naif-mono`, `naif-sr-only` |
+| `@use '@akcelik/strct/styles/theme'` | `@use '@akcelik/naif/styles/theme'` (önek değişimiyle); `angular.json`'da `@akcelik/naif/styles/theme.scss` ya da `@akcelik/naif/styles/naif.css` |
+| `--strct-progress-value-w`, `--strct-ribbon-gutter`, `--strct-field-label-w` | `--naif-progress-value-w`, `--naif-ribbon-gutter`, `--naif-field-label-w` |
+| `.strct-modal__dialog` gibi iç sınıflara yazılmış seçiciler | taşınmaz: bileşenin iç yapısı ve sınıfları public değildir (README) |

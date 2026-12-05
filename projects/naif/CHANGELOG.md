@@ -47,8 +47,8 @@ aliases.
   `description`; adds `icon`, `tone`, `size`. `NaifStateText` →
   `NaifEmptyStateText`, `provideNaifStateText` → `provideNaifEmptyStateText`,
   `NaifProblem.sentence` → `description`.
-- **Button:** variants `primary | neutral | critical | outline | flat |
-  link` (`secondary` → `neutral`, `danger` → `critical`, `quiet` and
+- **Button:** variants `primary`, `neutral`, `critical`, `outline`, `flat`,
+  `link` (`secondary` → `neutral`, `danger` → `critical`, `quiet` and
   `ghost` → `flat`), sizes `sm | md | lg | mini` (`s/m/l` → `sm/md/lg`),
   `busy` → `loading`; adds `solid`, `disabledReasonPosition`. A reason
   acts while the button is `disabled`, as in UIStruct.
@@ -102,6 +102,79 @@ aliases.
 
 - **Searchbox:** `(searched)` → `(search)`, UIStruct's name; the input's
   own native `search` event is stopped inside, as in the filter bar.
+- **Disabled (K-64):** on every part, `disabled` decides and
+  `disabledReason` explains, as in UIStruct's button and list. A reason
+  alone no longer disables the checkbox, toggle, radio, segmented and its
+  options, select, combobox and `NaifOption`, cascade select, tree select,
+  datepicker, datetime picker, colour picker, dropdown item, menubar,
+  transfer, state compare's row actions, tabs (`NaifTabItem.disabled`),
+  list item, tag-add or section menu; give `disabled` with the reason.
+- **Canonical names (K-62, K-64):** where UIStruct's part departs from the
+  vocabulary, the canonical name is added and UIStruct's stays: alert
+  `status`, `dismissible`, `closeLabel`; drawer `dismissible`; empty
+  state `level`, `status`; status dot, list, pagination, toast outlet,
+  code and breadcrumb `ariaLabel`; signpost and tooltip `placement`;
+  splitter, divider and wizard `orientation`; tour `(closed)`; transfer
+  and log viewer `emptyText`; command palette and menubar `(select)`;
+  datagrid `dense`; card header, section header, accordion and hero
+  `title`; `variant` beside `appearance`; `description` beside `caption`,
+  `subtitle` and `note`; chat `loading`; tree `flush` and
+  `(nodeActivate)`; state ribbon `status`; login `bandStatus`. Naif's own
+  old names are renamed outright: `heading` → `title`, `headingLevel` →
+  `level`, `note` and `sub` → `description`, `tone` and `toneLabel` →
+  `status` and `statusLabel` (stat, object card measure, desc, segmented
+  option, datagrid column, row and scope, chart frame row),
+  `labelledby` → `ariaLabelledby`, `framed` → `flush`, `busy` →
+  `loading`, `limitLevel`/`thresholdLevel`/`guardrailLevel` → `…Status`,
+  `itemSelect` → `(select)`, the glyph's sizes `m`, `l` → `md`, `lg`.
+- **Providers (K-64):** `provideNaifToasts(NaifToastsConfig)` →
+  `provideNaifToastDefaults(NaifToastDefaults)` (`NAIF_TOAST_DEFAULTS`;
+  the item's `dismissLabel` → `closeLabel`); `provideNaifLedgerText` and
+  `provideNaifStateCompareText` take `Partial<…Text>`;
+  `NaifLedgerTextOverrides` is gone.
+- **Confirm:** `NaifConfirm` → `NaifConfirmService`, UIStruct's (`active`,
+  `settle()`, one question at a time, `naif-confirm-outlet`); options
+  `body` → `message` (required, as in UIStruct), `action` →
+  `confirmLabel`, `note` → `description`.
+- **Cards (K-65):** `naif-card` is UIStruct's card (header, block,
+  footer, collapsing); Naif's object card is `naif-object-card` in
+  `@akcelik/naif/object-card` (`NaifCard*` → `NaifObjectCard*`). The
+  property row is `naif-desc` / `div[naifDesc]` in
+  `@akcelik/naif/description-list` (`NaifProperty` → `NaifDesc`, `copy`
+  → `copyable`, `helper` → `hint`, `[naifPropertyAction]` →
+  `[naifDescActions]`). Copy has its own entry point; `[naifCode]` is a
+  directive (`NaifCodeInline`).
+- **List, tabs, accordion:** list slots `[naifListLead|Detail|Meta|Action]`
+  → `[naifListItemLeading|Description|Meta|Trailing]`; tabs `tabs` →
+  `items`, `NaifTab` (interface) → `NaifTabItem` (`NaifTab` is the
+  `naif-tab` child), `countTone` → `countStatus`; `[naifAccordionMeta]` →
+  `[naifAccordionPanelMeta]`; the page header's badge slot →
+  `[naifPageHeaderTitleMeta]`; `naif-code`'s `label` → `title`;
+  `NaifHeroStatus` → `NaifStatus`.
+- **Shell, tree, wizard, login:** `skipLabel` → `skipLinkLabel`. The tree:
+  `NaifTreeNode` → `NaifTreeNodeData` (`name` → `label`, `lazy` →
+  `hasChildren`, `off` → `power`), `label` → `ariaLabel`,
+  `(selectionChange)` → `(nodeActivate)`, `[(expanded)]` →
+  `[(expandedIds)]`. The wizard: `naif-wizard-step` → `naif-step`,
+  `NaifWizardSummary` → `NaifWizardAside`. Sign-in is `naif-login` in
+  `@akcelik/naif/login` (`product` → `brandName`, `glyph` → `brandIcon`,
+  `tone` → `bandStatus`).
+- **Charts, theme, icon:** the time series' `NaifChartSeries` →
+  `NaifTimedSeries`, `NaifChartType` → `NaifTimeSeriesType`,
+  `NaifChartEvent.level` → `status`; the chart frame's `trackBy` →
+  `rowId`. `NaifTheme` → `NaifThemeService` (`mode` → `choice`,
+  `resolved` → `mode`, `set` → `setMode`, `toggle` → `toggleMode`). The
+  icon's `label` → `ariaLabel`. `NaifMetricStatus` moves to
+  `@akcelik/naif/metric-tile`; `NaifGaugeThresholds` and
+  `NaifHeatmapThresholds` → `NaifThresholds` (core).
+- **Datagrid:** `NaifDatagridTone` → `NaifDatagridStatus`; state compare's
+  `density` → `dense` (a switch), `NaifStateProperty.busy` → `loading`;
+  ledger and state compare `label` → `ariaLabel`.
+- **Heatmap (K-20, K-65):** a value equal to a threshold has not passed
+  it, as in the gauge and the progress bar; the summary word
+  `atOrAbove` → `above`.
+- **Avatar:** UIStruct's `accent` and `accent-soft` tones are taken and
+  drawn neutral: the accent is for interaction.
 - **No longer public:** `isDisabled` on the cascade select, chips,
   datepicker, datetime picker, inline edit, searchbox and tree select;
   `NaifDatetimePicker.date`, `hour` and `minute`;
@@ -114,6 +187,23 @@ aliases.
 
 ### Added
 
+- **Round 2 (K-65):** UIStruct's frame beside Naif's shell
+  (`naif-header` and header actions, `naif-vertical-nav`, `naif-rail`,
+  `naif-footer`, `NaifShellService`); the tree's data, menus, drag and
+  drop and state words; the wizard's whole API and
+  `provideNaifWizardDefaults`; the card family; `naif-description-list`;
+  the list's element forms; `naif-tab`; the page header, breadcrumb item
+  and timeline elements; `naif-metric-tile` and `[naifMetricMeter]`;
+  UIStruct's general chart; `naif-theme-switcher`; the icon's names,
+  sets, defaults and marks and five vendor glyphs; the progress bar's
+  segments, markers and thresholds; the tag's status, link and button
+  forms; `naifFormatBytes`, `-Rate`, `-Duration`, `-Si` and the
+  `naifBytes` pipe; the datagrid's `rowActions` and `(rowAction)`;
+  `naif-confirm-outlet`.
+- **Text classes and the Sass theme:** `naif-text-hint`, `-muted`,
+  `-secondary`, `-lede`, `-overline`, `-success`, `-warning`,
+  `-critical`, `-accent`, `naif-mono`, `naif-sr-only` in the theme;
+  `@use '@akcelik/naif/styles/theme'` from Sass.
 - **UIStruct's API on every part the four batches touched:** the modal's
   `hideFooter`, `chromeless`, `draggable`, `panelClass`,
   `backdropClass`, `variant`; the alert's `icon`, `closable`,

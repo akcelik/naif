@@ -29,6 +29,8 @@ npm install @akcelik/naif
 "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
 ```
 
+From Sass, `@use '@akcelik/naif/styles/theme';` brings the same theme.
+
 ```ts
 import { NaifButton, NaifIcon } from '@akcelik/naif';
 ```
@@ -38,7 +40,7 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
 ```
 
 The theme follows `<html data-theme="light|dark">`. Without the attribute it
-follows the operating system. `NaifTheme` writes the attribute for you.
+follows the operating system. `NaifThemeService` writes the attribute for you.
 
 The package README ([projects/naif/README.md](projects/naif/README.md))
 has the rest: the boot script, right to left, density, words in another

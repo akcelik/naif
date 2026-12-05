@@ -27,11 +27,11 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
 | Görünen başlık metni | `title` | 11 | `heading` (accordion, card, hero, section-header, window) |
 | Başlık düzeyi | `level` | 3 | `titleLevel` (empty-state) |
 | Görünen etiket | `label` | 28 | — |
-| Parçanın erişilebilir adı | `ariaLabel` | 19 | `regionLabel` (breadcrumb, code, pagination, toast) |
+| Parçanın erişilebilir adı | `ariaLabel` | 19 | `regionLabel` (breadcrumb, code, pagination, toast), `label` (status-dot, list) |
 | Başlığın ya da değerin altındaki cümle | `description` | 4 | `caption` (metric-tile, progress), `subtitle` (page-header), `note` (description-list) |
 | Gösterecek bir şey yokken çıkan cümle | `emptyText` | 13 | `emptyLabel` (log-viewer, transfer) |
 | Görünüş biçimi | `variant` | 5 | `appearance` (accordion, card, legend, section-header, steps) |
-| Durum sözü taşıyan girdi | `status` | 16 | `type` (alert), `tone` (state-ribbon) |
+| Durum sözü taşıyan girdi | `status` | 16 | `type` (alert), `tone` (state-ribbon, empty-state), `health` (tree düğümü), `bandTone` (login, `bandStatus`) |
 | Kapatılabilirlik | `dismissible` | 1 | `dismissable` (drawer), `closable` (alert) |
 | Kapatma düğmesinin adı | `closeLabel` | 6 | `dismissLabel` (alert, toast) |
 | Parça kapandı | `(closed)` | 3 | `(close)` (cascade-select, context-menu), `(dismissed)` (tour) |
@@ -52,6 +52,9 @@ Sayılar UIStruct 7.27'nin kaynağından alınmıştır: o adı taşıyan parça
 - **Drawer ve splitter:** `side` hangi kenara bağlandıklarını söyler, katmanın yeri değildir.
 - **`density`:** section-menu ve tree'de sık ve rahat arasında bir kip seçer; `dense` ise açık/kapalı bir anahtardır.
 - **`ariaLabelledby`:** başka bir öğenin kimliğidir; `ariaLabel` ise bir addır (K-64).
+- **Context menu `(menuSelect)`:** `(select)` olmaz; bir yönergedeki `(select)` çıktısı içindeki input'lardan kabaran native `select` olayını da yakalardı (K-65).
+- **`tone`, durum sözü olmadığı yerde:** datagrid toplu eyleminin `tone`'u (`default | critical`) onayın tonudur; tema seçicinin `tone`'u durduğu yerdir (K-65).
+- **Flow `direction`, chart `type`:** akışın yönü ve grafiğin türüdür; `orientation` ve `status` değildir (K-65).
 
 **Eşsesliler.** Aynı ad farklı kavramları taşır. Uyumu bozmamak için adlar kalır; ama Naif'e özgü yeni bir parça bu adları yalnız ilk anlamıyla kullanır:
 - **`hint`:** field'da kontrolün altındaki yardım satırıdır, ilk anlam budur. Searchbox'ta kısayol çipidir. Dropdown öğesinde satır içi bir nottur; aynı not, öğe pasifken gerekçeyi de taşır.

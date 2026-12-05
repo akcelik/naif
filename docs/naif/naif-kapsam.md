@@ -4,6 +4,8 @@ Naif, UIStruct'ın bütün bileşenlerini kapsar. UIStruct'taki her bileşen Nai
 
 **Kural (taşı, yeniden keşfetme):** eksik bir bileşen yazılırken UIStruct'taki API (girdi ve çıktı adları, yuvalar), durumlar ve klavye davranışı olduğu gibi alınır. Değişen yalnız görünüştür: Naif'in token'ları, plakaları ve çizgileri. UIStruct'tan bir sapma yalnız Naif'in bağlayıcı bir kuralı (spec, CLAUDE.md) gerektirdiğinde yapılır ve karar kaydına yalnız o sapma yazılır. Vitrin, UIStruct'taki her durumu çizer.
 
+**Not (K-61–K-65):** bu tablo K-60'tan önceki kapsam çalışmasının kaydıdır. UIStruct'ın her parçası artık önek değişimiyle Naif'tedir; güncel eşleme `naif-gecis.md`'de, adlar `api/naif.api.md`'dedir.
+
 Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te başka bir biçimde görülür (sağdaki sütun nasıl) · **kısmen** bir kısmı var · **yapılacak** yok · **bilerek yok** spec yasaklar.
 
 ## Bileşenler
@@ -35,7 +37,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | datagrid | `naif-datagrid` | var | |
 | datepicker | `naif-datepicker` | var | K-51 |
 | datetime-picker | `naif-datetime-picker` | var | K-51 |
-| description-list | `naif-property-sheet`, `div[naif-property]`, `naif-readonly` | eşleme | satır `strctDesc` → `div[naif-property]` (`mono` aynı); `inline` → `naif-stat-strip`; `align` ve `labelWidth` yok, ad sütunu sheet'in; formda `naif-readonly` |
+| description-list | `naif-description-list`, `naif-desc` / `div[naifDesc]` | var | K-65 |
 | diff | `naif-diff`, `naifComputeDiff` | var | K-53; kod kutusu (K-45), eklenen `fill-accent-plate`, çıkan `fill-critical-quiet` |
 | divider | `naif-divider` | var | K-54 |
 | drawer | `naif-drawer` | var | K-52; kabuğun gezgin çekmecesi kabuğun kendi bölgesi olarak kalır |
@@ -55,14 +57,14 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | hero | `naif-hero` | var | K-54 |
 | hotkeys | `NaifHotkeys`, `naif-hotkeys-help` | var | K-52; tuşlar `naif-kbd` (K-54) |
 | icon | `naif-icon` | var | UIStruct adları `NAIF_ICON_ALIASES` ile çözülür (K-50) |
-| inline-edit | `naif-inline-edit`; özellik sayfasında `div[naif-property] editable` | var | K-51 |
+| inline-edit | `naif-inline-edit`; özellik sayfasında `div[naifDesc] editable` | var | K-51 |
 | input-mask | `naif-input-mask` | var | K-50 |
 | input-otp | `naif-input-otp` | var | K-50 |
 | kbd | `naif-kbd` | var | K-54 |
 | knob | `naif-knob` | var | K-56 |
 | layout / shell, header, footer, rail, nav | `naif-shell`, `header[naif-shell-bar]`, `footer[naif-taskbar]`, `nav[naif-shell-rail]`, `nav[naif-shell-nav]` | var | |
 | layout / page-header | `naif-page-header` | var | |
-| layout / login | `naif-sign-in` | var | K-48 |
+| layout / login | `naif-login` | var | K-48, K-65 |
 | legend | `naif-legend`; zaman serisinde çizginin ucundaki ad (§20) | var | K-56; `color` yerine `ink` |
 | list | `ul[naif-list]` | var | K-42 |
 | live-indicator | `naif-live-indicator` | var | K-54 |
@@ -100,7 +102,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | table | `naif-table` | var | K-53; datagrid'in hücre kuralları (`ɵNAIF_TABLE_STYLES`); `striped` çizmez |
 | tabs | `naif-tabs` | var | |
 | tag | `naif-tag` | var | |
-| theme | `NaifTheme`, `NaifDensity` | var | |
+| theme | `NaifThemeService`, `naif-theme-switcher`, `NaifDensity` | var | K-65 |
 | time-range | `naif-time-range` (`NaifTimeRangePicker`) | var | K-51 |
 | timeline | `ol[naif-timeline]`, `li[naif-timeline-item]` | var | K-53; defter ayrı kalır |
 | toast | `naif-toast` | var | |

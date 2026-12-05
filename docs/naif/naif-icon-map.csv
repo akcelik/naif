@@ -188,6 +188,11 @@ ups,ups,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 usb,usb,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 user,user,yeniden çiz,ui,
 users,users,yeniden çiz,ui,
+vendor-cisco,vendorCisco,yeniden çiz,glyph,üreticinin işareti; yalnız çizgi, marka rengi yok (K-65)
+vendor-dell,vendorDell,yeniden çiz,glyph,üreticinin işareti; yalnız çizgi, marka rengi yok (K-65)
+vendor-hpe,vendorHpe,yeniden çiz,glyph,üreticinin işareti; yalnız çizgi, marka rengi yok (K-65)
+vendor-kaytus,vendorKaytus,yeniden çiz,glyph,üreticinin işareti; yalnız çizgi, marka rengi yok (K-65)
+vendor-vmware,vendorVmware,yeniden çiz,glyph,üreticinin işareti; yalnız çizgi, marka rengi yok (K-65)
 vg,storage,yeniden çiz,glyph,spec vg: yığılı disk; elips iki yayla; yuvarlak köşe kaldırıldı; ellipse → yay
 vhdx,disk,yeniden çiz,glyph,spec vhdx: kare + plaka + merkez nokta
 vm,vm,yeniden çiz,glyph,spec vm: ayaklı ekran; klasikte kesik çerçeveli kasa; yuvarlak köşe kaldırıldı; stroke-dasharray kaldırıldı
