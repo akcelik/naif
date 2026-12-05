@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { NaifButton, NaifField, NaifHotkeys, NaifHotkeysHelp, NaifInput } from '@akcelik/naif';
+import {
+  NaifButton,
+  NaifField,
+  NaifHotkeysService,
+  NaifHotkeysHelp,
+  NaifInput,
+} from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -62,7 +68,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </app-demo>
 
       <app-api-table
-        of="NaifHotkeys"
+        of="NaifHotkeysService"
         [rows]="[
           ['register(hotkey)', '() => void', '—', 'Kaydeder; dönen fonksiyon geri alır'],
           ['hotkeys', 'Signal<NaifHotkey[]>', '[]', 'Kayıtlı kısayollar, kayıt sırasıyla'],
@@ -115,7 +121,7 @@ export class HotkeysSection {
   protected readonly said = signal('');
 
   constructor() {
-    const hotkeys = inject(NaifHotkeys);
+    const hotkeys = inject(NaifHotkeysService);
     const said = (what: string) => () => this.said.set(`Kısayol: ${what}.`);
     const disposers = [
       hotkeys.register({

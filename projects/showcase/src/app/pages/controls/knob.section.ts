@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NaifField, NaifKnob } from '@akcelik/naif';
+import { NaifField, NaifKnob, type NaifKnobStatus } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -28,6 +28,7 @@ interface Shown {
         onunla çalışır, alanın etiketi onu adlandırır. İmleçle yukarı sürüklemek ya da tekerlek
         çevirmek değeri adım adım değiştirir. Yay meter'ın 2 px çizgisidir, iz kontrol çizgisinin
         tonunda, dolgu ve uçtaki çentik etkileşimin mavisinde; renk durum değildir, hata kırmızıdır.
+        Değerin kendisi bir durum taşıyorsa <code>status</code> yayı o durumun tonuna çevirir.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -40,6 +41,13 @@ interface Shown {
         </p>
         <p class="nf-note"><b>Sürükleme</b>150 px bütün aralık; tekerlek bir adım</p>
         <p class="nf-note"><b>Odak</b>kadranın çevresinde hâle; hata kırmızı, kapalı soluk</p>
+        <p class="nf-note">
+          <b>Durum</b><code>status</code>: dolgu ve çentik <code>status-ok</code>,
+          <code>status-watch</code>, <code>status-critical</code>; hata ve kapalı yine önce gelir
+        </p>
+        <p class="nf-note">
+          <b>Kalınlık</b><code>thickness</code> alınır, çizilmez: yay her boyda 2 px
+        </p>
         <p class="nf-note">
           <b>Erişim</b>native <code>input type="range"</code>; etiket alandan, hata ve not
           <code>aria-describedby</code> ile
@@ -102,6 +110,25 @@ interface Shown {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="C"
+        heading="Durumun tonunda"
+        description="Değer bir eşiğe göre okunuyorsa yay o durumun tonunu alır: varsayılan etkileşimin mavisi, sonra sağlıklı, dikkat ve kritik. Kalınlık verilse de yay 2 px kalır; sondaki düğmeye on dört verildi."
+      >
+        <ng-template>
+          <div class="row">
+            @for (t of toned; track t.status) {
+              <naif-knob
+                [label]="t.label"
+                [status]="t.status"
+                [thickness]="t.thickness"
+                [formControl]="t.control"
+              />
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifKnob"
         [rows]="[
@@ -109,6 +136,13 @@ interface Shown {
           ['min · max', 'number', '0 · 100', 'Aralığın uçları'],
           ['step', 'number', '1', 'Adım; değer bu adıma oturur, ondalığı yazımı belirler'],
           ['size', 'number', '96', 'Kadranın çapı, px'],
+          [
+            'status',
+            'NaifKnobStatus',
+            'accent',
+            'accent · success · warning · critical: yayın ve çentiğin tonu',
+          ],
+          ['thickness', 'number', '9', 'UIStruct adı; alınır, çizilmez: yay 2 px'],
           ['label', 'string', '—', 'Alansızken kadranın altındaki ad ve erişilebilir ad'],
           ['disabled', 'boolean', 'false', 'Kapalı; formun disable() çağrısı da kapatır'],
         ]"
@@ -156,6 +190,17 @@ export class KnobSection {
   protected readonly cpu = new FormControl(5000);
   protected readonly memory = new FormControl(0.65);
   protected readonly queue = new FormControl(32);
+  protected readonly toned: {
+    label: string;
+    status: NaifKnobStatus;
+    thickness: number;
+    control: FormControl<number | null>;
+  }[] = [
+    { label: 'Fan duty', status: 'accent', thickness: 9, control: new FormControl(40) },
+    { label: 'Cache hit', status: 'success', thickness: 9, control: new FormControl(92) },
+    { label: 'Disk busy', status: 'warning', thickness: 9, control: new FormControl(78) },
+    { label: 'Pool used', status: 'critical', thickness: 14, control: new FormControl(97) },
+  ];
   protected readonly shown: Shown[] = [
     { label: 'rest', force: null, control: new FormControl(40) },
     { label: 'hover', force: 'hover', control: new FormControl(40) },

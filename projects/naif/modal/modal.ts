@@ -78,7 +78,7 @@ const DRAG_MARGIN = 8;
  * `@if` around the modal: the modal then outlives its close and says why
  * (review R-30).
  */
-@Directive({ selector: 'ng-template[naifModalContent]' })
+@Directive({ selector: '[naifModalContent]' })
 export class NaifModalContent {
   /** @internal */
   readonly template = inject(TemplateRef);

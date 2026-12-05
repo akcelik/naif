@@ -16,6 +16,12 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 
+/**
+ * The dial's colour words (UIStruct `StrctKnobStatus`): `accent` is the
+ * interaction's own blue; a status word draws the arc in its status ink.
+ */
+export type NaifKnobStatus = 'accent' | 'success' | 'warning' | 'critical';
+
 /** Of a full turn, the share the dial's arc takes: 270°, from lower left to lower right. */
 const SWEEP = 0.75;
 /** A drag this many pixels up or down crosses the whole range. */
@@ -38,7 +44,11 @@ const TICK = 5;
  *
  * Drawn as the range is: no plate, a 2 px arc of 270° in the track's tone,
  * the accent's 2 px arc up to the value and a 2 px tick across it where the
- * value stands; the number in the middle, `label` under the dial. Behind the drawing
+ * value stands; the number in the middle, `label` under the dial. `status`
+ * draws the arc and the tick in a status ink (`success` the ok tone,
+ * `warning` the watch tone, `critical` the critical tone) where the value
+ * means one; UIStruct's `thickness` is taken and not drawn: the arc is the
+ * meter's 2 px line (K-61 rule 5). Behind the drawing
  * is the native range input, so the field's label names it and a screen
  * reader hears a slider; the dial only draws it.
  */
@@ -111,7 +121,11 @@ const TICK = 5;
     @if (label()) {
       <span class="naif-knob__label" aria-hidden="true">{{ label() }}</span>
     }`,
-  host: { class: 'naif-knob', '[class.naif-knob--off]': 'isDisabled()' },
+  host: {
+    class: 'naif-knob',
+    '[class.naif-knob--off]': 'isDisabled()',
+    '[attr.data-naif-status]': "status() === 'accent' ? null : status()",
+  },
   styles: [
     `
       .naif-knob {
@@ -193,16 +207,25 @@ const TICK = 5;
         font: var(--nf-type-meta);
         color: var(--nf-text-tertiary);
       }
-      /* The field's error: the arc and the tick take the critical tone. */
-      .naif-field--error .naif-knob__value,
-      .naif-field--error .naif-knob__tick {
+      /* A status word: the arc and the tick in its ink, hover or not. */
+      .naif-knob[data-naif-status='success'] :is(.naif-knob__value, .naif-knob__tick) {
+        stroke: var(--nf-status-ok);
+      }
+      .naif-knob[data-naif-status='warning'] :is(.naif-knob__value, .naif-knob__tick) {
+        stroke: var(--nf-status-watch);
+      }
+      .naif-knob[data-naif-status='critical'] :is(.naif-knob__value, .naif-knob__tick) {
+        stroke: var(--nf-status-critical);
+      }
+      /* The field's error: the arc and the tick take the critical tone,
+         over a status word. */
+      .naif-field--error .naif-knob :is(.naif-knob__value, .naif-knob__tick) {
         stroke: var(--nf-status-critical);
       }
       .naif-knob--off .naif-knob__dial {
         cursor: default;
       }
-      .naif-knob--off .naif-knob__value,
-      .naif-knob--off .naif-knob__tick,
+      .naif-knob.naif-knob--off :is(.naif-knob__value, .naif-knob__tick),
       .naif-knob--off .naif-knob__dial:hover .naif-knob__value,
       .naif-knob--off .naif-knob__dial:hover .naif-knob__tick {
         stroke: var(--nf-text-disabled);
@@ -219,11 +242,11 @@ const TICK = 5;
           stroke: CanvasText;
         }
         .naif-knob__value,
-        .naif-knob__tick {
+        .naif-knob__tick,
+        .naif-knob[data-naif-status] :is(.naif-knob__value, .naif-knob__tick) {
           stroke: Highlight;
         }
-        .naif-knob--off .naif-knob__value,
-        .naif-knob--off .naif-knob__tick {
+        .naif-knob.naif-knob--off :is(.naif-knob__value, .naif-knob__tick) {
           stroke: GrayText;
         }
         .naif-knob__dial:has(.naif-knob__input:focus-visible) {
@@ -253,6 +276,10 @@ export class NaifKnob extends NaifFieldControl implements ControlValueAccessor {
   readonly step = input(1);
   /** The dial's width and height, in px. */
   readonly size = input(96);
+  /** UIStruct's ring width in px. Taken, not drawn: the arc is the meter's 2 px line. */
+  readonly thickness = input(9);
+  /** The arc's colour word: `accent`, the interaction's, or the status the value means. */
+  readonly status = input<NaifKnobStatus>('accent');
   /** The dial's name outside a field, written under it ("CPU weight"). */
   readonly label = input('');
 

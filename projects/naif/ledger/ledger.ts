@@ -1,4 +1,4 @@
-import { type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
+import { type NaifStatus, type NaifStatusExtra, type NaifTextPart } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,6 +10,7 @@ import {
   computed,
   inject,
   input,
+  type InputSignal,
   signal,
   viewChild,
 } from '@angular/core';
@@ -326,12 +327,8 @@ export class NaifLedger {
    * panel cannot read the provided words, since it loads the ledger only
    * when it opens (K-29).
    */
-  readonly words = input<{
-    lang?: string;
-    columns?: Partial<NaifLedgerText['columns']>;
-    states?: Partial<NaifLedgerText['states']>;
-    units?: Partial<NaifLedgerText['units']>;
-  } | null>(null);
+  readonly words: InputSignal<NaifTextPart<NaifLedgerText> | null> =
+    input<NaifTextPart<NaifLedgerText> | null>(null);
 
   protected readonly text = computed(() => {
     const words = this.words();

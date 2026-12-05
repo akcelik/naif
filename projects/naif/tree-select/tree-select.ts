@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
@@ -95,7 +96,7 @@ let next = 0;
         variant="flat"
         iconOnly
         icon="close"
-        size="sm"
+        [size]="field?.shownSize() === 'lg' ? 'md' : 'sm'"
         [attr.aria-label]="clearLabel() || words.clearSelection"
         (click)="clear()"
       ></button>
@@ -242,6 +243,13 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The tree's roots, Naif's tree data (`NaifTreeNodeData`). */
   readonly nodes = input<readonly NaifTreeNodeData[]>([]);
   /** The trigger's words while nothing is chosen; empty: the words' ("Select…"). */
@@ -327,6 +335,17 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
     if (this.isDisabled() || this.inline()) return;
     if (this.opened()) this.close();
     else this.show();
+  }
+
+  /** Open the panel (UIStruct's `openPanel`), its chosen node in sight. */
+  openPanel(): void {
+    if (this.isDisabled() || this.inline() || this.opened()) return;
+    this.show();
+  }
+
+  /** Put the panel away and give the focus back to the trigger (UIStruct's `closePanel`). */
+  closePanel(): void {
+    this.close();
   }
 
   /** Put the panel away; `returnFocus` gives the focus back to the trigger. */

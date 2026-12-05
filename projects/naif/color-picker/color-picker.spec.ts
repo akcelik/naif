@@ -1,6 +1,7 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifControlSizeDirective } from '@akcelik/naif/core';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NAIF_COLOR_SWATCHES, NaifColorPicker } from './color-picker';
@@ -46,6 +47,16 @@ function setup() {
   ];
   return { fixture, el, host: fixture.componentInstance, trigger, panel, chips };
 }
+
+@Component({
+  imports: [NaifField, NaifColorPicker, NaifControlSizeDirective],
+  template: `<naif-field label="One"><naif-color-picker size="sm" /></naif-field>
+    <naif-field label="Two" size="lg"><naif-color-picker /></naif-field>
+    <div naifControlSize="lg">
+      <naif-field label="Three"><naif-color-picker /></naif-field>
+    </div>`,
+})
+class SizedColor {}
 
 describe('NaifColorPicker', () => {
   afterEach(() => document.body.replaceChildren());
@@ -175,5 +186,27 @@ describe('NaifColorPicker', () => {
     fixture.detectChanges();
     const open = fixture.componentInstance.picker().open;
     expect('set' in open, 'opened only by the trigger, which places and focuses it').toBe(false);
+  });
+
+  it('takes UIStruct’s size: its own wins, else the field’s, else one round it', () => {
+    const fixture = TestBed.createComponent(SizedColor);
+    fixture.detectChanges();
+    const fields = (fixture.nativeElement as HTMLElement).querySelectorAll('naif-field');
+    expect([...fields].map((f) => f.getAttribute('data-naif-size'))).toEqual(['sm', 'lg', 'lg']);
+  });
+
+  it('opens, closes and chooses from outside, by UIStruct’s toggle and pick', () => {
+    const fixture = TestBed.createComponent(Reasoned);
+    fixture.componentInstance.disabled.set(false);
+    fixture.detectChanges();
+    document.body.append(fixture.nativeElement);
+    const picker = fixture.componentInstance.picker();
+    picker.toggle();
+    fixture.detectChanges();
+    expect(picker.open()).toBe(true);
+    picker.pick('#7da87e');
+    fixture.detectChanges();
+    expect(picker.value()).toBe('#7da87e');
+    expect(picker.open()).toBe(false);
   });
 });

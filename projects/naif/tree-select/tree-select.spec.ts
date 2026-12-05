@@ -1,6 +1,7 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifControlSizeDirective } from '@akcelik/naif/core';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifTreeId, NaifTreeNodeData } from '@akcelik/naif/tree';
@@ -93,6 +94,16 @@ function setup(init: (host: Host) => void = () => undefined) {
     key,
   };
 }
+
+@Component({
+  imports: [NaifField, NaifTreeSelect, NaifControlSizeDirective],
+  template: `<naif-field label="One"><naif-tree-select size="sm" /></naif-field>
+    <naif-field label="Two" size="lg"><naif-tree-select /></naif-field>
+    <div naifControlSize="lg">
+      <naif-field label="Three"><naif-tree-select /></naif-field>
+    </div>`,
+})
+class SizedTree {}
 
 describe('NaifTreeSelect', () => {
   it('a combobox named by the field whose popup is a tree; the value is the path', () => {
@@ -207,5 +218,27 @@ describe('NaifTreeSelect with a reason (R-37)', () => {
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
     expect(trigger.getAttribute('aria-describedby') ?? '').not.toContain(tip);
+  });
+
+  it('takes UIStruct’s size: its own wins, else the field’s, else one round it', () => {
+    const fixture = TestBed.createComponent(SizedTree);
+    fixture.detectChanges();
+    const fields = (fixture.nativeElement as HTMLElement).querySelectorAll('naif-field');
+    expect([...fields].map((f) => f.getAttribute('data-naif-size'))).toEqual(['sm', 'lg', 'lg']);
+  });
+
+  it('opens and closes from outside, by UIStruct’s openPanel and closePanel', async () => {
+    const { host, render, trigger, tree } = setup();
+    host.select().openPanel();
+    await render();
+    expect(host.select().open()).toBe(true);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(tree());
+    host.select().openPanel();
+    expect(host.select().open(), 'a second call leaves it open').toBe(true);
+    host.select().closePanel();
+    await render();
+    expect(host.select().open()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
   });
 });

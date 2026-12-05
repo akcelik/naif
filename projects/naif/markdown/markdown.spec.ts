@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChildren } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifMarkdown, NaifMarkdownToken } from './markdown';
 import {
@@ -371,5 +371,40 @@ describe('NaifMarkdown — tokens, breaks and the external link', () => {
     const link = (fixture.nativeElement as HTMLElement).querySelector('a')!;
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.textContent).toContain('opens in a new tab');
+  });
+
+  it('draws with templates handed to it when it has none of its own (UIStruct’s inheritedTokens)', () => {
+    @Component({
+      imports: [NaifMarkdown, NaifMarkdownToken],
+      template: `
+        <naif-markdown class="giver" source="none">
+          <ng-template naifMarkdownToken="object" let-text>
+            <b class="handed">{{ text }}</b>
+          </ng-template>
+        </naif-markdown>
+        <naif-markdown
+          class="taker"
+          [source]="src"
+          [tokens]="tokens"
+          [inheritedTokens]="handed()"
+        />
+      `,
+    })
+    class Handed {
+      readonly templates = viewChildren(NaifMarkdownToken);
+      readonly handed = signal<readonly NaifMarkdownToken[]>([]);
+      src = 'HV-NODE-01 is down';
+      tokens = (text: string) => {
+        const at = text.indexOf('HV-NODE-01');
+        return at === -1 ? [] : [{ start: at, length: 10, token: 'object' }];
+      };
+    }
+    const fixture = TestBed.createComponent(Handed);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.taker .handed')).toBeNull();
+    fixture.componentInstance.handed.set(fixture.componentInstance.templates());
+    fixture.detectChanges();
+    expect(el.querySelector('.taker .handed')?.textContent).toBe('HV-NODE-01');
   });
 });

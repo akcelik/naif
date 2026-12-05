@@ -77,36 +77,27 @@ let windowCounter = 0;
  * can list them and a press can raise one (UIStruct `StrctWindowService`).
  */
 @Injectable({ providedIn: 'root' })
-export class NaifWindows {
-  private readonly order = signal<readonly NaifWindow[]>([]);
-  /** Every window, the one on top last. */
-  readonly windows = this.order.asReadonly();
+export class NaifWindowService {
+  private topZ = 0;
+  /** Every window, in the order they were made. */
+  readonly windows = signal<NaifWindow[]>([]);
   /** The minimized ones, in the order they were opened. */
-  readonly minimized = computed(() => this.registered().filter((w) => w.open() && w.minimized()));
-  private readonly registered = signal<readonly NaifWindow[]>([]);
+  readonly minimized = computed(() => this.windows().filter((w) => w.open() && w.minimized()));
 
-  /** @internal */
+  /** A window came: each `naif-window` registers itself. */
   register(w: NaifWindow): void {
-    this.registered.update((ws) => [...ws, w]);
-    this.order.update((ws) => [...ws, w]);
+    this.windows.update((ws) => [...ws, w]);
   }
-  /** @internal */
+  /** A window went. */
   unregister(w: NaifWindow): void {
-    this.registered.update((ws) => ws.filter((x) => x !== w));
-    this.order.update((ws) => ws.filter((x) => x !== w));
-  }
-  /** Put a window over the others. */
-  raise(w: NaifWindow): void {
-    this.order.update((ws) => [...ws.filter((x) => x !== w), w]);
+    this.windows.update((ws) => ws.filter((x) => x !== w));
   }
   /**
-   * How many windows lie over this one: 0 on top.
-   * @internal
+   * The next stacking offset: a window raised takes it and stands over
+   * every window with a lower one (`NaifWindow.raise()` does this).
    */
-  depth(w: NaifWindow): number {
-    const ws = this.order();
-    const at = ws.indexOf(w);
-    return at < 0 ? 0 : ws.length - 1 - at;
+  raise(): number {
+    return ++this.topZ;
   }
 }
 
@@ -116,7 +107,7 @@ export class NaifWindows {
  * moves, resizes and minimizes, and comes back from the dock. A dialog
  * blocks the page and a drawer is pinned to an edge; neither is a window.
  *
- *   <naif-window [(open)]="open" [(minimized)]="min" heading="APP01" palette="dark">
+ *   <naif-window [(open)]="open" [(minimized)]="min" title="APP01" palette="dark">
  *     <naif-badge naifWindowTitleMeta status="success">Running</naif-badge>
  *     <button naifWindowActions naif-button variant="flat" size="sm">Send Ctrl+Alt+Del</button>
  *     …the console…
@@ -172,7 +163,7 @@ export class NaifWindows {
         <div
           class="naif-window__title"
           tabindex="0"
-          [attr.aria-label]="heading()"
+          [attr.aria-label]="shownTitle()"
           (pointerdown)="onDragStart($event)"
           (keydown)="onTitleKey($event)"
           (dblclick)="onTitleDblclick()"
@@ -180,7 +171,7 @@ export class NaifWindows {
           @if (icon()) {
             <naif-icon class="naif-window__icon" [name]="icon()!" [size]="14" />
           }
-          <span class="naif-window__heading" [id]="titleId">{{ heading() }}</span>
+          <span class="naif-window__heading" [id]="titleId">{{ shownTitle() }}</span>
           <span class="naif-window__meta"><ng-content select="[naifWindowTitleMeta]" /></span>
           <span class="naif-window__actions"><ng-content select="[naifWindowActions]" /></span>
           <span class="naif-window__controls">
@@ -237,7 +228,8 @@ export class NaifWindows {
       }
     </div>
   }`,
-  host: { class: 'naif-window' },
+  // `title` is the title bar's words, not the browser's tooltip (K-13).
+  host: { class: 'naif-window', '[attr.title]': 'null' },
   styles: [
     NAIF_LAYER_STYLES,
     `
@@ -404,7 +396,7 @@ export class NaifWindows {
   ],
 })
 export class NaifWindow {
-  private readonly service = inject(NaifWindows);
+  private readonly service = inject(NaifWindowService);
   private readonly doc = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -419,6 +411,8 @@ export class NaifWindow {
   /** Where it stands and its size, in px (two-way); null: it places itself. */
   readonly bounds = model<NaifWindowBounds | null>(null);
   /** The title bar's words, and the window's name. */
+  readonly title = input('');
+  /** UIStruct's name for {@link title}. */
   readonly heading = input('');
   /** Corner grips to resize it. */
   readonly resizable = input(true, { transform: booleanAttribute });
@@ -432,7 +426,7 @@ export class NaifWindow {
   readonly labels = input<Partial<NaifWindowLabels>>({});
   /** Each corner grip's name. Unset: "Resize (north-west)". */
   readonly resizeLabel = input<((corner: NaifWindowCorner) => string) | null>(null);
-  /** An icon before the heading. */
+  /** An icon before the title. */
   readonly icon: InputSignal<NaifIconKey | ''> = input<NaifIconKey | ''>('');
   /** Whatever the app knows the window by — a session id, the object it shows. The dock's chip template gets it. */
   readonly data = input<unknown>(null);
@@ -465,9 +459,27 @@ export class NaifWindow {
     closeHint: '',
     ...this.labels(),
   }));
-  protected readonly zIndex = computed(
-    () => `calc(var(--nf-z-popover) - ${1 + this.service.depth(this)})`,
-  );
+  /**
+   * The title as shown: `title`, else UIStruct's `heading`. The dock names
+   * its chip with it.
+   * @internal
+   */
+  readonly shownTitle = computed(() => this.title() || this.heading());
+  private readonly zOffset = signal(0);
+  /**
+   * The stacking offset it was last raised to (`NaifWindowService.raise()`):
+   * the shown window with the highest stands on top.
+   * @internal
+   */
+  readonly stackOffset = this.zOffset.asReadonly();
+  /** Under menus and tooltips, one step lower for each shown window over it. */
+  protected readonly zIndex = computed(() => {
+    const mine = this.zOffset();
+    const over = this.service
+      .windows()
+      .filter((w) => w !== this && w.open() && !w.minimized() && w.stackOffset() > mine).length;
+    return `calc(var(--nf-z-popover) - ${1 + over})`;
+  });
   /** Where it stands until told: a little in from the corner, a comfortable size. */
   private readonly fallback = signal<NaifWindowBounds>({ x: 80, y: 80, width: 720, height: 460 });
   /** Where it stands. */
@@ -490,10 +502,10 @@ export class NaifWindow {
         const active = this.doc.activeElement;
         if (!this.restoreTo && active instanceof HTMLElement && !this.host.contains(active))
           this.restoreTo = active;
-        this.service.raise(this);
+        this.raise();
         // Drawn in the page (documentation), it leaves the focus where it is.
         if (!this.inline())
-          afterNextRender(() => this.title()?.focus(), { injector: this.injector });
+          afterNextRender(() => this.titleBar()?.focus(), { injector: this.injector });
       });
     });
 
@@ -516,7 +528,7 @@ export class NaifWindow {
   private frame(): HTMLElement | null {
     return this.host.querySelector<HTMLElement>(':scope > .naif-window__frame');
   }
-  private title(): HTMLElement | null {
+  private titleBar(): HTMLElement | null {
     return this.host.querySelector<HTMLElement>('.naif-window__title');
   }
   protected resizeText(corner: NaifWindowCorner): string {
@@ -525,7 +537,7 @@ export class NaifWindow {
 
   /** Put the window over the others. */
   raise(): void {
-    this.service.raise(this);
+    this.zOffset.set(this.service.raise());
   }
 
   /** To the dock; the focus goes back to where it was. */
@@ -727,11 +739,11 @@ export class NaifWindow {
 }
 
 /**
- * What a dock chip shows when the heading is not enough — a status, an
+ * What a dock chip shows when the title is not enough — a status, an
  * icon, a count. The window is the context (UIStruct `strctWindowDockItem`):
  *
  *   <ng-template naifWindowDockItem let-w let-data="data">
- *     <naif-badge [status]="stateOf(data)">{{ w.heading() }}</naif-badge>
+ *     <naif-badge [status]="stateOf(data)">{{ w.title() }}</naif-badge>
  *   </ng-template>
  */
 @Directive({ selector: 'ng-template[naifWindowDockItem]' })
@@ -763,7 +775,7 @@ export class NaifWindowDockItem {}
             [ngTemplateOutletContext]="{ $implicit: w, window: w, data: w.data() }"
           />
         } @else {
-          {{ w.heading() }}
+          {{ w.shownTitle() }}
         }
       </button>
       <button
@@ -773,8 +785,8 @@ export class NaifWindowDockItem {}
         iconOnly
         icon="close"
         class="naif-window-dock__close"
-        [attr.aria-label]="closeText(w.heading())"
-        [naifTooltip]="closeText(w.heading())"
+        [attr.aria-label]="closeText(w.shownTitle())"
+        [naifTooltip]="closeText(w.shownTitle())"
         (click)="w.close()"
       ></button>
     </span>
@@ -806,12 +818,12 @@ export class NaifWindowDockItem {}
   ],
 })
 export class NaifWindowDock {
-  protected readonly service = inject(NaifWindows);
+  protected readonly service = inject(NaifWindowService);
   protected readonly text = inject(NAIF_TEXT);
   /** The dock's name. Empty: the words' "Minimized windows". */
   readonly label = input('');
   /** Each chip's × name. Unset: "Close APP01". */
-  readonly closeLabel = input<((heading: string) => string) | null>(null);
+  readonly closeLabel = input<((title: string) => string) | null>(null);
   /** Each chip's name, what restoring does. Unset: "Restore APP01". */
   readonly restoreLabel = input<((w: NaifWindow) => string) | null>(null);
   /** Who restores a window when its chip is pressed: the dock, or the app on `restoreRequest`. */
@@ -823,10 +835,10 @@ export class NaifWindowDock {
 
   protected restoreText(w: NaifWindow): string {
     const custom = this.restoreLabel();
-    return custom ? custom(w) : this.text.windowRestoreChip(w.heading());
+    return custom ? custom(w) : this.text.windowRestoreChip(w.shownTitle());
   }
-  protected closeText(heading: string): string {
-    return (this.closeLabel() ?? this.text.windowCloseChip)(heading);
+  protected closeText(title: string): string {
+    return (this.closeLabel() ?? this.text.windowCloseChip)(title);
   }
 
   protected onRestore(w: NaifWindow): void {

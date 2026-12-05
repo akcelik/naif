@@ -1,8 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NaifControlSizeDirective } from '@akcelik/naif/core';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
+import { NAIF_DP_DOW, NAIF_DP_DOW_FULL, NAIF_DP_MONTHS, naifDpPad } from './calendar';
 import { NaifDatepicker } from './datepicker';
 import { NaifDatetimePicker } from './datetime-picker';
 
@@ -65,6 +67,45 @@ function setup() {
     fixture.detectChanges();
   };
   return { fixture, el, input, button, panel, day, key, host: fixture.componentInstance };
+}
+
+@Component({
+  selector: 'app-sized-date',
+  imports: [NaifField, NaifDatepicker, NaifControlSizeDirective],
+  template: `<naif-field label="One"><naif-datepicker size="sm" /></naif-field>
+    <naif-field label="Two" size="lg"><naif-datepicker /></naif-field>
+    <div naifControlSize="lg">
+      <naif-field label="Three"><naif-datepicker /></naif-field>
+    </div>`,
+})
+class SizedDate {}
+
+@Component({
+  selector: 'app-sized-datetime',
+  imports: [NaifField, NaifDatetimePicker, NaifControlSizeDirective],
+  template: `<naif-field label="One"><naif-datetime-picker size="sm" /></naif-field>
+    <naif-field label="Two" size="lg"><naif-datetime-picker /></naif-field>
+    <div naifControlSize="lg">
+      <naif-field label="Three"><naif-datetime-picker /></naif-field>
+    </div>`,
+})
+class SizedDatetime {}
+
+/** UIStruct's English names, given back to a picker in another language. */
+@Component({
+  imports: [NaifDatepicker],
+  template: `<naif-datepicker
+    inline
+    value="2026-03-04"
+    [monthNames]="months"
+    [weekdayNames]="dow"
+    [weekdayNamesFull]="full"
+  />`,
+})
+class Named {
+  months = NAIF_DP_MONTHS;
+  dow = NAIF_DP_DOW;
+  full = NAIF_DP_DOW_FULL;
 }
 
 describe('NaifDatepicker', () => {
@@ -273,5 +314,33 @@ describe('The date pickers with a reason (R-37)', () => {
     const { lists } = reasoned();
     expect(lists.length).toBe(2);
     expect(lists.every((list) => list.disabled)).toBe(true);
+  });
+
+  it('takes UIStruct’s size: its own wins, else the field’s, else one round it', () => {
+    const fixture = TestBed.createComponent(SizedDate);
+    fixture.detectChanges();
+    const fields = (fixture.nativeElement as HTMLElement).querySelectorAll('naif-field');
+    expect([...fields].map((f) => f.getAttribute('data-naif-size'))).toEqual(['sm', 'lg', 'lg']);
+  });
+
+  it('the datetime picker takes UIStruct’s size the same way', () => {
+    const fixture = TestBed.createComponent(SizedDatetime);
+    fixture.detectChanges();
+    const fields = (fixture.nativeElement as HTMLElement).querySelectorAll('naif-field');
+    expect([...fields].map((f) => f.getAttribute('data-naif-size'))).toEqual(['sm', 'lg', 'lg']);
+  });
+
+  it('UIStruct’s names and pad: the words a picker takes for its own', () => {
+    expect(naifDpPad(4)).toBe('04');
+    expect(naifDpPad(12)).toBe('12');
+    expect(NAIF_DP_MONTHS.length).toBe(12);
+    const fixture = TestBed.createComponent(Named);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const heads = Array.from(el.querySelectorAll('[role="columnheader"]'));
+    expect(heads.map((h) => h.textContent?.trim())).toEqual(NAIF_DP_DOW);
+    expect(heads[0].getAttribute('aria-label')).toBe('Sunday');
+    const title = el.querySelector('.naif-calendar__head')?.textContent ?? '';
+    expect(NAIF_DP_MONTHS.some((m) => title.includes(m))).toBe(true);
   });
 });

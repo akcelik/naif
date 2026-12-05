@@ -8,6 +8,8 @@ export type { NaifStatus, NaifStatusExtra, NaifThresholds } from './status';
 export { NAIF_STALE } from './stale';
 
 export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
+export { naifCheckHostInputs, naifCheckHostDisplay } from './host-check';
+export { type NaifTextPart, naifTextOverlay as ɵnaifTextOverlay } from './text-overlay';
 export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';
 export {
   NaifEditGroup as ɵNaifEditGroup,

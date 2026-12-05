@@ -135,6 +135,12 @@ function moment(at: Date): { short: string; full: string } {
             '—',
             'Bileşenler için; update() ve detach()',
           ],
+          [
+            'naifShowTooltip(host, text, position?, doc?)',
+            '{ id, dispose } | null',
+            '—',
+            'UIStruct adı; ipucunu gecikmesiz gösterir, dispose() kaldırır',
+          ],
           ['NAIF_TOOLTIP_STYLES', 'string', '—', 'Görünüş; naif-tooltip--inline belge için'],
           ['--nf-delay-tooltip', 'token', '400ms', 'Açılma gecikmesi'],
           ['--nf-tooltip-max-w', 'token', '280px', 'En fazla genişlik'],

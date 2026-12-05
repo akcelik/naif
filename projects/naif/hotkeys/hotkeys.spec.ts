@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NaifHotkeys, NaifHotkeysHelp } from './hotkeys';
+import { NaifHotkeysService, NaifHotkeysHelp } from './hotkeys';
 
 function key(init: KeyboardEventInit & { key: string }, target?: HTMLElement): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
@@ -13,9 +13,9 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   await fixture.whenStable();
 }
 
-describe('NaifHotkeys', () => {
+describe('NaifHotkeysService', () => {
   it('fires on its combo, mod is Ctrl and ⌘ both, and the dispose takes it back', () => {
-    const hotkeys = TestBed.inject(NaifHotkeys);
+    const hotkeys = TestBed.inject(NaifHotkeysService);
     let fired = 0;
     const dispose = hotkeys.register({
       combo: 'mod+k',
@@ -33,7 +33,7 @@ describe('NaifHotkeys', () => {
   });
 
   it('counts Shift: Ctrl+Shift+K is not Ctrl+K', () => {
-    const hotkeys = TestBed.inject(NaifHotkeys);
+    const hotkeys = TestBed.inject(NaifHotkeysService);
     let plain = 0;
     let shifted = 0;
     const d1 = hotkeys.register({ combo: 'ctrl+k', description: 'Plain', handler: () => plain++ });
@@ -51,7 +51,7 @@ describe('NaifHotkeys', () => {
   });
 
   it('a plain key waits while typing; a combo with a modifier does not', () => {
-    const hotkeys = TestBed.inject(NaifHotkeys);
+    const hotkeys = TestBed.inject(NaifHotkeysService);
     let plain = 0;
     let mod = 0;
     const d1 = hotkeys.register({ combo: 'g', description: 'Go', handler: () => plain++ });
@@ -69,7 +69,7 @@ describe('NaifHotkeys', () => {
   });
 
   it('leaves alone a key something else already took', () => {
-    const hotkeys = TestBed.inject(NaifHotkeys);
+    const hotkeys = TestBed.inject(NaifHotkeysService);
     let fired = 0;
     const dispose = hotkeys.register({ combo: 'g', description: 'Go', handler: () => fired++ });
     const taken = new KeyboardEvent('keydown', { key: 'g', bubbles: true, cancelable: true });
@@ -92,7 +92,7 @@ describe('NaifHotkeysHelp', () => {
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
     const dialog = () => el.querySelector('dialog')!;
-    return { fixture, el, dialog, hotkeys: TestBed.inject(NaifHotkeys) };
+    return { fixture, el, dialog, hotkeys: TestBed.inject(NaifHotkeysService) };
   }
 
   it('registers ?, opens on it, and lists the hotkeys by group with their keys', async () => {
@@ -165,7 +165,7 @@ describe('NaifHotkeysHelp', () => {
     fixture.componentRef.setInput('emptyText', 'Kısayol yok.');
     await settle(fixture);
     const el = fixture.nativeElement as HTMLElement;
-    const hotkeys = TestBed.inject(NaifHotkeys);
+    const hotkeys = TestBed.inject(NaifHotkeysService);
     expect(el.querySelector('dialog')!.hasAttribute('open')).toBe(true);
     expect(el.querySelector('h2')!.textContent).toBe('Kısayollar');
     expect(hotkeys.hotkeys().length).toBe(0);
@@ -179,7 +179,7 @@ describe('NaifHotkeysHelp', () => {
   it('gives its key back when it goes', async () => {
     const fixture = TestBed.createComponent(NaifHotkeysHelp);
     await settle(fixture);
-    const hotkeys = TestBed.inject(NaifHotkeys);
+    const hotkeys = TestBed.inject(NaifHotkeysService);
     expect(hotkeys.hotkeys().map((h) => h.combo)).toEqual(['shift+?']);
     fixture.destroy();
     expect(hotkeys.hotkeys().length).toBe(0);

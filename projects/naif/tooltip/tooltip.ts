@@ -19,7 +19,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { NaifLayer, type NaifPlacement, type NaifSide } from '@akcelik/naif/overlay';
+import { NaifLayer, naifPlace, type NaifPlacement, type NaifSide } from '@akcelik/naif/overlay';
 
 /**
  * The tooltip's look (spec §17): inverse ink — the primary text colour as
@@ -599,4 +599,81 @@ export function injectNaifTooltip(
   });
   inject(DestroyRef).onDestroy(() => handle?.detach());
   return tips.id;
+}
+
+/** The look of a tooltip raised by `naifShowTooltip`, read from the tokens as the shared one's. */
+const SHOWN_LOOK: Readonly<Record<string, string>> = {
+  position: 'fixed',
+  inset: 'auto',
+  'z-index': 'var(--nf-z-tooltip)',
+  'box-sizing': 'border-box',
+  'max-width': 'var(--nf-tooltip-max-w)',
+  margin: '0',
+  padding: '4px 8px',
+  border: '0',
+  'border-radius': '0',
+  // Under forced colours a transparent outline is drawn: the edge the ink was.
+  outline: '1px solid transparent',
+  background: 'var(--nf-text-primary)',
+  color: 'var(--nf-text-inverse)',
+  font: 'var(--nf-type-small)',
+  'letter-spacing': 'var(--nf-type-small-tracking)',
+  'text-align': 'start',
+  'overflow-wrap': 'break-word',
+  'pointer-events': 'none',
+};
+
+let shownTooltips = 0;
+
+/**
+ * Raises a tooltip beside `host` at once and returns the handle that takes
+ * it down (UIStruct `strctShowTooltip`): for a component that shows and
+ * hides its own words — a reason on its own host, where a `naifTooltip`
+ * there would be a second one. Empty `text`: nothing, and `null`.
+ *
+ *   const tip = naifShowTooltip(el, 'Requires Compute Operator role', 'bottom');
+ *   el.setAttribute('aria-describedby', tip.id);   …   tip.dispose();
+ *
+ * It looks as `naifTooltip`'s does — inverse ink, 12/400, at most 280 px —
+ * on the side asked, turned at the edge of the screen, in the anchor's
+ * theme, language and direction; in an open dialog it stands inside it.
+ * Unlike the shared tooltip it waits for no delay and follows no pointer:
+ * the caller shows it, links it (`aria-describedby`) and disposes of it.
+ * Prefer `naifTooltip` or `NaifTooltips.attach`, which do all of that.
+ */
+export function naifShowTooltip(
+  host: HTMLElement,
+  text: string,
+  position: NaifTooltipPosition = 'top',
+  doc: Document = host.ownerDocument,
+): { id: string; dispose: () => void } | null {
+  if (!text) return null;
+  const view = doc.defaultView;
+  const el = doc.createElement('span');
+  const id = `naif-tooltip-shown-${++shownTooltips}`;
+  el.id = id;
+  el.className = 'naif-tooltip';
+  el.setAttribute('role', 'tooltip');
+  el.textContent = text;
+  for (const [name, value] of Object.entries(SHOWN_LOOK)) el.style.setProperty(name, value);
+  // In <body> it inherits nothing from the anchor's corner of the page.
+  const style = view?.getComputedStyle(host);
+  if (style?.colorScheme) el.style.setProperty('color-scheme', style.colorScheme);
+  const lang = host.closest('[lang]')?.getAttribute('lang');
+  if (lang) el.setAttribute('lang', lang);
+  const rtl = style?.direction === 'rtl';
+  el.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+  (host.closest('dialog[open]') ?? doc.body).appendChild(el);
+  const box = host.getBoundingClientRect();
+  const placed = naifPlace(
+    box,
+    { width: el.offsetWidth, height: el.offsetHeight },
+    { width: view?.innerWidth ?? 0, height: view?.innerHeight ?? 0 },
+    { side: SIDES[position] ?? 'above', align: 'center', offset: 6 },
+    rtl,
+  );
+  el.style.setProperty('top', `${placed.top}px`);
+  el.style.setProperty('left', `${placed.left}px`);
+  el.setAttribute('data-naif-side', placed.side);
+  return { id, dispose: () => el.remove() };
 }

@@ -198,6 +198,22 @@ const NETWORKS: NaifCascadeOption[] = [
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Üç boy"
+        description="Boyu kontrolün kendisi taşır: size verilince alan onunla çizilir; verilmezse alanın ya da çevresindeki naifControlSize'ın boyu geçer."
+      >
+        <ng-template>
+          <div class="grid">
+            @for (z of dateSizes; track z.size) {
+              <naif-field [label]="z.label">
+                <naif-datepicker [size]="z.size" [formControl]="z.control" />
+              </naif-field>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifDatepicker"
         [rows]="[
@@ -208,6 +224,12 @@ const NETWORKS: NaifCascadeOption[] = [
           ['weekdayNamesFull', 'string[] | null', 'Intl', 'Sütun başlığının okunan adı'],
           ['prevMonthLabel / nextMonthLabel', 'string', 'Previous / Next month', 'Ay butonları'],
           ['openLabel', 'string', 'Open calendar', 'Takvim butonunun adı'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           [
             'disabledReason',
@@ -217,6 +239,13 @@ const NETWORKS: NaifCascadeOption[] = [
           ],
           ['inline', 'boolean', 'false', 'Takvimi yerinde açık çizer; belge ve test'],
           ['toggle() / close() / pick(iso)', '—', '—', 'Sayfadan açar, kapatır, seçer'],
+          [
+            'NAIF_DP_MONTHS · NAIF_DP_DOW · NAIF_DP_DOW_FULL',
+            'string[]',
+            '—',
+            'UIStruct’ın İngilizce ay ve gün adları; monthNames ve weekdayNames’e verilir',
+          ],
+          ['naifDpPad(n)', 'string', '—', 'İki haneye doldurur: 4 → 04'],
         ]"
       />
     </section>
@@ -287,6 +316,12 @@ const NETWORKS: NaifCascadeOption[] = [
           ['hourLabel / minuteLabel', 'string', 'Hour / Minute', 'İki seçimin adı'],
           ['placeholder', 'string', 'Select a date', 'Boşken'],
           ['weekStart · monthNames · …', '—', 'Intl', 'Datepicker ile aynı'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           [
             'disabledReason',
@@ -440,6 +475,12 @@ const NETWORKS: NaifCascadeOption[] = [
           ['clearable', 'boolean', 'false', 'Değeri boşaltan ×'],
           ['emptyText', 'string', 'No items', 'Düğüm yokken panelin satırı'],
           ['clearLabel', 'string', 'Clear selection', '×’in adı'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           [
             'disabledReason',
@@ -448,6 +489,12 @@ const NETWORKS: NaifCascadeOption[] = [
             'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
           ],
           ['inline', 'boolean', 'false', 'Paneli yerinde açık çizer; belge ve test'],
+          [
+            'openPanel() / closePanel() / toggle()',
+            '—',
+            '—',
+            'Sayfadan açar ve kapatır; kapalıyken ya da yerinde çizilmişken açmaz',
+          ],
         ]"
       />
     </section>
@@ -609,6 +656,11 @@ const NETWORKS: NaifCascadeOption[] = [
 export class PickerSection {
   protected readonly maintenance = new FormControl('2026-12-08');
   protected readonly expires = new FormControl('');
+  protected readonly dateSizes = (['sm', 'md', 'lg'] as const).map((size) => ({
+    size,
+    label: `Window starts · ${size === 'sm' ? 'small' : size === 'md' ? 'medium' : 'large'}`,
+    control: new FormControl('2026-12-08'),
+  }));
   protected readonly dates = states(
     'Window starts',
     '',

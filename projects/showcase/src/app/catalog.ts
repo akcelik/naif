@@ -123,7 +123,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifField NaifInput naif-field input[naif-input] NaifControlSizeDirective naifControlSize NaifCopy NaifReadonly input copy alan metin',
+    keys: 'NaifField NaifInput naif-field input[naif-input] NaifControlSizeDirective naifControlSize naifCheckHostInputs naifCheckHostDisplay NaifCopy NaifReadonly input copy alan metin',
   },
   {
     name: 'Select',
@@ -187,7 +187,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifDatepicker naif-datepicker strct-datepicker date picker calendar tarih takvim gün',
+    keys: 'NaifDatepicker naif-datepicker NAIF_DP_MONTHS NAIF_DP_DOW NAIF_DP_DOW_FULL naifDpPad strct-datepicker date picker calendar tarih takvim gün',
   },
   {
     name: 'Datetime picker',
@@ -355,7 +355,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifModal NaifModalFooter NaifModalContent NaifModalSize NaifModalCloseReason NaifConfirmService NaifConfirmOutlet NaifConfirmDialog naif-confirm-outlet naif-modal naif-modal-footer naifModalFooter naifModalContent strct-modal dialog confirm onay pencere',
+    keys: 'NaifModal NaifModalFooter NaifModalContent NaifModalSize NaifModalCloseReason NaifConfirmService NaifConfirmRequest NaifConfirmOutlet NaifConfirmDialog naif-confirm-outlet naif-modal naif-modal-footer naifModalFooter naifModalContent strct-modal dialog confirm onay pencere',
   },
   {
     name: 'Wizard',
@@ -371,7 +371,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifToastService NaifToastItem NaifToast NaifToastOptions NaifToastType NaifToastOutlet NaifToastDefaults provideNaifToastDefaults naif-toast naif-toast-outlet StrctToastService notification snackbar bildirim',
+    keys: 'NaifToastService NaifAnnouncer NaifToastItem NaifToast NaifToastOptions NaifToastType NaifToastOutlet NaifToastDefaults provideNaifToastDefaults naif-toast naif-toast-outlet StrctToastService notification snackbar bildirim',
   },
   {
     name: 'Tooltip',
@@ -379,7 +379,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifTooltip NaifTooltips naifTooltip disabledReason hint ipucu',
+    keys: 'NaifTooltip NaifTooltips naifShowTooltip naifTooltip disabledReason hint ipucu',
   },
   // Layers from UIStruct (K-52).
   {
@@ -428,7 +428,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2b',
     progress: 'done',
     path: '/katmanlar',
-    keys: 'NaifHotkeys NaifHotkeysHelp NaifHotkey naif-hotkeys-help StrctHotkeysService shortcuts keyboard kısayol klavye',
+    keys: 'NaifHotkeysService NaifHotkeysHelp NaifHotkey naif-hotkeys-help StrctHotkeysService shortcuts keyboard kısayol klavye',
   },
   {
     name: 'App shell',
@@ -532,7 +532,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifStack NaifStackItem naif-stack naif-stack-item strct-stack description list key value yığın ad değer tanım listesi',
+    keys: 'NaifStack NaifStackItem naif-stack naif-stack-item naifStackItem strct-stack description list key value yığın ad değer tanım listesi',
   },
   {
     name: 'Section menu',
@@ -572,7 +572,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifWindow NaifWindowDock NaifWindowDockItem NaifWindows NaifWindowBounds naif-window naif-window-dock strct-window console dock minimize maximize pencere rıhtım konsol küçült',
+    keys: 'NaifWindow NaifWindowDock NaifWindowDockItem NaifWindowService NaifWindowBounds naif-window naif-window-dock strct-window console dock minimize maximize pencere rıhtım konsol küçült',
   },
   {
     name: 'Chat',
@@ -764,7 +764,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'NaifLedger naif-ledger activity events log audit olay günlük',
+    keys: 'NaifLedger naif-ledger NaifTextPart activity events log audit olay günlük',
   },
   {
     name: 'State comparison',
@@ -910,7 +910,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifKnob naif-knob dial rotary range slider düğme kadran',
+    keys: 'NaifKnob NaifKnobStatus naif-knob dial rotary range slider düğme kadran',
   },
   {
     name: 'Rating',

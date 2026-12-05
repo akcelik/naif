@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifStateEquals, naifStateEquals } from './state-compare-model';
 import { NaifStateCompare, NaifStateProperty } from './state-compare';
-import { NAIF_STATE_COMPARE_TEXT_EN, provideNaifStateCompareText } from './state-compare-text';
+import { provideNaifStateCompareText } from './state-compare-text';
 
 // Today: a time of today is said as HH:mm alone; another day's carries its day (R-40).
 const TODAY = new Date();
@@ -516,12 +516,9 @@ describe('NaifStateCompare', () => {
     const { el } = await setup(undefined, [
       provideNaifStateCompareText({
         lang: 'tr',
-        columns: { ...NAIF_STATE_COMPARE_TEXT_EN.columns, property: 'Özellik', status: 'Durum' },
+        columns: { property: 'Özellik', status: 'Durum' },
         inSync: 'Eşit',
-        terms: {
-          ...NAIF_STATE_COMPARE_TEXT_EN.terms,
-          configured: 'what the controller has applied',
-        },
+        terms: { configured: 'what the controller has applied' },
       }),
     ]);
     expect(el.querySelector('naif-state-compare')?.getAttribute('lang')).toBe('tr');

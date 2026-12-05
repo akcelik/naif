@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import { type NaifTextPart, ɵnaifTextOverlay } from '@akcelik/naif/core';
 
 /**
  * The shell's own words — the navigator's tools, the taskbar and its panel,
@@ -95,6 +96,6 @@ export const NAIF_SHELL_TEXT = new InjectionToken<NaifShellText>('NAIF_SHELL_TEX
 });
 
 /** The shell's words in the app's language; what is not given stays English. */
-export function provideNaifShellText(text: Partial<NaifShellText>): Provider {
-  return { provide: NAIF_SHELL_TEXT, useValue: { ...NAIF_SHELL_TEXT_EN, ...text } };
+export function provideNaifShellText(text: NaifTextPart<NaifShellText>): Provider {
+  return { provide: NAIF_SHELL_TEXT, useValue: ɵnaifTextOverlay(NAIF_SHELL_TEXT_EN, text) };
 }

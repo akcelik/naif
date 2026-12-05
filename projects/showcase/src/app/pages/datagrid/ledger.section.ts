@@ -325,7 +325,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
           ['rowState', '(entry) => hover', '—', 'Belge için sabit hâl'],
           [
             'words',
-            '{ lang?, columns?, states?, units? } | null',
+            'NaifTextPart<NaifLedgerText> | null',
             'null',
             'Yalnız bu ledger’ın sözleri; verilmeyen sağlanandan gelir (görev paneli)',
           ],
@@ -334,7 +334,7 @@ const PANEL: NaifLedgerColumn[] = ['event', 'object', 'result', 'at'];
             'provideNaifLedgerText(text)',
             'Provider',
             'İngilizce',
-            'Partial<NaifLedgerText>: lang, columns, states, units; verilmeyen İngilizce kalır',
+            'NaifTextPart<NaifLedgerText>: lang, columns, states, units; bir grubun verilmeyen sözü de İngilizce kalır',
           ],
           [
             'naifLedgerDays({ locale, now })',

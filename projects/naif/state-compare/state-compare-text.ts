@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import { type NaifTextPart, ɵnaifTextOverlay } from '@akcelik/naif/core';
 
 /**
  * The state comparison's own words — its columns, the states, the actions,
@@ -107,16 +108,9 @@ export const NAIF_STATE_COMPARE_TEXT = new InjectionToken<NaifStateCompareText>(
  * stays English (K-64). A group given (`columns`, `summary`, `terms`) is
  * laid over English key by key.
  */
-export function provideNaifStateCompareText(text: Partial<NaifStateCompareText>): Provider {
-  const en = NAIF_STATE_COMPARE_TEXT_EN;
+export function provideNaifStateCompareText(text: NaifTextPart<NaifStateCompareText>): Provider {
   return {
     provide: NAIF_STATE_COMPARE_TEXT,
-    useValue: {
-      ...en,
-      ...text,
-      columns: { ...en.columns, ...text.columns },
-      summary: { ...en.summary, ...text.summary },
-      terms: { ...en.terms, ...text.terms },
-    } satisfies NaifStateCompareText,
+    useValue: ɵnaifTextOverlay(NAIF_STATE_COMPARE_TEXT_EN, text),
   };
 }

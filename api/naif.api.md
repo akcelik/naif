@@ -67,6 +67,7 @@ export * from "@akcelik/naif/signpost";
 export * from "@akcelik/naif/command-palette";
 export * from "@akcelik/naif/tour";
 export * from "@akcelik/naif/hotkeys";
+export * from "@akcelik/naif/announcer";
 export * from "@akcelik/naif/validation";
 export * from "@akcelik/naif/datepicker";
 export * from "@akcelik/naif/time-range";
@@ -217,6 +218,16 @@ export declare class NaifAlertBar {
     readonly dismissed: import("@angular/core").OutputEmitterRef<NaifAlertBarItem>;
     readonly shown: import("@angular/core").OutputEmitterRef<NaifAlertBarItem>;
     constructor();
+}
+```
+
+## @akcelik/naif/announcer
+
+```ts
+export declare class NaifAnnouncer implements OnDestroy {
+    constructor();
+    announce(message: string, politeness?: 'polite' | 'assertive'): void;
+    ngOnDestroy(): void;
 }
 ```
 
@@ -655,7 +666,7 @@ export interface NaifChartText {
 }
 export declare const NAIF_CHART_TEXT_EN: NaifChartText;
 export declare const NAIF_CHART_TEXT: InjectionToken<NaifChartText>;
-export declare function provideNaifChartText(text: Partial<NaifChartText>): Provider;
+export declare function provideNaifChartText(text: NaifTextPart<NaifChartText>): Provider;
 @Directive
   selector: "[naifChartState]"
 export declare class NaifChartState {
@@ -1326,12 +1337,14 @@ export declare class NaifCode {
 export declare const NAIF_COLOR_SWATCHES: readonly string[];
 @Component
   selector: "naif-color-picker"
+  input size
   input swatches
   input placeholder
   input disabled
   input disabledReason
   input inline
 export declare class NaifColorPicker extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly swatches: import("@angular/core").InputSignal<readonly string[]>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1340,7 +1353,9 @@ export declare class NaifColorPicker extends NaifFieldControl implements Control
     readonly value: import("@angular/core").WritableSignal<string>;
     readonly open: import("@angular/core").Signal<boolean>;
     constructor();
+    toggle(): void;
     close(returnFocus?: boolean): void;
+    pick(color: string): void;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -1541,6 +1556,9 @@ export interface NaifConfirmOptions {
     opener?: HTMLElement | null;
     colorScheme?: 'light' | 'dark';
 }
+export interface NaifConfirmRequest extends NaifConfirmOptions {
+    resolve(ok: boolean): void;
+}
 @Component
   selector: "naif-confirm"
   input options required
@@ -1568,7 +1586,7 @@ export interface NaifConfirmRef {
     close(): void;
 }
 export declare class NaifConfirmService {
-    readonly active: Signal<NaifConfirmOptions | null>;
+    readonly active: Signal<NaifConfirmRequest | null>;
     confirm(options: NaifConfirmOptions): Promise<boolean>;
     settle(result: boolean): void;
     open(options: NaifConfirmOptions): NaifConfirmRef;
@@ -1623,6 +1641,11 @@ export interface NaifThresholds {
     critical?: number;
 }
 export declare const NAIF_STALE: InjectionToken<Signal<boolean>>;
+export declare function naifCheckHostInputs(host: HTMLElement, selector: string, owns: Record<string, string>): void;
+export declare function naifCheckHostDisplay(host: HTMLElement, selector: string, expected: string): void;
+export type NaifTextPart<T> = T extends ((...args: never[]) => unknown) ? T : T extends readonly unknown[] ? T : T extends object ? {
+    [K in keyof T]?: NaifTextPart<T[K]>;
+} : T;
 export type NaifControlSize = 'sm' | 'md' | 'lg';
 export declare function naifControlHeight(size: NaifControlSize): string;
 export declare function naifIconSize(size: NaifControlSize): string;
@@ -1878,7 +1901,7 @@ export interface NaifDatagridText extends NaifDatagridLabels {
 }
 export declare const NAIF_DATAGRID_TEXT_EN: NaifDatagridText;
 export declare const NAIF_DATAGRID_TEXT: InjectionToken<NaifDatagridText>;
-export declare function provideNaifDatagridText(text: Partial<NaifDatagridText>): Provider;
+export declare function provideNaifDatagridText(text: NaifTextPart<NaifDatagridText>): Provider;
 export type NaifDatagridEmptyReason = 'empty' | 'no-match';
 export interface NaifDatagridEmptyContext {
     $implicit: NaifDatagridEmptyReason;
@@ -2188,6 +2211,7 @@ export declare class NaifDatagrid<T = any> {
 ```ts
 @Component
   selector: "naif-datepicker"
+  input size
   input placeholder
   input monthNames
   input weekdayNames
@@ -2200,6 +2224,7 @@ export declare class NaifDatagrid<T = any> {
   input disabledReason
   input inline
 export declare class NaifDatepicker extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly monthNames: import("@angular/core").InputSignal<readonly string[] | null>;
     readonly weekdayNames: import("@angular/core").InputSignal<readonly string[] | null>;
@@ -2225,6 +2250,7 @@ export declare class NaifDatepicker extends NaifFieldControl implements ControlV
 }
 @Component
   selector: "naif-datetime-picker"
+  input size
   input placeholder
   input minuteStep
   input monthNames
@@ -2240,6 +2266,7 @@ export declare class NaifDatepicker extends NaifFieldControl implements ControlV
   input disabledReason
   input inline
 export declare class NaifDatetimePicker extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly minuteStep: import("@angular/core").InputSignal<number>;
     readonly monthNames: import("@angular/core").InputSignal<readonly string[] | null>;
@@ -2264,6 +2291,10 @@ export declare class NaifDatetimePicker extends NaifFieldControl implements Cont
     registerOnTouched(fn: () => void): void;
     setDisabledState(disabled: boolean): void;
 }
+export declare const naifDpPad: (n: number) => string;
+export declare const NAIF_DP_MONTHS: string[];
+export declare const NAIF_DP_DOW: string[];
+export declare const NAIF_DP_DOW_FULL: string[];
 ```
 
 ## @akcelik/naif/description-list
@@ -2646,7 +2677,7 @@ export interface NaifEmptyStateText {
 }
 export declare const NAIF_EMPTY_STATE_TEXT_EN: NaifEmptyStateText;
 export declare const NAIF_EMPTY_STATE_TEXT: InjectionToken<NaifEmptyStateText>;
-export declare function provideNaifEmptyStateText(text: Partial<NaifEmptyStateText>): Provider;
+export declare function provideNaifEmptyStateText(text: NaifTextPart<NaifEmptyStateText>): Provider;
 export type NaifEmptyVariant = 'empty' | 'denied' | 'error' | 'notfound' | 'loading';
 export type NaifEmptyVariantExtra = 'no-match' | 'refreshing' | 'partial' | 'stale';
 export interface NaifProblem {
@@ -3161,7 +3192,7 @@ export interface NaifHotkey {
     group?: string;
     handler: (event: KeyboardEvent) => void;
 }
-export declare class NaifHotkeys implements OnDestroy {
+export declare class NaifHotkeysService implements OnDestroy {
     readonly hotkeys: import("@angular/core").Signal<NaifHotkey[]>;
     constructor();
     register(hotkey: NaifHotkey): () => void;
@@ -3575,11 +3606,13 @@ export declare const NAIF_MASKS: {
 export declare function naifMask(raw: string, mask: string, uppercase?: boolean): string;
 @Component
   selector: "naif-input-mask"
+  input size
   input mask required
   input placeholder
   input uppercase
   input disabled
 export declare class NaifInputMask extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly mask: import("@angular/core").InputSignal<string>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly uppercase: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -3640,12 +3673,15 @@ export declare class NaifKbd {
 ## @akcelik/naif/knob
 
 ```ts
+export type NaifKnobStatus = 'accent' | 'success' | 'warning' | 'critical';
 @Component
   selector: "naif-knob"
   input min
   input max
   input step
   input size
+  input thickness
+  input status
   input label
   input disabled
 export declare class NaifKnob extends NaifFieldControl implements ControlValueAccessor {
@@ -3653,6 +3689,8 @@ export declare class NaifKnob extends NaifFieldControl implements ControlValueAc
     readonly max: import("@angular/core").InputSignal<number>;
     readonly step: import("@angular/core").InputSignal<number>;
     readonly size: import("@angular/core").InputSignal<number>;
+    readonly thickness: import("@angular/core").InputSignal<number>;
+    readonly status: import("@angular/core").InputSignal<NaifKnobStatus>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<number>;
@@ -3694,7 +3732,7 @@ export interface NaifLedgerText {
 }
 export declare const NAIF_LEDGER_TEXT_EN: NaifLedgerText;
 export declare const NAIF_LEDGER_TEXT: InjectionToken<NaifLedgerText>;
-export declare function provideNaifLedgerText(text: Partial<NaifLedgerText>): Provider;
+export declare function provideNaifLedgerText(text: NaifTextPart<NaifLedgerText>): Provider;
 export declare function naifLedgerDays(options?: {
     locale?: string;
     now?: Date;
@@ -3725,26 +3763,21 @@ interface EntryView {
   input rowState
   input words
 export declare class NaifLedger {
-    readonly entries: import("@angular/core").InputSignal<readonly NaifLedgerEntry[]>;
-    readonly ariaLabel: import("@angular/core").InputSignal<string>;
-    readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
-    readonly noun: import("@angular/core").InputSignal<string>;
-    readonly empty: import("@angular/core").InputSignal<string>;
-    readonly columns: import("@angular/core").InputSignal<readonly NaifLedgerColumn[]>;
+    readonly entries: InputSignal<readonly NaifLedgerEntry[]>;
+    readonly ariaLabel: InputSignal<string>;
+    readonly ariaLabelledby: InputSignal<string>;
+    readonly noun: InputSignal<string>;
+    readonly empty: InputSignal<string>;
+    readonly columns: InputSignal<readonly NaifLedgerColumn[]>;
     readonly days: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly now: import("@angular/core").InputSignal<Date | null>;
+    readonly now: InputSignal<Date | null>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
-    readonly maxHeight: import("@angular/core").InputSignal<string>;
-    readonly minWidth: import("@angular/core").InputSignal<string>;
-    readonly rowState: import("@angular/core").InputSignal<((entry: NaifLedgerEntry) => string | null | undefined) | null>;
-    readonly words: import("@angular/core").InputSignal<{
-        lang?: string;
-        columns?: Partial<NaifLedgerText["columns"]>;
-        states?: Partial<NaifLedgerText["states"]>;
-        units?: Partial<NaifLedgerText["units"]>;
-    } | null>;
+    readonly fixedHeader: InputSignal<boolean | "auto">;
+    readonly maxHeight: InputSignal<string>;
+    readonly minWidth: InputSignal<string>;
+    readonly rowState: InputSignal<((entry: NaifLedgerEntry) => string | null | undefined) | null>;
+    readonly words: InputSignal<NaifTextPart<NaifLedgerText> | null>;
     constructor();
 }
 ```
@@ -4056,6 +4089,7 @@ export declare class NaifMarkdownToken {
   input tokens
   input breaks
   input newTabLabel
+  input inheritedTokens
   output navigate
 export declare class NaifMarkdown {
     readonly source: import("@angular/core").InputSignal<string>;
@@ -4066,6 +4100,7 @@ export declare class NaifMarkdown {
     readonly tokens: import("@angular/core").InputSignal<NaifMdTokenizer | null>;
     readonly breaks: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly newTabLabel: import("@angular/core").InputSignal<string>;
+    readonly inheritedTokens: import("@angular/core").InputSignal<readonly NaifMarkdownToken[]>;
     readonly navigate: import("@angular/core").OutputEmitterRef<string>;
 }
 ```
@@ -4311,7 +4346,7 @@ export declare class NaifMetricTile {
 export type NaifModalSize = 'sm' | 'md' | 'lg' | 'xl';
 export type NaifModalCloseReason = 'escape' | 'close-button' | 'scrim' | 'cancel' | 'action' | 'api';
 @Directive
-  selector: "ng-template[naifModalContent]"
+  selector: "[naifModalContent]"
 export declare class NaifModalContent {
 }
 @Component
@@ -5191,7 +5226,7 @@ export interface NaifShellText {
 }
 export declare const NAIF_SHELL_TEXT_EN: NaifShellText;
 export declare const NAIF_SHELL_TEXT: InjectionToken<NaifShellText>;
-export declare function provideNaifShellText(text: Partial<NaifShellText>): Provider;
+export declare function provideNaifShellText(text: NaifTextPart<NaifShellText>): Provider;
 export type NaifTaskState = 'running' | 'done' | 'failed';
 export interface NaifTask {
     readonly id: number;
@@ -5597,11 +5632,12 @@ export declare class NaifResizeHandle {
 export declare class NaifStack {
 }
 @Component
-  selector: "div[naif-stack-item]"
+  selector: "div[naif-stack-item], div[naifStackItem], naif-stack-item"
   input label required
   content *
 export declare class NaifStackItem {
     readonly label: import("@angular/core").InputSignal<string>;
+    constructor();
 }
 ```
 
@@ -5723,7 +5759,7 @@ export interface NaifStateCompareText {
 }
 export declare const NAIF_STATE_COMPARE_TEXT_EN: NaifStateCompareText;
 export declare const NAIF_STATE_COMPARE_TEXT: InjectionToken<NaifStateCompareText>;
-export declare function provideNaifStateCompareText(text: Partial<NaifStateCompareText>): Provider;
+export declare function provideNaifStateCompareText(text: NaifTextPart<NaifStateCompareText>): Provider;
 export interface NaifStateProperty<V = unknown> {
     id?: NaifDatagridId;
     name: string;
@@ -6373,9 +6409,6 @@ export interface NaifAlertBarLabels {
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
-type NaifTextPart<T> = T extends ((...args: never[]) => unknown) ? T : T extends readonly unknown[] ? T : T extends object ? {
-    [K in keyof T]?: NaifTextPart<T[K]>;
-} : T;
 export type NaifTextOverrides = NaifTextPart<NaifText>;
 export declare function provideNaifText(text: NaifTextOverrides): Provider;
 export interface NaifMoment {
@@ -6697,6 +6730,10 @@ export declare class NaifTooltip {
     constructor();
 }
 export declare function injectNaifTooltip(anchor: () => HTMLElement | null | undefined, text: () => string | null | undefined, order?: number): string;
+export declare function naifShowTooltip(host: HTMLElement, text: string, position?: NaifTooltipPosition, doc?: Document): {
+    id: string;
+    dispose: () => void;
+} | null;
 ```
 
 ## @akcelik/naif/tour
@@ -6787,6 +6824,7 @@ export declare class NaifTransfer {
 ```ts
 @Component
   selector: "naif-tree-select"
+  input size
   input nodes
   input placeholder
   input clearable
@@ -6796,6 +6834,7 @@ export declare class NaifTransfer {
   input disabledReason
   input inline
 export declare class NaifTreeSelect extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNodeData[]>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -6808,6 +6847,8 @@ export declare class NaifTreeSelect extends NaifFieldControl implements ControlV
     readonly open: import("@angular/core").Signal<boolean>;
     constructor();
     toggle(): void;
+    openPanel(): void;
+    closePanel(): void;
     close(returnFocus?: boolean): void;
     pick(node: NaifTreeNodeData): void;
     clear(): void;
@@ -6940,7 +6981,7 @@ export interface NaifTreeText {
 }
 export declare const NAIF_TREE_TEXT_EN: NaifTreeText;
 export declare const NAIF_TREE_TEXT: InjectionToken<NaifTreeText>;
-export declare function provideNaifTreeText(text: Partial<NaifTreeText>): Provider;
+export declare function provideNaifTreeText(text: NaifTextPart<NaifTreeText>): Provider;
 export interface NaifTreeRowActionContext {
     $implicit: NaifTreeNodeData;
     node: NaifTreeNodeData;
@@ -7163,12 +7204,14 @@ export declare class NaifCellStatus {
   input opacity
   input angle
   input gap
+  input fontSize
   content *
 export declare class NaifWatermark {
     readonly text: import("@angular/core").InputSignal<string>;
     readonly opacity: import("@angular/core").InputSignal<number>;
     readonly angle: import("@angular/core").InputSignal<number>;
     readonly gap: import("@angular/core").InputSignal<number>;
+    readonly fontSize: import("@angular/core").InputSignal<number>;
 }
 ```
 
@@ -7197,10 +7240,12 @@ export interface NaifWindowLabels {
     closeHint: string;
 }
 export type NaifWindowCorner = 'nw' | 'ne' | 'sw' | 'se';
-export declare class NaifWindows {
-    readonly windows: import("@angular/core").Signal<readonly NaifWindow[]>;
+export declare class NaifWindowService {
+    readonly windows: import("@angular/core").WritableSignal<NaifWindow[]>;
     readonly minimized: import("@angular/core").Signal<NaifWindow[]>;
-    raise(w: NaifWindow): void;
+    register(w: NaifWindow): void;
+    unregister(w: NaifWindow): void;
+    raise(): number;
 }
 @Component
   selector: "naif-window"
@@ -7208,6 +7253,7 @@ export declare class NaifWindows {
   input minimized
   input maximized
   input bounds
+  input title
   input heading
   input resizable
   input minWidth
@@ -7236,6 +7282,7 @@ export declare class NaifWindow {
     readonly minimized: import("@angular/core").ModelSignal<boolean>;
     readonly maximized: import("@angular/core").ModelSignal<boolean>;
     readonly bounds: import("@angular/core").ModelSignal<NaifWindowBounds | null>;
+    readonly title: InputSignal<string>;
     readonly heading: InputSignal<string>;
     readonly resizable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly minWidth: InputSignal<number>;
@@ -7271,7 +7318,7 @@ export declare class NaifWindowDockItem {
   output restoreRequest
 export declare class NaifWindowDock {
     readonly label: InputSignal<string>;
-    readonly closeLabel: InputSignal<((heading: string) => string) | null>;
+    readonly closeLabel: InputSignal<((title: string) => string) | null>;
     readonly restoreLabel: InputSignal<((w: NaifWindow) => string) | null>;
     readonly restoreMode: InputSignal<"dock" | "request">;
     readonly restoreRequest: import("@angular/core").OutputEmitterRef<NaifWindow>;
