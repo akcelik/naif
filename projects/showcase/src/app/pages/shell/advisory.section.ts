@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  NaifAdvisory,
+  NaifAlert,
+  NaifAlertActions,
   NaifBreadcrumb,
   NaifButton,
   NaifMenu,
@@ -20,14 +21,15 @@ import { VG_TRAIL } from './breadcrumb.section';
 import { ONE_DECIMAL } from './stat-strip.section';
 import { VG_SECTIONS } from './tabs.section';
 
-/** §10's advisory — and, to close the chapter, the five parts of an object page together. */
+/** §10's alert (UIStruct `strct-alert`) — and, to close the chapter, the five parts of an object page together. */
 @Component({
   selector: 'app-advisory-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Demo,
     ApiTable,
-    NaifAdvisory,
+    NaifAlert,
+    NaifAlertActions,
     NaifBreadcrumb,
     NaifButton,
     NaifMenu,
@@ -41,32 +43,39 @@ import { VG_SECTIONS } from './tabs.section';
     NaifTabs,
   ],
   template: `
-    <section class="component" id="advisory" aria-labelledby="advisory-h">
-      <div class="component__label nf-cetvel" lang="en">§10 · Advisory</div>
-      <h2 id="advisory-h" class="component__title">Advisory</h2>
+    <section class="component" id="alert" aria-labelledby="alert-h">
+      <div class="component__label nf-cetvel" lang="en">§10 · Alert</div>
+      <h2 id="alert-h" class="component__title">Alert</h2>
       <p class="component__lead">
-        Sayfanın kendi uyarısı: bir şey normalin dışında ve bir bakış istiyor. Zeminin üstünde tek
-        bir satırdır, altında bir çizgi: üçgen, ADVISORY etiketi, ne olduğunu ve neyi etkilediğini
-        söyleyen bir cümle, sağda sessiz bir eylem. Alarm değildir; alarmlar görev çubuğuna gider,
-        uyarı sayfada durur. Rengi durumun rengidir: izlenecek bir şey kehribar, zaten bozuk olan
-        kırmızı. Nötr ya da mavi bir uyarı yoktur; uyarı ancak bir şey normalin dışındayken vardır
-        ve mavi yalnız etkileşimin rengidir.
+        Sayfanın kendi sözü: zeminin üstünde tek bir satırdır, altında bir çizgi. Türün işareti, ne
+        olduğunu ve neyi etkilediğini söyleyen bir cümle, sağda sessiz bir eylem. Rengi durumun
+        rengidir: izlenecek bir şey kehribar, zaten bozuk olan kırmızı, biten iş yeşil; bilgi
+        etkileşimin mavisiyle yalnız işaretini boyar. Uyarı ve kritik satır başında ADVISORY
+        etiketini taşır: nesne sayfasının uyarısı budur. Alarm değildir; alarmlar görev çubuğuna
+        gider, uyarı sayfada durur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
           <b>Ölçü</b>dikey iç boşluk 8; ikon 16; aralık 8 · 14; altta <code>line-rule</code>
         </p>
         <p class="nf-note">
-          <b>Renk</b>ikon ve etiket <code>status-watch</code>, kritikte
-          <code>status-critical</code>; cümle <code>text-primary</code>
+          <b>Renk</b>ikon ve etiket: success <code>status-ok</code>, warning
+          <code>status-watch</code>, critical <code>status-critical</code>, info
+          <code>accent</code>; cümle <code>text-primary</code>
         </p>
-        <p class="nf-note"><b>Eylem</b>quiet buton, sağda; dar sayfada cümlenin altına iner</p>
-        <p class="nf-note"><b>Erişim</b><code>role="note"</code>; canlı bölge değildir</p>
+        <p class="nf-note">
+          <b>Eylem</b><code>[naifAlertActions]</code> sağda; dar sayfada cümlenin altına iner;
+          <code>closable</code> × en sonda
+        </p>
+        <p class="nf-note">
+          <b>Erişim</b><code>role="status"</code>, kritikte <code>role="alert"</code>;
+          <code>live</code> kapalıysa <code>role="group"</code>
+        </p>
         <p class="nf-note">
           <b>Ritim</b>beş parça sırayla kardeşken araları kendiliğinden: breadcrumb altı 18,
           sekmeler üstü 22, şerit üstü 24, uyarı üstü 20
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §10, §6, §17</p>
+        <p class="nf-note"><b>Kaynak</b>spec §10, §6, §17; UIStruct <code>strct-alert</code></p>
       </div>
 
       <app-demo
@@ -75,12 +84,14 @@ import { VG_SECTIONS } from './tabs.section';
         description="Storage QoS ilkesi atanmamış: dört birim de sınırsız IOPS çekebilir. Henüz bir şey bozulmadı ama bir bakış istiyor; eylem ilkeyi atamaya götürür."
       >
         <ng-template>
-          <naif-advisory>
+          <naif-alert type="warning">
             No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
-            <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
-              Assign policy
-            </button>
-          </naif-advisory>
+            <span naifAlertActions>
+              <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+                Assign policy
+              </button>
+            </span>
+          </naif-alert>
         </ng-template>
       </app-demo>
 
@@ -90,19 +101,43 @@ import { VG_SECTIONS } from './tabs.section';
         description="Zaten bozuk olan bir şey kırmızı ve kendi işaretiyle söylenir. Eylemi olmayan uyarı yalnız cümledir; ardışık uyarılar çizgileriyle üst üste dizilir."
       >
         <ng-template>
-          <naif-advisory tone="critical">
+          <naif-alert type="critical">
             The quorum witness is unreachable since 14:20 — losing one more node stops
             DC2.TnD.CL.01.
-            <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
-              Open witness
-            </button>
-          </naif-advisory>
-          <naif-advisory>Two CSVs are owned by the same node, HV-DC2-N03.</naif-advisory>
+            <span naifAlertActions>
+              <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+                Open witness
+              </button>
+            </span>
+          </naif-alert>
+          <naif-alert type="warning">Two CSVs are owned by the same node, HV-DC2-N03.</naif-alert>
         </ng-template>
       </app-demo>
 
       <app-demo
         letter="C"
+        heading="Bilgi, başarı ve kapatılan"
+        description="Bilgi etiketsizdir, işareti mavidir; biten iş yeşil işaretle söylenir. Kendi işaretini taşıyan uyarı türünün işaretini bırakır (kilitli bir ayar). Kapatılabilen uyarının × düğmesi closed der; sayfa onu kaldırır."
+      >
+        <ng-template>
+          <naif-alert>Storage rescans run every 6 hours; the next one starts at 18:00.</naif-alert>
+          <naif-alert type="info" icon="lock">
+            VLAN 120 is managed by the network policy and cannot be edited here.
+          </naif-alert>
+          @if (shown()) {
+            <naif-alert type="success" closable (closed)="shown.set(false)">
+              Backup policy applied to all 12 VMs of DC2.TnD.CL.01.
+            </naif-alert>
+          } @else {
+            <p class="again">
+              <button naif-button variant="quiet" (click)="shown.set(true)">Show again</button>
+            </p>
+          }
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="D"
         heading="Bir nesne sayfasının başı"
         description="Beş parça birlikte, referanstaki gibi: breadcrumb, nesne başlığı, sekmeler, stat strip, advisory. Hepsi zeminin üstünde, yalnız çizgilerle; kâğıda çıkan bir şey yok. Aralarındaki boşluğu sıraları verir; genişliği sayfanın sütunu."
       >
@@ -157,12 +192,14 @@ import { VG_SECTIONS } from './tabs.section';
                 sub="no policy assigned"
               ></div>
             </naif-stat-strip>
-            <naif-advisory>
+            <naif-alert type="warning">
               No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
-              <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
-                Assign policy
-              </button>
-            </naif-advisory>
+              <span naifAlertActions>
+                <button naif-button variant="quiet" icon="arrow-r" iconPosition="end">
+                  Assign policy
+                </button>
+              </span>
+            </naif-alert>
           </div>
           <naif-menu #more context="Volume group · DC2.TnD.VG.01">
             <button naif-menu-item icon="download">Export inventory</button>
@@ -174,12 +211,22 @@ import { VG_SECTIONS } from './tabs.section';
       </app-demo>
 
       <app-api-table
-        of="NaifAdvisory"
+        of="NaifAlert"
         [rows]="[
-          ['tone', 'watch | critical', 'watch', 'Durumun rengi ve işareti'],
-          ['label', 'string', 'Advisory', 'LABEL; varsayılan söz lang=en taşır'],
+          ['type', 'info | success | warning | critical', 'info', 'Türün rengi ve işareti'],
+          ['icon', 'string | null', 'null', 'Türün işaretinin yerine bir ikon adı'],
+          ['closable', 'boolean', 'false', 'Sonda ×; basınca closed'],
+          ['live', 'boolean', 'true', 'Kendi canlı bölgesi; false iken role=group'],
+          ['dismissLabel', 'string', 'Dismiss', '× düğmesinin adı'],
+          [
+            'label',
+            'string | null',
+            'null',
+            'LABEL; null iken uyarı ve kritikte Advisory (lang=en), boş iken yok',
+          ],
+          ['(closed)', 'void', '—', '× basıldı; sayfa uyarıyı kaldırır'],
           ['<ng-content>', 'içerik', '—', 'Cümle: ne oldu, neyi etkiliyor'],
-          ['[naif-button] · [naifAdvisoryAction]', 'içerik', '—', 'Sağdaki sessiz eylem'],
+          ['[naifAlertActions]', 'içerik', '—', 'Sağdaki sessiz eylemler'],
         ]"
       />
     </section>
@@ -189,6 +236,9 @@ import { VG_SECTIONS } from './tabs.section';
     `
       .head {
         max-width: 1360px;
+      }
+      .again {
+        margin: 8px 0 0;
       }
       code {
         font: var(--nf-type-mono);
@@ -201,4 +251,5 @@ export class AdvisorySection {
   protected readonly sections = VG_SECTIONS;
   protected readonly open = signal<string | null>('overview');
   protected readonly oneDecimal = ONE_DECIMAL;
+  protected readonly shown = signal(true);
 }

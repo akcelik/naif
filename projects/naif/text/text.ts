@@ -66,8 +66,8 @@ export interface NaifText {
   typeToConfirm: { head: string; tail: string };
   /** The objects past the fifth in a confirmation: "+2 more". */
   more: (count: string) => string;
-  /** An advisory's LABEL. */
-  advisory: string;
+  /** The LABEL of a warning or critical alert: the object page's advisory. */
+  alert: string;
   /** A sign-in page's band, to a screen reader: what kind of install this is. */
   environment: string;
   /** A password's eye: shows what was typed while pressed. */
@@ -369,7 +369,7 @@ export const NAIF_TEXT_EN: NaifText = {
   sections: 'Sections',
   typeToConfirm: { head: 'Type ', tail: ' to confirm' },
   more: (count) => `+${count} more`,
-  advisory: 'Advisory',
+  alert: 'Advisory',
   environment: 'Environment',
   showPassword: 'Show password',
   capsLock: 'Caps Lock is on',

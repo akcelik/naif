@@ -463,12 +463,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifStatStrip NaifStat naif-stat-strip kpi stats metrics gösterge',
   },
   {
-    name: 'Advisory',
+    name: 'Alert',
     section: '§10',
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifAdvisory naif-advisory alert banner notice uyarı',
+    keys: 'NaifAlert NaifAlertActions NaifAlertType naif-alert naifAlertActions strct-alert advisory banner notice uyarı',
   },
   {
     name: 'Sign in',
