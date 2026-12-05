@@ -40,9 +40,10 @@ export interface NaifValidationState {
  * The status mark a verdict is drawn with (spec §9: a state is a mark and a
  * word): `ok` the green dot, `watch` the amber, `error` the red, `info` the
  * accent's dot. `note` and `checking` have no mark; `idle` shows nothing.
- * @internal
+ * The library's own: the entry gives it out as `ɵnaifValidationMark`, for
+ * `naif-field`.
  */
-export function ɵnaifValidationMark(status: NaifValidationStatus): NaifStatusState | null {
+export function naifValidationMark(status: NaifValidationStatus): NaifStatusState | null {
   switch (status) {
     case 'ok':
     case 'watch':
@@ -182,7 +183,7 @@ export class NaifCellStatus {
   readonly announce = input(true, { transform: booleanAttribute });
   protected readonly words = inject(NAIF_TEXT);
 
-  protected readonly mark = computed(() => ɵnaifValidationMark(this.state().status));
+  protected readonly mark = computed(() => naifValidationMark(this.state().status));
   protected readonly shape = computed(() => {
     const status = this.state().status;
     if (status === 'idle') return 'none';

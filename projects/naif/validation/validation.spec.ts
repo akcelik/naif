@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
-import { NaifCellStatus, NaifValidationState, ɵnaifValidationMark } from './validation';
+import * as entry from '@akcelik/naif/validation';
+import { NaifCellStatus, NaifValidationState, naifValidationMark } from './validation';
 
 @Component({
   imports: [NaifCellStatus],
@@ -61,15 +62,20 @@ function field() {
   return { fixture, el, input, set, described };
 }
 
-describe('ɵnaifValidationMark', () => {
+describe('naifValidationMark', () => {
   it('a verdict is a status mark; a fact or a check under way has none', () => {
-    expect(ɵnaifValidationMark('ok')).toBe('ok');
-    expect(ɵnaifValidationMark('watch')).toBe('watch');
-    expect(ɵnaifValidationMark('error')).toBe('critical');
-    expect(ɵnaifValidationMark('info')).toBe('info');
-    expect(ɵnaifValidationMark('note')).toBeNull();
-    expect(ɵnaifValidationMark('checking')).toBeNull();
-    expect(ɵnaifValidationMark('idle')).toBeNull();
+    expect(naifValidationMark('ok')).toBe('ok');
+    expect(naifValidationMark('watch')).toBe('watch');
+    expect(naifValidationMark('error')).toBe('critical');
+    expect(naifValidationMark('info')).toBe('info');
+    expect(naifValidationMark('note')).toBeNull();
+    expect(naifValidationMark('checking')).toBeNull();
+    expect(naifValidationMark('idle')).toBeNull();
+  });
+
+  it('is the library’s own: the entry gives it out only under its ɵ name', () => {
+    expect(entry.ɵnaifValidationMark).toBe(naifValidationMark);
+    expect('naifValidationMark' in entry).toBe(false);
   });
 });
 

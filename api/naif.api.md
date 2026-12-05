@@ -5455,7 +5455,6 @@ export interface NaifValidationState {
     status: NaifValidationStatus;
     message?: string;
 }
-export declare function ɵnaifValidationMark(status: NaifValidationStatus): NaifStatusState | null;
 @Component
   selector: "naif-cell-status, [naif-cell-status]"
   input state required
