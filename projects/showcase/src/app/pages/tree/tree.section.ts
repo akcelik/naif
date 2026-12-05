@@ -420,7 +420,7 @@ if (d &gt; 0)
         description="Kimliksiz veri (anahtar label), health, mode, power, reach, rollup ve tag; menü veriden (nodeMenu), sürükle-bırak canDrag ve canDrop ile. VM'leri bir host'a sürükleyin; bakıma giren host cümleyle reddeder. framed çerçeveyi çizer, maxHeight içinde kaydırır. Sağdaki ağacın tümü eski (stale): söz bir kez üstte, işaretler kesik halka, adlar geri çekilir."
       >
         <ng-template>
-          <div class="failures">
+          <div class="estate">
             <div>
               <naif-tree
                 aria-label="Estate"
@@ -751,6 +751,13 @@ if (d &gt; 0)
       .failures > naif-tree-panel {
         width: 340px;
         max-width: 100%;
+      }
+      /* Figure H: two trees side by side, each as wide as its column. */
+      .estate {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        align-items: start;
+        gap: 24px;
       }
     `,
   ],

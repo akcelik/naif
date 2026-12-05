@@ -41,7 +41,7 @@ export * from "@akcelik/naif/property-sheet";
 export * from "@akcelik/naif/list";
 export * from "@akcelik/naif/code";
 export * from "@akcelik/naif/accordion";
-export * from "@akcelik/naif/sign-in";
+export * from "@akcelik/naif/login";
 export * from "@akcelik/naif/password";
 export * from "@akcelik/naif/number";
 export * from "@akcelik/naif/input-otp";
@@ -3294,11 +3294,12 @@ interface RenderLine {
   input wrapMode
   input live
   input autoLevel
-  input label
+  input title
   input followLabel
   input wrapLabel
   input wrapLimitNote
   input linesLabel
+  input emptyText
   input emptyLabel
   output followChange (follow)
   output wrapModeChange (wrapMode)
@@ -3309,13 +3310,53 @@ export declare class NaifLogViewer {
     readonly wrapMode: import("@angular/core").ModelSignal<boolean>;
     readonly live: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly autoLevel: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly label: import("@angular/core").InputSignal<string>;
+    readonly title: import("@angular/core").InputSignal<string>;
     readonly followLabel: import("@angular/core").InputSignal<string>;
     readonly wrapLabel: import("@angular/core").InputSignal<string>;
     readonly wrapLimitNote: import("@angular/core").InputSignal<string>;
     readonly linesLabel: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string>;
     readonly emptyLabel: import("@angular/core").InputSignal<string>;
     constructor();
+}
+```
+
+## @akcelik/naif/login
+
+```ts
+export type NaifLoginLayout = 'center' | 'split' | 'full';
+@Component
+  selector: "naif-login"
+  input maxWidth
+  input layout
+  input split
+  input mainWidth
+  input bandStatus
+  input bandTone
+  input bandLabel
+  input art
+  input brandIcon
+  input brandName
+  input tagline
+  content [naifLoginBand]
+  content *
+  content [naifLoginBrandMeta]
+  content [naifLoginArt]
+  content [naifLoginAside]
+  content [naifLoginStatus]
+  content [naifLoginMain]
+export declare class NaifLogin {
+    readonly maxWidth: import("@angular/core").InputSignal<number>;
+    readonly layout: import("@angular/core").InputSignal<NaifLoginLayout>;
+    readonly split: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly mainWidth: import("@angular/core").InputSignal<number | null>;
+    readonly bandStatus: import("@angular/core").InputSignal<NaifStatus | undefined>;
+    readonly bandTone: import("@angular/core").InputSignal<NaifStatus | undefined>;
+    readonly bandLabel: import("@angular/core").InputSignal<string>;
+    readonly art: import("@angular/core").InputSignal<"none" | "network" | "grid">;
+    readonly brandIcon: import("@angular/core").InputSignal<"" | NaifIconKey>;
+    readonly brandName: import("@angular/core").InputSignal<string>;
+    readonly tagline: import("@angular/core").InputSignal<string>;
 }
 ```
 
@@ -3890,7 +3931,7 @@ export interface NaifProductItem {
   input shortLabelWidth
   output currentChange (current)
   output opened
-  output itemSelect
+  output select
 export declare class NaifProductSwitcher {
     readonly items: import("@angular/core").InputSignal<readonly NaifProductItem[]>;
     readonly footerItems: import("@angular/core").InputSignal<readonly NaifProductItem[]>;
@@ -3898,7 +3939,7 @@ export declare class NaifProductSwitcher {
     readonly switchLabel: import("@angular/core").InputSignal<string>;
     readonly shortLabelWidth: import("@angular/core").InputSignal<number>;
     readonly opened: import("@angular/core").OutputEmitterRef<void>;
-    readonly itemSelect: import("@angular/core").OutputEmitterRef<NaifProductItem>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifProductItem>;
     constructor();
 }
 ```
@@ -4249,9 +4290,10 @@ export interface NaifMenuSection {
   input collapsible
   input showIcons
   input density
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   output activeIdChange (activeId)
-  output itemSelect
+  output select
 export declare class NaifSectionMenu {
     constructor();
     readonly sections: import("@angular/core").InputSignal<NaifMenuSection[]>;
@@ -4259,8 +4301,9 @@ export declare class NaifSectionMenu {
     readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly showIcons: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly density: import("@angular/core").InputSignal<"comfortable" | "compact" | null>;
-    readonly ariaLabel: import("@angular/core").InputSignal<string>;
-    readonly itemSelect: import("@angular/core").OutputEmitterRef<NaifMenuLink>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifMenuLink>;
 }
 ```
 
@@ -4364,6 +4407,9 @@ export interface NaifShellText {
     resize: string;
     collapse: string;
     close: string;
+    more: string;
+    expand: string;
+    collapseRail: string;
     recentTasks: string;
     running: (count: string) => string;
     failed: (count: string) => string;
@@ -4442,6 +4488,15 @@ export declare class NaifTasks {
     togglePanel(): void;
 }
 export type NaifShellTier = 'wide' | 'mid' | 'drawer' | 'narrow';
+export declare class NaifShellService {
+    readonly mobileNavOpen: WritableSignal<boolean>;
+    readonly navId: string;
+    drawerToggle: HTMLElement | null;
+    readonly leadColumns: WritableSignal<readonly number[]>;
+    readonly railTone: WritableSignal<string | null>;
+    readonly headerPresent: WritableSignal<boolean>;
+    closeNav(): void;
+}
 interface ShellSearch {
     focus(): void;
 }
@@ -4452,7 +4507,10 @@ interface ShellSearch {
   input drawerOpen
   input storageKey
   input searchShortcut
-  input skipLabel
+  input skipLinkLabel
+  input skipLinkTarget
+  input closeNavLabel
+  input closeNavOnNavigate
   output navWidthChange (navWidth)
   output navCollapsedChange (navCollapsed)
   output drawerOpenChange (drawerOpen)
@@ -4463,7 +4521,10 @@ export declare class NaifShell implements OnInit {
     readonly drawerOpen: import("@angular/core").ModelSignal<boolean>;
     readonly storageKey: import("@angular/core").InputSignal<string>;
     readonly searchShortcut: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly skipLabel: import("@angular/core").InputSignal<string>;
+    readonly skipLinkLabel: import("@angular/core").InputSignal<string>;
+    readonly skipLinkTarget: import("@angular/core").InputSignal<string | null>;
+    readonly closeNavLabel: import("@angular/core").InputSignal<string>;
+    readonly closeNavOnNavigate: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly tier: import("@angular/core").Signal<NaifShellTier>;
     constructor();
     ngOnInit(): void;
@@ -4485,6 +4546,92 @@ export declare class NaifShellMain {
 @Directive
   selector: "[naifShellSearch]"
 export declare class NaifShellSearch implements ShellSearch {
+    constructor();
+}
+export interface NaifHeaderActionConfig {
+    label: string;
+    icon?: string;
+    overflow?: 'phone' | 'never';
+    run?: () => void;
+}
+@Directive
+  selector: "[naifHeaderAction]"
+  input naifHeaderAction (config) required
+export declare class NaifHeaderAction {
+    readonly config: import("@angular/core").InputSignal<NaifHeaderActionConfig>;
+    readonly template: TemplateRef<unknown>;
+}
+@Component
+  selector: "naif-header"
+  input drawerToggleAriaLabel
+  input accent
+  input overflowBreakpoint
+  input overflowLabel
+  content *
+export declare class NaifHeader {
+    readonly drawerToggleAriaLabel: import("@angular/core").InputSignal<string>;
+    readonly accent: import("@angular/core").InputSignal<string>;
+    readonly overflowBreakpoint: import("@angular/core").InputSignal<number>;
+    readonly overflowLabel: import("@angular/core").InputSignal<string>;
+    constructor();
+}
+@Component
+  selector: "naif-vertical-nav"
+  input drawerMaxWidth
+  input closeButton
+  input closeLabel
+  input trapFocus
+  content *
+export declare class NaifVerticalNav {
+    readonly drawerMaxWidth: import("@angular/core").InputSignal<string>;
+    readonly closeButton: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly closeLabel: import("@angular/core").InputSignal<string>;
+    readonly trapFocus: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+}
+@Component
+  selector: "naif-footer"
+  content *
+export declare class NaifFooter {
+    constructor();
+}
+export type NaifRailStatus = 'accent' | 'success' | 'warning' | 'critical';
+export interface NaifRailItem {
+    id: string;
+    label: string;
+    icon: string;
+    badge?: string | number;
+    badgeStatus?: NaifRailStatus;
+    disabled?: boolean;
+    placement?: 'top' | 'bottom';
+    routerLink?: NaifRouterLink;
+    href?: string;
+    dot?: boolean;
+    dotStatus?: NaifRailStatus;
+    trailingIcon?: string;
+}
+@Component
+  selector: "naif-rail"
+  input items required
+  input activeId
+  input collapsed
+  input collapsible
+  input ariaLabel
+  input expandAriaLabel
+  input collapseAriaLabel
+  input collapseText
+  output activeIdChange (activeId)
+  output collapsedChange (collapsed)
+  output select
+export declare class NaifRail {
+    readonly items: import("@angular/core").InputSignal<NaifRailItem[]>;
+    readonly activeId: import("@angular/core").ModelSignal<string | null>;
+    readonly collapsed: import("@angular/core").ModelSignal<boolean>;
+    readonly collapsible: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly expandAriaLabel: import("@angular/core").InputSignal<string>;
+    readonly collapseAriaLabel: import("@angular/core").InputSignal<string>;
+    readonly collapseText: import("@angular/core").InputSignal<string>;
+    readonly select: import("@angular/core").OutputEmitterRef<NaifRailItem>;
     constructor();
 }
 @Component
@@ -4526,7 +4673,7 @@ export declare class NaifShellView {
 }
 @Component
   selector: "nav[naif-shell-nav]"
-  input heading
+  input title
   input label
   input id
   input filter
@@ -4539,7 +4686,7 @@ export declare class NaifShellView {
   output collapseAll
   content *
 export declare class NaifShellNav {
-    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly title: import("@angular/core").InputSignal<string>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly id: import("@angular/core").InputSignal<string>;
     readonly filter: import("@angular/core").ModelSignal<string>;
@@ -4566,45 +4713,6 @@ export declare class NaifTaskbar {
     constructor();
 }
 export type { NaifShellRegion };
-```
-
-## @akcelik/naif/sign-in
-
-```ts
-@Directive
-  selector: "[naifSignInBand]"
-export declare class NaifSignInBand {
-}
-@Directive
-  selector: "[naifSignInMeta]"
-export declare class NaifSignInMeta {
-}
-@Directive
-  selector: "[naifSignInArt]"
-export declare class NaifSignInArt {
-}
-@Directive
-  selector: "[naifSignInAbout]"
-export declare class NaifSignInAbout {
-}
-export type NaifSignInTone = 'neutral' | 'critical';
-@Component
-  selector: "naif-sign-in"
-  input product required
-  input glyph
-  input tone
-  input bandLabel
-  content [naifSignInBand]
-  content [naifSignInMeta]
-  content [naifSignInArt]
-  content [naifSignInAbout]
-  content *
-export declare class NaifSignIn {
-    readonly product: InputSignal<string>;
-    readonly glyph: InputSignal<NaifIconKey>;
-    readonly tone: InputSignal<NaifSignInTone>;
-    readonly bandLabel: InputSignal<string>;
-}
 ```
 
 ## @akcelik/naif/signpost
@@ -4939,13 +5047,13 @@ export declare class NaifStateCompare<V = unknown> {
 
 ```ts
 @Directive
-  selector: "[naifRibbonActions]"
+  selector: "[naifStateRibbonActions], [naifRibbonActions]"
 export declare class NaifStateRibbonActions {
 }
 export type NaifStateRibbonAlign = 'content' | 'full';
-export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
 @Component
   selector: "naif-state-ribbon"
+  input status
   input tone
   input state
   input pulse
@@ -4953,9 +5061,10 @@ export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' |
   input label
   input announce
   content *
-  content [naifRibbonActions]
+  content [naifStateRibbonActions], [naifRibbonActions]
 export declare class NaifStateRibbon {
-    readonly tone: import("@angular/core").InputSignal<NaifStateRibbonTone>;
+    readonly status: import("@angular/core").InputSignal<NaifStatus | undefined>;
+    readonly tone: import("@angular/core").InputSignal<NaifStatus | undefined>;
     readonly state: import("@angular/core").InputSignal<string>;
     readonly pulse: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly align: import("@angular/core").InputSignal<NaifStateRibbonAlign>;
@@ -5068,6 +5177,7 @@ export declare class NaifStepAction {
 @Component
   selector: "naif-steps"
   input steps required
+  input variant
   input appearance
   input names
   input orientation
@@ -5078,7 +5188,8 @@ export declare class NaifStepAction {
   input labels
 export declare class NaifSteps {
     readonly steps: import("@angular/core").InputSignal<NaifStepState[]>;
-    readonly appearance: import("@angular/core").InputSignal<"pills" | "dots" | "cards" | "rail">;
+    readonly variant: import("@angular/core").InputSignal<"pills" | "dots" | "cards" | "rail" | undefined>;
+    readonly appearance: import("@angular/core").InputSignal<"pills" | "dots" | "cards" | "rail" | undefined>;
     readonly names: import("@angular/core").InputSignal<"under" | "none" | "only">;
     readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
     readonly numbered: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -5267,6 +5378,8 @@ export interface NaifText {
     back: string;
     next: string;
     submitting: string;
+    finish: string;
+    stepsCompleted: (done: string, count: string) => string;
     kinds: Record<NaifKind, string>;
     panel: string;
     details: string;
@@ -5671,7 +5784,8 @@ export declare class NaifToolbarCaption {
 }
 @Component
   selector: "naif-toolbar"
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   input orientation
   input selectionCount
   input divided
@@ -5681,7 +5795,8 @@ export declare class NaifToolbarCaption {
   content [naifToolbarCaption]
   content *
 export declare class NaifToolbar {
-    readonly ariaLabel: import("@angular/core").InputSignal<string>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
     readonly orientation: import("@angular/core").InputSignal<"horizontal" | "vertical">;
     readonly selectionCount: import("@angular/core").InputSignal<number>;
     readonly divided: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -5815,7 +5930,7 @@ export declare class NaifTransfer {
   input disabledReason
   input inline
 export declare class NaifTreeSelect extends NaifFieldControl implements ControlValueAccessor {
-    readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNode[]>;
+    readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNodeData[]>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly emptyText: import("@angular/core").InputSignal<string>;
@@ -5828,7 +5943,7 @@ export declare class NaifTreeSelect extends NaifFieldControl implements ControlV
     constructor();
     toggle(): void;
     close(returnFocus?: boolean): void;
-    pick(node: NaifTreeNode): void;
+    pick(node: NaifTreeNodeData): void;
     clear(): void;
     writeValue(value: NaifTreeId | null): void;
     registerOnChange(fn: (value: NaifTreeId | null) => void): void;
@@ -5841,36 +5956,81 @@ export declare class NaifTreeSelect extends NaifFieldControl implements ControlV
 
 ```ts
 export type NaifTreeId = string;
-export interface NaifTreeNode {
-    readonly id: NaifTreeId;
-    readonly kind: NaifKind | 'group' | (string & {});
-    readonly name: string;
-    readonly status?: NaifStatus | NaifStatusExtra;
-    readonly statusText?: string;
-    readonly count?: number;
-    readonly meta?: string;
-    readonly off?: boolean;
-    readonly children?: readonly NaifTreeNode[];
-    readonly lazy?: boolean;
+export type NaifTreeReach = 'ok' | 'stale' | 'unreachable' | 'orphaned';
+export type NaifTreePower = 'on' | 'off' | 'suspended';
+export type NaifTreeHealth = 'ok' | 'unknown' | 'warning' | 'critical';
+export type NaifIconBadge = 'none' | 'success' | 'warning' | 'critical' | 'running' | 'paused' | 'off' | 'info' | 'unknown' | 'inherit';
+export type NaifIconMode = 'none' | 'maintenance' | 'maintenanceEntering';
+export interface NaifTreeRollup {
+    warning?: number;
+    critical?: number;
+    unknown?: number;
 }
+export interface NaifTreeNodeData {
+    id?: NaifTreeId;
+    label: string;
+    kind?: NaifKind | 'group' | (string & {});
+    icon?: string;
+    status?: NaifStatus | NaifStatusExtra;
+    health?: NaifTreeHealth;
+    statusText?: string;
+    stateLabel?: string;
+    badge?: NaifIconBadge;
+    mode?: NaifIconMode;
+    reach?: NaifTreeReach;
+    power?: NaifTreePower;
+    rollup?: NaifTreeRollup;
+    active?: boolean;
+    expanded?: boolean;
+    children?: NaifTreeNodeData[];
+    count?: number;
+    meta?: string;
+    tag?: {
+        label: string;
+        status?: NaifBadgeStatus;
+    };
+    hasChildren?: boolean;
+    loading?: boolean;
+    data?: unknown;
+}
+export declare function naifTreeKey(node: NaifTreeNodeData): NaifTreeId;
+export type NaifTreeNodeMenuFn = (node: NaifTreeNodeData) => NaifMenuItem[];
+export interface NaifTreeDropEvent {
+    source: NaifTreeNodeData;
+    target: NaifTreeNodeData;
+    position: 'into';
+}
+export interface NaifTreeDropRefusal {
+    source: NaifTreeNodeData;
+    target: NaifTreeNodeData;
+    reason: string;
+}
+export interface NaifTreeMenuEvent {
+    node: NaifTreeNodeData;
+    item: NaifMenuItem;
+}
+export type NaifTreeStateWords = Partial<Record<NaifIconBadge | NaifIconMode | NaifTreeReach | NaifTreePower | NaifTreeHealth, string>>;
+export declare const defaultStateWords: NaifTreeStateWords;
 export type NaifTreeSeverity = 0 | 1 | 2 | 3;
 export interface NaifTreeEntry {
-    readonly node: NaifTreeNode;
+    readonly node: NaifTreeNodeData;
     readonly parent: NaifTreeId | null;
     readonly depth: number;
     readonly lower: string;
     readonly worst: NaifTreeSeverity;
 }
 export interface NaifTreeIndex {
-    readonly roots: readonly NaifTreeNode[];
+    readonly roots: readonly NaifTreeNodeData[];
     readonly entries: ReadonlyMap<NaifTreeId, NaifTreeEntry>;
     readonly duplicates: readonly NaifTreeId[];
+    readonly expanded: ReadonlySet<NaifTreeId>;
+    readonly active: NaifTreeId | null;
 }
-export declare function naifTreeIndex(nodes: readonly NaifTreeNode[]): NaifTreeIndex;
+export declare function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex;
 export type NaifTreeGuide = 'vertical' | 'empty' | 'tee' | 'elbow';
 export declare function naifTreeGuides(depth: number, guides: readonly boolean[], isLast: boolean): NaifTreeGuide[];
 export interface NaifTreeRow {
-    readonly node: NaifTreeNode;
+    readonly node: NaifTreeNodeData;
     readonly id: NaifTreeId;
     readonly index: number;
     readonly depth: number;
@@ -5894,7 +6054,7 @@ export declare function naifTreeWindow(top: number, height: number, count: numbe
     start: number;
     end: number;
 };
-export declare function naifTreePath(nodes: readonly NaifTreeNode[], id: NaifTreeId): NaifTreeNode[] | null;
+export declare function naifTreePath(nodes: readonly NaifTreeNodeData[], id: NaifTreeId): NaifTreeNodeData[] | null;
 export interface NaifTreeText {
     lang: string;
     noMatch: (query: string) => {
@@ -5904,14 +6064,9 @@ export interface NaifTreeText {
     };
     clearFilter: string;
     state: (words: string) => string;
-    stateWords: {
-        warning: string;
-        critical: string;
-        unknown: string;
-    };
+    stateWords: NaifTreeStateWords;
     issueInside: string;
     unknownInside: string;
-    off: string;
     loading: string;
     actionsFor: (name: string) => string;
     reveal: string;
@@ -5923,8 +6078,8 @@ export declare const NAIF_TREE_TEXT_EN: NaifTreeText;
 export declare const NAIF_TREE_TEXT: InjectionToken<NaifTreeText>;
 export declare function provideNaifTreeText(text: Partial<NaifTreeText>): Provider;
 export interface NaifTreeRowActionContext {
-    $implicit: NaifTreeNode;
-    node: NaifTreeNode;
+    $implicit: NaifTreeNodeData;
+    node: NaifTreeNodeData;
     label: string;
 }
 @Directive
@@ -5943,7 +6098,15 @@ interface Drawn {
     top: number;
     group: boolean;
     mono: boolean;
-    icon: string;
+    icon: string | null;
+    receded: boolean;
+    mode: 'maintenance' | 'entering' | null;
+    tag: {
+        label: string;
+        status: NaifBadgeStatus;
+    } | null;
+    drag: boolean;
+    drop: boolean;
     selected: boolean;
     active: boolean;
     state: string | null;
@@ -5963,29 +6126,70 @@ interface Drawn {
 @Component
   selector: "naif-tree"
   input nodes
-  input expanded
+  input expandedIds
   input selectedId
   input filter
   input monoKinds
-  input label
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  input density
+  input flush
+  input framed
+  input maxHeight
   input rowState
+  input loadingLabel
+  input stateWords
+  input stale
+  input chevronAriaLabel
+  input canDrag
+  input canDrop
+  input dragExpandDelay
+  input nodeMenu
   input problem
-  output expandedChange (expanded)
+  output expandedIdsChange (expandedIds)
+  output expandedChange
+  output nodeToggled
   output selectedIdChange (selectedId)
   output filterChange (filter)
-  output selectionChange
+  output nodeActivate
+  output nodeActivated
   output loadChildren
+  output nodeDrop
+  output dropRefused
+  output nodeMenuSelect
   output retry
 export declare class NaifTree {
-    readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNode[]>;
-    readonly expanded: import("@angular/core").ModelSignal<ReadonlySet<string>>;
+    readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNodeData[] | null>;
+    readonly expandedIds: import("@angular/core").ModelSignal<string[] | null>;
+    readonly expandedChange: import("@angular/core").OutputEmitterRef<string[]>;
+    readonly nodeToggled: import("@angular/core").OutputEmitterRef<{
+        node: NaifTreeNodeData;
+        expanded: boolean;
+    }>;
     readonly selectedId: import("@angular/core").ModelSignal<string | null>;
     readonly filter: import("@angular/core").ModelSignal<string>;
     readonly monoKinds: import("@angular/core").InputSignal<readonly string[]>;
-    readonly label: import("@angular/core").InputSignal<string>;
-    readonly rowState: import("@angular/core").InputSignal<((node: NaifTreeNode) => string | null | undefined) | null>;
-    readonly selectionChange: import("@angular/core").OutputEmitterRef<NaifTreeNode>;
-    readonly loadChildren: import("@angular/core").OutputEmitterRef<NaifTreeNode>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly density: import("@angular/core").InputSignal<"comfortable" | "compact" | null>;
+    readonly flush: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly framed: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly maxHeight: import("@angular/core").InputSignal<number | null>;
+    readonly rowState: import("@angular/core").InputSignal<((node: NaifTreeNodeData) => string | null | undefined) | null>;
+    readonly nodeActivate: import("@angular/core").OutputEmitterRef<NaifTreeNodeData>;
+    readonly nodeActivated: import("@angular/core").OutputEmitterRef<NaifTreeNodeData>;
+    readonly loadChildren: import("@angular/core").OutputEmitterRef<NaifTreeNodeData>;
+    readonly loadingLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly stateWords: import("@angular/core").InputSignal<Partial<Record<"none" | "success" | "warning" | "critical" | "running" | "paused" | "off" | "info" | "unknown" | "inherit" | "maintenance" | "maintenanceEntering" | "ok" | "stale" | "unreachable" | "orphaned" | "on" | "suspended", string>> | null>;
+    readonly stale: import("@angular/core").InputSignal<string | null>;
+    readonly chevronAriaLabel: import("@angular/core").InputSignal<(expanded: boolean, label: string) => string>;
+    readonly canDrag: import("@angular/core").InputSignal<((node: NaifTreeNodeData) => boolean) | null>;
+    readonly canDrop: import("@angular/core").InputSignal<((source: NaifTreeNodeData, target: NaifTreeNodeData) => boolean | string) | null>;
+    readonly dragExpandDelay: import("@angular/core").InputSignal<number>;
+    readonly nodeDrop: import("@angular/core").OutputEmitterRef<NaifTreeDropEvent>;
+    readonly dropRefused: import("@angular/core").OutputEmitterRef<NaifTreeDropRefusal>;
+    readonly nodeMenu: import("@angular/core").InputSignal<NaifTreeNodeMenuFn | null>;
+    readonly nodeMenuSelect: import("@angular/core").OutputEmitterRef<NaifTreeMenuEvent>;
     readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
     readonly retry: import("@angular/core").OutputEmitterRef<void>;
     constructor();
@@ -5998,12 +6202,12 @@ export declare class NaifTree {
 }
 @Component
   selector: "naif-tree-panel"
-  input heading
+  input title
   input summary
   input total
   content *
 export declare class NaifTreePanel {
-    readonly heading: import("@angular/core").InputSignal<string>;
+    readonly title: import("@angular/core").InputSignal<string>;
     readonly summary: import("@angular/core").InputSignal<string>;
     readonly total: import("@angular/core").InputSignal<string>;
 }
@@ -6256,39 +6460,86 @@ export declare class NaifWiring {
 
 ```ts
 @Component
-  selector: "naif-wizard-step"
+  selector: "naif-step"
   input label required
   input description
   input canAdvance
   input blockedReason
+  input skipped
   content *
-export declare class NaifWizardStep {
+export declare class NaifStep {
     readonly label: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
     readonly canAdvance: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly blockedReason: import("@angular/core").InputSignal<string>;
+    readonly skipped: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly active: import("@angular/core").Signal<boolean>;
 }
 @Directive
-  selector: "[naifWizardSummary]"
-export declare class NaifWizardSummary {
+  selector: "[naifWizardAside]"
+export declare class NaifWizardAside {
 }
+export type NaifWizardOrientation = 'horizontal' | 'vertical';
+export interface NaifWizardDefaults {
+    orientation?: NaifWizardOrientation;
+    vertical?: boolean;
+}
+export declare const NAIF_WIZARD_DEFAULTS: InjectionToken<NaifWizardDefaults>;
+export declare function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provider;
 @Component
   selector: "naif-wizard"
   input current
-  input finishLabel required
+  input orientation
+  input vertical
+  input flush
+  input title
+  input contentHeader
+  input finishLabel
+  input backLabel
+  input nextLabel
+  input cancelLabel
+  input submittingLabel
+  input progressLabel
+  input stepsLabel
+  input skippedLabel
   input submitting
-  input note
-  input headingLevel
+  input cancelable
+  input description
+  input level
   output currentChange (current)
   output finished
-  content naif-wizard-step
-  content [naifWizardSummary]
+  output cancelled
+  output stepChange
+  content naif-step
+  content [naifWizardAside]
 export declare class NaifWizard {
     readonly current: import("@angular/core").ModelSignal<number>;
+    readonly orientation: import("@angular/core").InputSignal<NaifWizardOrientation | undefined>;
+    readonly vertical: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly contentHeader: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly finishLabel: import("@angular/core").InputSignal<string>;
+    readonly backLabel: import("@angular/core").InputSignal<string>;
+    readonly nextLabel: import("@angular/core").InputSignal<string>;
+    readonly cancelLabel: import("@angular/core").InputSignal<string>;
+    readonly submittingLabel: import("@angular/core").InputSignal<string>;
+    readonly progressLabel: import("@angular/core").InputSignal<string>;
+    readonly stepsLabel: import("@angular/core").InputSignal<string>;
+    readonly skippedLabel: import("@angular/core").InputSignal<string>;
     readonly submitting: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly note: import("@angular/core").InputSignal<string>;
-    readonly headingLevel: import("@angular/core").InputSignal<NaifHeadingLevel>;
+    readonly cancelable: import("@angular/core").InputSignalWithTransform<boolean | undefined, unknown>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly level: import("@angular/core").InputSignal<NaifHeadingLevel>;
     readonly finished: import("@angular/core").OutputEmitterRef<void>;
+    readonly cancelled: import("@angular/core").OutputEmitterRef<void>;
+    readonly stepChange: import("@angular/core").OutputEmitterRef<number>;
+    readonly steps: import("@angular/core").Signal<readonly NaifStep[]>;
+    constructor();
+    focusCurrentTitle(): void;
+    next(): void;
+    back(): void;
+    goTo(index: number): void;
+    finish(): void;
 }
 ```

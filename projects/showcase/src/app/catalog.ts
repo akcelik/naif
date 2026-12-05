@@ -436,7 +436,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifShell NaifShellBar NaifShellRail NaifShellNav NaifShellMain NaifShellSearch NaifShellView NaifTaskbar NaifTasks naif-shell layout navigator taskbar kabuk gezgin görev',
+    keys: 'NaifShell NaifShellBar NaifShellRail NaifShellNav NaifShellMain NaifShellSearch NaifShellView NaifTaskbar NaifTasks NaifHeader NaifHeaderAction NaifVerticalNav NaifRail NaifFooter NaifShellService naif-shell naif-header naif-vertical-nav naif-rail naif-footer header rail footer layout navigator taskbar kabuk gezgin görev',
   },
   {
     name: 'Breadcrumb',

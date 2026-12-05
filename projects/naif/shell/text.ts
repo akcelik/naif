@@ -23,6 +23,10 @@ export interface NaifShellText {
   resize: string;
   collapse: string;
   close: string;
+  /** The header's "More" menu; the rail's foot toggle, open and closed (UIStruct's header and rail). */
+  more: string;
+  expand: string;
+  collapseRail: string;
   recentTasks: string;
   running: (count: string) => string;
   failed: (count: string) => string;
@@ -59,6 +63,9 @@ export const NAIF_SHELL_TEXT_EN: NaifShellText = {
   resize: 'Resize navigator',
   collapse: 'Collapse navigator',
   close: 'Close navigator',
+  more: 'More',
+  expand: 'Expand navigation',
+  collapseRail: 'Collapse',
   recentTasks: 'Recent tasks',
   running: (n) => `${n} running`,
   failed: (n) => `${n} failed`,
