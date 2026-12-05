@@ -18,13 +18,14 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /**
  * A judgement: five tones, and the two absences a grid of judgements needs.
- * `unjudged` is a gap in the reading — the check applies here and nothing
- * came back; `off-subject` is the shape of the data — the check means
- * nothing for this subject. They are not one absence, and are not drawn as
- * one.
+ * The tones are Naif's state words (spec §9): `info` is UIStruct's `accent`,
+ * `ok` its `success`, `watch` its `warning`. `unjudged` is a gap in the
+ * reading — the check applies here and nothing came back; `off-subject` is
+ * the shape of the data — the check means nothing for this subject. They
+ * are not one absence, and are not drawn as one.
  */
 export type NaifMatrixState =
-  'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject';
+  'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject';
 
 /** A row or a column of the matrix. */
 export interface NaifMatrixAxis {
@@ -71,15 +72,15 @@ export interface NaifMatrixCellEvent {
 export type NaifMatrixRollup = 'none' | 'row' | 'col' | 'both';
 
 /**
- * A shape for every state, so none is told by its hue alone: warning against
+ * A shape for every state, so none is told by its hue alone: watch against
  * critical is little in luminance. `flag` for a note, not a ring — the ring
  * is critical's. Off-subject has no mark: its empty dashed box is the shape.
  */
 const GLYPH: Record<NaifMatrixState, NaifIconKey | null> = {
-  success: 'check',
-  warning: 'warning',
+  ok: 'check',
+  watch: 'warning',
   critical: 'critical',
-  accent: 'flag',
+  info: 'flag',
   neutral: 'minus',
   unjudged: 'eye-off',
   'off-subject': null,
@@ -93,10 +94,10 @@ const GLYPH: Record<NaifMatrixState, NaifIconKey | null> = {
  */
 const RANK: Record<NaifMatrixState, number> = {
   critical: 6,
-  warning: 5,
+  watch: 5,
   unjudged: 4,
-  accent: 3,
-  success: 2,
+  info: 3,
+  ok: 2,
   neutral: 1,
   'off-subject': 0,
 };
@@ -111,13 +112,14 @@ const ROLLUP_ID = '__naif_rollup__';
  *   <naif-status-matrix [rows]="checks" [cols]="nodes" [cells]="cells"
  *     rollup="both" navigable legend (cellActivate)="open($event)" />
  *
- * Colour is state (spec §9): a pass is the OK colour, a warning the watch
- * colour, a critical the critical one, a note the accent's (the information
- * colour, §9), no finding a quiet minus. Every state has its own shape, so
- * the grid reads without colour. "Not judged" stands on a plate — an
- * operational gap someone should see — and "not on this subject" is an
- * empty dashed box. Not a heatmap: these states are categories, with no
- * order to invent between a note and a warning.
+ * Colour is state (spec §9): a pass (`ok`) is the OK colour, a warning
+ * (`watch`) the watch colour, a critical the critical one, a note (`info`)
+ * the accent's (the information colour, §9), no finding a quiet minus.
+ * Every state has its own shape, so the grid reads without colour. "Not
+ * judged" stands on a plate — an operational gap someone should see — and
+ * "not on this subject" is an empty dashed box. Not a heatmap: these
+ * states are categories, with no order to invent between a note and a
+ * warning.
  *
  * Each cell says its sentence — "H9 Priority flow control, HV-PRD-03:
  * critical — PFC 3 ≠ 4" — which a screen reader hears and which is what a
@@ -346,16 +348,16 @@ const ROLLUP_ID = '__naif_rollup__';
         height: 18px;
         vertical-align: middle;
       }
-      .naif-status-matrix__mark--success {
+      .naif-status-matrix__mark--ok {
         color: var(--nf-status-ok);
       }
-      .naif-status-matrix__mark--warning {
+      .naif-status-matrix__mark--watch {
         color: var(--nf-status-watch);
       }
       .naif-status-matrix__mark--critical {
         color: var(--nf-status-critical);
       }
-      .naif-status-matrix__mark--accent {
+      .naif-status-matrix__mark--info {
         color: var(--nf-accent);
       }
       .naif-status-matrix__mark--neutral {
@@ -554,7 +556,7 @@ export class NaifStatusMatrix {
         const s = this.declared(row.id, col.id);
         counted.set(s, (counted.get(s) ?? 0) + 1);
       }
-    const worth: NaifMatrixState[] = ['critical', 'warning', 'unjudged'];
+    const worth: NaifMatrixState[] = ['critical', 'watch', 'unjudged'];
     const notes = worth
       .filter((s) => counted.get(s))
       .map((s) => `${this.numbers.format(counted.get(s)!)} ${this.word(s)}`)

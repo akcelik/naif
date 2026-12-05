@@ -238,11 +238,11 @@ export interface NaifText {
   lineAdded: string;
   lineRemoved: string;
   /** A timeline entry's state, to a screen reader. */
-  timeline: { success: string; warning: string; critical: string };
+  timeline: { ok: string; watch: string; critical: string };
   /** A status matrix: its states' words, its roll-up, its sentences. */
   matrix: {
     states: Record<
-      'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject',
+      'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject',
       string
     >;
     worst: string;
@@ -493,13 +493,13 @@ export const NAIF_TEXT_EN: NaifText = {
   copyAfter: 'Copy new version',
   lineAdded: 'added',
   lineRemoved: 'removed',
-  timeline: { success: 'done', warning: 'warning', critical: 'failed' },
+  timeline: { ok: 'done', watch: 'warning', critical: 'failed' },
   matrix: {
     states: {
-      success: 'passed',
-      warning: 'warning',
+      ok: 'passed',
+      watch: 'warning',
       critical: 'critical',
-      accent: 'note',
+      info: 'note',
       neutral: 'no finding',
       unjudged: 'not judged',
       'off-subject': 'not on this subject',

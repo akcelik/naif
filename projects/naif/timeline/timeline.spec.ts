@@ -6,8 +6,8 @@ import { NaifTimeline, NaifTimelineItem, type NaifTimelineState } from './timeli
   imports: [NaifTimeline, NaifTimelineItem],
   template: `
     <ol naif-timeline>
-      <li naif-timeline-item title="Approved" state="success">09:12</li>
-      <li naif-timeline-item title="Patched with warnings" state="warning">11:31</li>
+      <li naif-timeline-item title="Approved" state="ok">09:12</li>
+      <li naif-timeline-item title="Patched with warnings" state="watch">11:31</li>
       <li naif-timeline-item title="Patching" [state]="state()">Started 11:46</li>
       <li naif-timeline-item title="Waiting"></li>
     </ol>
@@ -43,7 +43,8 @@ describe('NaifTimeline', () => {
 
   it('marks each state, says the ended ones as a word and the current as the step', () => {
     const { fixture, items, host } = setup();
-    expect(items()[0].classList).toContain('naif-timeline-item--success');
+    expect(items()[0].classList).toContain('naif-timeline-item--ok');
+    expect(items()[1].classList).toContain('naif-timeline-item--watch');
     expect(items()[0].querySelector('.naif-timeline-item__sr')?.textContent).toBe(', done');
     expect(items()[1].querySelector('.naif-timeline-item__sr')?.textContent).toBe(', warning');
     expect(items()[2].getAttribute('aria-current')).toBe('step');

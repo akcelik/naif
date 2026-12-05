@@ -16,8 +16,12 @@ import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 export type NaifAvatarSize = 'sm' | 'md' | 'lg';
 /** Whether the person is there: a dot at the tile's corner, or none. */
 export type NaifAvatarStatus = 'none' | 'online' | 'busy' | 'offline';
-/** The tile's tone: neutral, or the colour of a state the avatar stands for. */
-export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
+/**
+ * The tile's tone: neutral, or the colour of a state the avatar stands for,
+ * in Naif's state words (spec §9): `ok` is UIStruct's `success`, `watch` its
+ * `warning`.
+ */
+export type NaifAvatarTone = 'neutral' | 'ok' | 'watch' | 'critical';
 
 /**
  * Who or what did something, as a small square (UIStruct `strct-avatar`,
@@ -104,11 +108,11 @@ export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
         --naif-avatar-edge: var(--nf-line-rule-strong);
         --naif-avatar-ink: var(--nf-text-primary);
       }
-      .naif-avatar[data-tone='success'] {
+      .naif-avatar[data-tone='ok'] {
         --naif-avatar-edge: var(--nf-status-ok);
         --naif-avatar-ink: var(--nf-status-ok);
       }
-      .naif-avatar[data-tone='warning'] {
+      .naif-avatar[data-tone='watch'] {
         --naif-avatar-edge: var(--nf-status-watch);
         --naif-avatar-ink: var(--nf-status-watch);
       }

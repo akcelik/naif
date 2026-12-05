@@ -8,8 +8,12 @@ import {
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
-/** Where an entry stands: still to come, where things are now, or how it ended. */
-export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 'critical';
+/**
+ * Where an entry stands: still to come, where things are now, or how it
+ * ended, in Naif's state words (spec §9): `ok` is UIStruct's `success`,
+ * `watch` its `warning`.
+ */
+export type NaifTimelineState = 'default' | 'current' | 'ok' | 'watch' | 'critical';
 
 /**
  * A run of steps in time, read down (UIStruct `strct-timeline`, decision
@@ -17,7 +21,7 @@ export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 
  * Native list:
  *
  *   <ol naif-timeline>
- *     <li naif-timeline-item title="Deployed to production" state="success">14:02 · ops-compute</li>
+ *     <li naif-timeline-item title="Deployed to production" state="ok">14:02 · ops-compute</li>
  *     <li naif-timeline-item title="Running smoke tests" state="current">Started 14:05</li>
  *     <li naif-timeline-item title="Build queued">Waiting for an agent</li>
  *   </ol>
@@ -103,11 +107,11 @@ export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 
         background: var(--nf-accent);
         box-shadow: none;
       }
-      .naif-timeline-item--success .naif-timeline-item__mark {
+      .naif-timeline-item--ok .naif-timeline-item__mark {
         background: var(--nf-status-ok);
         box-shadow: none;
       }
-      .naif-timeline-item--warning .naif-timeline-item__mark {
+      .naif-timeline-item--watch .naif-timeline-item__mark {
         background: var(--nf-status-watch);
         box-shadow: none;
       }
@@ -116,7 +120,7 @@ export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 
         box-shadow: none;
       }
       /* Past a threshold the words take the colour too (spec §9). */
-      .naif-timeline-item--warning .naif-timeline-item__title {
+      .naif-timeline-item--watch .naif-timeline-item__title {
         color: var(--nf-status-watch);
       }
       .naif-timeline-item--critical .naif-timeline-item__title {
@@ -182,8 +186,8 @@ export class NaifTimeline {}
     '[attr.aria-current]': "state() === 'current' ? 'step' : null",
     '[class.naif-timeline-item--default]': "state() === 'default'",
     '[class.naif-timeline-item--current]': "state() === 'current'",
-    '[class.naif-timeline-item--success]': "state() === 'success'",
-    '[class.naif-timeline-item--warning]': "state() === 'warning'",
+    '[class.naif-timeline-item--ok]': "state() === 'ok'",
+    '[class.naif-timeline-item--watch]': "state() === 'watch'",
     '[class.naif-timeline-item--critical]': "state() === 'critical'",
   },
 })
@@ -197,7 +201,7 @@ export class NaifTimelineItem {
 
   protected readonly stateWord = computed(() => {
     const state = this.state();
-    return state === 'success' || state === 'warning' || state === 'critical'
+    return state === 'ok' || state === 'watch' || state === 'critical'
       ? this.words.timeline[state]
       : '';
   });

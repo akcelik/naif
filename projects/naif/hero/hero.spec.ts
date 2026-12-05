@@ -15,7 +15,7 @@ import { NaifHero, NaifHeroActions, NaifHeroMeta, NaifHeroStatus } from './hero'
   `,
 })
 class Host {
-  status: NaifHeroStatus = 'success';
+  status: NaifHeroStatus = 'ok';
   icon = '';
   live = false;
 }
@@ -41,10 +41,12 @@ function role(inputs: Record<string, unknown>) {
 }
 
 describe('NaifHero', () => {
-  it('carries its state on the host', () => {
+  it('carries its state on the host, in the state words', () => {
     const { host } = setup({ status: 'critical' });
     expect(host.classList).toContain('naif-hero');
     expect(host.getAttribute('data-status')).toBe('critical');
+    expect(setup({ status: 'watch' }).host.getAttribute('data-status')).toBe('watch');
+    expect(setup({ status: 'info' }).host.getAttribute('data-status')).toBe('info');
   });
 
   it('is named by its heading, a real h2', () => {
@@ -63,19 +65,19 @@ describe('NaifHero', () => {
   });
 
   it('gives each state its own icon, and takes one given', () => {
-    expect(iconOf(setup({ status: 'warning' }).hero)).toBe('warning');
-    expect(iconOf(setup({ status: 'success' }).hero)).toBe('success');
-    expect(iconOf(setup({ status: 'accent' }).hero)).toBe('info');
-    expect(iconOf(setup({ status: 'success', icon: 'shield' }).hero)).toBe('shield');
+    expect(iconOf(setup({ status: 'watch' }).hero)).toBe('warning');
+    expect(iconOf(setup({ status: 'ok' }).hero)).toBe('success');
+    expect(iconOf(setup({ status: 'info' }).hero)).toBe('info');
+    expect(iconOf(setup({ status: 'ok', icon: 'shield' }).hero)).toBe('shield');
   });
 
   it('is no live region by default; critical is an alert; live asks for one', () => {
-    expect(role({ status: 'success' })).toBeNull();
-    expect(role({ status: 'success', live: true })).toBe('status');
+    expect(role({ status: 'ok' })).toBeNull();
+    expect(role({ status: 'ok', live: true })).toBe('status');
     expect(role({ status: 'critical' })).toBe('alert');
-    expect(role({ status: 'warning' })).toBeNull();
+    expect(role({ status: 'watch' })).toBeNull();
     // A verdict a page renders as it opens says itself politely.
     expect(role({ status: 'critical', live: 'polite' })).toBe('status');
-    expect(role({ status: 'warning', live: 'assertive' })).toBe('alert');
+    expect(role({ status: 'watch', live: 'assertive' })).toBe('alert');
   });
 });
