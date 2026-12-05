@@ -33,7 +33,7 @@ export interface NaifShellText {
   stateFailed: string;
   alarms: string;
   critical: (count: string) => string;
-  watch: (count: string) => string;
+  warning: (count: string) => string;
   noAlarms: string;
   allTasks: string;
   showTasks: string;
@@ -68,7 +68,7 @@ export const NAIF_SHELL_TEXT_EN: NaifShellText = {
   stateFailed: 'Failed',
   alarms: 'Alarms',
   critical: (n) => `${n} critical`,
-  watch: (n) => `${n} watch`,
+  warning: (n) => `${n} watch`,
   noAlarms: 'None',
   allTasks: 'All tasks',
   showTasks: 'Show all tasks',

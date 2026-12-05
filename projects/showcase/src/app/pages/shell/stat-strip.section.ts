@@ -59,7 +59,13 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
       >
         <ng-template>
           <naif-stat-strip aria-label="Volume group summary">
-            <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
+            <div
+              naif-stat
+              label="Volumes"
+              value="4 of 4 ready"
+              tone="success"
+              sub="all online"
+            ></div>
             <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
             <div
               naif-stat
@@ -88,7 +94,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
               naif-stat
               label="Storage QoS"
               value="None"
-              tone="watch"
+              tone="warning"
               sub="no policy assigned"
             ></div>
           </naif-stat-strip>
@@ -102,14 +108,14 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
       >
         <ng-template>
           <naif-stat-strip aria-label="Tones and stale data">
-            <div naif-stat label="Nodes" value="4 of 4 up" tone="ok" sub="N+1 holds"></div>
+            <div naif-stat label="Nodes" value="4 of 4 up" tone="success" sub="N+1 holds"></div>
             <div
               naif-stat
               label="CPU"
               [value]="71.4"
               unit="%"
-              tone="watch"
-              srLabel="Watch"
+              tone="warning"
+              toneLabel="Watch"
               sub="guardrail 70%"
             ></div>
             <div
@@ -123,7 +129,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
               naif-stat
               label="IOPS"
               [value]="18400"
-              tone="ok"
+              tone="success"
               stale
               [asOf]="lastPoll"
               sub="read + write"
@@ -154,19 +160,31 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
                   naif-stat
                   label="Volumes"
                   value="4 of 4 ready"
-                  tone="ok"
+                  tone="success"
                   sub="all online"
                 ></div>
                 <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
                 <div naif-stat label="Free" [value]="23.7" unit="TB" sub="of 24.0 TB"></div>
                 <div naif-stat label="Fullest" [value]="2.4" unit="%" sub="Volume3"></div>
-                <div naif-stat label="Storage QoS" value="None" tone="watch" sub="no policy"></div>
+                <div
+                  naif-stat
+                  label="Storage QoS"
+                  value="None"
+                  tone="warning"
+                  sub="no policy"
+                ></div>
               </naif-stat-strip>
             </div>
           </div>
           <ng-template #six let-name="name">
             <naif-stat-strip [aria-label]="name">
-              <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
+              <div
+                naif-stat
+                label="Volumes"
+                value="4 of 4 ready"
+                tone="success"
+                sub="all online"
+              ></div>
               <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
               <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB to the limit"></div>
               <div naif-stat label="Fullest" [value]="2.4" unit="%" sub="Volume3"></div>
@@ -178,7 +196,7 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
                 [format]="oneDecimal"
                 sub="fullest − emptiest"
               ></div>
-              <div naif-stat label="Storage QoS" value="None" tone="watch" sub="no policy"></div>
+              <div naif-stat label="Storage QoS" value="None" tone="warning" sub="no policy"></div>
             </naif-stat-strip>
           </ng-template>
         </ng-template>
@@ -198,8 +216,8 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
           ['value', 'number | string', '—', 'Sayı Intl ile; kısa durum olduğu gibi; yoksa içerik'],
           ['unit', 'string', '—', 'Ayrı span, 400 text-tertiary; yalın % boşluksuz'],
           ['format', 'Intl.NumberFormatOptions', '{ maximumFractionDigits: 1 }', 'Sayının biçimi'],
-          ['tone', 'neutral | ok | watch | critical', 'neutral', 'Değerin rengi'],
-          ['srLabel', 'string', '—', 'Rengin söylediği, ekran okuyucuya sözle'],
+          ['tone', 'neutral | accent | success | warning | critical', 'neutral', 'Değerin rengi'],
+          ['toneLabel', 'string', '—', 'Rengin söylediği, ekran okuyucuya sözle'],
           ['sub · subMono', 'string · boolean', '— · false', 'Alt satır; ad ise mono'],
           ['stale', 'boolean', 'false', 'Eski veri: gri, kesik halka, as of'],
           ['asOf', 'Date | string', '—', 'Son gözlem; kullanıcının saatinde, UTC ipucunda'],

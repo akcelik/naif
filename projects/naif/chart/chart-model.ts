@@ -30,14 +30,14 @@ export interface NaifChartSeries {
 /**
  * Something that happened at a moment: a 1px line with its words on top.
  * A problem (a host lost, a failover) is `critical`, red, as §20 draws an
- * event; `watch` is amber; a `note` — a deploy, a patch window, a
+ * event; `warning` is amber; a `note` — a deploy, a patch window, a
  * migration — is no state, so it is a dashed `text-secondary` line (K-57).
  */
 export interface NaifChartEvent {
   t: NaifChartTime;
   label: string;
   /** How serious it is; `critical` when not given. */
-  level?: NaifChartLevel | 'note';
+  level?: NaifChartStatus | 'note';
 }
 
 /** Lines, or a column for each sampling bucket (K-57). */
@@ -56,8 +56,12 @@ export type NaifChartRange = '24h' | '7d' | '30d';
  */
 export type NaifChartUnit = 'percent' | 'bytes' | 'rate' | 'count' | 'duration';
 
-/** How serious a threshold is: past a `watch` one the line is amber, past a `critical` one red. */
-export type NaifChartLevel = 'watch' | 'critical';
+/**
+ * A chart's status (UIStruct's `StrctChartStatus`): how serious a threshold
+ * or an event is. Past a `warning` one the line is amber, past a `critical`
+ * one red; `success` draws in the ok green and `accent` in the accent.
+ */
+export type NaifChartStatus = 'accent' | 'success' | 'warning' | 'critical';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

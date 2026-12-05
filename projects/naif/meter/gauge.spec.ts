@@ -14,7 +14,7 @@ import { NaifGauge, NaifGaugeStatus, NaifGaugeThresholds } from './gauge';
 })
 class Host {
   value = signal<number | null>(42);
-  thresholds = signal<NaifGaugeThresholds | null>({ watch: 70, critical: 90 });
+  thresholds = signal<NaifGaugeThresholds | null>({ warning: 70, critical: 90 });
   status = signal<NaifGaugeStatus | null>(null);
   stale = signal(false);
 }
@@ -43,16 +43,16 @@ describe('NaifGauge', () => {
     expect(gauge.querySelectorAll('.naif-gauge__notch').length).toBe(2);
   });
 
-  it('turns amber past watch, red past critical; equal is not past', () => {
+  it('turns amber past warning, red past critical; equal is not past', () => {
     const { gauge, set } = setup();
     set((h) => h.value.set(70));
-    expect(gauge.classList.contains('naif-gauge--watch')).toBe(false);
+    expect(gauge.classList.contains('naif-gauge--warning')).toBe(false);
     set((h) => h.value.set(71.5));
-    expect(gauge.classList.contains('naif-gauge--watch')).toBe(true);
+    expect(gauge.classList.contains('naif-gauge--warning')).toBe(true);
     expect(gauge.getAttribute('aria-valuetext')).toBe('71.5%, above the 70% threshold');
     set((h) => h.value.set(93));
     expect(gauge.classList.contains('naif-gauge--critical')).toBe(true);
-    expect(gauge.classList.contains('naif-gauge--watch')).toBe(false);
+    expect(gauge.classList.contains('naif-gauge--warning')).toBe(false);
     expect(gauge.getAttribute('aria-valuetext')).toBe('93%, above the 90% threshold');
   });
 

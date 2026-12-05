@@ -11,7 +11,7 @@ const SECTIONS: NaifTab[] = [
     id: 'recs',
     label: 'Recommendations',
     count: 1,
-    countTone: 'watch',
+    countTone: 'warning',
     countLabel: '1 open',
   },
   { id: 'perm', label: 'Permissions', disabledReason: 'Requires Storage Admin role' },
@@ -163,7 +163,7 @@ describe('NaifTabs — links', () => {
     expect(csvs.textContent).toBe('4');
     expect(csvs.className, 'neutral').toBe('naif-tab__count');
     const recs = tabs()[3].querySelector('.naif-tab__count')!;
-    expect(recs.classList).toContain('naif-tab__count--watch');
+    expect(recs.classList).toContain('naif-tab__count--warning');
     const activity = tabs()[5].querySelector('.naif-tab__count')!;
     expect(activity.textContent, 'Intl.NumberFormat').toBe('1,284');
     expect(activity.classList).toContain('naif-tab__count--critical');

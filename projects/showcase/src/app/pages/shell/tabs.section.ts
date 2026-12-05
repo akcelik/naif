@@ -37,7 +37,7 @@ export const VG_SECTIONS: NaifTab[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'config', label: 'Configuration' },
   { id: 'csvs', label: 'CSVs', count: 4 },
-  { id: 'recs', label: 'Recommendations', count: 1, countTone: 'watch', countLabel: '1 open' },
+  { id: 'recs', label: 'Recommendations', count: 1, countTone: 'warning', countLabel: '1 open' },
   { id: 'perm', label: 'Permissions' },
   { id: 'activity', label: 'Activity History' },
 ];
@@ -195,7 +195,7 @@ export const VG_SECTIONS: NaifTab[] = [
         [rows]="[
           ['id · label', 'string', '—', 'Kimlik ve söz'],
           ['count', 'number | string', '—', 'Sözden sonra mono sayaç; sayı Intl ile'],
-          ['countTone', 'neutral | watch | critical', 'neutral', 'Sayacın rengi'],
+          ['countTone', 'neutral | warning | critical', 'neutral', 'Sayacın rengi'],
           ['countLabel', 'string', '—', 'Ekran okuyucu için sayacın sözü (1 open)'],
           ['link', 'string | any[]', '—', 'routerLink; href’ten önce gelir'],
           ['href', 'string', '—', 'Düz bağlantı'],
@@ -285,9 +285,9 @@ export class TabsSection {
     },
     { id: 'neutral', name: 'Sayaç', tab: { id: 'g', label: 'CSVs', count: 4 } },
     {
-      id: 'watch',
-      name: 'Sayaç · watch',
-      tab: { id: 'h', label: 'Recommendations', count: 1, countTone: 'watch' },
+      id: 'warning',
+      name: 'Sayaç · warning',
+      tab: { id: 'h', label: 'Recommendations', count: 1, countTone: 'warning' },
     },
     {
       id: 'critical',

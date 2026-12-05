@@ -16,7 +16,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <p class="component__lead">
         Meter'ın bükülmüş hâli: tek başına duran bir yüzde için, bir panonun başında CPU, bellek ya
         da bir datastore'un doluluğu. 270°'lik bir yay, meter'ın 2 px izi ve dolgusu; her eşikte
-        yayı kesen 1 px bir çentik. Dolgu mürekkeptir; watch eşiğini geçince kehribar, critical'ı
+        yayı kesen 1 px bir çentik. Dolgu mürekkeptir; warning eşiğini geçince kehribar, critical'ı
         geçince kırmızı olur. Eşiğe eşit değer onu geçmiş sayılmaz. Hiç okunmamış değer dolgusuz ve
         “—”dir; eski değer gri kalır, alarm vermez.
       </p>
@@ -30,7 +30,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Değer</b>22/600 ortada; % ayrı, 12.5/400 <code>text-tertiary</code>; ad altında
         </p>
         <p class="nf-note">
-          <b>Renk</b>watch'ı geçince <code>status-watch</code>, critical'ı geçince
+          <b>Renk</b>warning'i geçince <code>status-watch</code>, critical'ı geçince
           <code>status-critical</code>; dolgu ve değer birlikte
         </p>
         <p class="nf-note">
@@ -70,7 +70,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             <div class="sheet">
               <naif-gauge label="Datastore" [value]="64" [size]="96" />
             </div>
-            <naif-gauge label="Fill" [value]="48" status="watch" [size]="160" surface="ground" />
+            <naif-gauge label="Fill" [value]="48" status="warning" [size]="160" surface="ground" />
           </div>
         </ng-template>
       </app-demo>
@@ -81,11 +81,16 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['value', 'number | null', '0', 'Yüzde; null hiç okunmamış'],
           [
             'thresholds',
-            '{ watch?, critical? }',
+            '{ warning?, critical? }',
             'null',
             'Rengin başladığı yerler; her birinde çentik',
           ],
-          ['status', 'watch | critical | null', 'null', 'Rengi doğrudan söyler'],
+          [
+            'status',
+            'accent | success | warning | critical | null',
+            'null',
+            'Rengi doğrudan söyler',
+          ],
           ['label', 'string', '—', 'Değerin altındaki ad, meter’ın adı'],
           ['ariaLabel', 'string', '—', 'Etiketten başka bir ad gerekirse'],
           ['size', 'number', '120', 'Eni ve boyu, px'],
@@ -122,11 +127,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
   ],
 })
 export class GaugeSection {
-  protected readonly limits = { watch: 70, critical: 90 };
+  protected readonly limits = { warning: 70, critical: 90 };
   protected readonly levels = [
     { label: 'Under', value: 42 },
     { label: 'At 70', value: 70 },
-    { label: 'Past watch', value: 78.5 },
+    { label: 'Past warning', value: 78.5 },
     { label: 'Past critical', value: 93 },
   ];
 }

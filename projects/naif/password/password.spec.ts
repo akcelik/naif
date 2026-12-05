@@ -87,7 +87,7 @@ describe('NaifPassword', () => {
     expect(next.getAttribute('aria-describedby')).toContain(word.id);
     type(next, 'Correct-Horse-9');
     expect(word.textContent).toBe('Strong');
-    expect(word.classList).toContain('naif-password__strength--ok');
+    expect(word.classList).toContain('naif-password__strength--success');
     const fill = el.querySelector('.naif-password__fill') as HTMLElement;
     expect(fill.style.width).toBe('100%');
   });

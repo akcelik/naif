@@ -468,7 +468,7 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifStatStrip NaifStat naif-stat-strip kpi stats metrics gösterge',
+    keys: 'NaifStatStrip NaifStat NaifMetricStatus naif-stat-strip kpi stats metrics gösterge',
   },
   {
     name: 'Advisory',
@@ -902,7 +902,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5b',
     progress: 'done',
     path: '/grafikler',
-    keys: 'NaifSparkline naif-sparkline trend mini chart kıvılcım eğilim',
+    keys: 'NaifSparkline NaifChartStatus naif-sparkline trend mini chart kıvılcım eğilim',
   },
   {
     name: 'Donut',

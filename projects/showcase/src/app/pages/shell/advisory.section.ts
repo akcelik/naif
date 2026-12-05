@@ -124,7 +124,13 @@ import { VG_SECTIONS } from './tabs.section';
             </naif-page-header>
             <naif-tabs aria-label="Volume group sections" [tabs]="sections" [(activeId)]="open" />
             <naif-stat-strip aria-label="Volume group summary">
-              <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
+              <div
+                naif-stat
+                label="Volumes"
+                value="4 of 4 ready"
+                tone="success"
+                sub="all online"
+              ></div>
               <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
               <div
                 naif-stat
@@ -153,7 +159,7 @@ import { VG_SECTIONS } from './tabs.section';
                 naif-stat
                 label="Storage QoS"
                 value="None"
-                tone="watch"
+                tone="warning"
                 sub="no policy assigned"
               ></div>
             </naif-stat-strip>

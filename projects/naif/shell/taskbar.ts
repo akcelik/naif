@@ -32,10 +32,10 @@ import { NaifShell } from './shell';
 import { NaifTask, NaifTasks } from './tasks';
 import { NAIF_SHELL_TEXT, NaifShellText } from './text';
 
-/** The alarms the taskbar sums up on its right. */
+/** The alarms the taskbar sums up on its right, counted by status. */
 export interface NaifAlarmSummary {
   critical: number;
-  watch: number;
+  warning: number;
 }
 
 /** At most this many jobs in the bar itself (spec §18). */
@@ -69,7 +69,7 @@ let nextId = 0;
  * (and why it failed), object, status with its line, started — compact,
  * frameless in its layer, its head held while the rows scroll.
  *
- *   <footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>
+ *   <footer naif-taskbar [alarms]="{ critical: 1, warning: 2 }"></footer>
  *
  * It reads `NaifTasks`. Only an ending is said aloud — "Live migration
  * completed", "… failed" — in a polite live region; percentages never are.
@@ -133,10 +133,10 @@ let nextId = 0;
           @if (a.critical) {
             <naif-badge status="critical">{{ text.critical(count(a.critical)) }}</naif-badge>
           }
-          @if (a.watch) {
-            <naif-badge status="warning">{{ text.watch(count(a.watch)) }}</naif-badge>
+          @if (a.warning) {
+            <naif-badge status="warning">{{ text.warning(count(a.warning)) }}</naif-badge>
           }
-          @if (!a.critical && !a.watch) {
+          @if (!a.critical && !a.warning) {
             <naif-badge status="success">{{ text.noAlarms }}</naif-badge>
           }
         </span>

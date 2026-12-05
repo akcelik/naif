@@ -135,10 +135,10 @@ export function naifPasswordScore(value: string): number {
       .naif-password__strength--critical {
         color: var(--nf-status-critical);
       }
-      .naif-password__strength--watch {
+      .naif-password__strength--warning {
         color: var(--nf-status-watch);
       }
-      .naif-password__strength--ok {
+      .naif-password__strength--success {
         color: var(--nf-status-ok);
       }
       /* The strength's line runs along the plate's foot, 2 px, as a meter's. */
@@ -156,10 +156,10 @@ export function naifPasswordScore(value: string): number {
       .naif-password__fill--critical {
         background: var(--nf-status-critical);
       }
-      .naif-password__fill--watch {
+      .naif-password__fill--warning {
         background: var(--nf-status-watch);
       }
-      .naif-password__fill--ok {
+      .naif-password__fill--success {
         background: var(--nf-status-ok);
       }
       .naif-password__eye.naif-button {
@@ -223,7 +223,7 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   protected readonly filled = computed(() => Math.max(1, this.score()) * 25);
   protected readonly tone = computed(() => {
     const score = this.score();
-    return score <= 1 ? 'critical' : score === 2 ? 'watch' : 'ok';
+    return score <= 1 ? 'critical' : score === 2 ? 'warning' : 'success';
   });
   protected readonly level = computed(() => {
     const labels = this.strengthLabels().length ? this.strengthLabels() : this.text.strength;

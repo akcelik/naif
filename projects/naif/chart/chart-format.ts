@@ -3,11 +3,16 @@
  * written (spec §9), the sampled lines of a time chart, and the datagrid
  * that "View as table" opens. Not part of the public API.
  */
-import { NaifDatagridColumn, NaifDatagridValue, naifCapacity } from '@akcelik/naif/datagrid';
+import {
+  NaifDatagridColumn,
+  NaifDatagridTone,
+  NaifDatagridValue,
+  naifCapacity,
+} from '@akcelik/naif/datagrid';
 import {
   NaifChartBucket,
   NaifChartEvent,
-  NaifChartLevel,
+  NaifChartStatus,
   NaifChartSample,
   NaifChartSeries,
   NaifChartUnit,
@@ -190,6 +195,21 @@ export interface ChartTableRow {
   event: string | null;
 }
 
+/**
+ * A chart status as the datagrid's cell tone, for the table "View as table"
+ * opens: the nearest tone it has; success is no alarm, so it is plain.
+ */
+export function chartGridTone(status: NaifChartStatus): NaifDatagridTone | null {
+  return GRID_TONE[status];
+}
+
+const GRID_TONE: Record<NaifChartStatus, NaifDatagridTone | null> = {
+  accent: 'accent',
+  success: null,
+  warning: 'watch',
+  critical: 'critical',
+};
+
 /** The table "View as table" opens for a time chart: one row per moment, newest first. */
 export function chartSeriesTable(o: {
   lines: readonly ChartLine[];
@@ -197,7 +217,7 @@ export function chartSeriesTable(o: {
   sampled: boolean;
   unit: NaifChartUnit;
   threshold: number | null;
-  level: NaifChartLevel;
+  level: NaifChartStatus;
   /** The words after a value past the threshold. */
   above: string;
   staleFrom: number | null;
@@ -242,8 +262,9 @@ export function chartSeriesTable(o: {
       sub: (r) => (r.stale ? o.text.staleValue : null),
     },
   ];
+  const gridTone = chartGridTone(o.level);
   o.lines.forEach((l, i) => {
-    const tone = (r: ChartTableRow) => (r.over[i] ? o.level : null);
+    const tone = (r: ChartTableRow) => (r.over[i] ? gridTone : null);
     const sub = (r: ChartTableRow) => (r.over[i] ? o.above : null);
     if (o.sampled) {
       columns.push(

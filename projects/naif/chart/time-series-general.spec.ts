@@ -134,7 +134,7 @@ describe('NaifTimeSeries — the general chart (K-57)', () => {
     expect(ink.length, 'an hourly series: 24 columns').toBe(24);
     const widths = new Set(ink.slice(0, -1).map((r) => r.getAttribute('width')));
     expect(widths.size, 'each an hour wide, less a hair').toBe(1);
-    const over = el.querySelectorAll('rect.naif-time-series__bar--watch');
+    const over = el.querySelectorAll('rect.naif-time-series__bar--warning');
     expect(over.length).toBe(1);
     const guard = num(el.querySelector('.naif-time-series__guardrail')!, 'y1');
     expect(
@@ -175,14 +175,14 @@ describe('NaifTimeSeries — the general chart (K-57)', () => {
       h.guardrail.set(45);
     });
     expect(el.querySelectorAll('path.naif-time-series__band').length, 'one band for two').toBe(1);
-    const over = [...el.querySelectorAll('path.naif-time-series__line--watch')];
+    const over = [...el.querySelectorAll('path.naif-time-series__line--warning')];
     expect(over.length, 'the total, 50, is past 45; Read, 30, is not').toBe(1);
     expect(over[0].getAttribute('class')).toContain('naif-time-series__line--2');
     const label = plot().getAttribute('aria-label')!;
     expect(label).toContain('Each line stands on the one below');
     expect(label).toMatch(/Total crosses the 45 guardrail/);
     expect(
-      el.querySelectorAll('.naif-time-series__label--watch').length,
+      el.querySelectorAll('.naif-time-series__label--warning').length,
       'a series’ own value says nothing of the guardrail',
     ).toBe(0);
     key('End');

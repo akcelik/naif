@@ -534,12 +534,12 @@ function stall(): NaifChartSeries[] {
             'Yüzde 0–100 sabit; bayt ve bayt/s 0’dan, 1024 tabanı; sayı; ms (binden s)',
           ],
           ['guardrail', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
-          ['guardrailLevel', 'watch | critical', 'watch', 'Aşımın rengi'],
+          ['guardrailLevel', 'accent | success | warning | critical', 'warning', 'Aşımın rengi'],
           [
             'events',
             'NaifChartEvent[]',
             '[]',
-            '{ t, label, level? }: dikey çizgi ve etiket; critical kırmızı, watch kehribar, note kesik ikincil mürekkep',
+            '{ t, label, level? }: dikey çizgi ve etiket; critical kırmızı, warning kehribar, note kesik ikincil mürekkep',
           ],
           ['type', 'line | bar', 'line', 'Çizgi ya da her kova için bir sütun'],
           [

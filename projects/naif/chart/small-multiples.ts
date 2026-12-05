@@ -26,7 +26,7 @@ import {
 } from './chart-format';
 import {
   NAIF_CHART_RANGES,
-  NaifChartLevel,
+  NaifChartStatus,
   NaifChartRange,
   NaifChartSeries,
   NaifChartTime,
@@ -176,8 +176,14 @@ interface Cell {
                   <span class="naif-small-multiples__name" naifChartClip>{{ c.name }}</span>
                   <span
                     class="naif-small-multiples__value"
-                    [class.naif-small-multiples__value--watch]="
-                      c.over && thresholdLevel() === 'watch'
+                    [class.naif-small-multiples__value--accent]="
+                      c.over && thresholdLevel() === 'accent'
+                    "
+                    [class.naif-small-multiples__value--success]="
+                      c.over && thresholdLevel() === 'success'
+                    "
+                    [class.naif-small-multiples__value--warning]="
+                      c.over && thresholdLevel() === 'warning'
                     "
                     [class.naif-small-multiples__value--critical]="
                       c.over && thresholdLevel() === 'critical'
@@ -292,7 +298,13 @@ interface Cell {
         white-space: nowrap;
         color: var(--nf-text-primary);
       }
-      .naif-small-multiples__value--watch {
+      .naif-small-multiples__value--accent {
+        color: var(--nf-accent);
+      }
+      .naif-small-multiples__value--success {
+        color: var(--nf-status-ok);
+      }
+      .naif-small-multiples__value--warning {
         color: var(--nf-status-watch);
       }
       .naif-small-multiples__value--critical {
@@ -375,7 +387,7 @@ export class NaifSmallMultiples {
   readonly unit = input<NaifChartUnit>('percent');
   /** The threshold, in the series' unit: policy data (spec §9). */
   readonly threshold = input<number | null>(null);
-  readonly thresholdLevel = input<NaifChartLevel>('watch');
+  readonly thresholdLevel = input<NaifChartStatus>('warning');
   /** The range drawn; sampled as the time series is. */
   readonly range = input<NaifChartRange>('24h');
   readonly now = input<NaifChartTime | null>(null);

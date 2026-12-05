@@ -85,13 +85,18 @@ const IOPS = [1200, 1350, 1280, 1900, 2400, 2210, 1980, 2050, 2600, 3100, 2870, 
       <app-demo
         letter="B"
         heading="Kıvılcım çizgisinin durumları"
-        description="Eşiği geçmiş (watch), kritik ve olaylı, boşluklu, eski ve verisiz. Renk yalnız durumla girer; boşlukta çizgi kesilir; eski veri gri ve kesiktir."
+        description="Eşiği geçmiş (warning), kritik ve olaylı, boşluklu, eski ve verisiz. Renk yalnız durumla girer; boşlukta çizgi kesilir; eski veri gri ve kesiktir."
       >
         <ng-template>
           <div class="grid">
             <figure class="cell">
-              <naif-sparkline [data]="cpu" status="watch" unit="percent" ariaLabel="CPU, watch" />
-              <figcaption lang="en">watch</figcaption>
+              <naif-sparkline
+                [data]="cpu"
+                status="warning"
+                unit="percent"
+                ariaLabel="CPU, warning"
+              />
+              <figcaption lang="en">warning</figcaption>
             </figure>
             <figure class="cell">
               <naif-sparkline
@@ -123,7 +128,12 @@ const IOPS = [1200, 1350, 1280, 1900, 2400, 2210, 1980, 2050, 2600, 3100, 2870, 
         of="NaifSparkline"
         [rows]="[
           ['data', '(number | null)[]', 'zorunlu', 'Değerler, eskiden yeniye; null bir boşluktur'],
-          ['status', 'watch | critical | null', 'null', 'Çizginin rengi; yoksa mürekkep'],
+          [
+            'status',
+            'accent | success | warning | critical | null',
+            'null',
+            'Çizginin rengi; yoksa mürekkep',
+          ],
           ['area', 'boolean', 'false', 'Çizginin altına line-divider tonu'],
           [
             'width · height',

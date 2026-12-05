@@ -78,7 +78,7 @@ class Host {
   ]);
   unit = signal<NaifChartUnit>('percent');
   guardrail = signal<number | null>(70);
-  level = signal<'watch' | 'critical'>('watch');
+  level = signal<'warning' | 'critical'>('warning');
   events = signal<NaifChartEvent[]>([{ t: LOST, label: 'HV-DC2-N05 lost' }]);
   stale = signal<number | null>(null);
   interval = signal<number | null>(null);
@@ -159,12 +159,12 @@ describe('NaifTimeSeries', () => {
     const { paths, host, render } = setup();
     expect(paths('--1').length, 'memory: under, over, under').toBe(3);
     expect(paths('--2').length, 'CPU: one line').toBe(1);
-    expect(paths('--watch').length, 'one breach').toBe(1);
-    expect(paths('--watch')[0]).toContain('naif-time-series__line--1');
+    expect(paths('--warning').length, 'one breach').toBe(1);
+    expect(paths('--warning')[0]).toContain('naif-time-series__line--1');
     host.level.set('critical');
     render();
     expect(paths('--critical').length, 'a critical guardrail breaches red').toBe(1);
-    expect(paths('--watch').length).toBe(0);
+    expect(paths('--warning').length).toBe(0);
   });
 
   it('keeps the dashes running across the cut', () => {
@@ -183,7 +183,7 @@ describe('NaifTimeSeries', () => {
     expect(words(el.querySelector('.naif-time-series__guardrail-label'))).toBe('Guardrail 70%');
     const peak = el.querySelector('.naif-time-series__peak')!;
     expect(words(peak), 'colour never alone: the value too').toBe('80%');
-    expect(peak.getAttribute('class')).toContain('naif-time-series__peak--watch');
+    expect(peak.getAttribute('class')).toContain('naif-time-series__peak--warning');
   });
 
   it('marks an event with a line and its words on top', () => {
@@ -346,7 +346,7 @@ describe('NaifTimeSeries', () => {
       h.events.set([]);
       h.series.set([{ name: 'CPU', points: raw }]);
     });
-    expect(paths('--watch').length, 'the peak is past the guardrail, drawn and coloured').toBe(1);
+    expect(paths('--warning').length, 'the peak is past the guardrail, drawn and coloured').toBe(1);
     expect(words(el.querySelector('.naif-time-series__peak'))).toBe('95%');
     host.scrub.set(T0 + 7 * HOUR + 10 * MIN);
     render();
@@ -357,7 +357,7 @@ describe('NaifTimeSeries', () => {
       host.range.set(range);
       host.scrub.set(null);
       render();
-      expect(paths('--watch').length, `${range}: still there`).toBe(1);
+      expect(paths('--warning').length, `${range}: still there`).toBe(1);
     }
   });
 
@@ -505,7 +505,7 @@ describe('NaifTimeSeries', () => {
       h.stale.set(lastGood);
     });
     expect(labels()[0].getAttribute('class')).toContain('naif-time-series__label--stale');
-    expect(labels()[0].getAttribute('class')).not.toContain('naif-time-series__label--watch');
+    expect(labels()[0].getAttribute('class')).not.toContain('naif-time-series__label--warning');
   });
 
   it('a slower series stays one line beside a faster one: each joins at its own pace', () => {

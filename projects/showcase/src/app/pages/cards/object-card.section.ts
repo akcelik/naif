@@ -24,7 +24,7 @@ const GUARDRAIL = 12;
 
 /**
  * The line in two inks (spec §20): the part over the guardrail is drawn
- * again in the watch colour, cut where it crosses.
+ * again in the warning colour, cut where it crosses.
  */
 function spark(ys: number[], limit: number): { all: string; over: string[] } {
   const step = 240 / (ys.length - 1);
@@ -69,7 +69,7 @@ interface Compact {
   summary: string;
   cpu: number;
   mem: number;
-  memTone: 'neutral' | 'watch';
+  memTone: 'neutral' | 'warning';
 }
 
 /** §11's object card: another object, introduced the way every object is. */
@@ -150,7 +150,7 @@ interface Compact {
             >
               <div naif-card-measure label="Hosts" [value]="8"></div>
               <div naif-card-measure label="VMs" [value]="231"></div>
-              <div naif-card-measure label="Memory" [value]="74" unit="%" tone="watch"></div>
+              <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
               <div naifCardContext>
                 <svg
                   class="spark"
@@ -221,7 +221,7 @@ interface Compact {
             >
               <div naif-card-measure label="vCPU" [value]="16"></div>
               <div naif-card-measure label="Memory" value="128" unit="GB"></div>
-              <div naif-card-measure label="CPU" [value]="71" unit="%" tone="watch"></div>
+              <div naif-card-measure label="CPU" [value]="71" unit="%" tone="warning"></div>
               <dl naifCardContext class="relations">
                 <div>
                   <dt>Host</dt>
@@ -605,7 +605,7 @@ export class ObjectCardSection {
       summary: '231 VMs',
       cpu: 52,
       mem: 74,
-      memTone: 'watch',
+      memTone: 'warning',
     },
     {
       name: 'DC2.Prd.CL.02',

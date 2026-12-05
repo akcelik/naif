@@ -120,7 +120,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
                 >
                   15 pts
                 </div>
-                <div naif-property label="Storage QoS" tone="watch">
+                <div naif-property label="Storage QoS" tone="warning">
                   None
                   <button naif-button size="sm" naifPropertyAction>Assign</button>
                 </div>
@@ -245,7 +245,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ],
           [
             'tone / toneLabel',
-            'neutral | watch | critical / string',
+            'neutral | warning | critical / string',
             'neutral',
             'Durum rengi 600 + görünmez söz',
           ],

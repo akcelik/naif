@@ -36,7 +36,7 @@ import {
 import { Subscription } from 'rxjs';
 
 /** How a tab's count reads: quiet, or in the colour of a state that wants a look. */
-export type NaifTabCountTone = 'neutral' | 'watch' | 'critical';
+export type NaifTabCountTone = 'neutral' | 'warning' | 'critical';
 
 /**
  * One tab (spec §10): its id, its word, an optional count, and where it goes
@@ -48,7 +48,7 @@ export interface NaifTab {
   label: string;
   /** A number after the word, in mono: CSVs 4. */
   count?: number | string | null;
-  /** `watch` or `critical` colours the count when what it counts wants a look. */
+  /** `warning` or `critical` colours the count when what it counts wants a look. */
   countTone?: NaifTabCountTone;
   /** What the count says, for a screen reader, in place of the bare number ("1 open"). */
   countLabel?: string;
@@ -80,7 +80,7 @@ const HALO_ROOM = 10;
  *   sections: NaifTab[] = [
  *     { id: 'overview', label: 'Overview', link: 'overview' },
  *     { id: 'csvs', label: 'CSVs', count: 4, link: 'csvs' },
- *     { id: 'recs', label: 'Recommendations', count: 1, countTone: 'watch',
+ *     { id: 'recs', label: 'Recommendations', count: 1, countTone: 'warning',
  *       countLabel: '1 open', link: 'recommendations' },
  *   ];
  *
@@ -198,7 +198,7 @@ const HALO_ROOM = 10;
       @if (tab.count !== undefined && tab.count !== null && tab.count !== '') {
         <span
           class="naif-tab__count"
-          [class.naif-tab__count--watch]="tab.countTone === 'watch'"
+          [class.naif-tab__count--warning]="tab.countTone === 'warning'"
           [class.naif-tab__count--critical]="tab.countTone === 'critical'"
           [attr.aria-hidden]="tab.countLabel ? 'true' : null"
           >{{ countText(tab.count) }}</span
@@ -313,7 +313,7 @@ const HALO_ROOM = 10;
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--nf-text-tertiary);
       }
-      .naif-tab__count--watch {
+      .naif-tab__count--warning {
         color: var(--nf-status-watch);
         font-weight: 500;
       }

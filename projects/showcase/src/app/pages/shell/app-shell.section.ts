@@ -343,7 +343,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
         }
       </div>
       @if (taskbar()) {
-        <footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>
+        <footer naif-taskbar [alarms]="{ critical: 1, warning: 2 }"></footer>
       }
       @if (stack()) {
         <naif-toast-outlet />
@@ -431,7 +431,7 @@ export class InventoryShell implements OnInit {
     { id: 'overview', label: 'Overview' },
     { id: 'configuration', label: 'Configuration' },
     { id: 'related', label: 'Related objects', count: 4 },
-    { id: 'alarms', label: 'Alarms', count: 1, countTone: 'watch' },
+    { id: 'alarms', label: 'Alarms', count: 1, countTone: 'warning' },
     { id: 'activity', label: 'Activity history' },
   ];
   protected readonly tab = signal<string | null>('overview');
@@ -554,7 +554,7 @@ export class InventoryShell implements OnInit {
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [NaifTasks],
   imports: [NaifTaskbar],
-  template: `<footer naif-taskbar [alarms]="{ critical: 1, watch: 2 }"></footer>`,
+  template: `<footer naif-taskbar [alarms]="{ critical: 1, warning: 2 }"></footer>`,
   styles: `
     :host {
       display: flex;
@@ -837,7 +837,7 @@ export class TaskbarSample {
         of="NaifTaskbar · NaifTasks"
         [rows]="[
           ['footer[naif-taskbar]', 'component', '—', 'Son 3 iş, alarm özeti, panel; label Tasks'],
-          ['alarms', '{ critical, watch } | null', 'null', 'Sağdaki özet'],
+          ['alarms', '{ critical, warning } | null', 'null', 'Sağdaki özet'],
           [
             'NaifTasks',
             'service',

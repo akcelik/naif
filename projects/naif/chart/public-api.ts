@@ -10,7 +10,7 @@ export {
   type NaifChartEvent,
   type NaifChartRange,
   type NaifChartUnit,
-  type NaifChartLevel,
+  type NaifChartStatus,
   type NaifChartType,
   NAIF_CHART_RANGES,
   type NaifChartSample,

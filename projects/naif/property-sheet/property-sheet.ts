@@ -29,7 +29,7 @@ const text = (value: string | number | null | undefined): string =>
   value === null || value === undefined ? '' : String(value);
 
 /** A property value's tone: neutral, or the state it is in. */
-export type NaifPropertyTone = 'neutral' | 'watch' | 'critical';
+export type NaifPropertyTone = 'neutral' | 'warning' | 'critical';
 
 /**
  * An action at the right end of a property's row — the 28px secondary that
@@ -50,7 +50,7 @@ export class NaifPropertyAction {}
  *   <div naif-property label="Datacenter">DC2</div>
  *   <div naif-property label="Object ID" mono copy>01JDZ8K4T6R2M9V3QX5HB7C1NE</div>
  *   <div naif-property label="Cluster"><a href="/clusters/dc2-tnd-cl-01">DC2.TnD.CL.01</a></div>
- *   <div naif-property label="Storage QoS" tone="watch">
+ *   <div naif-property label="Storage QoS" tone="warning">
  *     None <button naif-button size="sm" naifPropertyAction>Assign</button>
  *   </div>
  *   <div naif-property label="Rebalance above" editable [value]="15" unit="pts"
@@ -135,7 +135,7 @@ export class NaifPropertyAction {}
   host: {
     class: 'naif-property',
     '[class.naif-property--mono]': 'mono()',
-    '[class.naif-property--watch]': "tone() === 'watch'",
+    '[class.naif-property--warning]': "tone() === 'warning'",
     '[class.naif-property--critical]': "tone() === 'critical'",
     '[class.naif-property--editing]': 'editing()',
     '[class.naif-property--words]': 'words()',
@@ -198,7 +198,7 @@ export class NaifPropertyAction {}
         color: var(--nf-accent-hover);
       }
       /* A troubled value: the state's colour, 600. */
-      .naif-property--watch .naif-property__shown {
+      .naif-property--warning .naif-property__shown {
         color: var(--nf-status-watch);
         font-weight: 600;
       }
@@ -318,7 +318,7 @@ export class NaifProperty {
   readonly copy = input(false, { transform: booleanAttribute });
   /** The copy button's name; unset, "Copy" and the label. */
   readonly copyLabel = input('');
-  /** `watch` or `critical`: the value is troubled. */
+  /** `warning` or `critical`: the value is troubled. */
   readonly tone = input<NaifPropertyTone>('neutral');
   /** The state's word for a screen reader; unset, the tone's own. */
   readonly toneLabel = input('');

@@ -17,8 +17,8 @@ import { NaifProblem, NaifEmptyState } from '@akcelik/naif/state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
 import { NaifChartState } from './chart-state';
-import { ChartFormat } from './chart-format';
-import { NaifChartLevel, NaifChartTime } from './chart-model';
+import { ChartFormat, chartGridTone } from './chart-format';
+import { NaifChartStatus, NaifChartTime } from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';
 
 /** One bar of a ranking: a name and its percentage; `id` when names repeat. */
@@ -149,7 +149,9 @@ interface Bar {
                 <span
                   class="naif-bar-ranking__fill"
                   [class.naif-bar-ranking__fill--some]="b.width > 0"
-                  [class.naif-bar-ranking__fill--watch]="b.over && limitLevel() === 'watch'"
+                  [class.naif-bar-ranking__fill--accent]="b.over && limitLevel() === 'accent'"
+                  [class.naif-bar-ranking__fill--success]="b.over && limitLevel() === 'success'"
+                  [class.naif-bar-ranking__fill--warning]="b.over && limitLevel() === 'warning'"
                   [class.naif-bar-ranking__fill--critical]="b.over && limitLevel() === 'critical'"
                   [class.naif-bar-ranking__fill--stale]="old()"
                   [style.width.%]="b.width"
@@ -163,7 +165,9 @@ interface Bar {
               </span>
               <span
                 class="naif-bar-ranking__value"
-                [class.naif-bar-ranking__value--watch]="b.over && limitLevel() === 'watch'"
+                [class.naif-bar-ranking__value--accent]="b.over && limitLevel() === 'accent'"
+                [class.naif-bar-ranking__value--success]="b.over && limitLevel() === 'success'"
+                [class.naif-bar-ranking__value--warning]="b.over && limitLevel() === 'warning'"
                 [class.naif-bar-ranking__value--critical]="b.over && limitLevel() === 'critical'"
                 [class.naif-bar-ranking__value--stale]="old()"
                 dir="ltr"
@@ -229,7 +233,13 @@ interface Bar {
       .naif-bar-ranking__fill--some {
         min-width: 2px;
       }
-      .naif-bar-ranking__fill--watch {
+      .naif-bar-ranking__fill--accent {
+        background: var(--nf-accent);
+      }
+      .naif-bar-ranking__fill--success {
+        background: var(--nf-status-ok);
+      }
+      .naif-bar-ranking__fill--warning {
         background: var(--nf-status-watch);
       }
       .naif-bar-ranking__fill--critical {
@@ -256,7 +266,13 @@ interface Bar {
         white-space: nowrap;
         color: var(--nf-text-primary);
       }
-      .naif-bar-ranking__value--watch {
+      .naif-bar-ranking__value--accent {
+        color: var(--nf-accent);
+      }
+      .naif-bar-ranking__value--success {
+        color: var(--nf-status-ok);
+      }
+      .naif-bar-ranking__value--warning {
         color: var(--nf-status-watch);
       }
       .naif-bar-ranking__value--critical {
@@ -288,7 +304,7 @@ interface Bar {
         .naif-bar-ranking__fill {
           background: CanvasText;
         }
-        .naif-bar-ranking__fill--watch,
+        .naif-bar-ranking__fill--warning,
         .naif-bar-ranking__fill--critical {
           background: Highlight;
         }
@@ -320,8 +336,8 @@ export class NaifBarRanking {
   readonly items = input<readonly NaifBarItem[]>([]);
   /** The limit, a percentage: policy data from the API (spec §9). */
   readonly limit = input<number | null>(null);
-  /** Past a `critical` limit the bar is red, past a `watch` one amber. */
-  readonly limitLevel = input<NaifChartLevel>('watch');
+  /** Past a `critical` limit the bar is red, past a `warning` one amber. */
+  readonly limitLevel = input<NaifChartStatus>('warning');
   /** What the bars are, in the plural, for the summary and the table ("volumes"). */
   readonly noun = input('items');
   /** The summary sentence, when the page says it better. */
@@ -437,7 +453,7 @@ export class NaifBarRanking {
   );
 
   protected readonly columns = computed<NaifDatagridColumn<Bar>[]>(() => {
-    const level = this.limitLevel();
+    const level = chartGridTone(this.limitLevel());
     return [
       { key: 'name', label: this.text.name, mono: true, sortable: true, value: (b) => b.name },
       {

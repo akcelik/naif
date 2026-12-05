@@ -9,7 +9,7 @@ import {
   input,
 } from '@angular/core';
 import { ChartFormat } from './chart-format';
-import { NaifChartLevel, NaifChartUnit } from './chart-model';
+import { NaifChartStatus, NaifChartUnit } from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';
 
 /** The drawing's own box (spec §9): 240 × 40, stretched to the size given. */
@@ -69,7 +69,9 @@ const round = (n: number): number => Math.round(n * 100) / 100;
   </svg>`,
   host: {
     class: 'naif-sparkline',
-    '[class.naif-sparkline--watch]': "!stale() && status() === 'watch'",
+    '[class.naif-sparkline--accent]': "!stale() && status() === 'accent'",
+    '[class.naif-sparkline--success]': "!stale() && status() === 'success'",
+    '[class.naif-sparkline--warning]': "!stale() && status() === 'warning'",
     '[class.naif-sparkline--critical]': "!stale() && status() === 'critical'",
     '[class.naif-sparkline--stale]': 'stale()',
   },
@@ -91,7 +93,13 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         stroke-linejoin: round;
         vector-effect: non-scaling-stroke;
       }
-      .naif-sparkline--watch .naif-sparkline__line {
+      .naif-sparkline--accent .naif-sparkline__line {
+        stroke: var(--nf-accent);
+      }
+      .naif-sparkline--success .naif-sparkline__line {
+        stroke: var(--nf-status-ok);
+      }
+      .naif-sparkline--warning .naif-sparkline__line {
         stroke: var(--nf-status-watch);
       }
       .naif-sparkline--critical .naif-sparkline__line {
@@ -125,7 +133,7 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         .naif-sparkline__event {
           stroke: CanvasText;
         }
-        .naif-sparkline--watch .naif-sparkline__line,
+        .naif-sparkline--warning .naif-sparkline__line,
         .naif-sparkline--critical .naif-sparkline__line {
           stroke: Highlight;
         }
@@ -150,7 +158,7 @@ export class NaifSparkline {
   /** The values, oldest first; `null` is a gap. */
   readonly data = input.required<readonly (number | null)[]>();
   /** The line's colour once its value says so; none keeps the ink. */
-  readonly status = input<NaifChartLevel | null>(null);
+  readonly status = input<NaifChartStatus | null>(null);
   /** The grid's tone under the line. */
   readonly area = input(false, { transform: booleanAttribute });
   /** Width in px. */

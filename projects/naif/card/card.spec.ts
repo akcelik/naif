@@ -20,7 +20,7 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
       >
         <div naif-card-measure label="Hosts" [value]="8"></div>
         <div naif-card-measure label="VMs" [value]="1214"></div>
-        <div naif-card-measure label="Memory" [value]="74" unit="%" tone="watch"></div>
+        <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
         <p naifCardContext>8 hosts · 214 VMs · CPU 41%</p>
       </naif-card>
 
@@ -56,7 +56,7 @@ import { NaifCard, NaifCardActions, NaifCardContext, NaifCardGrid, NaifCardMeasu
       </naif-card>
 
       <naif-card
-        class="compact-watch"
+        class="compact-warning"
         variant="compact"
         kind="cluster"
         name="DC2.Prd.CL.01"
@@ -187,11 +187,11 @@ describe('NaifCard', () => {
     ).toBe(new Intl.NumberFormat('en-US').format(1214));
     const memory = measures[2];
     expect(memory.querySelector('.naif-card-measure__unit')?.textContent).toBe('%');
-    expect(memory.classList).toContain('naif-card-measure--watch');
+    expect(memory.classList).toContain('naif-card-measure--warning');
     expect(
       memory.querySelector('.naif-card-measure__sr')?.textContent?.trim(),
       'the colour is never alone',
-    ).toBe(', watch');
+    ).toBe(', warning');
     const ram = card('article').querySelector('.naif-card-measure') as HTMLElement;
     expect(ram.querySelector('.naif-card-measure__number')?.textContent).toBe('1.0');
     expect(ram.querySelector('.naif-card-measure__unit')?.textContent).toBe(' TB');
@@ -239,7 +239,7 @@ describe('NaifCard', () => {
 
   it('compact: any other state says its word first, in its colour', () => {
     const { card } = setup();
-    const status = card('compact-watch').querySelector('.naif-card__summary naif-badge')!;
+    const status = card('compact-warning').querySelector('.naif-card__summary naif-badge')!;
     expect(status.classList).toContain('naif-badge--warning');
     expect(status.querySelector('.naif-badge__text')?.textContent?.trim()).toBe('Watch · 231 VMs');
     expect(status.querySelector('.naif-badge__sr')).toBeNull();

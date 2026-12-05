@@ -13,7 +13,7 @@ import { provideNaifShellText } from './text';
 })
 class Host {
   readonly shown = signal(true);
-  readonly alarms = signal<NaifAlarmSummary | null>({ critical: 1, watch: 2 });
+  readonly alarms = signal<NaifAlarmSummary | null>({ critical: 1, warning: 2 });
 }
 
 const active = () => document.activeElement as HTMLElement;
@@ -52,7 +52,7 @@ describe('NaifTaskbar', () => {
     expect(said()).toEqual(['Alarms', '1 critical', '2 watch']);
     expect(alarms.querySelector('.naif-badge--critical'), 'the state in its words').toBeTruthy();
     expect(alarms.querySelector('.naif-badge--warning')).toBeTruthy();
-    fixture.componentInstance.alarms.set({ critical: 0, watch: 0 });
+    fixture.componentInstance.alarms.set({ critical: 0, warning: 0 });
     settle();
     expect(said()).toEqual(['Alarms', 'None']);
   });

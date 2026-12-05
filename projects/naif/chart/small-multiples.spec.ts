@@ -141,8 +141,8 @@ describe('NaifSmallMultiples', () => {
 
   it('turns only the value of a cell past the threshold amber; the line stays ink', () => {
     const { value, el } = setup();
-    expect(value(5).classList).toContain('naif-small-multiples__value--watch');
-    expect(value(0).classList).not.toContain('naif-small-multiples__value--watch');
+    expect(value(5).classList).toContain('naif-small-multiples__value--warning');
+    expect(value(0).classList).not.toContain('naif-small-multiples__value--warning');
     const paths = [...el.querySelectorAll('path')];
     expect(paths.every((p) => p.getAttribute('class') === 'naif-small-multiples__line')).toBe(true);
   });
@@ -201,7 +201,7 @@ describe('NaifSmallMultiples', () => {
       h.stale.set(lastGood);
     });
     expect(value(5).classList).toContain('naif-small-multiples__value--stale');
-    expect(value(5).classList).not.toContain('naif-small-multiples__value--watch');
+    expect(value(5).classList).not.toContain('naif-small-multiples__value--warning');
     expect(figure().getAttribute('aria-label')).not.toContain('HV-DC2-N06 78% above');
   });
 
@@ -261,7 +261,7 @@ describe('NaifSmallMultiples', () => {
     expect(el.querySelectorAll('.naif-small-multiples__line--stale').length).toBe(6);
     expect(value(5).classList).toContain('naif-small-multiples__value--stale');
     expect(value(5).classList, 'stale is never a breach').not.toContain(
-      'naif-small-multiples__value--watch',
+      'naif-small-multiples__value--warning',
     );
     expect(words(el.querySelector('naif-badge'))).toContain('Stale · as of');
   });

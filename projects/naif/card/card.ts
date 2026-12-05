@@ -25,7 +25,7 @@ import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NgTemplateOutlet } from '@angular/common';
 
 /** A measure's tone: neutral, or the state its value has passed into. */
-export type NaifCardTone = 'neutral' | 'watch' | 'critical';
+export type NaifCardTone = 'neutral' | 'warning' | 'critical';
 
 /** The card's two shapes: four regions, or one line in a grid of many. */
 export type NaifCardVariant = 'default' | 'compact';
@@ -37,7 +37,7 @@ export type NaifCardVariant = 'default' | 'compact';
  * on a `div`:
  *
  *   <div naif-card-measure label="Hosts" [value]="8"></div>
- *   <div naif-card-measure label="Memory" [value]="74" unit="%" tone="watch"></div>
+ *   <div naif-card-measure label="Memory" [value]="74" unit="%" tone="warning"></div>
  *   <div naif-card-measure label="Free" value="5.86" unit="TB"></div>
  *
  * A number is written with `Intl.NumberFormat`; a string is shown as given
@@ -63,7 +63,7 @@ export type NaifCardVariant = 'default' | 'compact';
     </dd>`,
   host: {
     class: 'naif-card-measure',
-    '[class.naif-card-measure--watch]': "tone() === 'watch'",
+    '[class.naif-card-measure--warning]': "tone() === 'warning'",
     '[class.naif-card-measure--critical]': "tone() === 'critical'",
   },
 })
@@ -76,9 +76,9 @@ export class NaifCardMeasure {
   readonly value = input<number | string | null | undefined>(undefined);
   /** The unit, after the value: "%", "GB", "TB". */
   readonly unit = input('');
-  /** `watch` or `critical` once the value has passed its threshold. */
+  /** `warning` or `critical` once the value has passed its threshold. */
   readonly tone = input<NaifCardTone>('neutral');
-  /** The state's word for a screen reader; unset, the tone's own ("watch"). */
+  /** The state's word for a screen reader; unset, the tone's own ("warning"). */
   readonly toneLabel = input('');
 
   private readonly number = computed(() => new Intl.NumberFormat(this.locale));
@@ -139,7 +139,7 @@ export class NaifCardActions {}
  * edge (`naif-card-grid` keeps 16px of air between them).
  *
  *   <naif-card kind="host" name="HV-DC2-N03" context="DC2.TnD.CL.01"
- *              status="ok" statusText="Up" href="/hosts/hv-dc2-n03">
+ *              status="success" statusText="Up" href="/hosts/hv-dc2-n03">
  *     <div naif-card-measure label="VMs" [value]="31"></div>
  *     <div naif-card-measure label="Cores" [value]="64"></div>
  *     <div naif-card-measure label="RAM" value="1.0" unit="TB"></div>
@@ -394,7 +394,7 @@ export class NaifCardActions {}
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--nf-text-tertiary);
       }
-      .naif-card-measure--watch .naif-card-measure__value {
+      .naif-card-measure--warning .naif-card-measure__value {
         color: var(--nf-status-watch);
       }
       .naif-card-measure--critical .naif-card-measure__value {

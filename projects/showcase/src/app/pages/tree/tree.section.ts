@@ -203,7 +203,7 @@ if (d &gt; 0)
     {{ '{' }} leaf: !hasChildren {{ '}' }});</pre>
         <p class="nf-note">
           <b>Sinyal</b>sağda, sol 10, ara 8 · kendi durumu dolu nokta · kapalı dalda en kötü alt
-          durum halka (critical &gt; watch) · sayaç mono 12, yalnız dal kapalıyken
+          durum halka (critical &gt; warning) · sayaç mono 12, yalnız dal kapalıyken
         </p>
         <p class="nf-note">
           <b>Hâl</b>hover <code>surface-hover</code> · seçili <code>surface-selected</code> + 500 ·
@@ -455,7 +455,7 @@ if (d &gt; 0)
             'status / statusText',
             'NaifStatus | NaifStatusExtra / string',
             '—',
-            'watch, critical nokta; unknown kesik halka; söz ekran okuyucuya',
+            'warning, critical nokta; unknown kesik halka; söz ekran okuyucuya',
           ],
           ['count', 'number', '—', 'Dal kapalıyken, mono 12'],
           ['meta', 'string', '—', 'Sağda her zaman, mono: VLAN 210'],
@@ -712,7 +712,7 @@ export class TreeSection {
   protected readonly signalNotes = [
     'Açık grup: halka ve sayaç yok',
     'Kapalı dal: sayaç 39',
-    'İçeride sorun: halka (watch) + sayaç',
+    'İçeride sorun: halka (warning) + sayaç',
     'Açık dal: sayaç ve halka iner',
     'Kendi durumu: dolu nokta',
     'Kapalı VM: ad geri çekilir',

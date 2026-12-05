@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NaifStat, NaifStatStrip, NaifStatTone } from './stat-strip';
+import { NaifStat, NaifStatStrip, NaifMetricStatus } from './stat-strip';
 
 @Component({
   imports: [NaifStatStrip, NaifStat],
   template: `
     <naif-stat-strip>
-      <div naif-stat label="Volumes" value="4 of 4 ready" tone="ok" sub="all online"></div>
+      <div naif-stat label="Volumes" value="4 of 4 ready" tone="success" sub="all online"></div>
       <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
       <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB until the 80% limit"></div>
       <div
@@ -27,7 +27,7 @@ import { NaifStat, NaifStatStrip, NaifStatTone } from './stat-strip';
         [tone]="tone()"
         [stale]="stale()"
         [asOf]="asOf"
-        srLabel="Watch"
+        toneLabel="Watch"
       ></div>
     </naif-stat-strip>
     <naif-stat-strip id="units" aria-label="Capacity">
@@ -43,7 +43,7 @@ import { NaifStat, NaifStatStrip, NaifStatTone } from './stat-strip';
 })
 class Host {
   six = signal(true);
-  tone = signal<NaifStatTone>('watch');
+  tone = signal<NaifMetricStatus>('warning');
   stale = signal(false);
   asOf: Date | null = new Date(Date.UTC(2026, 11, 2, 8, 46, 0));
   oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
@@ -116,9 +116,9 @@ describe('NaifStatStrip', () => {
 
   it('a tone colours the value; the state is also said in words', () => {
     const { stats } = setup();
-    expect(stats()[0].classList).toContain('naif-stat--ok');
-    expect(stats()[1].className).not.toMatch(/--(ok|watch|critical)/);
-    expect(stats()[5].classList).toContain('naif-stat--watch');
+    expect(stats()[0].classList).toContain('naif-stat--success');
+    expect(stats()[1].className).not.toMatch(/--(accent|success|warning|critical)/);
+    expect(stats()[5].classList).toContain('naif-stat--warning');
     expect(stats()[5].querySelector('.naif-stat__sr')!.textContent).toBe('Watch: ');
   });
 
@@ -127,7 +127,7 @@ describe('NaifStatStrip', () => {
     const iops = stats()[5];
     expect(iops.querySelector('.naif-stat__as-of'), 'fresh: no time').toBeNull();
     host.stale.set(true);
-    host.tone.set('ok');
+    host.tone.set('success');
     fixture.detectChanges();
     expect(iops.classList).toContain('naif-stat--stale');
     const asOf = iops.querySelector('.naif-stat__as-of')!;

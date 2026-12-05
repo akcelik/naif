@@ -40,7 +40,7 @@ import {
         >
           {{ spread() }} pts
         </div>
-        <div naif-property class="qos" label="Storage QoS" tone="watch">
+        <div naif-property class="qos" label="Storage QoS" tone="warning">
           None
           <button type="button" naifPropertyAction>Assign</button>
         </div>
@@ -151,8 +151,8 @@ describe('NaifPropertySheet', () => {
   it('a troubled value takes the state, a word for the screen reader, and its action on the right', () => {
     const { row } = setup();
     const qos = row('qos');
-    expect(qos.classList).toContain('naif-property--watch');
-    expect(qos.querySelector('.naif-property__sr')?.textContent?.trim()).toBe(', watch');
+    expect(qos.classList).toContain('naif-property--warning');
+    expect(qos.querySelector('.naif-property__sr')?.textContent?.trim()).toBe(', warning');
     const assign = qos.querySelector('.naif-property__aside button') as HTMLElement;
     expect(assign.textContent?.trim()).toBe('Assign');
     expect(assign.classList).toContain('naif-property__action');

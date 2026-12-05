@@ -11,16 +11,21 @@ import {
 import { NAIF_STALE } from '@akcelik/naif/status';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
-/** A gauge's colour once its value says so: the amber of watch or the red of critical. */
-export type NaifGaugeStatus = 'watch' | 'critical';
+/**
+ * A gauge's colour said outright: the chart's status words (UIStruct's
+ * `StrctChartStatus`, Naif's `NaifChartStatus`, spelled here because the
+ * meter cannot import the chart). `warning` is amber, `critical` red,
+ * `success` the ok green, `accent` the accent.
+ */
+export type NaifGaugeStatus = 'accent' | 'success' | 'warning' | 'critical';
 
 /**
- * Where a gauge's colour begins: at `watch` it turns amber, at `critical`
- * red (UIStruct `StrctThresholds`, `warning` named as Naif names it).
+ * Where a gauge's colour begins: at `warning` it turns amber, at `critical`
+ * red (UIStruct `StrctThresholds`).
  * Policy data from the API, never constants of the page (spec §9).
  */
 export interface NaifGaugeThresholds {
-  watch?: number | null;
+  warning?: number | null;
   critical?: number | null;
 }
 
@@ -35,10 +40,10 @@ const NOTCH = 5;
  * language bent round: a 2 px track, a 2 px fill up to the value, a 1 px
  * notch across the arc at each threshold, colour only past one.
  *
- *   <naif-gauge label="CPU" [value]="72" [thresholds]="{ watch: 70, critical: 90 }" />
+ *   <naif-gauge label="CPU" [value]="72" [thresholds]="{ warning: 70, critical: 90 }" />
  *   <naif-gauge label="Memory" [value]="null" />   never read: no fill, "—"
  *
- * The fill is ink (`text-primary`); past `watch` it and the value turn
+ * The fill is ink (`text-primary`); past `warning` it and the value turn
  * amber, past `critical` red — or `status` says so outright. A value equal
  * to a threshold has not passed it. Stale (given,
  * or from a stale card around it) is grey and never an alarm. The number
@@ -103,7 +108,9 @@ const NOTCH = 5;
     '[attr.aria-valuenow]': 'unread() ? null : clamped()',
     '[attr.aria-valuetext]': 'unread() ? null : valueText()',
     '[attr.aria-label]': 'spoken()',
-    '[class.naif-gauge--watch]': "level() === 'watch'",
+    '[class.naif-gauge--accent]': "level() === 'accent'",
+    '[class.naif-gauge--success]': "level() === 'success'",
+    '[class.naif-gauge--warning]': "level() === 'warning'",
     '[class.naif-gauge--critical]': "level() === 'critical'",
     '[class.naif-gauge--stale]': 'old()',
     '[class.naif-gauge--ground]': "surface() === 'ground'",
@@ -140,7 +147,13 @@ const NOTCH = 5;
         stroke: var(--nf-text-tertiary);
         stroke-width: var(--nf-line);
       }
-      .naif-gauge--watch .naif-gauge__fill {
+      .naif-gauge--accent .naif-gauge__fill {
+        stroke: var(--nf-accent);
+      }
+      .naif-gauge--success .naif-gauge__fill {
+        stroke: var(--nf-status-ok);
+      }
+      .naif-gauge--warning .naif-gauge__fill {
         stroke: var(--nf-status-watch);
       }
       .naif-gauge--critical .naif-gauge__fill {
@@ -171,7 +184,13 @@ const NOTCH = 5;
         font-weight: 400;
         color: var(--nf-text-tertiary);
       }
-      .naif-gauge--watch .naif-gauge__value {
+      .naif-gauge--accent .naif-gauge__value {
+        color: var(--nf-accent);
+      }
+      .naif-gauge--success .naif-gauge__value {
+        color: var(--nf-status-ok);
+      }
+      .naif-gauge--warning .naif-gauge__value {
         color: var(--nf-status-watch);
       }
       .naif-gauge--critical .naif-gauge__value {
@@ -199,7 +218,7 @@ const NOTCH = 5;
         .naif-gauge__notch {
           stroke: CanvasText;
         }
-        .naif-gauge--watch .naif-gauge__fill,
+        .naif-gauge--warning .naif-gauge__fill,
         .naif-gauge--critical .naif-gauge__fill {
           stroke: Highlight;
         }
@@ -215,7 +234,7 @@ export class NaifGauge {
   readonly value = input<number | null | undefined>(0);
   /** Its colour outright, whatever the thresholds say. */
   readonly status = input<NaifGaugeStatus | null>(null);
-  /** Where the colour begins: amber at `watch`, red at `critical`; a notch at each. */
+  /** Where the colour begins: amber at `warning`, red at `critical`; a notch at each. */
   readonly thresholds = input<NaifGaugeThresholds | null>(null);
   /** The measure's name, under the number and read as the gauge's name. */
   readonly label = input('');
@@ -255,14 +274,14 @@ export class NaifGauge {
     const t = this.thresholds();
     const at = (v: number | null | undefined) =>
       typeof v === 'number' && Number.isFinite(v) ? v : null;
-    return { watch: at(t?.watch), critical: at(t?.critical) };
+    return { warning: at(t?.warning), critical: at(t?.critical) };
   });
   /** One notch across the arc at each threshold. */
   protected readonly notches = computed(() => {
-    const { watch, critical } = this.limits();
+    const { warning, critical } = this.limits();
     const h = this.half();
     const r = this.radius();
-    return [watch, critical]
+    return [warning, critical]
       .filter((v): v is number => v !== null)
       .map((v) => {
         const angle = ((135 + (clamp(v) / 100) * 270) * Math.PI) / 180;
@@ -278,10 +297,10 @@ export class NaifGauge {
   });
   /** The highest threshold the value is past (as read; equal is not past, K-20). */
   private readonly passed = computed<NaifGaugeStatus | null>(() => {
-    const { watch, critical } = this.limits();
+    const { warning, critical } = this.limits();
     const v = this.read();
     if (critical !== null && v > critical) return 'critical';
-    if (watch !== null && v > watch) return 'watch';
+    if (warning !== null && v > warning) return 'warning';
     return null;
   });
   /** The colour: said outright, or the threshold passed; never stale or unread. */
@@ -303,9 +322,9 @@ export class NaifGauge {
     if (this.unread()) return this.words.notRead;
     const text = `${this.formatted()}%`;
     if (this.old()) return this.words.staleValue(text);
-    const { watch, critical } = this.limits();
+    const { warning, critical } = this.limits();
     const passed = this.passed();
-    const at = passed === 'critical' ? critical : (watch ?? critical);
+    const at = passed === 'critical' ? critical : (warning ?? critical);
     if (at === null) return text;
     return this.words.threshold(text, `${this.number().format(at)}%`, passed !== null);
   });
