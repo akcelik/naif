@@ -75,6 +75,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
     class: 'naif-input-otp',
     '[class.naif-input-otp--fill]': 'fill()',
     '[attr.data-align]': 'align()',
+    '[attr.data-naif-size]': '!field ? size() : null',
   },
   styles: [
     `
@@ -115,7 +116,12 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         text-align: center;
         transition: background-color var(--nf-motion-hover);
       }
-      .naif-field[data-naif-size='lg'] .naif-input-otp__cell {
+      /* Alone, the cells take the size's height (K-8: 32 or 40). */
+      .naif-input-otp[data-naif-size='lg'] {
+        --naif-field-h: var(--nf-control-l);
+      }
+      .naif-field[data-naif-size='lg'] .naif-input-otp__cell,
+      .naif-input-otp[data-naif-size='lg'] .naif-input-otp__cell {
         font: var(--nf-type-value);
         font-family: var(--nf-font-mono);
       }
@@ -187,13 +193,16 @@ export class NaifInputOtp extends NaifFieldControl implements ControlValueAccess
   readonly fill = input(false, { transform: booleanAttribute });
   /** Where the cells stand in the field's width. */
   readonly align = input<'start' | 'center' | 'end'>('start');
+  /** The cells' height (`md` 32, `lg` 40 px); in a field, the field's `size` wins. */
+  readonly size = input<'md' | 'lg'>('md');
   /** Unavailable; forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
   /** One character a cell. */
   readonly slots = signal<string[]>([]);
   private readonly formsDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   protected readonly indices = computed(() => Array.from({ length: this.length() }, (_, i) => i));
 
   /**
@@ -219,7 +228,8 @@ export class NaifInputOtp extends NaifFieldControl implements ControlValueAccess
     this.cells()[Math.max(0, Math.min(index, this.length() - 1))]?.nativeElement.focus();
   }
 
-  protected onInput(i: number, event: Event): void {
+  /** A character typed into cell `i`. */
+  onInput(i: number, event: Event): void {
     const typed = (event.target as HTMLInputElement).value.replace(/\s/g, '');
     // More than one character: the system filled the code in. Spread it.
     if (typed.length > 1) return this.spread(i, typed);
@@ -229,7 +239,8 @@ export class NaifInputOtp extends NaifFieldControl implements ControlValueAccess
     this.emit();
   }
 
-  protected onKeydown(i: number, event: KeyboardEvent): void {
+  /** The keys of cell `i`: Backspace, the arrows, Home and End. */
+  onKeydown(i: number, event: KeyboardEvent): void {
     if (event.key === 'Backspace' && !this.slots()[i] && i > 0) {
       event.preventDefault();
       this.setSlot(i - 1, '');

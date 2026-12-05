@@ -167,3 +167,14 @@ describe('NaifField required and validationState', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true');
   });
 });
+
+describe('naifValidationTone and naifValidationIcon (UIStruct’s, K-61)', () => {
+  it('the tone is the status; the icon leads every verdict, none while idle or checking', () => {
+    expect(entry.naifValidationTone('warning')).toBe('warning');
+    expect(
+      (['ok', 'warning', 'error', 'accent', 'info', 'idle', 'checking'] as const).map((s) =>
+        entry.naifValidationIcon(s),
+      ),
+    ).toEqual(['success', 'warning', 'critical', 'arrow-u', 'info', '', '']);
+  });
+});

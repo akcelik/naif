@@ -7,5 +7,7 @@ export {
   type NaifValidationStatus,
   type NaifValidationState,
   NaifCellStatus,
+  naifValidationIcon,
+  naifValidationTone,
   naifValidationMark as ɵnaifValidationMark,
 } from './validation';

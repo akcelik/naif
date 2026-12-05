@@ -149,6 +149,7 @@ function states<T>(
           ],
           ['hideLabel', 'string', '—', 'UIStruct API’si için; ad değişmez'],
           ['autocomplete', 'string', 'current-password', 'Yeni parolada new-password'],
+          ['size', 'sm | md | lg', '—', 'Plakanın boyu; verilmezse field’ınki'],
           ['capsLockText', 'string', 'Caps Lock is on', 'Boş: Naif’in sözleri'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           ['(capsLock)', 'boolean', '—', 'Bir tuşla öğrenilen Caps Lock değişti'],
@@ -216,6 +217,12 @@ function states<T>(
           ['step', 'number', '1', 'Bir adım; ondalığı yazımı belirler'],
           ['placeholder', 'string', '—', 'Boşken'],
           ['ariaLabel', 'string', '—', 'Field dışında kullanılırsa'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           [
             'incrementLabel / decrementLabel',
             'string',
@@ -337,6 +344,7 @@ function states<T>(
           ['autofocus', 'boolean', 'false', 'Çizilince ilk hücre odak alır'],
           ['fill', 'boolean', 'false', 'Hücreler alanın genişliğine yayılır'],
           ['align', 'start | center | end', 'start', 'Hücrelerin yeri'],
+          ['size', 'md | lg', 'md', 'Alanın dışında hücrelerin boyu; içindeyken field’ınki'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           ['focus(index)', 'yöntem', '—', 'Reddedilen koddan sonra imleci ilk hücreye'],
         ]"

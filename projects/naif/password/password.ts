@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_TEXT } from '@akcelik/naif/text';
@@ -100,7 +101,7 @@ export function naifPasswordScore(value: string): number {
       class="naif-password__eye"
       variant="ghost"
       iconOnly
-      [size]="field?.shownSize() === 'lg' ? 'm' : 's'"
+      [size]="field?.shownSize() === 'lg' || size() === 'lg' ? 'm' : 's'"
       [icon]="revealed() ? 'eye-off' : 'eye'"
       [attr.aria-label]="eyeLabel()"
       [attr.aria-pressed]="revealed() ? 'true' : 'false'"
@@ -189,6 +190,13 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** Placeholder text when empty. */
   readonly placeholder = input('');
   /** Draw a new password's strength: a word and a line along the plate's foot. */
@@ -213,7 +221,8 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   /** Whether what is typed is shown. */
   readonly revealed = signal(false);
   private readonly formsDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   private readonly caps = signal(false);
   protected readonly capsText = computed(() => this.capsLockText() || this.text.capsLock);
   protected readonly capsOn = computed(() => this.caps() && !!this.capsText());
@@ -247,7 +256,8 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   private onChange: (value: string) => void = () => undefined;
   protected onTouched: () => void = () => undefined;
 
-  protected onInput(event: Event): void {
+  /** The words typed: the value, the strength and the form. */
+  onInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.value.set(value);
     this.onChange(value);

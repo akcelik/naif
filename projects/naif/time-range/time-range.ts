@@ -89,7 +89,7 @@ function utc(d: Date): string {
       class="naif-time-range__trigger"
       icon="clock"
       aria-haspopup="dialog"
-      [size]="size()"
+      [size]="size() === 'sm' ? 's' : 'm'"
       [attr.aria-expanded]="expanded() ? 'true' : 'false'"
       [attr.aria-controls]="panelId"
       [naifTooltip]="utcText()"
@@ -327,8 +327,8 @@ export class NaifTimeRangePicker {
   readonly presets = input<readonly NaifTimeRangePreset[]>(NAIF_TIME_RANGE_PRESETS);
   /** Where the panel lines up with the button: its start or its end. */
   readonly align = input<'start' | 'end'>('start');
-  /** The button's size — the toolbar's: `s` beside small buttons. */
-  readonly size = input<'s' | 'm'>('m');
+  /** The button's size — the toolbar's: `sm` (28 px) beside small buttons, else `md` (32 px). */
+  readonly size = input<'sm' | 'md'>('md');
   /** The words; empty: Naif's. */
   readonly dialogLabel = input('');
   readonly quickLabel = input('');

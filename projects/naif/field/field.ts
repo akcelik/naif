@@ -283,6 +283,86 @@ export abstract class NaifFieldControl {
 }
 
 /**
+ * The control's own: edgeless and square; on a field's plate transparent,
+ * filling it; alone, a plate of its own (NAIF_PLATE_STYLES). The field and
+ * the input both carry it, so a control that only wears the class — a
+ * number's, a password's — is drawn without either directive near it.
+ */
+const NAIF_INPUT_STYLES = `
+      /* The control: edgeless, square. On a field's plate it is
+         transparent and fills the plate — the plate is the box. */
+      .naif-input {
+        min-width: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        appearance: none;
+      }
+      .naif-input:not(.naif-alone) {
+        flex: 1;
+        align-self: stretch;
+        width: 100%;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+      }
+      /* A text field's focus is the plate's tone (K-8), never the halo
+         base.css gives every :focus-visible: the control fills the plate,
+         and a halo would draw two bands inside it. */
+      .naif-input:focus {
+        outline: none;
+        box-shadow: none;
+      }
+      .naif-input::placeholder {
+        color: var(--naif-field-quiet);
+        opacity: 1;
+      }
+      .naif-input:disabled {
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+      }
+      .naif-input::-webkit-search-decoration,
+      .naif-input::-webkit-search-cancel-button {
+        appearance: none;
+      }
+      textarea.naif-input {
+        resize: vertical;
+      }
+      textarea.naif-input:not(.naif-alone) {
+        padding: 6px 0;
+      }
+      textarea.naif-input.naif-alone {
+        height: auto;
+        min-height: var(--naif-field-h, var(--naif-control-h, var(--nf-control-m)));
+        padding: 6px 10px;
+      }
+      /* The select spans the whole plate, so all of it opens the list; the
+         field's chevron is drawn over it and lets the pointer through.
+         Alone, it keeps the platform's arrow: a native select holds no
+         drawing of Naif's. */
+      select.naif-input:not(.naif-alone) {
+        margin: 0 -10px;
+        padding-block: 0;
+        padding-inline: 10px 30px;
+      }
+      select.naif-input.naif-alone {
+        appearance: auto;
+        padding-inline-end: 6px;
+      }
+      select.naif-input option {
+        background: var(--nf-surface-sheet);
+        color: var(--nf-text-primary);
+      }
+      /* An identifier, a key, a certificate: mono, tabular. */
+      .naif-input.naif-input--mono {
+        font: var(--nf-type-mono-m);
+        letter-spacing: var(--nf-type-mono-m-tracking);
+      }
+`;
+
+/**
  * A text field, a search, a select — the plate and the words around it
  * (spec §8, as revised in docs/naif/naif-kararlar.md, K-8). Felt, not
  * outlined: the control sits on a plate one tone off the surface, with no
@@ -399,6 +479,7 @@ export abstract class NaifFieldControl {
   },
   styles: [
     NAIF_PLATE_STYLES,
+    NAIF_INPUT_STYLES,
     `
       /* Felt, not outlined (decision K-8). The plate is one tone off the
          surface, with no edge; its tone carries the state: a deeper tone
@@ -851,82 +932,7 @@ export class NaifField {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: '',
-  styles: [
-    NAIF_PLATE_STYLES,
-    `
-      /* The control: edgeless, square. On a field's plate it is
-         transparent and fills the plate — the plate is the box. */
-      .naif-input {
-        min-width: 0;
-        margin: 0;
-        border: 0;
-        border-radius: 0;
-        appearance: none;
-      }
-      .naif-input:not(.naif-alone) {
-        flex: 1;
-        align-self: stretch;
-        width: 100%;
-        padding: 0;
-        background: transparent;
-        color: inherit;
-        font: inherit;
-        letter-spacing: inherit;
-      }
-      /* A text field's focus is the plate's tone (K-8), never the halo
-         base.css gives every :focus-visible: the control fills the plate,
-         and a halo would draw two bands inside it. */
-      .naif-input:focus {
-        outline: none;
-        box-shadow: none;
-      }
-      .naif-input::placeholder {
-        color: var(--naif-field-quiet);
-        opacity: 1;
-      }
-      .naif-input:disabled {
-        opacity: 1;
-        -webkit-text-fill-color: currentColor;
-      }
-      .naif-input::-webkit-search-decoration,
-      .naif-input::-webkit-search-cancel-button {
-        appearance: none;
-      }
-      textarea.naif-input {
-        resize: vertical;
-      }
-      textarea.naif-input:not(.naif-alone) {
-        padding: 6px 0;
-      }
-      textarea.naif-input.naif-alone {
-        height: auto;
-        min-height: var(--naif-field-h, var(--naif-control-h, var(--nf-control-m)));
-        padding: 6px 10px;
-      }
-      /* The select spans the whole plate, so all of it opens the list; the
-         field's chevron is drawn over it and lets the pointer through.
-         Alone, it keeps the platform's arrow: a native select holds no
-         drawing of Naif's. */
-      select.naif-input:not(.naif-alone) {
-        margin: 0 -10px;
-        padding-block: 0;
-        padding-inline: 10px 30px;
-      }
-      select.naif-input.naif-alone {
-        appearance: auto;
-        padding-inline-end: 6px;
-      }
-      select.naif-input option {
-        background: var(--nf-surface-sheet);
-        color: var(--nf-text-primary);
-      }
-      /* An identifier, a key, a certificate: mono, tabular. */
-      .naif-input.naif-input--mono {
-        font: var(--nf-type-mono-m);
-        letter-spacing: var(--nf-type-mono-m-tracking);
-      }
-    `,
-  ],
+  styles: [NAIF_PLATE_STYLES, NAIF_INPUT_STYLES],
 })
 class NaifInputStyles {}
 

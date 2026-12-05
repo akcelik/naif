@@ -341,14 +341,14 @@ const NETWORKS: NaifCascadeOption[] = [
       <app-demo
         letter="B"
         heading="Buton"
-        description="Aralık yokken bir istek, hızlı aralıkta adı, mutlak aralıkta iki zaman — soldan sağa. Mutlak aralığın tooltip'i UTC karşılığını söyler. Araç çubuğunda s boyu."
+        description="Aralık yokken bir istek, hızlı aralıkta adı, mutlak aralıkta iki zaman — soldan sağa. Mutlak aralığın tooltip'i UTC karşılığını söyler. Araç çubuğunda sm boyu."
       >
         <ng-template>
           <div class="row">
             <naif-time-range [(range)]="noRange" />
             <naif-time-range [(range)]="quick" />
             <naif-time-range [(range)]="absolute" />
-            <naif-time-range size="s" [(range)]="quickSmall" />
+            <naif-time-range size="sm" [(range)]="quickSmall" />
           </div>
           <p class="readout">
             applied <code>{{ appliedText() }}</code>
@@ -361,7 +361,7 @@ const NETWORKS: NaifCascadeOption[] = [
         [rows]="[
           ['range', 'NaifTimeRange | null', 'null', 'İki yönlü; from, to, presetId'],
           ['presets', 'NaifTimeRangePreset[]', '15 dk … 30 gün', 'Hızlı aralıklar: id, label, ms'],
-          ['size', 's | m', 'm', 'Araç çubuğunda s'],
+          ['size', 'sm | md', 'md', 'Araç çubuğunda sm'],
           ['align', 'start | end', 'start', 'Panelin butona hizası'],
           ['dialogLabel · quickLabel · absoluteLabel', 'string', 'Naif’in sözleri', 'Başlıklar'],
           ['fromLabel · toLabel · applyLabel', 'string', 'From · To · Apply', 'Mutlak aralık'],

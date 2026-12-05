@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifField } from '@akcelik/naif/field';
+import { NaifControlSizeDirective } from '@akcelik/naif/core';
 import { NaifSearchbox } from './searchbox';
 
 @Component({
@@ -100,5 +101,42 @@ describe('NaifSearchbox', () => {
     expect(button.querySelector('.naif-searchbox__label')?.textContent?.trim()).toBe('Search');
     button.click();
     expect(host.opened).toBe(1);
+  });
+});
+
+/** Outside a field (K-61): a plate of its own, its own lens, a size. */
+@Component({
+  imports: [NaifSearchbox, NaifControlSizeDirective],
+  template: `
+    <naif-searchbox class="own" ariaLabel="Filter hosts" size="lg" [(value)]="query" />
+    <div naifControlSize="sm">
+      <naif-searchbox class="round" ariaLabel="Filter VMs" />
+    </div>
+  `,
+})
+class Alone {
+  query = signal('web');
+}
+
+describe('NaifSearchbox outside a field (K-61)', () => {
+  it('is a plate of its own, with its lens, named by ariaLabel', () => {
+    const fixture = TestBed.createComponent(Alone);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const own = el.querySelector('naif-searchbox.own')!;
+    expect(own.classList).toContain('naif-alone');
+    expect(own.getAttribute('data-naif-size')).toBe('lg');
+    expect(own.querySelector('.naif-searchbox__lens')).toBeTruthy();
+    expect(own.querySelector('input')!.getAttribute('aria-label')).toBe('Filter hosts');
+    expect(own.querySelector('.naif-searchbox__clear'), 'the × for the words').toBeTruthy();
+    expect(el.querySelector('naif-searchbox.round')!.getAttribute('data-naif-size')).toBe('sm');
+  });
+
+  it('isDisabled merges disabled and the form', () => {
+    const fixture = TestBed.createComponent(NaifSearchbox);
+    const box = fixture.componentInstance;
+    expect(box.isDisabled()).toBe(false);
+    box.setDisabledState(true);
+    expect(box.isDisabled()).toBe(true);
   });
 });

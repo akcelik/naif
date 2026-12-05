@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { ɵNAIF_PLATE_STYLES as NAIF_PLATE_STYLES, type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
@@ -26,6 +27,9 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
  *     <naif-number [min]="1" [max]="64" [step]="2" [(ngModel)]="vcpus" />
  *   </naif-field>
  *   <naif-field label="Memory" unit="GB"><naif-number [min]="1" [(ngModel)]="gb" /></naif-field>
+ *
+ * Outside a field it is a plate of its own (name it with `ariaLabel`);
+ * `size` is the controls' three.
  *
  * The input is a `spinbutton`: ↑ ↓ step, Page Up and Page Down ten steps,
  * Home and End go to `min` and `max`. The number and its unit stand
@@ -87,18 +91,28 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         (click)="stepBy(1)"
       ></button>
     </span>`,
-  host: { class: 'naif-number' },
+  host: {
+    class: 'naif-number',
+    '[class.naif-alone]': '!field',
+    '[class.naif-alone--off]': '!field && isDisabled()',
+    '[attr.data-naif-size]': '!field ? aloneSize() || null : null',
+  },
   styles: [
+    NAIF_PLATE_STYLES,
     `
       /* A number and its unit read left to right in every language (§9):
          the plate's row is laid left to right round a number. */
-      .naif-field__plate:has(> .naif-number) {
+      .naif-field__plate:has(> .naif-number),
+      .naif-number.naif-alone {
         direction: ltr;
       }
       /* The host gives way, so the number, the field's unit and the steps
          are one row on the plate; the steps come last, after the unit. */
       .naif-number {
         display: contents;
+      }
+      .naif-number.naif-alone {
+        display: flex;
       }
       .naif-number__input {
         text-align: end;
@@ -122,6 +136,13 @@ export class NaifNumber extends NaifFieldControl implements ControlValueAccessor
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The least value; null: none. */
   readonly min = input<number | null>(null);
   /** The greatest value; null: none. */
@@ -144,8 +165,11 @@ export class NaifNumber extends NaifFieldControl implements ControlValueAccessor
   /** What the field holds while typed, perhaps not yet a number. */
   protected readonly typed = signal('');
   private readonly formsDisabled = signal(false);
-  protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
-  protected readonly buttonSize = computed(() => (this.field?.shownSize() === 'lg' ? 'm' : 's'));
+  /** Unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
+  protected readonly buttonSize = computed(() =>
+    (this.field ? this.field.shownSize() : this.aloneSize()) === 'lg' ? 'm' : 's',
+  );
   protected readonly atMin = computed(() => {
     const value = this.value();
     const min = this.min();

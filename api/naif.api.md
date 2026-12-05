@@ -1924,6 +1924,10 @@ export declare class NaifFile extends NaifFieldControl implements ControlValueAc
     readonly removeLabel: import("@angular/core").InputSignal<string>;
     readonly files: import("@angular/core").WritableSignal<File[]>;
     readonly dragging: import("@angular/core").WritableSignal<boolean>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onSelect(event: Event): void;
+    onDragOver(event: DragEvent): void;
+    onDrop(event: DragEvent): void;
     remove(file: File): void;
     writeValue(value: File[] | null): void;
     registerOnChange(fn: (value: File[]) => void): void;
@@ -2532,6 +2536,7 @@ export declare class NaifInputMask extends NaifFieldControl implements ControlVa
   input groupSize
   input fill
   input align
+  input size
   input disabled
 export declare class NaifInputOtp extends NaifFieldControl implements ControlValueAccessor {
     readonly length: import("@angular/core").InputSignal<number>;
@@ -2540,10 +2545,14 @@ export declare class NaifInputOtp extends NaifFieldControl implements ControlVal
     readonly groupSize: import("@angular/core").InputSignal<number>;
     readonly fill: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly align: import("@angular/core").InputSignal<"start" | "center" | "end">;
+    readonly size: import("@angular/core").InputSignal<"md" | "lg">;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly slots: import("@angular/core").WritableSignal<string[]>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
     focus(index?: number): void;
+    onInput(i: number, event: Event): void;
+    onKeydown(i: number, event: KeyboardEvent): void;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3167,6 +3176,7 @@ export declare class NaifNotificationCenter {
 ```ts
 @Component
   selector: "naif-number"
+  input size
   input min
   input max
   input step
@@ -3176,6 +3186,7 @@ export declare class NaifNotificationCenter {
   input decrementLabel
   input disabled
 export declare class NaifNumber extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly min: import("@angular/core").InputSignal<number | null>;
     readonly max: import("@angular/core").InputSignal<number | null>;
     readonly step: import("@angular/core").InputSignal<number>;
@@ -3185,6 +3196,7 @@ export declare class NaifNumber extends NaifFieldControl implements ControlValue
     readonly decrementLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly value: import("@angular/core").WritableSignal<number | null>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     writeValue(value: number | null): void;
     registerOnChange(fn: (value: number | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3304,6 +3316,7 @@ export declare class NaifPagination {
 export declare function naifPasswordScore(value: string): number;
 @Component
   selector: "naif-password"
+  input size
   input placeholder
   input meter
   input disabled
@@ -3314,6 +3327,7 @@ export declare function naifPasswordScore(value: string): number;
   input capsLockText
   output capsLock
 export declare class NaifPassword extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly meter: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -3325,6 +3339,8 @@ export declare class NaifPassword extends NaifFieldControl implements ControlVal
     readonly capsLock: import("@angular/core").OutputEmitterRef<boolean>;
     readonly value: import("@angular/core").WritableSignal<string>;
     readonly revealed: import("@angular/core").WritableSignal<boolean>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onInput(event: Event): void;
     writeValue(value: string | null): void;
     registerOnChange(fn: (value: string) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3655,6 +3671,7 @@ export declare class NaifReorderItem {
 ```ts
 @Component
   selector: "naif-searchbox"
+  input size
   input placeholder
   input hint
   input trigger
@@ -3667,6 +3684,7 @@ export declare class NaifReorderItem {
   output search
   output activated
 export declare class NaifSearchbox extends NaifFieldControl implements ControlValueAccessor {
+    readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
     readonly hint: import("@angular/core").InputSignal<string>;
     readonly trigger: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -3677,6 +3695,7 @@ export declare class NaifSearchbox extends NaifFieldControl implements ControlVa
     readonly value: import("@angular/core").ModelSignal<string>;
     readonly search: import("@angular/core").OutputEmitterRef<string>;
     readonly activated: import("@angular/core").OutputEmitterRef<void>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     clear(): void;
     focus(): void;
     writeValue(value: string | null): void;
@@ -5113,7 +5132,7 @@ export declare class NaifTimeRangePicker {
     readonly range: import("@angular/core").ModelSignal<NaifTimeRange | null>;
     readonly presets: import("@angular/core").InputSignal<readonly NaifTimeRangePreset[]>;
     readonly align: import("@angular/core").InputSignal<"start" | "end">;
-    readonly size: import("@angular/core").InputSignal<"s" | "m">;
+    readonly size: import("@angular/core").InputSignal<"sm" | "md">;
     readonly dialogLabel: import("@angular/core").InputSignal<string>;
     readonly quickLabel: import("@angular/core").InputSignal<string>;
     readonly absoluteLabel: import("@angular/core").InputSignal<string>;
@@ -5597,6 +5616,8 @@ export interface NaifValidationState {
     status: NaifValidationStatus;
     message?: string;
 }
+export declare function naifValidationTone(status: NaifValidationStatus): string;
+export declare function naifValidationIcon(status: NaifValidationStatus): NaifIconName | '';
 @Component
   selector: "naif-cell-status, [naif-cell-status]"
   input state required
