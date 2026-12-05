@@ -267,6 +267,22 @@ change what was there.
   `notWired`, `wiring` and `linkState`; `NaifChartText` has `sparkline`,
   `donut`, `share` and `slice`.
 
+- **The general chart** from UIStruct, inside the time series (decision
+  K-57): `naif-time-series` takes `type` (`line` or `bar`: a column for
+  each bucket, the part past the guardrail cut off in the status colour),
+  `stacked` (running totals of the means over quiet bands, the total
+  judged against the guardrail, the tooltip reading each layer and the
+  total), `scale="log"` (counts, durations and rates on decades, a unit
+  on every line; percent and bytes stay linear from 0), and `brush`,
+  `zoom`, `[(zoomed)]` and `(brushChange)` — a drag or Shift + ← → selects
+  a stretch of time, Enter or the release zooms in, sampled finer; Esc, a
+  double click or Reset zoom zooms out. `NaifChartEvent` has a `level`:
+  `critical` (as before), `watch`, or `note` for what is no state (a patch
+  window), dashed and grey. UIStruct's `activeIndex` and `hoverIndex` are
+  `[(scrub)]`. New: `NaifChartType`; `NaifChartText` has `total`,
+  `meanOf`, `step`, `between`, `stackedNote`, `logNote`, `brushKeys`,
+  `selected`, `zoomedTo`, `zoomedOut` and `resetZoom`.
+
 ### Changed
 
 - **Datagrid:** its table's cell rules are written once, in `core`

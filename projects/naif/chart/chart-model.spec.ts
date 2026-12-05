@@ -11,6 +11,7 @@ import {
   naifChartLabelLayout,
   naifChartLength,
   naifChartLinear,
+  naifChartLogAxis,
   naifChartNearest,
   naifChartNice,
   naifChartPath,
@@ -21,6 +22,7 @@ import {
   naifChartSplit,
   naifChartTime,
   naifChartTimeTicks,
+  naifChartZoomBucket,
 } from './chart-model';
 
 const MIN = 60_000;
@@ -292,7 +294,59 @@ describe('naifChartNice (round axes)', () => {
   });
 });
 
+describe('naifChartLogAxis (K-57)', () => {
+  const said = (a: ReturnType<typeof naifChartLogAxis>) => a.ticks.map((t) => t.label + t.unit);
+
+  it('puts counts on powers of ten, from the decade under the least to the one over the most', () => {
+    const a = naifChartLogAxis(3, 4000, 'count', 'en-US');
+    expect(said(a)).toEqual(['1', '10', '100', '1,000', '10,000']);
+    expect([a.min, a.max]).toEqual([1, 10_000]);
+  });
+
+  it('changes a duration’s unit at a second, and keeps six lines at most', () => {
+    expect(said(naifChartLogAxis(0.5, 20_000, 'duration', 'en-US'))).toEqual([
+      '0.1 ms',
+      '10 ms',
+      '1 s',
+      '100 s',
+    ]);
+  });
+
+  it('puts rates on each 1024-based unit’s 1, 10 and 100', () => {
+    expect(said(naifChartLogAxis(2048, 50 * 1024 * 1024, 'rate', 'en-US'))).toEqual([
+      '1 KB/s',
+      '10 KB/s',
+      '100 KB/s',
+      '1 MB/s',
+      '10 MB/s',
+      '100 MB/s',
+    ]);
+  });
+
+  it('gives an axis of one decade its 2 and 5 lines; nothing positive is one decade from 1', () => {
+    expect(said(naifChartLogAxis(12, 80, 'count', 'en-US'))).toEqual(['10', '20', '50', '100']);
+    expect(said(naifChartLogAxis(Infinity, 0, 'count', 'en-US'))[0]).toBe('1');
+  });
+});
+
+describe('naifChartZoomBucket (K-57)', () => {
+  it('samples a zoomed window as finely as 360 buckets allow; the ranges as §20 does', () => {
+    expect(naifChartZoomBucket(HOUR)).toBe(MIN);
+    expect(naifChartZoomBucket(6 * HOUR)).toBe(MIN);
+    expect(naifChartZoomBucket(12 * HOUR)).toBe(5 * MIN);
+    for (const r of ['24h', '7d', '30d'] as NaifChartRange[])
+      expect(naifChartZoomBucket(NAIF_CHART_RANGES[r].span)).toBe(NAIF_CHART_RANGES[r].bucket);
+  });
+});
+
 describe('naifChartTimeTicks (user time zone)', () => {
+  it('marks round minutes over a zoomed hour or two (K-57)', () => {
+    const from = T0 + 7 * MIN;
+    const ticks = naifChartTimeTicks(from, from + 2 * HOUR, 600, 64);
+    expect(ticks.length).toBeGreaterThan(4);
+    for (const t of ticks) expect(new Date(t).getMinutes() % 15, 'every quarter hour').toBe(0);
+  });
+
   it('marks whole local hours over a day, every few hours, at least `spacing` px apart', () => {
     const from = T0 + 13 * MIN;
     const to = from + DAY;

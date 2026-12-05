@@ -27,11 +27,21 @@ export interface NaifChartSeries {
   staleFrom?: NaifChartTime | null;
 }
 
-/** Something that happened at a moment: drawn as a 1px `status-critical` line with its words on top. */
+/**
+ * Something that happened at a moment: a 1px line with its words on top.
+ * A problem (a host lost, a failover) is `critical`, red, as §20 draws an
+ * event; `watch` is amber; a `note` — a deploy, a patch window, a
+ * migration — is no state, so it is a dashed `text-secondary` line (K-57).
+ */
 export interface NaifChartEvent {
   t: NaifChartTime;
   label: string;
+  /** How serious it is; `critical` when not given. */
+  level?: NaifChartLevel | 'note';
 }
+
+/** Lines, or a column for each sampling bucket (K-57). */
+export type NaifChartType = 'line' | 'bar';
 
 /** The three ranges of the range control (spec §20). */
 export type NaifChartRange = '24h' | '7d' | '30d';
@@ -468,6 +478,87 @@ export function naifChartCapacity(maxBytes: number, locale?: string): NaifChartC
   };
 }
 
+/** A logarithmic value axis: its floor and top, and a line at each decade, each with its unit. */
+export interface NaifChartLogAxis {
+  min: number;
+  max: number;
+  ticks: { value: number; label: string; unit: string }[];
+}
+
+/**
+ * A logarithmic axis for values that span decades (K-57): counts and
+ * durations on powers of ten, rates on powers of ten in each 1024-based unit
+ * (1 · 10 · 100 KB/s · 1 MB/s). The floor is the decade at or under the
+ * smallest positive value, the top the one at or over the largest; an axis of
+ * one decade gets its 2 and 5 lines too. A unit is written on every line,
+ * for a decade may change it (100 ms · 1 s). Percent and bytes are not
+ * drawn on it: §20 keeps them linear from 0.
+ */
+export function naifChartLogAxis(
+  min: number,
+  max: number,
+  unit: 'count' | 'duration' | 'rate',
+  locale?: string,
+): NaifChartLogAxis {
+  const base = unit === 'rate' ? 1024 : 1;
+  const floor = unit === 'count' ? 1 : unit === 'rate' ? 1 : 1e-3;
+  const lo = Number.isFinite(min) && min > 0 ? Math.max(min, floor) : floor;
+  const hi = Number.isFinite(max) && max > lo ? max : lo;
+  // The decades, and in a rate each unit's 1, 10 and 100.
+  const decades = (mids: boolean): number[] => {
+    const out: number[] = [];
+    const steps = mids ? [1, 2, 5] : [1];
+    if (base === 1)
+      for (let k = Math.log10(floor); k <= 18; k++)
+        for (const s of steps) out.push(round(s * Math.pow(10, k)));
+    else
+      for (let u = 0; u < CAPACITY_UNITS.length; u++)
+        for (const k of [1, 10, 100]) for (const s of steps) out.push(s * k * Math.pow(1024, u));
+    return out;
+  };
+  const pick = (mids: boolean) => {
+    const all = decades(mids);
+    let a = 0;
+    while (a + 1 < all.length && all[a + 1] <= lo) a++;
+    let b = a + 1;
+    while (b < all.length - 1 && all[b] < hi) b++;
+    return all.slice(a, b + 1);
+  };
+  let values = pick(false);
+  if (values.length < 3) values = pick(true);
+  // More than six lines crowd the axis: every other one, both ends kept.
+  if (values.length > 6) {
+    const last = values[values.length - 1];
+    values = values.filter((_, i) => i % 2 === 0);
+    if (values[values.length - 1] !== last) values.push(last);
+  }
+  const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+  const ticks = values.map((v) => {
+    if (unit === 'count') return { value: v, label: format.format(v), unit: '' };
+    if (unit === 'duration')
+      return v >= 1000
+        ? { value: v, label: format.format(round(v / 1000)), unit: ' s' }
+        : { value: v, label: format.format(v), unit: ' ms' };
+    let u = 0;
+    while (u < CAPACITY_UNITS.length - 1 && v >= Math.pow(1024, u + 1)) u++;
+    return {
+      value: v,
+      label: format.format(round(v / Math.pow(1024, u))),
+      unit: ` ${CAPACITY_UNITS[u]}/s`,
+    };
+  });
+  return { min: values[0], max: values[values.length - 1], ticks };
+}
+
+/**
+ * The sampling step of a zoomed window (K-57): the first of 1 min, 5 min,
+ * 30 min and 2 h that leaves at most 360 buckets — 24 h is 5 min, as §20
+ * samples it; an hour is 1 min.
+ */
+export function naifChartZoomBucket(span: number): number {
+  return [MINUTE, 5 * MINUTE, 30 * MINUTE, 2 * HOUR].find((b) => span / b <= 360) ?? 2 * HOUR;
+}
+
 /**
  * Round moments for the time axis between `from` and `to`, in the user's
  * time zone (spec §9): whole hours for a day — every 1, 2, 3, 4, 6, 8 or 12,
@@ -484,6 +575,18 @@ export function naifChartTimeTicks(
   if (!(span > 0) || !(width > 0)) return [];
   const perMs = width / span;
   const out: number[] = [];
+  // A zoomed window of an hour or two: round minutes, on the local clock.
+  const minutes = [5, 10, 15, 30].find((m) => m * MINUTE * perMs >= spacing);
+  if (minutes !== undefined && span <= 6 * HOUR) {
+    const d = new Date(from);
+    d.setSeconds(0, 0);
+    if (d.getTime() < from) d.setMinutes(d.getMinutes() + 1);
+    while (d.getTime() <= to) {
+      if (d.getMinutes() % minutes === 0) out.push(d.getTime());
+      d.setMinutes(d.getMinutes() + 1);
+    }
+    return out;
+  }
   if (span <= 2 * DAY) {
     const step = [1, 2, 3, 4, 6, 8, 12, 24].find((h) => h * HOUR * perMs >= spacing) ?? 24;
     const d = new Date(from);

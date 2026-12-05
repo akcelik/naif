@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifProblem, NaifState } from '@akcelik/naif/state';
+import { NaifButton } from '@akcelik/naif/button';
 import { NaifSegmented, NaifSegmentedOption } from '@akcelik/naif/segmented';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartFrame } from './chart-frame';
@@ -37,8 +38,11 @@ import {
   NaifChartRange,
   NaifChartSeries,
   NaifChartTime,
+  NaifChartType,
   NaifChartUnit,
   naifChartAxis,
+  naifChartLogAxis,
+  naifChartZoomBucket,
   naifChartUnitText,
   naifChartDrawn,
   naifChartInterval,
@@ -66,6 +70,38 @@ const SANS = 6.8;
 const MONO = 7.3;
 const TOP = 26;
 const BOTTOM = 26;
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+
+/** A point as drawn: the value (the running total when stacked) and where its column starts. */
+interface Drawn {
+  t: number;
+  v: number;
+  lo: number;
+}
+
+/** The value axis in either form: its floor and top, its lines with their units. */
+interface YScale {
+  log: boolean;
+  min: number;
+  max: number;
+  ticks: { value: number; label: string; unit: string }[];
+}
+
+/** A column, or the part of one past the guardrail. */
+interface Bar {
+  key: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  cls: string;
+}
+
+/** To a tenth of a pixel. */
+function tenth(v: number): number {
+  return Math.round(v * 10) / 10;
+}
 
 /** A drawn stretch of a series: its path, its look, where its dashes carry on from. */
 interface Stroke {
@@ -132,7 +168,7 @@ interface Mark {
   selector: 'naif-time-series',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifChartFrame, NaifSegmented, NaifState],
+  imports: [NaifButton, NaifChartFrame, NaifSegmented, NaifState],
   template: `<naif-chart-frame
     [heading]="heading()"
     [headingLevel]="headingLevel()"
@@ -152,6 +188,11 @@ interface Mark {
     [trackBy]="rowId"
     [rowTone]="rowTone"
   >
+    @if (isZoomed()) {
+      <button naif-button naifChartBand variant="quiet" size="s" (click)="zoomOut()">
+        {{ text.resetZoom }}
+      </button>
+    }
     @if (rangeOptions().length > 1) {
       <naif-segmented
         naifChartBand
@@ -172,8 +213,12 @@ interface Mark {
         [attr.role]="drawn() ? 'img' : null"
         [attr.tabindex]="drawn() ? 0 : null"
         [attr.aria-label]="drawn() ? label() : null"
+        (pointerdown)="onDown($event)"
         (pointermove)="onPointer($event)"
+        (pointerup)="onUp($event)"
+        (pointercancel)="onCancel()"
         (pointerleave)="onLeave()"
+        (dblclick)="onDouble()"
         (keydown)="onKeydown($event)"
         (blur)="onBlur()"
       >
@@ -183,6 +228,29 @@ interface Mark {
           focusable="false"
           [attr.viewBox]="'0 0 ' + g.w + ' ' + g.h"
         >
+          @if (drawn()) {
+            @for (b of bands(); track b.key) {
+              <path class="naif-time-series__band" [attr.d]="b.d" />
+            }
+            @if (brushRect(); as r) {
+              <rect
+                class="naif-time-series__brush"
+                [attr.x]="r.x"
+                [attr.y]="g.top"
+                [attr.width]="r.w"
+                [attr.height]="g.bottom - g.top"
+              />
+              @for (x of [r.x, r.x + r.w]; track $index) {
+                <line
+                  class="naif-time-series__brush-edge"
+                  [attr.x1]="x"
+                  [attr.x2]="x"
+                  [attr.y1]="g.top"
+                  [attr.y2]="g.bottom"
+                />
+              }
+            }
+          }
           @for (tick of yTicks(); track tick.key) {
             <line
               class="naif-chart__grid"
@@ -207,10 +275,22 @@ interface Mark {
               {{ tick.text }}
             </text>
           }
-          <text class="naif-chart__now" text-anchor="end" [attr.x]="g.right" [attr.y]="g.h - 8">
-            {{ text.now }}
-          </text>
+          @if (showsNow()) {
+            <text class="naif-chart__now" text-anchor="end" [attr.x]="g.right" [attr.y]="g.h - 8">
+              {{ text.now }}
+            </text>
+          }
           @if (drawn()) {
+            <!-- Columns under the guardrail and the events: those lines cross them. -->
+            @for (b of bars(); track b.key) {
+              <rect
+                [attr.class]="b.cls"
+                [attr.x]="b.x"
+                [attr.y]="b.y"
+                [attr.width]="b.w"
+                [attr.height]="b.h"
+              />
+            }
             @if (guard(); as gr) {
               <line
                 class="naif-time-series__guardrail"
@@ -229,14 +309,16 @@ interface Mark {
             }
             @for (e of eventMarks(); track e.key) {
               <line
-                class="naif-time-series__event"
+                [attr.class]="'naif-time-series__event naif-time-series__event--' + e.cls"
                 [attr.x1]="e.x"
                 [attr.x2]="e.x"
                 [attr.y1]="g.top - 6"
                 [attr.y2]="g.bottom"
               />
               <text
-                class="naif-time-series__event-label"
+                [attr.class]="
+                  'naif-time-series__event-label naif-time-series__event-label--' + e.cls
+                "
                 [attr.text-anchor]="e.end ? 'end' : 'start'"
                 [attr.x]="e.end ? e.x - 6 : e.x + 6"
                 [attr.y]="g.top - 10"
@@ -341,6 +423,7 @@ interface Mark {
   </naif-chart-frame>`,
   host: {
     class: 'naif-time-series',
+    '[class.naif-time-series--brush]': 'brushing()',
   },
   styles: [
     `
@@ -440,6 +523,60 @@ interface Mark {
         stroke-dasharray: 2 3;
       }
 
+      /* Columns (K-57): the ranking bar's ink for the first series (§20),
+         three more tones for the others; the part past the guardrail in
+         the status colour, as a line's; stale ones empty and dashed. */
+      .naif-time-series__bar {
+        shape-rendering: crispEdges;
+      }
+      .naif-time-series__bar--1 {
+        fill: var(--nf-text-secondary);
+      }
+      .naif-time-series__bar--2 {
+        fill: var(--nf-line-control);
+      }
+      .naif-time-series__bar--3 {
+        fill: var(--nf-text-tertiary);
+      }
+      .naif-time-series__bar--4 {
+        fill: var(--nf-text-primary);
+      }
+      .naif-time-series__bar--watch {
+        fill: var(--nf-status-watch);
+      }
+      .naif-time-series__bar--critical {
+        fill: var(--nf-status-critical);
+      }
+      /* Stale: grey and dashed, never healthy (spec §9) — an empty column. */
+      .naif-time-series__bar--stale {
+        fill: none;
+        stroke: var(--nf-text-tertiary);
+        stroke-width: 1;
+        stroke-dasharray: 2 2;
+        vector-effect: non-scaling-stroke;
+      }
+      /* A stacked line's share: every other band in the band strip's tone,
+         flat — no gradient (§2). */
+      .naif-time-series__band {
+        fill: var(--nf-surface-band);
+      }
+      /* The stretch being selected: interaction, so the soft accent plate,
+         its two ends in the accent itself (the plate alone is too faint to
+         tell a state by, WCAG 1.4.11). */
+      .naif-time-series__brush {
+        fill: var(--nf-fill-accent-plate);
+      }
+      .naif-time-series__brush-edge {
+        stroke: var(--nf-accent);
+        stroke-width: 1;
+        vector-effect: non-scaling-stroke;
+        shape-rendering: crispEdges;
+      }
+      /* A drag selects: the page still scrolls up and down under a finger. */
+      .naif-time-series--brush .naif-time-series__plot {
+        touch-action: pan-y;
+      }
+
       .naif-time-series__guardrail {
         stroke: var(--nf-text-tertiary);
         stroke-width: 1;
@@ -460,6 +597,21 @@ interface Mark {
         font: var(--nf-type-small);
         font-weight: 500;
         fill: var(--nf-status-critical);
+      }
+      /* An amber event; a note — no state — dashed, in the secondary ink. */
+      .naif-time-series__event--watch {
+        stroke: var(--nf-status-watch);
+      }
+      .naif-time-series__event-label--watch {
+        fill: var(--nf-status-watch);
+      }
+      .naif-time-series__event--note {
+        stroke: var(--nf-text-secondary);
+        stroke-dasharray: 2 3;
+        shape-rendering: auto;
+      }
+      .naif-time-series__event-label--note {
+        fill: var(--nf-text-secondary);
       }
       /* Words drawn over the grid keep it off their letters: a stroke of
          the sheet's own tone behind each glyph, so a grid line stops at the
@@ -552,6 +704,26 @@ interface Mark {
         .naif-time-series__line--stale {
           stroke: GrayText;
         }
+        .naif-time-series__bar {
+          fill: CanvasText;
+        }
+        .naif-time-series__bar--watch,
+        .naif-time-series__bar--critical {
+          fill: Highlight;
+        }
+        .naif-time-series__bar--stale {
+          fill: none;
+          stroke: GrayText;
+        }
+        .naif-time-series__band {
+          fill: Canvas;
+        }
+        .naif-time-series__brush {
+          fill: Canvas;
+        }
+        .naif-time-series__brush-edge {
+          stroke: Highlight;
+        }
         .naif-time-series__svg text,
         .naif-time-series__svg .naif-chart__unit {
           fill: CanvasText;
@@ -611,6 +783,21 @@ export class NaifTimeSeries {
   readonly scrub = model<number | null>(null);
   /** Two-way: `[(table)]`, the data shown as a table. */
   readonly table = model(false);
+  // ── UIStruct's general chart (K-57) ──
+  /** Lines, or a column for each sampling bucket (UIStruct `type`; `area` is not drawn, K-56). */
+  readonly type = input<NaifChartType>('line');
+  /** Each series stands on the one below: lines at running totals over quiet bands, columns piled. */
+  readonly stacked = input(false, { transform: booleanAttribute });
+  /** `log` for counts, durations and rates that span decades; percent and bytes stay linear from 0 (§20). */
+  readonly scale = input<'linear' | 'log'>('linear');
+  /** A drag — or Shift + ← → — selects a stretch of time; `(brushChange)` gives it. */
+  readonly brush = input(false, { transform: booleanAttribute });
+  /** The selection zooms in (implies `brush`); Esc, a double click or "Reset zoom" zooms out. */
+  readonly zoom = input(false, { transform: booleanAttribute });
+  /** Two-way: `[(zoomed)]`, the window zoomed into (ms, from and to), or null for the whole range. */
+  readonly zoomed = model<readonly [number, number] | null>(null);
+  /** The selected stretch's first and last moments (ms), or null when it is cleared. */
+  readonly brushChange = output<readonly [number, number] | null>();
 
   private readonly plotRef = viewChild<ElementRef<HTMLElement>>('plot');
   /**
@@ -642,6 +829,15 @@ export class NaifTimeSeries {
             `At most ${MAX_SERIES} series share one chart (spec §20); ` +
               `${n} given, the first ${MAX_SERIES} are drawn. Use naif-small-multiples.`,
             'too-many',
+          );
+      });
+    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+      effect(() => {
+        if (this.scale() === 'log' && !this.log())
+          naifWarn(
+            'naif-time-series',
+            `A ${this.unit()} axis is linear from 0 (spec §20); scale="log" is for counts, durations and rates.`,
+            'log-axis',
           );
       });
 
@@ -676,10 +872,32 @@ export class NaifTimeSeries {
     () => NAIF_CHART_RANGES[this.range()] ?? NAIF_CHART_RANGES['24h'],
   );
   private readonly from = computed(() => this.to() - this.spec().span);
-  private readonly long = computed(() => this.range() !== '24h');
+  /** The window drawn: the range, or the stretch zoomed into, inside it (K-57). */
+  private readonly view = computed<readonly [number, number]>(() => {
+    const from = this.from();
+    const to = this.to();
+    const z = this.zoomed();
+    if (!z) return [from, to];
+    const a = Math.max(from, Math.min(z[0], z[1]));
+    const b = Math.min(to, Math.max(z[0], z[1]));
+    return b - a >= MINUTE ? [a, b] : [from, to];
+  });
+  protected readonly isZoomed = computed(() => {
+    const [a, b] = this.view();
+    return a !== this.from() || b !== this.to();
+  });
+  /** The right end is "now" unless a zoomed window ends earlier. */
+  protected readonly showsNow = computed(() => this.view()[1] === this.to());
+  /** The sampling step: the range's (§20), or a zoomed window's finer one. */
+  private readonly bucket = computed(() => {
+    const [a, b] = this.view();
+    return this.isZoomed() ? naifChartZoomBucket(b - a) : this.spec().bucket;
+  });
+  /** Times are written with their day once the window holds more than two. */
+  private readonly long = computed(() => this.view()[1] - this.view()[0] > 2 * DAY);
   /** The keyboard's reading says the day when the window holds more than one. */
   private readonly saysDay = computed(
-    () => this.long() || this.format.spansDays(this.from(), this.to()),
+    () => this.long() || this.format.spansDays(this.view()[0], this.view()[1]),
   );
   private readonly threshold = computed(() => {
     const g = this.guardrail();
@@ -700,29 +918,37 @@ export class NaifTimeSeries {
     return naifChartStaleFrom(this.samples(), this.rawInterval(), this.to());
   });
   private readonly lines = computed(() =>
-    chartLines(this.shown(), this.samples(), this.from(), this.to(), this.spec().bucket),
+    chartLines(this.shown(), this.samples(), this.view()[0], this.view()[1], this.bucket()),
   );
   private readonly rawInterval = computed(() => {
     const given = this.interval();
     return given && given > 0 ? given : naifChartInterval(this.samples());
+  });
+  /** Each series' own collection interval. */
+  private readonly paces = computed(() => {
+    const given = this.interval();
+    return this.lines().map((l) => (given && given > 0 ? given : naifChartInterval([l.samples])));
   });
   /**
    * How far apart two buckets of each series may be and still be one line:
    * each series at its own pace, so a 15-minute series beside a 1-minute one
    * is not cut into dashes (UIStruct FR-CHART-08: a gap must mean a gap).
    */
-  private readonly joins = computed(() => {
-    const given = this.interval();
-    const bucket = this.spec().bucket;
-    return this.lines().map((l) =>
-      naifChartJoin(bucket, given && given > 0 ? given : naifChartInterval([l.samples])),
-    );
+  private readonly joins = computed(() =>
+    this.paces().map((iv) => naifChartJoin(this.bucket(), iv)),
+  );
+  /** How long each series' column lasts: a bucket, or its own interval when that is longer. */
+  private readonly widths = computed(() => this.paces().map((iv) => Math.max(this.bucket(), iv)));
+  /** Columns are read at their middle: half the narrowest one's time. */
+  private readonly half = computed(() => {
+    const w = this.widths();
+    return this.type() === 'bar' && w.length ? Math.min(...w) / 2 : 0;
   });
   /** The buckets hold several samples: what is drawn is thinned. */
   private readonly sampled = computed(() => {
     const iv = this.rawInterval();
     return iv > 0
-      ? this.spec().bucket > iv
+      ? this.bucket() > iv
       : this.lines().some((l) => l.buckets.some((b) => b.count > 1));
   });
   protected readonly hasData = computed(() => this.lines().some((l) => l.buckets.length > 0));
@@ -741,21 +967,83 @@ export class NaifTimeSeries {
     return s !== null && s <= this.to() ? s : null;
   });
 
+  /**
+   * Each series as drawn, in its runs (gaps break them): the bucket's drawn
+   * value — or, stacked, the running total of the means (K-57: peaks at
+   * different moments add up to a total that never was). A moment missing
+   * below breaks the stack above it; `lo` is where a column starts.
+   */
+  private readonly runs = computed<Drawn[][][]>(() => {
+    const thr = this.threshold();
+    const joins = this.joins();
+    const lines = this.lines();
+    if (!this.stacked())
+      return lines.map((l, i) =>
+        naifChartRuns(
+          l.buckets.map((b) => ({ t: b.t, v: naifChartDrawn(b, thr), lo: 0 })),
+          joins[i],
+        ),
+      );
+    let below: Map<number, number> | null = null;
+    return lines.map((l, i) => {
+      const under: Map<number, number> | null = below;
+      const next = new Map<number, number>();
+      const points: Drawn[] = [];
+      for (const b of l.buckets) {
+        const lo = under ? under.get(b.t) : 0;
+        if (lo === undefined) continue;
+        next.set(b.t, lo + b.avg);
+        points.push({ t: b.t, v: lo + b.avg, lo });
+      }
+      below = next;
+      return naifChartRuns(points, joins[i]);
+    });
+  });
+
   // ── geometry ──
-  private readonly yScale = computed(() => {
-    let top = this.threshold() ?? 0;
-    for (const l of this.lines()) for (const b of l.buckets) if (b.max > top) top = b.max;
-    return naifChartAxis(top, this.unit(), this.format.locale);
+  /** Log only where §20 lets the axis leave 0: counts, durations, rates. */
+  private readonly log = computed(
+    () => this.scale() === 'log' && this.unit() !== 'percent' && this.unit() !== 'bytes',
+  );
+
+  private readonly yScale = computed<YScale>(() => {
+    const thr = this.threshold();
+    let top = thr ?? 0;
+    let low = thr !== null && thr > 0 ? thr : Infinity;
+    // Unstacked, the tooltip reads each bucket's maximum: the axis holds it.
+    if (!this.stacked())
+      for (const l of this.lines()) for (const b of l.buckets) if (b.max > top) top = b.max;
+    for (const runs of this.runs())
+      for (const run of runs)
+        for (const p of run) {
+          if (p.v > top) top = p.v;
+          if (p.v > 0 && p.v < low) low = p.v;
+        }
+    const unit = this.unit();
+    if (this.log() && unit !== 'percent' && unit !== 'bytes') {
+      const axis = naifChartLogAxis(low, top, unit, this.format.locale);
+      return { log: true, min: axis.min, max: axis.max, ticks: axis.ticks };
+    }
+    const axis = naifChartAxis(top, unit, this.format.locale);
+    const last = axis.ticks.length - 1;
+    return {
+      log: false,
+      min: 0,
+      max: axis.max,
+      ticks: axis.ticks.map((t, i) => ({
+        ...t,
+        unit: i === last ? naifChartUnitText(axis.unit) : '',
+      })),
+    };
   });
 
   protected readonly geo = computed(() => {
     const w = Math.max(this.width(), 160);
     const h = Math.max(this.height(), 120);
     const scale = this.yScale();
+    // The unit's letters, not the space before it: the room the axis has always had.
     const widest = Math.max(
-      ...scale.ticks.map(
-        (t, i) => (t.label.length + (i === scale.ticks.length - 1 ? scale.unit.length : 0)) * SANS,
-      ),
+      ...scale.ticks.map((t) => (t.label.length + t.unit.trim().length) * SANS),
     );
     // 16 px from the sheet's edge to the axis words, 8 more to the plot.
     const left = Math.max(40, Math.ceil(widest) + 24);
@@ -764,46 +1052,69 @@ export class NaifTimeSeries {
     const right = w - Math.max(16, Math.ceil(longest) + 26);
     const top = TOP;
     const bottom = h - BOTTOM;
-    const x = naifChartLinear([this.from(), this.to()], [left, right]);
-    const y = naifChartLinear([0, scale.max], [bottom, top]);
-    return { w, h, left, right, top, bottom, x, y, max: scale.max };
+    const [from, to] = this.view();
+    const x = naifChartLinear([from, to], [left, right]);
+    const lo = scale.log ? Math.log10(scale.min) : 0;
+    const hi = scale.log ? Math.log10(scale.max) : scale.max;
+    const y = naifChartLinear([lo, hi], [bottom, top]);
+    return { w, h, left, right, top, bottom, x, y, lo, hi };
   });
 
-  /** A value on the drawing: inside the axis, whatever it is. */
+  /** A value in the axis's own space: itself, or its logarithm on a log axis. */
+  private toAxis(v: number): number {
+    const s = this.yScale();
+    return s.log ? Math.log10(Math.max(v, s.min)) : v;
+  }
+
+  /** A value back from the axis's space. */
+  private fromAxis(v: number): number {
+    return this.yScale().log ? Math.pow(10, v) : v;
+  }
+
+  /** A value in the axis's space on the drawing: inside the axis, whatever it is. */
   private yOf(v: number): number {
     const g = this.geo();
-    return g.y(Math.min(Math.max(v, 0), g.max));
+    return g.y(Math.min(Math.max(v, g.lo), g.hi));
+  }
+
+  /** A value as given, on the drawing. */
+  private yAt(v: number): number {
+    return this.yOf(this.toAxis(v));
   }
 
   protected readonly yTicks = computed(() => {
     const scale = this.yScale();
-    const g = this.geo();
     // With no bytes to scale there are no values to write; the base stays.
     const quiet = this.unit() !== 'percent' && !this.hasData();
     return scale.ticks
-      .filter((t) => !quiet || t.value === 0)
-      .map((t, i, all) => ({
+      .filter((t) => !quiet || t.value === scale.min)
+      .map((t) => ({
         key: t.value,
-        y: Math.round(g.y(t.value)) + 0.5,
-        base: t.value === 0,
+        y: Math.round(this.yAt(t.value)) + 0.5,
+        base: t.value === scale.min,
         text: quiet ? '' : t.label,
-        unit: i === all.length - 1 && !quiet ? naifChartUnitText(scale.unit) : '',
+        unit: quiet ? '' : t.unit,
       }));
   });
 
   protected readonly xTicks = computed(() => {
     const g = this.geo();
     const long = this.long();
-    return naifChartTimeTicks(this.from(), this.to(), g.right - g.left)
+    const [from, to] = this.view();
+    const now = this.showsNow();
+    return naifChartTimeTicks(from, to, g.right - g.left)
       .map((t) => ({ key: t, x: g.x(t), text: this.format.tick(t, long) }))
-      .filter((t) => t.x - (t.text.length * MONO) / 2 >= g.left - 8 && t.x < g.right - 44);
+      .filter((t) => {
+        const half = (t.text.length * MONO) / 2;
+        return t.x - half >= g.left - 8 && (now ? t.x < g.right - 44 : t.x + half <= g.right + 8);
+      });
   });
 
   protected readonly guard = computed(() => {
     const thr = this.threshold();
     if (thr === null) return null;
     return {
-      y: Math.round(this.yOf(thr)) + 0.5,
+      y: Math.round(this.yAt(thr)) + 0.5,
       text: this.text.guardrail(this.limitText(thr)),
     };
   });
@@ -812,12 +1123,13 @@ export class NaifTimeSeries {
     return this.format.limit(v, this.unit());
   }
 
-  private readonly eventsIn = computed(() =>
-    this.events()
-      .map((e) => ({ t: naifChartTime(e.t), label: e.label }))
-      .filter((e) => Number.isFinite(e.t) && e.t >= this.from() && e.t <= this.to())
-      .sort((a, b) => a.t - b.t),
-  );
+  private readonly eventsIn = computed(() => {
+    const [from, to] = this.view();
+    return this.events()
+      .map((e) => ({ t: naifChartTime(e.t), label: e.label, level: e.level ?? 'critical' }))
+      .filter((e) => Number.isFinite(e.t) && e.t >= from && e.t <= to)
+      .sort((a, b) => a.t - b.t);
+  });
 
   protected readonly eventMarks = computed<Mark[]>(() => {
     const g = this.geo();
@@ -834,21 +1146,21 @@ export class NaifTimeSeries {
       // side of their line (a narrow chart), are left to the table and the tooltip.
       const words = start >= free && start >= 0 ? text : '';
       if (words) free = start + width + 12;
-      out.push({ key: `${e.t}-${e.label}`, x, y: 0, text: words, unit: '', cls: '', end });
+      out.push({ key: `${e.t}-${e.label}`, x, y: 0, text: words, unit: '', cls: e.level, end });
     }
     return out;
   });
 
-  /** Each series cut into its runs and pieces (spec §20), in data space. */
+  /** Each series cut into its runs and pieces (spec §20), in the axis's space. */
   private readonly pieces = computed(() => {
     const thr = this.threshold();
+    const cut = thr === null ? null : this.toAxis(thr);
     const stale = this.stale();
-    const joins = this.joins();
-    return this.lines().map((l, i) =>
-      naifChartRuns(l.buckets, joins[i]).map((run) =>
+    return this.runs().map((runs) =>
+      runs.map((run) =>
         naifChartPieces(
-          run.map((b) => ({ t: b.t, v: naifChartDrawn(b, thr) })),
-          thr,
+          run.map((p) => ({ t: p.t, v: this.toAxis(p.v) })),
+          cut,
           stale,
         ),
       ),
@@ -856,6 +1168,7 @@ export class NaifTimeSeries {
   });
 
   protected readonly strokes = computed<Stroke[]>(() => {
+    if (this.type() === 'bar') return [];
     const g = this.geo();
     const level = this.guardrailLevel();
     const out: Stroke[] = [];
@@ -888,6 +1201,76 @@ export class NaifTimeSeries {
     return out;
   });
 
+  /** A stacked line's share: every other band filled, so neighbours differ (K-57). */
+  protected readonly bands = computed(() => {
+    if (!this.stacked() || this.type() === 'bar') return [];
+    const g = this.geo();
+    const out: { key: string; d: string }[] = [];
+    this.runs().forEach((runs, i) => {
+      if (i % 2) return;
+      runs.forEach((run, r) => {
+        if (run.length < 2) return;
+        const top = run.map((p) => ({ x: g.x(p.t), y: this.yAt(p.v) }));
+        const base = run.map((p) => ({ x: g.x(p.t), y: this.yAt(p.lo) })).reverse();
+        out.push({ key: `${i}:${r}`, d: `${naifChartPath([...top, ...base])}Z` });
+      });
+    });
+    return out;
+  });
+
+  /**
+   * Columns (K-57): each bucket's, as wide as its time less a hair of the
+   * sheet; side by side, or piled when stacked. The part past the guardrail
+   * is cut off and drawn in the status colour, as a line's is (§20).
+   */
+  protected readonly bars = computed<Bar[]>(() => {
+    if (this.type() !== 'bar') return [];
+    const g = this.geo();
+    const thr = this.threshold();
+    const level = this.guardrailLevel();
+    const stale = this.stale();
+    const stacked = this.stacked();
+    const widths = this.widths();
+    const runs = this.runs();
+    const n = runs.length;
+    const out: Bar[] = [];
+    runs.forEach((list, i) => {
+      for (const p of list.flat()) {
+        let a = g.x(p.t);
+        let b = Math.min(g.x(p.t + widths[i]), g.right);
+        if (!stacked && n > 1) {
+          const w = (b - a) / n;
+          a += i * w;
+          b = a + w;
+        }
+        if (b - a >= 3) b -= 1;
+        b = Math.max(b, a + 1);
+        const top = this.yAt(p.v);
+        let base = this.yAt(p.lo);
+        if (stacked && i > 0 && base - top >= 3) base -= 1;
+        const old = stale !== null && p.t > stale;
+        const ink = old ? 'stale' : String(i + 1);
+        const rect = (y0: number, y1: number, tone: string, k: string) => {
+          if (y1 - y0 <= 0) return;
+          out.push({
+            key: `${i}:${p.t}${k}`,
+            x: tenth(a),
+            y: tenth(y0),
+            w: tenth(b - a),
+            h: tenth(y1 - y0),
+            cls: `naif-time-series__bar naif-time-series__bar--${tone}`,
+          });
+        };
+        if (!old && thr !== null && p.v > thr) {
+          const cut = Math.max(top, Math.min(base, this.yAt(thr)));
+          rect(top, cut, level, ':over');
+          rect(cut, base, ink, '');
+        } else rect(top, base, ink, '');
+      }
+    });
+    return out;
+  });
+
   /** The words at each series' right end: its name and latest value. */
   private readonly labelTexts = computed(() => {
     const thr = this.threshold();
@@ -895,11 +1278,13 @@ export class NaifTimeSeries {
     // `staleFrom`, the last good poll — grey, never the guardrail's colour.
     const old = this.staleAt() !== null;
     const level = this.guardrailLevel();
+    // Stacked, a series' own value says nothing of the guardrail: the total does.
+    const stacked = this.stacked();
     return this.lines().map((l, i) => {
       const last = l.last;
       if (!last || last.v === null) return { text: l.name, unit: '', cls: `--${i + 1}`, v: null };
       const f = this.format.value(last.v, this.unit());
-      const over = !old && thr !== null && last.v > thr;
+      const over = !old && !stacked && thr !== null && last.v > thr;
       return {
         text: `${l.name} ${f.value}`,
         unit: naifChartUnitText(f.unit),
@@ -912,9 +1297,10 @@ export class NaifTimeSeries {
   protected readonly directLabels = computed<Mark[]>(() => {
     const g = this.geo();
     const texts = this.labelTexts();
-    const ends = this.lines().map((l) => {
-      const b = l.buckets[l.buckets.length - 1];
-      return b ? this.yOf(naifChartDrawn(b, this.threshold())) : g.bottom;
+    const ends = this.runs().map((runs) => {
+      const run = runs[runs.length - 1];
+      const p = run?.[run.length - 1];
+      return p ? this.yAt(p.v) : g.bottom;
     });
     const ys = naifChartLabelLayout(
       ends.map((y) => y + 4),
@@ -937,22 +1323,29 @@ export class NaifTimeSeries {
    * Each breach's peak in words (spec §20: colour never alone) — the
    * highest first; one whose words would touch another's is left out, as is
    * one at the right end where the series' own label already says it.
+   * Stacked, only the total's.
    */
   protected readonly peaks = computed<Mark[]>(() => {
     const g = this.geo();
     const level = this.guardrailLevel();
     const texts = this.labelTexts();
+    const stacked = this.stacked();
+    const widths = this.widths();
+    const bars = this.type() === 'bar';
+    const all = this.pieces();
     const found: { x: number; y: number; v: number; i: number }[] = [];
-    this.pieces().forEach((runs, i) =>
+    all.forEach((runs, i) => {
+      if (stacked && i !== all.length - 1) return;
       runs.forEach((pieces) =>
         pieces.forEach((p) => {
           if (!p.over || p.stale) return;
           let peak = p.points[0];
           for (const q of p.points) if (q.v > peak.v) peak = q;
-          found.push({ x: g.x(peak.t), y: this.yOf(peak.v), v: peak.v, i });
+          const t = bars ? peak.t + widths[i] / 2 : peak.t;
+          found.push({ x: g.x(t), y: this.yOf(peak.v), v: this.fromAxis(peak.v), i });
         }),
-      ),
-    );
+      );
+    });
     found.sort((a, b) => b.v - a.v);
     const kept: typeof found = [];
     for (const f of found) {
@@ -983,65 +1376,90 @@ export class NaifTimeSeries {
   protected readonly scrubX = computed(() => {
     const i = this.scrubIndex();
     if (i < 0 || !this.drawn()) return null;
-    return Math.round(this.geo().x(this.positions()[i])) + 0.5;
+    return Math.round(this.geo().x(this.positions()[i] + this.half())) + 0.5;
   });
 
-  /** Every series at one moment: the bucket's maximum (spec §20), and what it means. */
+  /**
+   * Every series at one moment: the bucket's maximum (spec §20), and what it
+   * means. Stacked, each series' mean and their total (K-57).
+   */
   private readingAt(t: number) {
     const thr = this.threshold();
     const stale = this.stale();
     const old = stale !== null && t > stale;
     const above = this.text.aboveGuardrail;
-    const rows = this.lines().map((l) => {
-      const b = l.byTime.get(t);
-      if (!b)
+    const stacked = this.stacked();
+    const row = (name: string, v: number | null, judged: boolean) => {
+      if (v === null)
         return {
-          name: l.name,
+          name,
           value: this.text.noValue,
           unit: '',
           note: '',
-          said: `${l.name} ${this.text.noValue}`,
+          said: `${name} ${this.text.noValue}`,
         };
-      const f = this.format.value(b.max, this.unit());
-      const over = !old && thr !== null && b.max > thr;
+      const f = this.format.value(v, this.unit());
+      const over = judged && !old && thr !== null && v > thr;
       const note = old ? this.text.staleValue : over ? above : '';
       const unit = naifChartUnitText(f.unit);
       return {
-        name: l.name,
+        name,
         value: f.value,
         unit,
         note,
-        said: `${l.name} ${f.value}${unit}${note ? ` ${note}` : ''}`,
+        said: `${name} ${f.value}${unit}${note ? ` ${note}` : ''}`,
       };
+    };
+    const found = this.lines().map((l) => l.byTime.get(t) ?? null);
+    const rows = this.lines().map((l, i) => {
+      const b = found[i];
+      return row(l.name, b ? (stacked ? b.avg : b.max) : null, !stacked);
     });
-    const bucket = this.spec().bucket;
+    if (stacked && rows.length > 1) {
+      const whole = found.every((b) => b !== null);
+      rows.push(row(this.text.total, whole ? found.reduce((s, b) => s + b!.avg, 0) : null, true));
+    }
+    const bucket = this.bucket();
     const events = this.eventsIn()
       .filter((e) => e.t >= t && e.t < t + bucket)
       .map((e) => `${e.label} · ${this.format.moment(e.t, this.long())}`);
     return { rows, events };
   }
 
+  /** The sampling step in words: the range's, or a zoomed window's. */
+  private readonly stepText = computed(() =>
+    this.isZoomed() ? this.text.step(this.bucket()) : this.text.buckets[this.range()],
+  );
+
   protected readonly tip = computed(() => {
     const i = this.scrubIndex();
     if (i < 0 || !this.drawn()) return null;
     const t = this.positions()[i];
     const g = this.geo();
-    const x = g.x(t);
+    const x = g.x(t + this.half());
     const long = this.long();
     const { rows, events } = this.readingAt(t);
     const right = x > (g.left + g.right) / 2;
+    const step = this.stepText();
     return {
       time: this.format.moment(t, long),
       // The UTC beside it: its date only when the day differs from the local one.
       utc: this.text.utc(
         this.format.utc(t, long && this.format.tick(t, true) !== this.format.utcDay(t)),
       ),
-      note: this.sampled() ? this.text.maxOf(this.text.buckets[this.range()]) : '',
+      note: this.sampled() ? (this.stacked() ? this.text.meanOf(step) : this.text.maxOf(step)) : '',
       rows,
       events,
       left: right ? null : Math.round(x + 10),
       right: right ? Math.round(g.w - x + 10) : null,
     };
+  });
+
+  /** The zoomed window in words: "14:20–15:40". */
+  private readonly windowText = computed(() => {
+    const [a, b] = this.view();
+    const long = this.long();
+    return this.text.between(this.format.moment(a, long), this.format.moment(b, long));
   });
 
   /** The summary sentence (spec §20): what it shows, when the guardrail is crossed, what happened. */
@@ -1050,16 +1468,23 @@ export class NaifTimeSeries {
     if (given) return given;
     const t = this.text;
     const long = this.long();
-    const words = [t.summary(this.heading(), this.context(), t.rangeLong[this.range()])];
+    const span = this.isZoomed() ? this.windowText() : t.rangeLong[this.range()];
+    const words = [t.summary(this.heading(), this.context(), span)];
+    const stacked = this.stacked();
+    if (stacked) words.push(t.stackedNote);
+    if (this.yScale().log) words.push(t.logNote);
     const thr = this.threshold();
     if (thr !== null) {
       const g = this.limitText(thr);
       let any = false;
-      this.pieces().forEach((runs, i) => {
+      const all = this.pieces();
+      all.forEach((runs, i) => {
+        if (stacked && i !== all.length - 1) return;
         const first = runs.flat().find((p) => p.over && !p.stale);
         if (!first) return;
         any = true;
-        words.push(t.crosses(this.lines()[i].name, g, this.format.moment(first.points[0].t, long)));
+        const name = stacked && all.length > 1 ? t.total : this.lines()[i].name;
+        words.push(t.crosses(name, g, this.format.moment(first.points[0].t, long)));
       });
       if (!any) words.push(t.stays(g));
     }
@@ -1067,11 +1492,14 @@ export class NaifTimeSeries {
     const s = this.staleAt();
     if (s !== null) words.push(t.staleSince(this.format.moment(s, long)));
     words.push(t.keys);
+    if (this.brushing()) words.push(t.brushKeys(this.zoom()));
     return words.join(' ');
   });
 
   protected readonly bandContext = computed(() => {
-    const last = this.text.last(this.text.ranges[this.range()]);
+    const last = this.isZoomed()
+      ? this.windowText()
+      : this.text.last(this.text.ranges[this.range()]);
     return this.context() ? `${this.context()} · ${last}` : last;
   });
 
@@ -1101,29 +1529,131 @@ export class NaifTimeSeries {
       : { columns: [], rows: [] },
   );
 
+  // ── selecting and zooming (K-57) ──
+  protected readonly brushing = computed(() => this.brush() || this.zoom());
+  /** The stretch being selected: where it began and where it is now (ms), or null. */
+  protected readonly selection = signal<readonly [number, number] | null>(null);
+  /** Where a drag began; null when none is under way. */
+  private anchor: number | null = null;
+  /** A selection was on screen when the drag began: a click clears it. */
+  private hadSelection = false;
+
+  protected readonly brushRect = computed(() => {
+    const s = this.selection();
+    if (!s) return null;
+    const g = this.geo();
+    const a = Math.min(s[0], s[1]);
+    const b = Math.max(s[0], s[1]) + 2 * this.half();
+    const x0 = Math.max(g.left, g.x(a));
+    const x1 = Math.min(g.right, g.x(b));
+    return { x: tenth(x0), w: tenth(Math.max(1, x1 - x0)) };
+  });
+
+  private ordered(s: readonly [number, number]): readonly [number, number] {
+    return s[0] <= s[1] ? s : [s[1], s[0]];
+  }
+
+  /** A selection made: given out; zooming, the window becomes it. */
+  private commit(s: readonly [number, number]): void {
+    const range = this.ordered(s);
+    this.brushChange.emit(range);
+    if (!this.zoom()) {
+      this.selection.set(range);
+      return;
+    }
+    // The last bucket is taken whole.
+    const end = range[1] + Math.max(this.bucket(), 2 * this.half());
+    this.selection.set(null);
+    this.scrub.set(null);
+    this.zoomed.set([range[0], end]);
+    this.said.set(this.text.zoomedTo(this.windowText()));
+  }
+
+  protected zoomOut(): void {
+    if (!this.isZoomed()) return;
+    this.zoomed.set(null);
+    this.selection.set(null);
+    this.scrub.set(null);
+    this.said.set(this.text.zoomedOut);
+  }
+
   // ── events ──
   protected setRange(value: string | null): void {
     if (!value || !(value in NAIF_CHART_RANGES)) return;
     this.range.set(value as NaifChartRange);
     this.scrub.set(null);
+    this.zoomed.set(null);
+    if (this.selection()) {
+      this.selection.set(null);
+      this.brushChange.emit(null);
+    }
+  }
+
+  /** The moment under the pointer, at a bucket; null off the plot unless `clamp`. */
+  private timeAt(event: PointerEvent, clamp: boolean): number | null {
+    const el = this.plotRef()?.nativeElement;
+    const positions = this.positions();
+    if (!el || !positions.length || !this.drawn()) return null;
+    const g = this.geo();
+    const rect = el.getBoundingClientRect();
+    let px = (event.clientX - rect.left) * (rect.width > 0 ? g.w / rect.width : 1);
+    if (px < g.left || px > g.right) {
+      if (!clamp) return null;
+      px = Math.min(Math.max(px, g.left), g.right);
+    }
+    const [from, to] = this.view();
+    const t = from + ((px - g.left) / (g.right - g.left)) * (to - from) - this.half();
+    return positions[naifChartNearest(positions, t)];
+  }
+
+  protected onDown(event: PointerEvent): void {
+    if (!this.brushing() || event.button !== 0) return;
+    const t = this.timeAt(event, false);
+    if (t === null) return;
+    // The drag selects time, not the words on the drawing.
+    event.preventDefault();
+    const el = this.plotRef()!.nativeElement;
+    el.focus({ preventScroll: true });
+    try {
+      el.setPointerCapture?.(event.pointerId);
+    } catch {
+      // A pointer that is not down (a synthetic event): the drag goes on uncaptured.
+    }
+    this.anchor = t;
+    this.hadSelection = this.selection() !== null;
+    this.selection.set(null);
   }
 
   protected onPointer(event: PointerEvent): void {
+    const dragging = this.anchor !== null;
+    const t = this.timeAt(event, dragging);
+    this.scrub.set(t);
+    if (dragging && t !== null && t !== this.anchor) this.selection.set([this.anchor!, t]);
+  }
+
+  protected onUp(event: PointerEvent): void {
+    if (this.anchor === null) return;
     const el = this.plotRef()?.nativeElement;
-    const positions = this.positions();
-    if (!el || !positions.length || !this.drawn()) return;
-    const g = this.geo();
-    const rect = el.getBoundingClientRect();
-    const px = (event.clientX - rect.left) * (rect.width > 0 ? g.w / rect.width : 1);
-    if (px < g.left || px > g.right) {
-      this.scrub.set(null);
-      return;
-    }
-    const t = this.from() + ((px - g.left) / (g.right - g.left)) * (this.to() - this.from());
-    this.scrub.set(positions[naifChartNearest(positions, t)]);
+    if (el?.hasPointerCapture?.(event.pointerId)) el.releasePointerCapture(event.pointerId);
+    this.anchor = null;
+    const s = this.selection();
+    if (s) this.commit(s);
+    else if (this.hadSelection) this.brushChange.emit(null);
+  }
+
+  protected onCancel(): void {
+    if (this.anchor === null) return;
+    this.anchor = null;
+    this.selection.set(null);
+    if (this.hadSelection) this.brushChange.emit(null);
+  }
+
+  protected onDouble(): void {
+    this.zoomOut();
   }
 
   protected onLeave(): void {
+    if (this.anchor !== null) return;
     if (this.doc.activeElement !== this.plotRef()?.nativeElement) this.scrub.set(null);
   }
 
@@ -1137,6 +1667,27 @@ export class NaifTimeSeries {
     if (!positions.length || !this.drawn()) return;
     const last = positions.length - 1;
     const at = this.scrubIndex();
+    const sel = this.selection();
+    // Shift + ← →: the selection grows from where the reading stood.
+    if (
+      this.brushing() &&
+      event.shiftKey &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
+      event.preventDefault();
+      const from = at < 0 ? last : at;
+      const anchor = sel ? sel[0] : positions[from];
+      const i = event.key === 'ArrowLeft' ? Math.max(0, from - 1) : Math.min(last, from + 1);
+      const t = positions[i];
+      this.scrub.set(t);
+      const next = [anchor, t] as const;
+      this.selection.set(t === anchor ? null : next);
+      if (!this.zoom()) this.brushChange.emit(t === anchor ? null : this.ordered(next));
+      const [a, b] = this.ordered(next);
+      const day = this.saysDay();
+      this.said.set(this.text.selected(this.format.moment(a, day), this.format.moment(b, day)));
+      return;
+    }
     let i: number;
     switch (event.key) {
       case 'ArrowLeft':
@@ -1151,10 +1702,20 @@ export class NaifTimeSeries {
       case 'End':
         i = last;
         break;
-      case 'Escape':
-        if (this.scrub() === null) return;
+      case 'Enter':
+        if (!this.zoom() || !sel) return;
         event.preventDefault();
-        this.scrub.set(null);
+        this.commit(sel);
+        return;
+      case 'Escape':
+        // One thing at a time: the selection, the reading, the zoom.
+        if (sel) {
+          this.selection.set(null);
+          this.brushChange.emit(null);
+        } else if (this.scrub() !== null) this.scrub.set(null);
+        else if (this.isZoomed()) this.zoomOut();
+        else return;
+        event.preventDefault();
         return;
       default:
         return;

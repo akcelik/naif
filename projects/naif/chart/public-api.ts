@@ -11,6 +11,7 @@ export {
   type NaifChartRange,
   type NaifChartUnit,
   type NaifChartLevel,
+  type NaifChartType,
   NAIF_CHART_RANGES,
   type NaifChartSample,
   naifChartNewest,

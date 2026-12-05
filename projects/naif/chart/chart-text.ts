@@ -104,6 +104,29 @@ export interface NaifChartText {
   share: (label: string, value: string, percent: string) => string;
   /** A slice with no label: "Slice 3". */
   slice: (n: string) => string;
+  // K-57: the general chart's stacking, log scale, brush and zoom.
+  /** A stacked chart's sum, in the tooltip and the summary. */
+  total: string;
+  /** After a sampled time in a stacked chart's tooltip: "mean of 5 min". */
+  meanOf: (bucket: string) => string;
+  /** A zoomed window's sampling step: "1 min", "2 h". */
+  step: (ms: number) => string;
+  /** A stretch of time: "14:20–15:40". */
+  between: (from: string, to: string) => string;
+  /** Said of a stacked chart: how its lines are read. */
+  stackedNote: string;
+  /** Said of a log axis. */
+  logNote: string;
+  /** How to select with the keyboard; `zoom` when Enter zooms in. */
+  brushKeys: (zoom: boolean) => string;
+  /** What is heard as a selection grows: "Selected 14:20 to 15:40." */
+  selected: (from: string, to: string) => string;
+  /** What is heard on zooming in: "Zoomed to 14:20–15:40." */
+  zoomedTo: (window: string) => string;
+  /** What is heard on zooming out. */
+  zoomedOut: string;
+  /** The band's button while zoomed. */
+  resetZoom: string;
 }
 
 export const NAIF_CHART_TEXT_EN: NaifChartText = {
@@ -167,6 +190,22 @@ export const NAIF_CHART_TEXT_EN: NaifChartText = {
   donut: (parts) => `Donut chart: ${parts.join(', ')}.`,
   share: (label, value, percent) => `${label} ${value} (${percent})`,
   slice: (n) => `Slice ${n}`,
+  // K-57
+  total: 'Total',
+  meanOf: (bucket) => `mean of ${bucket}`,
+  step: (ms) =>
+    ms < 3_600_000 ? `${Math.round(ms / 60_000)} min` : `${Math.round(ms / 3_600_000)} h`,
+  between: (from, to) => `${from}–${to}`,
+  stackedNote: 'Each line stands on the one below; the top line is the total.',
+  logNote: 'The value axis is logarithmic.',
+  brushKeys: (zoom) =>
+    zoom
+      ? 'Shift and the arrow keys select a stretch of time; Enter zooms into it, Escape zooms out.'
+      : 'Shift and the arrow keys select a stretch of time.',
+  selected: (from, to) => `Selected ${from} to ${to}.`,
+  zoomedTo: (window) => `Zoomed to ${window}.`,
+  zoomedOut: 'Zoomed out.',
+  resetZoom: 'Reset zoom',
 };
 
 export const NAIF_CHART_TEXT = new InjectionToken<NaifChartText>('NAIF_CHART_TEXT', {

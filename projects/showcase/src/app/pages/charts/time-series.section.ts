@@ -119,6 +119,58 @@ function volume(): NaifChartSeries[] {
 
 const CLUSTER = cluster();
 
+/** Live migrations an hour: a few in the night's patch window, a burst when N05 is lost (K-57). */
+function migrations(): NaifChartSeries[] {
+  const points: NaifChartPoint[] = [];
+  const start = Math.floor((NOW - DAY) / HOUR) * HOUR + HOUR;
+  for (let t = start; t <= NOW; t += HOUR) {
+    const h = new Date(t).getHours();
+    const i = Math.round(t / HOUR);
+    let v = h >= 1 && h <= 4 ? 3 + Math.round(wobble(i, 80) * 2) : Math.round(wobble(i, 81) * 1.6);
+    if (t <= LOST && LOST < t + HOUR) v = 23;
+    else if (t > LOST && t <= LOST + HOUR) v = 6;
+    points.push({ t, v });
+  }
+  return [{ name: 'Migrations', points }];
+}
+
+/** CPU by tier, every five minutes: production takes the failed-over VMs (K-57). */
+function tiers(): NaifChartSeries[] {
+  const tier = (name: string, at: (t: number, h: number, i: number) => number) => {
+    const points: NaifChartPoint[] = [];
+    for (let t = NOW - DAY + 5 * MIN; t <= NOW; t += 5 * MIN) {
+      const d = new Date(t);
+      const h = d.getHours() + d.getMinutes() / 60;
+      points.push({ t, v: Math.round(at(t, h, Math.round(t / MIN)) * 10) / 10 });
+    }
+    return { name, points };
+  };
+  return [
+    tier('Production', (t, h, i) => {
+      const lost = t >= LOST ? 6 + 14 * Math.exp(-(t - LOST) / (90 * MIN)) : 0;
+      return 18 + 14 * office(h) + (wobble(i, 90) - 0.5) * 2 + lost;
+    }),
+    tier('Test', (_t, h, i) => 6 + 8 * office(h) + (wobble(i, 91) - 0.5) * 1.6),
+    tier('Infrastructure', (_t, h, i) => 7 + (h >= 2 && h < 2.5 ? 8 : 0) + wobble(i, 92) * 1.5),
+  ];
+}
+
+/** Storage latency, every five minutes: under a millisecond, a stall of seconds at the failover (K-57). */
+function stall(): NaifChartSeries[] {
+  return ['Read', 'Write'].map((name, k) => {
+    const points: NaifChartPoint[] = [];
+    for (let t = NOW - DAY + 5 * MIN; t <= NOW; t += 5 * MIN) {
+      const i = Math.round(t / MIN);
+      let v = (k ? 0.7 : 0.35) + wobble(i, 100 + k) * (k ? 0.5 : 0.3);
+      const since = t - LOST;
+      if (since >= 0 && since < 30 * MIN) v = (k ? 1800 : 900) * Math.exp(-since / (8 * MIN)) + 40;
+      if (Math.abs(t - (TODAY + 3 * HOUR + 20 * MIN)) < 3 * MIN) v = k ? 140 : 60;
+      points.push({ t, v: Math.round(v * 100) / 100 });
+    }
+    return { name, points };
+  });
+}
+
 /** §20's time series: the operator's line, in ink, coloured only past the guardrail. */
 @Component({
   selector: 'app-time-series-section',
@@ -134,7 +186,9 @@ const CLUSTER = cluster();
         eşiğin üstündeki parça kesişme noktalarından kesilip kehribarla yeniden çizilir, tepesi
         sayıyla yazılır. Bir olay kırmızı tek çizgidir. Uzun aralıklar ortalamayla seyreltilir ama
         aşım ve okunan değer aralığın en yükseğidir: beş dakikalık bir tepe otuz günde de görünür.
-        Veri kesilirse çizgi de kesilir; eskiyen veri gri ve kesiktir.
+        Veri kesilirse çizgi de kesilir; eskiyen veri gri ve kesiktir. Aynı kâğıt sütun da çizer,
+        serileri üst üste koyar, onlukları log ekseninde sıralar ve sürüklenen bir dilime
+        yakınlaşır.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -181,7 +235,20 @@ const CLUSTER = cluster();
           <b>Erişim</b><code>role="img"</code> + özet cümle, <code>tabindex="0"</code>, değer
           <code>aria-live</code>; View as table aynı yerde datagrid
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §20, §9, §19; K-10, K-14</p>
+        <p class="nf-note">
+          <b>Sütun</b>dolgu 1 <code>text-secondary</code> · 2 <code>line-control</code> · 3
+          <code>text-tertiary</code> · 4 <code>text-primary</code>; aralarında 1 px; eski
+          <code>line-divider</code>
+        </p>
+        <p class="nf-note">
+          <b>Yığın</b>çizgi alttakinin üstünde; 1. ve 3. bant <code>surface-band</code>; ipucu
+          ortalama ve toplam
+        </p>
+        <p class="nf-note">
+          <b>Seçim</b><code>fill-accent-plate</code>; yakınlaşmada kova 1 · 5 · 30 dk · 2 sa, en çok
+          360
+        </p>
+        <p class="nf-note"><b>Kaynak</b>spec §20, §9, §19; K-10, K-14, K-57</p>
       </div>
 
       <app-demo
@@ -347,6 +414,104 @@ const CLUSTER = cluster();
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="G"
+        heading="Sütunlar"
+        description="Kümede saatte yapılan canlı taşıma: gece yama penceresinde birkaç tane, 14:20'de HV-DC2-N05 kaybolunca 23. Her sütun örneğin süresi kadar geniştir, aralarında kâğıdın bir kılı kalır; eşiği geçen parça çizgide olduğu gibi kesilip kehribarla çizilir, tepesi sayıyla yazılır. Yama penceresi bir durum değil, nottur: kesik, ikincil mürekkep."
+      >
+        <ng-template>
+          <naif-time-series
+            heading="Live migrations"
+            context="DC2.TnD.CL.01"
+            type="bar"
+            unit="count"
+            [ranges]="['24h']"
+            [height]="200"
+            [series]="migrations"
+            [guardrail]="10"
+            [events]="notes"
+            [now]="now"
+          />
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="H"
+        heading="Yığılı"
+        description="Kümenin işlemcisi, katmanlara göre: her çizgi altındakinin üstünde durur, en üstteki toplamdır; bantlar birer atlayarak bandın tonundadır. Eşik toplama bakar: üretim katmanı taşınan VM'leri alınca toplam %70'i geçer. İpucu her katmanın ortalamasını ve toplamı okur; tepeler farklı anlarda olduğundan toplanmaz. Altta aynı katmanlar sütun olarak, üst üste."
+      >
+        <ng-template>
+          <div class="stack">
+            <naif-time-series
+              heading="CPU by tier"
+              context="DC2.TnD.CL.01"
+              stacked
+              [ranges]="['24h']"
+              [height]="220"
+              [series]="tiers"
+              [guardrail]="70"
+              [now]="now"
+            />
+            <naif-time-series
+              heading="CPU by tier"
+              context="DC2.TnD.CL.01 · columns"
+              type="bar"
+              stacked
+              [ranges]="['24h']"
+              [height]="180"
+              [series]="tiers"
+              [guardrail]="70"
+              [now]="now"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="I"
+        heading="Log ekseni"
+        description="Depolama gecikmesi bir milisaniyenin altında yaşar, devralmada saniyelere fırlar. Doğrusal eksende gündüzün bütün hikâyesi tabana yapışırdı; log ekseninde her onluk eşit yer kaplar, birim her çizgide yazılır (100 ms · 1 s). Yalnız sayı, süre ve hız alır; yüzde ve kapasite 0'dan doğrusal kalır (§20)."
+      >
+        <ng-template>
+          <naif-time-series
+            heading="Storage latency"
+            context="CSV DC2.CSV.Prd.Int.T01.L001"
+            unit="duration"
+            scale="log"
+            [ranges]="['24h']"
+            [height]="220"
+            [series]="stall"
+            [guardrail]="20"
+            guardrailLevel="critical"
+            [now]="now"
+            [interval]="fiveMinutes"
+          />
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="J"
+        heading="Fırça ve yakınlaştırma"
+        description="Çizimin üstünde sürükleyin: seçilen dilim soluk accent plakadır, bırakınca grafik oraya yakınlaşır ve daha ince örnekler (bir saatte 1 dk). Klavyede Shift ile ← → seçer, Enter yakınlaşır. Esc önce okumayı, sonra yakınlaşmayı bırakır; çift tık ve bantta Reset zoom da uzaklaştırır. Şekil devralmanın iki saatine yakınlaşmış açılır: sağ uç artık “now” değildir, saatler dakikaya iner."
+      >
+        <ng-template>
+          <naif-time-series
+            heading="Memory and CPU"
+            context="DC2.TnD.CL.01"
+            zoom
+            [ranges]="['24h']"
+            [height]="240"
+            [series]="cluster"
+            [guardrail]="70"
+            [events]="events"
+            [now]="now"
+            [staleFrom]="stale"
+            [interval]="minute"
+            [(zoomed)]="zoomed"
+          />
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTimeSeries"
         [rows]="[
@@ -370,7 +535,29 @@ const CLUSTER = cluster();
           ],
           ['guardrail', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
           ['guardrailLevel', 'watch | critical', 'watch', 'Aşımın rengi'],
-          ['events', 'NaifChartEvent[]', '[]', '{ t, label }: dikey çizgi ve etiket'],
+          [
+            'events',
+            'NaifChartEvent[]',
+            '[]',
+            '{ t, label, level? }: dikey çizgi ve etiket; critical kırmızı, watch kehribar, note kesik ikincil mürekkep',
+          ],
+          ['type', 'line | bar', 'line', 'Çizgi ya da her kova için bir sütun'],
+          [
+            'stacked',
+            'boolean',
+            'false',
+            'Seriler üst üste: ortalamaların toplamı; eşik toplama bakar',
+          ],
+          [
+            'scale',
+            'linear | log',
+            'linear',
+            'Log yalnız count, duration ve rate için; onluklar eşit aralıklı',
+          ],
+          ['brush', 'boolean', 'false', 'Sürükleme ya da Shift + ← → bir zaman dilimi seçer'],
+          ['zoom', 'boolean', 'false', 'Seçim yakınlaştırır; Esc, çift tık, Reset zoom geri alır'],
+          ['[(zoomed)]', '[number, number] | null', 'null', 'Yakınlaşılan pencere, ms'],
+          ['(brushChange)', '[number, number] | null', '—', 'Seçilen dilimin ilk ve son anı'],
           ['[(range)]', '24h | 7d | 30d', '24h', 'Bandın sağındaki segmented'],
           ['ranges', 'NaifChartRange[]', 'üçü', 'Sunulanlar; biri ya da hiçbiri denetimi gizler'],
           ['now', 'Date | number | string', 'şimdi', 'Eksenin sağ ucu'],
@@ -472,4 +659,16 @@ export class TimeSeriesSection {
   protected readonly minute = MIN;
   protected readonly backup = Math.floor(BACKUP / (30 * MIN)) * 30 * MIN;
   protected readonly range = signal<NaifChartRange>('24h');
+  // G–J · UIStruct's general chart (K-57).
+  protected readonly migrations = migrations();
+  protected readonly notes: NaifChartEvent[] = [
+    { t: TODAY + HOUR, label: 'Patch window', level: 'note' },
+    { t: LOST, label: 'HV-DC2-N05 lost' },
+  ];
+  protected readonly tiers = tiers();
+  protected readonly stall = stall();
+  protected readonly zoomed = signal<readonly [number, number] | null>([
+    LOST - 50 * MIN,
+    LOST + 70 * MIN,
+  ]);
 }

@@ -756,7 +756,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5b',
     progress: 'done',
     path: '/grafikler',
-    keys: 'NaifTimeSeries naif-time-series line chart grafik zaman',
+    keys: 'NaifTimeSeries naif-time-series line chart grafik zaman bar column sütun stacked yığılı log zoom brush yakınlaştırma',
   },
   {
     name: 'Bar ranking',

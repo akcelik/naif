@@ -19,7 +19,7 @@ Durum: **var** aynı iş, aynı ad ya da yakın ad · **eşleme** iş Naif'te ba
 | card | `naif-card`, `naif-card-grid` | var | |
 | cascade-select | `naif-cascade-select` | var | K-51 |
 | change | `naif-change` | var | K-53; ekran okuyucu cümleyi duyar |
-| charts / chart | `naif-time-series`, `naif-bar-ranking`, `naif-small-multiples`, `naif-sparkline` | kısmen | K-56: genel amaçlı grafiğin `bar` ve `stacked` türleri, `brush` ve `zoom`, `log` ölçek, `annotations`, dışarıdan `activeIndex` ve `hoverIndex` henüz yok; `glow` ve degrade alan bilerek yok (§2), eğri yumuşatma §20 gereği yok |
+| charts / chart | `naif-time-series`, `naif-bar-ranking`, `naif-small-multiples`, `naif-sparkline` | var | K-57: `type` line · bar, `stacked`, `scale` log, `brush`, `zoom` ve `[(zoomed)]` zaman serisinin girdileri; `annotations` → `events` (`level`), `activeIndex` / `hoverIndex` → `[(scrub)]`. `glow`, degrade alan, eğri yumuşatma ve `step` bilerek yok (§2, §20) |
 | charts / donut | `naif-donut` | var | K-56 |
 | charts / gauge | `naif-gauge` (`@akcelik/naif/meter`) | var | K-56; `thresholds.warning` → `watch` |
 | charts / sparkline | `naif-sparkline` | var | K-56; 240 × 40 (§9) |

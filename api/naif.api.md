@@ -400,7 +400,9 @@ export interface NaifChartSeries {
 export interface NaifChartEvent {
     t: NaifChartTime;
     label: string;
+    level?: NaifChartLevel | 'note';
 }
+export type NaifChartType = 'line' | 'bar';
 export type NaifChartRange = '24h' | '7d' | '30d';
 export type NaifChartUnit = 'percent' | 'bytes' | 'rate' | 'count' | 'duration';
 export type NaifChartLevel = 'watch' | 'critical';
@@ -499,6 +501,17 @@ export interface NaifChartText {
     donut: (parts: readonly string[]) => string;
     share: (label: string, value: string, percent: string) => string;
     slice: (n: string) => string;
+    total: string;
+    meanOf: (bucket: string) => string;
+    step: (ms: number) => string;
+    between: (from: string, to: string) => string;
+    stackedNote: string;
+    logNote: string;
+    brushKeys: (zoom: boolean) => string;
+    selected: (from: string, to: string) => string;
+    zoomedTo: (window: string) => string;
+    zoomedOut: string;
+    resetZoom: string;
 }
 export declare const NAIF_CHART_TEXT_EN: NaifChartText;
 export declare const NAIF_CHART_TEXT: InjectionToken<NaifChartText>;
@@ -514,6 +527,14 @@ interface ChartTableRow {
     over: boolean[];
     stale: boolean;
     event: string | null;
+}
+interface Bar$1 {
+    key: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    cls: string;
 }
 interface Stroke {
     key: string;
@@ -551,10 +572,18 @@ interface Mark {
   input loading
   input scrub
   input table
+  input type
+  input stacked
+  input scale
+  input brush
+  input zoom
+  input zoomed
   input problem
   output rangeChange (range)
   output scrubChange (scrub)
   output tableChange (table)
+  output zoomedChange (zoomed)
+  output brushChange
   output retry
   content [naifChartState]
 export declare class NaifTimeSeries {
@@ -577,6 +606,19 @@ export declare class NaifTimeSeries {
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly scrub: import("@angular/core").ModelSignal<number | null>;
     readonly table: import("@angular/core").ModelSignal<boolean>;
+    readonly type: import("@angular/core").InputSignal<NaifChartType>;
+    readonly stacked: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly scale: import("@angular/core").InputSignal<"linear" | "log">;
+    readonly brush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly zoom: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly zoomed: import("@angular/core").ModelSignal<readonly [
+        number,
+        number
+    ] | null>;
+    readonly brushChange: import("@angular/core").OutputEmitterRef<readonly [
+        number,
+        number
+    ] | null>;
     readonly problem: import("@angular/core").InputSignal<NaifProblem | null>;
     readonly retry: import("@angular/core").OutputEmitterRef<void>;
     constructor();
