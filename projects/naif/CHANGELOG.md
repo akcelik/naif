@@ -3,7 +3,17 @@
 All notable changes to `@akcelik/naif`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
-change what was there.
+change what was there; from 1.0 on, only a major version does.
+
+## 1.0.0 — 2026-12-05
+
+The first stable release: the code of 1.0.0-rc.1, unchanged. The public
+API, written down in `api/naif.api.md`, is now fixed: a minor version adds
+to it, and only a major version narrows or changes it (K-35). An
+application built on UIStruct 7.27.1 moves to Naif by its prefix (K-61);
+the transition table (`docs/naif/naif-gecis.md`) lists what is drawn the
+Naif way. Coming from 0.10, read the CHANGELOG's entries for 1.0.0-rc.0
+and 1.0.0-rc.1: they say each change, the breaking ones first.
 
 ## 1.0.0-rc.1 — 2026-12-05
 
