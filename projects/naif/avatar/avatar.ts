@@ -8,6 +8,7 @@ import {
   input,
   type InputSignal,
 } from '@angular/core';
+import type { NaifStatus } from '@akcelik/naif/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
@@ -16,8 +17,12 @@ import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 export type NaifAvatarSize = 'sm' | 'md' | 'lg';
 /** Whether the person is there: a dot at the tile's corner, or none. */
 export type NaifAvatarStatus = 'none' | 'online' | 'busy' | 'offline';
-/** The tile's tone: neutral, or the colour of a state the avatar stands for. */
-export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
+/**
+ * The tile's tone (UIStruct's `StrctStatus | 'accent-soft'`): neutral, the
+ * colour of a state the avatar stands for, or the accent's — the one the
+ * reader acts as (`accent` an accent frame, `accent-soft` the soft accent plate).
+ */
+export type NaifAvatarTone = NaifStatus | 'accent-soft';
 
 /**
  * Who or what did something, as a small square (UIStruct `strct-avatar`,
@@ -28,7 +33,8 @@ export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
  *   <naif-avatar name="Platform admins" icon="users" size="sm" />
  *
  * - Square, as every corner in Naif (radius 0): a tile closed by the
- *   frame's line, the glyph tile's language. No circle, no fill.
+ *   frame's line, the glyph tile's language. No circle: UIStruct's `shape`
+ *   is taken and not drawn.
  * - The name is the avatar's: `role="img"` named "Ada Lovelace, online",
  *   and the whole name in a Naif tooltip, since the initials shorten it.
  *   With no name the tile is only decoration and is hidden from assistive
@@ -36,8 +42,9 @@ export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
  * - `status` is a 6 px status dot in the tile's corner: online `status-ok`,
  *   busy `status-critical`, offline a ring — what is closed (spec §9).
  * - `tone` is for an avatar that stands for a state (the source of an
- *   alarm): the frame and the ink take the state's colour. There is no
- *   accent tone: the accent is for interaction only.
+ *   alarm): the frame and the ink take the state's colour. `accent` is
+ *   the reader's own — you, the account in use — an accent frame and ink;
+ *   `accent-soft` lays the soft accent plate under them, edge to edge.
  */
 @Component({
   selector: 'naif-avatar',
@@ -103,6 +110,14 @@ export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
         letter-spacing: var(--nf-type-heading-tracking);
         --naif-avatar-edge: var(--nf-line-rule-strong);
         --naif-avatar-ink: var(--nf-text-primary);
+      }
+      .naif-avatar:is([data-tone='accent'], [data-tone='accent-soft']) {
+        --naif-avatar-edge: var(--nf-accent);
+        --naif-avatar-ink: var(--nf-accent);
+      }
+      .naif-avatar[data-tone='accent-soft'] {
+        --naif-avatar-edge: var(--nf-fill-accent-plate);
+        background: var(--nf-fill-accent-plate);
       }
       .naif-avatar[data-tone='success'] {
         --naif-avatar-edge: var(--nf-status-ok);
@@ -183,8 +198,13 @@ export class NaifAvatar {
   readonly size = input<NaifAvatarSize>('md');
   /** Whether the person is there: a dot in the corner. */
   readonly status = input<NaifAvatarStatus>('none');
-  /** `neutral`, or the colour of a state the avatar stands for. */
+  /** `neutral`, the colour of a state the avatar stands for, or the accent's. */
   readonly tone = input<NaifAvatarTone>('neutral');
+  /**
+   * UIStruct's `circle` (a person) or `square` (a thing). Taken, not drawn:
+   * every avatar in Naif is the square tile.
+   */
+  readonly shape = input<'circle' | 'square'>('circle');
 
   protected readonly iconSize = computed(() =>
     this.size() === 'lg' ? 24 : this.size() === 'sm' ? 14 : 16,

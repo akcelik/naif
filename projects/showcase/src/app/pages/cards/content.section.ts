@@ -58,8 +58,9 @@ import { ForceState } from '../shell/tabs.section';
           <code>status-critical</code>, offline halka
         </p>
         <p class="nf-note">
-          <b>Ton</b>yalnızca bir duruma ait avatar için (alarmın kaynağı): çerçeve ve harf durumun
-          renginde. Accent tonu yok
+          <b>Ton</b>bir duruma ait avatar için (alarmın kaynağı): çerçeve ve harf durumun renginde.
+          accent okurun kendisidir (oturumdaki hesap): accent çerçeve; accent-soft soluk accent
+          plakası. UIStruct'ın yuvarlak biçimi alınır, çizilmez
         </p>
         <p class="nf-note">
           <b>Erişim</b><code>role="img"</code>, adı "Ada Lovelace, busy"; adsız avatar süstür,
@@ -89,14 +90,16 @@ import { ForceState } from '../shell/tabs.section';
 
       <app-demo
         letter="B"
-        heading="Bir duruma ait avatar"
-        description="Bir alarmın kaynağı durumunu taşıyabilir: çerçeve ve harf durumun renginde. Gündelik bir kişi listesinde ton yoktur; renk durumdur."
+        heading="Bir duruma ait avatar; okurun kendisi"
+        description="Bir alarmın kaynağı durumunu taşıyabilir: çerçeve ve harf durumun renginde. Gündelik bir kişi listesinde ton yoktur; renk durumdur. Accent yalnız okurun kendi hesabı içindir: accent çerçeve ya da soluk accent plakası."
       >
         <ng-template>
           <div class="row">
             <naif-avatar name="HV-DC2-N04" icon="host" tone="success" />
             <naif-avatar name="HV-DC2-N05" icon="host" tone="warning" />
             <naif-avatar name="HV-DC2-N06" icon="host" tone="critical" />
+            <naif-avatar name="Ada Lovelace" tone="accent" />
+            <naif-avatar name="Ada Lovelace" tone="accent-soft" />
           </div>
         </ng-template>
       </app-demo>
@@ -112,10 +115,11 @@ import { ForceState } from '../shell/tabs.section';
           ['status', 'none | online | busy | offline', 'none', 'Köşedeki varlık noktası'],
           [
             'tone',
-            'neutral | success | warning | critical',
+            'NaifStatus | accent-soft',
             'neutral',
-            'Duruma ait avatarın rengi',
+            'Duruma ait avatarın rengi; accent okurun kendisi',
           ],
+          ['shape', 'circle | square', 'circle', 'Alınır, çizilmez: kutu karedir'],
         ]"
       />
     </section>

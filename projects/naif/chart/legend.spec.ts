@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifLegend, NaifLegendItem } from './legend';
 
 @Component({
@@ -7,6 +8,7 @@ import { NaifLegend, NaifLegendItem } from './legend';
   template: `<naif-legend
     [items]="items()"
     [interactive]="interactive()"
+    [variant]="variant()"
     [appearance]="appearance()"
     (itemToggle)="toggled.push($event)"
   />`,
@@ -18,7 +20,8 @@ class Host {
     { label: 'Failed', value: 0, status: 'critical', muted: true },
   ]);
   interactive = signal(false);
-  appearance = signal<'legend' | 'picker'>('legend');
+  variant = signal<'legend' | 'picker' | undefined>(undefined);
+  appearance = signal<'legend' | 'picker' | undefined>(undefined);
   toggled: string[] = [];
 }
 
@@ -87,11 +90,45 @@ describe('NaifLegend', () => {
     expect(el.querySelector('[title]')).toBeNull();
   });
 
+  it("says why in the Naif tooltip; disabledReason wins over UIStruct's reason", () => {
+    vi.useFakeTimers();
+    try {
+      const { set, buttons } = setup();
+      const tips = TestBed.inject(NaifTooltips);
+      const said = () => {
+        const b = buttons()[0];
+        b.dispatchEvent(new MouseEvent('pointerenter'));
+        vi.advanceTimersByTime(400);
+        const text = tips.element!.textContent;
+        b.dispatchEvent(new MouseEvent('pointerleave'));
+        return text;
+      };
+      set((h) => {
+        h.interactive.set(true);
+        h.items.set([{ label: 'vm.cpu.wait', disabled: true, reason: 'Not collected' }]);
+      });
+      expect(said()).toBe('Not collected');
+      set((h) =>
+        h.items.set([
+          {
+            label: 'vm.cpu.wait',
+            disabled: true,
+            disabledReason: 'Not collected on this host',
+            reason: 'Not collected',
+          },
+        ]),
+      );
+      expect(said()).toBe('Not collected on this host');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('a picker checks the picked rows and leaves the others plain', () => {
     const { el, set } = setup();
     set((h) => {
       h.interactive.set(true);
-      h.appearance.set('picker');
+      h.variant.set('picker');
       h.items.set([
         { label: 'CPU', off: false },
         { label: 'Memory', off: true },
@@ -102,5 +139,22 @@ describe('NaifLegend', () => {
     expect(checks.length).toBe(2);
     expect(checks[0].querySelector('naif-icon')).not.toBeNull();
     expect(checks[1].querySelector('naif-icon')).toBeNull();
+  });
+
+  it("takes UIStruct's appearance when variant is not set; variant wins over it", () => {
+    const { el, set } = setup();
+    expect(el.classList).not.toContain('naif-legend--picker');
+    set((h) => h.appearance.set('picker'));
+    expect(el.classList).toContain('naif-legend--picker');
+    set((h) => h.variant.set('legend'));
+    expect(el.classList).not.toContain('naif-legend--picker');
+  });
+
+  it("takes UIStruct's free colour and draws the state or the ink instead", () => {
+    const { el, set } = setup();
+    set((h) => h.items.set([{ label: 'Read', color: 'var(--c1)', status: 'warning' }]));
+    const swatch = el.querySelector<HTMLElement>('.naif-legend__swatch')!;
+    expect(swatch.className).toContain('naif-legend__swatch--warning');
+    expect(swatch.getAttribute('style') ?? '').not.toContain('--c1');
   });
 });

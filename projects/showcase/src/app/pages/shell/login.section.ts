@@ -54,7 +54,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <code>fill-critical-quiet</code>, tehlikeli butonun tonu
         </p>
         <p class="nf-note">
-          <b>Dokunmatik</b>alanlar <code>size="l"</code>, buton <code>size="lg"</code>, 40 px:
+          <b>Dokunmatik</b>alanlar <code>size="lg"</code>, buton <code>size="lg"</code>, 40 px:
           tabletten açılan ekran
         </p>
         <p class="nf-note">

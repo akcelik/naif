@@ -107,7 +107,7 @@ export const COMPONENTS: Entry[] = [
     phase: '1b',
     progress: 'done',
     path: '/ikonlar',
-    keys: 'NaifIcon naif-icon NaifGlyph naif-glyph glyph svg ikon',
+    keys: 'NaifIcon NaifIconName NaifIconStatus NaifIconBadge NaifIconMode provideNaifIconDefaults registerNaifIcon NAIF_ICON_GROUPS naif-icon NaifGlyph naif-glyph glyph svg ikon',
   },
   {
     name: 'Button',
@@ -291,7 +291,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifTag NaifTagAdd naif-tag chip etiket',
+    keys: 'NaifTag NaifTagAdd NaifTagLeading NaifTagStatus naif-tag chip etiket',
   },
   {
     name: 'Badge',
@@ -323,7 +323,7 @@ export const COMPONENTS: Entry[] = [
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifProgress naif-progress progressbar upload download percent ilerleme yükleme yüzde',
+    keys: 'NaifProgress NaifProgressSegment NaifProgressMarker NaifProgressStatus NaifThresholds naif-progress progressbar upload download percent ilerleme yükleme yüzde',
   },
   {
     name: 'Overlay',
@@ -468,7 +468,15 @@ export const COMPONENTS: Entry[] = [
     phase: '3',
     progress: 'done',
     path: '/kabuk',
-    keys: 'NaifStatStrip NaifStat NaifMetricStatus naif-stat-strip kpi stats metrics gösterge',
+    keys: 'NaifStatStrip NaifStat naif-stat-strip kpi stats metrics gösterge',
+  },
+  {
+    name: 'Metric tile',
+    section: '§10',
+    phase: '3',
+    progress: 'done',
+    path: '/kabuk',
+    keys: 'NaifMetricTile NaifMetricMeter NaifMetricStatus naif-metric-tile strct-metric-tile kpi tile metric delta sparkline gösterge ölçü kutusu',
   },
   {
     name: 'Alert',
@@ -780,7 +788,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5b',
     progress: 'done',
     path: '/grafikler',
-    keys: 'NaifTimeSeries naif-time-series line chart grafik zaman bar column sütun stacked yığılı log zoom brush yakınlaştırma',
+    keys: 'NaifTimeSeries NaifTimedSeries naif-time-series line chart grafik zaman bar column sütun stacked yığılı log zoom brush yakınlaştırma',
   },
   {
     name: 'Bar ranking',
@@ -885,7 +893,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'naifRate naifSi naifSaid NaifCapacityPipe NaifRatePipe NaifDurationPipe NaifSiPipe units birim biçim',
+    keys: 'naifRate naifSi naifSaid naifFormatBytes naifFormatRate naifFormatDuration naifFormatSi NaifBytesPipe naifBytes NaifCapacityPipe NaifRatePipe NaifDurationPipe NaifSiPipe units birim biçim',
   },
   // Batch 6b (K-56)
   {
@@ -934,7 +942,7 @@ export const COMPONENTS: Entry[] = [
     phase: '5b',
     progress: 'done',
     path: '/grafikler',
-    keys: 'NaifGauge naif-gauge radial meter dial percent kadran gösterge',
+    keys: 'NaifGauge NaifThresholds naif-gauge radial meter dial percent kadran gösterge',
   },
   {
     name: 'Legend',
@@ -959,6 +967,14 @@ export const COMPONENTS: Entry[] = [
     progress: 'done',
     path: '/grafikler',
     keys: 'NaifWiring naif-wiring cabling LLDP ports switch topology kablo port haritası',
+  },
+  {
+    name: 'Chart',
+    section: '§20',
+    phase: '5b',
+    progress: 'done',
+    path: '/grafikler',
+    keys: 'NaifChart NaifChartSeries NaifChartThreshold NaifChartAnnotation naif-chart strct-chart line area bar column stacked log brush zoom live threshold annotation grafik çizgi alan sütun eşik',
   },
 ];
 
@@ -1006,7 +1022,7 @@ export const TABS: Tab[] = [
     phase: '1',
     sections: '§3–§6',
     progress: 'done',
-    keys: 'NaifTheme NaifDensity theme density tokens color type line surface tema yoğunluk renk yazı çizgi yüzey',
+    keys: 'NaifThemeService NaifThemeSwitcher NaifDensity theme density tokens color type line surface tema yoğunluk renk yazı çizgi yüzey',
   },
   { id: 'ikonlar', label: 'İkonlar', phase: '1b', sections: '§21', progress: 'done' },
   { id: 'kontroller', label: 'Kontroller', phase: '2', sections: '§7–§9', progress: 'done' },

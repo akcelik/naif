@@ -7,7 +7,7 @@ import {
   NaifDensityMode,
   NaifSegmented,
   NaifSegmentedOption,
-  NaifTheme,
+  NaifThemeService,
   NaifThemeMode,
 } from '@akcelik/naif';
 import { PHASES, TABS, Tab } from './catalog';
@@ -68,8 +68,8 @@ import { NAIF_NPM, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from './release';
             iconOnly
             round
             [options]="modes"
-            [value]="theme.mode()"
-            (valueChange)="$event && theme.set($event)"
+            [value]="theme.choice()"
+            (valueChange)="$event && theme.setMode($event)"
           />
           <naif-segmented
             ariaLabel="Yoğunluk"
@@ -307,7 +307,7 @@ import { NAIF_NPM, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from './release';
   `,
 })
 export class App {
-  protected readonly theme = inject(NaifTheme);
+  protected readonly theme = inject(NaifThemeService);
   protected readonly density = inject(NaifDensity);
   private readonly router = inject(Router);
   /** Written chapters, then the path itself. */

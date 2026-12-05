@@ -1,11 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  NaifHeatmap,
-  type NaifHeatmapCell,
-  type NaifHeatmapStatus,
-  type NaifHeatmapThresholds,
-} from './heatmap';
+import { NaifHeatmap, type NaifHeatmapCell, type NaifHeatmapStatus } from './heatmap';
+import type { NaifThresholds } from '@akcelik/naif/core';
 
 const DATA: NaifHeatmapCell[] = [
   { row: 'n1', col: '00', value: 0 },
@@ -37,7 +33,7 @@ const DATA: NaifHeatmapCell[] = [
 })
 class Host {
   data = signal(DATA);
-  thresholds = signal<NaifHeatmapThresholds | null>({ warning: 80, critical: 90 });
+  thresholds = signal<NaifThresholds | null>({ warning: 80, critical: 90 });
   status = signal<NaifHeatmapStatus>('accent');
   label = (col: string) => `${col}:00`;
   words = (v: number, row: string, col: string) => `${row} · ${col}:00 — ${v}%`;

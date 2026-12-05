@@ -335,10 +335,16 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           </naif-page-header>
           <naif-tabs [items]="tabs" [(activeId)]="tab" aria-label="Object sections" />
           <naif-stat-strip aria-label="Object summary">
-            <div naif-stat label="State" value="Online" sub="all paths up"></div>
-            <div naif-stat label="Owner node" value="HV-DC2-N03" sub="since 08:12"></div>
-            <div naif-stat label="Capacity" [value]="24" unit="TB" sub="4 volumes"></div>
-            <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
+            <div naif-stat label="State" value="Online" description="all paths up"></div>
+            <div naif-stat label="Owner node" value="HV-DC2-N03" description="since 08:12"></div>
+            <div naif-stat label="Capacity" [value]="24" unit="TB" description="4 volumes"></div>
+            <div
+              naif-stat
+              label="Used"
+              [value]="1.1"
+              unit="%"
+              description="276 GB of 24.0 TB"
+            ></div>
           </naif-stat-strip>
           <p class="note" lang="tr">
             Rescan bir iş başlatır: toast açılır, iş görev çubuğuna düşer.

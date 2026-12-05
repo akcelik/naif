@@ -89,7 +89,7 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
         <header class="naif-login__side">
           <div class="naif-login__brand">
             @if (brandIcon(); as icon) {
-              <naif-glyph [icon]="icon" size="l" />
+              <naif-glyph [icon]="icon" size="lg" />
             }
             @if (brandName()) {
               <span class="naif-login__product">{{ brandName() }}</span>

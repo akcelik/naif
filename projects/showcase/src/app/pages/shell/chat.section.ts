@@ -73,7 +73,7 @@ interface Line {
       >
         <ng-template>
           <div class="panel">
-            <naif-chat-thread class="thread" label="Assistant conversation" [busy]="thinking()">
+            <naif-chat-thread class="thread" label="Assistant conversation" [loading]="thinking()">
               <naif-chat-message author="system"
                 >Conversation started for DC2.TnD.CL.01</naif-chat-message
               >
@@ -112,7 +112,7 @@ interface Line {
             <naif-chat-composer
               class="composer"
               placeholder="Ask about this cluster"
-              [busy]="streaming()"
+              [loading]="streaming()"
               (send)="ask($event)"
               (stop)="stop()"
             />
@@ -132,7 +132,7 @@ interface Line {
               value="Which VMs are still on HV-DC2-N05?"
               data-naif-state="focus"
             />
-            <naif-chat-composer value="And the storage?" [busy]="true" />
+            <naif-chat-composer value="And the storage?" [loading]="true" />
             <naif-chat-composer placeholder="The assistant is not available" [disabled]="true" />
           </div>
         </ng-template>
@@ -142,7 +142,7 @@ interface Line {
         of="NaifChatThread"
         [rows]="[
           ['naif-chat-thread', 'component', '—', 'role=log; içerik mesajlar; kendi kayar'],
-          ['busy', 'boolean', 'false', 'Asistan yazıyor: sözü ve yükleme çizgisi'],
+          ['loading', 'boolean', 'false', 'Asistan yazıyor: sözü ve yükleme çizgisi'],
           ['label', 'string', 'Conversation', 'Konunun adı'],
           ['typingLabel', 'string', 'Assistant is typing', 'Yazarken sözü'],
           ['autoScroll', 'boolean', 'true', 'En yeniyi görünür tutar; okur yukarıdaysa bırakır'],
@@ -172,7 +172,7 @@ interface Line {
           ['value', 'string (model)', '—', 'Taslak'],
           ['placeholder · label', 'string', '— · Message', 'Alanın yer tutucusu ve adı'],
           [
-            'disabled · sendDisabled · busy',
+            'disabled · sendDisabled · loading',
             'boolean',
             'false',
             'Kapalı; yalnız yollama kapalı; yanıt akıyor (Durdur)',

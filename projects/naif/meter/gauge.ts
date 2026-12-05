@@ -1,4 +1,4 @@
-import { NAIF_STALE } from '@akcelik/naif/core';
+import { NAIF_STALE, type NaifThresholds } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,16 +19,6 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
  * `success` the ok green, `accent` the accent.
  */
 export type NaifGaugeStatus = 'accent' | 'success' | 'warning' | 'critical';
-
-/**
- * Where a gauge's colour begins: at `warning` it turns amber, at `critical`
- * red (UIStruct `StrctThresholds`).
- * Policy data from the API, never constants of the page (spec §9).
- */
-export interface NaifGaugeThresholds {
-  warning?: number | null;
-  critical?: number | null;
-}
 
 /** Of a full turn, the share the arc takes: 270°, from lower left to lower right. */
 const SWEEP = 0.75;
@@ -236,13 +226,15 @@ export class NaifGauge {
   /** Its colour outright, whatever the thresholds say. */
   readonly status = input<NaifGaugeStatus | null>(null);
   /** Where the colour begins: amber at `warning`, red at `critical`; a notch at each. */
-  readonly thresholds = input<NaifGaugeThresholds | null>(null);
+  readonly thresholds = input<NaifThresholds | null>(null);
   /** The measure's name, under the number and read as the gauge's name. */
   readonly label = input('');
   /** The name a screen reader hears, when it is not the label. */
   readonly ariaLabel = input('');
   /** The gauge's width and height, in px. */
   readonly size = input(120);
+  /** UIStruct's ring width in px. Taken, not drawn: the arc is the meter's 2 px line. */
+  readonly thickness = input(12);
   /** The surface it sits on: `sheet` (default) or `ground`; it chooses the track's tone. */
   readonly surface = input<'sheet' | 'ground'>('sheet');
   /** The last value from a source that stopped reporting: grey, never an alarm. */

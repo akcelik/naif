@@ -6,12 +6,12 @@
 export {
   type NaifChartTime,
   type NaifChartPoint,
-  type NaifChartSeries,
+  type NaifTimedSeries,
   type NaifChartEvent,
   type NaifChartRange,
   type NaifChartUnit,
   type NaifChartStatus,
-  type NaifChartType,
+  type NaifTimeSeriesType,
   NAIF_CHART_RANGES,
   type NaifChartSample,
   naifChartNewest,
@@ -28,6 +28,7 @@ export {
 } from './chart-model';
 export * from './chart-text';
 export * from './chart-state';
+export * from './chart';
 export * from './time-series';
 export * from './bar-ranking';
 export * from './small-multiples';

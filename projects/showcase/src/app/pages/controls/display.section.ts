@@ -8,6 +8,7 @@ import {
   NaifStatusExtra,
   NaifTag,
   NaifTagAdd,
+  NaifTagLeading,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -27,7 +28,18 @@ function elevenFortySix(): Date {
 @Component({
   selector: 'app-display-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifTag, NaifTagAdd, NaifBadge, NaifStatusDot, NaifIcon, NaifMeter],
+  imports: [
+    Demo,
+    ApiTable,
+    NaifTag,
+    NaifTagAdd,
+    NaifTagLeading,
+    NaifTagLeading,
+    NaifBadge,
+    NaifStatusDot,
+    NaifIcon,
+    NaifMeter,
+  ],
   template: `
     <section class="component" id="tag" aria-labelledby="tag-h">
       <div class="component__label nf-cetvel">§8 · Tag</div>
@@ -89,7 +101,9 @@ function elevenFortySix(): Date {
             <span class="col" lang="tr">Yetkisiz</span>
             <span class="cell"><naif-tag>env:prod</naif-tag></span>
             <span class="cell"
-              ><button naif-tag-add disabledReason="Requires Tag Editor role">Add</button></span
+              ><button naif-tag-add [disabled]="true" disabledReason="Requires Tag Editor role">
+                Add
+              </button></span
             >
           </div>
         </ng-template>
@@ -114,15 +128,66 @@ function elevenFortySix(): Date {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="D"
+        heading="Durum, öndeki işaret, eylem ve bağlantı"
+        description="Durum plakada taşınır: accent ve critical soluk plakalarında, success ve warning yalnız mürekkepte. Öndeki yuva (naifTagLeading) bir nokta ya da ikon alır. interactive etiket native bir butondur ve activated yayar, × ondan ayrı ikinci hedeftir; href ile etiket bağlantıdır. disabled ×'i ve eylemi alır. UIStruct'ın pill biçimi ve mono'su alınır, çizilmez: köşe kare, yazı zaten mono."
+      >
+        <ng-template>
+          <div class="row">
+            <naif-tag status="accent">pending:resize</naif-tag>
+            <naif-tag status="success">replica:in-sync</naif-tag>
+            <naif-tag status="warning">backup:late</naif-tag>
+            <naif-tag status="critical">quorum:lost</naif-tag>
+          </div>
+          <div class="row">
+            <naif-tag><naif-status-dot naifTagLeading status="success" />HV-DC2-N03</naif-tag>
+            <naif-tag><naif-icon naifTagLeading name="vm" [size]="12" />VM-SQL-PRD-04</naif-tag>
+            <naif-tag
+              interactive
+              removable
+              activateLabel="Filter by site:dc2"
+              (activated)="picks.set(picks() + 1)"
+              >site:dc2</naif-tag
+            >
+            <naif-tag href="#tag">runbook:failover</naif-tag>
+            <naif-tag interactive removable disabled>env:prod</naif-tag>
+            <naif-tag shape="pill" mono>vlan:120</naif-tag>
+          </div>
+          <p class="picks" aria-live="polite">site:dc2 · {{ picks() }}</p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifTag"
         [rows]="[
           ['naif-tag', 'içerik: etiketin kelimeleri', '—', 'Mono, type-small, plaka fill-plate'],
+          ['status', 'NaifStatus', 'neutral', 'Plakanın ya da mürekkebin durumu'],
           ['removable', 'boolean', 'false', '16 px × butonu; adı “Remove <metin>”'],
-          ['label', 'string', 'içerik', '× butonunun adı için metin; boşsa içerik okunur'],
-          ['(removed)', 'void', '—', '× basıldı; etiketi sayfa kaldırır'],
+          [
+            'label · removeLabel',
+            'string',
+            'içerik',
+            '× butonunun adı için metin; ya da bütün adı',
+          ],
+          [
+            'interactive · activateLabel',
+            'boolean · string',
+            'false · —',
+            'Gövde native buton; adı',
+          ],
+          ['href · target', 'string', '—', 'Gövde bağlantı; _blank rel alır'],
+          ['disabled', 'boolean', 'false', '×’i ve eylemi alır; pasif mürekkep'],
+          ['shape · mono', 'default | pill · boolean', 'default · false', 'Alınır, çizilmez'],
+          ['(removed) · (activated)', 'void', '—', '× basıldı; gövde basıldı'],
+          ['[naifTagLeading]', 'directive', '—', 'Kelimelerden önce: nokta ya da ikon'],
           ['button[naif-tag-add]', 'içerik: buton metni (Add)', '—', '12 px plus ikonu önde'],
-          ['disabledReason', 'string', '—', 'aria-disabled + gerekçe; tıklama yutulur'],
+          [
+            'disabled · disabledReason',
+            'boolean · string',
+            'false · —',
+            'disabled karar verir; gerekçe tooltip’te, aria-disabled',
+          ],
         ]"
       />
     </section>
@@ -456,6 +521,11 @@ function elevenFortySix(): Date {
         align-items: center;
         gap: 8px;
       }
+      .picks {
+        margin: 12px 0 0;
+        font: var(--nf-type-meta);
+        color: var(--nf-text-tertiary);
+      }
       .row + .row {
         margin-top: 14px;
       }
@@ -609,6 +679,7 @@ export class DisplaySection {
 
   private readonly pool = ['env:prod', 'site:dc2', 'backup:daily', 'owner:ops', 'tier:gold'];
   protected readonly tags = signal(['env:prod', 'site:dc2', 'backup:daily']);
+  protected readonly picks = signal(0);
   protected removeTag(tag: string): void {
     this.tags.update((list) => list.filter((t) => t !== tag));
   }

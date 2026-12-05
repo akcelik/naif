@@ -170,24 +170,30 @@ import { VG_SECTIONS } from './tabs.section';
                 naif-stat
                 label="Volumes"
                 value="4 of 4 ready"
-                tone="success"
-                sub="all online"
+                status="success"
+                description="all online"
               ></div>
-              <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
+              <div
+                naif-stat
+                label="Used"
+                [value]="1.1"
+                unit="%"
+                description="276 GB of 24.0 TB"
+              ></div>
               <div
                 naif-stat
                 label="Free"
                 [value]="23.7"
                 unit="TB"
-                sub="18.9 TB until the 80% limit"
+                description="18.9 TB until the 80% limit"
               ></div>
               <div
                 naif-stat
                 label="Fullest"
                 [value]="2.4"
                 unit="%"
-                sub="DC2.CSV.Prd.Int.T01.L001"
-                subMono
+                description="DC2.CSV.Prd.Int.T01.L001"
+                descriptionMono
               ></div>
               <div
                 naif-stat
@@ -195,14 +201,14 @@ import { VG_SECTIONS } from './tabs.section';
                 [value]="2"
                 unit="pts"
                 [format]="oneDecimal"
-                sub="fullest − emptiest"
+                description="fullest − emptiest"
               ></div>
               <div
                 naif-stat
                 label="Storage QoS"
                 value="None"
-                tone="warning"
-                sub="no policy assigned"
+                status="warning"
+                description="no policy assigned"
               ></div>
             </naif-stat-strip>
             <naif-alert status="warning">

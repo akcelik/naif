@@ -7,6 +7,7 @@ import { BreadcrumbSection } from './shell/breadcrumb.section';
 import { PageHeaderSection } from './shell/page-header.section';
 import { TabsSection } from './shell/tabs.section';
 import { StatStripSection } from './shell/stat-strip.section';
+import { MetricTileSection } from './shell/metric-tile.section';
 import { AdvisorySection } from './shell/advisory.section';
 import { LoginSection } from './shell/login.section';
 import { ToolbarSection } from './shell/toolbar.section';
@@ -35,6 +36,7 @@ import { ChatSection } from './shell/chat.section';
     PageHeaderSection,
     TabsSection,
     StatStripSection,
+    MetricTileSection,
     AdvisorySection,
     LoginSection,
     ToolbarSection,
@@ -70,6 +72,7 @@ import { ChatSection } from './shell/chat.section';
       <app-page-header-section />
       <app-tabs-section />
       <app-stat-strip-section />
+      <app-metric-tile-section />
       <app-advisory-section />
       <app-login-section />
       <app-toolbar-section />

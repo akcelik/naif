@@ -11,6 +11,7 @@ import { GaugeSection } from './charts/gauge.section';
 import { LegendSection } from './charts/legend.section';
 import { FlowSection } from './charts/flow.section';
 import { WiringSection } from './charts/wiring.section';
+import { ChartSection } from './charts/chart.section';
 
 /**
  * Phase 5b, the charts (spec §20): the same line language — ink for series,
@@ -32,6 +33,7 @@ import { WiringSection } from './charts/wiring.section';
     LegendSection,
     FlowSection,
     WiringSection,
+    ChartSection,
   ],
   template: `
     <app-page
@@ -55,6 +57,7 @@ import { WiringSection } from './charts/wiring.section';
       <app-legend-section />
       <app-flow-section />
       <app-wiring-section />
+      <app-chart-section />
     </app-page>
   `,
 })

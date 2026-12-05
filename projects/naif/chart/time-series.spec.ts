@@ -6,7 +6,7 @@ import {
   NaifChartEvent,
   NaifChartPoint,
   NaifChartRange,
-  NaifChartSeries,
+  NaifTimedSeries,
   NaifChartUnit,
 } from './chart-model';
 import { provideNaifChartText } from './chart-text';
@@ -48,12 +48,12 @@ const LOST = NOW - 2 * HOUR - 20 * MIN;
 @Component({
   imports: [NaifTimeSeries, NaifChartState],
   template: `<naif-time-series
-    heading="Memory and CPU"
+    title="Memory and CPU"
     context="DC2.TnD.CL.01"
     [series]="series()"
     [unit]="unit()"
     [guardrail]="guardrail()"
-    [guardrailLevel]="level()"
+    [guardrailStatus]="status()"
     [events]="events()"
     [now]="now"
     [staleFrom]="stale()"
@@ -72,13 +72,13 @@ const LOST = NOW - 2 * HOUR - 20 * MIN;
 })
 class Host {
   now = NOW;
-  series = signal<NaifChartSeries[]>([
+  series = signal<NaifTimedSeries[]>([
     { name: 'Memory', points: MEMORY },
     { name: 'CPU', points: CPU },
   ]);
   unit = signal<NaifChartUnit>('percent');
   guardrail = signal<number | null>(70);
-  level = signal<'warning' | 'critical'>('warning');
+  status = signal<'warning' | 'critical'>('warning');
   events = signal<NaifChartEvent[]>([{ t: LOST, label: 'HV-DC2-N05 lost' }]);
   stale = signal<number | null>(null);
   interval = signal<number | null>(null);
@@ -94,11 +94,11 @@ class Host {
 /** A page that gives no `now`, whose server's clock runs ahead of the browser's (review §6). */
 @Component({
   imports: [NaifTimeSeries],
-  template: `<naif-time-series heading="CPU" [series]="series" />`,
+  template: `<naif-time-series title="CPU" [series]="series" />`,
 })
 class Ahead {
   // Five-minute samples to 90 s past the browser's now; the last one is 44%.
-  series: NaifChartSeries[] = [
+  series: NaifTimedSeries[] = [
     {
       name: 'CPU',
       points: Array.from({ length: 12 }, (_, i) => ({
@@ -161,7 +161,7 @@ describe('NaifTimeSeries', () => {
     expect(paths('--2').length, 'CPU: one line').toBe(1);
     expect(paths('--warning').length, 'one breach').toBe(1);
     expect(paths('--warning')[0]).toContain('naif-time-series__line--1');
-    host.level.set('critical');
+    host.status.set('critical');
     render();
     expect(paths('--critical').length, 'a critical guardrail breaches red').toBe(1);
     expect(paths('--warning').length).toBe(0);

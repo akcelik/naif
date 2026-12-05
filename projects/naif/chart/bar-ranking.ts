@@ -43,12 +43,12 @@ interface Bar {
  * A ranked comparison (spec §20): HTML rows, not SVG — the name in mono, an
  * 8 px bar, the value — sorted by value, highest first.
  *
- *   <naif-bar-ranking heading="CSV utilization" context="all clusters" noun="volumes"
+ *   <naif-bar-ranking title="CSV utilization" context="all clusters" noun="volumes"
  *       [items]="csvs" [limit]="80" />
  *
  * - Rows on a grid `minmax(0, 190px) 1fr 48px`, 32 px high; the bar's track
  *   `line-divider`, its fill `text-secondary`. Only a bar past the limit
- *   takes `status-watch` (`status-critical` with `limitLevel="critical"`), and
+ *   takes `status-watch` (`status-critical` with `limitStatus="critical"`), and
  *   its value with it — colour and words together.
  * - The limit is policy data (§9): a 1px dashed `text-tertiary` line through
  *   every row, "limit 80%" in the band.
@@ -70,10 +70,10 @@ interface Bar {
   encapsulation: ViewEncapsulation.None,
   imports: [NaifChartFrame, NaifChartClip, NaifEmptyState],
   template: `<naif-chart-frame
-    [heading]="heading()"
-    [headingLevel]="headingLevel()"
+    [title]="title()"
+    [level]="level()"
     [context]="context()"
-    [framed]="framed()"
+    [flush]="flush()"
     [loading]="loading()"
     [hasData]="bars().length > 0"
     [asOf]="old() ? (asOf() ?? problem()?.asOf ?? null) : null"
@@ -85,8 +85,8 @@ interface Bar {
     [noun]="noun()"
     [columns]="columns()"
     [rows]="bars()"
-    [trackBy]="rowId"
-    [rowTone]="rowTone"
+    [rowId]="rowId"
+    [rowStatus]="rowStatus"
   >
     @if (limitAt() !== null) {
       <span naifChartBand class="naif-chart__note">{{ text.limit(limitText()) }}</span>
@@ -149,10 +149,10 @@ interface Bar {
                 <span
                   class="naif-bar-ranking__fill"
                   [class.naif-bar-ranking__fill--some]="b.width > 0"
-                  [class.naif-bar-ranking__fill--accent]="b.over && limitLevel() === 'accent'"
-                  [class.naif-bar-ranking__fill--success]="b.over && limitLevel() === 'success'"
-                  [class.naif-bar-ranking__fill--warning]="b.over && limitLevel() === 'warning'"
-                  [class.naif-bar-ranking__fill--critical]="b.over && limitLevel() === 'critical'"
+                  [class.naif-bar-ranking__fill--accent]="b.over && limitStatus() === 'accent'"
+                  [class.naif-bar-ranking__fill--success]="b.over && limitStatus() === 'success'"
+                  [class.naif-bar-ranking__fill--warning]="b.over && limitStatus() === 'warning'"
+                  [class.naif-bar-ranking__fill--critical]="b.over && limitStatus() === 'critical'"
                   [class.naif-bar-ranking__fill--stale]="old()"
                   [style.width.%]="b.width"
                 ></span>
@@ -165,10 +165,10 @@ interface Bar {
               </span>
               <span
                 class="naif-bar-ranking__value"
-                [class.naif-bar-ranking__value--accent]="b.over && limitLevel() === 'accent'"
-                [class.naif-bar-ranking__value--success]="b.over && limitLevel() === 'success'"
-                [class.naif-bar-ranking__value--warning]="b.over && limitLevel() === 'warning'"
-                [class.naif-bar-ranking__value--critical]="b.over && limitLevel() === 'critical'"
+                [class.naif-bar-ranking__value--accent]="b.over && limitStatus() === 'accent'"
+                [class.naif-bar-ranking__value--success]="b.over && limitStatus() === 'success'"
+                [class.naif-bar-ranking__value--warning]="b.over && limitStatus() === 'warning'"
+                [class.naif-bar-ranking__value--critical]="b.over && limitStatus() === 'critical'"
                 [class.naif-bar-ranking__value--stale]="old()"
                 dir="ltr"
                 >{{ b.text }}<span class="naif-chart__unit">{{ b.unit }}</span></span
@@ -182,6 +182,8 @@ interface Bar {
   </naif-chart-frame>`,
   host: {
     class: 'naif-bar-ranking',
+    // `title` is the band's heading, never the native tooltip (K-13).
+    '[attr.title]': 'null',
   },
   styles: [
     `
@@ -328,8 +330,9 @@ export class NaifBarRanking {
   private readonly format = new ChartFormat(inject(LOCALE_ID));
 
   /** The band's name for what is ranked ("CSV utilization"); also the summary's subject. */
-  readonly heading = input('');
-  readonly headingLevel = input<NaifHeadingLevel>(3);
+  readonly title = input('');
+  /** The heading level of `title`. */
+  readonly level = input<NaifHeadingLevel>(3);
   /** Where from, mono after the heading ("all clusters"). */
   readonly context = input('');
   /** The bars: names and percentages, in any order — drawn highest first. */
@@ -337,12 +340,13 @@ export class NaifBarRanking {
   /** The limit, a percentage: policy data from the API (spec §9). */
   readonly limit = input<number | null>(null);
   /** Past a `critical` limit the bar is red, past a `warning` one amber. */
-  readonly limitLevel = input<NaifChartStatus>('warning');
+  readonly limitStatus = input<NaifChartStatus>('warning');
   /** What the bars are, in the plural, for the summary and the table ("volumes"). */
   readonly noun = input('items');
   /** The summary sentence, when the page says it better. */
   readonly summary = input('');
-  readonly framed = input(true, { transform: booleanAttribute });
+  /** The frame is not drawn: the chart stands in a sheet of its own. */
+  readonly flush = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   /** The values are old: dashed outlines, grey values, "Stale · as of" in the band. */
   readonly stale = input(false, { transform: booleanAttribute });
@@ -369,7 +373,7 @@ export class NaifBarRanking {
   private readonly stateSlot = contentChild(NaifChartState);
   protected readonly said = signal('');
   protected readonly rowId = (b: Bar) => b.key;
-  protected readonly rowTone = () => (this.old() ? 'muted' : null);
+  protected readonly rowStatus = () => (this.old() ? 'muted' : null);
 
   private readonly threshold = computed(() => {
     const l = this.limit();
@@ -427,7 +431,7 @@ export class NaifBarRanking {
     const t = this.text;
     const bars = this.bars();
     const words = [
-      t.ranking(this.heading(), this.context(), this.format.count(bars.length), this.noun()),
+      t.ranking(this.title(), this.context(), this.format.count(bars.length), this.noun()),
     ];
     const top = bars[0];
     if (top && top.value !== null)
@@ -449,11 +453,11 @@ export class NaifBarRanking {
   });
 
   protected readonly tableLabel = computed(() =>
-    [this.heading(), this.context()].filter(Boolean).join(' · '),
+    [this.title(), this.context()].filter(Boolean).join(' · '),
   );
 
   protected readonly columns = computed<NaifDatagridColumn<Bar>[]>(() => {
-    const level = chartGridTone(this.limitLevel());
+    const level = chartGridTone(this.limitStatus());
     return [
       { key: 'name', label: this.text.name, mono: true, sortable: true, value: (b) => b.name },
       {

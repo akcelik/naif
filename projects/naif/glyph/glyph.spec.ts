@@ -6,7 +6,7 @@ import { NAIF_KINDS, NaifGlyph } from './glyph';
   imports: [NaifGlyph],
   template: `
     <naif-glyph kind="cluster" />
-    <naif-glyph kind="host" size="l" />
+    <naif-glyph kind="host" size="lg" />
     <naif-glyph kind="host" icon="folder" />
   `,
 })

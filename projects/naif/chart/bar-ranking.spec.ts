@@ -14,12 +14,12 @@ const CSVS: NaifBarItem[] = [
 @Component({
   imports: [NaifBarRanking, NaifChartState],
   template: `<naif-bar-ranking
-    heading="CSV utilization"
+    title="CSV utilization"
     context="all clusters"
     noun="volumes"
     [items]="items()"
     [limit]="limit()"
-    [limitLevel]="level()"
+    [limitStatus]="status()"
     [stale]="stale()"
     [asOf]="asOf"
     [loading]="loading()"
@@ -34,7 +34,7 @@ const CSVS: NaifBarItem[] = [
 class Host {
   items = signal<NaifBarItem[]>(CSVS);
   limit = signal<number | null>(80);
-  level = signal<'warning' | 'critical'>('warning');
+  status = signal<'warning' | 'critical'>('warning');
   stale = signal(false);
   asOf: Date | null = new Date(Date.UTC(2026, 11, 2, 11, 46));
   loading = signal(false);
@@ -144,7 +144,7 @@ describe('NaifBarRanking', () => {
       true,
     );
     expect(words(el.querySelector('.naif-chart__band [naifchartband]'))).toBe('limit 80%');
-    host.level.set('critical');
+    host.status.set('critical');
     render();
     expect(rows()[0].querySelector('.naif-bar-ranking__fill')!.classList).toContain(
       'naif-bar-ranking__fill--critical',

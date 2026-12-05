@@ -10,8 +10,6 @@ export {
   type NaifTreePower,
   type NaifTreeHealth,
   type NaifTreeRollup,
-  type NaifIconBadge,
-  type NaifIconMode,
   type NaifTreeNodeMenuFn,
   type NaifTreeDropEvent,
   type NaifTreeDropRefusal,

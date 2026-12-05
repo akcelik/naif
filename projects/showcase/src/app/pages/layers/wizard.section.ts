@@ -51,7 +51,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Pencere</b><code>size="l"</code>, 880 px; footer gövdenin dibinde durur
+          <b>Pencere</b><code>size="lg"</code>, 880 px; footer gövdenin dibinde durur
         </p>
         <p class="nf-note">
           <b>Liste</b>200 px; adım 14/400, satırı 12.5 <code>text-tertiary</code>; numara mono; açık

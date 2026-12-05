@@ -6,7 +6,12 @@ import {
   NaifIcon,
   NaifInput,
   naifIconWeight,
+  type NaifIconBadge,
+  type NaifIconMode,
+  type NaifIconSizeName,
+  type NaifIconStatus,
 } from '@akcelik/naif';
+import { ApiTable } from '../ui/api-table';
 import { Demo } from '../ui/demo';
 import { Page } from '../ui/page';
 
@@ -14,7 +19,7 @@ import { Page } from '../ui/page';
 @Component({
   selector: 'app-icons-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Page, Demo, NaifIcon, NaifField, NaifInput],
+  imports: [Page, Demo, ApiTable, NaifIcon, NaifField, NaifInput],
   template: `
     <app-page
       label="İkonlar · Girih · §21 · Faz 1b"
@@ -56,9 +61,131 @@ import { Page } from '../ui/page';
           </ul>
         </ng-template>
       </app-demo>
+
+      <app-demo
+        [level]="2"
+        heading="İşaret, sayı, durum ve ölçü adları"
+        description="UIStruct'ın ikonunun bütün girdileri. Üst köşede sağlık, alt köşede güç: 6 px durum noktası, sheet tonunda 1 px payla glifi keser. Operatörün seçtiği bakım modu kare bir işarettir, hiçbir noktanın biçimi olmayan; yoldayken kesik. Sayı glifin yanında mono yazılır, çip değildir; 99'u geçince 99+. status glifin kendi tonudur. Ölçü adları xs 12 · sm 14 · md 16 · lg 20 · xl 24."
+      >
+        <ng-template>
+          <div class="marks" lang="en">
+            @for (m of marks; track m.caption) {
+              <figure class="mark">
+                <naif-icon
+                  name="host"
+                  size="xl"
+                  [badge]="m.badge"
+                  [mode]="m.mode"
+                  [lifecycle]="m.lifecycle"
+                  [ariaLabel]="'HV-DC2-N03, ' + m.caption"
+                />
+                <figcaption>{{ m.caption }}</figcaption>
+              </figure>
+            }
+            <figure class="mark">
+              <naif-icon name="bell" size="lg" [count]="7" ariaLabel="Alarms" />
+              <figcaption>count 7</figcaption>
+            </figure>
+            <figure class="mark">
+              <naif-icon
+                name="bell"
+                size="lg"
+                [count]="240"
+                countStatus="warning"
+                ariaLabel="Alarms"
+              />
+              <figcaption>count 240 · warning</figcaption>
+            </figure>
+          </div>
+          <div class="marks" lang="en">
+            @for (t of tones; track t) {
+              <figure class="mark">
+                <naif-icon name="warning" size="lg" [status]="t" />
+                <figcaption>{{ t }}</figcaption>
+              </figure>
+            }
+            @for (z of sizes; track z) {
+              <figure class="mark">
+                <naif-icon name="vm" [size]="z" />
+                <figcaption>{{ z }}</figcaption>
+              </figure>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-api-table
+        of="NaifIcon"
+        [rows]="[
+          [
+            'name · strictName',
+            'NaifIconKey · NaifIconName',
+            '—',
+            'Ad; strictName yalnız yerleşik adları alır',
+          ],
+          [
+            'size',
+            'number | xs · sm · md · lg · xl',
+            'miras, yoksa 16',
+            'px ya da ad: 12 · 14 · 16 · 20 · 24',
+          ],
+          ['weight', 'glyph · ui · chevron', 'addan', 'Kalınlık 1.1 · 1.3 · 1.5'],
+          [
+            'status',
+            'neutral · info · success · warning · critical',
+            'neutral',
+            'Glifin kendi tonu',
+          ],
+          [
+            'badge · lifecycle',
+            'NaifIconBadge · running · paused · off',
+            'none',
+            'Üstte sağlık, altta güç noktası',
+          ],
+          [
+            'mode · modeLabel',
+            'maintenance · maintenanceEntering',
+            'none',
+            'Altta kare; sözü ada eklenir',
+          ],
+          [
+            'count · countMax · countStatus · countLabel',
+            'number · number · NaifStatus · fn',
+            '— · 99 · critical',
+            'Glifin yanında sayı',
+          ],
+          ['ariaLabel', 'string', '—', 'Erişilebilir ad; boşsa süs, gizli'],
+          ['strokeWidth', 'number', '1.4', 'Alınır, çizilmez: kalınlık weight’ten'],
+          [
+            'provideNaifIconDefaults · registerNaifIcon',
+            'provider · function',
+            '—',
+            'Set, varsayılanlar; uygulamanın kendi ikonu',
+          ],
+        ]"
+      />
     </app-page>
   `,
   styles: `
+    .marks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 28px;
+    }
+    .marks + .marks {
+      margin-top: 28px;
+    }
+    .mark {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .mark figcaption {
+      font: var(--nf-type-mono);
+      color: var(--nf-text-tertiary);
+    }
     .filter {
       display: flex;
       align-items: flex-end;
@@ -107,6 +234,31 @@ import { Page } from '../ui/page';
   `,
 })
 export class IconsPage {
+  protected readonly marks: {
+    caption: string;
+    badge: NaifIconBadge;
+    mode: NaifIconMode;
+    lifecycle: 'none' | 'running' | 'paused' | 'off';
+  }[] = [
+    { caption: 'badge critical', badge: 'critical', mode: 'none', lifecycle: 'none' },
+    { caption: 'badge warning · running', badge: 'warning', mode: 'none', lifecycle: 'running' },
+    { caption: 'lifecycle off', badge: 'none', mode: 'none', lifecycle: 'off' },
+    { caption: 'maintenance', badge: 'none', mode: 'maintenance', lifecycle: 'none' },
+    {
+      caption: 'entering maintenance',
+      badge: 'none',
+      mode: 'maintenanceEntering',
+      lifecycle: 'none',
+    },
+  ];
+  protected readonly tones: NaifIconStatus[] = [
+    'neutral',
+    'info',
+    'success',
+    'warning',
+    'critical',
+  ];
+  protected readonly sizes: NaifIconSizeName[] = ['xs', 'sm', 'md', 'lg', 'xl'];
   protected readonly all = NAIF_ICON_NAMES;
   protected readonly spec = new Set<string>(NAIF_SPEC_ICONS);
   protected readonly query = signal('');

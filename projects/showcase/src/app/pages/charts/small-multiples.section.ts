@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { NaifChartPoint, NaifChartSeries, NaifSmallMultiples } from '@akcelik/naif';
+import { NaifChartPoint, NaifTimedSeries, NaifSmallMultiples } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
@@ -20,7 +20,7 @@ const office = (h: number) => Math.max(0, Math.sin(((h - 7) / 11) * Math.PI));
  * the afternoon; N03 had a five-minute spike in the night; N10 went quiet
  * for an hour.
  */
-function hosts(): NaifChartSeries[] {
+function hosts(): NaifTimedSeries[] {
   return Array.from({ length: 12 }, (_, k) => {
     const name = `HV-DC2-N${String(k + 1).padStart(2, '0')}`;
     const base = 22 + wobble(k, 4) * 14;
@@ -43,7 +43,7 @@ function hosts(): NaifChartSeries[] {
 const TB = 1024 ** 4;
 
 /** Eight CSVs' used capacity over a week, hourly: one scale for all. */
-function volumes(): NaifChartSeries[] {
+function volumes(): NaifTimedSeries[] {
   const sizes = [3.1, 1.2, 0.42, 2.6, 4.1, 0.9, 1.8, 2.2];
   return sizes.map((size, k) => {
     const points: NaifChartPoint[] = [];
@@ -110,7 +110,7 @@ function volumes(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-small-multiples
-            heading="Host CPU"
+            title="Host CPU"
             context="DC2.TnD.CL.01"
             noun="hosts"
             [series]="hosts"
@@ -128,7 +128,7 @@ function volumes(): NaifChartSeries[] {
         <ng-template>
           <naif-small-multiples
             data-naif-state="focus"
-            heading="Host CPU"
+            title="Host CPU"
             context="DC2.TnD.CL.01"
             noun="hosts"
             [series]="hosts.slice(0, 6)"
@@ -147,14 +147,14 @@ function volumes(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-small-multiples
-            heading="CSV used capacity"
+            title="CSV used capacity"
             context="DC2"
             noun="volumes"
             unit="bytes"
             range="7d"
             [series]="volumes"
             [threshold]="threshold"
-            thresholdLevel="critical"
+            thresholdStatus="critical"
             [now]="now"
             [staleFrom]="stale"
           />
@@ -168,7 +168,7 @@ function volumes(): NaifChartSeries[] {
       >
         <ng-template>
           <naif-small-multiples
-            heading="Host CPU"
+            title="Host CPU"
             context="DC2.TnD.CL.01"
             noun="hosts"
             [series]="silentHost"
@@ -182,16 +182,17 @@ function volumes(): NaifChartSeries[] {
         of="NaifSmallMultiples"
         [rows]="[
           [
-            'heading / context',
+            'title / context',
             'string',
             '—',
             'Bant: LABEL ad, mono bağlam; bant “· last 24 h” ekler',
           ],
-          ['series', 'NaifChartSeries[]', '[]', 'Her seri bir hücre; ham örnekler'],
+          ['level', '1–6', '3', 'Bant başlığının düzeyi'],
+          ['series', 'NaifTimedSeries[]', '[]', 'Her seri bir hücre; ham örnekler'],
           ['unit', 'percent | bytes', 'percent', 'Bütün hücrelerde tek ölçek'],
           ['threshold', 'number | null', 'null', 'Eşik, serinin biriminde; politika verisi'],
           [
-            'thresholdLevel',
+            'thresholdStatus',
             'accent | success | warning | critical',
             'warning',
             'Aşan değerin rengi',
@@ -212,7 +213,7 @@ function volumes(): NaifChartSeries[] {
           ],
           ['noun', 'string', 'series', 'Özet için çoğul ad (hosts)'],
           ['summary', 'string', 'üretilir', 'role=img özet cümlesi'],
-          ['framed / loading', 'boolean', 'true / false', 'Çerçeve; yükleme (§19)'],
+          ['flush / loading', 'boolean', 'false / false', 'Çerçeve çizilmez; yükleme (§19)'],
           ['[(scrub)]', 'number | null', 'null', 'Bütün hücrelerde okunan an'],
           ['[(active)]', 'string | null', 'null', 'Klavyenin okuduğu hücre (seri adı)'],
           ['[(table)]', 'boolean', 'false', 'Veri tablo olarak gösteriliyor'],
@@ -233,7 +234,7 @@ function volumes(): NaifChartSeries[] {
 export class SmallMultiplesSection {
   protected readonly hosts = hosts();
   /** Six hosts; HV-DC2-N04 has not been read for the last forty minutes. */
-  protected readonly silentHost: NaifChartSeries[] = this.hosts
+  protected readonly silentHost: NaifTimedSeries[] = this.hosts
     .slice(0, 6)
     .map((s, k) =>
       k === 3 ? { ...s, points: s.points.filter((p) => (p.t as number) <= NOW - 40 * MIN) } : s,

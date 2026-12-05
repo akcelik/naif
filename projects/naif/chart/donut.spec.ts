@@ -101,4 +101,18 @@ describe('NaifDonut', () => {
       'Donut chart: Slice 1 1 (50%), Slice 2 1 (50%).',
     );
   });
+
+  it("takes UIStruct's free colour and draws the state or the ink instead", () => {
+    const { set, arcs } = setup();
+    set((h) =>
+      h.segments.set([
+        { value: 1, label: 'Read', color: 'var(--c1)' },
+        { value: 1, label: 'Write', color: '#ff0000', status: 'warning' },
+      ]),
+    );
+    const [read, write] = arcs();
+    expect(read.getAttribute('style') ?? '').not.toContain('--c1');
+    expect(write.getAttribute('class')).toContain('warning');
+    expect(write.getAttribute('style') ?? '').not.toContain('#ff0000');
+  });
 });

@@ -68,7 +68,7 @@ export class NaifPageHeaderTitleMeta {}
           <naif-glyph
             [kind]="kind()"
             [icon]="icon() || null"
-            [size]="size() === 'pane' ? 'm' : 'l'"
+            [size]="size() === 'pane' ? 'md' : 'lg'"
           />
         }
         <div class="naif-page-header__names">

@@ -252,6 +252,13 @@ export const NAIF_ICONS = {
   user: '<circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.8-2.6 2.8-4 5-4s4.2 1.4 5 4"/>',
   users:
     '<circle cx="6" cy="5.5" r="2.25"/><path d="M2 13.5c.5-2.3 2-3.5 4-3.5s3.5 1.2 4 3.5M10.5 3.4a2.25 2.25 0 0 1 0 4.2M11.5 10c1.4.5 2.2 1.7 2.5 3.5"/>',
+  // Generic vendor marks (UIStruct's): abstract glyphs, never a real logo.
+  'vendor-cisco': '<path d="M2.5 10.5V7.5M5.5 10.5V5M8 10.5V3.5M10.5 10.5V5M13.5 10.5V7.5"/>',
+  'vendor-dell': '<circle cx="8" cy="8" r="5.5"/><path d="M5.5 8h3.5M5.5 6.5H8M5.5 9.5H8"/>',
+  'vendor-hpe': '<rect x="2.5" y="5" width="11" height="6"/><path d="M5.5 5v6"/>',
+  'vendor-kaytus': '<path d="M5 3v10M5 8l4.5-4.5M5 8l4.5 5"/>',
+  'vendor-vmware':
+    '<rect x="2.5" y="6.5" width="3" height="3"/><rect x="6.5" y="6.5" width="3" height="3"/><rect x="10.5" y="6.5" width="3" height="3"/>',
   vg: '<path d="M3 3.5a5 1.7 0 1 0 10 0a5 1.7 0 1 0-10 0"/><path d="M3 3.5v9c0 .95 2.24 1.7 5 1.7s5-.75 5-1.7v-9M3 8c0 .95 2.24 1.7 5 1.7s5-.75 5-1.7"/>',
   vhdx: '<rect x="2.5" y="2.5" width="11" height="11"/><circle cx="8" cy="8" r="3.2"/><circle cx="8" cy="8" r="0.7" fill="currentColor" stroke="none"/>',
   vm: '<rect x="2.5" y="3" width="11" height="8"/><path d="M5.5 13.5h5M8 11v2.5"/>',
@@ -273,8 +280,15 @@ export const NAIF_ICONS = {
   'zoom-out': '<circle cx="7" cy="7" r="4.6"/><path d="m10.4 10.4 3.4 3.4"/><path d="M5 7h4"/>',
 } as const satisfies Record<string, string>;
 
-/** Every built-in icon name — a mistyped name is a compile error. */
-export type NaifIconName = keyof typeof NAIF_ICONS;
+/**
+ * Every built-in icon name — Naif's, and UIStruct's for the same drawings
+ * (`NAIF_ICON_ALIASES`) — so a mistyped name is a compile error:
+ *
+ *   const icon: NaifIconName = 'shield-check'; // ✓ Naif's name
+ *   const icon: NaifIconName = 'shieldCheck';  // ✓ UIStruct's name, the same drawing
+ *   const icon: NaifIconName = 'sheildCheck';  // ✗ compile error
+ */
+export type NaifIconName = keyof typeof NAIF_ICONS | keyof typeof NAIF_ICON_ALIASES;
 
 /**
  * What an icon input takes: a built-in name, offered by the editor, or the
@@ -282,11 +296,13 @@ export type NaifIconName = keyof typeof NAIF_ICONS;
  */
 export type NaifIconKey = NaifIconName | (string & {});
 
-/** All built-in names, sorted. */
-export const NAIF_ICON_NAMES = Object.keys(NAIF_ICONS).sort() as readonly NaifIconName[];
+/** All built-in names in Naif's words, sorted (UIStruct's are `NAIF_ICON_ALIASES`). */
+export const NAIF_ICON_NAMES = Object.keys(
+  NAIF_ICONS,
+).sort() as readonly (keyof typeof NAIF_ICONS)[];
 
 /** The names of the spec's reference set (§21): 14 object glyphs, 32 interface icons. */
-export const NAIF_SPEC_ICONS: readonly NaifIconName[] = [
+export const NAIF_SPEC_ICONS: readonly (keyof typeof NAIF_ICONS)[] = [
   'dc',
   'cl',
   'host',
@@ -395,6 +411,11 @@ export const NAIF_GLYPH_ICONS: ReadonlySet<string> = new Set<NaifIconName>([
   'tpl',
   'ups',
   'usb',
+  'vendor-cisco',
+  'vendor-dell',
+  'vendor-hpe',
+  'vendor-kaytus',
+  'vendor-vmware',
   'vg',
   'vhdx',
   'vm',
@@ -408,7 +429,7 @@ export const NAIF_GLYPH_ICONS: ReadonlySet<string> = new Set<NaifIconName>([
  * an icon written for UIStruct draws in Naif as it is: `eyeOff` is
  * `eye-off`, `unlink` is `link-off`. A Naif name is always the one to write.
  */
-export const NAIF_ICON_ALIASES: Readonly<Record<string, NaifIconName>> = {
+export const NAIF_ICON_ALIASES = {
   aiChip: 'ai-chip',
   arrowDown: 'arrow-d',
   arrowLeft: 'arrow-l',
@@ -472,5 +493,235 @@ export const NAIF_ICON_ALIASES: Readonly<Record<string, NaifIconName>> = {
   wifiOff: 'wifi-off',
   zoomIn: 'zoom-in',
   zoomOut: 'zoom-out',
-  '—': 'density-compact',
-};
+  vendorCisco: 'vendor-cisco',
+  vendorDell: 'vendor-dell',
+  vendorHpe: 'vendor-hpe',
+  vendorKaytus: 'vendor-kaytus',
+  vendorVmware: 'vendor-vmware',
+  webhook: 'event',
+} as const satisfies Record<string, keyof typeof NAIF_ICONS>;
+
+/**
+ * The built-in names grouped for galleries and documentation (UIStruct's
+ * `STRCT_ICON_GROUPS`, in Naif's names).
+ */
+export const NAIF_ICON_GROUPS: readonly {
+  label: string;
+  names: readonly (keyof typeof NAIF_ICONS)[];
+}[] = [
+  {
+    label: 'General',
+    names: [
+      'hexagon',
+      'search',
+      'menu',
+      'more-vertical',
+      'more',
+      'close',
+      'check',
+      'calendar',
+      'calendar-clock',
+      'eye',
+      'eye-off',
+      'upload',
+      'download',
+      'sun',
+      'moon',
+      'bell',
+      'favorite',
+      'app',
+      'grid',
+      'form',
+      'chart',
+      'bars',
+      'gauge',
+      'palette',
+      'panel',
+      'compass',
+      'copy',
+      'code',
+      'book',
+      'console',
+      'folder',
+      'file',
+      'template',
+      'clipboard',
+      'tag',
+      'clock',
+      'history',
+      'timer',
+      'hourglass',
+      'help',
+      'home',
+      'link',
+      'link-off',
+      'star',
+      'pin',
+      'share',
+      'archive',
+      'backup',
+      'restore',
+      'mail',
+      'chat',
+      'globe',
+      'list-view',
+      'drag-handle',
+      'zoom-in',
+      'zoom-out',
+      'fullscreen',
+      'exit-fullscreen',
+      'chev-u',
+      'chev-d',
+      'chev-double-l',
+      'chev-double-r',
+      'chev-double-u',
+      'chev-double-d',
+      'columns',
+      'density',
+      'tune',
+      'target',
+      'collapse',
+    ],
+  },
+  {
+    label: 'Actions',
+    names: [
+      'plus',
+      'minus',
+      'pencil',
+      'trash',
+      'refresh',
+      'filter',
+      'settings',
+      'user',
+      'logout',
+      'login',
+      'users',
+      'dual-control',
+      'unlock',
+      'ban',
+      'undo',
+      'redo',
+      'skip',
+      'arrow-u',
+      'arrow-d',
+      'arrow-l',
+      'arrow-r',
+      'external',
+      'migrate',
+    ],
+  },
+  {
+    label: 'Status',
+    names: ['info', 'success', 'warning', 'critical', 'sync', 'lock', 'lock-timed', 'snapshot'],
+  },
+  {
+    label: 'Alert',
+    names: ['bell', 'bell-off', 'siren', 'alarm', 'megaphone', 'flag', 'shield-alert', 'warning'],
+  },
+  {
+    label: 'Accessibility',
+    names: ['universal-access', 'wheelchair', 'hearing', 'low-vision', 'braille', 'sign-language'],
+  },
+  {
+    label: 'Datacenter',
+    names: [
+      'dc',
+      'rack',
+      'cl',
+      'host',
+      'vm',
+      'tpl',
+      'ckpt',
+      'vm-clone',
+      'vm-migration',
+      'switch',
+      'vg',
+      'net',
+      'cpu',
+      'memory',
+      'vhdx',
+      'port',
+      'nic',
+      'hba',
+      'ethernet',
+      'power',
+      'resource-pool',
+      'port-group',
+    ],
+  },
+  {
+    label: 'Infrastructure',
+    names: [
+      'pod',
+      'deployment',
+      'service',
+      'node',
+      'ingress',
+      'cloud',
+      'container',
+      'firewall',
+      'shield',
+      'shield-check',
+      'certificate',
+      'fingerprint',
+      'key',
+      'metrics',
+      'logs',
+      'trace',
+      'dns',
+      'vpn',
+      'api',
+      'event',
+      'queue',
+      'rocket',
+    ],
+  },
+  {
+    label: 'Storage & media',
+    names: [
+      'vhdx',
+      'csv',
+      'ssd',
+      'optical-disc',
+      'usb',
+      'sd-card',
+      'tape',
+      'dedup',
+      'compress',
+      'replicate',
+      'scrub',
+      'snapshot',
+    ],
+  },
+  {
+    label: 'Hardware',
+    names: ['gpu', 'psu', 'fan', 'battery', 'ups', 'motherboard', 'sensor', 'thermometer'],
+  },
+  {
+    label: 'AI',
+    names: ['ai', 'brain', 'robot', 'neural-network', 'ai-chip', 'wand', 'model'],
+  },
+  {
+    label: 'Peripherals & network',
+    names: [
+      'router',
+      'load-balancer',
+      'wifi',
+      'wifi-off',
+      'cloud-off',
+      'bluetooth',
+      'monitor',
+      'keyboard',
+      'printer',
+    ],
+  },
+  {
+    label: 'Object state',
+    names: ['start', 'stop', 'pause', 'maintenance'],
+  },
+  {
+    label: 'Vendor (generic)',
+    names: ['vendor-vmware', 'vendor-cisco', 'vendor-hpe', 'vendor-dell', 'vendor-kaytus'],
+  },
+];

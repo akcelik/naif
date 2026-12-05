@@ -3,6 +3,7 @@
   "dest": "../../dist/naif",
   "assets": [
     { "input": "src/styles", "glob": "**/*.css", "output": "styles" },
+    { "input": "src/styles", "glob": "theme.scss", "output": "styles" },
     { "input": "src/styles/fonts", "glob": "*.woff2", "output": "styles/fonts" },
     { "input": "src/styles/fonts", "glob": "LICENSE-*.txt", "output": "styles/fonts" },
     "LICENSE",

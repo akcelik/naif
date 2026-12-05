@@ -1,5 +1,93 @@
 import { TestBed } from '@angular/core/testing';
-import { NAIF_BOOT_SCRIPT, NAIF_DENSITY_KEY, NAIF_THEME_KEY, NaifDensity } from './theme';
+import {
+  NAIF_BOOT_SCRIPT,
+  NAIF_DENSITY_KEY,
+  NAIF_PALETTE_KEY,
+  NAIF_THEME_KEY,
+  NaifDensity,
+  NaifThemeService,
+} from './theme';
+import { NaifThemeSwitcher } from './theme-switcher';
+
+describe('NaifThemeService', () => {
+  const root = document.documentElement;
+  beforeEach(() => {
+    localStorage.clear();
+    root.removeAttribute('data-theme');
+  });
+  afterEach(() => {
+    localStorage.clear();
+    root.removeAttribute('data-theme');
+  });
+
+  it('starts on the system choice, with no attribute; mode is the theme in effect', () => {
+    const theme = TestBed.inject(NaifThemeService);
+    expect(theme.choice()).toBe('system');
+    expect(root.hasAttribute('data-theme')).toBe(false);
+    expect(['light', 'dark']).toContain(theme.mode());
+    expect(theme.isDark()).toBe(theme.mode() === 'dark');
+  });
+
+  it('setMode writes data-theme and stores it; system takes the attribute away', () => {
+    const theme = TestBed.inject(NaifThemeService);
+    theme.setMode('dark');
+    expect(theme.mode()).toBe('dark');
+    expect(theme.choice()).toBe('dark');
+    expect(theme.isDark()).toBe(true);
+    expect(root.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem(NAIF_THEME_KEY)).toBe('dark');
+    theme.setMode('system');
+    expect(root.hasAttribute('data-theme')).toBe(false);
+    expect(localStorage.getItem(NAIF_THEME_KEY)).toBe('system');
+  });
+
+  it('toggleMode flips between dark and light (UIStruct)', () => {
+    const theme = TestBed.inject(NaifThemeService);
+    theme.setMode('dark');
+    theme.toggleMode();
+    expect(theme.mode()).toBe('light');
+    expect(theme.isDark()).toBe(false);
+    expect(root.getAttribute('data-theme')).toBe('light');
+  });
+
+  it('reads a stored choice', () => {
+    localStorage.setItem(NAIF_THEME_KEY, 'light');
+    expect(TestBed.inject(NaifThemeService).choice()).toBe('light');
+  });
+
+  it("lists UIStruct's palettes and keeps the one chosen, changing nothing on screen", () => {
+    const theme = TestBed.inject(NaifThemeService);
+    expect(theme.palettes.map((p) => p.id)).toEqual(['arctic', 'ember', 'sage', 'naif']);
+    expect(theme.palette()).toBe('naif');
+    theme.setPalette('ember');
+    expect(theme.palette()).toBe('ember');
+    expect(localStorage.getItem(NAIF_PALETTE_KEY)).toBe('ember');
+    expect(root.hasAttribute('data-palette'), 'one look: no palette attribute').toBe(false);
+  });
+});
+
+describe('NaifThemeSwitcher', () => {
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it('is a named group of the sun and the moon that sets the theme', () => {
+    const fixture = TestBed.createComponent(NaifThemeSwitcher);
+    fixture.componentRef.setInput('lightLabel', 'Açık');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const group = el.querySelector('naif-segmented')!;
+    expect(group.getAttribute('aria-label')).toBe('Theme');
+    const radios = [...el.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    expect(radios.length).toBe(2);
+    expect(el.textContent).toContain('Açık');
+    radios[1].click();
+    fixture.detectChanges();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(TestBed.inject(NaifThemeService).isDark()).toBe(true);
+  });
+});
 
 describe('NaifDensity', () => {
   afterEach(() => {

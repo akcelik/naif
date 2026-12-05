@@ -63,24 +63,30 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
               naif-stat
               label="Volumes"
               value="4 of 4 ready"
-              tone="success"
-              sub="all online"
+              status="success"
+              description="all online"
             ></div>
-            <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
+            <div
+              naif-stat
+              label="Used"
+              [value]="1.1"
+              unit="%"
+              description="276 GB of 24.0 TB"
+            ></div>
             <div
               naif-stat
               label="Free"
               [value]="23.7"
               unit="TB"
-              sub="18.9 TB until the 80% limit"
+              description="18.9 TB until the 80% limit"
             ></div>
             <div
               naif-stat
               label="Fullest"
               [value]="2.4"
               unit="%"
-              sub="DC2.CSV.Prd.Int.T01.L001"
-              subMono
+              description="DC2.CSV.Prd.Int.T01.L001"
+              descriptionMono
             ></div>
             <div
               naif-stat
@@ -88,14 +94,14 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
               [value]="2"
               unit="pts"
               [format]="oneDecimal"
-              sub="fullest − emptiest"
+              description="fullest − emptiest"
             ></div>
             <div
               naif-stat
               label="Storage QoS"
               value="None"
-              tone="warning"
-              sub="no policy assigned"
+              status="warning"
+              description="no policy assigned"
             ></div>
           </naif-stat-strip>
         </ng-template>
@@ -108,31 +114,37 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
       >
         <ng-template>
           <naif-stat-strip aria-label="Tones and stale data">
-            <div naif-stat label="Nodes" value="4 of 4 up" tone="success" sub="N+1 holds"></div>
+            <div
+              naif-stat
+              label="Nodes"
+              value="4 of 4 up"
+              status="success"
+              description="N+1 holds"
+            ></div>
             <div
               naif-stat
               label="CPU"
               [value]="71.4"
               unit="%"
-              tone="warning"
-              toneLabel="Watch"
-              sub="guardrail 70%"
+              status="warning"
+              statusLabel="Watch"
+              description="guardrail 70%"
             ></div>
             <div
               naif-stat
               label="Quorum"
               value="Degraded"
-              tone="critical"
-              sub="witness unreachable · 14:20"
+              status="critical"
+              description="witness unreachable · 14:20"
             ></div>
             <div
               naif-stat
               label="IOPS"
               [value]="18400"
-              tone="success"
+              status="success"
               stale
               [asOf]="lastPoll"
-              sub="read + write"
+              description="read + write"
             ></div>
           </naif-stat-strip>
         </ng-template>
@@ -160,18 +172,24 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
                   naif-stat
                   label="Volumes"
                   value="4 of 4 ready"
-                  tone="success"
-                  sub="all online"
+                  status="success"
+                  description="all online"
                 ></div>
-                <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
-                <div naif-stat label="Free" [value]="23.7" unit="TB" sub="of 24.0 TB"></div>
-                <div naif-stat label="Fullest" [value]="2.4" unit="%" sub="Volume3"></div>
+                <div
+                  naif-stat
+                  label="Used"
+                  [value]="1.1"
+                  unit="%"
+                  description="276 GB of 24.0 TB"
+                ></div>
+                <div naif-stat label="Free" [value]="23.7" unit="TB" description="of 24.0 TB"></div>
+                <div naif-stat label="Fullest" [value]="2.4" unit="%" description="Volume3"></div>
                 <div
                   naif-stat
                   label="Storage QoS"
                   value="None"
-                  tone="warning"
-                  sub="no policy"
+                  status="warning"
+                  description="no policy"
                 ></div>
               </naif-stat-strip>
             </div>
@@ -182,21 +200,39 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
                 naif-stat
                 label="Volumes"
                 value="4 of 4 ready"
-                tone="success"
-                sub="all online"
+                status="success"
+                description="all online"
               ></div>
-              <div naif-stat label="Used" [value]="1.1" unit="%" sub="276 GB of 24.0 TB"></div>
-              <div naif-stat label="Free" [value]="23.7" unit="TB" sub="18.9 TB to the limit"></div>
-              <div naif-stat label="Fullest" [value]="2.4" unit="%" sub="Volume3"></div>
+              <div
+                naif-stat
+                label="Used"
+                [value]="1.1"
+                unit="%"
+                description="276 GB of 24.0 TB"
+              ></div>
+              <div
+                naif-stat
+                label="Free"
+                [value]="23.7"
+                unit="TB"
+                description="18.9 TB to the limit"
+              ></div>
+              <div naif-stat label="Fullest" [value]="2.4" unit="%" description="Volume3"></div>
               <div
                 naif-stat
                 label="Spread"
                 [value]="2"
                 unit="pts"
                 [format]="oneDecimal"
-                sub="fullest − emptiest"
+                description="fullest − emptiest"
               ></div>
-              <div naif-stat label="Storage QoS" value="None" tone="warning" sub="no policy"></div>
+              <div
+                naif-stat
+                label="Storage QoS"
+                value="None"
+                status="warning"
+                description="no policy"
+              ></div>
             </naif-stat-strip>
           </ng-template>
         </ng-template>
@@ -216,9 +252,14 @@ export const ONE_DECIMAL: Intl.NumberFormatOptions = {
           ['value', 'number | string', '—', 'Sayı Intl ile; kısa durum olduğu gibi; yoksa içerik'],
           ['unit', 'string', '—', 'Ayrı span, 400 text-tertiary; yalın % boşluksuz'],
           ['format', 'Intl.NumberFormatOptions', '{ maximumFractionDigits: 1 }', 'Sayının biçimi'],
-          ['tone', 'neutral | accent | success | warning | critical', 'neutral', 'Değerin rengi'],
-          ['toneLabel', 'string', '—', 'Rengin söylediği, ekran okuyucuya sözle'],
-          ['sub · subMono', 'string · boolean', '— · false', 'Alt satır; ad ise mono'],
+          ['status', 'neutral | accent | success | warning | critical', 'neutral', 'Değerin rengi'],
+          ['statusLabel', 'string', '—', 'Rengin söylediği, ekran okuyucuya sözle'],
+          [
+            'description · descriptionMono',
+            'string · boolean',
+            '— · false',
+            'Alt satır; ad ise mono',
+          ],
           ['stale', 'boolean', 'false', 'Eski veri: gri, kesik halka, as of'],
           ['asOf', 'Date | string', '—', 'Son gözlem; kullanıcının saatinde, UTC ipucunda'],
         ]"

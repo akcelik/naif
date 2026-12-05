@@ -2,6 +2,7 @@ import { type NaifBadgeStatus } from '@akcelik/naif/badge';
 import { type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
 import { type NaifMenuItem } from '@akcelik/naif/dropdown';
 import { NaifKind } from '@akcelik/naif/glyph';
+import { type NaifIconBadge, type NaifIconMode } from '@akcelik/naif/icon';
 
 /** A node's identity: unique within one tree, the same for one object in every view (§18). */
 export type NaifTreeId = string;
@@ -21,26 +22,6 @@ export type NaifTreePower = 'on' | 'off' | 'suspended';
  * UIStruct's four words. `unknown` is never `ok`: the dashed ring.
  */
 export type NaifTreeHealth = 'ok' | 'unknown' | 'warning' | 'critical';
-
-/**
- * The state of an object's icon in UIStruct (`StrctIconBadge`). In the
- * tree: warning and critical are the dot, unknown the dashed ring, off and
- * paused step the row back; every one but `none` and `inherit` is said.
- */
-export type NaifIconBadge =
-  | 'none'
-  | 'success'
-  | 'warning'
-  | 'critical'
-  | 'running'
-  | 'paused'
-  | 'off'
-  | 'info'
-  | 'unknown'
-  | 'inherit';
-
-/** A mode the operator put the object in (UIStruct `StrctIconMode`): the maintenance glyph, and said. */
-export type NaifIconMode = 'none' | 'maintenance' | 'maintenanceEntering';
 
 /**
  * What the alarms under a node say, for a branch whose children are not

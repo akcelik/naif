@@ -192,8 +192,16 @@ function surface(file) {
         /^((?:export )?declare const \w+) = "(?:[^"\\]|\\.)*\\n(?:[^"\\]|\\.)*";$/gm,
         '$1: string;',
       )
+      // A union has no order, but the compiler prints an inferred one in
+      // the order it met the members, which differs from build to build.
+      // A run of literals is written sorted, so only a real change shows.
+      .replace(LITERAL_RUN, (run) => run.match(LITERALS).sort().join(' | '))
   );
 }
+
+const LITERAL = String.raw`(?:"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|null|undefined|true|false)`;
+const LITERAL_RUN = new RegExp(String.raw`${LITERAL}(?:\s*\|\s*${LITERAL})+`, 'g');
+const LITERALS = new RegExp(LITERAL, 'g');
 
 // The entries, in the order of the folders; the primary first.
 const files = readdirSync(TYPES)
