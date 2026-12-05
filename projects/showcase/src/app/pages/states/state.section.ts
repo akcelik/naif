@@ -12,12 +12,12 @@ import {
   NaifCard,
   NaifCardGrid,
   NaifCardMeasure,
+  NaifCellDef,
   NaifCrumb,
   NaifDatagrid,
-  NaifDatagridCell,
   NaifDatagridColumn,
   NaifDatagridEmpty,
-  NaifDatagridFilter,
+  NaifDatagridScope,
   NaifField,
   NaifInput,
   NaifSheet,
@@ -76,7 +76,7 @@ const VM_COLUMNS: NaifDatagridColumn<Vm>[] = [
   { key: 'cpu', label: 'CPU', meter: true, threshold: 70, sortable: true },
 ];
 
-const VM_FILTERS: NaifDatagridFilter<Vm>[] = [
+const VM_FILTERS: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
   { id: 'off', label: 'Stopped', predicate: (r) => r.state === 'Off' },
@@ -189,8 +189,8 @@ const byId = (r: { id: string }) => r.id;
     NaifCard,
     NaifCardGrid,
     NaifCardMeasure,
+    NaifCellDef,
     NaifDatagrid,
-    NaifDatagridCell,
     NaifDatagridEmpty,
     NaifField,
     NaifInput,
@@ -290,11 +290,11 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div class="pair">
             <naif-datagrid
-              label="Virtual machines, none yet"
+              ariaLabel="Virtual machines, none yet"
               noun="virtual machines"
               [columns]="vmColumns"
               [rows]="[]"
-              [trackBy]="byId"
+              [rowId]="byId"
             >
               <ng-template naifDatagridEmpty>
                 <naif-state
@@ -310,11 +310,11 @@ const byId = (r: { id: string }) => r.id;
               </ng-template>
             </naif-datagrid>
             <naif-datagrid
-              label="Virtual machines, none yet, no right to create"
+              ariaLabel="Virtual machines, none yet, no right to create"
               noun="virtual machines"
               [columns]="vmColumns"
               [rows]="[]"
-              [trackBy]="byId"
+              [rowId]="byId"
             >
               <ng-template naifDatagridEmpty>
                 <naif-state
@@ -339,16 +339,15 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div class="pair">
             <naif-datagrid
-              label="Virtual machines, no match"
+              ariaLabel="Virtual machines, no match"
               noun="VMs"
               [columns]="vmColumns"
               [rows]="vms"
-              [trackBy]="byId"
-              searchable
-              searchLabel="Filter virtual machines"
-              [filters]="vmFilters"
-              [(search)]="noMatchSearch"
-              [(filter)]="noMatchFilter"
+              [rowId]="byId"
+              [filtering]="{ quick: true }"
+              [scopes]="vmFilters"
+              [(quickFilter)]="noMatchSearch"
+              [(scope)]="noMatchFilter"
             />
             <naif-tree-panel
               class="panel"
@@ -370,11 +369,11 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div class="pair">
             <naif-datagrid
-              label="Virtual machines, first load"
+              ariaLabel="Virtual machines, first load"
               noun="virtual machines"
               [columns]="vmColumns"
               [rows]="loadRows()"
-              [trackBy]="byId"
+              [rowId]="byId"
               [loading]="loading()"
             />
             <naif-tree-panel
@@ -446,12 +445,12 @@ const byId = (r: { id: string }) => r.id;
               (retry)="partialSaid.set('Asked HV-DC2-N05 again')"
             />
             <naif-datagrid
-              label="Virtual machines of DC2.TnD.CL.01, partial"
+              ariaLabel="Virtual machines of DC2.TnD.CL.01, partial"
               noun="virtual machines"
               [columns]="vmColumns"
               [rows]="someVms"
-              [trackBy]="byId"
-              [framed]="false"
+              [rowId]="byId"
+              flush
             />
           </naif-sheet>
           <p class="said" aria-live="polite">{{ partialSaid() }}</p>
@@ -466,11 +465,11 @@ const byId = (r: { id: string }) => r.id;
         <ng-template>
           <div class="pair">
             <naif-datagrid
-              label="Virtual machines, error"
+              ariaLabel="Virtual machines, error"
               noun="virtual machines"
               [columns]="vmColumns"
               [rows]="[]"
-              [trackBy]="byId"
+              [rowId]="byId"
               [loading]="retrying()"
             >
               <ng-template naifDatagridEmpty>
@@ -516,15 +515,15 @@ const byId = (r: { id: string }) => r.id;
                 (retry)="staleSaid.set('Asked HV-DC2-N05 again')"
               />
               <naif-datagrid
-                label="Hosts of DC2.TnD.CL.01, one stale"
+                ariaLabel="Hosts of DC2.TnD.CL.01, one stale"
                 noun="hosts"
                 [columns]="hostColumns"
                 [rows]="hosts"
-                [trackBy]="byId"
+                [rowId]="byId"
                 [rowTone]="hostTone"
-                [framed]="false"
+                flush
               >
-                <ng-template naifDatagridCell="state" let-h>
+                <ng-template naifCell="state" let-h>
                   <naif-status
                     [state]="h.state"
                     [stale]="h.stale"

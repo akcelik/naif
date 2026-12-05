@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import {
   NaifButton,
+  NaifCellDef,
   NaifDatagrid,
-  NaifDatagridCell,
   NaifDatagridColumn,
   NaifStateCompare,
   NaifStateProperty,
@@ -146,15 +146,7 @@ const RULES: Rule[] = [
 @Component({
   selector: 'app-state-comparison-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    Demo,
-    ApiTable,
-    NaifButton,
-    NaifDatagrid,
-    NaifDatagridCell,
-    NaifStateCompare,
-    NaifStatus,
-  ],
+  imports: [Demo, ApiTable, NaifButton, NaifCellDef, NaifDatagrid, NaifStateCompare, NaifStatus],
   providers: [
     provideNaifStateCompareText({
       terms: {
@@ -241,17 +233,17 @@ const RULES: Rule[] = [
         <ng-template>
           <naif-datagrid
             class="rule"
-            label="The comparison rule"
+            ariaLabel="The comparison rule"
             [columns]="ruleColumns"
             [rows]="rules"
-            [trackBy]="ruleId"
+            [rowId]="ruleId"
           >
-            <ng-template naifDatagridCell="state" let-r>
+            <ng-template naifCell="state" let-r>
               <naif-status [state]="r.state"
                 ><span [class.quiet]="r.state === 'ok'">{{ r.stateText }}</span></naif-status
               >
             </ng-template>
-            <ng-template naifDatagridCell="cell" let-r>
+            <ng-template naifCell="cell" let-r>
               <span>{{ r.cell }}</span>
               @if (r.sample) {
                 <span class="quiet"> · </span>

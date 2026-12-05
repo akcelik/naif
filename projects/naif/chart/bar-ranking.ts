@@ -445,7 +445,7 @@ export class NaifBarRanking {
         value: (b) => b.value,
         format: (v) => (typeof v === 'number' ? this.format.value(v, 'percent') : null),
         tone: (b) => (b.over ? level : null),
-        sub: (b) => (b.over ? this.text.aboveLimit : null),
+        description: (b) => (b.over ? this.text.aboveLimit : null),
       },
     ];
   });

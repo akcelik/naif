@@ -8,23 +8,30 @@ import {
 } from '@angular/core';
 import {
   NaifButton,
+  NaifCellDef,
   NaifDatagrid,
+  NaifDatagridActionBar,
+  NaifDatagridActionBarCaption,
   NaifDatagridBulkAction,
   NaifDatagridBulkEvent,
-  NaifDatagridCell,
+  NaifDatagridCellEdit,
   NaifDatagridColumn,
-  NaifDatagridFilter,
+  NaifDatagridColumnState,
+  NaifDatagridFilters,
   NaifDatagridFooter,
-  NaifDatagridId,
-  NaifDatagridQuery,
+  NaifDatagridGrouping,
+  NaifDatagridLazyState,
+  NaifDatagridPaging,
   NaifDatagridRowAction,
   NaifDatagridRowMenu,
-  NaifDatagridSort,
+  NaifDatagridScope,
+  NaifDetailPaneMeta,
   NaifMenu,
   NaifMenuDivider,
   NaifMenuItem,
   NaifPlacement,
   NaifProblem,
+  NaifRowDetailDef,
   NaifStatus,
   NaifStatusState,
   naifCapacity,
@@ -34,7 +41,7 @@ import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
 
-/** A virtual machine as the examples have it. */
+/** A task of the wrapped column's example. */
 interface Task {
   id: string;
   task: string;
@@ -63,6 +70,16 @@ interface Vm {
   stale?: boolean;
   /** For the states figure: the state it is drawn in. */
   shown?: string;
+}
+
+/** A host and the machines placed on it: the tree's rows. */
+interface Placed {
+  id: string;
+  name: string;
+  kind: string;
+  cpu: number | null;
+  memory: number;
+  children?: Placed[];
 }
 
 const GiB = 1024 ** 3;
@@ -157,7 +174,7 @@ const capacity = (v: unknown) => naifCapacity(v as number, 'en');
 
 /** The reference's columns: who, where, and the four measures in their groups. */
 const COLUMNS: NaifDatagridColumn<Vm>[] = [
-  { key: 'name', label: 'Name', sortable: true, strong: true, sub: (r) => r.os },
+  { key: 'name', label: 'Name', sortable: true, strong: true, description: (r) => r.os },
   { key: 'state', label: 'State', sortable: true },
   { key: 'host', label: 'Host', mono: true, sortable: true },
   { key: 'vcpu', label: 'vCPU', group: 'Compute', numeric: true, sortable: true },
@@ -181,7 +198,7 @@ const COLUMNS: NaifDatagridColumn<Vm>[] = [
   },
 ];
 
-const FILTERS: NaifDatagridFilter<Vm>[] = [
+const FILTERS: NaifDatagridScope<Vm>[] = [
   { id: 'all', label: 'All' },
   { id: 'running', label: 'Running', predicate: (r) => r.state === 'Running' },
   { id: 'stopped', label: 'Stopped', predicate: (r) => r.state !== 'Running' },
@@ -205,14 +222,18 @@ const nameOf = (r: Vm) => r.name;
     Demo,
     ApiTable,
     NaifButton,
+    NaifCellDef,
     NaifDatagrid,
-    NaifDatagridCell,
+    NaifDatagridActionBar,
+    NaifDatagridActionBarCaption,
     NaifDatagridFooter,
     NaifDatagridRowAction,
     NaifDatagridRowMenu,
+    NaifDetailPaneMeta,
     NaifMenu,
     NaifMenuDivider,
     NaifMenuItem,
+    NaifRowDetailDef,
     NaifStatus,
   ],
   template: `
@@ -225,8 +246,9 @@ const nameOf = (r: Vm) => r.name;
         kenardan kenara akan satırlar ve sayfaları taşıyan alt bant. Sayılar sağa yaslanır, birim
         sessizdir; eşiği geçen yalnız kendi hücresini boyar. Seçim, hover ve odak yalnız tonu
         değiştirir; canlı veri değerleri yerinde günceller, kullanıcı satırların üstündeyken hiçbir
-        satırı yerinden oynatmaz. Beş yüz satıra kadar her şey tarayıcıda olur; ötesinde grid tek
-        bir sorguyla sunucuya sorar.
+        satırı yerinden oynatmaz. Beş yüz satıra kadar her şey tarayıcıda olur; ötesinde sayfa
+        dinliyorsa grid tek bir sorguyla sunucuya sorar. API UIStruct'ın
+        <code>strct-datagrid</code>'idir, Naif önekiyle; çizim Naif'in.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -261,44 +283,48 @@ const nameOf = (r: Vm) => r.name;
           12.5; 28 px önceki / sonraki
         </p>
         <p class="nf-note">
-          <b>Büyük veri</b>500 satıra kadar istemcide; ötesinde tek <code>(query)</code>. 20 satırı
-          aşınca başlık yapışır, satırlar sheet içinde kayar
+          <b>Büyük veri</b>500 satıra kadar istemcide; ötesinde tek <code>(lazyLoad)</code>. 20
+          satırı aşınca başlık yapışır, satırlar sheet içinde kayar; <code>virtual</code> yalnız
+          görüneni çizer
         </p>
         <p class="nf-note">
           <b>Yükleniyor</b>2 px <code>accent</code>, genişliğin %30'u, 1.2 s; 400 ms gecikme
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §12, §19; K-14, K-15, K-17</p>
+        <p class="nf-note">
+          <b>Ayrıntı paneli</b>aynı kâğıtta, başında <code>line-row</code>; başlığı band; liste 260
+          px
+        </p>
+        <p class="nf-note"><b>Kaynak</b>spec §12, §19; K-14, K-15, K-17, K-61</p>
       </div>
 
       <app-demo
         letter="A"
         heading="Sanal makineler"
-        description="214 VM: arama, sayaçlı filtre (sorunlu Drift durum renginde), iki seçili satır ve bandı, ada göre sıralı kolon, kapalı bir VM, eşiği geçmiş hücreler, satır eylemleri ve sayfalar. Gerçek: arayın, süzün, sıralayın, seçin, ⋯ menüsünü açın. Provisioned kolonu kolonlar menüsünde kapalı; açılınca tablo sheet içinde yana kayar."
+        description="214 VM: hızlı süzgeç, sayaçlı kapsam (sorunlu Drift durum renginde), iki seçili satır ve bandı, ada göre sıralı kolon, kapalı bir VM, eşiği geçmiş hücreler, satır eylemleri ve sayfalar. Gerçek: arayın, süzün, sıralayın, seçin, ⋯ menüsünü açın. Sıralama ve gizli kolonlar tek bir columnState'te durur: Provisioned kolon seçicide kapalı; açılınca tablo sheet içinde yana kayar."
       >
         <ng-template>
           <naif-datagrid
-            label="Virtual machines"
+            ariaLabel="Virtual machines"
             noun="virtual machines"
             [columns]="columns"
             [rows]="fleet"
-            [trackBy]="byId"
+            [rowId]="byId"
             [rowName]="nameOf"
-            selectable
-            [(selection)]="selected"
+            [selection]="{ enabled: true }"
+            [(selectedIds)]="selected"
             [bulkActions]="bulk"
             (bulkAction)="onBulk($event)"
-            searchable
-            searchLabel="Filter virtual machines"
-            searchPlaceholder="Filter by name, host or OS"
-            [filters]="filters"
-            [(sort)]="sort"
-            [(hiddenColumns)]="hidden"
-            [pageSize]="8"
+            [filtering]="{ quick: true }"
+            [scopes]="filters"
+            [(columnState)]="fleetState"
+            columnChooser
+            densityToggle
+            [paging]="{ pageSize: 8 }"
           >
-            <ng-template naifDatagridCell="state" let-r>
+            <ng-template naifCell="state" let-r>
               <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
             </ng-template>
-            <ng-template naifDatagridCell="policy" let-r>
+            <ng-template naifCell="policy" let-r>
               @if (r.drift) {
                 <naif-status state="watch">Drift · {{ r.drift }}</naif-status>
               } @else {
@@ -344,30 +370,29 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="B"
         heading="Sık yoğunluk"
-        description='Aynı tablo data-naif-density="compact" altında: hücre 8 14, yazı 13 px. Grid&apos;in density girdisi kendi kutusuna aynı özniteliği yazar; araç çubuğundaki yoğunluk düğmesi onu değiştirir.'
+        description='Aynı tablo compact ile: hücre 8 14, yazı 13 px. Grid kendi kutusuna data-naif-density="compact" yazar; densityToggle araç çubuğuna onu açıp kapayan düğmeyi koyar.'
       >
         <ng-template>
-          <div data-naif-density="compact">
+          <div>
             <naif-datagrid
-              label="Virtual machines, compact"
+              ariaLabel="Virtual machines, compact"
               noun="virtual machines"
-              density="compact"
+              compact
+              densityToggle
               [columns]="columns"
               [rows]="fleet"
-              [trackBy]="byId"
-              selectable
-              [selection]="selected()"
-              searchable
-              searchLabel="Filter virtual machines"
-              searchPlaceholder="Filter by name, host or OS"
-              [filters]="filters"
-              [sort]="{ key: 'cpu', dir: 'desc' }"
-              [pageSize]="8"
+              [rowId]="byId"
+              [selection]="{ enabled: true }"
+              [selectedIds]="selected()"
+              [filtering]="{ quick: true }"
+              [scopes]="filters"
+              [columnState]="{ sortKey: 'cpu', sortDir: 'desc' }"
+              [paging]="{ pageSize: 8 }"
             >
-              <ng-template naifDatagridCell="state" let-r>
+              <ng-template naifCell="state" let-r>
                 <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
               </ng-template>
-              <ng-template naifDatagridCell="policy" let-r>
+              <ng-template naifCell="policy" let-r>
                 @if (r.drift) {
                   <naif-status state="watch">Drift · {{ r.drift }}</naif-status>
                 } @else {
@@ -387,12 +412,12 @@ const nameOf = (r: Vm) => r.name;
         <ng-template>
           <naif-datagrid
             class="narrow"
-            label="Virtual machines by measure"
+            ariaLabel="Virtual machines by measure"
             [columns]="groupColumns"
             [rows]="groupRows"
-            [trackBy]="byId"
-            selectable
-            [selection]="groupSelection"
+            [rowId]="byId"
+            [selection]="{ enabled: true }"
+            [selectedIds]="groupSelection"
           />
         </ng-template>
       </app-demo>
@@ -404,15 +429,14 @@ const nameOf = (r: Vm) => r.name;
       >
         <ng-template>
           <naif-datagrid
-            label="Virtual machines, first 40"
+            ariaLabel="Virtual machines, first 40"
             noun="virtual machines"
             [columns]="columns"
             [rows]="tallRows"
-            [trackBy]="byId"
-            maxHeight="400px"
-            [(sort)]="tallSort"
+            [rowId]="byId"
+            [maxHeight]="400"
           >
-            <ng-template naifDatagridCell="state" let-r>
+            <ng-template naifCell="state" let-r>
               <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
             </ng-template>
           </naif-datagrid>
@@ -427,22 +451,22 @@ const nameOf = (r: Vm) => r.name;
         <ng-template>
           <div class="pair">
             <naif-datagrid
-              label="Virtual machines, first load"
+              ariaLabel="Virtual machines, first load"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="firstRows()"
-              [trackBy]="byId"
+              [rowId]="byId"
               [loading]="firstLoading()"
-              [pageSize]="4"
+              [paging]="{ pageSize: 4 }"
             />
             <naif-datagrid
-              label="Virtual machines, refreshing"
+              ariaLabel="Virtual machines, refreshing"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="refreshRows()"
-              [trackBy]="byId"
+              [rowId]="byId"
               [loading]="refreshLoading()"
-              [pageSize]="4"
+              [paging]="{ pageSize: 4 }"
             />
           </div>
           <div class="actions">
@@ -459,23 +483,22 @@ const nameOf = (r: Vm) => r.name;
         <ng-template>
           <div class="pair">
             <naif-datagrid
-              label="Virtual machines, none yet"
+              ariaLabel="Virtual machines, none yet"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="[]"
-              [trackBy]="byId"
+              [rowId]="byId"
             />
             <naif-datagrid
-              label="Virtual machines, no match"
+              ariaLabel="Virtual machines, no match"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="exemplars"
-              [trackBy]="byId"
-              searchable
-              searchLabel="Filter virtual machines"
-              [filters]="filters"
-              [(search)]="noMatchSearch"
-              [(filter)]="noMatchFilter"
+              [rowId]="byId"
+              [filtering]="{ quick: true }"
+              [scopes]="filters"
+              [(quickFilter)]="noMatchSearch"
+              [(scope)]="noMatchFilter"
             />
           </div>
         </ng-template>
@@ -484,27 +507,23 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="G"
         heading="Sunucu tarafı"
-        description="1,284 VM: 500'ü aşan grid sıralamayı, filtreyi, aramayı ve sayfayı kendisi yapmaz; verileni gösterir ve her değişiklikte tek bir (query) çıkarır. Sorgular aşağıda yazılır; 'sunucu' 700 ms sonra yanıt verir, o arada çizgi akar."
+        description="1,284 VM, paging.lazy ile: grid sıralamayı, süzgeci, kapsamı ve sayfayı kendisi yapmaz; verilen sayfayı gösterir ve her değişiklikte tek bir (lazyLoad) çıkarır. Sorgular aşağıda yazılır; 'sunucu' 700 ms sonra yanıt verir, o arada çizgi akar. lazy yazılmasa da 500'ü aşan veri, sayfa (lazyLoad) dinliyorsa sunucuya geçer."
       >
         <ng-template>
           <naif-datagrid
-            label="Virtual machines in DC2"
+            ariaLabel="Virtual machines in DC2"
             noun="virtual machines"
-            mode="server"
             [columns]="smallColumns"
             [rows]="serverRows()"
-            [total]="serverTotal()"
-            [trackBy]="byId"
+            [rowId]="byId"
             [loading]="serverLoading()"
-            searchable
-            searchLabel="Filter virtual machines"
-            searchPlaceholder="Filter by name or host"
-            [filters]="serverFilters"
-            [(sort)]="serverSort"
-            [pageSize]="8"
-            (query)="onQuery($event)"
+            [filtering]="{ quick: true }"
+            [scopes]="serverFilters"
+            [columnState]="{ sortKey: 'name', sortDir: 'asc' }"
+            [paging]="{ pageSize: 8, lazy: true, total: serverTotal() }"
+            (lazyLoad)="onLazyLoad($event)"
           >
-            <ng-template naifDatagridCell="state" let-r>
+            <ng-template naifCell="state" let-r>
               <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
             </ng-template>
           </naif-datagrid>
@@ -525,17 +544,17 @@ const nameOf = (r: Vm) => r.name;
       >
         <ng-template>
           <naif-datagrid
-            label="Row states"
+            ariaLabel="Row states"
             [columns]="stateColumns"
             [rows]="stateRows"
-            [trackBy]="byId"
-            selectable
-            activatable
-            [selection]="stateSelection"
+            [rowId]="byId"
+            [selection]="{ enabled: true }"
+            interactionMode="grid"
+            [selectedIds]="stateSelection"
             [rowState]="rowState"
             [rowTone]="rowTone"
           >
-            <ng-template naifDatagridCell="state" let-r>
+            <ng-template naifCell="state" let-r>
               <naif-status
                 [state]="statusOf(r)"
                 [stale]="!!r.stale"
@@ -554,17 +573,17 @@ const nameOf = (r: Vm) => r.name;
       >
         <ng-template>
           <naif-datagrid
-            label="Virtual machines, live"
+            ariaLabel="Virtual machines, live"
             noun="virtual machines"
-            density="compact"
+            compact
             [columns]="liveColumns"
             [rows]="liveRows()"
-            [trackBy]="byId"
-            selectable
-            [(selection)]="liveSelection"
-            [(sort)]="liveSort"
+            [rowId]="byId"
+            [selection]="{ enabled: true }"
+            [(selectedIds)]="liveSelection"
+            [columnState]="{ sortKey: 'cpu', sortDir: 'desc' }"
           >
-            <ng-template naifDatagridCell="state" let-r>
+            <ng-template naifCell="state" let-r>
               <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
             </ng-template>
           </naif-datagrid>
@@ -585,13 +604,12 @@ const nameOf = (r: Vm) => r.name;
         <ng-template>
           <div class="tasks">
             <naif-datagrid
-              label="Recent tasks"
+              ariaLabel="Recent tasks"
               noun="tasks"
-              density="compact"
+              compact
               verticalAlign="top"
               [columns]="taskColumns"
               [rows]="tasks"
-              [tools]="false"
             />
           </div>
         </ng-template>
@@ -605,33 +623,33 @@ const nameOf = (r: Vm) => r.name;
         <ng-template>
           <div class="failures">
             <naif-datagrid
-              label="Virtual machines, first read failed"
+              ariaLabel="Virtual machines, first read failed"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="[]"
               [problem]="failedFirst"
             />
             <naif-datagrid
-              label="Virtual machines, refresh failed"
+              ariaLabel="Virtual machines, refresh failed"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="problemRows"
-              [trackBy]="byId"
+              [rowId]="byId"
               [problem]="failedRefresh"
             >
-              <ng-template naifDatagridCell="state" let-r>
+              <ng-template naifCell="state" let-r>
                 <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
               </ng-template>
             </naif-datagrid>
             <naif-datagrid
-              label="Virtual machines, partial answer"
+              ariaLabel="Virtual machines, partial answer"
               noun="virtual machines"
               [columns]="smallColumns"
               [rows]="problemRows"
-              [trackBy]="byId"
+              [rowId]="byId"
               [problem]="partial"
             >
-              <ng-template naifDatagridCell="state" let-r>
+              <ng-template naifCell="state" let-r>
                 <naif-status [state]="statusOf(r)">{{ r.state }}</naif-status>
               </ng-template>
             </naif-datagrid>
@@ -639,31 +657,288 @@ const nameOf = (r: Vm) => r.name;
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="L"
+        heading="Satır ayrıntısı ve panel"
+        description="Üstte expandable: satırın başındaki ok naifRowDetail şablonunu satırın altında, tablonun genişliğinde açar. Altta pane: satıra tıklamak ayrıntıyı aynı kâğıtta yandaki panelde açar; liste keepInPane kolonlarına daralır, ↑ ↓ satırı değiştirir, Esc paneli kapatır. Panelin başlığı satırın adıdır, yanındaki söz naifDetailPaneMeta'dan gelir; açık satır [(activeRowId)] ile tutulur. Dar bir kâğıtta panel listenin yerini alır, geri düğmesiyle döner."
+      >
+        <ng-template>
+          <div class="stack">
+            <naif-datagrid
+              ariaLabel="Virtual machines, expandable"
+              noun="virtual machines"
+              compact
+              expandable
+              [columns]="smallColumns"
+              [rows]="detailRows"
+              rowId="id"
+            >
+              <ng-template naifRowDetail let-r>
+                <dl class="facts" lang="en">
+                  <div>
+                    <dt>Operating system</dt>
+                    <dd>{{ r.os }}</dd>
+                  </div>
+                  <div>
+                    <dt>vCPU</dt>
+                    <dd>{{ r.vcpu }}</dd>
+                  </div>
+                  <div>
+                    <dt>Memory</dt>
+                    <dd>{{ r.memory }} <span class="unit">GB</span></dd>
+                  </div>
+                  <div>
+                    <dt>Provisioned</dt>
+                    @let p = size(r.provisioned);
+                    <dd>
+                      {{ p.value }} <span class="unit">{{ p.unit }}</span>
+                    </dd>
+                  </div>
+                </dl>
+              </ng-template>
+            </naif-datagrid>
+            <naif-datagrid
+              ariaLabel="Virtual machines, with a detail pane"
+              noun="virtual machines"
+              compact
+              [columns]="paneColumns"
+              [rows]="exemplars"
+              rowId="id"
+              [pane]="{ listWidth: '280px' }"
+              [(activeRowId)]="paneId"
+            >
+              <span naifDetailPaneMeta>{{ paneRow()?.host ?? 'Not placed' }}</span>
+              <ng-template naifRowDetail let-r>
+                <dl class="facts" lang="en">
+                  <div>
+                    <dt>Operating system</dt>
+                    <dd>{{ r.os }}</dd>
+                  </div>
+                  <div>
+                    <dt>State</dt>
+                    <dd>{{ r.state }}</dd>
+                  </div>
+                  <div>
+                    <dt>vCPU</dt>
+                    <dd>{{ r.vcpu }}</dd>
+                  </div>
+                  <div>
+                    <dt>Memory</dt>
+                    <dd>{{ r.memory }} <span class="unit">GB</span></dd>
+                  </div>
+                  <div>
+                    <dt>Used</dt>
+                    @let u = size(r.used);
+                    <dd>
+                      {{ u.value }} <span class="unit">{{ u.unit }}</span>
+                    </dd>
+                  </div>
+                </dl>
+              </ng-template>
+            </naif-datagrid>
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="M"
+        heading="Gruplar ve ağaç"
+        description="Üstte grouping.by: satırlar duruma göre katlanan başlıklar altında, groups dizisinin sırasıyla. Başlık durumu renkle söyler, sayıyı ve notu yazar; Off başta katlı (collapsed), [(collapsedGroups)] neyin katlı olduğunu tutar. groupSelect ile başlıktaki kutu grubun tümünü seçer. Altta grouping.childrenKey: host'lar ve üstlerindeki VM'ler bir ağaçtır (treegrid); ← katlar, → açar."
+      >
+        <ng-template>
+          <div class="stack">
+            <naif-datagrid
+              ariaLabel="Virtual machines by state"
+              noun="virtual machines"
+              compact
+              [columns]="smallColumns"
+              [rows]="exemplars"
+              rowId="id"
+              [grouping]="byState"
+              [(collapsedGroups)]="folded"
+              [selection]="{ enabled: true, groupSelect: true }"
+              [(selectedIds)]="groupPicked"
+            />
+            <naif-datagrid
+              ariaLabel="Hosts and their virtual machines"
+              noun="hosts"
+              compact
+              [columns]="treeColumns"
+              [rows]="placement"
+              rowId="id"
+              [grouping]="{ childrenKey: 'children' }"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="N"
+        heading="Yerinde düzenleme"
+        description="editable kolonlar: çift tık, Enter ya da F2 düzenleyiciyi açar; Enter ya da çıkmak yazar, Esc bırakır. Ad serbest metin, host bir seçim, vCPU ve bellek sınırlı sayıdır. editHint hücrede kalemi gösterir. Grid satırı kendisi değiştirmez: (cellEdit) değeri, türlenmiş değeri ve öncekini verir, sayfa satırı yeniler. Ok tuşları düzenlenebilir hücreler arasında gezer."
+      >
+        <ng-template>
+          <naif-datagrid
+            ariaLabel="Virtual machines, editable"
+            noun="virtual machines"
+            compact
+            editHint
+            [columns]="editColumns"
+            [rows]="editRows()"
+            rowId="id"
+            (cellEdit)="onEdit($event)"
+          />
+          <p class="log" aria-live="polite">
+            <span class="log__key" lang="tr">Son değişiklik</span>
+            <span class="mono">{{ lastEdit() }}</span>
+          </p>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="O"
+        heading="Kolon araçları ve dışa aktarma"
+        description="caption tablonun adıdır, başlığın üstünde yazar. Başlıktaki süzgeç düğmesi kolonu süzer: State bir küme (filterOptions), Host metin; [(filters)] ikisini tutar. resizable kolon kenarını sürükletir (klavyede ← →), reorderable başlığı taşıtır; columnChooser kolon seçiciyi koyar, state.sync yenile düğmesini. Araç çubuğundaki eylemler ve söz sayfanındır (naifDatagridActionBar, naifDatagridActionBarCaption): CSV ve XLSX süzülmüş, sıralı satırların tümünü indirir."
+      >
+        <ng-template>
+          <naif-datagrid
+            #tools
+            caption="Virtual machines on DC2.TnD.CL.01"
+            noun="virtual machines"
+            [columns]="toolColumns"
+            [rows]="fleet"
+            [rowId]="byId"
+            [paging]="{ pageSize: 8 }"
+            [(filters)]="toolFilters"
+            [(columnState)]="toolState"
+            columnChooser
+            resizable
+            reorderable
+            [state]="{ sync: true }"
+            (syncChange)="toolsSaid('Refresh')"
+          >
+            <span naifDatagridActionBarCaption>Updated every 30 s</span>
+            <span naifDatagridActionBar class="bar">
+              <button
+                naif-button
+                icon="csv"
+                (click)="tools.downloadCSV('virtual-machines.csv'); toolsSaid('CSV')"
+              >
+                CSV
+              </button>
+              <button
+                naif-button
+                icon="download"
+                (click)="tools.downloadXLSX('virtual-machines.xlsx'); toolsSaid('XLSX')"
+              >
+                XLSX
+              </button>
+            </span>
+          </naif-datagrid>
+          <p class="log" aria-live="polite">
+            <span class="log__key" lang="tr">Son eylem</span>
+            <span class="mono">{{ toolsLast() }}</span>
+          </p>
+        </ng-template>
+      </app-demo>
+
+      <app-demo
+        letter="P"
+        heading="Çok satır"
+        description="Üstte virtual: 1,284 satırın yalnız görünenleri çizilir, kaydırdıkça yerleri değişir; tablo aria-rowcount ile tümünü, her satır aria-rowindex ile yerini söyler. paging.lazy: false veriyi tarayıcıda tutar. Tek seçim radio'dur, [(selectedId)] seçileni tutar. Altta paging.mode 'more': alt banttaki düğme 25 satır daha ister (loadMore), 100'e kadar; gelene kadar çizgi akar."
+      >
+        <ng-template>
+          <div class="stack">
+            <div>
+              <naif-datagrid
+                ariaLabel="Virtual desktops in DC2"
+                noun="virtual machines"
+                compact
+                [columns]="smallColumns"
+                [rows]="far"
+                [rowId]="byId"
+                [virtual]="{ viewportHeight: 360 }"
+                [paging]="{ lazy: false }"
+                [selection]="{ mode: 'single' }"
+                [(selectedId)]="picked"
+              />
+              <p class="log" aria-live="polite">
+                <span class="log__key" lang="tr">Seçili</span>
+                <span class="mono">{{ picked() ?? '—' }}</span>
+              </p>
+            </div>
+            <naif-datagrid
+              ariaLabel="Virtual machines, in slices"
+              noun="virtual machines"
+              compact
+              [columns]="smallColumns"
+              [rows]="moreRows()"
+              [rowId]="byId"
+              [paging]="morePaging()"
+              (loadMore)="onMore()"
+            />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifDatagrid"
         [rows]="[
-          ['naif-datagrid', 'component<T>', '—', 'Sheet + beş katman; gerçek table'],
+          [
+            'naif-datagrid',
+            'component<T>',
+            '—',
+            'Sheet + beş katman; gerçek table; UIStruct strct-datagrid',
+          ],
           [
             'columns',
             'NaifDatagridColumn<T>[]',
             '[]',
-            'key, label, group, align, numeric, mono, width, sortable, value, format, unit, sub, strong, tone, meter, threshold, separated, wrap, hideable, labelHidden, compare',
+            'key, label, sortable, align, width, resizable, sticky, filterable, filterOptions, editable, editor, editorOptions, editorMin, editorMax, editorStep, sortValue, comparator, exportValue, keepInPane, hidden, mono, muted, numeric, emptyText, emptyLabel, descriptionKey; Naif: group, value, format, unit, description, strong, tone, meter, threshold, separated, wrap, hideable, labelHidden',
           ],
           [
-            'rows / trackBy',
-            'T[] / (row) => id',
-            '[] / row.id',
-            'İstemcide hepsi, sunucuda o sayfa; seçim ve odak kimlikle',
+            'rows / rowId',
+            'T[] / string | (row) => id | null',
+            '[] / null',
+            'null: satırın kendisi. İstemcide hepsi, sunucuda o sayfa; seçim ve odak kimlikle',
           ],
           ['rowName', '(row) => string', 'ilk kolon', 'Select <ad>, Actions for <ad>'],
-          ['label / labelledby / noun', 'string', '— / — / rows', 'Tablonun adı; Loading <noun>…'],
           [
-            'selectable',
+            'caption / ariaLabel / ariaLabelledby / noun',
+            'string',
+            '— / — / — / rows',
+            'Tablonun adı; Loading <noun>…',
+          ],
+          [
+            'labels',
+            'Partial<NaifDatagridLabels>',
+            'NaifText',
+            'Grid’in sözleri; provideNaifDatagridText',
+          ],
+          [
+            'compact / densityToggle',
             'boolean',
             'false',
-            'Satır checkbox’ı, başlıkta sayfanın tümü (indeterminate)',
+            'data-naif-density (K-15); araç çubuğunda yoğunluk düğmesi',
           ],
-          ['[(selection)]', 'ReadonlySet<id>', '∅', '(selectionChange)'],
+          [
+            'singleLine / emptyText / toolbarSize',
+            'boolean / string / sm | md | lg',
+            'false / — / —',
+            'Sarılan kolon tek satırda; boş hücrenin ve boş tablonun sözü; arama alanının boyu',
+          ],
+          [
+            'selection',
+            '{ enabled, mode, column, rowSelectable, groupSelect, initial }',
+            '{}',
+            'multiple: checkbox, başlıkta sayfanın tümü (indeterminate); single: radio',
+          ],
+          [
+            '[(selectedIds)] / [(selectedId)]',
+            'unknown[] | null / unknown',
+            'null',
+            '(selectionChange): T[]',
+          ],
           [
             'bulkActions / (bulkAction)',
             '{ id, label, tone?, disabledReason? }[]',
@@ -671,32 +946,70 @@ const nameOf = (r: Vm) => r.name;
             'Seçim bandında; { id, ids }',
           ],
           [
-            'searchable / [(search)]',
-            'boolean / string',
-            'false / —',
-            '260 px arama; Esc temizler',
+            'filtering / [(quickFilter)] / [(filters)]',
+            '{ quick, fields, align } / string / Record',
+            '{} / — / {}',
+            '260 px arama, Esc temizler; başlıkta kolon süzgeci',
           ],
-          ['searchLabel / searchPlaceholder', 'string', 'Filter / —', ''],
           [
-            'filters / [(filter)]',
+            'scopes / [(scope)] / scopeAriaLabel',
             '{ id, label, count?, tone?, predicate? }[]',
             '[]',
-            'Sayaçlı segmented; sorunlu filtre durum renginde',
+            'Sayaçlı segmented; sorunlu kapsam durum renginde',
           ],
           [
-            'tools / [(hiddenColumns)]',
-            'boolean / string[]',
-            'true / []',
-            'Kolonlar menüsü ve yoğunluk düğmesi',
+            '[(columnState)]',
+            '{ widths, hidden, order, sortKey, sortDir }',
+            'null',
+            'th içinde native sıralama butonu, aria-sort; gizli kolonlar, genişlik, sıra',
           ],
-          ['[(density)]', 'comfortable | compact', 'sayfanınki', 'data-naif-density (K-15)'],
-          ['[(sort)]', '{ key, dir } | null', 'null', 'th içinde native buton; aria-sort'],
-          ['[(page)] / pageSize', 'number', '1 / 0', '0: sayfa yok, alt bant yok'],
           [
-            'mode / total / (query)',
-            'auto | client | server',
-            'auto',
-            '500 satırın ötesinde { sort, filter, search, page, pageSize }',
+            'columnChooser / resizable / reorderable',
+            'boolean',
+            'false',
+            'Kolon seçici; kenar tutamağı (← →); başlığı taşıma',
+          ],
+          [
+            'state / (syncChange)',
+            '{ key, sync }',
+            '{}',
+            'key: columnState localStorage’da; sync: yenile düğmesi',
+          ],
+          [
+            'paging / [(page)]',
+            'pages | more | { mode, pageSize, hasMore, loadingMore, moreTotal, lazy, total }',
+            'pages / 1',
+            'pageSize 0: sayfa yok, alt bant yok',
+          ],
+          [
+            '(lazyLoad) / (loadMore)',
+            '{ page, pageSize, sortKey, sortDir, filters, quickFilter, scope }',
+            '—',
+            'lazy ya da 500 satırın ötesi dinlenince sunucuda',
+          ],
+          [
+            'virtual',
+            'boolean | { viewportHeight, rowHeight }',
+            'false',
+            'Yalnız görünen satırlar; aria-rowcount, aria-rowindex',
+          ],
+          [
+            'expandable / pane / [(activeRowId)]',
+            'boolean / boolean | { listWidth, takeoverWidth } / unknown',
+            'false / false / null',
+            'naifRowDetail satırın altında ya da yandaki panelde',
+          ],
+          [
+            'grouping / [(collapsedGroups)]',
+            '{ by, groups, showEmpty, childrenKey }',
+            '{}',
+            'Katlanan grup başlığı; childrenKey: ağaç (treegrid)',
+          ],
+          [
+            'editHint / (cellEdit)',
+            'boolean / { row, column, value, typedValue, previous }',
+            'false',
+            'editable hücrede düzenleyici; grid satırı değiştirmez',
           ],
           [
             'loading',
@@ -705,24 +1018,24 @@ const nameOf = (r: Vm) => r.name;
             '400 ms sonra çizgi; ilk yüklemede Loading…, sonra Refreshing…',
           ],
           [
-            'problem · (retry)',
-            'NaifProblem | null',
+            'error / problem · (retry)',
+            'string | null / NaifProblem | null',
             'null',
             'error: satır yoksa yerinde hata; varsa gri satırlar + as of + Retry now. partial: uyarı satırı',
           ],
           [
-            'fixedHeader / maxHeight',
-            'boolean | auto / string',
-            'auto / 20 satır',
-            '20 satırı aşınca sticky başlık',
+            'fixedHeader / maxHeight / fillMin',
+            'boolean | auto / number | fill | string | null / number',
+            'auto / 20 satır / 280',
+            '20 satırı aşınca sticky başlık; fill: kalan yer; provideNaifDatagridDefaults',
           ],
           ['minWidth', 'string', 'max-content', 'Tablonun kendi min-width’i'],
-          ['verticalAlign', 'middle | top', 'middle', 'top: ledger'],
+          ['verticalAlign / sortMark', 'middle | top / boolean', 'middle / true', 'top: ledger'],
           [
-            'groupBy',
-            '(row) => { key, label, meta? }',
+            'sections',
+            '(row) => { key, title, description? }',
             '—',
-            'Tabloyu kesen grup satırı (scope=rowgroup)',
+            'Tabloyu kesen bölüm satırı (scope=rowgroup)',
           ],
           [
             'rowTone / rowState',
@@ -731,22 +1044,36 @@ const nameOf = (r: Vm) => r.name;
             'Satırın tonu; belge için sabit hâl',
           ],
           [
-            'activatable / (rowActivate)',
-            'boolean / T',
-            'false',
-            'Satır odak alır: ↑ ↓ Home End, Enter, Space seçer',
+            'interactionMode / (rowActivate)',
+            'table | grid / T',
+            'table',
+            'grid: satır odak alır: ↑ ↓ Home End, Enter, Space seçer',
+          ],
+          ['flush', 'boolean', 'false', 'Başka bir kâğıdın içinde çerçevesiz'],
+          [
+            'toCSV() / toXLSX() / downloadCSV() / downloadXLSX()',
+            'string / Uint8Array / void',
+            '—',
+            'Görünen kolonlar, süzülmüş ve sıralı tüm satırlar; formül gibi başlayan hücre kaçırılır',
           ],
           [
-            'framed / actionsLabel',
-            'boolean / string',
-            'true / Actions',
-            'Başka bir kâğıdın içinde çerçevesiz',
-          ],
-          [
-            'ng-template naifDatagridCell=&quot;key&quot;',
-            'let-row, value, column, selected, tone',
+            'ng-template naifCell=&quot;key&quot;',
+            'let-row, value, column',
             '—',
             'Hücrenin içi; padding ve ton grid’de kalır',
+          ],
+          ['ng-template naifRowDetail', 'let-row', '—', 'Satırın altında ya da panelde ayrıntı'],
+          [
+            '[naifDetailPaneTitle] / [naifDetailPaneMeta] / [naifDetailPaneActions]',
+            'directive',
+            '—',
+            'Panel başlığı, yanındaki söz, eylemleri',
+          ],
+          [
+            'ng-template naifGroupHeader',
+            'let-group, count',
+            '—',
+            'Grup başlığının içi; katlama grid’de',
           ],
           [
             'ng-template naifDatagridRowAction',
@@ -760,13 +1087,14 @@ const nameOf = (r: Vm) => r.name;
             '—',
             'empty | no-match; içine naif-state (§19)',
           ],
-          ['ng-template naifDatagridGroup', 'let-group, rows', '—', 'Grup satırının sözleri'],
+          ['ng-template naifDatagridSection', 'let-section, rows', '—', 'Bölüm satırının sözleri'],
           [
-            '[naifDatagridToolbar] / [naifDatagridToolbarEnd]',
+            '[naifDatagridActionBar] / [naifDatagridActionBarCaption]',
             'directive',
             '—',
-            'Araç çubuğunun başı / sonu',
+            'Araç çubuğunda sayfanın eylemleri ve sözü',
           ],
+          ['[naifDatagridToolbarEnd]', 'directive', '—', 'Araç çubuğunun sonu'],
           ['[naifDatagridFooter]', 'directive', '—', 'Alt bantta aralıktan sonra'],
           ['naif-loading-line', 'component', '—', 'active, label, delayed; role=progressbar'],
           ['naifCapacity(bytes)', 'function', '—', '1024 tabanı: { value: 147, unit: GB }'],
@@ -817,9 +1145,33 @@ const nameOf = (r: Vm) => r.name;
       .tasks {
         max-width: 600px;
       }
-      .failures {
+      .failures,
+      .stack {
         display: grid;
         gap: 24px;
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 16px 24px;
+        margin: 0;
+      }
+      .facts dt {
+        font: var(--nf-type-label);
+        letter-spacing: var(--nf-type-label-tracking);
+        text-transform: uppercase;
+        color: var(--nf-text-tertiary);
+      }
+      .facts dd {
+        margin: 2px 0 0;
+      }
+      .unit {
+        color: var(--nf-text-tertiary);
+        font-weight: 400;
+      }
+      .bar {
+        display: inline-flex;
+        gap: 8px;
       }
       .queries {
         margin: 14px 0 0;
@@ -857,11 +1209,12 @@ export class DatagridSection {
   protected readonly nameOf = nameOf;
 
   // A · the fleet
-  protected readonly selected = signal<ReadonlySet<NaifDatagridId>>(
-    new Set(['jump-adm-02', 'mq-prd-01']),
-  );
-  protected readonly sort = signal<NaifDatagridSort | null>({ key: 'name', dir: 'asc' });
-  protected readonly hidden = signal<readonly string[]>(['provisioned']);
+  protected readonly selected = signal<readonly unknown[] | null>(['jump-adm-02', 'mq-prd-01']);
+  protected readonly fleetState = signal<NaifDatagridColumnState | null>({
+    sortKey: 'name',
+    sortDir: 'asc',
+    hidden: ['provisioned'],
+  });
   /** A row's menu opens under its ⋯, at the end: the button stands at the sheet's edge. */
   protected readonly menuAt: NaifPlacement = { side: 'below', align: 'end' };
   protected readonly last = signal('—');
@@ -885,11 +1238,10 @@ export class DatagridSection {
     { key: 'used', label: 'Used', group: 'Storage', numeric: true, format: capacity },
   ];
   protected readonly groupRows = EXEMPLARS.slice(1, 5);
-  protected readonly groupSelection = new Set<NaifDatagridId>(['jump-adm-02']);
+  protected readonly groupSelection: readonly unknown[] = ['jump-adm-02'];
 
   // D · the held header
   protected readonly tallRows = FLEET.slice(0, 40);
-  protected readonly tallSort = signal<NaifDatagridSort | null>(null);
 
   // J · the wrapped column
   protected readonly taskColumns: NaifDatagridColumn<Task>[] = [
@@ -961,14 +1313,13 @@ export class DatagridSection {
   protected readonly noMatchFilter = signal<string | null>('running');
 
   // G · the server
-  private readonly far: Vm[] = [...EXEMPLARS, ...pool(1276, 'VDI-DC2', 140, 31)];
-  protected readonly serverFilters: NaifDatagridFilter<Vm>[] = FILTERS.map((f) => ({
+  protected readonly far: Vm[] = [...EXEMPLARS, ...pool(1276, 'VDI-DC2', 140, 31)];
+  protected readonly serverFilters: NaifDatagridScope<Vm>[] = FILTERS.map((f) => ({
     id: f.id,
     label: f.label,
     tone: f.tone,
     count: f.predicate ? this.far.filter(f.predicate).length : this.far.length,
   }));
-  protected readonly serverSort = signal<NaifDatagridSort | null>({ key: 'name', dir: 'asc' });
   protected readonly serverRows = signal<Vm[]>([]);
   protected readonly serverTotal = signal<number | null>(this.far.length);
   protected readonly serverLoading = signal(false);
@@ -976,21 +1327,27 @@ export class DatagridSection {
   private serverTimer: ReturnType<typeof setTimeout> | null = null;
   private queryNo = 0;
 
-  protected onQuery(q: NaifDatagridQuery): void {
-    const text = `{ sort: ${q.sort ? `${q.sort.key} ${q.sort.dir}` : 'none'}, filter: ${q.filter}, search: "${q.search}", page: ${q.page}, pageSize: ${q.pageSize} }`;
+  protected onLazyLoad(q: NaifDatagridLazyState): void {
+    const sort = q.sortKey ? `${q.sortKey} ${q.sortDir}` : 'none';
+    const text = `{ page: ${q.page}, pageSize: ${q.pageSize}, sort: ${sort}, scope: ${q.scope ?? 'all'}, quickFilter: "${q.quickFilter}" }`;
     const at = `#${++this.queryNo}`;
     this.queries.update((list) => [{ at, text }, ...list].slice(0, 4));
     this.serverLoading.set(true);
     if (this.serverTimer) clearTimeout(this.serverTimer);
     this.serverTimer = setTimeout(() => {
-      const filter = FILTERS.find((f) => f.id === q.filter)?.predicate;
-      const words = q.search.trim().toLowerCase();
+      const filter = FILTERS.find((f) => f.id === q.scope)?.predicate;
+      const words = q.quickFilter.trim().toLowerCase();
       const matched = this.far.filter(
         (r) =>
           (!filter || filter(r)) &&
           (!words || `${r.name} ${r.host ?? ''}`.toLowerCase().includes(words)),
       );
-      const sorted = naifDatagridSort(matched, q.sort, this.smallColumns, this.collator);
+      const sorted = naifDatagridSort(
+        matched,
+        q.sortKey ? { key: q.sortKey, dir: q.sortDir } : null,
+        this.smallColumns,
+        this.collator,
+      );
       const start = (q.page - 1) * q.pageSize;
       this.serverRows.set(sorted.slice(start, start + q.pageSize));
       this.serverTotal.set(matched.length);
@@ -1024,7 +1381,7 @@ export class DatagridSection {
     since: new Date(Date.UTC(2026, 11, 1, 10, 40)),
   };
   protected readonly stateColumns: NaifDatagridColumn<Vm>[] = [
-    { key: 'name', label: 'Name', strong: true, sub: (r) => r.shown ?? null },
+    { key: 'name', label: 'Name', strong: true, description: (r) => r.shown ?? null },
     { key: 'state', label: 'State' },
     { key: 'host', label: 'Host', mono: true },
     { key: 'cpu', label: 'CPU', meter: true, threshold: 70 },
@@ -1056,7 +1413,7 @@ export class DatagridSection {
       shown: 'stale',
     },
   ];
-  protected readonly stateSelection = new Set<NaifDatagridId>(['jump-adm-02', 'rpt-prd-02']);
+  protected readonly stateSelection: readonly unknown[] = ['jump-adm-02', 'rpt-prd-02'];
   protected readonly rowState = (r: Vm) =>
     r.shown === 'hover' || r.shown === 'selected · hover'
       ? 'hover'
@@ -1076,8 +1433,7 @@ export class DatagridSection {
   protected readonly liveRows = signal<Vm[]>(
     FLEET.filter((r) => r.state === 'Running').slice(0, 12),
   );
-  protected readonly liveSelection = signal<ReadonlySet<NaifDatagridId>>(new Set(['sql-prd-01']));
-  protected readonly liveSort = signal<NaifDatagridSort | null>({ key: 'cpu', dir: 'desc' });
+  protected readonly liveSelection = signal<readonly unknown[] | null>(['sql-prd-01']);
   protected readonly ticks = signal(0);
   private liveTimer: ReturnType<typeof setInterval> | null = null;
   protected readonly ticking = computed(() => this.liveOn());
@@ -1104,11 +1460,154 @@ export class DatagridSection {
     }, 1000);
   }
 
+  // L · a row's detail, under it and beside the list
+  protected readonly detailRows = EXEMPLARS.slice(1, 5);
+  protected readonly paneColumns: NaifDatagridColumn<Vm>[] = [
+    { key: 'name', label: 'Name', strong: true, sortable: true, keepInPane: true },
+    { key: 'state', label: 'State', sortable: true, keepInPane: true },
+    { key: 'host', label: 'Host', mono: true, sortable: true },
+    { key: 'cpu', label: 'CPU', meter: true, threshold: 70, sortable: true },
+  ];
+  protected readonly paneId = signal<unknown>('sql-prd-01');
+  protected readonly paneRow = computed(
+    () => EXEMPLARS.find((r) => r.id === this.paneId()) ?? null,
+  );
+  protected size(bytes: number) {
+    return naifCapacity(bytes, 'en');
+  }
+
+  // M · groups, and a tree
+  protected readonly byState: NaifDatagridGrouping = {
+    by: 'state',
+    groups: [
+      { value: 'Running', status: 'success' },
+      { value: 'Saved', status: 'warning', note: 'Memory saved to disk' },
+      { value: 'Off', note: 'Not placed on a host', collapsed: true },
+    ],
+  };
+  protected readonly folded = signal<readonly unknown[]>([]);
+  protected readonly groupPicked = signal<readonly unknown[] | null>([]);
+  protected readonly treeColumns: NaifDatagridColumn<Placed>[] = [
+    { key: 'name', label: 'Name', strong: true, description: (r) => r.kind },
+    { key: 'cpu', label: 'CPU', meter: true, threshold: 70 },
+    { key: 'memory', label: 'Memory', numeric: true, unit: 'GB' },
+  ];
+  protected readonly placement: Placed[] = HOSTS.map((host) => {
+    const placed = EXEMPLARS.filter((v) => v.host === host);
+    const busy = placed.filter((v) => v.cpu !== null).map((v) => v.cpu as number);
+    return {
+      id: host.toLowerCase(),
+      name: host,
+      kind: `Host · ${placed.length} ${placed.length === 1 ? 'VM' : 'VMs'}`,
+      cpu: busy.length ? Math.round(busy.reduce((a, b) => a + b, 0) / busy.length) : null,
+      memory: placed.reduce((sum, v) => sum + v.memory, 0),
+      children: placed.map((v) => ({
+        id: v.id,
+        name: v.name,
+        kind: v.os,
+        cpu: v.cpu,
+        memory: v.memory,
+      })),
+    };
+  });
+
+  // N · edited in place
+  protected readonly editColumns: NaifDatagridColumn<Vm>[] = [
+    { key: 'name', label: 'Name', strong: true, editable: true },
+    {
+      key: 'host',
+      label: 'Host',
+      mono: true,
+      editable: true,
+      editor: 'select',
+      editorOptions: HOSTS.map((h) => ({ value: h, label: h })),
+    },
+    {
+      key: 'vcpu',
+      label: 'vCPU',
+      numeric: true,
+      editable: true,
+      editor: 'number',
+      editorMin: 1,
+      editorMax: 64,
+    },
+    {
+      key: 'memory',
+      label: 'Memory',
+      numeric: true,
+      unit: 'GB',
+      editable: true,
+      editor: 'number',
+      editorMin: 2,
+      editorMax: 512,
+      editorStep: 2,
+    },
+  ];
+  protected readonly editRows = signal<Vm[]>(EXEMPLARS.slice(1, 6));
+  protected readonly lastEdit = signal('—');
+
+  protected onEdit(edit: NaifDatagridCellEdit<Vm>): void {
+    const key = edit.column.key as keyof Vm;
+    this.editRows.update((rows) =>
+      rows.map((r) => (r.id === edit.row.id ? { ...r, [key]: edit.typedValue } : r)),
+    );
+    this.lastEdit.set(
+      `${edit.row.name} · ${edit.column.label} ${String(edit.previous)} → ${String(edit.typedValue)}`,
+    );
+  }
+
+  // O · the column tools, and the export
+  protected readonly toolColumns: NaifDatagridColumn<Vm>[] = [
+    { key: 'name', label: 'Name', strong: true, sortable: true, width: '180px' },
+    { key: 'state', label: 'State', sortable: true, filterOptions: ['Running', 'Off', 'Saved'] },
+    { key: 'host', label: 'Host', mono: true, sortable: true, filterable: true },
+    { key: 'os', label: 'Operating system', sortable: true, hidden: true },
+    { key: 'vcpu', label: 'vCPU', numeric: true, sortable: true },
+    { key: 'memory', label: 'Memory', numeric: true, unit: 'GB', sortable: true },
+    {
+      key: 'used',
+      label: 'Used',
+      numeric: true,
+      format: capacity,
+      sortable: true,
+      exportValue: (r) => r.used,
+    },
+  ];
+  protected readonly toolFilters = signal<NaifDatagridFilters>({});
+  protected readonly toolState = signal<NaifDatagridColumnState | null>(null);
+  protected readonly toolsLast = signal('—');
+
+  protected toolsSaid(what: string): void {
+    this.toolsLast.set(what);
+  }
+
+  // P · many rows
+  protected readonly picked = signal<unknown>('sql-prd-01');
+  protected readonly moreRows = signal<Vm[]>(FLEET.slice(0, 25));
+  protected readonly moreLoading = signal(false);
+  protected readonly morePaging = computed<NaifDatagridPaging>(() => ({
+    mode: 'more',
+    hasMore: this.moreRows().length < 100,
+    loadingMore: this.moreLoading(),
+    moreTotal: 100,
+  }));
+  private moreTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected onMore(): void {
+    if (this.moreLoading()) return;
+    this.moreLoading.set(true);
+    this.moreTimer = setTimeout(() => {
+      this.moreRows.update((rows) => FLEET.slice(0, Math.min(100, rows.length + 25)));
+      this.moreLoading.set(false);
+    }, 700);
+  }
+
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       for (const t of this.timers) clearTimeout(t);
       if (this.serverTimer) clearTimeout(this.serverTimer);
       if (this.liveTimer) clearInterval(this.liveTimer);
+      if (this.moreTimer) clearTimeout(this.moreTimer);
     });
     this.replay();
   }

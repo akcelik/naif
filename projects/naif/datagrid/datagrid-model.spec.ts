@@ -80,12 +80,26 @@ describe('datagrid model', () => {
     ]);
   });
 
-  it('sorts by a column’s own compare when it has one', () => {
+  it('sorts by a column’s own comparator when it has one, over its sortValue', () => {
     const byLength: NaifDatagridColumn<Row>[] = [
-      { key: 'name', label: 'Name', compare: (a, b) => a.name.length - b.name.length },
+      {
+        key: 'name',
+        label: 'Name',
+        sortValue: (r) => r.id,
+        comparator: (a, b) => a.name.length - b.name.length,
+      },
     ];
     expect(ids(naifDatagridSort(rows, { key: 'name', dir: 'desc' }, byLength, collator))).toEqual([
       1, 2, 3, 4,
+    ]);
+  });
+
+  it('sorts by a column’s sortValue in place of its value', () => {
+    const bySize: NaifDatagridColumn<Row>[] = [
+      { key: 'name', label: 'Name', sortValue: (r) => -r.id },
+    ];
+    expect(ids(naifDatagridSort(rows, { key: 'name', dir: 'asc' }, bySize, collator))).toEqual([
+      4, 3, 2, 1,
     ]);
   });
 
@@ -100,18 +114,18 @@ describe('datagrid model', () => {
     expect(kept[0].cpu, 'the new value').toBe(2);
   });
 
-  it('cuts rows into runs of the same group, in order', () => {
+  it('cuts rows into runs of the same section, in order', () => {
     const day = (r: Row) =>
       r.id < 3
-        ? { key: 'today', label: 'Today' }
-        : { key: 'y', label: 'Yesterday', meta: '30 Nov' };
+        ? { key: 'today', title: 'Today' }
+        : { key: 'y', title: 'Yesterday', description: '30 Nov' };
     const runs = naifDatagridSegments(rows, day);
     expect(runs.map((s) => [s.key, ids(s.rows)])).toEqual([
       ['g:today', [1, 2]],
       ['g:y', [3, 4]],
     ]);
-    expect(runs[1].group?.meta).toBe('30 Nov');
-    expect(naifDatagridSegments(rows, null), 'no grouping: one run').toHaveLength(1);
+    expect(runs[1].section?.description).toBe('30 Nov');
+    expect(naifDatagridSegments(rows, null), 'no sections: one run').toHaveLength(1);
     const again = naifDatagridSegments([rows[0], rows[2], rows[1]], day);
     expect(
       again.map((s) => s.key),

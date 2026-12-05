@@ -716,7 +716,7 @@ export const COMPONENTS: Entry[] = [
     phase: '4',
     progress: 'done',
     path: '/datagrid',
-    keys: 'NaifDatagrid NaifDatagridToolbar NaifDatagridRowMenu naif-datagrid table grid tablo',
+    keys: 'NaifDatagrid NaifDatagridActionBar NaifRowDetailDef NaifDatagridRowMenu naif-datagrid strct-datagrid table grid tablo',
   },
   {
     name: 'Ledger',

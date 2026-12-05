@@ -1,12 +1,22 @@
 /*
- * The datagrid's data (spec §12): its columns, filters and actions, and the
- * pure steps the grid runs on the client — read a value, sort, page, group.
- * Kept apart from the component so they can be read, and tested, alone.
+ * The datagrid's vocabulary (spec §12, K-61): UIStruct's columns, feature
+ * objects, the state it keeps and the shapes its outputs carry, under Naif's
+ * prefix — and the pure steps the grid runs on the client (read a value,
+ * sort, keep the order, cut into sections). Kept apart from the component so
+ * they can be read, and tested, alone.
  */
+import { InjectionToken, Provider } from '@angular/core';
 import { ɵnaifIsEmpty as naifIsEmpty } from '@akcelik/naif/core';
 
-/** A row's identity: what selection, focus and live updates hold on to. */
+/** A row's identity as a page writes it: what selection, focus and live updates hold on to. */
 export type NaifDatagridId = string | number;
+
+/**
+ * How the grid finds a row's identity (UIStruct `StrctRowId`): a property
+ * key (`rowId="id"`) or a function. Without one a row is itself — its object.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type NaifRowId<T = any> = string | ((row: T) => unknown);
 
 /**
  * A cell's or a row's tone (spec §9, §12). Colour is state: `watch` and
@@ -31,37 +41,84 @@ export interface NaifDatagridValue {
 }
 
 /**
- * A column (spec §12): `{ key, label, group?, align?, mono?, width?,
- * sortable? }` and what the grid needs to draw its cells without a template.
+ * A column (UIStruct `StrctDatagridColumn`, spec §12). UIStruct's fields
+ * first, then Naif's own way of drawing a cell without a template.
  */
 // The row type defaults to `any` so a column list can be written for rows the
 // grid infers from its `rows`.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface NaifDatagridColumn<T = any> {
-  /** Unique among the columns: the sort key, the template key, and `row[key]` by default. */
+  /** Unique among the columns: the sort key, the template key, and `row[key]`. */
   key: string;
   /** The header word, drawn as a LABEL. */
   label: string;
-  /** Consecutive columns with the same group share a header cell above them (`scope="colgroup"`). */
-  group?: string;
-  /** `end` for numbers (the default for `numeric`), `start` otherwise. */
-  align?: 'start' | 'end';
-  /** A number: right-aligned, tabular, written with `Intl.NumberFormat`; sorts as a number. */
-  numeric?: boolean;
-  /** Host, ID, path: mono 12.5. */
-  mono?: boolean;
-  /** The column's CSS width (`120px`, `22%`), on its `<col>`. */
-  width?: string;
   /** A native button in the header sorts by it; `aria-sort` says how. */
   sortable?: boolean;
-  /** The value: what is sorted, searched and drawn. `row[key]` without it. */
+  /** `end` for numbers (the default for `numeric`), `start` otherwise. */
+  align?: 'start' | 'center' | 'end';
+  /** The column's CSS width (`120px`, `22%`). */
+  width?: string;
+  /** The user may drag this column's edge; the grid's `resizable` by default. */
+  resizable?: boolean;
+  /** Held against sideways scroll. Mark leading columns; give each but the last a px `width`. */
+  sticky?: boolean;
+  /** A filter in the header: contains-text, or the `filterOptions` set. */
+  filterable?: boolean;
+  /** The values a header filter offers as a set of checkboxes (implies `filterable`). */
+  filterOptions?: unknown[];
+  /**
+   * Edited in place: a double-click, Enter or F2 opens the editor; Enter or
+   * leaving commits with `(cellEdit)`, Esc cancels. The grid never changes a
+   * row — the page applies the value and gives the rows back.
+   */
+  editable?: boolean;
+  /** Which editor an `editable` column opens: free text (default), a number, or one of `editorOptions`. */
+  editor?: 'text' | 'number' | 'select';
+  /** What this column sorts by when the cell does not show it ("1.5 TB" by its bytes). Empty sorts last. */
+  sortValue?: (row: T) => unknown;
+  /** The order itself, when a key is not enough. Wins over `sortValue`. */
+  comparator?: (a: T, b: T) => number;
+  /** What an export writes for this column; the stored value without it. */
+  exportValue?: (row: T) => unknown;
+  /** Stays in the list while the detail pane is open; without any, only the first column does. */
+  keepInPane?: boolean;
+  /** Put away until the column chooser brings it; a bound or saved `columnState` wins. */
+  hidden?: boolean;
+  /**
+   * The choices of an `editor: 'select'` column; a function is asked per row.
+   * The option shape is UIStruct's `{ value, label }`.
+   */
+  editorOptions?:
+    | readonly { value: unknown; label: string; disabled?: boolean }[]
+    | ((row: T) => readonly { value: unknown; label: string; disabled?: boolean }[]);
+  /** Bounds and step of an `editor: 'number'` column. */
+  editorMin?: number;
+  editorMax?: number;
+  editorStep?: number;
+  /** Host, ID, path: mono 12.5. */
+  mono?: boolean;
+  /** The column's words a step quieter: `text-secondary`. */
+  muted?: boolean;
+  /** A number: right-aligned, tabular, written with `Intl.NumberFormat`; sorts as a number. */
+  numeric?: boolean;
+  /** Said, quietly, where the value is empty; the grid's "—" without it. */
+  emptyText?: string;
+  /** What a screen reader hears for `emptyText` (the glyph is not a word). */
+  emptyLabel?: string;
+  /** A quiet second line from `row[descriptionKey]` (12 `text-tertiary`). */
+  descriptionKey?: string;
+
+  // ── Naif's own ──
+  /** Consecutive columns with the same group share a header cell above them (`scope="colgroup"`). */
+  group?: string;
+  /** The value: what is drawn, searched and (without `sortValue`) sorted. `row[key]` without it. */
   value?: (row: T) => unknown;
   /** What the cell says; a `{ value, unit }` puts the unit in its own span. Empty says "—". */
   format?: (value: unknown, row: T) => string | NaifDatagridValue | null | undefined;
   /** A unit after every value of the column, in its own span: "GB". */
   unit?: string;
-  /** A second line under the value, 12 `text-tertiary` ("Windows Server 2022"). */
-  sub?: (row: T) => string | null | undefined;
+  /** A second line under the value, worked out from the row (the function form of `descriptionKey`). */
+  description?: (row: T) => string | null | undefined;
   /** The value at 500: the row's name. */
   strong?: boolean;
   /** The cell's own tone; only this cell takes it (a threshold breach). */
@@ -70,25 +127,194 @@ export interface NaifDatagridColumn<T = any> {
   meter?: boolean;
   /** Where the value turns `watch`: the meter's notch. Policy data, from the API. */
   threshold?: number | ((row: T) => number | null | undefined);
-  /** A `line-row` on its left, as the first column of a group has, without a group header. */
+  /** A `line-row` on its start side, as the first column of a group has, without a group header. */
   separated?: boolean;
   /** The value may wrap to more lines (a failed event's explanation). */
   wrap?: boolean;
-  /** Listed in the columns menu. The first column is not, unless it says so. */
+  /** Listed in the column chooser. The first column, the row's header, is not, unless it says so. */
   hideable?: boolean;
   /** The header word for assistive technology only. */
   labelHidden?: boolean;
-  /** Sort by this instead of comparing values. */
-  compare?: (a: T, b: T) => number;
+}
+
+/** Per-column filter state (UIStruct `StrctDatagridFilters`): contains-text, or the checked set. */
+export type NaifDatagridFilters = Record<string, string | unknown[]>;
+
+/** How rows are picked (UIStruct `StrctDatagridSelection`). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface NaifDatagridSelection<T = any> {
+  /** Rows can be picked at all (several, with a checkbox column). */
+  enabled?: boolean;
+  /** `multiple` (a checkbox column) or `single` (a radio group). */
+  mode?: 'none' | 'multiple' | 'single';
+  /** `none` drops the checkbox or radio column: the row itself is the control. */
+  column?: 'auto' | 'none';
+  /** Which rows may be picked; a string is the reason a row cannot. */
+  rowSelectable?: (row: T) => boolean | string;
+  /** A group header's checkbox picks the group's rows. */
+  groupSelect?: boolean;
+  /** Ids picked on first render. */
+  initial?: readonly unknown[] | null;
+}
+
+/** How rows are paged (UIStruct `StrctDatagridPaging`). */
+export interface NaifDatagridPaging {
+  /** Numbered pages, or a "Load more" footer. */
+  mode?: 'pages' | 'more';
+  /** Rows per page; 0 shows every row. */
+  pageSize?: number;
+  /** `more`: there is another slice to ask for. */
+  hasMore?: boolean;
+  /** `more`: the next slice is on its way. */
+  loadingMore?: boolean;
+  /** `more`: how many rows there are in all. */
+  moreTotal?: number | null;
+  /**
+   * The server sorts, filters and pages; the grid asks with `(lazyLoad)`.
+   * Unset, the grid hands them over by itself past 500 rows when the page
+   * listens to `(lazyLoad)` (spec §12, large data); `false` keeps them here.
+   */
+  lazy?: boolean;
+  /** `lazy`: the row count the server reports. */
+  total?: number | null;
+}
+
+/** The detail pane beside the rows (UIStruct `StrctDatagridPane`). */
+export interface NaifDatagridPane {
+  /** Draw the pane. */
+  enabled?: boolean;
+  /** The list's width beside it — a length or a percentage. */
+  listWidth?: string;
+  /** Under this grid width (px) the pane takes the list's place. */
+  takeoverWidth?: number;
+}
+
+/** Virtual scrolling (UIStruct `StrctDatagridVirtual`): an object turns it on. */
+export interface NaifDatagridVirtual {
+  /** Draw only the rows in view. */
+  enabled?: boolean;
+  /** The scrolling viewport's height, px. */
+  viewportHeight?: number;
+  /** One row's height, px; measured when left out. */
+  rowHeight?: number;
+}
+
+/** How rows are grouped (UIStruct `StrctDatagridGrouping`). */
+export interface NaifDatagridGrouping {
+  /** The column whose value groups the rows. */
+  by?: string | null;
+  /** The groups the page declares, in its own order. */
+  groups?: readonly NaifDatagridGroup[] | null;
+  /** Draw a declared group no row landed in. */
+  showEmpty?: boolean;
+  /** The row property that holds child rows (a tree grid). */
+  childrenKey?: string | null;
+}
+
+/** The quick filter (UIStruct `StrctDatagridFiltering`). */
+export interface NaifDatagridFiltering {
+  /** Draw the quick filter field in the toolbar. */
+  quick?: boolean;
+  /** The columns it searches; every column without it. */
+  fields?: string[] | null;
+  /** Which end of the toolbar it sits at. */
+  align?: 'start' | 'end';
+}
+
+/** Remembered state (UIStruct `StrctDatagridState`). */
+export interface NaifDatagridState {
+  /** Storage key: the grid restores and keeps its columns under `naif-dg:<key>`. */
+  key?: string | null;
+  /** Draw the refresh button; it sends `(syncChange)`. */
+  sync?: boolean;
+}
+
+/** What the grid wants loaded on the server (UIStruct `StrctDatagridLazyState`). */
+export interface NaifDatagridLazyState {
+  /** From 1. */
+  page: number;
+  pageSize: number;
+  sortKey: string | null;
+  sortDir: NaifDatagridSortDir;
+  /** The per-column filters (an empty object when none). */
+  filters: NaifDatagridFilters;
+  /** The quick filter's words ('' when none). */
+  quickFilter: string;
+  /** The toolbar scope's id (Naif's segmented filter), null without scopes. */
+  scope?: string | null;
 }
 
 /**
- * A filter of the toolbar's segmented (spec §12): "All 214 · Running 189 ·
- * Stopped 25 · Drift 9". A troubled filter carries its status `tone`. On
- * the client, `predicate` chooses its rows and `count` may be left out.
+ * A group the page declares beside `grouping.by` (UIStruct
+ * `StrctDatagridGroup`): its order, its words, a status, a note, folded or
+ * not, and a count of the page's own.
+ */
+export interface NaifDatagridGroup {
+  /** The `grouping.by` column's value this group holds. */
+  value: unknown;
+  /** Shown instead of the raw value. */
+  label?: string;
+  /** Colours the label and the count: colour is state. */
+  status?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+  /** One quiet line after the count. */
+  note?: string;
+  /** Starts folded. */
+  collapsed?: boolean;
+  /** Shown instead of the row count — a server's total. */
+  count?: number;
+}
+
+/** The user's column preferences (UIStruct `StrctDatagridColumnState`): widths, hidden, order, sort. */
+export interface NaifDatagridColumnState {
+  widths?: Record<string, number>;
+  hidden?: string[];
+  order?: string[];
+  /** The column the user sorted by, and which way. */
+  sortKey?: string | null;
+  sortDir?: 'asc' | 'desc';
+}
+
+/** An edit was committed (UIStruct's `(cellEdit)`): the grid never changes the row itself. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface NaifDatagridCellEdit<T = any> {
+  row: T;
+  column: NaifDatagridColumn<T>;
+  /** The committed value as text. */
+  value: string;
+  /** The same commit, typed: a number editor's number, a select editor's option value. */
+  typedValue: unknown;
+  previous: unknown;
+}
+
+/**
+ * Defaults an app states once instead of on every grid (UIStruct
+ * `StrctDatagridDefaults`). A grid's own binding still wins:
+ * `[maxHeight]="null"` takes one grid out of a `'fill'` policy.
+ */
+export interface NaifDatagridDefaults {
+  /** px, or `'fill'`: the room left in the nearest scrolling ancestor. */
+  maxHeight?: number | 'fill' | null;
+  /** The least a `'fill'` grid is given, px. 280 by default. */
+  fillMin?: number;
+}
+
+export const NAIF_DATAGRID_DEFAULTS = new InjectionToken<NaifDatagridDefaults>(
+  'NAIF_DATAGRID_DEFAULTS',
+);
+
+/** The app's datagrid defaults: `providers: [provideNaifDatagridDefaults({ maxHeight: 'fill' })]`. */
+export function provideNaifDatagridDefaults(defaults: NaifDatagridDefaults): Provider {
+  return { provide: NAIF_DATAGRID_DEFAULTS, useValue: defaults };
+}
+
+/**
+ * A scope of the toolbar's segmented (spec §12, Naif's own): "All 214 ·
+ * Running 189 · Stopped 25 · Drift 9". A troubled scope carries its status
+ * `tone`. On the client, `predicate` chooses its rows and `count` may be
+ * left out.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export interface NaifDatagridFilter<T = any> {
+export interface NaifDatagridScope<T = any> {
   id: string;
   label: string;
   count?: number;
@@ -105,37 +331,23 @@ export interface NaifDatagridBulkAction {
   disabledReason?: string;
 }
 
-/** A bulk action ran on these rows. */
+/** A bulk action ran on these rows' ids. */
 export interface NaifDatagridBulkEvent {
   id: string;
-  ids: NaifDatagridId[];
+  ids: unknown[];
 }
 
 /**
- * What a grid on the server side asks for (spec §12, large data): one
- * `(query)` whenever any part changes. `search` is the toolbar's search text.
+ * A section of rows (Naif's own, the ledger's days): a header row spanning
+ * the table ("TODAY 1 Dec 2026"), the rows after it until the key changes.
+ * `title` is drawn as a LABEL in `text-primary`, `description` after it in
+ * 12.5 `text-tertiary`. Not UIStruct's collapsible `grouping`.
  */
-export interface NaifDatagridQuery {
-  sort: NaifDatagridSort | null;
-  filter: string | null;
-  search: string;
-  page: number;
-  pageSize: number;
-}
-
-/**
- * A group of rows: a header row spanning the table ("TODAY 1 Dec 2026"),
- * the rows after it until the key changes. `label` is drawn as a LABEL in
- * `text-primary`, `meta` after it in 12.5 `text-tertiary`.
- */
-export interface NaifDatagridGroup {
+export interface NaifDatagridSection {
   key: string;
-  label: string;
-  meta?: string;
+  title: string;
+  description?: string;
 }
-
-/** Where sorting, filtering and paging happen. `auto`: on the client up to 500 rows. */
-export type NaifDatagridMode = 'auto' | 'client' | 'server';
 
 /** Above this many rows the grid hands sorting, filtering and paging to the server (spec §12). */
 export const NAIF_DATAGRID_CLIENT_LIMIT = 500;
@@ -146,6 +358,11 @@ export function naifDatagridValueOf<T>(column: NaifDatagridColumn<T>, row: T): u
   return row !== null && typeof row === 'object'
     ? (row as Record<string, unknown>)[column.key]
     : undefined;
+}
+
+/** What a column sorts a row by: `sortValue`, else its value. */
+export function naifDatagridSortValueOf<T>(column: NaifDatagridColumn<T>, row: T): unknown {
+  return column.sortValue ? column.sortValue(row) : naifDatagridValueOf(column, row);
 }
 
 /**
@@ -163,23 +380,29 @@ export function naifDatagridCompare(a: unknown, b: unknown, collator: Intl.Colla
   return collator.compare(String(a), String(b));
 }
 
-/** Rows in the sort's order; stable, so equal rows keep the order they came in. */
+/**
+ * Rows in the sort's order; stable, so equal rows keep the order they came
+ * in. A key with no column of its own sorts by `row[key]`.
+ */
 export function naifDatagridSort<T>(
   rows: readonly T[],
   sort: NaifDatagridSort | null,
   columns: readonly NaifDatagridColumn<T>[],
   collator: Intl.Collator,
 ): T[] {
-  const column = sort ? columns.find((c) => c.key === sort.key) : undefined;
-  if (!sort || !column) return [...rows];
+  if (!sort) return [...rows];
+  const column: NaifDatagridColumn<T> = columns.find((c) => c.key === sort.key) ?? {
+    key: sort.key,
+    label: sort.key,
+  };
   const sign = sort.dir === 'desc' ? -1 : 1;
   const indexed = rows.map((row, i) => ({ row, i }));
   indexed.sort((x, y) => {
     let d: number;
-    if (column.compare) d = column.compare(x.row, y.row) * sign;
+    if (column.comparator) d = column.comparator(x.row, y.row) * sign;
     else {
-      const a = naifDatagridValueOf(column, x.row);
-      const b = naifDatagridValueOf(column, y.row);
+      const a = naifDatagridSortValueOf(column, x.row);
+      const b = naifDatagridSortValueOf(column, y.row);
       // Empty values stay last whichever way the column is sorted.
       if (naifIsEmpty(a) || naifIsEmpty(b)) d = naifDatagridCompare(a, b, collator);
       else d = naifDatagridCompare(a, b, collator) * sign;
@@ -198,9 +421,9 @@ export function naifDatagridSort<T>(
 export function naifDatagridKeepOrder<T>(
   previous: readonly T[],
   fresh: readonly T[],
-  id: (row: T) => NaifDatagridId,
+  id: (row: T) => unknown,
 ): T[] {
-  const at = new Map<NaifDatagridId, number>();
+  const at = new Map<unknown, number>();
   previous.forEach((row, i) => at.set(id(row), i));
   const kept: { row: T; i: number }[] = [];
   const added: T[] = [];
@@ -213,32 +436,32 @@ export function naifDatagridKeepOrder<T>(
   return [...kept.map((x) => x.row), ...added];
 }
 
-/** Consecutive rows with the same group key, in order; rows with no group form runs of their own. */
+/** Consecutive rows with the same section key, in order; rows with no section form runs of their own. */
 export interface NaifDatagridSegment<T> {
   key: string;
-  group: NaifDatagridGroup | null;
+  section: NaifDatagridSection | null;
   rows: T[];
 }
 
 export function naifDatagridSegments<T>(
   rows: readonly T[],
-  groupBy: ((row: T) => NaifDatagridGroup | null | undefined) | null | undefined,
+  sectionOf: ((row: T) => NaifDatagridSection | null | undefined) | null | undefined,
 ): NaifDatagridSegment<T>[] {
-  if (!groupBy) return [{ key: '', group: null, rows: [...rows] }];
+  if (!sectionOf) return [{ key: '', section: null, rows: [...rows] }];
   const out: NaifDatagridSegment<T>[] = [];
   const seen = new Map<string, number>();
   for (const row of rows) {
-    const group = groupBy(row) ?? null;
+    const section = sectionOf(row) ?? null;
     const last = out[out.length - 1];
-    if (last && (last.group?.key ?? null) === (group?.key ?? null)) {
+    if (last && (last.section?.key ?? null) === (section?.key ?? null)) {
       last.rows.push(row);
       continue;
     }
     // A key met again further down is a new run: give it its own track key.
-    const base = group ? `g:${group.key}` : 'none';
+    const base = section ? `g:${section.key}` : 'none';
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
-    out.push({ key: n ? `${base}#${n}` : base, group, rows: [row] });
+    out.push({ key: n ? `${base}#${n}` : base, section, rows: [row] });
   }
   return out;
 }
