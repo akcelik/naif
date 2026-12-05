@@ -15,11 +15,12 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
-import { NaifCalendar, NaifDatePanel, pad, parseIso, todayIso } from './calendar';
+import { NaifCalendar, NaifDatePanel, naifDpPad as pad, parseIso, todayIso } from './calendar';
 import { PICKER_PANEL_STYLES } from './datepicker';
 
 let next = 0;
@@ -208,6 +209,13 @@ export class NaifDatetimePicker extends NaifFieldControl implements ControlValue
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The date's words while no day is chosen; empty: the words' ("Select a date"). */
   readonly placeholder = input('');
   /** The minute list's step: 1 every minute, 15 a quarter. */

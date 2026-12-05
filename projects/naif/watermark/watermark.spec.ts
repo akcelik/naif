@@ -43,4 +43,28 @@ describe('NaifWatermark', () => {
     expect(text.getAttribute('transform')).toBe('rotate(-30 80 80)');
     expect(text.getAttribute('fill-opacity')).toBe('0.1');
   });
+
+  it('takes UIStruct’s fontSize and sets the words in the nearest type role', () => {
+    const fixture = TestBed.createComponent(NaifWatermark);
+    fixture.componentRef.setInput('text', 'INTERNAL');
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).querySelector('text')!;
+    expect(text.hasAttribute('data-naif-type'), '15, a name’s: the default').toBe(false);
+    const roles: [number, string | null][] = [
+      [10, 'small'],
+      [12, 'small'],
+      [14, 'body'],
+      [15, null],
+      [17, 'heading'],
+      [24, 'value'],
+      [33, 'title'],
+      [64, 'kpi'],
+    ];
+    for (const [px, role] of roles) {
+      fixture.componentRef.setInput('fontSize', px);
+      fixture.detectChanges();
+      expect(text.getAttribute('data-naif-type'), `${px} px`).toBe(role);
+    }
+    expect(text.hasAttribute('font-size')).toBe(false);
+  });
 });

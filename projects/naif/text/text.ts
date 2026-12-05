@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import { type NaifTextPart, ɵnaifTextOverlay } from '@akcelik/naif/core';
 import type { NaifKind } from '@akcelik/naif/glyph';
 
 /**
@@ -610,15 +611,6 @@ export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {
   factory: () => NAIF_TEXT_EN,
 });
 
-/** Any part of a group of words, at any depth; a function or a list is given whole. */
-type NaifTextPart<T> = T extends (...args: never[]) => unknown
-  ? T
-  : T extends readonly unknown[]
-    ? T
-    : T extends object
-      ? { [K in keyof T]?: NaifTextPart<T[K]> }
-      : T;
-
 /**
  * What `provideNaifText` takes: any of the words, down to one word of a
  * group — `{ matrix: { states: { warning: 'uyarı' } } }` — and the words it
@@ -626,27 +618,10 @@ type NaifTextPart<T> = T extends (...args: never[]) => unknown
  */
 export type NaifTextOverrides = NaifTextPart<NaifText>;
 
-/** A group of words: a plain object, merged word by word. */
-function isGroup(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null) return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
-
-/** `given` laid over `base`, group by group at every depth. */
-function overlay(base: unknown, given: unknown): unknown {
-  if (!isGroup(base) || !isGroup(given)) return given;
-  const out: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(given)) {
-    if (value !== undefined) out[key] = overlay(base[key], value);
-  }
-  return out;
-}
-
 /**
  * The small components' words in the app's language; what is not given
  * stays English, down to one word of a group.
  */
 export function provideNaifText(text: NaifTextOverrides): Provider {
-  return { provide: NAIF_TEXT, useValue: overlay(NAIF_TEXT_EN, text) as NaifText };
+  return { provide: NAIF_TEXT, useValue: ɵnaifTextOverlay(NAIF_TEXT_EN, text) };
 }

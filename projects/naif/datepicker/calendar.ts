@@ -30,8 +30,41 @@ interface Ymd {
   d: number;
 }
 
-/** "4" → "04". */
-export const pad = (n: number): string => String(n).padStart(2, '0');
+/** Zero-padded to two digits: "4" → "04" (UIStruct `strctDpPad`). */
+export const naifDpPad = (n: number): string => String(n).padStart(2, '0');
+const pad = naifDpPad;
+
+/**
+ * UIStruct's English month names, January first (`STRCT_DP_MONTHS`). Naif's
+ * own default is Intl's names in the app's language; give these to a
+ * picker's `monthNames` to keep UIStruct's words.
+ */
+export const NAIF_DP_MONTHS: string[] = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+/** UIStruct's short weekday names, Sunday first (`STRCT_DP_DOW`); for `weekdayNames`. */
+export const NAIF_DP_DOW: string[] = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+/** UIStruct's full weekday names, Sunday first (`STRCT_DP_DOW_FULL`); for `weekdayNamesFull`. */
+export const NAIF_DP_DOW_FULL: string[] = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 /** A calendar date as ISO 8601: `yyyy-mm-dd`. */
 export function isoOf(y: number, m: number, d: number): string {

@@ -1,4 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
+import { type NaifTextPart } from '@akcelik/naif/core';
 import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/empty-state';
 import { type NaifTreeStateWords, defaultStateWords } from './tree-model';
 
@@ -59,7 +60,7 @@ export const NAIF_TREE_TEXT = new InjectionToken<NaifTreeText>('NAIF_TREE_TEXT',
 });
 
 /** The tree's words in the app's language; what is not given stays English. */
-export function provideNaifTreeText(text: Partial<NaifTreeText>): Provider {
+export function provideNaifTreeText(text: NaifTextPart<NaifTreeText>): Provider {
   return { provide: NAIF_TREE_TEXT, useValue: { ...NAIF_TREE_TEXT_EN, ...text } };
 }
 

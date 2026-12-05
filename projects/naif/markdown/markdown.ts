@@ -484,6 +484,14 @@ export class NaifMarkdown {
   readonly breaks = input(false, { transform: booleanAttribute });
   /** What a screen reader hears after an external link; empty, the words' `newTab`. */
   readonly newTabLabel = input('');
+  /**
+   * Token templates handed to this view by another (UIStruct's
+   * `inheritedTokens`): drawn with when it has none of its own. A view
+   * nested in a list item or a quote gets its parent's without them, through
+   * the injector; this is for a view drawn elsewhere, with another's
+   * templates.
+   */
+  readonly inheritedTokens = input<readonly NaifMarkdownToken[]>([]);
   /** An in-app link was followed; the consumer routes it. */
   readonly navigate = output<string>();
 
@@ -491,15 +499,15 @@ export class NaifMarkdown {
   /**
    * The view that nested this one: a list item or a quote is drawn by a
    * nested view, with no projected content, and draws with its templates.
-   * Handed down through the injector, not an input, so the public surface
-   * does not carry it (K-59).
    */
   private readonly outer = inject(NaifMarkdown, { optional: true, skipSelf: true });
-  /** This view's own templates, or the ones handed down to it. */
+  /** This view's own templates, else the ones handed to it, else its parent's. */
   protected readonly allTokenDefs: Signal<readonly NaifMarkdownToken[]> = computed(
     (): readonly NaifMarkdownToken[] => {
       const own = this.ownTokenDefs();
-      return own.length ? own : (this.outer?.allTokenDefs() ?? []);
+      if (own.length) return own;
+      const handed = this.inheritedTokens();
+      return handed.length ? handed : (this.outer?.allTokenDefs() ?? []);
     },
   );
 

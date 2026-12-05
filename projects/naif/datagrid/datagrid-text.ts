@@ -1,4 +1,5 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
+import { type NaifTextPart } from '@akcelik/naif/core';
 import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/empty-state';
 
 /**
@@ -183,7 +184,7 @@ export const NAIF_DATAGRID_TEXT = new InjectionToken<NaifDatagridText>('NAIF_DAT
 });
 
 /** The datagrid's words in the app's language; what is not given stays English. */
-export function provideNaifDatagridText(text: Partial<NaifDatagridText>): Provider {
+export function provideNaifDatagridText(text: NaifTextPart<NaifDatagridText>): Provider {
   return { provide: NAIF_DATAGRID_TEXT, useValue: { ...NAIF_DATAGRID_TEXT_EN, ...text } };
 }
 

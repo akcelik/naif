@@ -69,6 +69,7 @@ export * from '@akcelik/naif/signpost';
 export * from '@akcelik/naif/command-palette';
 export * from '@akcelik/naif/tour';
 export * from '@akcelik/naif/hotkeys';
+export * from '@akcelik/naif/announcer';
 export * from '@akcelik/naif/validation';
 export * from '@akcelik/naif/datepicker';
 export * from '@akcelik/naif/time-range';

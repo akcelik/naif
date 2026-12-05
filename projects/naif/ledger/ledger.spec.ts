@@ -2,7 +2,6 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifLedger } from './ledger';
 import {
-  NAIF_LEDGER_TEXT_EN,
   NaifLedgerColumn,
   NaifLedgerEntry,
   NaifLedgerText,
@@ -309,14 +308,14 @@ describe('NaifLedger', () => {
     expect(text(el.querySelector('.naif-ledger__empty'))).toBe('No activity in the last 30 days.');
   });
 
-  it('speaks the app’s language when it is given', () => {
+  it('speaks the app’s language when it is given, a group’s words one by one', () => {
     TestBed.configureTestingModule({
       providers: [
         provideNaifLedgerText({
           lang: 'tr',
-          columns: { ...NAIF_LEDGER_TEXT_EN.columns, at: 'Saat', event: 'Olay' },
-          states: { ...NAIF_LEDGER_TEXT_EN.states, done: 'Başarılı' },
-          units: { ...NAIF_LEDGER_TEXT_EN.units, s: 'sn' },
+          columns: { at: 'Saat', event: 'Olay' },
+          states: { done: 'Başarılı' },
+          units: { s: 'sn' },
         }),
       ],
     });
@@ -333,9 +332,7 @@ describe('NaifLedger', () => {
 
   it('takes words of its own over the provided ones, and gives them back', () => {
     TestBed.configureTestingModule({
-      providers: [
-        provideNaifLedgerText({ lang: 'tr', units: { ...NAIF_LEDGER_TEXT_EN.units, s: 'sn' } }),
-      ],
+      providers: [provideNaifLedgerText({ lang: 'tr', units: { s: 'sn' } })],
     });
     const { fixture, settle, ledger, heads, row, cells } = setup();
     fixture.componentInstance.words.set({

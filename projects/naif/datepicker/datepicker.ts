@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { NaifButton } from '@akcelik/naif/button';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
@@ -160,6 +161,13 @@ export class NaifDatepicker extends NaifFieldControl implements ControlValueAcce
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The plate's words while no day is chosen; empty: the words' ("Select a date"). */
   readonly placeholder = input('');
   /** Month names, January first; empty: Intl's in the app's language. */

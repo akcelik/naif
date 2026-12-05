@@ -512,6 +512,25 @@ describe('NaifModal', () => {
       expect(Probe.made, 'a fresh body').toBe(2);
     });
 
+    it('takes the structural form too, as UIStruct’s [strctModalContent] does', async () => {
+      @Component({
+        imports: [NaifModal, NaifModalContent],
+        template: `<naif-modal title="Add host" [(open)]="open">
+          <p class="body" *naifModalContent>Built while open.</p>
+        </naif-modal>`,
+      })
+      class Starred {
+        open = signal(false);
+      }
+      const fixture = TestBed.createComponent(Starred);
+      await settle(fixture);
+      const el = fixture.nativeElement as HTMLElement;
+      expect(el.querySelector('.body')).toBeNull();
+      fixture.componentInstance.open.set(true);
+      await settle(fixture);
+      expect(el.querySelector('.body')?.textContent).toBe('Built while open.');
+    });
+
     it('a footer written inside a form stays at the foot of the body (R-31)', async () => {
       const fixture = TestBed.createComponent(Lazy);
       fixture.componentInstance.open.set(true);

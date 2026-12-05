@@ -5,7 +5,7 @@ import {
   NaifWindowBounds,
   NaifWindowDock,
   NaifWindowDockItem,
-  NaifWindows,
+  NaifWindowService,
 } from './window';
 
 @Component({
@@ -18,7 +18,7 @@ import {
       [(minimized)]="min"
       [(bounds)]="rect"
       [(maximized)]="max"
-      heading="APP01"
+      title="APP01"
       icon="console"
       [minWidth]="300"
       [minHeight]="200"
@@ -35,7 +35,7 @@ import {
       <p class="content">screen</p>
       <span naifWindowStatus class="status">Connected</span>
     </naif-window>
-    <naif-window-dock [restoreMode]="mode()" (restoreRequest)="asked.push($event.heading())">
+    <naif-window-dock [restoreMode]="mode()" (restoreRequest)="asked.push($event.title())">
       @if (custom()) {
         <ng-template naifWindowDockItem let-w let-data="data">
           <span class="chip">{{ data.vm }} · console</span>
@@ -303,9 +303,89 @@ describe('NaifWindow', () => {
   it('puts the window pressed last over the others', () => {
     const { openIt, frame } = build();
     openIt();
-    const windows = TestBed.inject(NaifWindows);
+    const windows = TestBed.inject(NaifWindowService);
     expect(windows.windows().length).toBe(1);
     frame()!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(frame()!.style.zIndex).toBe('calc(var(--nf-z-popover) - 1)');
+  });
+});
+
+@Component({
+  imports: [NaifWindow, NaifWindowDock],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <naif-window
+      class="one"
+      [(open)]="one"
+      [(minimized)]="oneMin"
+      heading="APP01"
+      [inline]="inline()"
+    />
+    <naif-window class="two" [(open)]="two" title="APP02" heading="ignored" [inline]="inline()" />
+    <naif-window-dock />
+  `,
+})
+class Pair {
+  inline = signal(true);
+  one = signal(true);
+  oneMin = signal(false);
+  two = signal(true);
+}
+
+describe('NaifWindow — UIStruct’s names and the service', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  function pair(inline = true) {
+    const fixture = TestBed.createComponent(Pair);
+    fixture.componentInstance.inline.set(inline);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const frame = (which: 'one' | 'two') =>
+      el.querySelector<HTMLElement>(`naif-window.${which} .naif-window__frame`);
+    return { fixture, el, frame, host: fixture.componentInstance };
+  }
+
+  it('takes UIStruct’s heading when no title is given; a title wins over it', () => {
+    const { el } = pair();
+    const names = [...el.querySelectorAll('.naif-window__heading')].map((n) => n.textContent);
+    expect(names).toEqual(['APP01', 'APP02']);
+    expect(el.querySelector('naif-window.two')!.hasAttribute('title')).toBe(false);
+  });
+
+  it('the dock names a chip by the title as shown', () => {
+    const { el, fixture, host } = pair();
+    host.oneMin.set(true);
+    fixture.detectChanges();
+    const chip = el.querySelector('.naif-window-dock__open')!;
+    expect(chip.textContent!.trim()).toBe('APP01');
+    expect(chip.getAttribute('aria-label')).toBe('Restore APP01');
+  });
+
+  it('keeps the windows in a writable signal, registers and unregisters them', () => {
+    const { fixture } = pair();
+    const service = TestBed.inject(NaifWindowService);
+    expect(service.windows().map((w) => w.shownTitle())).toEqual(['APP01', 'APP02']);
+    const [first] = service.windows();
+    service.unregister(first);
+    expect(service.windows().length).toBe(1);
+    service.register(first);
+    expect(service.windows().length).toBe(2);
+    fixture.destroy();
+    expect(service.windows().length).toBe(0);
+  });
+
+  it('raise() hands out a rising offset; the window raised last stands on top', () => {
+    const { fixture, frame } = pair(false);
+    const service = TestBed.inject(NaifWindowService);
+    const a = service.raise();
+    expect(service.raise()).toBe(a + 1);
+    // Opened in order: the second over the first.
+    expect(frame('two')!.style.zIndex).toBe('calc(var(--nf-z-popover) - 1)');
+    expect(frame('one')!.style.zIndex).toBe('calc(var(--nf-z-popover) - 2)');
+    frame('one')!.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(frame('one')!.style.zIndex).toBe('calc(var(--nf-z-popover) - 1)');
+    expect(frame('two')!.style.zIndex).toBe('calc(var(--nf-z-popover) - 2)');
   });
 });

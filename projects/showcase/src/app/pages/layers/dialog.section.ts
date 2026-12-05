@@ -344,7 +344,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
             'Band; solda açıklama, sağda butonlar. Gövdede (formda) yazılırsa gövdenin dibinde durur',
           ],
           [
-            'ng-template naifModalContent',
+            'ng-template naifModalContent · *naifModalContent',
             'şablon',
             '—',
             'Yalnız açıkken kurulan gövde; her açılışta yeniden',
@@ -358,9 +358,9 @@ const shutDown = (count: number): NaifConfirmOptions => ({
           ['open(options)', 'NaifConfirmRef', '—', 'result, update(changes), close()'],
           [
             'active · settle(result)',
-            'Signal · void',
+            'Signal<NaifConfirmRequest | null> · void',
             'null',
-            'Ekrandaki soru; dışarıdan yanıtlar',
+            'Ekrandaki soru, seçenekleri ve resolve(ok) ile; dışarıdan yanıtlar',
           ],
           ['title', 'string', '—', 'Soru ya da eylem'],
           ['message', 'string', '—', 'Ne olacağı; pencereyi tanımlayan paragraf'],

@@ -5,6 +5,7 @@
  * component so a page that draws its own `naif-datagrid` can use them too.
  */
 import { InjectionToken, Provider } from '@angular/core';
+import { type NaifTextPart, ɵnaifTextOverlay } from '@akcelik/naif/core';
 import { NaifDatagridId, NaifDatagridSection, NaifDatagridValue } from '@akcelik/naif/datagrid';
 
 /** Where an operation is: still running, done, failed, or cancelled before it ended. */
@@ -89,24 +90,17 @@ export const NAIF_LEDGER_TEXT = new InjectionToken<NaifLedgerText>('NAIF_LEDGER_
  * (`columns`, `states`, `units`) is laid over the base's key by key.
  */
 export function naifLedgerText(
-  text: {
-    lang?: string;
-    columns?: Partial<NaifLedgerText['columns']>;
-    states?: Partial<NaifLedgerText['states']>;
-    units?: Partial<NaifLedgerText['units']>;
-  },
+  text: NaifTextPart<NaifLedgerText>,
   base: NaifLedgerText = NAIF_LEDGER_TEXT_EN,
 ): NaifLedgerText {
-  return {
-    lang: text.lang ?? base.lang,
-    columns: { ...base.columns, ...text.columns },
-    states: { ...base.states, ...text.states },
-    units: { ...base.units, ...text.units },
-  };
+  return ɵnaifTextOverlay(base, text);
 }
 
-/** The ledger's words in the app's language; what is not given stays English (K-64). */
-export function provideNaifLedgerText(text: Partial<NaifLedgerText>): Provider {
+/**
+ * The ledger's words in the app's language; what is not given stays
+ * English (K-64), a group's words one by one.
+ */
+export function provideNaifLedgerText(text: NaifTextPart<NaifLedgerText>): Provider {
   return { provide: NAIF_LEDGER_TEXT, useValue: naifLedgerText(text) };
 }
 

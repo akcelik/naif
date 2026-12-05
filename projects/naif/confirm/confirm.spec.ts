@@ -6,6 +6,7 @@ import {
   NaifConfirmObject,
   NaifConfirmOptions,
   NaifConfirmOutlet,
+  NaifConfirmRequest,
   NaifConfirmService,
 } from './confirm';
 
@@ -227,6 +228,20 @@ describe('NaifConfirmService', () => {
     expect(await second, 'settled from outside').toBe(true);
     expect(confirm.active()).toBeNull();
     expect(document.querySelector('naif-confirm'), 'closed and gone').toBeNull();
+  });
+
+  it('active holds UIStruct’s request: resolve answers the question and closes it', async () => {
+    const answer = confirm.confirm(SHUT_DOWN);
+    await settle();
+    const request: NaifConfirmRequest | null = confirm.active();
+    expect(request?.title).toBe(SHUT_DOWN.title);
+    request!.resolve(true);
+    await settle();
+    expect(await answer).toBe(true);
+    expect(confirm.active()).toBeNull();
+    expect(document.querySelector('naif-confirm'), 'closed and gone').toBeNull();
+    request!.resolve(false);
+    expect(confirm.active(), 'a stale request answers nothing').toBeNull();
   });
 
   it('without confirmLabel says Confirm, and warns that the action has no name', async () => {

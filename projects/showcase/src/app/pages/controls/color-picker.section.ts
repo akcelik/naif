@@ -92,12 +92,24 @@ interface Shown {
           ['swatches', 'string[]', 'NAIF_COLOR_SWATCHES', 'Panelde sunulan renkler'],
           ['placeholder', 'string', 'Pick a color', 'Boşken düğmenin sözü'],
           ['inline', 'boolean', 'false', 'Paneli sayfanın akışında açık çizer (belge)'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           ['disabled', 'boolean', 'false', 'Kapalı; formun disable() çağrısı da kapatır'],
           [
             'disabledReason',
             'string',
             '—',
             'disabled iken: aria-disabled + Naif tooltip; odak alır, açılmaz, değer kalır',
+          ],
+          [
+            'toggle() / pick(color)',
+            '—',
+            '—',
+            'Sayfadan açar ya da kapatır; bir rengi seçip kapatır',
           ],
         ]"
       />

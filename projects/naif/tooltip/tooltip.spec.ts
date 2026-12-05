@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifButton } from '@akcelik/naif/button';
-import { NaifTooltip, NaifTooltipPosition, NaifTooltips } from './tooltip';
+import { NaifTooltip, NaifTooltipPosition, NaifTooltips, naifShowTooltip } from './tooltip';
 
 @Component({
   imports: [NaifTooltip, NaifButton],
@@ -399,5 +399,59 @@ describe('NaifTooltip, placement (UIStruct’s tooltipPosition)', () => {
     vi.advanceTimersByTime(400);
     expect(tips.element!.textContent).toBe('Shut down · Requires Compute Operator role');
     expect(tips.element!.getAttribute('data-naif-side')).toBe('below');
+  });
+});
+
+describe('naifShowTooltip', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  function anchor(at = { top: 300, left: 400 }): HTMLElement {
+    const host = document.createElement('button');
+    host.textContent = 'Shut down';
+    document.body.append(host);
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(new DOMRect(at.left, at.top, 80, 28));
+    return host;
+  }
+
+  it('says nothing for no words', () => {
+    expect(naifShowTooltip(anchor(), '')).toBeNull();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it('raises the words beside the anchor at once, and takes them down', () => {
+    const host = anchor();
+    const tip = naifShowTooltip(host, 'Requires Compute Operator role', 'bottom')!;
+    const el = document.getElementById(tip.id)!;
+    expect(el.getAttribute('role')).toBe('tooltip');
+    expect(el.textContent).toBe('Requires Compute Operator role');
+    expect(el.parentElement).toBe(document.body);
+    expect(el.style.position).toBe('fixed');
+    expect(el.style.getPropertyValue('background')).toBe('var(--nf-text-primary)');
+    expect(el.getAttribute('data-naif-side')).toBe('below');
+    expect(Number.parseFloat(el.style.top)).toBeGreaterThanOrEqual(300 + 28);
+    tip.dispose();
+    expect(document.getElementById(tip.id)).toBeNull();
+  });
+
+  it('opens above by default, and each raised tooltip has its own id', () => {
+    const host = anchor();
+    const one = naifShowTooltip(host, 'One')!;
+    const two = naifShowTooltip(host, 'Two')!;
+    expect(one.id).not.toBe(two.id);
+    expect(document.getElementById(one.id)!.getAttribute('data-naif-side')).toBe('above');
+  });
+
+  it('takes the anchor’s language and stands in its open dialog', () => {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    dialog.setAttribute('lang', 'tr');
+    document.body.append(dialog);
+    const host = anchor();
+    dialog.append(host);
+    const tip = naifShowTooltip(host, 'Yetki gerekli', 'right')!;
+    const el = document.getElementById(tip.id)!;
+    expect(el.parentElement).toBe(dialog);
+    expect(el.getAttribute('lang')).toBe('tr');
+    expect(el.getAttribute('data-naif-side')).toBe('after');
   });
 });

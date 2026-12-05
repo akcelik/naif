@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import { type NaifTextPart } from '@akcelik/naif/core';
 
 /**
  * The empty state's own words (spec §19): the title or the line each
@@ -95,6 +96,6 @@ export const NAIF_EMPTY_STATE_TEXT = new InjectionToken<NaifEmptyStateText>(
 );
 
 /** The state component's words in the app's language; what is not given stays English. */
-export function provideNaifEmptyStateText(text: Partial<NaifEmptyStateText>): Provider {
+export function provideNaifEmptyStateText(text: NaifTextPart<NaifEmptyStateText>): Provider {
   return { provide: NAIF_EMPTY_STATE_TEXT, useValue: { ...NAIF_EMPTY_STATE_TEXT_EN, ...text } };
 }

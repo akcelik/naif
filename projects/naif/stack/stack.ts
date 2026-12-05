@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  inject,
+  input,
+} from '@angular/core';
+import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 
 /**
  * A short list of names and values — a host's few facts in a card, a
@@ -39,10 +47,13 @@ export class NaifStack {}
 /**
  * One row of a stack: its name (`label`) and the value, which is the
  * content. It sits on a `div` — a `<dl>` holds `dt` / `dd` pairs or the
- * `div`s that wrap them, nothing else.
+ * `div`s that wrap them, nothing else. UIStruct's spellings are taken:
+ * `div[naifStackItem]`, and the element `naif-stack-item`, which draws the
+ * same but breaks the list for a screen reader (axe `definition-list`), so
+ * it is told in development.
  */
 @Component({
-  selector: 'div[naif-stack-item]',
+  selector: 'div[naif-stack-item], div[naifStackItem], naif-stack-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `<dt class="naif-stack__label">{{ label() }}</dt>
@@ -86,4 +97,14 @@ export class NaifStack {}
 export class NaifStackItem {
   /** The row's name. */
   readonly label = input.required<string>();
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    if (typeof ngDevMode !== 'undefined' && ngDevMode && host.localName !== 'div')
+      naifWarn(
+        'naif-stack',
+        'A <naif-stack-item> element inside the stack’s <dl> breaks the list for a screen ' +
+          'reader: a <dl> holds div wrappers only. Write <div naif-stack-item label="…">.',
+      );
+  }
 }

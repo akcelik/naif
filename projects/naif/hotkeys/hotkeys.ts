@@ -69,7 +69,7 @@ function typing(event: KeyboardEvent): boolean {
  * The application's hotkeys (UIStruct `StrctHotkeysService`, decision K-52),
  * registered in one place so the help can list them all:
  *
- *   private readonly hotkeys = inject(NaifHotkeys);
+ *   private readonly hotkeys = inject(NaifHotkeysService);
  *   ngOnInit() {
  *     this.dispose = this.hotkeys.register({
  *       combo: 'mod+k', description: 'Open the command palette', group: 'Global',
@@ -84,7 +84,7 @@ function typing(event: KeyboardEvent): boolean {
  * left alone. Pair it with `<naif-hotkeys-help />` for the list, on `?`.
  */
 @Injectable({ providedIn: 'root' })
-export class NaifHotkeys implements OnDestroy {
+export class NaifHotkeysService implements OnDestroy {
   private readonly doc = inject(DOCUMENT);
   private readonly registry = signal<NaifHotkey[]>([]);
   /** Every registered hotkey, in the order registered. */
@@ -226,7 +226,7 @@ function hotkeyParts(combo: string): string[] {
 })
 export class NaifHotkeysHelp {
   private static next = 0;
-  private readonly service = inject(NaifHotkeys);
+  private readonly service = inject(NaifHotkeysService);
   protected readonly words = inject(NAIF_TEXT);
   private readonly id = `naif-hotkeys-help-${NaifHotkeysHelp.next++}`;
 

@@ -123,6 +123,12 @@ function hosts(text: string): NaifMdToken[] {
           ['newTabLabel', 'string', 'NaifText.newTab', 'Dış bağlantıdan sonra duyulan'],
           ['(navigate)', 'string', '—', 'Uygulama içi bir bağlantı izlendi'],
           ['ng-template[naifMarkdownToken]', 'slot', '—', 'Bir token türünün çizimi'],
+          [
+            'inheritedTokens',
+            'readonly NaifMarkdownToken[]',
+            '[]',
+            'Kendi şablonu olmayan iç markdown’a dışarıdan verilen token çizimleri',
+          ],
           ['naifParseMarkdown()', '(source, options) => NaifMdBlock[]', '—', 'Okuyucunun kendisi'],
           [
             'naifClassifyHref()',

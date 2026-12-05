@@ -16,6 +16,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
@@ -329,6 +330,13 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The colours offered, as `#rrggbb`. */
   readonly swatches = input<readonly string[]>(NAIF_COLOR_SWATCHES);
   /** The trigger's words while no colour is chosen; empty: the words' ("Pick a color"). */
@@ -397,7 +405,7 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
   }
 
   /** Open the panel, or close it. */
-  protected toggle(): void {
+  toggle(): void {
     if (this.inline()) return;
     if (this.opened()) this.close(true);
     else this.show();
@@ -436,8 +444,8 @@ export class NaifColorPicker extends NaifFieldControl implements ControlValueAcc
     this.onTouched();
   }
 
-  /** Choose a swatch: the value, and the panel closes. */
-  protected pick(color: string): void {
+  /** Choose a colour, as a swatch does: the value, and the panel closes. */
+  pick(color: string): void {
     this.commit(color);
     this.close(true);
   }

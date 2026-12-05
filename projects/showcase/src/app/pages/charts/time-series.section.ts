@@ -589,9 +589,9 @@ function stall(): NaifTimedSeries[] {
           ['[naifChartState]', 'yuva', '—', 'Çizgilerin yerinde durum (§19)'],
           [
             'provideNaifChartText()',
-            'Partial<NaifChartText>',
+            'NaifTextPart<NaifChartText>',
             'İngilizce',
-            'Sözler: View as table, now, özet',
+            'Sözler: View as table, now, özet; ranges ve buckets anahtar anahtar birleşir',
           ],
         ]"
       />

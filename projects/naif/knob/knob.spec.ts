@@ -3,7 +3,7 @@ import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
-import { NaifKnob } from './knob';
+import { NaifKnob, NaifKnobStatus } from './knob';
 
 @Component({
   imports: [NaifField, NaifKnob, ReactiveFormsModule],
@@ -37,6 +37,14 @@ function setup() {
   template: `<naif-knob label="Queue depth" /><input naif-input />`,
 })
 class Alone {}
+
+@Component({
+  imports: [NaifKnob],
+  template: `<naif-knob label="Fan duty" [status]="status()" [thickness]="12" />`,
+})
+class Toned {
+  status = signal<NaifKnobStatus>('accent');
+}
 
 describe('NaifKnob', () => {
   it('is a native range under the dial, named by the field, its own plate', () => {
@@ -148,5 +156,27 @@ describe('NaifKnob', () => {
     expect(said, 'the input only, not the knob').toHaveLength(1);
     warn.mockRestore();
     naifForgetWarnings();
+  });
+
+  it('takes UIStruct’s status words; accent is the interaction’s and writes nothing', () => {
+    const fixture = TestBed.createComponent(Toned);
+    fixture.detectChanges();
+    const knob = (fixture.nativeElement as HTMLElement).querySelector('naif-knob')!;
+    expect(knob.hasAttribute('data-naif-status')).toBe(false);
+    for (const status of ['success', 'warning', 'critical'] as const) {
+      fixture.componentInstance.status.set(status);
+      fixture.detectChanges();
+      expect(knob.getAttribute('data-naif-status')).toBe(status);
+    }
+  });
+
+  it('takes UIStruct’s thickness and keeps the meter’s 2 px line', () => {
+    const fixture = TestBed.createComponent(Toned);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const value = el.querySelector('.naif-knob__value')!;
+    expect(value.hasAttribute('stroke-width')).toBe(false);
+    // The radius is the size's, not the thickness's: the arc does not move inwards.
+    expect(Number(value.getAttribute('r'))).toBe(96 / 2 - 5 - 2);
   });
 });

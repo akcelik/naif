@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { type NaifControlSize } from '@akcelik/naif/core';
 import { NaifFieldControl, NaifFieldElement } from '@akcelik/naif/field';
 
 /** Masks for the fields an infrastructure console asks for most. */
@@ -109,6 +110,13 @@ export class NaifInputMask extends NaifFieldControl implements ControlValueAcces
   /** @internal */
   override readonly inactive = computed(() => this.isDisabled());
 
+  /**
+   * The plate's height, the buttons' three (`sm` 28, `md` 32, `lg` 40 px).
+   * Left unset it follows its field, or a `[naifControlSize]` round it.
+   */
+  readonly size = input<NaifControlSize | undefined>(undefined);
+  /** @internal */
+  override readonly ownSize = this.size;
   /** The shape: `9` a digit, `A` a letter, `H` a hex digit, `*` either; the rest is written. */
   readonly mask = input.required<string>();
   /** Placeholder text when empty. Empty: the mask. */

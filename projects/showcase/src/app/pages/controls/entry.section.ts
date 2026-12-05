@@ -271,12 +271,34 @@ function states<T>(
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="B"
+        heading="Üç boy"
+        description="Boyu kontrolün kendisi taşır: size verilince alan onunla çizilir, verilmezse alanın ya da çevresindeki naifControlSize'ın boyu geçer."
+      >
+        <ng-template>
+          <div class="grid grid--3">
+            @for (z of maskSizes; track z.size) {
+              <naif-field [label]="z.label">
+                <naif-input-mask [mask]="mac" uppercase [size]="z.size" [formControl]="z.control" />
+              </naif-field>
+            }
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifInputMask"
         [rows]="[
           ['mask', 'string', '—', 'Zorunlu; 9 · A · H · * ve yazılan karakterler'],
           ['placeholder', 'string', 'maske', 'Boşken'],
           ['uppercase', 'boolean', 'false', 'Harfler büyük (MAC, WWPN)'],
+          [
+            'size',
+            'sm | md | lg',
+            '—',
+            'Plakanın boyu; verilmezse field’ınki ya da naifControlSize',
+          ],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           ['naifMask(raw, mask, uppercase)', 'string', '—', 'Biçimlendirmenin kendisi'],
         ]"
@@ -513,6 +535,13 @@ export class EntrySection {
     size,
     label: `Size · ${size === 'sm' ? 'small' : size === 'md' ? 'medium' : 'large'}`,
     control: new FormControl<number | null>(127.5),
+  }));
+
+  protected readonly mac = NAIF_MASKS.mac;
+  protected readonly maskSizes = (['sm', 'md', 'lg'] as const).map((size) => ({
+    size,
+    label: `MAC address · ${size === 'sm' ? 'small' : size === 'md' ? 'medium' : 'large'}`,
+    control: new FormControl<string | null>('001b44a1c2d3'),
   }));
 
   protected readonly masks: (Shown<string | null> & { mask: string; upper: boolean })[] = [

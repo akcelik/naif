@@ -95,7 +95,7 @@ describe('NaifReorder', () => {
     expect(host.events).toEqual([{ from: 0, to: 1 }]);
     expect(host.steps().map((s) => s.id)).toEqual(['b', 'a', 'c']);
     vi.advanceTimersByTime(60);
-    const said = document.querySelector('.naif-reorder__said') as HTMLElement;
+    const said = document.querySelector('.naif-announcer') as HTMLElement;
     expect(said.getAttribute('aria-live')).toBe('polite');
     expect(said.textContent).toBe('Moved Drain to position 2 of 3');
     vi.useRealTimers();

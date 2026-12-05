@@ -1,4 +1,5 @@
 import { InjectionToken, Provider } from '@angular/core';
+import { type NaifTextPart, ɵnaifTextOverlay } from '@akcelik/naif/core';
 import { NaifChartRange } from './chart-model';
 
 /**
@@ -237,7 +238,10 @@ export const NAIF_CHART_TEXT = new InjectionToken<NaifChartText>('NAIF_CHART_TEX
   factory: () => NAIF_CHART_TEXT_EN,
 });
 
-/** The charts' words in the app's language; what is not given stays English. */
-export function provideNaifChartText(text: Partial<NaifChartText>): Provider {
-  return { provide: NAIF_CHART_TEXT, useValue: { ...NAIF_CHART_TEXT_EN, ...text } };
+/**
+ * The charts' words in the app's language; what is not given stays
+ * English, a group's words (`ranges`, `rangeLong`, `buckets`) one by one.
+ */
+export function provideNaifChartText(text: NaifTextPart<NaifChartText>): Provider {
+  return { provide: NAIF_CHART_TEXT, useValue: ɵnaifTextOverlay(NAIF_CHART_TEXT_EN, text) };
 }

@@ -10,7 +10,6 @@ import {
   Injectable,
   Injector,
   LOCALE_ID,
-  PLATFORM_ID,
   Renderer2,
   ViewEncapsulation,
   afterNextRender,
@@ -22,7 +21,7 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { NaifAnnouncer } from '@akcelik/naif/announcer';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A finished move in one list: move the item at `from` to `to` in your array. */
@@ -88,43 +87,25 @@ export interface NaifReorderMoveEvent {
 })
 class NaifReorderStyles {}
 
-/** The styles, made once, and the one polite voice the lists speak with. */
+/** The styles, made once; the lists speak through the announcer. */
 @Injectable({ providedIn: 'root' })
 class NaifReorderSupport {
   private readonly injector = inject(EnvironmentInjector);
-  private readonly doc = inject(DOCUMENT);
-  private readonly platform = inject(PLATFORM_ID);
+  private readonly announcer = inject(NaifAnnouncer);
   private styles: ComponentRef<NaifReorderStyles> | null = null;
-  private region: HTMLElement | null = null;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
-      this.styles?.destroy();
-      this.region?.remove();
-    });
+    inject(DestroyRef).onDestroy(() => this.styles?.destroy());
   }
 
-  /**
-   * The styles, and in the browser the live region — there before anything
-   * is said, as a screen reader only hears a region it already knows.
-   */
+  /** The styles. The announcer's live region is there from now, before anything is said. */
   prepare(): void {
     this.styles ??= createComponent(NaifReorderStyles, { environmentInjector: this.injector });
-    if (this.region || !isPlatformBrowser(this.platform)) return;
-    this.region = this.doc.createElement('div');
-    this.region.setAttribute('aria-live', 'polite');
-    this.region.className = 'naif-reorder__said';
-    this.region.style.cssText =
-      'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;';
-    this.doc.body.appendChild(this.region);
   }
 
-  /** Said once, politely; cleared first so the same words are said again. */
+  /** Said once, politely; the same words twice are said twice. */
   announce(text: string): void {
-    const region = this.region;
-    if (!region) return;
-    region.textContent = '';
-    setTimeout(() => (region.textContent = text), 50);
+    this.announcer.announce(text);
   }
 }
 

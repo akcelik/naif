@@ -142,6 +142,18 @@ const noop = () => undefined;
           ['--naif-toasts-bottom', 'CSS', '20px', 'Faz 3: görev çubuğunun 12 px üstü'],
         ]"
       />
+      <app-api-table
+        of="NaifAnnouncer"
+        [rows]="[
+          [
+            'announce(message, politeness?)',
+            'polite | assertive',
+            'polite',
+            'Görünmeyen bir söz; tek canlı bölgeden, açık bir modal varsa onun içinden okunur',
+          ],
+          ['ngOnDestroy()', 'void', '—', 'Canlı bölgeleri kaldırır; sunucuda hiçbir şey yapmaz'],
+        ]"
+      />
     </section>
   `,
   styles: [

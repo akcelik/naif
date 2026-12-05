@@ -294,6 +294,12 @@ import { ForceState } from '../shell/tabs.section';
           ['opacity', 'number', '0.06', 'Sözün opaklığı'],
           ['angle', 'number', '-24', 'Eğim, derece'],
           ['gap', 'number', '220', 'Desenin adımı, px'],
+          [
+            'fontSize',
+            'number',
+            '15',
+            'UIStruct adı; en yakın yazı rolüyle çizilir (12 small … 40 kpi), boyut uydurulmaz',
+          ],
         ]"
       />
     </section>

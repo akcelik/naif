@@ -9,7 +9,7 @@ import {
   NaifTimedSeries,
   NaifChartUnit,
 } from './chart-model';
-import { provideNaifChartText } from './chart-text';
+import { NAIF_CHART_TEXT, NAIF_CHART_TEXT_EN, provideNaifChartText } from './chart-text';
 import { NaifTimeSeries } from './time-series';
 
 const MIN = 60_000;
@@ -603,5 +603,16 @@ describe('NaifTimeSeries', () => {
     expect(words(el.querySelector('.naif-chart__now'))).toBe('şimdi');
     expect(words(el.querySelector('.naif-time-series__guardrail-label'))).toBe('Eşik 70%');
     expect(el.querySelector('.naif-chart__heading')!.getAttribute('lang')).toBe('tr');
+  });
+
+  it('lays a group’s words over English one by one', () => {
+    TestBed.configureTestingModule({
+      providers: [provideNaifChartText({ ranges: { '7d': '7 g' }, buckets: { '30d': '2 sa' } })],
+    });
+    const text = TestBed.inject(NAIF_CHART_TEXT);
+    expect(text.ranges).toEqual({ ...NAIF_CHART_TEXT_EN.ranges, '7d': '7 g' });
+    expect(text.buckets).toEqual({ ...NAIF_CHART_TEXT_EN.buckets, '30d': '2 sa' });
+    expect(text.rangeLong).toBe(NAIF_CHART_TEXT_EN.rangeLong);
+    expect(text.ago, 'a function is given whole').toBe(NAIF_CHART_TEXT_EN.ago);
   });
 });

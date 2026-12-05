@@ -70,6 +70,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
         [rows]="[
           ['naif-stack', 'component', '—', 'Çerçeveli bir dl'],
           ['div[naif-stack-item]', 'component', '—', 'Bir satır: dt ad, dd içerik'],
+          [
+            'div[naifStackItem] · naif-stack-item',
+            'component',
+            '—',
+            'UIStruct yazılışları; öğe biçimi çizilir ama dl’yi bozar, geliştirmede uyarı',
+          ],
           ['label', 'string', 'zorunlu', 'Satırın adı'],
         ]"
       />

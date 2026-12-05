@@ -82,6 +82,15 @@ export interface NaifConfirmOptions {
 }
 
 /**
+ * The question on screen with its answer (UIStruct's `StrctConfirmRequest`):
+ * what `NaifConfirmService.active` holds. `resolve` answers it and closes
+ * it, as `settle` does.
+ */
+export interface NaifConfirmRequest extends NaifConfirmOptions {
+  resolve(ok: boolean): void;
+}
+
+/**
  * A confirmation, drawn (spec §17): a small modal whose title is the
  * question, whose body says what will happen and lists the objects, and
  * whose footer holds Cancel and the action. Focus opens on Cancel.
@@ -388,10 +397,17 @@ export class NaifConfirmService {
   private readonly pending = signal<Pending | null>(null);
   private outlets = 0;
 
-  /** The question on screen, if any. */
-  readonly active: Signal<NaifConfirmOptions | null> = computed(
-    () => this.pending()?.options() ?? null,
-  );
+  /** The question on screen, if any, and its answer: `resolve` answers it and closes it. */
+  readonly active: Signal<NaifConfirmRequest | null> = computed(() => {
+    const pending = this.pending();
+    if (!pending) return null;
+    return {
+      ...pending.options(),
+      resolve: (ok: boolean) => {
+        if (this.pending() === pending) this.settle(ok);
+      },
+    };
+  });
 
   /** Ask; true when the action was chosen. */
   confirm(options: NaifConfirmOptions): Promise<boolean> {

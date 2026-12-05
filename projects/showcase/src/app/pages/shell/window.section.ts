@@ -48,7 +48,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <div class="frame">
             <naif-window
               inline
-              heading="SQL-PRD-01"
+              title="SQL-PRD-01"
               icon="console"
               palette="dark"
               [(open)]="consoleOpen"
@@ -87,7 +87,7 @@ SQL-PRD-01 login: _</pre>
             }
           </div>
           <naif-window
-            heading="APP01"
+            title="APP01"
             [(open)]="app01"
             [minimized]="true"
             [bounds]="{ x: 120, y: 120, width: 640, height: 400 }"
@@ -95,7 +95,7 @@ SQL-PRD-01 login: _</pre>
             <p class="body">The console of APP01.</p>
           </naif-window>
           <naif-window
-            heading="Cluster validation report"
+            title="Cluster validation report"
             [(open)]="report"
             [minimized]="true"
             [bounds]="{ x: 180, y: 160, width: 640, height: 420 }"
@@ -121,7 +121,8 @@ SQL-PRD-01 login: _</pre>
             'null',
             'Yer ve boyut, px; null: kendi yerini seçer',
           ],
-          ['heading', 'string', '—', 'Başlık ve pencerenin adı'],
+          ['title', 'string', '—', 'Başlık ve pencerenin adı'],
+          ['heading', 'string', '—', 'UIStruct adı; title verilmezse okunur'],
           ['icon', 'NaifIconKey', '—', 'Başlıktan önce simge'],
           ['resizable', 'boolean', 'true', 'Köşe tutamakları'],
           ['minWidth · minHeight', 'number', '480 · 320', 'En küçük boyut'],
@@ -161,7 +162,18 @@ SQL-PRD-01 login: _</pre>
             '—',
             'Çipin içeriği; bağlam pencere ve data',
           ],
-          ['NaifWindows', 'service', '—', 'Pencereler, sırası ve küçültülenler'],
+          [
+            'minimize() · restore() · close() · raise()',
+            'method',
+            '—',
+            'Rıhtıma; rıhtımdan geri; kapat; öteki pencerelerin üstüne',
+          ],
+          [
+            'NaifWindowService',
+            'service',
+            '—',
+            'windows (signal), minimized; register(w), unregister(w); raise(): sıradaki üst sıra',
+          ],
         ]"
       />
     </section>

@@ -325,6 +325,18 @@ interface FieldState {
             'Alan dışında kendi plakası',
           ],
           ['[naifControlSize]', 'sm | md | lg', 'md', 'İçindeki kontrollerin boyu'],
+          [
+            'naifCheckHostInputs(host, selector, owns)',
+            'void',
+            '—',
+            'Geliştirmede: kardeş bileşenin bir girdisi yazıldıysa söyler, doğrusunu önerir',
+          ],
+          [
+            'naifCheckHostDisplay(host, selector, expected)',
+            'void',
+            '—',
+            'Geliştirmede: sayfanın display değeri bileşenin düzenini bozuyorsa söyler',
+          ],
           ['naif-readonly: label / value', 'string', '—', 'value boşsa içerik değerdir'],
           ['mono', 'boolean', 'false', 'Kimlikler için type-mono'],
           ['copy', 'boolean', 'false', 'Ghost kopyala butonu (navigator.clipboard)'],
