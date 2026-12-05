@@ -7,12 +7,12 @@ import {
   inject,
 } from '@angular/core';
 import { NaifDropdown } from '@akcelik/naif/dropdown';
-import { NaifTreeNode } from './tree-model';
+import { NaifTreeNodeData } from './tree-model';
 
 /** What a tree's row action template is given. */
 export interface NaifTreeRowActionContext {
-  $implicit: NaifTreeNode;
-  node: NaifTreeNode;
+  $implicit: NaifTreeNodeData;
+  node: NaifTreeNodeData;
   /** "Actions for HV-DC2-N03". */
   label: string;
 }
@@ -24,7 +24,7 @@ export interface NaifTreeRowActionContext {
  *
  *   <naif-tree [nodes]="inventory">
  *     <ng-template naifTreeRowAction let-node>
- *       <naif-dropdown naifTreeRowMenu [title]="node.name">
+ *       <naif-dropdown naifTreeRowMenu [title]="node.label">
  *         <button naifDropdownItem icon="migrate" (click)="migrate(node)">Live migrate…</button>
  *       </naif-dropdown>
  *     </ng-template>

@@ -1,5 +1,6 @@
 import { InjectionToken, Provider, inject } from '@angular/core';
 import { NAIF_EMPTY_STATE_TEXT, NaifEmptyStateText } from '@akcelik/naif/empty-state';
+import { type NaifTreeStateWords, defaultStateWords } from './tree-model';
 
 /**
  * The tree's own words — the line in place of the rows when the filter finds
@@ -15,14 +16,16 @@ export interface NaifTreeText {
   clearFilter: string;
   /** Heard after a node's name for its own state: ", Degraded". */
   state: (words: string) => string;
-  /** A state's word when the node gives none (`statusText`). */
-  stateWords: { warning: string; critical: string; unknown: string };
+  /**
+   * The states' words (`defaultStateWords`): a state's word when the node
+   * gives none (`statusText`), and what off, not reached or in
+   * maintenance is called. The tree's `stateWords` input wins over these.
+   */
+  stateWords: NaifTreeStateWords;
   /** Heard after a closed branch's name when trouble is inside it. */
   issueInside: string;
   /** Heard after a closed branch's name when nothing worse is inside but something is not known. */
   unknownInside: string;
-  /** Heard after the name of an object that is off (the name's tone says it to the eye). */
-  off: string;
   /** In place of a lazy branch's children while they are asked for. */
   loading: string;
   /** The name a row's menu is opened for: "Actions for HV-DC2-N03". */
@@ -39,10 +42,9 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   noMatch: (query) => ({ head: 'No objects match ', query: `“${query}”`, tail: '.' }),
   clearFilter: 'Clear filter',
   state: (words) => `, ${words}`,
-  stateWords: { warning: 'Watch', critical: 'Critical', unknown: 'Unknown' },
+  stateWords: defaultStateWords,
   issueInside: ', issue inside',
   unknownInside: ', unknown inside',
-  off: ', Off',
   loading: 'Loading…',
   actionsFor: (name) => `Actions for ${name}`,
   reveal: 'Reveal selected object',

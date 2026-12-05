@@ -1,41 +1,191 @@
+import { type NaifBadgeStatus } from '@akcelik/naif/badge';
 import { type NaifStatus, type NaifStatusExtra } from '@akcelik/naif/core';
+import { type NaifMenuItem } from '@akcelik/naif/dropdown';
 import { NaifKind } from '@akcelik/naif/glyph';
 
 /** A node's identity: unique within one tree, the same for one object in every view (§18). */
 export type NaifTreeId = string;
 
 /**
- * One node of the inventory tree (spec §14).
+ * Whether the object can be reached (UIStruct `StrctTreeReach`). `stale`
+ * (an old reading), `unreachable` and `orphaned` step the row back; the
+ * other states keep what was last known. `ok` draws nothing.
+ */
+export type NaifTreeReach = 'ok' | 'stale' | 'unreachable' | 'orphaned';
+
+/** The object's own power (UIStruct `StrctTreePower`): `off` and `suspended` step the row back. */
+export type NaifTreePower = 'on' | 'off' | 'suspended';
+
+/**
+ * What the alarms say (UIStruct `StrctTreeHealth`): the node's state in
+ * UIStruct's four words. `unknown` is never `ok`: the dashed ring.
+ */
+export type NaifTreeHealth = 'ok' | 'unknown' | 'warning' | 'critical';
+
+/**
+ * The state of an object's icon in UIStruct (`StrctIconBadge`). In the
+ * tree: warning and critical are the dot, unknown the dashed ring, off and
+ * paused step the row back; every one but `none` and `inherit` is said.
+ */
+export type NaifIconBadge =
+  | 'none'
+  | 'success'
+  | 'warning'
+  | 'critical'
+  | 'running'
+  | 'paused'
+  | 'off'
+  | 'info'
+  | 'unknown'
+  | 'inherit';
+
+/** A mode the operator put the object in (UIStruct `StrctIconMode`): the maintenance glyph, and said. */
+export type NaifIconMode = 'none' | 'maintenance' | 'maintenanceEntering';
+
+/**
+ * What the alarms under a node say, for a branch whose children are not
+ * read or not shown (UIStruct `StrctTreeRollup`): it joins the worst state
+ * below — the ring a closed branch shows. `unknown` is the dashed ring,
+ * never a warning.
+ */
+export interface NaifTreeRollup {
+  warning?: number;
+  critical?: number;
+  unknown?: number;
+}
+
+/**
+ * One node of the inventory tree (spec §14; UIStruct `StrctTreeNodeData`).
  *
+ * - `id` is the node's key — unique within one tree, the same for one
+ *   object in every view (§18); without one, `label` is the key.
  * - `kind` is a Naif kind (`host`, `vm`, `cluster` … — the card's glyph,
  *   `NAIF_KINDS`), `'group'` — a label node such as Nodes, Storage or
  *   Networks: no glyph, the name as a LABEL, never selected — or any other
- *   icon name (`tag`, `folder`, `vhdx`, `ckpt`, `nic` …), drawn as its glyph.
- * - `status` is the node's own state: warning and critical are a filled dot,
- *   unknown (stale) a dashed ring; the others draw nothing —
- *   the normal state is neutral. `statusText` is what a screen reader hears
- *   after the name (", Degraded"); without it the state's own word.
- * - `count` shows on the right while the branch is closed ("39").
- * - `meta` is a short word on the right, always shown: "VLAN 210", "template".
- * - `off` steps the name back to `text-tertiary` (a VM that is not running).
+ *   icon name (`tag`, `folder`, `vhdx`, `ckpt`, `nic` …), drawn as its
+ *   glyph. `icon` names the glyph outright.
+ * - The node's own state is `status` (Naif's words) or `health`
+ *   (UIStruct's), else the icon state `badge`: warning and critical are a
+ *   filled dot, unknown (stale) a dashed ring; the others draw nothing —
+ *   the normal state is neutral. `statusText` is the word a screen reader
+ *   hears for it (", Degraded"); `stateLabel`, when given, is all it hears
+ *   of the node's own states (`''` says nothing).
+ * - `power` off or suspended, `reach` other than ok, `badge` off or paused
+ *   step the name back to `text-tertiary`; `mode` draws the maintenance
+ *   glyph. Each is said after the name.
+ * - `count` shows on the right while the branch is closed ("39"); `meta` is
+ *   a short word on the right, always shown ("VLAN 210"); `tag` a badge.
+ * - `hasChildren` with no `children` yet: a branch whose children are not
+ *   read (D-5). Opening it asks for them with the tree's `(loadChildren)`,
+ *   and "Loading…" stands in their place; `children: []` makes it a leaf.
+ *   `loading` says they are being read.
+ * - `active` makes the node the selected one; `expanded` opens it when the
+ *   tree first meets it; `data` is the app's, handed back with the node.
  */
-export interface NaifTreeNode {
-  readonly id: NaifTreeId;
-  readonly kind: NaifKind | 'group' | (string & {});
-  readonly name: string;
-  readonly status?: NaifStatus | NaifStatusExtra;
-  readonly statusText?: string;
-  readonly count?: number;
-  readonly meta?: string;
-  readonly off?: boolean;
-  readonly children?: readonly NaifTreeNode[];
-  /**
-   * Its children are not loaded yet (D-5): it is a branch all the same, and
-   * opening it asks for them with the tree's `(loadChildren)`; "Loading…" stands in
-   * their place until `children` arrives.
-   */
-  readonly lazy?: boolean;
+export interface NaifTreeNodeData {
+  id?: NaifTreeId;
+  label: string;
+  kind?: NaifKind | 'group' | (string & {});
+  icon?: string;
+  status?: NaifStatus | NaifStatusExtra;
+  /** UIStruct's name for {@link status}, in its own four words. */
+  health?: NaifTreeHealth;
+  statusText?: string;
+  stateLabel?: string;
+  badge?: NaifIconBadge;
+  mode?: NaifIconMode;
+  reach?: NaifTreeReach;
+  power?: NaifTreePower;
+  rollup?: NaifTreeRollup;
+  active?: boolean;
+  expanded?: boolean;
+  children?: NaifTreeNodeData[];
+  count?: number;
+  meta?: string;
+  tag?: { label: string; status?: NaifBadgeStatus };
+  hasChildren?: boolean;
+  loading?: boolean;
+  data?: unknown;
 }
+
+/** A node's key: its `id`, else its `label` (UIStruct). */
+export function naifTreeKey(node: NaifTreeNodeData): NaifTreeId {
+  return node.id ?? node.label;
+}
+
+/** A node's own state: `status`, else `health`, else its icon's `badge`. */
+export function naifTreeOwnState(node: NaifTreeNodeData): NaifStatus | NaifStatusExtra | undefined {
+  if (node.status) return node.status;
+  if (node.health && node.health !== 'ok') return node.health;
+  const b = node.badge;
+  return b === 'warning' || b === 'critical' || b === 'unknown' ? b : undefined;
+}
+
+/** The node steps back: off, suspended, paused, or not reached as it should be. */
+export function naifTreeReceded(node: NaifTreeNodeData): boolean {
+  return (
+    node.power === 'off' ||
+    node.power === 'suspended' ||
+    (!!node.reach && node.reach !== 'ok') ||
+    node.badge === 'off' ||
+    node.badge === 'paused'
+  );
+}
+
+/** A branch whose children are not read yet (D-5). */
+export function naifTreePending(node: NaifTreeNodeData): boolean {
+  return !!node.hasChildren && !node.children;
+}
+
+/** The function that gives a node's menu entries (UIStruct `StrctTreeNodeMenuFn`). */
+export type NaifTreeNodeMenuFn = (node: NaifTreeNodeData) => NaifMenuItem[];
+
+/** `(nodeDrop)`: the node dragged and the node it was dropped on (UIStruct `StrctTreeDropEvent`). */
+export interface NaifTreeDropEvent {
+  source: NaifTreeNodeData;
+  target: NaifTreeNodeData;
+  /** Only `'into'`: the field leaves room for before and after. */
+  position: 'into';
+}
+
+/** `(dropRefused)`: a drop `canDrop` refused with a sentence (UIStruct `StrctTreeDropRefusal`). */
+export interface NaifTreeDropRefusal {
+  source: NaifTreeNodeData;
+  target: NaifTreeNodeData;
+  reason: string;
+}
+
+/** `(nodeMenuSelect)`: the node and the entry chosen in its menu (UIStruct `StrctTreeMenuEvent`). */
+export interface NaifTreeMenuEvent {
+  node: NaifTreeNodeData;
+  item: NaifMenuItem;
+}
+
+/**
+ * What a node's states are called after its name (UIStruct
+ * `StrctTreeStateWords`): one object, so a tree is translated in one place.
+ */
+export type NaifTreeStateWords = Partial<
+  Record<NaifIconBadge | NaifIconMode | NaifTreeReach | NaifTreePower | NaifTreeHealth, string>
+>;
+
+/** The library's English words for the states (UIStruct's; a warning is Watch, §9). */
+export const defaultStateWords: NaifTreeStateWords = {
+  maintenance: 'In maintenance',
+  maintenanceEntering: 'Entering maintenance',
+  critical: 'Critical',
+  warning: 'Watch',
+  success: 'Healthy',
+  info: 'Information',
+  running: 'Running',
+  paused: 'Paused',
+  off: 'Off',
+  unreachable: 'Not reachable',
+  orphaned: 'Orphaned',
+  stale: 'Not current',
+  unknown: 'Unknown',
+  suspended: 'Suspended',
+};
 
 /**
  * How bad a state is, for the rollup: critical > warning > unknown > the rest
@@ -49,58 +199,76 @@ export function naifTreeSeverity(
   return status === 'critical' ? 3 : status === 'warning' ? 2 : status === 'unknown' ? 1 : 0;
 }
 
+/** What a node's `rollup` says, as a severity. */
+function rollupSeverity(rollup: NaifTreeRollup | undefined): NaifTreeSeverity {
+  if (!rollup) return 0;
+  return rollup.critical ? 3 : rollup.warning ? 2 : rollup.unknown ? 1 : 0;
+}
+
 /** What the tree knows of a node once the data has arrived. */
 export interface NaifTreeEntry {
-  readonly node: NaifTreeNode;
+  readonly node: NaifTreeNodeData;
   /** The node above it; `null` for a root. */
   readonly parent: NaifTreeId | null;
   /** 0 for a root. */
   readonly depth: number;
   /** The name lower-cased once, when the data arrived — the filter reads this (spec §14, mandatory). */
   readonly lower: string;
-  /** The worst state anywhere below the node: the ring a closed branch shows (spec §14, mandatory). */
+  /**
+   * The worst state anywhere below the node — its children's and its
+   * `rollup`'s: the ring a closed branch shows (spec §14, mandatory).
+   */
   readonly worst: NaifTreeSeverity;
 }
 
 /** The tree's data, read once per change of `nodes` — never per render. */
 export interface NaifTreeIndex {
-  readonly roots: readonly NaifTreeNode[];
+  readonly roots: readonly NaifTreeNodeData[];
   readonly entries: ReadonlyMap<NaifTreeId, NaifTreeEntry>;
-  /** Ids met more than once. Only the first is drawn; ids must be unique within a tree. */
+  /** Keys met more than once. Only the first is drawn; keys must be unique within a tree. */
   readonly duplicates: readonly NaifTreeId[];
+  /** The nodes that say `expanded`: open until the user closes them. */
+  readonly expanded: ReadonlySet<NaifTreeId>;
+  /** The first node that says `active`, or `null`. */
+  readonly active: NaifTreeId | null;
 }
 
 /**
  * Index the nodes: parents, depths, the lower-cased names and the rollup —
  * the worst state in each subtree. Runs when the data changes.
  */
-export function naifTreeIndex(nodes: readonly NaifTreeNode[]): NaifTreeIndex {
+export function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex {
   const entries = new Map<NaifTreeId, NaifTreeEntry>();
   const duplicates: NaifTreeId[] = [];
-  const visit = (node: NaifTreeNode, parent: NaifTreeId | null, depth: number): number => {
-    if (entries.has(node.id)) {
-      duplicates.push(node.id);
+  const expanded = new Set<NaifTreeId>();
+  let active: NaifTreeId | null = null;
+  const visit = (node: NaifTreeNodeData, parent: NaifTreeId | null, depth: number): number => {
+    const key = naifTreeKey(node);
+    if (entries.has(key)) {
+      duplicates.push(key);
       return 0;
     }
-    // Held in place first, so a child that repeats an ancestor's id is caught.
+    // Held in place first, so a child that repeats an ancestor's key is caught.
     const entry = {
       node,
       parent,
       depth,
-      lower: node.name.toLowerCase(),
+      lower: node.label.toLowerCase(),
       worst: 0 as NaifTreeSeverity,
     };
-    entries.set(node.id, entry);
-    let worst = 0;
+    entries.set(key, entry);
+    if (node.expanded) expanded.add(key);
+    if (node.active && active === null) active = key;
+    let worst: number = rollupSeverity(node.rollup);
     for (const child of node.children ?? []) {
-      const below = visit(child, node.id, depth + 1);
-      worst = Math.max(worst, naifTreeSeverity(child.status), below);
+      const below = visit(child, key, depth + 1);
+      worst = Math.max(worst, naifTreeSeverity(naifTreeOwnState(child)), below);
     }
     entry.worst = worst as NaifTreeSeverity;
     return worst;
   };
   for (const root of nodes) visit(root, null, 0);
-  return { roots: nodes, entries, duplicates };
+  return { roots: nodes, entries, duplicates, expanded, active };
 }
 
 /** One column of a row's joining lines (spec §14): │, nothing, ├, └. */
@@ -131,7 +299,8 @@ export function naifTreeGuides(
 
 /** One visible row of the tree. */
 export interface NaifTreeRow {
-  readonly node: NaifTreeNode;
+  readonly node: NaifTreeNodeData;
+  /** The node's key (`naifTreeKey`). */
   readonly id: NaifTreeId;
   /** Its place among the visible rows. */
   readonly index: number;
@@ -155,11 +324,11 @@ export interface NaifTreeRow {
   readonly worst: NaifTreeSeverity;
   /** Where the filter matched the name, `[start, end)`: the part set in `<mark>`. */
   readonly match: readonly [number, number] | null;
-  /** The "Loading…" line under an open lazy branch whose children have not come. */
+  /** The "Loading…" line under an open branch whose children are being read. */
   readonly waiting?: boolean;
 }
 
-/** The id of a lazy branch's waiting line: its branch's id and this. */
+/** The key of a waiting line: its branch's key and this. */
 export const NAIF_TREE_WAITING = '\u0000loading';
 
 /** The filter's form of a query: trimmed and lower-cased. */
@@ -180,41 +349,44 @@ export function naifTreeRows(
 ): NaifTreeRow[] {
   const q = naifTreeQuery(filter);
   const { entries } = index;
-  const own = (n: NaifTreeNode) => entries.get(n.id)?.node === n;
+  const own = (n: NaifTreeNodeData) => entries.get(naifTreeKey(n))?.node === n;
   // With a query: which nodes stay, found once, bottom up.
   const keep = new Set<NaifTreeId>();
   if (q) {
-    const visit = (n: NaifTreeNode): boolean => {
+    const visit = (n: NaifTreeNodeData): boolean => {
       if (!own(n)) return false;
       let below = false;
       for (const child of n.children ?? []) if (visit(child)) below = true;
-      const entry = entries.get(n.id);
+      const key = naifTreeKey(n);
+      const entry = entries.get(key);
       const hit = !!entry && entry.lower.includes(q);
-      if (hit || below) keep.add(n.id);
+      if (hit || below) keep.add(key);
       return hit || below;
     };
     for (const root of index.roots) visit(root);
   }
   const rows: NaifTreeRow[] = [];
-  const walk = (list: readonly NaifTreeNode[], depth: number, guides: readonly boolean[]) => {
-    const shown = list.filter((n) => own(n) && (!q || keep.has(n.id)));
+  const walk = (list: readonly NaifTreeNodeData[], depth: number, guides: readonly boolean[]) => {
+    const shown = list.filter((n) => own(n) && (!q || keep.has(naifTreeKey(n))));
     shown.forEach((node, i) => {
-      const entry = entries.get(node.id)!;
+      const id = naifTreeKey(node);
+      const entry = entries.get(id)!;
       const last = i === shown.length - 1;
-      const pending = !!node.lazy && !node.children?.length;
+      const pending = naifTreePending(node);
       const branch = !!node.children?.length || pending;
-      const forced = !!q && !pending && branch && node.children!.some((c) => keep.has(c.id));
-      const open = q ? forced : branch && expanded.has(node.id);
+      const forced =
+        !!q && !pending && branch && node.children!.some((c) => keep.has(naifTreeKey(c)));
+      const open = q ? forced : branch && expanded.has(id);
       let match: [number, number] | null = null;
       if (q) {
         const at = entry.lower.indexOf(q);
         // Lower-casing can change a name's length (rare letters); then the
         // places would not line up, and the row goes without its mark.
-        if (at >= 0 && entry.lower.length === node.name.length) match = [at, at + q.length];
+        if (at >= 0 && entry.lower.length === node.label.length) match = [at, at + q.length];
       }
       rows.push({
         node,
-        id: node.id,
+        id,
         index: rows.length,
         depth,
         guides,
@@ -228,13 +400,13 @@ export function naifTreeRows(
         worst: entry.worst,
         match,
       });
-      if (open && pending) {
+      if (open && (pending || (node.loading && !node.children?.length))) {
         // Its children are asked for: one quiet line in their place.
         const at = depth + 1;
         const under = [...guides, !last];
         rows.push({
-          node: { id: node.id + NAIF_TREE_WAITING, kind: 'loading', name: '' },
-          id: node.id + NAIF_TREE_WAITING,
+          node: { id: id + NAIF_TREE_WAITING, kind: 'loading', label: '' },
+          id: id + NAIF_TREE_WAITING,
           index: rows.length,
           depth: at,
           guides: under,
@@ -275,19 +447,19 @@ export function naifTreeWindow(
 }
 
 /**
- * The node with this id and every node above it, root first; `null` when
+ * The node with this key and every node above it, root first; `null` when
  * the tree does not hold it. For a breadcrumb, or to learn whether a view's
  * tree has the selected object (§18).
  */
 export function naifTreePath(
-  nodes: readonly NaifTreeNode[],
+  nodes: readonly NaifTreeNodeData[],
   id: NaifTreeId,
-): NaifTreeNode[] | null {
-  const trail: NaifTreeNode[] = [];
-  const find = (list: readonly NaifTreeNode[]): boolean => {
+): NaifTreeNodeData[] | null {
+  const trail: NaifTreeNodeData[] = [];
+  const find = (list: readonly NaifTreeNodeData[]): boolean => {
     for (const node of list) {
       trail.push(node);
-      if (node.id === id || find(node.children ?? [])) return true;
+      if (naifTreeKey(node) === id || find(node.children ?? [])) return true;
       trail.pop();
     }
     return false;

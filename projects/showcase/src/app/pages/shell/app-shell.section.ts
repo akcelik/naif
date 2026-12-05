@@ -48,7 +48,8 @@ import {
   NaifTooltip,
   NaifTree,
   NaifTreeId,
-  NaifTreeNode,
+  NaifTreeNodeData,
+  naifTreeKey,
   naifTreePath,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -144,21 +145,22 @@ interface Chosen {
   path: string[];
 }
 
-function chosen(nodes: readonly NaifTreeNode[], id: NaifTreeId): Chosen | null {
+function chosen(nodes: readonly NaifTreeNodeData[], id: NaifTreeId): Chosen | null {
   const path = naifTreePath(nodes, id);
   const node = path?.at(-1);
   if (!path || !node) return null;
-  const naif = node.kind in NAIF_KINDS ? (node.kind as NaifKind) : null;
+  const kind = node.kind ?? '';
+  const naif = kind in NAIF_KINDS ? (kind as NaifKind) : null;
   return {
     id,
-    name: node.name,
-    icon: naif ? NAIF_KINDS[naif].icon : node.kind,
-    kind: naif ? NAIF_KINDS[naif].label : (WORDS[node.kind] ?? node.kind),
+    name: node.label,
+    icon: naif ? NAIF_KINDS[naif].icon : kind,
+    kind: naif ? NAIF_KINDS[naif].label : (WORDS[kind] ?? kind),
     naif,
     path: path
       .slice(0, -1)
       .filter((p) => p.kind !== 'group')
-      .map((p) => p.name),
+      .map((p) => p.label),
   };
 }
 
@@ -278,7 +280,7 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
         </nav>
         <nav
           naif-shell-nav
-          [heading]="current().label"
+          [title]="current().label"
           [(filter)]="filter"
           [summary]="current().summary"
           [total]="current().total"
@@ -286,13 +288,13 @@ function seed(tasks: NaifTasks): NaifTaskRef[] {
           (reveal)="revealSelected(true)"
         >
           <naif-tree
-            [label]="current().label"
+            [ariaLabel]="current().label"
             [nodes]="current().nodes"
-            [expanded]="open()"
+            [expandedIds]="openIds()"
             (expandedChange)="setOpen($event)"
             [selectedId]="selected().id"
             [(filter)]="filter"
-            (selectionChange)="choose($event)"
+            (nodeActivate)="choose($event)"
           />
         </nav>
       }
@@ -421,6 +423,7 @@ export class InventoryShell implements OnInit {
     Object.fromEntries(VIEWS.map((v) => [v.id, v.open])),
   );
   protected readonly open = computed(() => this.openByView()[this.view()] ?? new Set());
+  protected readonly openIds = computed(() => [...this.open()]);
   /** The object's place, for the breadcrumb: every level above it. */
   protected readonly crumbs = computed<NaifCrumb[]>(() =>
     this.selected().path.map((label) => ({ label, href: '#' + encodeURIComponent(label) })),
@@ -479,12 +482,13 @@ export class InventoryShell implements OnInit {
     this.timers.add(t);
   }
 
-  protected setOpen(open: ReadonlySet<NaifTreeId>): void {
+  protected setOpen(ids: readonly NaifTreeId[]): void {
+    const open: ReadonlySet<NaifTreeId> = new Set(ids);
     this.openByView.update((all) => ({ ...all, [this.view()]: open }));
   }
 
-  protected choose(node: NaifTreeNode): void {
-    const object = chosen(this.current().nodes, node.id);
+  protected choose(node: NaifTreeNodeData): void {
+    const object = chosen(this.current().nodes, naifTreeKey(node));
     if (object) this.selected.set(object);
   }
 

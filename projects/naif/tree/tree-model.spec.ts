@@ -1,5 +1,5 @@
 import {
-  NaifTreeNode,
+  NaifTreeNodeData,
   naifTreeGuides,
   naifTreeIndex,
   naifTreePath,
@@ -11,11 +11,11 @@ import {
 const N = (
   id: string,
   kind: string,
-  over: Partial<NaifTreeNode> = {},
-  children?: NaifTreeNode[],
-): NaifTreeNode => ({ id, kind, name: id, ...over, ...(children ? { children } : {}) });
+  over: Partial<NaifTreeNodeData> = {},
+  children?: NaifTreeNodeData[],
+): NaifTreeNodeData => ({ id, kind, label: id, ...over, ...(children ? { children } : {}) });
 
-const TREE: NaifTreeNode[] = [
+const TREE: NaifTreeNodeData[] = [
   N('DC1', 'datacenter', { count: 573 }, [N('DC1.Prd.CL.01', 'cluster')]),
   N('DC2', 'datacenter', {}, [
     N('DC2.Prd.CL.01', 'cluster', { status: 'warning', statusText: 'Memory 74%' }),
@@ -23,7 +23,7 @@ const TREE: NaifTreeNode[] = [
       N('Nodes', 'group', { count: 3 }, [
         N('HV-DC2-N02', 'host', { count: 2 }, [
           N('CBS-APP-02', 'vm'),
-          N('WEB-DMZ-03', 'vm', { off: true }),
+          N('WEB-DMZ-03', 'vm', { power: 'off' }),
         ]),
         N('HV-DC2-N03', 'host', {}, [N('SQL-PRD-01', 'vm', { status: 'warning' })]),
         N('HV-DC2-N05', 'host', { status: 'critical' }),
@@ -80,7 +80,7 @@ describe('naifTreeIndex', () => {
   });
 
   it('draws a repeated id once and says so', () => {
-    const twice = naifTreeIndex([N('a', 'vm'), N('a', 'vm', { name: 'again' })]);
+    const twice = naifTreeIndex([N('a', 'vm'), N('a', 'vm', { label: 'again' })]);
     expect(twice.duplicates).toEqual(['a']);
     expect(ids(naifTreeRows(twice, new Set()))).toEqual(['a']);
   });
@@ -186,7 +186,7 @@ describe('naifTreeRows', () => {
   });
 
   it('stays quick at the reference size: 1,284 VMs on 46 hosts', () => {
-    const big: NaifTreeNode[] = Array.from({ length: 6 }, (_, c) =>
+    const big: NaifTreeNodeData[] = Array.from({ length: 6 }, (_, c) =>
       N(`CL${c}`, 'cluster', {}, [
         N(
           `CL${c}-nodes`,
@@ -206,7 +206,7 @@ describe('naifTreeRows', () => {
     const t0 = performance.now();
     const all = naifTreeIndex(big);
     const open = new Set(
-      [...all.entries.values()].filter((e) => e.node.children).map((e) => e.node.id),
+      [...all.entries.values()].filter((e) => e.node.children).map((e) => e.node.id!),
     );
     const rows = naifTreeRows(all, open);
     const filtered = naifTreeRows(all, open, 'vm-3-');

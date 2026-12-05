@@ -28,7 +28,7 @@ import {
   NaifStatus,
   NaifStatusExtra,
   NaifTree,
-  NaifTreeNode,
+  NaifTreeNodeData,
   NaifTreePanel,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
@@ -161,11 +161,11 @@ const CLUSTERS: Cluster[] = [
 const N = (
   id: string,
   kind: string,
-  over: Partial<NaifTreeNode> = {},
-  children?: NaifTreeNode[],
-): NaifTreeNode => ({ id, kind, name: id, ...over, ...(children ? { children } : {}) });
+  over: Partial<NaifTreeNodeData> = {},
+  children?: NaifTreeNodeData[],
+): NaifTreeNodeData => ({ id, kind, label: id, ...over, ...(children ? { children } : {}) });
 
-const INVENTORY: NaifTreeNode[] = [
+const INVENTORY: NaifTreeNodeData[] = [
   N('DC2', 'datacenter', {}, [
     N('DC2.Prd.CL.01', 'cluster', { count: 231 }, []),
     N('DC2.TnD.CL.01', 'cluster', {}, [
@@ -368,11 +368,15 @@ const byId = (r: { id: string }) => r.id;
             />
             <naif-tree-panel
               class="panel"
-              heading="Hosts & clusters"
+              title="Hosts & clusters"
               summary="1 datacenter · 2 clusters"
               total="231 VMs"
             >
-              <naif-tree label="Hosts and clusters" [nodes]="inventory" [(filter)]="treeFilter" />
+              <naif-tree
+                ariaLabel="Hosts and clusters"
+                [nodes]="inventory"
+                [(filter)]="treeFilter"
+              />
             </naif-tree-panel>
           </div>
         </ng-template>
@@ -395,7 +399,7 @@ const byId = (r: { id: string }) => r.id;
             />
             <naif-tree-panel
               class="panel"
-              heading="Hosts & clusters"
+              title="Hosts & clusters"
               summary="1 datacenter · 2 clusters"
               total="231 VMs"
             >
@@ -502,7 +506,7 @@ const byId = (r: { id: string }) => r.id;
                 />
               </ng-template>
             </naif-datagrid>
-            <naif-tree-panel class="panel" heading="Hosts & clusters">
+            <naif-tree-panel class="panel" title="Hosts & clusters">
               <naif-empty-state
                 variant="error"
                 noun="the inventory"
