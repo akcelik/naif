@@ -3,6 +3,7 @@ import { COMPONENTS } from '../catalog';
 import { Fihrist, anchorOf } from '../ui/fihrist';
 import { Page } from '../ui/page';
 import { ButtonSection } from './controls/button.section';
+import { SplitButtonSection } from './controls/split-button.section';
 import { ChoiceSection } from './controls/choice.section';
 import { DisplaySection } from './controls/display.section';
 import { EntrySection } from './controls/entry.section';
@@ -26,6 +27,7 @@ import { ColorPickerSection } from './controls/color-picker.section';
     Page,
     Fihrist,
     ButtonSection,
+    SplitButtonSection,
     FieldSection,
     EntrySection,
     PickerSection,
@@ -52,6 +54,7 @@ import { ColorPickerSection } from './controls/color-picker.section';
       </div>
       <app-fihrist route="kontroller" [entries]="controls" [anchor]="anchor" />
       <app-button-section />
+      <app-split-button-section />
       <app-field-section />
       <app-entry-section />
       <app-picker-section />

@@ -12,6 +12,7 @@ import { AdvisorySection } from './shell/advisory.section';
 import { LoginSection } from './shell/login.section';
 import { ToolbarSection } from './shell/toolbar.section';
 import { MenubarSection } from './shell/menubar.section';
+import { NavSection } from './shell/nav.section';
 import { SplitterSection } from './shell/splitter.section';
 import { StackSection } from './shell/stack.section';
 import { SectionMenuSection } from './shell/section-menu.section';
@@ -41,6 +42,7 @@ import { ChatSection } from './shell/chat.section';
     LoginSection,
     ToolbarSection,
     MenubarSection,
+    NavSection,
     SplitterSection,
     StackSection,
     SectionMenuSection,
@@ -77,6 +79,7 @@ import { ChatSection } from './shell/chat.section';
       <app-login-section />
       <app-toolbar-section />
       <app-menubar-section />
+      <app-nav-section />
       <app-splitter-section />
       <app-stack-section />
       <app-section-menu-section />

@@ -3,7 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
-import { NaifCascadeOption, NaifCascadeSelect } from './cascade-select';
+import { NaifControlSizeDirective } from '@akcelik/naif/core';
+import {
+  NaifCascadeColumn,
+  NaifCascadeHost,
+  NaifCascadeOption,
+  NaifCascadeSelect,
+} from './cascade-select';
 
 const SWITCHES: NaifCascadeOption[] = [
   {
@@ -62,9 +68,11 @@ function setup() {
     fixture.detectChanges();
   };
   const trigger = el.querySelector('.naif-cascade-select__trigger') as HTMLButtonElement;
-  const columns = () => [...el.querySelectorAll<HTMLElement>('.naif-cascade-select__column')];
+  const columns = () => [...el.querySelectorAll<HTMLElement>('naif-cascade-column')];
   const items = (level: number) => [
-    ...(columns()[level]?.querySelectorAll<HTMLButtonElement>('.naif-cascade-select__item') ?? []),
+    ...(columns()[level]?.querySelectorAll<HTMLButtonElement>(
+      ':scope > .naif-cascade-column__item',
+    ) ?? []),
   ];
   const labels = (level: number) => items(level).map((i) => i.textContent?.trim());
   const key = async (k: string, target: Element = document.activeElement!) => {
@@ -228,5 +236,158 @@ describe('NaifCascadeSelect with a reason (R-37)', () => {
     fixture.detectChanges();
     expect(trigger.getAttribute('aria-disabled'), 'a reason alone never disables').toBeNull();
     expect(trigger.getAttribute('aria-describedby') ?? '').not.toContain(tip);
+  });
+});
+
+describe('NaifCascadeSelect: UIStruct’s members and size', () => {
+  it('isSelected, openPanel and closePanel', async () => {
+    const { host, render, trigger, columns } = setup();
+    const select = host.select();
+    expect(select.isSelected('pg-220')).toBe(true);
+    expect(select.isSelected('pg-210')).toBe(false);
+    expect(select.isSelected(undefined)).toBe(false);
+    select.openPanel();
+    await render();
+    expect(select.open()).toBe(true);
+    expect(columns().length).toBe(1);
+    select.closePanel();
+    await render();
+    expect(select.open()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('its size is the field’s plate’s, and alone its own plate’s', () => {
+    @Component({
+      imports: [NaifField, NaifCascadeSelect, NaifControlSizeDirective],
+      template: `<naif-field label="Port group">
+          <naif-cascade-select [options]="options" size="sm" />
+        </naif-field>
+        <naif-cascade-select id="alone" aria-label="Port group" [options]="options" size="lg" />
+        <div naifControlSize="sm">
+          <naif-cascade-select id="around" aria-label="Uplink" [options]="options" />
+        </div>`,
+    })
+    class Sized {
+      options = SWITCHES;
+    }
+    const fixture = TestBed.createComponent(Sized);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('naif-field')?.getAttribute('data-naif-size')).toBe('sm');
+    const alone = el.querySelector('naif-cascade-select[aria-label="Port group"]')!;
+    expect(alone.classList).toContain('naif-alone');
+    expect(alone.getAttribute('data-naif-size')).toBe('lg');
+    const around = el.querySelector('naif-cascade-select[aria-label="Uplink"]')!;
+    expect(around.getAttribute('data-naif-size')).toBe('sm');
+    const inField = el.querySelector('naif-field naif-cascade-select')!;
+    expect(inField.classList).not.toContain('naif-alone');
+  });
+});
+
+/** A page's own cascade: its columns under a host it provides (UIStruct StrctCascadeHost). */
+@Component({
+  imports: [NaifCascadeColumn],
+  providers: [{ provide: NaifCascadeHost, useExisting: OwnCascade }],
+  template: `<naif-cascade-column
+    [items]="options"
+    [submenu]="submenu"
+    [focusOnOpen]="focusOnOpen"
+    (closed)="log.push('closed')"
+    (close)="log.push('close')"
+    (back)="log.push('back')"
+  />`,
+})
+class OwnCascade extends NaifCascadeHost {
+  options = SWITCHES;
+  submenu = false;
+  focusOnOpen = true;
+  chosen: unknown = 'pg-10';
+  log: string[] = [];
+  pick(value: unknown): void {
+    this.chosen = value;
+    this.log.push(`pick ${String(value)}`);
+  }
+  isSelected(value: unknown): boolean {
+    return value === this.chosen;
+  }
+}
+
+describe('NaifCascadeColumn (UIStruct strct-cascade-column)', () => {
+  function own(options: Partial<Pick<OwnCascade, 'submenu' | 'focusOnOpen'>> = {}) {
+    const fixture = TestBed.createComponent(OwnCascade);
+    Object.assign(fixture.componentInstance, options);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+      fixture.detectChanges();
+    };
+    const columns = () => [...el.querySelectorAll<HTMLElement>('naif-cascade-column')];
+    const rows = (level: number) => [
+      ...(columns()[level]?.querySelectorAll<HTMLButtonElement>(
+        ':scope > .naif-cascade-column__item',
+      ) ?? []),
+    ];
+    const key = (k: string, target: Element = document.activeElement!) => {
+      const event = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      render();
+      return event;
+    };
+    return { fixture, host: fixture.componentInstance, el, render, columns, rows, key };
+  }
+
+  it('a menu of its rows; the focus on the first as it opens', () => {
+    const { columns, rows } = own();
+    expect(columns()[0].getAttribute('role')).toBe('menu');
+    expect(rows(0).map((r) => r.getAttribute('role'))).toEqual([
+      'menuitem',
+      'menuitem',
+      'menuitemradio',
+    ]);
+    expect(document.activeElement).toBe(rows(0)[0]);
+  });
+
+  it('focusOnOpen false leaves the focus where it was', () => {
+    const before = document.activeElement;
+    const { rows } = own({ focusOnOpen: false });
+    expect(rows(0).length).toBe(3);
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('asks its host: the chosen leaf is checked, a press chooses through it', () => {
+    const { host, rows, key } = own();
+    key('ArrowDown');
+    key('ArrowRight');
+    key('Enter');
+    expect(rows(2)[0].getAttribute('aria-checked'), 'the host holds pg-10').toBe('true');
+    rows(1)[1].click();
+    expect(host.log).toEqual(['pick pg-20']);
+  });
+
+  it('a group’s column is a column of its own, which ← puts away; ← in a submenu column says back', () => {
+    const { host, columns, rows, key } = own({ submenu: true });
+    key('ArrowRight');
+    expect(columns().length).toBe(2);
+    expect(columns()[1].getAttribute('aria-labelledby')).toBe(rows(0)[0].id);
+    expect(rows(0)[0].getAttribute('aria-controls')).toBe(columns()[1].id);
+    key('ArrowLeft');
+    expect(columns().length).toBe(1);
+    expect(document.activeElement).toBe(rows(0)[0]);
+    expect(host.log).toEqual([]);
+    key('ArrowLeft');
+    expect(host.log).toEqual(['back']);
+  });
+
+  it('Esc and Tab at any depth say closed, and close by UIStruct’s name', () => {
+    const { host, key } = own();
+    key('ArrowRight');
+    const event = key('Escape');
+    expect(event.defaultPrevented).toBe(true);
+    expect(host.log).toEqual(['closed', 'close']);
+    key('Tab');
+    expect(host.log).toEqual(['closed', 'close', 'closed', 'close']);
   });
 });
