@@ -270,7 +270,7 @@ export interface NaifText {
   heatmap: string;
   noData: string;
   heatmapSummary: (name: string, rows: string, cols: string, min: string, max: string) => string;
-  atOrAbove: (count: string, at: string) => string;
+  above: (count: string, at: string) => string;
   // Batch 6a — layout and app furniture (K-55).
   /** A toolbar's name. */
   toolbarLabel: string;
@@ -538,7 +538,7 @@ export const NAIF_TEXT_EN: NaifText = {
   noData: 'No data',
   heatmapSummary: (name, rows, cols, min, max) =>
     `${name}, ${rows} rows by ${cols} columns. Min ${min}, max ${max}`,
-  atOrAbove: (count, at) => `${count} at or above ${at}`,
+  above: (count, at) => `${count} above ${at}`,
   // Batch 6a — layout and app furniture (K-55).
   toolbarLabel: 'Toolbar',
   toolbarSelected: (count) => `${count} selected`,

@@ -21,10 +21,10 @@ export type NaifStatusExtra = 'off' | 'pending' | 'unknown';
 
 /**
  * Where a value's colour begins (UIStruct's `StrctThresholds`): past
- * `warning` the warning colour, past `critical` the critical one. A
- * progress bar and a gauge colour a value past it — equal has not passed
- * (K-20); a heatmap's cell takes the state at or above it. Policy data from
- * the API, never constants of the page (spec §9).
+ * `warning` the warning colour, past `critical` the critical one. Past
+ * means over: equal has not passed (K-20), in the progress bar, the gauge
+ * and the heatmap alike. Policy data from the API, never constants of the
+ * page (spec §9).
  */
 export interface NaifThresholds {
   warning?: number;

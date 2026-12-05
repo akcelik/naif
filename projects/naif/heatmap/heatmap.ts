@@ -276,7 +276,7 @@ export class NaifHeatmap {
   readonly colLabel = input<((col: string, index: number) => string) | null>(null);
   /** A cell's words in its tooltip: "hv-05 · 14:00 — 47% CPU". Unset: "row × col: value". */
   readonly valueFormat = input<((value: number, row: string, col: string) => string) | null>(null);
-  /** The thresholds: at or above them a cell takes the watch or the critical colour. */
+  /** The thresholds: past them (over, not equal) a cell takes the warning or the critical colour. */
   readonly thresholds = input<NaifThresholds | null>(null);
   /** What the top of the scale is, without thresholds. */
   readonly status = input<NaifHeatmapStatus>('accent');
@@ -379,8 +379,8 @@ export class NaifHeatmap {
     const t = this.thresholds();
     for (const at of [t?.critical, t?.warning]) {
       if (at == null) continue;
-      const count = values.filter((v) => v >= at).length;
-      text += `. ${this.words.atOrAbove(n(count), n(at))}`;
+      const count = values.filter((v) => v > at).length;
+      text += `. ${this.words.above(n(count), n(at))}`;
     }
     return text;
   });
@@ -398,8 +398,9 @@ export class NaifHeatmap {
    */
   private toneFor(value: number): Tone {
     const t = this.thresholds();
-    if (t?.critical != null && value >= t.critical) return 'critical';
-    if (t?.warning != null && value >= t.warning) return 'warning';
+    // Past means over: a value equal to a threshold has not crossed it (K-20).
+    if (t?.critical != null && value > t.critical) return 'critical';
+    if (t?.warning != null && value > t.warning) return 'warning';
     if (value <= 0) return 'zero';
     const top = t?.warning ?? t?.critical ?? this.maxVal();
     const ratio = top > 0 ? Math.min(value / top, 1) : 1;

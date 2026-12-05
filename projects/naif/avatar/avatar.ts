@@ -18,9 +18,9 @@ export type NaifAvatarSize = 'sm' | 'md' | 'lg';
 /** Whether the person is there: a dot at the tile's corner, or none. */
 export type NaifAvatarStatus = 'none' | 'online' | 'busy' | 'offline';
 /**
- * The tile's tone (UIStruct's `StrctStatus | 'accent-soft'`): neutral, the
- * colour of a state the avatar stands for, or the accent's — the one the
- * reader acts as (`accent` an accent frame, `accent-soft` the soft accent plate).
+ * The tile's tone (UIStruct's `StrctStatus | 'accent-soft'`): neutral, or the
+ * colour of a state the avatar stands for. `accent` and `accent-soft` are
+ * taken and drawn neutral: the accent is for interaction only.
  */
 export type NaifAvatarTone = NaifStatus | 'accent-soft';
 
@@ -42,9 +42,9 @@ export type NaifAvatarTone = NaifStatus | 'accent-soft';
  * - `status` is a 6 px status dot in the tile's corner: online `status-ok`,
  *   busy `status-critical`, offline a ring — what is closed (spec §9).
  * - `tone` is for an avatar that stands for a state (the source of an
- *   alarm): the frame and the ink take the state's colour. `accent` is
- *   the reader's own — you, the account in use — an accent frame and ink;
- *   `accent-soft` lays the soft accent plate under them, edge to edge.
+ *   alarm): the frame and the ink take the state's colour. UIStruct's
+ *   `accent` and `accent-soft` are taken and drawn neutral: the accent
+ *   marks interaction, and an avatar is not one.
  */
 @Component({
   selector: 'naif-avatar',
@@ -110,14 +110,6 @@ export type NaifAvatarTone = NaifStatus | 'accent-soft';
         letter-spacing: var(--nf-type-heading-tracking);
         --naif-avatar-edge: var(--nf-line-rule-strong);
         --naif-avatar-ink: var(--nf-text-primary);
-      }
-      .naif-avatar:is([data-tone='accent'], [data-tone='accent-soft']) {
-        --naif-avatar-edge: var(--nf-accent);
-        --naif-avatar-ink: var(--nf-accent);
-      }
-      .naif-avatar[data-tone='accent-soft'] {
-        --naif-avatar-edge: var(--nf-fill-accent-plate);
-        background: var(--nf-fill-accent-plate);
       }
       .naif-avatar[data-tone='success'] {
         --naif-avatar-edge: var(--nf-status-ok);
@@ -198,7 +190,7 @@ export class NaifAvatar {
   readonly size = input<NaifAvatarSize>('md');
   /** Whether the person is there: a dot in the corner. */
   readonly status = input<NaifAvatarStatus>('none');
-  /** `neutral`, the colour of a state the avatar stands for, or the accent's. */
+  /** `neutral`, or the colour of a state the avatar stands for; the accent's is drawn neutral. */
   readonly tone = input<NaifAvatarTone>('neutral');
   /**
    * UIStruct's `circle` (a person) or `square` (a thing). Taken, not drawn:

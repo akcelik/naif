@@ -59,8 +59,8 @@ import { ForceState } from '../shell/tabs.section';
         </p>
         <p class="nf-note">
           <b>Ton</b>bir duruma ait avatar için (alarmın kaynağı): çerçeve ve harf durumun renginde.
-          accent okurun kendisidir (oturumdaki hesap): accent çerçeve; accent-soft soluk accent
-          plakası. UIStruct'ın yuvarlak biçimi alınır, çizilmez
+          UIStruct'ın accent ve accent-soft tonları alınır, nötr çizilir: accent yalnız
+          etkileşimdir. UIStruct'ın yuvarlak biçimi de alınır, çizilmez
         </p>
         <p class="nf-note">
           <b>Erişim</b><code>role="img"</code>, adı "Ada Lovelace, busy"; adsız avatar süstür,
@@ -90,16 +90,14 @@ import { ForceState } from '../shell/tabs.section';
 
       <app-demo
         letter="B"
-        heading="Bir duruma ait avatar; okurun kendisi"
-        description="Bir alarmın kaynağı durumunu taşıyabilir: çerçeve ve harf durumun renginde. Gündelik bir kişi listesinde ton yoktur; renk durumdur. Accent yalnız okurun kendi hesabı içindir: accent çerçeve ya da soluk accent plakası."
+        heading="Bir duruma ait avatar"
+        description="Bir alarmın kaynağı durumunu taşıyabilir: çerçeve ve harf durumun renginde. Gündelik bir kişi listesinde ton yoktur; renk durumdur."
       >
         <ng-template>
           <div class="row">
             <naif-avatar name="HV-DC2-N04" icon="host" tone="success" />
             <naif-avatar name="HV-DC2-N05" icon="host" tone="warning" />
             <naif-avatar name="HV-DC2-N06" icon="host" tone="critical" />
-            <naif-avatar name="Ada Lovelace" tone="accent" />
-            <naif-avatar name="Ada Lovelace" tone="accent-soft" />
           </div>
         </ng-template>
       </app-demo>
@@ -117,7 +115,7 @@ import { ForceState } from '../shell/tabs.section';
             'tone',
             'NaifStatus | accent-soft',
             'neutral',
-            'Duruma ait avatarın rengi; accent okurun kendisi',
+            'Duruma ait avatarın rengi; accent nötr çizilir',
           ],
           ['shape', 'circle | square', 'circle', 'Alınır, çizilmez: kutu karedir'],
         ]"

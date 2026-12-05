@@ -95,11 +95,22 @@ describe('NaifHeatmap', () => {
     expect(tone(6)).toBe('naif-heatmap__cell--l4');
   });
 
+  it('takes a value equal to a threshold as not past it (K-20)', () => {
+    const { fixture, host, tone } = setup();
+    host.data.set([
+      { row: 'n1', col: '00', value: 80 },
+      { row: 'n1', col: '01', value: 90 },
+    ]);
+    fixture.detectChanges();
+    expect(tone(0)).not.toBe('naif-heatmap__cell--warning');
+    expect(tone(1)).toBe('naif-heatmap__cell--warning');
+  });
+
   it('is an image named by its summary, with the counts past each threshold', () => {
     const { plot } = setup();
     expect(plot().getAttribute('role')).toBe('img');
     expect(plot().getAttribute('aria-label')).toBe(
-      'CPU, 2 rows by 4 columns. Min 0, max 100. 1 at or above 90. 2 at or above 80',
+      'CPU, 2 rows by 4 columns. Min 0, max 100. 1 above 90. 2 above 80',
     );
   });
 

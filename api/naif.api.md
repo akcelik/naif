@@ -6284,7 +6284,7 @@ export interface NaifText {
     heatmap: string;
     noData: string;
     heatmapSummary: (name: string, rows: string, cols: string, min: string, max: string) => string;
-    atOrAbove: (count: string, at: string) => string;
+    above: (count: string, at: string) => string;
     toolbarLabel: string;
     toolbarSelected: (count: string) => string;
     toolbarClear: string;

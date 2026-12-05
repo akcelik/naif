@@ -54,9 +54,13 @@ describe('NaifAvatar', () => {
     expect(el.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it("takes UIStruct's accent tones and its shape; the tile stays square", () => {
+  it("takes UIStruct's accent tones and its shape, and draws neither: the tile stays neutral and square", () => {
     for (const tone of ['accent', 'accent-soft'] as const) {
-      expect(build({ name: 'Ada Lovelace', tone }).getAttribute('data-tone')).toBe(tone);
+      const el = build({ name: 'Ada Lovelace', tone });
+      expect(el.getAttribute('data-tone')).toBe(tone);
+      expect(getComputedStyle(el).backgroundColor).toBe(
+        getComputedStyle(build({ name: 'Ada Lovelace' })).backgroundColor,
+      );
     }
     const round = build({ name: 'Ada Lovelace', shape: 'circle' });
     expect(round.className).not.toMatch(/circle|square/);
