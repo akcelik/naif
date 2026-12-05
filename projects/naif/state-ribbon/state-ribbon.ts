@@ -22,17 +22,11 @@ export class NaifStateRibbonActions {}
 /** Where the ribbon's words start: on the content's column, or at the window's edge. */
 export type NaifStateRibbonAlign = 'content' | 'full';
 
-/** The condition's tone. */
-export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
-
-/** Each tone as a status mark (spec §9); neutral has none. */
-const MARK: Record<NaifStateRibbonTone, NaifStatusState | null> = {
-  neutral: null,
-  accent: 'info',
-  success: 'ok',
-  warning: 'watch',
-  critical: 'critical',
-};
+/**
+ * The condition's tone, in Naif's state words (spec §9): `info` is
+ * UIStruct's `accent`, `ok` its `success`, `watch` its `warning`.
+ */
+export type NaifStateRibbonTone = 'neutral' | 'info' | 'ok' | 'watch' | 'critical';
 
 /**
  * A condition the whole frame is in, on one strip between the bar and the
@@ -209,7 +203,11 @@ export class NaifStateRibbon {
   /** Say a change of state or tone, politely. */
   readonly announce = input(true, { transform: booleanAttribute });
 
-  protected readonly mark = computed(() => MARK[this.tone()]);
+  /** The tone's status mark (spec §9); neutral has none. */
+  protected readonly mark = computed<NaifStatusState | null>(() => {
+    const tone = this.tone();
+    return tone === 'neutral' ? null : tone;
+  });
 
   /** What the hidden line says: the state, once per change, in the browser. */
   protected readonly said = signal('');

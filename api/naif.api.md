@@ -159,7 +159,7 @@ export declare class NaifAdvisory {
 ```ts
 export type NaifAvatarSize = 'sm' | 'md' | 'lg';
 export type NaifAvatarStatus = 'none' | 'online' | 'busy' | 'offline';
-export type NaifAvatarTone = 'neutral' | 'success' | 'warning' | 'critical';
+export type NaifAvatarTone = 'neutral' | 'ok' | 'watch' | 'critical';
 @Component
   selector: "naif-avatar"
   input src
@@ -2000,10 +2000,10 @@ export interface NaifHeatmapSummaryInfo {
     max: number;
 }
 export interface NaifHeatmapThresholds {
-    warning?: number;
+    watch?: number;
     critical?: number;
 }
-export type NaifHeatmapStatus = 'accent' | 'success' | 'warning' | 'critical';
+export type NaifHeatmapStatus = 'info' | 'ok' | 'watch' | 'critical';
 type Tone = 'none' | 'zero' | 'l1' | 'l2' | 'l3' | 'l4' | 'ok' | 'watch' | 'critical';
 interface CellView {
     key: string;
@@ -2054,7 +2054,7 @@ export declare class NaifHeatmap {
 ## @akcelik/naif/hero
 
 ```ts
-export type NaifHeroStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+export type NaifHeroStatus = 'neutral' | 'info' | 'ok' | 'watch' | 'critical';
 @Directive
   selector: "[naifHeroMeta]"
 export declare class NaifHeroMeta {
@@ -3592,7 +3592,7 @@ export declare class NaifSectionHeader {
 ## @akcelik/naif/section-menu
 
 ```ts
-export type NaifMenuLinkStatus = 'accent' | 'success' | 'warning' | 'critical';
+export type NaifMenuLinkStatus = 'info' | 'ok' | 'watch' | 'critical';
 export interface NaifMenuLink {
     id: string;
     label: string;
@@ -4306,7 +4306,7 @@ export declare class NaifStateCompare<V = unknown> {
 export declare class NaifStateRibbonActions {
 }
 export type NaifStateRibbonAlign = 'content' | 'full';
-export type NaifStateRibbonTone = 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+export type NaifStateRibbonTone = 'neutral' | 'info' | 'ok' | 'watch' | 'critical';
 @Component
   selector: "naif-state-ribbon"
   input tone
@@ -4438,7 +4438,7 @@ export declare class NaifState {
 ## @akcelik/naif/status-matrix
 
 ```ts
-export type NaifMatrixState = 'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject';
+export type NaifMatrixState = 'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject';
 export interface NaifMatrixAxis {
     id: string;
     code?: string;
@@ -4863,12 +4863,12 @@ export interface NaifText {
     lineAdded: string;
     lineRemoved: string;
     timeline: {
-        success: string;
-        warning: string;
+        ok: string;
+        watch: string;
         critical: string;
     };
     matrix: {
-        states: Record<'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject', string>;
+        states: Record<'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject', string>;
         worst: string;
         empty: string;
         ofRow: (column: string) => string;
@@ -4933,9 +4933,11 @@ export interface NaifText {
 }
 export declare const NAIF_TEXT_EN: NaifText;
 export declare const NAIF_TEXT: InjectionToken<NaifText>;
-export declare function provideNaifText(text: Partial<Omit<NaifText, 'kinds'>> & {
-    kinds?: Partial<Record<NaifKind, string>>;
-}): Provider;
+type NaifTextPart<T> = T extends ((...args: never[]) => unknown) ? T : T extends readonly unknown[] ? T : T extends object ? {
+    [K in keyof T]?: NaifTextPart<T[K]>;
+} : T;
+export type NaifTextOverrides = NaifTextPart<NaifText>;
+export declare function provideNaifText(text: NaifTextOverrides): Provider;
 export interface NaifMoment {
     local: string;
     iso: string;
@@ -5022,7 +5024,7 @@ export declare class NaifTimeRangePicker {
 ## @akcelik/naif/timeline
 
 ```ts
-export type NaifTimelineState = 'default' | 'current' | 'success' | 'warning' | 'critical';
+export type NaifTimelineState = 'default' | 'current' | 'ok' | 'watch' | 'critical';
 @Component
   selector: "ol[naif-timeline], ul[naif-timeline]"
   content *
@@ -5447,12 +5449,11 @@ export declare class NaifTreePanel {
 ## @akcelik/naif/validation
 
 ```ts
-export type NaifValidationStatus = 'idle' | 'checking' | 'ok' | 'warning' | 'error' | 'accent' | 'info';
+export type NaifValidationStatus = 'idle' | 'checking' | 'ok' | 'watch' | 'error' | 'info' | 'note';
 export interface NaifValidationState {
     status: NaifValidationStatus;
     message?: string;
 }
-export declare function ɵnaifValidationMark(status: NaifValidationStatus): NaifStatusState | null;
 @Component
   selector: "naif-cell-status, [naif-cell-status]"
   input state required

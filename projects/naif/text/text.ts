@@ -238,11 +238,11 @@ export interface NaifText {
   lineAdded: string;
   lineRemoved: string;
   /** A timeline entry's state, to a screen reader. */
-  timeline: { success: string; warning: string; critical: string };
+  timeline: { ok: string; watch: string; critical: string };
   /** A status matrix: its states' words, its roll-up, its sentences. */
   matrix: {
     states: Record<
-      'neutral' | 'accent' | 'success' | 'warning' | 'critical' | 'unjudged' | 'off-subject',
+      'neutral' | 'info' | 'ok' | 'watch' | 'critical' | 'unjudged' | 'off-subject',
       string
     >;
     worst: string;
@@ -493,13 +493,13 @@ export const NAIF_TEXT_EN: NaifText = {
   copyAfter: 'Copy new version',
   lineAdded: 'added',
   lineRemoved: 'removed',
-  timeline: { success: 'done', warning: 'warning', critical: 'failed' },
+  timeline: { ok: 'done', watch: 'warning', critical: 'failed' },
   matrix: {
     states: {
-      success: 'passed',
-      warning: 'warning',
+      ok: 'passed',
+      watch: 'warning',
       critical: 'critical',
-      accent: 'note',
+      info: 'note',
       neutral: 'no finding',
       unjudged: 'not judged',
       'off-subject': 'not on this subject',
@@ -576,16 +576,43 @@ export const NAIF_TEXT = new InjectionToken<NaifText>('NAIF_TEXT', {
   factory: () => NAIF_TEXT_EN,
 });
 
-/** The small components' words in the app's language; what is not given stays English. */
-export function provideNaifText(
-  text: Partial<Omit<NaifText, 'kinds'>> & { kinds?: Partial<Record<NaifKind, string>> },
-): Provider {
-  return {
-    provide: NAIF_TEXT,
-    useValue: {
-      ...NAIF_TEXT_EN,
-      ...text,
-      kinds: { ...NAIF_TEXT_EN.kinds, ...text.kinds },
-    },
-  };
+/** Any part of a group of words, at any depth; a function or a list is given whole. */
+type NaifTextPart<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? { [K in keyof T]?: NaifTextPart<T[K]> }
+      : T;
+
+/**
+ * What `provideNaifText` takes: any of the words, down to one word of a
+ * group — `{ matrix: { states: { watch: 'uyarı' } } }` — and the words it
+ * leaves out stay English, its siblings included.
+ */
+export type NaifTextOverrides = NaifTextPart<NaifText>;
+
+/** A group of words: a plain object, merged word by word. */
+function isGroup(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+/** `given` laid over `base`, group by group at every depth. */
+function overlay(base: unknown, given: unknown): unknown {
+  if (!isGroup(base) || !isGroup(given)) return given;
+  const out: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(given)) {
+    if (value !== undefined) out[key] = overlay(base[key], value);
+  }
+  return out;
+}
+
+/**
+ * The small components' words in the app's language; what is not given
+ * stays English, down to one word of a group.
+ */
+export function provideNaifText(text: NaifTextOverrides): Provider {
+  return { provide: NAIF_TEXT, useValue: overlay(NAIF_TEXT_EN, text) as NaifText };
 }

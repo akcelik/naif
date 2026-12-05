@@ -59,7 +59,7 @@ function failures(): NaifHeatmapCell[] {
           <code>line-control</code> · <code>text-tertiary</code>; sıfır <code>fill-plate</code>
         </p>
         <p class="nf-note">
-          <b>Eşik</b>≥ warning <code>status-watch</code>, ≥ critical <code>status-critical</code>
+          <b>Eşik</b>≥ watch <code>status-watch</code>, ≥ critical <code>status-critical</code>
         </p>
         <p class="nf-note">
           <b>Kritik ölçek</b><code>fill-critical-quiet</code> → <code>status-critical-pressed</code>
@@ -83,7 +83,7 @@ function failures(): NaifHeatmapCell[] {
             [rows]="hosts"
             [cols]="hours"
             [max]="100"
-            [thresholds]="{ warning: 80, critical: 90 }"
+            [thresholds]="{ watch: 80, critical: 90 }"
             [colLabelEvery]="3"
             [colLabel]="hourLabel"
             [valueFormat]="cpuWords"
@@ -94,7 +94,7 @@ function failures(): NaifHeatmapCell[] {
       <app-demo
         letter="B"
         heading="Ölçeğin tepesi bir durum"
-        description="Eşik yokken status ölçeğin tepesini söyler. Solda status=critical: başarısız oturum açmalar, her biri fazla; ölçek kritiğin tonlarıyla. Sağda status=accent: accent etkileşimindir, ölçek nötr kalır."
+        description="Eşik yokken status ölçeğin tepesini söyler. Solda status=critical: başarısız oturum açmalar, her biri fazla; ölçek kritiğin tonlarıyla. Sağda status=info (varsayılan): rengi accent'tir, accent etkileşimindir; ölçek nötr kalır."
       >
         <ng-template>
           <div class="pair">
@@ -132,8 +132,8 @@ function failures(): NaifHeatmapCell[] {
           ['data', 'NaifHeatmapCell[]', '[]', '{ row, col, value }; olmayan çift veri yok'],
           ['rows / cols', 'string[] | null', 'null', 'Sıra; yoksa veride ilk görülen'],
           ['max', 'number | null', 'veri', 'Ölçeğin tavanı'],
-          ['thresholds', '{ warning?, critical? } | null', 'null', 'Geçen hücre durum rengi'],
-          ['status', 'accent | success | warning | critical', 'accent', 'Eşiksiz ölçeğin tepesi'],
+          ['thresholds', '{ watch?, critical? } | null', 'null', 'Geçen hücre durum rengi'],
+          ['status', 'info | ok | watch | critical', 'info', 'Eşiksiz ölçeğin tepesi'],
           ['colLabelEvery / colLabel', 'number / (col, i) => string', '1 / —', 'Kolon etiketleri'],
           ['valueFormat', '(value, row, col) => string', 'row × col: value', 'İpucu ve okuma'],
           [

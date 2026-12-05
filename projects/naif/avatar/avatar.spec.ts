@@ -48,6 +48,12 @@ describe('NaifAvatar', () => {
     expect(build({ name: 'Ada' }).querySelector('.naif-avatar__status')).toBeNull();
   });
 
+  it('takes its tone in the state words', () => {
+    for (const tone of ['ok', 'watch', 'critical'] as const) {
+      expect(build({ name: 'HV-DC2-N04', tone }).getAttribute('data-tone')).toBe(tone);
+    }
+  });
+
   it('is decoration when it has no name', () => {
     const el = build({ icon: 'users' });
     expect(el.getAttribute('role')).toBeNull();

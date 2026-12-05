@@ -8,7 +8,7 @@ import { NaifField, NaifCopy } from '@akcelik/naif/field';
 import { NaifMeter } from '@akcelik/naif/meter';
 import { NaifStatus } from '@akcelik/naif/status';
 import { NaifTag } from '@akcelik/naif/tag';
-import { provideNaifText } from './text';
+import { NAIF_TEXT, NAIF_TEXT_EN, provideNaifText } from './text';
 
 @Component({
   imports: [
@@ -72,5 +72,32 @@ describe('provideNaifText (R-42)', () => {
       el.querySelector('.naif-tabs__bar, naif-dialog h2')?.textContent?.trim(),
       'the page’s own words are said as given',
     ).toBe('Kontrol noktası oluştur');
+  });
+
+  it('one word of a group, at any depth, keeps the group’s other words', () => {
+    const merged = TestBed.configureTestingModule({
+      providers: [
+        provideNaifText({
+          matrix: { states: { watch: 'uyarı' }, ofRow: (column) => `satırın ${column}` },
+          timeline: { critical: 'başarısız' },
+          presenceState: { busy: 'meşgul' },
+          kinds: { vm: 'Sanal makine' },
+        }),
+      ],
+    }).inject(NAIF_TEXT);
+    expect(merged.matrix.states.watch).toBe('uyarı');
+    expect(merged.matrix.states.ok, 'a sibling stays English').toBe('passed');
+    expect(merged.matrix.states.info).toBe('note');
+    expect(merged.matrix.worst, 'the group’s own words too').toBe('Worst');
+    expect(merged.matrix.ofRow('Küme'), 'a function is given whole').toBe('satırın Küme');
+    expect(merged.matrix.count('3', '4')).toBe('3 checks across 4 subjects');
+    expect(merged.timeline).toEqual({ ok: 'done', watch: 'warning', critical: 'başarısız' });
+    expect(merged.presenceState).toEqual({ online: 'online', busy: 'meşgul', offline: 'offline' });
+    expect(merged.kinds.vm).toBe('Sanal makine');
+    expect(merged.kinds.host).toBe(NAIF_TEXT_EN.kinds.host);
+    expect(merged.live).toBe(NAIF_TEXT_EN.live);
+    expect(NAIF_TEXT_EN.matrix.states.watch, 'the English words are left as they were').toBe(
+      'warning',
+    );
   });
 });

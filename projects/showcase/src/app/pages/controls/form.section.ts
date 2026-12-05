@@ -272,7 +272,7 @@ interface Probe {
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Hüküm</b>ok yeşil nokta · warning kehribar · error kırmızı · accent çini mavisi · info
+          <b>Hüküm</b>ok yeşil nokta · watch kehribar · error kırmızı · info çini mavisi · note
           işaretsiz
         </p>
         <p class="nf-note"><b>Sürerken</b>plakanın dibinde 2 px yükleme çizgisi</p>
@@ -330,7 +330,7 @@ interface Probe {
                       <naif-cell-status
                         [state]="p.state"
                         [icon]="p.icon ?? ''"
-                        [announce]="p.state.status !== 'info'"
+                        [announce]="p.state.status !== 'note'"
                       />
                     </td>
                   </tr>
@@ -358,7 +358,7 @@ interface Probe {
           ],
           [
             'NaifValidationStatus',
-            'idle | checking | ok | warning | error | accent | info',
+            'idle | checking | ok | watch | error | info | note',
             '—',
             'error kontrolü aria-invalid yapar',
           ],
@@ -540,9 +540,9 @@ export class FormSection {
       state: { status: 'ok', message: 'Reachable over WinRM, 4 ms.' },
     },
     {
-      label: 'Host address · warning',
+      label: 'Host address · watch',
       value: 'hv-dc2-n03',
-      state: { status: 'warning', message: 'Reachable, but the certificate expires in 6 days.' },
+      state: { status: 'watch', message: 'Reachable, but the certificate expires in 6 days.' },
     },
     {
       label: 'Host address · error',
@@ -550,9 +550,9 @@ export class FormSection {
       state: { status: 'error', message: 'Not an IPv4 address.' },
     },
     {
-      label: 'Host address · accent',
+      label: 'Host address · info',
       value: 'hv-dc1-a02',
-      state: { status: 'accent', message: 'An agent update is available.' },
+      state: { status: 'info', message: 'An agent update is available.' },
     },
   ];
 
@@ -562,19 +562,19 @@ export class FormSection {
     {
       host: 'HV-DC2-N03',
       check: 'Certificate',
-      state: { status: 'warning', message: 'Expires in 6 days' },
+      state: { status: 'watch', message: 'Expires in 6 days' },
     },
     { host: 'HV-DC2-N05', check: 'WinRM', state: { status: 'error', message: 'Port 5986 closed' } },
     {
       host: 'HV-DC1-A02',
       check: 'Agent',
-      state: { status: 'accent', message: 'Update available' },
+      state: { status: 'info', message: 'Update available' },
       icon: 'arrow-u',
     },
     {
       host: 'HV-DC1-A01',
       check: 'Agent',
-      state: { status: 'info', message: 'Version 4.12, current' },
+      state: { status: 'note', message: 'Version 4.12, current' },
     },
     { host: 'HV-DC2-T01', check: 'Agent', state: { status: 'idle' } },
   ];

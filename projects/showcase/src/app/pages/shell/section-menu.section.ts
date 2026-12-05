@@ -19,7 +19,7 @@ const VM_SETTINGS: NaifMenuSection[] = [
         icon: 'disk',
         value: '2 · 628 GiB',
         badge: 1,
-        badgeStatus: 'warning',
+        badgeStatus: 'watch',
       },
       { id: 'net', label: 'Network adapters', icon: 'nic', badge: 2 },
       {
@@ -147,11 +147,11 @@ const VM_SETTINGS: NaifMenuSection[] = [
           ['NaifMenuLink.value', 'string', '—', 'Bölümün değeri, sonda sessiz'],
           [
             'NaifMenuLink.badge · badgeStatus',
-            'string | number · accent…critical',
+            'string | number · info…critical',
             '—',
             'Sondaki sayı ve durumu',
           ],
-          ['NaifMenuLink.dot · dotStatus', 'boolean · accent…critical', '—', 'Sondaki nokta'],
+          ['NaifMenuLink.dot · dotStatus', 'boolean · info…critical', '—', 'Sondaki nokta'],
           ['NaifMenuLink.trailingIcon', 'NaifIconKey', '—', 'Sessiz son simge'],
           ['NaifMenuLink.routerLink · href', 'NaifRouterLink · string', '—', 'Bağlantı olarak'],
           ['NaifMenuLink.disabled · disabledReason', 'boolean · string', '—', 'Açılamaz ve neden'],
