@@ -7,20 +7,10 @@
  * Styles are not imported from here: add the theme once, in angular.json,
  *   "styles": ["node_modules/@akcelik/naif/styles/naif.css"]
  */
-export type {
-  NaifRouterLink,
-  NaifStatus,
-  NaifStatusExtra,
-  NaifThresholds,
-} from '@akcelik/naif/core';
-export {
-  type NaifControlSize,
-  NaifControlSizeDirective,
-  naifControlHeight,
-  naifIconSize,
-  NaifControlDescription,
-  NAIF_STALE,
-} from '@akcelik/naif/core';
+// Core by star, not by a list: a list of values re-exported here kept the
+// bundler from shaking the barrel, and the showcase's first load took the
+// whole library (1.7 MB). Its ɵ names stay internal (K-29, README).
+export * from '@akcelik/naif/core';
 export * from '@akcelik/naif/text';
 export * from '@akcelik/naif/icon';
 export * from '@akcelik/naif/theme';

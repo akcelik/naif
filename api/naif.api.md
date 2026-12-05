@@ -8,6 +8,7 @@ change needs which version, is in the README ("Versioning") and K-35.
 ## @akcelik/naif
 
 ```ts
+export * from "@akcelik/naif/core";
 export * from "@akcelik/naif/text";
 export * from "@akcelik/naif/icon";
 export * from "@akcelik/naif/theme";
@@ -113,16 +114,6 @@ export * from "@akcelik/naif/rating";
 export * from "@akcelik/naif/color-picker";
 export * from "@akcelik/naif/flow";
 export * from "@akcelik/naif/wiring";
-export { NAIF_STALE };
-export { NaifControlDescription };
-export { type NaifControlSize };
-export { NaifControlSizeDirective };
-export { type NaifRouterLink };
-export { type NaifStatus };
-export { type NaifStatusExtra };
-export { type NaifThresholds };
-export { naifControlHeight };
-export { naifIconSize };
 ```
 
 ## @akcelik/naif/accordion

@@ -243,6 +243,12 @@ aliases.
 
 ### Fixed
 
+- **Package:** the primary entry re-exports `@akcelik/naif/core` by star
+  again. A list of its values there kept the bundler from shaking the
+  barrel, so an app that imported one name from `@akcelik/naif` loaded the
+  whole library on its first page (the showcase's grew from 533 kB to
+  1.7 MB). `npm run check:package` now refuses anything but star and
+  type-only re-exports in the primary entry.
 - **Diff:** `title` no longer leaves a native tooltip over the whole box
   (K-13).
 - **Datagrid, table:** a value reads in its own direction in a right-to-left

@@ -18,6 +18,9 @@
 //   6. the types compile as a strict consumer reads them — `strict` and
 //      `skipLibCheck: false`, every entry point through the package's own
 //      exports — which the library's own build never does.
+//   7. the primary entry re-exports each entry point by star: a list of
+//      values re-exported there kept the bundler from shaking the barrel,
+//      and an app that took one name from @akcelik/naif loaded it all (K-65).
 import { spawnSync } from 'node:child_process';
 import {
   existsSync,
@@ -143,6 +146,21 @@ const texts = [
 for (const file of texts)
   if (/node_modules\/naif\//.test(readFileSync(join(dist, file), 'utf8')))
     problems.push(`${file} names node_modules/naif/…; the package is @akcelik/naif`);
+
+// 7. the primary entry: star re-exports (and type-only lists), nothing else.
+const primary = readFileSync(resolve('projects/naif/src/public-api.ts'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\/|\/\/.*$/gm,
+  '',
+);
+for (const line of primary.split(';').map((s) => s.trim().replace(/\s+/g, ' ')))
+  if (
+    line &&
+    !/^export \* from '@akcelik\/naif\/[\w-]+'$/.test(line) &&
+    !/^export type \{/.test(line)
+  )
+    problems.push(
+      `the primary entry has "${line.slice(0, 50)}…": re-export an entry by star, so the bundler can shake it (K-65)`,
+    );
 
 // 5. what goes with it — and the changelog's newest entry is this version.
 for (const file of ['README.md', 'LICENSE', 'CHANGELOG.md'])

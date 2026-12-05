@@ -1242,6 +1242,10 @@ Ad değişiklikleri CHANGELOG'da, görünüşün UIStruct'tan ayrıldığı yerl
 - **Birleşim sırası:**
   - API raporu, değişmezlerden oluşan birleşimleri sıralı yazar.
   - Derleyicinin çıkarılmış birleşimi her derlemede başka sırayla yazması `check:package`'ı rastgele düşürüyordu.
+- **Birincil giriş:**
+  - Birincil giriş her girişi `export *` ile yeniden dışa açar; yalnız tip listesi (`export type { … }`) olabilir.
+  - Core'un değerleri orada adıyla sayılınca paketleyici fıçıyı ayıklayamadı: `@akcelik/naif`'ten tek ad alan bir uygulama ilk sayfasında bütün kütüphaneyi yükledi (vitrinde 533 kB → 1.7 MB).
+  - `check:package` bu kuralı sınar.
 - **Alınmayanlar (açık):**
   - Ağacın içerik kipli düğümü (`strct-tree-node`).
   - `StrctNav` / `StrctNavItem`.
