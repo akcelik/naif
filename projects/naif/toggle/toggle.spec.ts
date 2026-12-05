@@ -2,15 +2,15 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { NaifSwitch } from './switch';
+import { NaifToggle } from './toggle';
 
 @Component({
-  imports: [NaifSwitch, ReactiveFormsModule],
+  imports: [NaifToggle, ReactiveFormsModule],
   template: `
-    <naif-switch [(checked)]="on" [disabled]="disabled()" [disabledReason]="reason()">
+    <naif-toggle [(checked)]="on" [disabled]="disabled()" [disabledReason]="reason()">
       Live migrate on maintenance
-    </naif-switch>
-    <naif-switch [formControl]="control">Auto-remediate</naif-switch>
+    </naif-toggle>
+    <naif-toggle [formControl]="control">Auto-remediate</naif-toggle>
   `,
 })
 class Host {
@@ -24,12 +24,12 @@ function setup() {
   const fixture = TestBed.createComponent(Host);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
-  const hosts = el.querySelectorAll<HTMLElement>('naif-switch');
-  const inputs = el.querySelectorAll<HTMLInputElement>('naif-switch input');
+  const hosts = el.querySelectorAll<HTMLElement>('naif-toggle');
+  const inputs = el.querySelectorAll<HTMLInputElement>('naif-toggle input');
   return { fixture, host: fixture.componentInstance, hosts, inputs, input: inputs[0] };
 }
 
-describe('NaifSwitch', () => {
+describe('NaifToggle', () => {
   it('is a native checkbox with the switch role, and aria-checked follows the state', () => {
     const { input } = setup();
     expect(input.type).toBe('checkbox');
@@ -44,13 +44,13 @@ describe('NaifSwitch', () => {
     fixture.detectChanges();
     expect(host.on(), 'model on').toBe(true);
     expect(input.getAttribute('aria-checked')).toBe('true');
-    expect(hosts[0].classList).toContain('naif-switch--checked');
+    expect(hosts[0].classList).toContain('naif-toggle--checked');
 
-    (hosts[0].querySelector('.naif-switch__label') as HTMLElement).click();
+    (hosts[0].querySelector('.naif-toggle__label') as HTMLElement).click();
     fixture.detectChanges();
     expect(host.on(), 'the label is clickable').toBe(false);
     expect(input.getAttribute('aria-checked')).toBe('false');
-    expect(hosts[0].classList).not.toContain('naif-switch--checked');
+    expect(hosts[0].classList).not.toContain('naif-toggle--checked');
   });
 
   it('plain disabled is the native attribute', () => {
@@ -75,7 +75,7 @@ describe('NaifSwitch', () => {
     (hosts[0].querySelector('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerenter'));
     expect(tips.element!.textContent).toBe('Requires Compute Operator role');
     (hosts[0].querySelector('label') as HTMLElement).dispatchEvent(new MouseEvent('pointerleave'));
-    expect(hosts[0].classList).toContain('naif-switch--off');
+    expect(hosts[0].classList).toContain('naif-toggle--off');
 
     input.click();
     fixture.detectChanges();

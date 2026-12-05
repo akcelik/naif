@@ -16,7 +16,7 @@ export * from "@akcelik/naif/button";
 export * from "@akcelik/naif/field";
 export * from "@akcelik/naif/checkbox";
 export * from "@akcelik/naif/radio";
-export * from "@akcelik/naif/switch";
+export * from "@akcelik/naif/toggle";
 export * from "@akcelik/naif/segmented";
 export * from "@akcelik/naif/tag";
 export * from "@akcelik/naif/status";
@@ -918,19 +918,26 @@ export declare class NaifChatComposer {
   input disabled
   input disabledReason
   input description
+  input tabIndex
   input aria-describedby (ownDescribedBy)
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
   output checkedChange (checked)
   output indeterminateChange (indeterminate)
   content *
+  content [naifControlDescription]
 export declare class NaifCheckbox implements ControlValueAccessor {
     readonly checked: import("@angular/core").ModelSignal<boolean>;
     readonly indeterminate: import("@angular/core").ModelSignal<boolean>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
+    readonly tabIndex: import("@angular/core").InputSignal<number | null>;
     readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onToggle(event: Event): void;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: boolean) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3502,19 +3509,23 @@ export declare class NaifQr {
 @Component
   selector: "naif-radio-group"
   input value
-  input label
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  input variant
   input name
   input disabled
   output valueChange (value)
   content *
-export declare class NaifRadioGroup<T = string> implements ControlValueAccessor {
+export declare class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
     readonly value: import("@angular/core").ModelSignal<T | null>;
-    readonly label: import("@angular/core").InputSignal<string>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly variant: import("@angular/core").InputSignal<"default" | "card">;
     readonly name: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     constructor();
+    select(value: T): void;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: T | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -3526,13 +3537,16 @@ export declare class NaifRadioGroup<T = string> implements ControlValueAccessor 
   input disabled
   input disabledReason
   input description
+  input icon
   input aria-describedby (ownDescribedBy)
   content *
-export declare class NaifRadio<T = string> {
+  content [naifControlDescription]
+export declare class NaifRadio<T = unknown> {
     readonly value: import("@angular/core").InputSignal<T>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly description: import("@angular/core").InputSignal<string>;
+    readonly icon: import("@angular/core").InputSignal<"" | NaifIconKey>;
     readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
 }
 ```
@@ -3752,36 +3766,45 @@ export declare class NaifSectionMenu {
 ## @akcelik/naif/segmented
 
 ```ts
-export interface NaifSegmentedOption<T = string> {
+export interface NaifSegmentedOption<T = unknown> {
     value: T;
     label: string;
     icon?: NaifIconKey;
     count?: number;
+    countStatus?: 'neutral' | 'accent' | 'success' | 'warning' | 'critical';
+    countLabel?: (count: number) => string;
+    disabled?: boolean;
     tone?: 'watch' | 'critical';
     disabledReason?: string;
 }
+export type NaifSegmentedSize = NaifControlSize;
 @Component
   selector: "naif-segmented"
-  input options required
+  input options
   input value
-  input label
-  input aria-label (ariaLabel)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  input size
+  input block
   input name
   input disabled
   input disabledReason
   input iconOnly
   input round
   output valueChange (value)
-export declare class NaifSegmented<T = string> implements ControlValueAccessor {
+export declare class NaifSegmented<T = unknown> implements ControlValueAccessor {
     readonly options: import("@angular/core").InputSignal<readonly NaifSegmentedOption<T>[]>;
     readonly value: import("@angular/core").ModelSignal<T | null>;
-    readonly label: import("@angular/core").InputSignal<string>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly size: import("@angular/core").InputSignal<NaifControlSize>;
+    readonly block: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly name: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly iconOnly: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly round: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
     writeValue(value: unknown): void;
     registerOnChange(fn: (value: T | null) => void): void;
     registerOnTouched(fn: () => void): void;
@@ -4682,33 +4705,6 @@ export declare class NaifSteps {
 }
 ```
 
-## @akcelik/naif/switch
-
-```ts
-@Component
-  selector: "naif-switch"
-  input checked
-  input disabled
-  input disabledReason
-  input description
-  input aria-describedby (ownDescribedBy)
-  input aria-label (ariaLabel)
-  output checkedChange (checked)
-  content *
-export declare class NaifSwitch implements ControlValueAccessor {
-    readonly checked: import("@angular/core").ModelSignal<boolean>;
-    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly disabledReason: import("@angular/core").InputSignal<string>;
-    readonly description: import("@angular/core").InputSignal<string>;
-    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
-    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
-    writeValue(value: unknown): void;
-    registerOnChange(fn: (value: boolean) => void): void;
-    registerOnTouched(fn: () => void): void;
-    setDisabledState(disabled: boolean): void;
-}
-```
-
 ## @akcelik/naif/table
 
 ```ts
@@ -5214,6 +5210,38 @@ export declare class NaifToasts {
   selector: "naif-toast-outlet"
 export declare class NaifToastOutlet {
     constructor();
+}
+```
+
+## @akcelik/naif/toggle
+
+```ts
+@Component
+  selector: "naif-toggle"
+  input checked
+  input disabled
+  input disabledReason
+  input description
+  input aria-describedby (ownDescribedBy)
+  input ariaLabel
+  input aria-label (ariaLabelAttribute)
+  output checkedChange (checked)
+  content *
+  content [naifControlDescription]
+export declare class NaifToggle implements ControlValueAccessor {
+    readonly checked: import("@angular/core").ModelSignal<boolean>;
+    readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly disabledReason: import("@angular/core").InputSignal<string>;
+    readonly description: import("@angular/core").InputSignal<string>;
+    readonly ownDescribedBy: import("@angular/core").InputSignal<string | null | undefined>;
+    readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
+    readonly ariaLabelAttribute: import("@angular/core").InputSignal<string | null>;
+    readonly isDisabled: import("@angular/core").Signal<boolean>;
+    onToggle(event: Event): void;
+    writeValue(value: unknown): void;
+    registerOnChange(fn: (value: boolean) => void): void;
+    registerOnTouched(fn: () => void): void;
+    setDisabledState(disabled: boolean): void;
 }
 ```
 

@@ -270,12 +270,12 @@ export const COMPONENTS: Entry[] = [
     keys: 'NaifRadio NaifRadioGroup naif-radio-group seçenek',
   },
   {
-    name: 'Switch',
+    name: 'Toggle',
     section: '§8',
     phase: '2',
     progress: 'done',
     path: '/kontroller',
-    keys: 'NaifSwitch naif-switch toggle anahtar',
+    keys: 'NaifToggle naif-toggle switch anahtar',
   },
   {
     name: 'Segmented',

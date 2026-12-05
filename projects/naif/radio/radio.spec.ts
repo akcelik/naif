@@ -27,7 +27,7 @@ class Typed {
 @Component({
   imports: [NaifRadio, NaifRadioGroup, ReactiveFormsModule],
   template: `
-    <naif-radio-group label="Migration" [(value)]="migration" [disabled]="disabled()">
+    <naif-radio-group ariaLabel="Migration" [(value)]="migration" [disabled]="disabled()">
       <naif-radio value="live">Live migration</naif-radio>
       <naif-radio value="quick">Quick migration</naif-radio>
       <naif-radio value="cold" [disabledReason]="reason()">Cold migration</naif-radio>

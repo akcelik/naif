@@ -64,7 +64,7 @@ import { NAIF_NPM, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from './release';
         <div class="settings">
           <app-search />
           <naif-segmented
-            label="Tema"
+            ariaLabel="Tema"
             iconOnly
             round
             [options]="modes"
@@ -72,7 +72,7 @@ import { NAIF_NPM, NAIF_RELEASE, NAIF_REPO, NAIF_VERSION } from './release';
             (valueChange)="$event && theme.set($event)"
           />
           <naif-segmented
-            label="Yoğunluk"
+            ariaLabel="Yoğunluk"
             iconOnly
             round
             [options]="densities"

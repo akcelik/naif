@@ -18,11 +18,11 @@ import { NaifSegmented, NaifSegmentedOption } from './segmented';
   `,
 })
 class Reasoned {
-  ranges: NaifSegmentedOption[] = [
+  ranges: NaifSegmentedOption<string>[] = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week' },
   ];
-  scopes: NaifSegmentedOption[] = [
+  scopes: NaifSegmentedOption<string>[] = [
     { value: 'mine', label: 'Mine' },
     { value: 'all', label: 'All', disabledReason: 'Requires Auditor role' },
   ];
@@ -40,7 +40,7 @@ class Reasoned {
   `,
 })
 class Lit {
-  modes: NaifSegmentedOption[] = [
+  modes: NaifSegmentedOption<string>[] = [
     { value: 'light', label: 'Şems', icon: 'sun' },
     { value: 'dark', label: 'Kamer', icon: 'moon' },
     { value: 'system', label: 'Sistem' },
@@ -64,17 +64,22 @@ class Typed {
 @Component({
   imports: [NaifSegmented, ReactiveFormsModule],
   template: `
-    <naif-segmented label="Range" [options]="ranges" [(value)]="range" [disabled]="disabled()" />
+    <naif-segmented
+      ariaLabel="Range"
+      [options]="ranges"
+      [(value)]="range"
+      [disabled]="disabled()"
+    />
     <naif-segmented aria-label="Filter by status" [options]="filters" [formControl]="control" />
   `,
 })
 class Host {
-  ranges: NaifSegmentedOption[] = [
+  ranges: NaifSegmentedOption<string>[] = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month' },
   ];
-  filters: NaifSegmentedOption[] = [
+  filters: NaifSegmentedOption<string>[] = [
     { value: 'all', label: 'All', count: 1284 },
     { value: 'watch', label: 'Watch', count: 3, tone: 'watch' },
     { value: 'critical', label: 'Critical', count: 0, tone: 'critical' },
@@ -259,5 +264,81 @@ describe('NaifSegmented', () => {
     host.control.disable();
     fixture.detectChanges();
     expect(radios(1).every((r) => r.disabled)).toBe(true);
+  });
+});
+
+/** UIStruct's segmented (K-61): sizes, block, a segment's own disabled, a count that is the news. */
+@Component({
+  imports: [NaifSegmented],
+  template: `
+    <naif-segmented class="sm" ariaLabel="Small" size="sm" [options]="runs" value="all" />
+    <naif-segmented class="md" ariaLabel="Medium" [options]="runs" value="all" />
+    <naif-segmented class="lg" ariaLabel="Large" size="lg" [options]="runs" [(value)]="run" />
+    <naif-segmented class="block" ariaLabel="Block" block [options]="runs" value="all" />
+    <naif-segmented class="none" ariaLabel="None" />
+  `,
+})
+class Shaped {
+  run = signal<unknown>('all');
+  runs: NaifSegmentedOption[] = [
+    { value: 'all', label: 'All', count: 214, countLabel: (n) => `${n} runs` },
+    { value: 'failed', label: 'Failed', count: 3, countStatus: 'critical' },
+    { value: 'paused', label: 'Paused', disabled: true },
+  ];
+}
+
+describe('NaifSegmented in UIStruct’s shape (K-61)', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(Shaped);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const seg = (cls: string) => el.querySelector<HTMLElement>(`naif-segmented.${cls}`)!;
+    return { fixture, el, seg, host: fixture.componentInstance };
+  }
+
+  it('size: sm and lg are the controls’ heights, md keeps the segment’s own', () => {
+    const { seg } = setup();
+    expect(seg('sm').style.getPropertyValue('--naif-segmented-h')).toBe('var(--nf-control-s)');
+    expect(seg('md').style.getPropertyValue('--naif-segmented-h')).toBe('');
+    expect(seg('lg').style.getPropertyValue('--naif-segmented-h')).toBe('var(--nf-control-l)');
+  });
+
+  it('block stretches; ariaLabel names the group; options may be left out', () => {
+    const { seg } = setup();
+    expect(seg('block').classList).toContain('naif-segmented--block');
+    expect(seg('md').classList).not.toContain('naif-segmented--block');
+    expect(seg('md').getAttribute('aria-label')).toBe('Medium');
+    expect(seg('none').querySelectorAll('input').length).toBe(0);
+  });
+
+  it('a segment’s own disabled is native; the others still choose', () => {
+    const { fixture, seg, host } = setup();
+    const radios = [...seg('lg').querySelectorAll<HTMLInputElement>('input')];
+    expect(radios.map((r) => r.disabled)).toEqual([false, false, true]);
+    const labels = [...seg('lg').querySelectorAll('.naif-segmented__segment')];
+    expect(labels[2].classList).toContain('naif-segmented__segment--off');
+    radios[1].click();
+    fixture.detectChanges();
+    expect(host.run()).toBe('failed');
+  });
+
+  it('countStatus colours the count; countLabel names it', () => {
+    const { seg } = setup();
+    const counts = [...seg('md').querySelectorAll('.naif-segmented__count')];
+    expect(counts[1].classList).toContain('naif-segmented__count--critical');
+    expect(counts[1].classList).toContain('naif-segmented__count');
+    expect(counts[0].className).toBe('naif-segmented__count');
+    const radios = [...seg('md').querySelectorAll('input')];
+    expect(radios[0].getAttribute('aria-label')).toBe('All, 214 runs');
+    expect(radios[1].getAttribute('aria-label')).toBe('Failed 3');
+    expect(radios[2].getAttribute('aria-label')).toBeNull();
+  });
+
+  it('isDisabled merges disabled and the form', () => {
+    const fixture = TestBed.createComponent(NaifSegmented);
+    const segmented = fixture.componentInstance;
+    expect(segmented.isDisabled()).toBe(false);
+    segmented.setDisabledState(true);
+    expect(segmented.isDisabled()).toBe(true);
   });
 });

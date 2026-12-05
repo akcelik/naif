@@ -23,7 +23,7 @@ export * from '@akcelik/naif/button';
 export * from '@akcelik/naif/field';
 export * from '@akcelik/naif/checkbox';
 export * from '@akcelik/naif/radio';
-export * from '@akcelik/naif/switch';
+export * from '@akcelik/naif/toggle';
 export * from '@akcelik/naif/segmented';
 export * from '@akcelik/naif/tag';
 export * from '@akcelik/naif/status';

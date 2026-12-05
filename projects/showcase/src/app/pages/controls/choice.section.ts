@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
   NaifCheckbox,
+  NaifControlDescription,
   NaifRadio,
   NaifRadioGroup,
   NaifSegmented,
   NaifSegmentedOption,
-  NaifSwitch,
+  NaifToggle,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -28,12 +29,21 @@ const REASON = 'Requires Compute Operator role';
 
 /**
  * The choice controls of spec §8 (as revised by K-8): checkbox, radio,
- * switch and segmented — one section each, on the controls page.
+ * toggle and segmented — one section each, on the controls page.
  */
 @Component({
   selector: 'app-choice-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Demo, ApiTable, NaifCheckbox, NaifRadioGroup, NaifRadio, NaifSwitch, NaifSegmented],
+  imports: [
+    Demo,
+    ApiTable,
+    NaifCheckbox,
+    NaifControlDescription,
+    NaifRadioGroup,
+    NaifRadio,
+    NaifToggle,
+    NaifSegmented,
+  ],
   template: `
     <section class="component" id="checkbox" aria-labelledby="checkbox-h">
       <div class="component__label nf-cetvel" lang="en">§8 · Checkbox</div>
@@ -103,6 +113,27 @@ const REASON = 'Requires Compute Operator role';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="C"
+        heading="Açıklamalı"
+        description="Açıklama sözün altında sessiz bir satırdır ve adın ardından okunur. Biçimli bir açıklama naifControlDescription ile içeri konur: aynı yerde, aynı bağla. Görünür sözü olmayan kutunun adını ariaLabel verir."
+      >
+        <ng-template>
+          <div class="list">
+            <naif-checkbox [(checked)]="backupLogs" description="Kept for 30 days, then pruned."
+              >Back up the logs</naif-checkbox
+            >
+            <naif-checkbox [(checked)]="firewall"
+              >Open the cluster ports
+              <span naifControlDescription
+                >The cluster networks and the <strong>host firewall</strong> rules.</span
+              ></naif-checkbox
+            >
+            <naif-checkbox ariaLabel="Select HV-DC1-N01" [(checked)]="rowPicked" />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifCheckbox"
         [rows]="[
@@ -120,8 +151,10 @@ const REASON = 'Requires Compute Operator role';
             '—',
             'aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
           ],
-          ['aria-label', 'string', '—', 'Görünür etiket yokken (datagrid satırı)'],
+          ['ariaLabel', 'string', '—', 'Görünür etiket yokken (datagrid satırı); aria-label da'],
           ['description', 'string', '—', 'Sözün altında sessiz satır; adın ardından okunur'],
+          ['[naifControlDescription]', 'öğe', '—', 'Biçimli açıklama; description’ın yerinde'],
+          ['tabIndex', 'number | null', 'null', '-1: tuşları çevresi tutar (grid)'],
           ['aria-describedby', 'string', '—', 'Sayfanın kendi açıklaması; native input’a geçer'],
         ]"
       />
@@ -152,7 +185,7 @@ const REASON = 'Requires Compute Operator role';
               <div class="state">
                 <span class="state__name" [attr.lang]="s.lang ?? null">{{ s.label }}</span>
                 <naif-radio-group
-                  [label]="'Migration, ' + s.label"
+                  [ariaLabel]="'Migration, ' + s.label"
                   [value]="s.checked ? 'live' : null"
                   [disabled]="!!s.disabled"
                 >
@@ -175,7 +208,7 @@ const REASON = 'Requires Compute Operator role';
         description="Ok tuşları seçimi taşır. Yetkisiz seçenek odak alır ve nedenini söyler, ama seçim ona geçmez."
       >
         <ng-template>
-          <naif-radio-group label="Migration" [(value)]="migration">
+          <naif-radio-group ariaLabel="Migration" [(value)]="migration">
             <naif-radio value="live" description="The VM keeps running while it moves."
               >Live migration</naif-radio
             >
@@ -192,6 +225,34 @@ const REASON = 'Requires Compute Operator role';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="C"
+        heading="Kartlar"
+        description="variant='card' her seçeneği bir karo yapar: kenarsız bir plaka, ikonuna ve bir cümlesine yer var. Karonun tamamı tek hedeftir; işaretçiyle koyulaşır, seçilince accent’in soluk plakasını alır. Sığdığı kadar yan yana durur, sonra alt alta geçer; yine tek bir native radio grubudur."
+      >
+        <ng-template>
+          <naif-radio-group ariaLabel="Placement" variant="card" [(value)]="placement">
+            <naif-radio value="any" icon="host" description="The least-loaded node takes it."
+              >Any host</naif-radio
+            >
+            <naif-radio value="preferred" icon="cl"
+              >Preferred owners
+              <span naifControlDescription
+                >The first of the <strong>owner list</strong> that is up.</span
+              ></naif-radio
+            >
+            <naif-radio
+              value="pinned"
+              icon="pin"
+              description="It stays where it is."
+              disabledReason="Requires Hyper-V Administrator role"
+              >Pinned</naif-radio
+            >
+          </naif-radio-group>
+          <p class="readout"><span class="readout__key">value</span> {{ placement() }}</p>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifRadioGroup"
         [rows]="[
@@ -201,7 +262,8 @@ const REASON = 'Requires Compute Operator role';
             'null',
             '[(value)], ngModel ya da formControl',
           ],
-          ['radio-group · label', 'string', '—', 'Grubun adı; aria-label da olur'],
+          ['radio-group · ariaLabel', 'string', '—', 'Grubun adı; aria-label da olur'],
+          ['radio-group · variant', 'default | card', 'default', 'card: her seçenek bir karo'],
           ['radio-group · name', 'string', 'benzersiz', 'Radioların ortak native adı'],
           ['radio-group · disabled', 'boolean', 'false', 'Bütün radiolar native disabled'],
           [
@@ -211,6 +273,8 @@ const REASON = 'Requires Compute Operator role';
             'Seçilince grubun değeri, türüyle: [value]=“2” sayı verir; === ile eşleşir',
           ],
           ['radio · description', 'string', '—', 'Sözün altında sessiz satır'],
+          ['radio · [naifControlDescription]', 'öğe', '—', 'Biçimli açıklama'],
+          ['radio · icon', 'ikon adı', '—', 'Yalnız kartta, sözün önünde'],
           ['radio · disabled', 'boolean', 'false', 'Native disabled'],
           [
             'radio · disabledReason',
@@ -222,11 +286,11 @@ const REASON = 'Requires Compute Operator role';
       />
     </section>
 
-    <section class="component" id="switch" aria-labelledby="switch-h">
-      <div class="component__label nf-cetvel" lang="en">§8 · Switch</div>
-      <h2 id="switch-h" class="component__title">Switch</h2>
+    <section class="component" id="toggle" aria-labelledby="toggle-h">
+      <div class="component__label nf-cetvel" lang="en">§8 · Toggle</div>
+      <h2 id="toggle-h" class="component__title">Toggle</h2>
       <p class="component__lead">
-        Switch hemen etkili olan bir ayardır: 30 × 16 bir iz ve üzerinde 10 px kare bir düğme.
+        Toggle hemen etkili olan bir ayardır: 30 × 16 bir iz ve üzerinde 10 px kare bir düğme.
         Kapalıyken düğme başta ve sessiz mürekkepte; açıkken sonda, accent’te, iz de accent’in soluk
         tonunda. Düğme anında yer değiştirir, hiçbir şey kaymaz. Native bir checkbox’tır,
         role="switch" taşır.
@@ -246,15 +310,15 @@ const REASON = 'Requires Compute Operator role';
       >
         <ng-template>
           <div class="states states--rows">
-            @for (s of switchStates; track s.id) {
+            @for (s of toggleStates; track s.id) {
               <div class="state">
                 <span class="state__name" [attr.lang]="s.lang ?? null">{{ s.label }}</span>
-                <naif-switch
+                <naif-toggle
                   [checked]="!!s.checked"
                   [disabled]="!!s.disabled"
                   [disabledReason]="s.reason ?? ''"
                   [attr.data-naif-state]="s.force ?? null"
-                  >Live migrate on maintenance</naif-switch
+                  >Live migrate on maintenance</naif-toggle
                 >
               </div>
             }
@@ -269,14 +333,14 @@ const REASON = 'Requires Compute Operator role';
       >
         <ng-template>
           <div class="list">
-            <naif-switch
+            <naif-toggle
               [(checked)]="liveMigrate"
               description="Running VMs move before the host enters maintenance."
-              >Live migrate on maintenance</naif-switch
+              >Live migrate on maintenance</naif-toggle
             >
-            <naif-switch [(checked)]="autoRemediate">Auto-remediate</naif-switch>
-            <naif-switch [checked]="true" disabledReason="Requires Hyper-V Administrator role"
-              >Maintenance window</naif-switch
+            <naif-toggle [(checked)]="autoRemediate">Auto-remediate</naif-toggle>
+            <naif-toggle [checked]="true" disabledReason="Requires Hyper-V Administrator role"
+              >Maintenance window</naif-toggle
             >
           </div>
           <p class="readout readout--rows">
@@ -287,7 +351,7 @@ const REASON = 'Requires Compute Operator role';
       </app-demo>
 
       <app-api-table
-        of="NaifSwitch"
+        of="NaifToggle"
         [rows]="[
           ['checked', 'boolean (model)', 'false', '[(checked)], ngModel ya da formControl'],
           ['disabled', 'boolean', 'false', 'Native disabled'],
@@ -297,8 +361,9 @@ const REASON = 'Requires Compute Operator role';
             '—',
             'aria-disabled + Naif tooltip; odaklanabilir kalır, değişmez',
           ],
-          ['aria-label', 'string', '—', 'Görünür etiket yokken'],
+          ['ariaLabel', 'string', '—', 'Görünür etiket yokken; aria-label da'],
           ['description', 'string', '—', 'Sözün altında sessiz satır; adın ardından okunur'],
+          ['[naifControlDescription]', 'öğe', '—', 'Biçimli açıklama'],
           ['aria-describedby', 'string', '—', 'Sayfanın kendi açıklaması; native input’a geçer'],
         ]"
       />
@@ -333,7 +398,7 @@ const REASON = 'Requires Compute Operator role';
               <div class="state">
                 <span class="state__name" [attr.lang]="s.lang ?? null">{{ s.label }}</span>
                 <naif-segmented
-                  [label]="'Range, ' + s.label"
+                  [ariaLabel]="'Range, ' + s.label"
                   [options]="ranges"
                   value="week"
                   [disabled]="!!s.disabled"
@@ -351,7 +416,7 @@ const REASON = 'Requires Compute Operator role';
         description="Bir filtre: her bölüm kaç nesne gösterdiğini söyler. Sayaç mono ve üçüncül mürekkepte; sayı yerel biçimle yazılır."
       >
         <ng-template>
-          <naif-segmented label="Filter by status" [options]="filters" [(value)]="filter" />
+          <naif-segmented ariaLabel="Filter by status" [options]="filters" [(value)]="filter" />
           <p class="readout"><span class="readout__key">value</span> {{ filter() }}</p>
         </ng-template>
       </app-demo>
@@ -363,9 +428,9 @@ const REASON = 'Requires Compute Operator role';
       >
         <ng-template>
           <div class="list list--gap">
-            <naif-segmented label="View" [options]="views" [(value)]="view" />
-            <naif-segmented label="Range" [options]="ranges" [(value)]="range" />
-            <naif-segmented label="Window" [options]="windows" [(value)]="timeWindow" />
+            <naif-segmented ariaLabel="View" [options]="views" [(value)]="view" />
+            <naif-segmented ariaLabel="Range" [options]="ranges" [(value)]="range" />
+            <naif-segmented ariaLabel="Window" [options]="windows" [(value)]="timeWindow" />
           </div>
         </ng-template>
       </app-demo>
@@ -377,9 +442,9 @@ const REASON = 'Requires Compute Operator role';
       >
         <ng-template>
           <div class="list list--gap">
-            <naif-segmented label="Scope" [options]="scopes" [(value)]="scope" />
+            <naif-segmented ariaLabel="Scope" [options]="scopes" [(value)]="scope" />
             <naif-segmented
-              label="Retention"
+              ariaLabel="Retention"
               [options]="retentions"
               value="30"
               disabledReason="Requires Backup Admin role"
@@ -396,9 +461,9 @@ const REASON = 'Requires Compute Operator role';
       >
         <ng-template>
           <div class="list list--gap">
-            <naif-segmented label="View" [options]="layouts" [(value)]="layout" />
+            <naif-segmented ariaLabel="View" [options]="layouts" [(value)]="layout" />
             <naif-segmented
-              label="View, glyphs only"
+              ariaLabel="View, glyphs only"
               iconOnly
               [options]="layouts"
               [(value)]="layout"
@@ -416,9 +481,15 @@ const REASON = 'Requires Compute Operator role';
         <ng-template>
           <div class="list list--gap" lang="tr">
             <div class="list list--row">
-              <naif-segmented label="Tema" iconOnly round [options]="themes" [(value)]="themeDemo" />
               <naif-segmented
-                label="Yoğunluk"
+                ariaLabel="Tema"
+                iconOnly
+                round
+                [options]="themes"
+                [(value)]="themeDemo"
+              />
+              <naif-segmented
+                ariaLabel="Yoğunluk"
                 iconOnly
                 round
                 [options]="densities"
@@ -427,7 +498,7 @@ const REASON = 'Requires Compute Operator role';
             </div>
             <div class="list list--row">
               <naif-segmented
-                label="Tema, hover"
+                ariaLabel="Tema, hover"
                 iconOnly
                 round
                 [options]="themes"
@@ -435,7 +506,7 @@ const REASON = 'Requires Compute Operator role';
                 data-naif-state="hover"
               />
               <naif-segmented
-                label="Tema, odak"
+                ariaLabel="Tema, odak"
                 iconOnly
                 round
                 [options]="themes"
@@ -444,7 +515,7 @@ const REASON = 'Requires Compute Operator role';
               />
             </div>
             <naif-segmented
-              label="Tema, yetkisiz"
+              ariaLabel="Tema, yetkisiz"
               iconOnly
               round
               [options]="themes"
@@ -455,17 +526,36 @@ const REASON = 'Requires Compute Operator role';
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="G"
+        heading="Üç boy, blok, haber olan sayaç"
+        description="size kontrollerin üç boyudur: sm 28 px araç çubuğunda, md 30 px, lg 40 px dokunmatikte. block plakaları bulunduğu genişliğe eşit paylarla yayar. Sayaç kendisi haber olduğunda durumunun rengini alır (countStatus); countLabel sayının adını söyler: “Failed, 3 runs”."
+      >
+        <ng-template>
+          <div class="list list--gap">
+            <naif-segmented ariaLabel="Range, small" size="sm" [options]="ranges" value="week" />
+            <naif-segmented ariaLabel="Range, medium" [options]="ranges" value="week" />
+            <naif-segmented ariaLabel="Range, large" size="lg" [options]="ranges" value="week" />
+            <div class="block">
+              <naif-segmented ariaLabel="Runs" block [options]="runs" [(value)]="run" />
+            </div>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifSegmented"
         [rows]="[
           [
             'options',
-            '{ value, label, icon?, count?, tone?, disabledReason? }[]',
-            '— (zorunlu)',
+            '{ value, label, icon?, count?, countStatus?, countLabel?, tone?, disabled?, disabledReason? }[]',
+            '[]',
             'İki ila dört bölüm; değer türünü korur',
           ],
           ['value', 'T | null (model)', 'null', '[(value)], ngModel ya da formControl'],
-          ['label', 'string', '—', 'Grubun adı; aria-label da olur'],
+          ['ariaLabel', 'string', '—', 'Grubun adı; aria-label da olur'],
+          ['size', 'sm | md | lg', 'md', 'Plaka 28 · 30 · 40 px'],
+          ['block', 'boolean', 'false', 'Plakalar genişliği eşit paylaşır'],
           ['name', 'string', 'benzersiz', 'Radioların ortak native adı'],
           ['disabled', 'boolean', 'false', 'Bütün bölümler native disabled'],
           [
@@ -525,6 +615,10 @@ const REASON = 'Requires Compute Operator role';
         align-items: center;
         gap: 14px 16px;
       }
+      .block {
+        width: 100%;
+        max-width: 420px;
+      }
       .list__children {
         display: flex;
         flex-direction: column;
@@ -539,7 +633,7 @@ const REASON = 'Requires Compute Operator role';
         font: var(--nf-type-mono);
         color: var(--nf-text-secondary);
       }
-      /* checkbox, radio and switch rows carry 8px of padding for their hover
+      /* checkbox, radio and toggle rows carry 8px of padding for their hover
          plate; captions and readouts line up with the box, not the plate */
       .states--rows .state__name,
       .readout--rows {
@@ -579,7 +673,7 @@ export class ChoiceSection {
     { id: 'disabled-checked', label: 'Disabled · checked', checked: true, disabled: true },
     { id: 'reason', label: 'Yetkisiz', lang: 'tr', reason: REASON },
   ];
-  protected readonly switchStates: State[] = [
+  protected readonly toggleStates: State[] = [
     { id: 'off', label: 'Off' },
     { id: 'on', label: 'On', checked: true },
     { id: 'hover', label: 'Hover', force: 'hover' },
@@ -612,54 +706,76 @@ export class ChoiceSection {
   }
 
   protected readonly migration = signal<string | null>('live');
+  protected readonly placement = signal<string | null>('any');
+  protected readonly backupLogs = signal(true);
+  protected readonly firewall = signal(false);
+  protected readonly rowPicked = signal(false);
   protected readonly liveMigrate = signal(true);
   protected readonly autoRemediate = signal(false);
 
-  protected readonly ranges: NaifSegmentedOption[] = [
+  protected readonly ranges: NaifSegmentedOption<string>[] = [
     { value: 'day', label: 'Day' },
     { value: 'week', label: 'Week' },
     { value: 'month', label: 'Month' },
   ];
-  protected readonly views: NaifSegmentedOption[] = [
+  protected readonly views: NaifSegmentedOption<string>[] = [
     { value: 'list', label: 'List' },
     { value: 'map', label: 'Map' },
   ];
-  protected readonly windows: NaifSegmentedOption[] = [
+  protected readonly windows: NaifSegmentedOption<string>[] = [
     { value: '1h', label: '1 h' },
     { value: '24h', label: '24 h' },
     { value: '7d', label: '7 d' },
     { value: '30d', label: '30 d' },
   ];
-  protected readonly filters: NaifSegmentedOption[] = [
+  protected readonly filters: NaifSegmentedOption<string>[] = [
     { value: 'all', label: 'All', count: 1284 },
     { value: 'watch', label: 'Watch', count: 3 },
     { value: 'critical', label: 'Critical', count: 1 },
   ];
   protected readonly filter = signal<string | null>('all');
-  protected readonly scopes: NaifSegmentedOption[] = [
+  protected readonly runs: NaifSegmentedOption<string>[] = [
+    { value: 'all', label: 'All', count: 214, countLabel: (n) => `${n} runs` },
+    {
+      value: 'running',
+      label: 'Running',
+      count: 2,
+      countStatus: 'accent',
+      countLabel: (n) => `${n} runs`,
+    },
+    {
+      value: 'failed',
+      label: 'Failed',
+      count: 3,
+      countStatus: 'critical',
+      countLabel: (n) => `${n} runs`,
+    },
+  ];
+  protected readonly run = signal<string | null>('all');
+  protected readonly scopes: NaifSegmentedOption<string>[] = [
     { value: 'mine', label: 'My VMs' },
     { value: 'team', label: 'Team' },
     { value: 'all', label: 'All tenants', disabledReason: 'Requires Auditor role' },
   ];
   protected readonly scope = signal<string | null>('mine');
-  protected readonly retentions: NaifSegmentedOption[] = [
+  protected readonly retentions: NaifSegmentedOption<string>[] = [
     { value: '7', label: '7 days' },
     { value: '30', label: '30 days' },
     { value: '90', label: '90 days' },
   ];
-  protected readonly layouts: NaifSegmentedOption[] = [
+  protected readonly layouts: NaifSegmentedOption<string>[] = [
     { value: 'table', label: 'Table', icon: 'list-view' },
     { value: 'cards', label: 'Cards', icon: 'grid' },
     { value: 'map', label: 'Map', icon: 'globe', disabledReason: 'Requires the topology module' },
   ];
   protected readonly layout = signal<string | null>('table');
-  protected readonly themes: NaifSegmentedOption[] = [
+  protected readonly themes: NaifSegmentedOption<string>[] = [
     { value: 'light', label: 'Şems', icon: 'sun' },
     { value: 'dark', label: 'Kamer', icon: 'moon' },
     { value: 'system', label: 'Sistem', icon: 'monitor' },
   ];
   protected readonly themeDemo = signal<string | null>('light');
-  protected readonly densities: NaifSegmentedOption[] = [
+  protected readonly densities: NaifSegmentedOption<string>[] = [
     { value: 'comfortable', label: 'Rahat', icon: 'density-comfortable' },
     { value: 'compact', label: 'Sık', icon: 'density-compact' },
   ];

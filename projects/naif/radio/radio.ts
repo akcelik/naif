@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChild,
   contentChildren,
   effect,
   forwardRef,
@@ -14,7 +15,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import { NaifControlDescription, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -28,13 +30,19 @@ let nextDescribed = 0;
  * the name and holds the value — `[(value)]`, `[(ngModel)]` or a form
  * control; each `naif-radio` inside it is one choice.
  *
- *   <naif-radio-group label="Migration" [(value)]="migration">
+ *   <naif-radio-group ariaLabel="Migration" [(value)]="migration">
  *     <naif-radio value="live">Live migration</naif-radio>
  *     <naif-radio value="quick">Quick migration</naif-radio>
  *   </naif-radio-group>
  *
  * The radios are native and share one `name`, so the arrow keys move and
  * choose as the platform does, and Tab stops once.
+ *
+ * `variant="card"` draws each choice as a tile — a plate, felt like the
+ * controls (K-8), with room for an icon and a sentence: a choice between a
+ * few kinds of thing, each needing a word of explanation. As many tiles as
+ * fit stand in a row (`--naif-radio-card-min`, 220px), then they stack; it
+ * stays one native radio group.
  *
  * A value keeps its type: `<naif-radio [value]="2">` gives the form the
  * number 2, `value="2"` the string "2" (review R-38). A value is matched
@@ -51,7 +59,8 @@ let nextDescribed = 0;
   host: {
     class: 'naif-radio-group',
     role: 'radiogroup',
-    '[attr.aria-label]': 'label() || ariaLabel()',
+    '[attr.aria-label]': 'shownAriaLabel()',
+    '[class.naif-radio-group--card]': "variant() === 'card'",
   },
   styles: [
     `
@@ -60,15 +69,33 @@ let nextDescribed = 0;
         flex-direction: column;
         align-items: flex-start;
       }
+      .naif-radio-group--card {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(min(var(--naif-radio-card-min, 220px), 100%), 1fr)
+        );
+        align-items: stretch;
+        gap: 8px;
+      }
     `,
   ],
 })
-export class NaifRadioGroup<T = string> implements ControlValueAccessor {
+export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
   /** Two-way: `[(value)]`; the chosen radio's value, `null` when none is chosen. */
   readonly value = model<T | null>(null);
-  /** The group's accessible name ("Migration"). `aria-label` on the element works too. */
-  readonly label = input('');
-  readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+  /** The group's accessible name ("Migration"). */
+  readonly ariaLabel = input<string | null>(null);
+  /** The same name written as the HTML attribute, `aria-label="…"`; `ariaLabel` wins. */
+  readonly ariaLabelAttribute = input<string | null>(null, {
+    // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
+    alias: 'aria-label',
+  });
+  protected readonly shownAriaLabel = computed(
+    () => this.ariaLabel() || this.ariaLabelAttribute() || null,
+  );
+  /** `card`: each choice a tile, with room for an icon and a sentence. */
+  readonly variant = input<'default' | 'card'>('default');
   /** The radios' shared `name`; unique unless given. */
   readonly name = input(`naif-radio-group-${nextGroup++}`);
   /** Every radio unavailable, with the native attribute. */
@@ -76,11 +103,8 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
 
   private readonly radios = contentChildren<NaifRadio<unknown>>(NaifRadio, { descendants: true });
   private readonly formDisabled = signal(false);
-  /**
-   * @internal
-   * @internal
-   */
-  readonly off = computed(() => this.disabled() || this.formDisabled());
+  /** Every radio unavailable: `disabled`, or a form's `disable()`. */
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   private onChange: (value: T | null) => void = () => undefined;
   /**
@@ -108,13 +132,11 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
       });
   }
 
-  /**
-   * @internal A radio was chosen.
-   * @internal
-   */
-  choose(value: T): void {
+  /** Choose this value, as a radio's press does: the form hears it, and it is touched. */
+  select(value: T): void {
     this.value.set(value);
     this.onChange(value);
+    this.onTouched();
   }
 
   /**
@@ -142,7 +164,8 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
 /**
  * One choice in a `naif-radio-group`: a 16px round plate, and on it, when
  * chosen, a 6px dot in the primary ink. Like the checkbox, the radio and its
- * label are one row and one target.
+ * label are one row and one target. In a `card` group it is a tile, and an
+ * `icon` stands before its words.
  *
  * `disabledReason` keeps the radio focusable, sets `aria-disabled`, says why
  * in the Naif tooltip, and the choice does not move to it. `data-naif-state="hover|focus"`
@@ -152,6 +175,7 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
   selector: 'naif-radio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  imports: [NaifIcon],
   template: `<label #row class="naif-radio__row">
       <span class="naif-radio__box">
         <input
@@ -170,10 +194,18 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
         />
         <span class="naif-radio__dot" aria-hidden="true"></span>
       </span>
+      @if (card() && glyph(); as name) {
+        <naif-icon class="naif-radio__icon" [name]="name" />
+      }
       <span class="naif-radio__label"><ng-content /></span>
     </label>
     @if (description()) {
       <span class="naif-radio__description" [id]="descriptionId">{{ description() }}</span>
+    }
+    @if (projected()) {
+      <span class="naif-radio__description" [id]="projectedId"
+        ><ng-content select="[naifControlDescription]"
+      /></span>
     }`,
   host: {
     class: 'naif-radio',
@@ -181,6 +213,8 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
     '[attr.aria-describedby]': 'null',
     '[class.naif-radio--checked]': 'checked()',
     '[class.naif-radio--off]': 'off()',
+    '[class.naif-radio--card]': 'card()',
+    '(click)': 'pressTile($event)',
   },
   styles: [
     `
@@ -272,6 +306,55 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
         background: var(--nf-text-disabled);
       }
 
+      /* A card: the tile is a plate (K-8), felt, not drawn — the row and
+         its description on it, the whole tile one target. Under the pointer
+         it deepens; chosen, it takes the accent's pale plate. */
+      .naif-radio--card {
+        box-sizing: border-box;
+        padding: 8px 4px;
+        background: var(--nf-fill-plate);
+        cursor: pointer;
+        transition: background-color var(--nf-motion-hover);
+      }
+      .naif-radio--card:not(.naif-radio--off):is(:hover, [data-naif-state~='hover']) {
+        background: var(--nf-fill-plate-hover);
+      }
+      .naif-radio--card.naif-radio--checked {
+        background: var(--nf-fill-accent-plate);
+      }
+      .naif-radio--card.naif-radio--checked:not(.naif-radio--off):is(
+          :hover,
+          [data-naif-state~='hover']
+        ) {
+        background: var(--nf-fill-accent-plate-hover);
+      }
+      .naif-radio--card.naif-radio--off {
+        cursor: default;
+      }
+      /* Unavailable, the round plate keeps one tone over the tile's. */
+      .naif-radio--card.naif-radio--off .naif-radio__input {
+        background: var(--nf-fill-plate-hover);
+      }
+      .naif-radio--card .naif-radio__row,
+      .naif-radio--card:not(.naif-radio--off) .naif-radio__row:hover,
+      .naif-radio--card[data-naif-state~='hover'] .naif-radio__row {
+        background: none;
+      }
+      .naif-radio--card .naif-radio__label {
+        font-weight: 500;
+      }
+      .naif-radio--card .naif-radio__description {
+        color: var(--nf-text-secondary);
+      }
+      .naif-radio__icon {
+        flex: none;
+        color: var(--nf-text-secondary);
+      }
+      .naif-radio--off .naif-radio__icon,
+      .naif-radio--off.naif-radio--card .naif-radio__description {
+        color: var(--nf-text-disabled);
+      }
+
       /* Forced colours: the round plate keeps an edge, the dot draws itself
          in the text colour. */
       @media (forced-colors: active) {
@@ -291,11 +374,18 @@ export class NaifRadioGroup<T = string> implements ControlValueAccessor {
         .naif-radio--off .naif-radio__dot {
           background: GrayText;
         }
+        .naif-radio--card {
+          border: 1px solid CanvasText;
+        }
+        .naif-radio--card.naif-radio--checked {
+          outline: 1px solid Highlight;
+          outline-offset: -2px;
+        }
       }
     `,
   ],
 })
-export class NaifRadio<T = string> {
+export class NaifRadio<T = unknown> {
   protected readonly group = inject<NaifRadioGroup<T>>(NaifRadioGroup);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
@@ -309,13 +399,21 @@ export class NaifRadio<T = string> {
   readonly disabledReason = input('');
   /** A quiet line under the words: what the choice does. Said after its name. */
   readonly description = input('');
+  /** An icon before the words; a `card` group's tiles only. */
+  readonly icon = input<NaifIconKey | ''>('');
   /** Descriptions of the page's own, written or bound; they reach the native control. */
   /* eslint-disable @angular-eslint/no-input-rename -- the native attribute's own name */
   readonly ownDescribedBy = input<string | null | undefined>(undefined, {
     alias: 'aria-describedby',
   });
   /* eslint-enable @angular-eslint/no-input-rename */
-  protected readonly descriptionId = `naif-radio-${nextDescribed++}-description`;
+  /** A description with words of its own markup: `<span naifControlDescription>`. */
+  protected readonly projected = contentChild(NaifControlDescription);
+  private readonly described = nextDescribed++;
+  protected readonly descriptionId = `naif-radio-${this.described}-description`;
+  protected readonly projectedId = `naif-radio-${this.described}-projected`;
+  protected readonly card = computed(() => this.group.variant() === 'card');
+  protected readonly glyph = computed(() => this.icon() || null);
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
   /** The reason is said in the Naif tooltip of the whole row (spec §17). */
   protected readonly tipId = injectNaifTooltip(
@@ -329,6 +427,7 @@ export class NaifRadio<T = string> {
       [
         this.ownDescribedBy(),
         this.description() ? this.descriptionId : '',
+        this.projected() ? this.projectedId : '',
         this.disabledReason() ? this.tipId : '',
       ]
         .filter(Boolean)
@@ -337,10 +436,10 @@ export class NaifRadio<T = string> {
 
   protected readonly checked = computed(() => this.group.value() === this.value());
   protected readonly off = computed(
-    () => this.group.off() || this.disabled() || !!this.disabledReason(),
+    () => this.group.isDisabled() || this.disabled() || !!this.disabledReason(),
   );
   protected readonly nativeDisabled = computed(
-    () => (this.group.off() || this.disabled()) && !this.disabledReason(),
+    () => (this.group.isDisabled() || this.disabled()) && !this.disabledReason(),
   );
 
   /**
@@ -359,7 +458,15 @@ export class NaifRadio<T = string> {
       this.group.sync();
       return;
     }
-    this.group.choose(this.value());
+    this.group.select(this.value());
+  }
+
+  /** A card's press off its row — on its description, its padding — chooses it too. */
+  protected pressTile(event: MouseEvent): void {
+    if (!this.card()) return;
+    const target = event.target as Element;
+    if (target.closest('label, a, button, input')) return;
+    this.input().nativeElement.click();
   }
 
   /**

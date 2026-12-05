@@ -194,7 +194,7 @@ interface ColumnRun<T> {
         @if (filters().length) {
           <naif-segmented
             class="naif-datagrid__filters"
-            [label]="filterLabel() || text.filterBy"
+            [ariaLabel]="filterLabel() || text.filterBy"
             [options]="filterOptions()"
             [value]="activeFilter()"
             (valueChange)="setFilter($event)"
@@ -1304,7 +1304,7 @@ export class NaifDatagrid<T = any> {
     const f = this.chosenFilter();
     return f && f !== this.filters()[0] ? f.label : null;
   });
-  protected readonly filterOptions = computed<NaifSegmentedOption[]>(() => {
+  protected readonly filterOptions = computed<NaifSegmentedOption<string>[]>(() => {
     const rows = this.rows();
     const client = !this.serverSide();
     return this.filters().map((f) => ({
