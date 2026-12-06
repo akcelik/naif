@@ -5,7 +5,7 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.3.1 — 2026-12-06
 
 ### Fixed
 
