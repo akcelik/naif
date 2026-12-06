@@ -4,11 +4,11 @@ import {
   DestroyRef,
   ElementRef,
   ViewEncapsulation,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   contentChild,
   contentChildren,
-  effect,
   forwardRef,
   inject,
   input,
@@ -131,9 +131,11 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
   onTouched: () => void = () => undefined;
 
   constructor() {
-    // 2 and "2" look alike and never match: say which to write.
+    // 2 and "2" look alike and never match: say which to write. After the
+    // render, when every radio has its value: a radio written by an @for in
+    // a layer drawn later is in the list before its inputs are (K-70).
     if (typeof ngDevMode !== 'undefined' && ngDevMode)
-      effect(() => {
+      afterRenderEffect(() => {
         const value = this.value();
         const values = this.radios().map((r) => r.value());
         if (value == null || values.some((v) => v === value)) return;

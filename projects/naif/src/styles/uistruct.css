@@ -137,3 +137,13 @@
   --z-overlay: 1100;
   --z-toast: 1200;
 }
+
+/* UIStruct's base gave the page the window's height, and its layouts filled
+   it: the shell, the sign-in page. Naif's fill their container; on this path
+   the page is that container again, so an app that comes from UIStruct fills
+   the window as it did (K-70). naif.css leaves the page's height alone: a
+   page of Naif scrolls as a document. */
+html,
+body {
+  height: 100%;
+}

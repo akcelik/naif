@@ -333,6 +333,16 @@ describe('NaifButton', () => {
     expect(label.classList).toContain('naif-button__label--hidden');
   });
 
+  it('draws the icon written in it where it is given no icon of its own, as UIStruct’s (K-70)', () => {
+    const fixture = TestBed.createComponent(IconNamed);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button.classList, 'square').toContain('naif-button--icon');
+    const label = button.querySelector('.naif-button__label')!;
+    expect(label.querySelector('naif-icon'), 'the icon is in it').not.toBeNull();
+    expect(label.classList, 'and seen').not.toContain('naif-button__label--hidden');
+  });
+
   it('says so in development when an icon-only button has no name at all', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(Nameless);

@@ -50,6 +50,39 @@ describe('NaifThemeService', () => {
     expect(root.getAttribute('data-theme')).toBe('light');
   });
 
+  describe('with no choice stored (K-70)', () => {
+    const win = window as { matchMedia?: unknown };
+    let original: unknown;
+    beforeEach(() => (original = win.matchMedia));
+    afterEach(() => (win.matchMedia = original));
+
+    it("follows the system over the page's data-theme, as UIStruct's does", () => {
+      win.matchMedia = (media: string) => ({
+        matches: false,
+        media,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      });
+      root.setAttribute('data-theme', 'dark');
+      const theme = TestBed.inject(NaifThemeService);
+      expect(theme.choice()).toBe('system');
+      expect(theme.mode(), 'the system is light').toBe('light');
+      expect(root.hasAttribute('data-theme')).toBe(false);
+    });
+
+    it("takes the page's data-theme where there is no system to ask", () => {
+      win.matchMedia = undefined;
+      root.setAttribute('data-theme', 'dark');
+      expect(TestBed.inject(NaifThemeService).choice()).toBe('dark');
+    });
+
+    it('still lets a stored choice win', () => {
+      localStorage.setItem(NAIF_THEME_KEY, 'dark');
+      root.setAttribute('data-theme', 'light');
+      expect(TestBed.inject(NaifThemeService).choice()).toBe('dark');
+    });
+  });
+
   it('reads a stored choice', () => {
     localStorage.setItem(NAIF_THEME_KEY, 'light');
     expect(TestBed.inject(NaifThemeService).choice()).toBe('light');

@@ -2,8 +2,33 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { NaifModal } from '@akcelik/naif/modal';
 import { NaifRadio, NaifRadioGroup } from './radio';
+
+/** Radios written by an @for in a form, in a layer drawn when it opens (K-70). */
+@Component({
+  imports: [NaifRadio, NaifRadioGroup, ReactiveFormsModule, NaifModal],
+  template: `
+    <naif-modal heading="Add a source" [open]="open()">
+      <form [formGroup]="form">
+        <naif-radio-group aria-label="Provider" formControlName="kind">
+          @for (t of kinds; track t.value) {
+            <naif-radio [value]="t.value">{{ t.label }}</naif-radio>
+          }
+        </naif-radio-group>
+      </form>
+    </naif-modal>
+  `,
+})
+class Layered {
+  open = signal(false);
+  kinds = [
+    { value: 'ad', label: 'Active Directory' },
+    { value: 'ldap', label: 'LDAP' },
+  ];
+  form = new FormGroup({ kind: new FormControl<string | null>(null) });
+}
 
 /** Values that are numbers, in a form that holds numbers (review R-38). */
 @Component({
@@ -60,6 +85,19 @@ function setup() {
 
 describe('NaifRadioGroup and NaifRadio', () => {
   afterEach(() => naifForgetWarnings());
+
+  it('waits for every radio’s value before it compares, in a layer drawn later (K-70)', async () => {
+    const fixture = TestBed.createComponent(Layered);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.open.set(true);
+    fixture.componentInstance.form.setValue({ kind: 'ldap' });
+    await fixture.whenStable();
+    const radios = [...document.querySelectorAll<HTMLInputElement>('naif-radio input')];
+    expect(radios.map((r) => r.checked)).toEqual([false, true]);
+    fixture.componentInstance.open.set(false);
+    await fixture.whenStable();
+  });
 
   it('keeps the type of its values: a number in, a number out (R-38)', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

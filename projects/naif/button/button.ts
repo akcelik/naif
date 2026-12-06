@@ -69,7 +69,7 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
   template: `@if (icon() && iconPosition() === 'start') {
       <naif-icon [name]="icon()!" />
     }
-    <span class="naif-button__label" [class.naif-button__label--hidden]="iconOnly()"
+    <span class="naif-button__label" [class.naif-button__label--hidden]="wordsHidden()"
       ><ng-content
     /></span>
     @if (icon() && iconPosition() === 'end') {
@@ -448,10 +448,14 @@ export class NaifButton {
   readonly icon: InputSignal<NaifIconKey | undefined> = input<NaifIconKey | undefined>(undefined);
   readonly iconPosition = input<'start' | 'end'>('start');
   /**
-   * Square, icon only. Its words, if written, stay its name for a screen
-   * reader; with none, give it an `aria-label`.
+   * Square, icon only. With `icon`, the words written in it stay its name for
+   * a screen reader; with none, give it an `aria-label`. Without `icon`, what
+   * is written in it is its icon (UIStruct's `<naif-icon>` inside), drawn as
+   * it is (K-70).
    */
   readonly iconOnly = input(false, { transform: booleanAttribute });
+  /** The words are heard, not seen: the button draws its own icon. */
+  protected readonly wordsHidden = computed(() => this.iconOnly() && !!this.icon());
   /** `true` runs the indeterminate line; a number 0–100 is the progress itself. */
   readonly loading = input<boolean | number>(false);
   /**

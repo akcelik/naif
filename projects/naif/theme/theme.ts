@@ -73,8 +73,11 @@ const KEY = NAIF_THEME_KEY;
  * `mode` is the theme in effect, `choice` the choice as made. Palettes are
  * UIStruct's: `setPalette` keeps the choice and draws Naif's one look.
  *
- * It does nothing until it is injected, so an app that sets `data-theme`
- * itself keeps full control.
+ * With no choice stored it follows the system, as UIStruct's does: the
+ * `data-theme` a page is written with (`<html data-theme="dark">`, against a
+ * flash before the app starts) decides only where there is no system to ask,
+ * on the server (K-70). It does nothing until it is injected, so an app that
+ * sets `data-theme` itself keeps full control.
  */
 @Injectable({ providedIn: 'root' })
 export class NaifThemeService {
@@ -148,6 +151,9 @@ export class NaifThemeService {
     } catch {
       // fall through
     }
+    // No choice made: the system's (K-70). The page's attribute only where
+    // nothing can be asked.
+    if (typeof this.doc.defaultView?.matchMedia === 'function') return 'system';
     const attr = this.doc.documentElement.getAttribute('data-theme');
     return attr === 'light' || attr === 'dark' ? attr : 'system';
   }

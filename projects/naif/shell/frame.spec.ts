@@ -71,7 +71,7 @@ describe('UIStruct’s frame in the Naif shell', () => {
     expect(q('naif-header').getAttribute('role')).toBe('banner');
     expect(q('naif-footer').getAttribute('role')).toBe('contentinfo');
     const main = q('main');
-    expect(main.classList, 'the content’s look and scroll').toContain('naif-shell__main');
+    expect(main.classList, 'the content’s look and scroll').toContain('naif-shell__content');
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(host.shell().region('main')).toBe(main);
     expect(host.shell().region('bar')).toBe(q('naif-header'));
@@ -199,20 +199,20 @@ describe('the shell’s slots (UIStruct’s)', () => {
     const host = (fixture.nativeElement as HTMLElement).querySelector('naif-shell')!;
     expect(host.firstElementChild?.classList, 'the skip link first').toContain('naif-shell__skip');
     const grid = host.querySelector('.naif-shell__grid')!;
-    const order = () => [...grid.children].map((c) => c.tagName.toLowerCase());
-    expect(order()).toEqual([
-      'naif-header',
-      'naif-state-ribbon',
+    const name = (c: Element) =>
+      c.classList.contains('naif-shell__body') ? 'body' : c.tagName.toLowerCase();
+    const order = () => [...grid.children].map(name);
+    expect(order()).toEqual(['naif-header', 'naif-state-ribbon', 'body', 'naif-footer']);
+    const body = grid.querySelector('.naif-shell__body')!;
+    expect([...body.children].map(name), 'the body: what the app wrote, in its order').toEqual([
       'main',
       'naif-vertical-nav',
-      'naif-footer',
     ]);
     fixture.componentInstance.ribbon.set(false);
     fixture.detectChanges();
     expect(order(), 'a ribbon under @if keeps its slot').toEqual([
       'naif-header',
-      'main',
-      'naif-vertical-nav',
+      'body',
       'naif-footer',
     ]);
     const shell = fixture.componentInstance.shell();
@@ -222,8 +222,7 @@ describe('the shell’s slots (UIStruct’s)', () => {
     expect(order(), 'the scrim is the shell’s, before the body, outside the drawer').toEqual([
       'naif-header',
       'div',
-      'main',
-      'naif-vertical-nav',
+      'body',
       'naif-footer',
     ]);
     expect(grid.querySelector('.naif-vertical-nav .naif-shell__scrim')).toBeNull();
@@ -280,6 +279,61 @@ class LinkRail {
     { id: 'off', label: 'Reports', icon: 'chart', routerLink: '/reports', disabled: true },
   ];
 }
+
+/** UIStruct's body as an app writes it: its sidebar and its column, each in a wrapper. */
+@Component({
+  imports: [NaifShell, NaifHeader, NaifVerticalNav, NaifFooter],
+  template: `<naif-shell skipLinkTarget="page" storageKey="">
+    <naif-header>Console</naif-header>
+    <div class="sidebar" role="region" aria-label="Sidebar" style="display: flex; flex: none">
+      <naif-vertical-nav>Views</naif-vertical-nav>
+    </div>
+    <div class="column" style="flex: 1; min-width: 0">
+      <main id="page">Page</main>
+    </div>
+    <naif-footer>v1.0</naif-footer>
+  </naif-shell>`,
+})
+class WrappedBody {
+  readonly shell = viewChild.required(NaifShell);
+}
+
+describe('UIStruct’s body in the Naif shell (K-70)', () => {
+  const body = (fixture: { nativeElement: HTMLElement }) =>
+    fixture.nativeElement.querySelector<HTMLElement>('.naif-shell__body')!;
+
+  it('is one row of what the app wrote, under UIStruct’s class', () => {
+    const fixture = TestBed.createComponent(WrappedBody);
+    fixture.detectChanges();
+    TestBed.tick();
+    const row = body(fixture);
+    expect(row.classList, 'UIStruct’s class for its body row, a hook').toContain('naif-shell__main');
+    expect([...row.children].map((c) => c.className)).toEqual(['sidebar', 'column']);
+    expect(getComputedStyle(row).display, 'a row, as UIStruct drew it').toBe('flex');
+  });
+
+  it('is no box of its own where the regions are written in it', () => {
+    const { fixture } = setup();
+    expect(getComputedStyle(body(fixture)).display, 'the regions are the grid’s').toBe('contents');
+  });
+
+  it('leaves a main inside the app’s column to the app; the navigator is still the drawer', () => {
+    const fixture = TestBed.createComponent(WrappedBody);
+    fixture.detectChanges();
+    TestBed.tick();
+    const shell = fixture.componentInstance.shell();
+    const el = fixture.nativeElement as HTMLElement;
+    const main = el.querySelector('main')!;
+    expect(main.classList).not.toContain('naif-shell__content');
+    expect(shell.region('main')).toBeUndefined();
+    expect(el.querySelector('.naif-shell__skip')?.getAttribute('href')).toBe('#page');
+    expect(shell.region('nav')).toBe(el.querySelector('naif-vertical-nav'));
+    shell.measureTier(900);
+    shell.openDrawer();
+    fixture.detectChanges();
+    expect(el.querySelector('naif-shell')!.classList).toContain('naif-shell--drawer');
+  });
+});
 
 describe('a naif-rail’s links', () => {
   it('a router line and a plain link are links; a disabled one is not', () => {

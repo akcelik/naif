@@ -112,7 +112,7 @@ interface Run {
           <code>surface-hover</code>, seçili <code>surface-selected</code>; kilitli
           <code>text-disabled</code>, gerekçesi tooltip'te
         </p>
-        <p class="nf-note"><b>Dar</b>400 px'ten dar listede bilgi ve eylem başlığın altına iner</p>
+        <p class="nf-note"><b>Dar</b>400 px'ten dar listede bilgi başlığın altına iner, eylem başlığın satırında kalır</p>
         <p class="nf-note"><b>Boş</b>boş liste çizilmez; yerinde durum bileşeni (§19)</p>
         <p class="nf-note"><b>Kaynak</b>spec §6, §12, §17; K-42, K-61, K-64</p>
       </div>
@@ -179,7 +179,7 @@ interface Run {
       <app-demo
         letter="C"
         heading="Kartta ve pencerede"
-        description="Kartta liste kartın yazısından başlar, satırlarını çerçeveye değmeyen ayırıcı böler. 400 px'ten dar bir listede bilgi ve eylem başlığın altına iner. Pencerede liste gövdenin metniyle aynı kenardan başlar ve üstünden altından satır çizgisiyle kapanır, onay penceresinin nesneleri gibi. Ad bir bağlantıysa accent ve 500'dür."
+        description="Kartta liste kartın yazısından başlar, satırlarını çerçeveye değmeyen ayırıcı böler. 400 px'ten dar bir listede bilgi başlığın altına iner, eylem başlığın satırının sonunda kalır. Pencerede liste gövdenin metniyle aynı kenardan başlar ve üstünden altından satır çizgisiyle kapanır, onay penceresinin nesneleri gibi. Ad bir bağlantıysa accent ve 500'dür."
       >
         <ng-template>
           <div class="pair">

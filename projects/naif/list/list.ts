@@ -272,7 +272,8 @@ export class NaifListItem {
  * - **On the page:** on `line-rule`, over and under too.
  *
  * A row's height is the datagrid's, in the page's density; `dense` takes the
- * compact one. Under 400px a row's meta and trailing go under its title.
+ * compact one. Under 400px a row's meta goes under its title; its trailing
+ * stays at the title's end, as UIStruct's does (K-70).
  * With no rows, `emptyText` puts the empty state in their place.
  */
 @Component({
@@ -543,7 +544,9 @@ export class NaifListItem {
         color: var(--nf-text-disabled);
       }
 
-      /* Narrow: the title takes the row; meta and trailing go under it. */
+      /* Narrow: the meta goes under the title, which takes its column; the
+         trailing stays at the end of the title's line, as UIStruct's does
+         (K-70). */
       @container naif-list (width < 400px) {
         .naif-list-item__press {
           grid-row: 1 / span 2;
@@ -553,18 +556,13 @@ export class NaifListItem {
           grid-row: 1 / span 2;
         }
         .naif-list-item__main {
-          grid-column: 2 / -1;
+          grid-column: 2 / 4;
         }
         .naif-list-item__meta {
           grid-row: 2;
           grid-column: 2;
           justify-self: start;
           margin-inline-start: 0;
-        }
-        .naif-list-item__trailing {
-          grid-row: 2;
-          grid-column: 3 / -1;
-          margin-block: 4px 0;
         }
       }
 

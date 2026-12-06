@@ -1362,7 +1362,11 @@ let nextGrid = 0;
     `
       /* A list of data rises off the ground onto a sheet: surface-sheet,
          closed on four sides by the frame (spec §6, §12). */
+      /* Its held head and columns stack inside it, never over what lies on
+         the page: a drawer's scrim, a header (K-70). Its menus and pickers
+         are in the top layer. */
       .naif-datagrid {
+        isolation: isolate;
         display: flex;
         flex-direction: column;
         min-width: 0;

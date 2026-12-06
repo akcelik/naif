@@ -139,7 +139,11 @@ interface ShellSearch {
  * `header[naif-shell-bar]`), then a `naif-state-ribbon` as a row of its own
  * across every column, then the body — the rail, the navigator, the content
  * and anything else — and the foot (`naif-footer`, or `footer[naif-taskbar]`)
- * last. The drawer's scrim is the shell's own, outside the drawer.
+ * last. The drawer's scrim is the shell's own, outside the drawer. A body
+ * with no content region standing in it — the app's sidebar and column,
+ * each in a wrapper of its own, as UIStruct's shell takes them — is
+ * UIStruct's row: under the bar, across every column, side by side; its
+ * navigator, wherever it is written, is the drawer under 1080 px (K-70).
  *
  * - The navigator's width is `navWidth` (px; `null` is the default: 280, or
  *   240 between 1080 and 1280 px), dragged on its edge between 220 and 420;
@@ -203,7 +207,10 @@ interface ShellSearch {
              (K-69); no style reads it. -->
         <div class="naif-shell__scrim naif-vnav__backdrop" aria-hidden="true"></div>
       }
-      <ng-content />
+      <!-- The body: the rail, the navigator and the content, each a region
+           of the grid. naif-shell__main: UIStruct's class for its body row,
+           a hook (K-70); no style reads it. -->
+      <div class="naif-shell__body naif-shell__main"><ng-content /></div>
       <ng-content select="naif-footer, footer[naif-taskbar]" />
     </div>`,
   host: {
@@ -279,30 +286,46 @@ interface ShellSearch {
       .naif-shell__grid > .naif-state-ribbon {
         grid-area: ribbon;
       }
-      .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
+      .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
         grid-area: rail;
       }
       /* UIStruct's rail carries its labels: its column is the navigator's
          middle width while open, the rail's 48 px collapsed. */
-      .naif-shell__grid:has(> .naif-rail:not(.naif-rail--collapsed)) {
+      .naif-shell__grid:has(> .naif-shell__body > .naif-rail:not(.naif-rail--collapsed)) {
         --naif-shell-rail-w: var(--nf-shell-nav-mid);
       }
-      .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+      .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
         grid-area: nav;
       }
-      .naif-shell__grid > .naif-shell__main {
+      .naif-shell__grid > .naif-shell__body > .naif-shell__content {
         grid-area: main;
+      }
+      /* The body is no box of its own: its regions are the grid's. */
+      .naif-shell__body {
+        display: contents;
+      }
+      /* UIStruct's body (K-70): where no content region stands in it — the
+         app wrote its sidebar and its column, each in a wrapper of its own —
+         the body is UIStruct's row: under the bar, across every column, its
+         children side by side as the app sized them. */
+      .naif-shell__grid > .naif-shell__body:not(:has(> :is(.naif-shell__content, main))) {
+        position: relative;
+        display: flex;
+        grid-area: main-start / rail-start / main-end / main-end;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
       }
       .naif-shell__grid > :is(.naif-taskbar, .naif-footer) {
         grid-area: tasks;
       }
-      .naif-shell--collapsed > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+      .naif-shell--collapsed > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
         display: none;
       }
 
       /* The content: ground, its own scroll, the page's padding — of the
          shell's width, not the window's. */
-      .naif-shell__main {
+      .naif-shell__content {
         min-width: 0;
         min-height: 0;
         overflow: auto;
@@ -312,7 +335,7 @@ interface ShellSearch {
       }
       /* Reached by the skip link or F6: the soft halo turned inward, as for
          an item inside a frame (K-14). */
-      .naif-shell__main:focus-visible {
+      .naif-shell__content:focus-visible {
         outline: 1px solid transparent;
         outline-offset: -1px;
         box-shadow: var(--nf-focus-halo-inset);
@@ -367,7 +390,7 @@ interface ShellSearch {
         .naif-shell__grid {
           --naif-shell-col: 0px;
         }
-        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
           display: none;
           position: absolute;
           z-index: 2;
@@ -383,10 +406,38 @@ interface ShellSearch {
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
           clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
         }
-        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav):dir(rtl) {
+        .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav):dir(rtl) {
           clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
         }
-        .naif-shell--drawer > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
+          display: flex;
+        }
+        /* In UIStruct's body the navigator is the drawer wherever the app
+           wrote it, laid over the row from the shell's edge; the width the
+           app gave it holds, up to the row less the mat. */
+        .naif-shell__grid
+          > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
+          .naif-vertical-nav {
+          display: none;
+          position: absolute;
+          z-index: 2;
+          inset-block: 0;
+          inset-inline-start: 0;
+          width: min(var(--nf-nav-width, var(--nf-shell-nav)), 100% - var(--nf-overlay-mat));
+          max-inline-size: min(var(--naif-drawer-max, 100%), 100% - var(--nf-overlay-mat));
+          border-inline-end: 0;
+          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+        }
+        .naif-shell__grid
+          > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
+          .naif-vertical-nav:dir(rtl) {
+          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
+        }
+        .naif-shell--drawer
+          > .naif-shell__grid
+          > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
+          .naif-vertical-nav {
           display: flex;
         }
         .naif-shell--drawer > .naif-shell__grid > .naif-shell__scrim {
@@ -406,17 +457,18 @@ interface ShellSearch {
          navigator's alone — the rail's, only where there is no navigator. */
       @container naif-shell (width < 720px) {
         .naif-shell__grid,
-        .naif-shell__grid:has(> .naif-rail:not(.naif-rail--collapsed)) {
+        .naif-shell__grid:has(> .naif-shell__body > .naif-rail:not(.naif-rail--collapsed)) {
           --naif-shell-rail-w: 0px;
         }
         /* UIStruct's rail goes into the drawer as the view rail does: its
            icons alone. */
         .naif-shell__grid
+          > .naif-shell__body
           > .naif-rail
           :is(.naif-rail__label, .naif-rail__trailing, .naif-rail__toggle-label) {
           display: none;
         }
-        .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
+        .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
           display: none;
           position: absolute;
           z-index: 2;
@@ -425,24 +477,24 @@ interface ShellSearch {
           inset-inline-start: 0;
           width: var(--nf-shell-rail);
         }
-        .naif-shell--no-nav > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
+        .naif-shell--no-nav > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
           clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
         }
-        .naif-shell--no-nav > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
+        .naif-shell--no-nav > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
           clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
         }
-        .naif-shell--drawer > .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
           display: flex;
         }
-        .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
           inset-inline-start: var(--nf-shell-rail);
           width: min(
             var(--nf-nav-width, var(--nf-shell-nav)),
             100% - var(--nf-shell-rail) - var(--nf-overlay-mat)
           );
         }
-        .naif-shell--no-rail > .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell--no-rail > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
           inset-inline-start: 0;
           width: min(var(--nf-nav-width, var(--nf-shell-nav)), 100% - var(--nf-overlay-mat));
         }
@@ -452,7 +504,7 @@ interface ShellSearch {
          them in its own colour); the drawer, whose mat is gone, takes an
          edge; focus in the content is an outline. */
       @media (forced-colors: active) {
-        .naif-shell__main:focus-visible {
+        .naif-shell__content:focus-visible {
           outline: 1px solid Highlight;
           outline-offset: -1px;
         }
@@ -460,12 +512,15 @@ interface ShellSearch {
           border: 1px solid ButtonText;
         }
         @container naif-shell (width < 1080px) {
-          .naif-shell__grid > :is(.naif-shell-nav, .naif-vertical-nav) {
+          .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav),
+          .naif-shell__grid
+            > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
+            .naif-vertical-nav {
             border: 1px solid CanvasText;
           }
         }
         @container naif-shell (width < 720px) {
-          .naif-shell__grid > :is(.naif-shell-rail, .naif-rail) {
+          .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
             border: 1px solid CanvasText;
           }
         }
@@ -587,9 +642,9 @@ export class NaifShell implements OnInit {
     // it takes the content's place, look and id, and is inert under the drawer.
     afterNextRender(() => {
       if (this.regions().main) return;
-      const main = this.host.querySelector<HTMLElement>(':scope > .naif-shell__grid > main');
+      const main = this.host.querySelector<HTMLElement>(':scope > .naif-shell__grid > .naif-shell__body > main');
       if (!main) return;
-      main.classList.add('naif-shell__main');
+      main.classList.add('naif-shell__content');
       if (!main.id) main.id = `naif-shell-main-${NaifShell.mains++}`;
       if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
       this.plainMain.set(main);
@@ -1031,7 +1086,7 @@ export class NaifShell implements OnInit {
 @Directive({
   selector: '[naifShellMain]',
   host: {
-    class: 'naif-shell__main',
+    class: 'naif-shell__content',
     tabindex: '-1',
     '[attr.id]': 'id()',
     '[attr.inert]': 'inert() ? "" : null',
