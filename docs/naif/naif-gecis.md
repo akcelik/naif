@@ -194,8 +194,10 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | ürün, header ve badge tonunun rengi | ton alınır, çizilmez (`naif-badge--tone`, `naif-header--accent` kanca olarak durur) | K-55 |
 | header'ın "More" öğeleri `naif-dropdown-item` | `button[naifDropdownItem]` | önce native öğe |
 | çekmecenin perdesi adlı ve tıklanır | perde `aria-hidden`; çıkış Esc ve kapatma butonudur | |
-| durum şeridi kabuğun doğrudan çocuğu | `naif-shell > .naif-shell__grid` altında; `.naif-shell__main` Naif'in içerik bölgesidir | |
+| durum şeridi kabuğun doğrudan çocuğu | `naif-shell > .naif-shell__grid` altında; gövde satırı `.naif-shell__main` (UIStruct'ınki gibi, K-70), Naif'in içerik bölgesi `.naif-shell__content` | |
 | toast kutusunda `aria-live` | adlı bir `role=region`; her toast `status` ya da `alert` | §17 |
 | select'in yalnız `placeholder`'la ya da hiç adlandırılmaması | `[ariaLabel]`, alan ya da `listLabel`; adsız kontrol geliştirmede uyarır ve ilkini öğesiyle söyler. Host'a yazılan `aria-label` ise artık tetikleyiciyi adlandırır (K-69); UIStruct'ta adsızdı | erişilebilirlik |
 | `styles/_base.scss` gibi kaynak dosyalarını okuyan testler | taşınmaz; Naif'in stil dosyaları başkadır (`styles/base.css`, `styles/naif.css`) | |
+| `registerStrctIcon` yerleşik bir adı ezer | yerleşik ad kendi çizimini korur, kayıt yok sayılır ve geliştirmede uyarılır; uygulamanın kendi çizimi kendi adıyla kaydedilir | bir adın anlamı her uygulamada aynı; çizim 16 ızgaradadır (K-70) |
+| datagrid'de aynı kimliği taşıyan iki satır | geliştirmede uyarır; her satırın kimliği tektir | seçim ve odak satırı kimliğiyle tutar |
 | geliştirme uyarıları her dosyada | uyarı iletisine göre bir kez söylenir; test kurulumu `beforeEach`'te `ɵnaifForgetWarnings()` (`@akcelik/naif/core`) çağırır | |

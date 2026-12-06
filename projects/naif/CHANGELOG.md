@@ -5,6 +5,49 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+A third migration rehearsal opened an application written on UIStruct, moved
+to Naif by its prefix alone, in the browser, and laid each of its pages
+beside its UIStruct build: screenshots, the console, axe, 320 px. It found
+six breaks no unit test could see; all six were Naif's, and are closed here
+(K-70).
+
+### Changed
+
+- **Shell:** what is written in the shell besides its bar, ribbon and foot
+  sits in a body. Where a content region (`[naifShellMain]` or a plain
+  `<main>`) stands in it, the body is no box of its own and the regions are
+  the grid's, as before. Where none does — the app wrote its sidebar and its
+  column, each in a wrapper of its own, as UIStruct's shell takes them — the
+  body is UIStruct's row: under the bar, across every column, its children
+  side by side; a navigator anywhere in it is the drawer under 1080 px. The
+  body carries UIStruct's `naif-shell__main` class as a hook; the content
+  region's own class is now `naif-shell__content` (the classes are not
+  public, README).
+- **Theme:** with no choice stored, `NaifThemeService` follows the system, as
+  UIStruct's does. The `data-theme` a page is written with decides only where
+  there is no system to ask (server rendering); before, it was taken as a
+  choice.
+- **Button:** an `iconOnly` button with no `icon` of its own draws what is
+  written in it — UIStruct's `<naif-icon>` inside — where it hid it as words.
+  With `icon`, the words stay its name for the ear alone.
+- **List:** under 400 px a row's meta goes under its title and its trailing
+  stays at the end of the title's line, as UIStruct's list does; both went
+  under before.
+- **Sass theme (`styles/theme`):** gives the page the window's height
+  (`html, body { height: 100% }`), as UIStruct's base did, so a shell or a
+  sign-in page written in elements that give it none fills the window.
+  `naif.css` leaves the page's height alone.
+
+### Fixed
+
+- **Datagrid:** its held head and columns stack inside it and no longer show
+  above a drawer's scrim.
+- **Radio group:** its development check for `2` against `"2"` waits for the
+  render, so radios written by an `@for` in a layer drawn later no longer
+  throw Angular's NG0950.
+
 ## 1.1.0 — 2026-12-06
 
 A second migration rehearsal ran an application's own test suite, written
