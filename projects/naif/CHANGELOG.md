@@ -5,13 +5,15 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.2.0 — 2026-12-06
 
 A third migration rehearsal opened an application written on UIStruct, moved
 to Naif by its prefix alone, in the browser, and laid each of its pages
 beside its UIStruct build: screenshots, the console, axe, 320 px. It found
 six breaks no unit test could see; all six were Naif's, and are closed here
-(K-70).
+(K-70). The public API report is unchanged. What behaves differently now
+behaves as UIStruct's component did, so an application moving by its prefix
+meets what it was written for.
 
 ### Changed
 
