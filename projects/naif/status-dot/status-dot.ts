@@ -40,7 +40,7 @@ export type NaifStatusDotSize = 'sm' | 'md';
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `<span class="naif-status-dot__mark" aria-hidden="true"></span
-    ><span class="naif-status-dot__sr">{{ text() }}</span>`,
+    ><span class="naif-status-dot__sr naif-dot__sr">{{ text() }}</span>`,
   host: {
     class: 'naif-status-dot',
     '[attr.aria-label]': 'null',
@@ -54,6 +54,11 @@ export type NaifStatusDotSize = 'sm' | 'md';
     '[class.naif-status-dot--sm]': "size() === 'sm'",
     '[class.naif-status-dot--ring]': "variant() === 'ring'",
     '[class.naif-status-dot--pulse]': 'pulse()',
+    // UIStruct's classes, as hooks for UIStruct applications (K-69).
+    '[class.naif-dot--accent]': "status() === 'accent'",
+    '[class.naif-dot--success]': "status() === 'success'",
+    '[class.naif-dot--warning]': "status() === 'warning'",
+    '[class.naif-dot--critical]': "status() === 'critical'",
   },
   styles: [
     `

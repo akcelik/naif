@@ -264,7 +264,9 @@ const later = (fn: () => void) =>
                     @if (navigable()) {
                       <button
                         type="button"
-                        class="naif-flow__box naif-flow__box--navigable"
+                        class="naif-flow__box naif-flow__box--navigable naif-flow__box--{{
+                          node.status ?? 'neutral'
+                        }}"
                         [class.naif-flow__box--surface]="node.emphasis === 'surface'"
                         [class.naif-flow__box--picked]="node.id === selected()"
                         [class.naif-flow__box--on]="isLit(node.id)"
@@ -282,7 +284,7 @@ const later = (fn: () => void) =>
                       </button>
                     } @else {
                       <div
-                        class="naif-flow__box"
+                        class="naif-flow__box naif-flow__box--{{ node.status ?? 'neutral' }}"
                         [class.naif-flow__box--surface]="node.emphasis === 'surface'"
                         [class.naif-flow__box--picked]="node.id === selected()"
                         [class.naif-flow__box--on]="isLit(node.id)"

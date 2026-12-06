@@ -82,6 +82,7 @@ export function naifFileAccepted(file: File, accept: string): boolean {
         type="file"
         class="naif-file__native"
         [attr.id]="id() || null"
+        [attr.aria-labelledby]="field ? null : promptId"
         [attr.aria-describedby]="inputDescribedBy()"
         [attr.aria-invalid]="field?.invalid() ? 'true' : null"
         [multiple]="multiple()"
@@ -258,7 +259,7 @@ export class NaifFile extends NaifFieldControl implements ControlValueAccessor {
   readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   protected readonly inputDescribedBy = computed(
     () =>
-      [this.describedBy(), this.promptId, this.files().length ? this.listId : '']
+      [this.describedBy(), this.field ? this.promptId : '', this.files().length ? this.listId : '']
         .filter(Boolean)
         .join(' ') || null,
   );

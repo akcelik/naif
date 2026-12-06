@@ -42,17 +42,18 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
   ],
   template: `<div
     class="naif-input-otp__row"
+    [class.naif-otp--fill]="fill()"
     role="group"
     dir="ltr"
     [attr.aria-label]="field?.label() || null"
   >
     @for (i of indices(); track i) {
       @if (groupSize() > 0 && i > 0 && i % groupSize() === 0) {
-        <span class="naif-input-otp__sep" aria-hidden="true">–</span>
+        <span class="naif-input-otp__sep naif-otp__sep" aria-hidden="true">–</span>
       }
       <input
         #cell
-        class="naif-input-otp__cell"
+        class="naif-input-otp__cell naif-otp__box"
         inputmode="numeric"
         spellcheck="false"
         [attr.autocomplete]="i === 0 ? 'one-time-code' : 'off'"

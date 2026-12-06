@@ -197,22 +197,34 @@ function firstLine(value: string): string {
     <ng-template #headingTpl>
       @switch (headingLevel()) {
         @case (2) {
-          <h2 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h2>
+          <h2 class="naif-empty-state__title naif-empty__title">
+            <ng-container [ngTemplateOutlet]="titleTpl" />
+          </h2>
         }
         @case (3) {
-          <h3 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h3>
+          <h3 class="naif-empty-state__title naif-empty__title">
+            <ng-container [ngTemplateOutlet]="titleTpl" />
+          </h3>
         }
         @case (4) {
-          <h4 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h4>
+          <h4 class="naif-empty-state__title naif-empty__title">
+            <ng-container [ngTemplateOutlet]="titleTpl" />
+          </h4>
         }
         @case (5) {
-          <h5 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h5>
+          <h5 class="naif-empty-state__title naif-empty__title">
+            <ng-container [ngTemplateOutlet]="titleTpl" />
+          </h5>
         }
         @case (6) {
-          <h6 class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></h6>
+          <h6 class="naif-empty-state__title naif-empty__title">
+            <ng-container [ngTemplateOutlet]="titleTpl" />
+          </h6>
         }
         @default {
-          <p class="naif-empty-state__title"><ng-container [ngTemplateOutlet]="titleTpl" /></p>
+          <p class="naif-empty-state__title naif-empty__title">
+            <ng-container [ngTemplateOutlet]="titleTpl" />
+          </p>
         }
       }
     </ng-template>
@@ -266,7 +278,7 @@ function firstLine(value: string): string {
       @case ('error') {
         <ng-container [ngTemplateOutlet]="headingTpl" />
         @if (description()) {
-          <p class="naif-empty-state__description">{{ description() }}</p>
+          <p class="naif-empty-state__description naif-empty__desc">{{ description() }}</p>
         }
         @if (code()) {
           <p class="naif-empty-state__code">{{ code() }}</p>
@@ -305,7 +317,7 @@ function firstLine(value: string): string {
           <p class="naif-empty-state__description">{{ text.lastKnown(lastKnown()) }}</p>
         }
         @if (description()) {
-          <p class="naif-empty-state__description">{{ description() }}</p>
+          <p class="naif-empty-state__description naif-empty__desc">{{ description() }}</p>
         }
         @if (whoCan()) {
           <p class="naif-empty-state__description naif-empty-state__who">{{ whoCan() }}</p>
@@ -377,6 +389,8 @@ function firstLine(value: string): string {
     '[class.naif-empty-state--error]': "variant() === 'error'",
     '[class.naif-empty-state--waiting]': '!shown()',
     '[class.naif-empty-state--sm]': "size() === 'sm'",
+    // UIStruct's class, a hook for UIStruct applications (K-69).
+    '[class.naif-empty--sm]': "size() === 'sm'",
     '[attr.data-naif-variant]': 'variant()',
     '[attr.data-naif-tone]': 'toneShown()',
     '[attr.aria-live]': "live() ? 'polite' : null",

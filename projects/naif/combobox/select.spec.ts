@@ -345,6 +345,27 @@ describe('NaifSelect', () => {
     expect(document.activeElement).toBe(trigger('policy'));
   });
 
+  it("the pointer's press chooses, as UIStruct's select; the click after it changes nothing", () => {
+    const { fixture, host, trigger, panel, click, options } = setup();
+    click(trigger('policy'));
+    const option = options('policy')[2];
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    option.dispatchEvent(press);
+    fixture.detectChanges();
+    expect(press.defaultPrevented, 'the focus stays on the trigger').toBe(true);
+    expect(host.policy()).toBe('domain');
+    expect(panel('policy').hidden).toBe(true);
+    host.policy.set('least');
+    fixture.detectChanges();
+    click(option);
+    expect(host.policy(), 'the click on the closed list chose nothing').toBe('least');
+    const right = new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 2 });
+    click(trigger('policy'));
+    options('policy')[0].dispatchEvent(right);
+    fixture.detectChanges();
+    expect(host.policy(), 'a secondary press chooses nothing').toBe('least');
+  });
+
   it('a disabled option is not chosen by a press', () => {
     const { host, trigger, panel, click, options } = setup();
     click(trigger('policy'));

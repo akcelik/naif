@@ -892,7 +892,7 @@ export class NaifDropdownItemAction {}
  */
 @Directive({
   selector: '[naifDropdownItemIcon]',
-  host: { class: 'naif-dropdown-item__lead' },
+  host: { class: 'naif-dropdown-item__lead naif-dd__itemlead' },
 })
 export class NaifDropdownItemIcon {
   /** UIStruct's colour for the icon: taken, not drawn — colour is state (K-61). */
@@ -918,7 +918,7 @@ export class NaifDropdownItemLabel {}
  */
 @Directive({
   selector: '[naifDropdownItemDescription]',
-  host: { class: 'naif-dropdown-item__description' },
+  host: { class: 'naif-dropdown-item__description naif-dd__itemdesc' },
 })
 export class NaifDropdownItemDescription {}
 
@@ -957,11 +957,11 @@ export class NaifDropdownItemDescription {}
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon],
   template: `@if (icon()) {
-      <naif-icon [name]="icon()!" />
+      <naif-icon class="naif-dd__itemlead" [name]="icon()!" />
     }
     <ng-content select="[naifDropdownItemIcon]" />
-    <span class="naif-dropdown-item__text"
-      ><span class="naif-dropdown-item__label"
+    <span class="naif-dropdown-item__text naif-dd__itemtext"
+      ><span class="naif-dropdown-item__label naif-dd__itemlabel"
         ><ng-content select="[naifDropdownItemLabel]" /><ng-content /></span
       ><ng-content select="[naifDropdownItemDescription]"
     /></span>

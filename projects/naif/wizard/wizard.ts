@@ -175,7 +175,7 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
       <div class="naif-wizard__rail">
         @if (isVertical() && title()) {
           <div class="naif-wizard__head">
-            <div class="naif-wizard__title">{{ title() }}</div>
+            <div class="naif-wizard__title naif-wiz__vtitle">{{ title() }}</div>
             <div class="naif-wizard__progress" aria-hidden="true">
               <span class="naif-wizard__progress-fill" [style.inline-size.%]="progress()"></span>
             </div>
@@ -221,15 +221,21 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
       <ng-template #face let-step let-i="index">
         @if (step.skipped() && i !== current()) {
           <naif-icon class="naif-wizard__mark naif-step__mark" name="minus" [size]="14" />
-          <span class="naif-wizard__name naif-step__name" aria-hidden="true">{{
-            step.label()
-          }}</span>
+          <span
+            class="naif-wizard__name naif-step__name"
+            [class.naif-wiz__vlabel]="isVertical()"
+            aria-hidden="true"
+            >{{ step.label() }}</span
+          >
           <span class="naif-wizard__sr">{{ step.label() }}, {{ skippedWord() }}</span>
         } @else if (done(step, i)) {
           <naif-icon class="naif-wizard__mark naif-step__mark" name="check" [size]="14" />
-          <span class="naif-wizard__name naif-step__name" aria-hidden="true">{{
-            step.label()
-          }}</span>
+          <span
+            class="naif-wizard__name naif-step__name"
+            [class.naif-wiz__vlabel]="isVertical()"
+            aria-hidden="true"
+            >{{ step.label() }}</span
+          >
           <span class="naif-wizard__sr">{{ words.stepDone(step.label()) }}</span>
         } @else {
           <span
@@ -237,7 +243,9 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
             aria-hidden="true"
             >{{ number(i + 1) }}</span
           >
-          <span class="naif-wizard__name naif-step__name">{{ step.label() }}</span>
+          <span class="naif-wizard__name naif-step__name" [class.naif-wiz__vlabel]="isVertical()">{{
+            step.label()
+          }}</span>
         }
         @if (step.description()) {
           <span class="naif-wizard__line naif-step__line">{{ step.description() }}</span>
@@ -268,7 +276,7 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
             <div class="naif-wizard__lede">{{ line }}</div>
           }
         }
-        <div class="naif-wizard__content"><ng-content /></div>
+        <div class="naif-wizard__content naif-wiz__content"><ng-content /></div>
       </div>
 
       @if (aside()) {
@@ -281,7 +289,7 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
       }
     </div>
 
-    <naif-modal-footer [description]="description()">
+    <naif-modal-footer class="naif-wiz__foot" [description]="description()">
       @if (showCancel()) {
         <button naif-button variant="flat" (click)="cancel()">
           {{ cancelLabel() || words.cancel }}

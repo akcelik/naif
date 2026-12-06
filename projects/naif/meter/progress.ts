@@ -114,6 +114,7 @@ export interface NaifProgressSegment {
         <span
           class="naif-progress__marker naif-progress__marker--{{ m.status ?? 'none' }}"
           [style.inset-inline-start.%]="m.value"
+          [attr.data-marker]="m.label || null"
           aria-hidden="true"
         ></span>
       }

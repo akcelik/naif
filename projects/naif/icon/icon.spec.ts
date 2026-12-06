@@ -217,7 +217,8 @@ describe('NaifIcon', () => {
   it('marks health in the top corner and power or mode in the bottom one', () => {
     const marks = (inputs: Record<string, unknown>) =>
       [...render('host', inputs).host.querySelectorAll('.naif-icon__mark')].map((m) =>
-        [...m.classList].filter((c) => c !== 'naif-icon__mark').join(' '),
+        // Naif's own classes; UIStruct's beside them are hooks (K-69).
+        [...m.classList].filter((c) => c.startsWith('naif-icon__mark--')).join(' '),
       );
     expect(marks({})).toEqual([]);
     expect(marks({ badge: 'critical' })).toEqual([

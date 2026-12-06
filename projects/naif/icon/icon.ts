@@ -480,10 +480,15 @@ export class NaifIcon {
     const lifecycle = this.lifecycle();
     const mode = this.mode();
     const power = badge === 'running' || badge === 'paused' || badge === 'off';
-    if (badge !== 'none' && !power) marks.push(`top naif-icon__mark--${badge}`);
-    if (mode !== 'none') marks.push(`bottom naif-icon__mark--${mode}`);
-    else if (power) marks.push(`bottom naif-icon__mark--${badge}`);
-    else if (lifecycle !== 'none') marks.push(`bottom naif-icon__mark--${lifecycle}`);
+    // Each mark also carries UIStruct's class (naif-icon__badge--…,
+    // naif-icon__mode--…), a hook for UIStruct applications (K-69).
+    const dot = (state: string) =>
+      `naif-icon__mark--${state} naif-icon__badge naif-icon__badge--${state}`;
+    if (badge !== 'none' && !power) marks.push(`top ${dot(badge)}`);
+    if (mode !== 'none')
+      marks.push(`bottom naif-icon__mark--${mode} naif-icon__mode naif-icon__mode--${mode}`);
+    else if (power) marks.push(`bottom ${dot(badge)}`);
+    else if (lifecycle !== 'none') marks.push(`bottom ${dot(lifecycle)}`);
     return marks;
   });
 
