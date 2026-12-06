@@ -1431,3 +1431,49 @@ Prova bir adım daha ileri götürüldü. UIStruct üzerine yazılmış bir uygu
   - Adsız kontroller ve `finishLabel`'ı olmayan sihirbaz uyarılmaya devam eder (K-69).
 - **Sonuç:** uygulamanın bütün sayfalarında kabuk pencereye oturur; 1440 ve 320 px'te yatay taşma yoktur; axe'te Naif'e ait ihlal kalmadı (UIStruct'lı derlemenin iki kontrast ihlali Naif'te yoktur); konsolda Naif'ten gelen hata yoktur, uyarılar yukarıdaki korunanlardır.
 - **Denendi:** kabuk, buton, tema ve radio için birim testleri; Chrome'da iki derlemenin yan yana ekran görüntüleri, axe ve 320 px; vitrin `npm run verify` ve görsel karşılaştırmayla.
+
+**K-71 — 1.2.0'ın uyum incelemesi: dokuz açık.** (K-61'in sınaması; spec §14'ün ve D-1'in ekran okuyucu örneklerini değiştirir)
+UIStruct üzerine yazılmış uygulama 1.2.0'la yeniden ölçüldü. Ölçülenler yüzey, üretim derlemesi, tarayıcı ve uygulamanın kendi testleriydi.
+- **Ölçüm:**
+  - Yüzeyde kullanımların %99,8'i yalnız önek değişimiyle çalışır; kalanlar aracın yanlış raporlarıdır.
+  - Üretim derlemesi uyarısızdır ve ilk yükü UIStruct'lı derlemeden küçüktür.
+  - Sayfalar K-70'teki gibi oturur.
+  - Testlerde düşenlerin çoğu testin DOM varsayımıdır ya da Naif'in bilinçli bir kuralıdır (geçiş belgesi §6).
+  - Testlerin ve kaynağın arkasında Naif'in dokuz açığı çıktı; dokuzu da burada kapanır.
+- **Biçim pipe'ları:** UIStruct'ın pipe'ları `new` ile kurulabilir; Naif'inkiler `LOCALE_ID`'yi alanda `inject()` ile istediği için enjektör dışında NG0203 veriyordu. Pipe sayfanın dilini enjektör varsa alır; yoksa `Intl` çalışma ortamınınkini kullanır.
+- **`selectRowFor`'un argümanı:**
+  - UIStruct satırın kimliğini verir; Naif satırın adını veriyordu. Aynı ad başka bir anlam taşıyordu: kimlikle satır arayan bir uygulama fonksiyonu ancak tesadüfen doğru söylüyordu.
+  - Artık iki argümanı vardır: `(id, name)`. Önce kimlik gelir: `rowId` değeri, o yoksa ya da başka bir satır almışsa satırın sıradaki yeri (1'den). Sonra ad gelir.
+  - Naif'in varsayılan sözü adı söyler ("Select web-01"). Tek argümanlı eski bir fonksiyon derlenir ve kimliği alır.
+- **Aynı adlı satırlar:**
+  - İlk kolonu aynı olan satırların kutuları aynı adı alıyordu; aynı sunucunun iki portu ekran okuyucuda ayırt edilemiyordu.
+  - Varsayılan ad artık tutulan satırlar arasında tektir. Adı paylaşan satırlar, onları birbirinden ayıran sonraki kolonların sözünü ", " ile alır. Sıra kullanıcının kolon sırasıdır; gizlenen kolon okunmaz.
+  - Hepsinin paylaştığı bir kolon atlanır: uzunluk katar, fark katmaz.
+  - Hiçbir kolon ayırmıyorsa satırın görünen sıradaki yeri eklenir ("web-01, row 3").
+  - Adlar veri ya da kolon değişince bir kez hesaplanır. Canlı güncelleme seçimi ve odağı bozmaz.
+  - Uygulamanın verdiği `rowName` olduğu gibi kalır.
+- **Başlığın araçları:** başlığın düz butonlarının sessiz mürekkebi, başlıktan açılan katmanlara (menü, popover, dialog) sızıyordu. Bu katmanlar üst katmanda çizilir ama öğeleri başlığın içinde durur. Kural artık bir katmanın (`.naif-layer`) içinde işlemez.
+- **Toast'lar okunur:**
+  - Her toast içeriğiyle birlikte `role="status"` olarak ekleniyordu. Sözleriyle birlikte gelen bir canlı bölge her ekran okuyucuda okunmaz. Köşedeki yığın da boşken gizlidir.
+  - UIStruct'ın yığını `aria-live` taşır, ama Naif'te yığın ilk toast'la aynı anda kurulabildiği için bu yetmezdi.
+  - Toast'ları artık `NaifAnnouncer` okur. Onun satırı sayfada her zaman durur; açık bir modal varsa onun içine geçer. Okuma kibardır, kritik toast araya girer.
+  - Toast'un kendi rolü yoktur; böylece hiçbiri iki kez okunmaz.
+  - Süren iş söylenmez; `update()` onu bitirdiğinde sonucu söylenir (§18).
+- **Ağacın sözleri (§14'ün ve D-1'in örneklerini değiştirir):**
+  - Satırın meta'sı, tag'i ve sayısı görünür ama sinyalin `aria-hidden`'ı altında kalıyordu. Artık durumdan sonra, çizildikleri sırayla söylenir. Durumun söylediği bir söz yinelenmez.
+  - Kapalı dal içindekileri sayıyla söyler: ", 1 issue inside", ", 2 unknown inside". Sayı, alttaki watch ve critical nesnelerin her derinlikteki toplamıdır. Bir düğümün `rollup`'ı ile çocukları aynı nesneleri anlattığı için toplanmaz; büyük olanı alınır. Sayı `naifTreeIndex`'te, veri değişince bir kez hesaplanır.
+  - Yeni sözler `issueInsideCount` ve `unknownInsideCount`'tur (isteğe bağlı). Kendi `issueInside`'ını vermiş bir uygulama kendi sözünü duymaya devam eder.
+  - Durumların sırası UIStruct'ınkidir: erişim, mod, güç, sağlık. Ulaşılamayan bir makinenin gücü bilinemez; önce o söylenir.
+  - Örnek: ", Memory 74%, 1 issue inside, Gen 2, Reboot required".
+  - Halka sayı çizmez; renk durumdur.
+- **Yalnız tooltip'te duran açıklamalar:**
+  - Pencerenin denetimlerinin ipuçları (`minimizeHint`, `maximizeHint`, `restoreHint`, `closeHint`) artık denetimin `aria-description`'ında da durur.
+  - Lejantta açıklamalı bir satır da açıklamasını taşır: buton olan satırda `aria-description` olarak, düz lejantta değerden sonra gizli bir söz olarak. Pasif satırın gerekçesi de aynı yolla taşınır.
+  - Native `title` yine yoktur (K-13).
+- **Kapasitenin adı değişmez:**
+  - UIStruct'ın `strctBytes` pipe'ı 1024 tabanını IEC adlarıyla yazar ("1.5 GiB"). Naif aynı sayıyı Windows'un yazımıyla yazar ("1.50 GB", §9, K-18).
+  - İsteğe bağlı bir IEC seçeneği düşünüldü ve eklenmedi. Provadaki uygulamanın kendi birim kuralı da 1024 tabanını "GB" diye yazar; GiB isteyen tek şey eski bir testiydi. Seçenek, bir değerin iki yazımını açardı.
+  - Geçiş belgesi §2'de yazılıdır.
+- **Geçiş belgesi:** eksik iki satır eklendi: datagrid'in seçili sayısının yeri (seçim bandı) ve `naif-table`'ın ilk kolonunun `th` olması. Toast, pencere ipucu ve kapasite satırları güncellendi.
+- **Görünüş:** yalnız bir yerde değişir: başlıktan açılan katmandaki düz butonlar kendi mürekkeplerine döner.
+- **Denendi:** biçim, kabuk, toast, pencere, lejant, datagrid ve ağaç için birim testleri (başlık testi düzeltme olmadan düşer); kütüphanenin bütün testleri; vitrin `npm run verify`.

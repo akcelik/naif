@@ -5,6 +5,57 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+A review of 1.2.0 measured a UIStruct application again, moved by its
+prefix alone: its surface, its production build, the browser and its own
+tests. Behind the tests it found nine gaps, all Naif's; they are closed here
+(K-71). The public API gains four additions and one changed parameter list,
+below.
+
+### Added
+
+- **Tree:** `NaifTreeText.issueInsideCount` and `unknownInsideCount`, counted
+  words for a closed branch (", 2 issues inside"), and
+  `NaifTreeEntry.issues` / `unknowns`, the counts below a node, worked out
+  once per data change in `naifTreeIndex`.
+
+### Changed
+
+- **Datagrid:** `NaifDatagridLabels.selectRowFor` takes the row's identity
+  first, as UIStruct gives it, then its name: `(id: string, name: string)`.
+  The identity is the row's `rowId` value; without one (or where an earlier
+  row took it), its place among the rows, from 1. Naif's own text says the
+  name, as before. An override written against 1.2.0 as `(name) => …` now
+  receives the id; write it `(_id, name) => …`.
+- **Toast:** the toasts are read through `NaifAnnouncer`, whose line is in
+  the page before any toast comes: politely, a critical one at once. A toast
+  has no live role of its own any more (it was `status` or `alert`, inserted
+  with its words, which not every screen reader reads), so none is read
+  twice. A running job is still not read; its result is, when `update()`
+  ends it.
+
+### Fixed
+
+- **Format:** the pipes (`naifBytes`, `naifCapacity`, `naifRate`,
+  `naifDuration`, `naifSi`) can be made with `new` outside an injector, as
+  UIStruct's can; they take the page's locale when there is an injector.
+- **Datagrid:** rows whose first column says the same get checkbox and
+  action names no other row has. Each takes the words of the next columns
+  that tell them apart ("Select web-01, 8080"), else its place ("row 3"). A
+  column the rows share is passed over. An app's `rowName` is used as given.
+- **Shell:** a flat button in a layer opened from the header (a menu, a
+  popover, a dialog) keeps its own ink; the header's quiet tool ink leaked
+  into it.
+- **Tree:** a row says its meta, its tag and its count after its state, and
+  a closed branch says how many are inside. Before, they were seen but not
+  heard. States are said in UIStruct's order: reach, mode, power, health.
+- **Window:** a control's hint (`minimizeHint` …) is its
+  `aria-description` too, not only its tooltip.
+- **Legend:** a row's description, and a disabled row's reason, are its
+  `aria-description` when the row is a button; in a plain legend the
+  description is said after the value.
+
 ## 1.2.0 — 2026-12-06
 
 A third migration rehearsal opened an application written on UIStruct, moved

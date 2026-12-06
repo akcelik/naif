@@ -39,6 +39,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | modal `variant="glass"` | düz sheet, bulanıklık yok | K-9 |
 | alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve etikette | §17, renk durumdur |
 | alert dar yerde (560 px'ten dar) | işaret, etiket ve × ilk satırda; eylem cümlenin altına, sona iner. UIStruct'ta tek satırdı, eylem cümlenin ilk satırının sonunda | K-68 |
+| `strctBytes`, `strctFormatBytes` 1024 tabanında "1.5 GiB", "512 KiB" | aynı sayı Windows'un yazımıyla: "1.50 GB", "512 KB"; üç hane. `binary: false` 1000 tabanında "kB", "MB" | §9, K-18, K-71 |
 | alert, toast türleri | success → `status-ok`, warning → `status-watch`, critical → `status-critical`, info → accent | §9 |
 | dropdown öğesi ikonunun `tone`'u | çizilmez | renk durumdur |
 | dropdown öğesinin `hint`'i | native `title` değil, öğenin sonunda söz | K-13 |
@@ -64,7 +65,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | list'in varsayılan kesmesi (ellipsis) | Naif hep sarar | metin seçilebilir kalır |
 | tabs native `disabled` | `aria-disabled`: oklar sekmeye uğrar, açmaz | K-13 |
 | code'un katlama oku | ağacın 140 ms dönüşü; satır içi kod kutusuz mono | §hareket |
-| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; söylenir, çizilmez | renk durumdur |
+| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; sayıyla söylenir (", 2 issues inside"), çizilmez | renk durumdur, K-71 |
 | tree `density` | yalnız öznitelik; satır 30 px | |
 | header `accent`, shell service `railTone` | çizilmez | renk durumdur |
 | header'ın çekmece düğmesi 768 px ekran altında | kabuğun 1080 px genişliği altında (container query) | |
@@ -174,15 +175,16 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 
 | UIStruct'ta | Naif'te | Sebep |
 | --- | --- | --- |
-| datagrid'in ilk kolonu `td` | `th scope="row"`; `td` sayan seçiciler bir eksik sayar, `tr > :nth-child(n)` kullanılır | K-18: ekran okuyucu her hücrede satırın adını duyar |
+| datagrid'in ve `naif-table`'ın ilk kolonu `td` | `th scope="row"`; `td` sayan seçiciler bir eksik sayar, `tr > :nth-child(n)` kullanılır | K-18: ekran okuyucu her hücrede satırın adını duyar |
+| datagrid'in seçili sayısı alt bilgide | seçim bandında ("**2** selected"), araç çubuğunun yerinde | §12 |
 | datagrid alt bilgisi "N rows" | tek sayfada aynı ("2 rows"); birden çok sayfada "1–8 of 214"; sayfasız grid'in alt bilgisi yoktur, eşitleme ve kolon araçları araç çubuğundadır | §12 |
-| datagrid seçim kutusu "Select row <id>" | "Select <ad>" | §12 |
+| datagrid seçim kutusu "Select row <id>" | "Select <ad>"; `selectRowFor(id, ad)` önce kimliği alır, UIStruct gibi. Adı paylaşan satırlar onları ayıran sonraki kolonun sözünü alır ("Select web-01, 8080"), ayıran yoksa yerini ("row 3") | §12, K-71 |
 | datagrid "load more" yüklenirken `disabled` | `aria-busy`, odak yerinde kalır | K-13 |
 | datagrid `editor: 'number'` | native `input type=number` | `naif-number` bir form bağı ister |
 | datagrid `editorOptions` | `readonly` dizi döner; onu değiştirilebilir diziye zorlayan tür dönüşümü `readonly` almalıdır | değişmezlik |
 | gerekçeli pasif buton, radio ve satır: `disabled`, `title` | `aria-disabled="true"`, gerekçe Naif tooltip'inde | K-13 |
 | ağaç satırına odak (gezen `tabindex`), Home/End ile odak | odak ağaçta kalır, satır `aria-activedescendant` ile söylenir | §14, sanallaştırma |
-| ağaç düğümünün durumu `aria-description`'da | adın içinde gizli söz (", In maintenance"); kapalı dalın halkası sayı taşımaz | §14 |
+| ağaç düğümünün durumu `aria-description`'da | adın içinde gizli söz (", In maintenance"), ardından meta, tag ve sayı; kapalı dalın halkası sayı çizmez, sayıyı söyler | §14, K-71 |
 | `strct-tree-node > [role=treeitem]`, `:scope > …` | ağaç düzdür: satır `[role=treeitem][data-node-id]`'dir, düğüm sarmalayıcısı yoktur | sanallaştırma |
 | wizard'da yalnız açık adımın içeriği sayfada | her adım bir kez kurulur ve gizlenir; sorgular görünen adımla sınırlanır (`naif-step:not([hidden])`) | yazılan kaybolmaz |
 | segmented seçenekleri buton | etiket içinde native radio | K-8, K-33 |
@@ -195,8 +197,9 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | header'ın "More" öğeleri `naif-dropdown-item` | `button[naifDropdownItem]` | önce native öğe |
 | çekmecenin perdesi adlı ve tıklanır | perde `aria-hidden`; çıkış Esc ve kapatma butonudur | |
 | durum şeridi kabuğun doğrudan çocuğu | `naif-shell > .naif-shell__grid` altında; gövde satırı `.naif-shell__main` (UIStruct'ınki gibi, K-70), Naif'in içerik bölgesi `.naif-shell__content` | |
-| toast kutusunda `aria-live` | adlı bir `role=region`; her toast `status` ya da `alert` | §17 |
+| toast kutusunda `aria-live`, kritik toast'ta `role="alert"` | adlı bir `role=region`; toast'u `NaifAnnouncer`'ın her zaman sayfada duran satırı okur (kibar; kritik araya girer), toast'un kendi `role`'ü yoktur; süren iş söylenmez, sonucu söylenir | §17, §18, K-71 |
 | select'in yalnız `placeholder`'la ya da hiç adlandırılmaması | `[ariaLabel]`, alan ya da `listLabel`; adsız kontrol geliştirmede uyarır ve ilkini öğesiyle söyler. Host'a yazılan `aria-label` ise artık tetikleyiciyi adlandırır (K-69); UIStruct'ta adsızdı | erişilebilirlik |
+| pencere denetiminin ipucu native `title`'da (`minimizeHint` …) | Naif tooltip'inde ve denetimin `aria-description`'ında; native `title` yok | K-13, K-71 |
 | `styles/_base.scss` gibi kaynak dosyalarını okuyan testler | taşınmaz; Naif'in stil dosyaları başkadır (`styles/base.css`, `styles/naif.css`) | |
 | `registerStrctIcon` yerleşik bir adı ezer | yerleşik ad kendi çizimini korur, kayıt yok sayılır ve geliştirmede uyarılır; uygulamanın kendi çizimi kendi adıyla kaydedilir | bir adın anlamı her uygulamada aynı; çizim 16 ızgaradadır (K-70) |
 | datagrid'de aynı kimliği taşıyan iki satır | geliştirmede uyarır; her satırın kimliği tektir | seçim ve odak satırı kimliğiyle tutar |
