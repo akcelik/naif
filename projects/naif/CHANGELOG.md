@@ -5,12 +5,16 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.1.0 — 2026-12-06
 
 A second migration rehearsal ran an application's own test suite, written
 on UIStruct, against Naif by its prefix alone. What it found is closed here
 (K-69). What stays as it is, because a binding rule asks for it, is listed
 for the application in the migration guide (`docs/naif/naif-gecis.md`, §6).
+The public API only grows: UIStruct's class names as hooks, and two
+lifecycle interfaces in the API report. What behaves differently now
+behaves as UIStruct's component did, so an application moving by its
+prefix meets what it was written for.
 
 ### Added
 
