@@ -53,6 +53,7 @@ describe('NaifSearchbox', () => {
   it('a search input on the field: labelled by it, the lens drawn by the field', () => {
     const { el, input } = setup();
     expect(input.type).toBe('search');
+    expect(input.getAttribute('role'), 'said outright, as UIStruct’s is (K-69)').toBe('searchbox');
     expect(el.querySelector(`label[for="${input.id}"]`)?.textContent?.trim()).toBe('Search VMs');
     const plate = input.closest('.naif-field__plate')!;
     expect(plate.querySelector('.naif-field__icon'), 'the field draws the lens').not.toBeNull();

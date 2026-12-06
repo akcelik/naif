@@ -57,6 +57,7 @@ export interface NaifFilterChip {
       <input
         naif-input
         type="search"
+        role="searchbox"
         autocomplete="off"
         spellcheck="false"
         [placeholder]="placeholder() || words.search"

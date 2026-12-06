@@ -29,6 +29,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Subject } from 'rxjs';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifCheckbox } from '@akcelik/naif/checkbox';
+import { NaifSelect } from '@akcelik/naif/combobox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading-line';
@@ -201,6 +202,11 @@ let nextGrid = 0;
  *
  * `rowState` fixes a row's look (`hover`, `focus`) for documentation, as
  * `data-naif-state` does elsewhere.
+ *
+ * UIStruct's own class names (`naif-dg`, `naif-dg__sortbtn`, `naif-dg__pane` …)
+ * ride as second classes on the elements that do the same job, for pages
+ * and tests written on UIStruct (K-69). They are hooks only: no style reads
+ * them, and they are not public API.
  */
 @Component({
   selector: 'naif-datagrid',
@@ -213,6 +219,7 @@ let nextGrid = 0;
     NgTemplateOutlet,
     NaifButton,
     NaifCheckbox,
+    NaifSelect,
     NaifField,
     NaifIcon,
     NaifInput,
@@ -245,6 +252,7 @@ let nextGrid = 0;
             <input
               naif-input
               type="search"
+              role="searchbox"
               autocomplete="off"
               spellcheck="false"
               [placeholder]="L().quickFilter"
@@ -272,7 +280,7 @@ let nextGrid = 0;
         }
         <ng-content select="[naifDatagridActionBarCaption]" />
         <ng-content select="[naifDatagridActionBar]" />
-        <div class="naif-datagrid__tools">
+        <div class="naif-datagrid__tools naif-dg__actions">
           @if (!hasFooter()) {
             <span class="naif-datagrid__note" aria-live="polite">{{ note() }}</span>
           }
@@ -336,7 +344,7 @@ let nextGrid = 0;
     }
     @if (mode() === 'multiple' && selectedCount() > 0) {
       <div class="naif-datagrid__band" role="group" [attr.aria-label]="L().selection">
-        <span class="naif-datagrid__count"
+        <span class="naif-datagrid__count naif-dg__count-sel"
           ><span class="naif-datagrid__count-n">{{ number(selectedCount()) }}</span>
           {{ L().selected }}</span
         >
@@ -384,12 +392,14 @@ let nextGrid = 0;
       <span class="naif-datagrid__sr" [id]="editHintId">{{ L().editCellInstructions }}</span>
     }
     <div
-      class="naif-datagrid__layout"
+      class="naif-datagrid__layout naif-dg__layout"
       [class.naif-datagrid__layout--paned]="paneOpen()"
       [class.naif-datagrid__layout--takeover]="paneOpen() && narrowPane()"
       [style.--naif-datagrid-list-w]="paneListWidth()"
     >
-      <div class="naif-datagrid__list">
+      <!-- UIStruct's __scroll is the list beside the pane, the layout's
+           child: here that is the list, which holds the scroll. -->
+      <div class="naif-datagrid__list naif-dg__scroll">
         <div class="naif-datagrid__body">
           <div
             #scroll
@@ -407,7 +417,7 @@ let nextGrid = 0;
             (scroll)="onScroll($event)"
           >
             <table
-              class="naif-datagrid__table"
+              class="naif-datagrid__table naif-dg"
               [class.naif-datagrid__table--fixed]="widthsApplied()"
               [style.min-width]="widthsApplied() ? '100%' : minWidth() || null"
               [style.width.px]="widthsApplied() ? fixedWidth() : null"
@@ -504,7 +514,7 @@ let nextGrid = 0;
                   @if (hasSelectionColumn()) {
                     <th
                       scope="col"
-                      class="naif-datagrid__check"
+                      class="naif-datagrid__check naif-dg__sel"
                       data-col="@sel"
                       [class.naif-datagrid__sticky]="stickyActive()"
                       [style.inset-inline-start.px]="stickyStart('@sel')"
@@ -542,19 +552,27 @@ let nextGrid = 0;
                       (drop)="onColumnDrop(c.key, $event)"
                       (dragend)="onColumnDragEnd()"
                     >
-                      <span class="naif-datagrid__hd">
+                      <span class="naif-datagrid__hd naif-dg__hd">
                         @if (c.sortable) {
-                          <button type="button" class="naif-datagrid__sort" (click)="sortBy(c.key)">
+                          <button
+                            type="button"
+                            class="naif-datagrid__sort naif-dg__sortbtn"
+                            (click)="sortBy(c.key)"
+                          >
                             @if (align(c) === 'end') {
-                              <span class="naif-datagrid__arrow" aria-hidden="true">{{
-                                arrow(c)
-                              }}</span>
+                              <span
+                                class="naif-datagrid__arrow"
+                                [attr.data-dir]="arrow(c)"
+                                aria-hidden="true"
+                              ></span>
                             }
                             <span>{{ c.label }}</span>
                             @if (align(c) !== 'end') {
-                              <span class="naif-datagrid__arrow" aria-hidden="true">{{
-                                arrow(c)
-                              }}</span>
+                              <span
+                                class="naif-datagrid__arrow"
+                                [attr.data-dir]="arrow(c)"
+                                aria-hidden="true"
+                              ></span>
                             }
                           </button>
                         } @else if (c.labelHidden) {
@@ -679,9 +697,9 @@ let nextGrid = 0;
                   }
                   @for (it of segment.items; track it.key) {
                     @if (it.group; as grp) {
-                      <tr class="naif-datagrid__group">
+                      <tr class="naif-datagrid__group naif-dg__grouprow">
                         @if (groupSelect() && mode() === 'multiple') {
-                          <td class="naif-datagrid__check">
+                          <td class="naif-datagrid__check naif-dg__sel">
                             <naif-checkbox
                               [checked]="groupAllSelected(grp.key)"
                               [indeterminate]="groupSomeSelected(grp.key)"
@@ -717,20 +735,24 @@ let nextGrid = 0;
                               />
                             } @else {
                               <span
-                                class="naif-datagrid__group-label"
+                                class="naif-datagrid__group-label naif-dg__grouplabel"
                                 [class]="'naif-datagrid__ink--' + (grp.status ?? 'neutral')"
                                 >{{ grp.label }}</span
                               >
                               <span class="naif-datagrid__sr">, </span>
-                              <span class="naif-datagrid__group-count" dir="ltr">{{
-                                number(grp.count)
-                              }}</span>
+                              <span
+                                class="naif-datagrid__group-count naif-dg__groupcount"
+                                dir="ltr"
+                                >{{ number(grp.count) }}</span
+                              >
                               <span class="naif-datagrid__sr">
                                 {{ grp.count === 1 ? L().row : L().rows }}</span
                               >
                               @if (grp.note) {
                                 <span class="naif-datagrid__sr">. </span>
-                                <span class="naif-datagrid__group-note">{{ grp.note }}</span>
+                                <span class="naif-datagrid__group-note naif-dg__groupnote">{{
+                                  grp.note
+                                }}</span>
                               }
                             }
                           </button>
@@ -776,7 +798,7 @@ let nextGrid = 0;
                               variant="flat"
                               size="sm"
                               iconOnly
-                              class="naif-datagrid__detail-button"
+                              class="naif-datagrid__detail-button naif-dg__detailbtn"
                               [class.naif-datagrid__detail-button--open]="detailOpen(row)"
                               [icon]="detailOpen(row) ? 'chev-double-l' : 'chev-double-r'"
                               [attr.tabindex]="controlTabindex()"
@@ -809,7 +831,7 @@ let nextGrid = 0;
                         }
                         @if (hasSelectionColumn()) {
                           <td
-                            class="naif-datagrid__check"
+                            class="naif-datagrid__check naif-dg__sel"
                             [class.naif-datagrid__sticky]="stickyActive()"
                             [style.inset-inline-start.px]="stickyStart('@sel')"
                           >
@@ -1051,7 +1073,7 @@ let nextGrid = 0;
       </div>
       @if (paneOpen()) {
         <aside
-          class="naif-datagrid__pane"
+          class="naif-datagrid__pane naif-dg__pane"
           [style.max-height]="scrollMaxHeight()"
           [attr.aria-label]="paneTitle()"
         >
@@ -1069,13 +1091,13 @@ let nextGrid = 0;
                 (click)="closePane()"
               ></button>
             }
-            <span class="naif-datagrid__pane-title">
+            <span class="naif-datagrid__pane-title naif-dg__pane-title">
               <ng-content select="[naifDetailPaneTitle]" />
               @if (!paneTitleSlot()) {
                 {{ paneTitle() }}
               }
             </span>
-            <span class="naif-datagrid__pane-meta"
+            <span class="naif-datagrid__pane-meta naif-dg__pane-meta"
               ><ng-content select="[naifDetailPaneMeta]"
             /></span>
             <span class="naif-datagrid__pane-actions"
@@ -1087,7 +1109,7 @@ let nextGrid = 0;
               size="sm"
               icon="close"
               iconOnly
-              class="naif-datagrid__pane-close"
+              class="naif-datagrid__pane-close naif-dg__pane-close"
               [attr.aria-label]="L().closeDetail"
               [naifTooltip]="L().closeDetail"
               (click)="closePane()"
@@ -1103,17 +1125,19 @@ let nextGrid = 0;
       }
     </div>
     @if (hasFooter()) {
-      <div class="naif-datagrid__footer">
+      <div class="naif-datagrid__footer naif-dg__foot">
         <div class="naif-datagrid__footer-words">
           @if (pagingMode() === 'more') {
-            <span>{{ L().showing(rows().length, moreTotal() ?? undefined) }}</span>
+            <span class="naif-dg__count">{{
+              L().showing(rows().length, moreTotal() ?? undefined)
+            }}</span>
           } @else if (paged() && !(loading() && firstLoad())) {
-            <span
+            <span class="naif-dg__count"
               ><span class="naif-datagrid__range" dir="ltr">{{ range() }}</span
               >{{ L().rangeOf(number(count())) }}</span
             >
           } @else if (!(loading() && firstLoad())) {
-            <span
+            <span class="naif-dg__count"
               ><span class="naif-datagrid__range" dir="ltr">{{ number(count()) }}</span>
               {{ count() === 1 ? L().row : L().rows }}</span
             >
@@ -1126,7 +1150,7 @@ let nextGrid = 0;
             <button
               naif-button
               size="sm"
-              class="naif-datagrid__more"
+              class="naif-datagrid__more naif-dg__more"
               [loading]="loadingMore()"
               (click)="onLoadMore()"
             >
@@ -1215,24 +1239,20 @@ let nextGrid = 0;
       @if (isEditingCell(row, c)) {
         @switch (c.editor ?? 'text') {
           @case ('select') {
-            <select
-              class="naif-datagrid__editor"
-              [attr.aria-label]="L().editCell + ': ' + c.label"
-              (change)="commitSelect(row, c, $event)"
+            <!-- The library's select, as UIStruct's grid opens its own (K-69):
+                 choosing is the commit; Esc, or leaving it, closes it. -->
+            <naif-select
+              class="naif-datagrid__picker"
+              size="sm"
+              [options]="editorOptionsFor(row, c)"
+              [ariaLabel]="L().editCell + ': ' + c.label"
+              [listLabel]="L().editCell + ': ' + c.label"
+              [value]="rawOf(row, c)"
+              (valueChange)="commitSelect(row, c, $event)"
               (keydown.escape)="cancelEdit($event)"
-              (blur)="cancelEdit()"
+              (focusout)="closeOnLeave($event)"
               (click)="$event.stopPropagation()"
-            >
-              @for (o of editorOptionsFor(row, c); track $index) {
-                <option
-                  [value]="$index"
-                  [selected]="o.value === rawOf(row, c)"
-                  [disabled]="!!o.disabled"
-                >
-                  {{ o.label }}
-                </option>
-              }
-            </select>
+            />
           }
           @case ('number') {
             <input
@@ -1310,7 +1330,7 @@ let nextGrid = 0;
       @if (v.sub && !isEditingCell(row, c)) {
         <!-- In a tree the sub-line stands under the name, past the arrow. -->
         <span
-          class="naif-datagrid__sub"
+          class="naif-datagrid__sub naif-dg__celldesc"
           [class.naif-datagrid__sub--tree]="childrenKey() && i === 0"
           [style.--naif-datagrid-depth]="childrenKey() && i === 0 ? treeDepth(row) : null"
           ><bdi>{{ v.sub }}</bdi></span
@@ -1637,6 +1657,14 @@ let nextGrid = 0;
       }
       .naif-datagrid__arrow {
         letter-spacing: 0;
+      }
+      .naif-datagrid__arrow[data-dir='asc']::before {
+        content: '↑';
+        content: '↑' / '';
+      }
+      .naif-datagrid__arrow[data-dir='desc']::before {
+        content: '↓';
+        content: '↓' / '';
       }
       /* The header filter: a quiet funnel at the end of the words; on, it is
          the accent — the user's own choice. */
@@ -1970,6 +1998,15 @@ let nextGrid = 0;
       }
       .naif-datagrid__editor:focus-visible {
         outline: 1px solid transparent;
+      }
+      /* The select editor is the library's select on its own plate, as
+         tall as the cell, so the row does not move while it is open. */
+      .naif-datagrid .naif-datagrid__picker.naif-alone {
+        height: calc(1lh + 2 * var(--nf-grid-cell-y) - 2px);
+        min-width: 6ch;
+        margin-block: calc(-1 * var(--nf-grid-cell-y) + 1px);
+        font: inherit;
+        letter-spacing: inherit;
       }
       /* The meter: 48px, 10px air, the value right-aligned in 32px. */
       .naif-datagrid__meter {
@@ -3603,10 +3640,14 @@ export class NaifDatagrid<T = any> {
     if (sort?.key !== c.key) return c.sortable ? 'none' : null;
     return sort.dir === 'asc' ? 'ascending' : 'descending';
   }
-  protected arrow(c: NaifDatagridColumn<T>): string {
+  /**
+   * Which way the sorted column's arrow points. The stylesheet draws it, so
+   * the header's words are the column's label alone, as UIStruct's are (K-69).
+   */
+  protected arrow(c: NaifDatagridColumn<T>): 'asc' | 'desc' | null {
     const sort = this.sortState();
-    if (!this.sortMark()) return '';
-    return sort?.key === c.key ? (sort.dir === 'asc' ? '↑' : '↓') : '';
+    if (!this.sortMark()) return null;
+    return sort?.key === c.key ? sort.dir : null;
   }
 
   /** The row's name: `rowName`, else the first column's words, else its place ("row 2"). */
@@ -4418,11 +4459,13 @@ export class NaifDatagrid<T = any> {
   private focusEditor(): void {
     afterNextRender(
       () => {
-        const editor = this.host.querySelector<HTMLInputElement | HTMLSelectElement>(
-          '.naif-datagrid__editor',
+        const editor = this.host.querySelector<HTMLElement>(
+          '.naif-datagrid__editor, .naif-datagrid__picker',
         );
-        editor?.focus();
-        if (editor instanceof HTMLInputElement && editor.type === 'text') editor.select();
+        // The select's own control is its trigger, inside it.
+        const field = editor?.matches('input') ? editor : editor?.querySelector('button');
+        field?.focus();
+        if (field instanceof HTMLInputElement && field.type === 'text') field.select();
       },
       { injector: this.injector },
     );
@@ -4485,11 +4528,16 @@ export class NaifDatagrid<T = any> {
     this.commitValue(row, c, this.numberOf((event.target as HTMLInputElement).value));
   }
   /** Choosing is the commit: there is nothing to confirm once an option is picked. */
-  protected commitSelect(row: T, c: NaifDatagridColumn<T>, event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    const opt = this.editorOptionsFor(row, c)[Number(select.value)];
-    this.refocusCell(select);
-    if (opt) this.commitValue(row, c, opt.value);
+  protected commitSelect(row: T, c: NaifDatagridColumn<T>, value: unknown): void {
+    this.refocusCell(this.host.querySelector('.naif-datagrid__picker'));
+    this.commitValue(row, c, value);
+  }
+  /** The select closes when the focus leaves it; its panel is inside it. */
+  protected closeOnLeave(event: FocusEvent): void {
+    const editor = event.currentTarget as HTMLElement;
+    const next = event.relatedTarget;
+    if (next instanceof Node && editor.contains(next)) return;
+    this.cancelEdit();
   }
   protected cancelEdit(event?: Event): void {
     if (!this.editing()) return;

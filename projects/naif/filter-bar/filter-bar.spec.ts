@@ -42,6 +42,7 @@ describe('NaifFilterBar', () => {
   it('searches in a named native search field, two-way', () => {
     const { fixture, input, host } = setup();
     expect(input.placeholder).toBe('Search hosts');
+    expect(input.getAttribute('role'), 'said outright, as UIStruct’s is (K-69)').toBe('searchbox');
     expect(input.labels?.[0]?.textContent?.trim()).toBe('Search hosts');
     input.value = 'n02';
     input.dispatchEvent(new Event('input'));

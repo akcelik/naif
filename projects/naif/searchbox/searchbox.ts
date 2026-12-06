@@ -79,6 +79,7 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
       <input
         #control
         type="search"
+        role="searchbox"
         class="naif-input naif-searchbox__input"
         autocomplete="off"
         [attr.id]="id() || null"
