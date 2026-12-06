@@ -11,6 +11,8 @@ import {
   NaifFieldValue,
   NaifInput,
   NaifReadonly,
+  NaifSegmented,
+  NaifToggle,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
 import { ApiTable } from '../../ui/api-table';
@@ -44,6 +46,8 @@ interface FieldState {
     NaifFieldPrefix,
     NaifFieldSuffix,
     NaifFieldValue,
+    NaifSegmented,
+    NaifToggle,
   ],
   template: `
     <section class="component" id="text-field" aria-labelledby="field-h">
@@ -285,10 +289,32 @@ interface FieldState {
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="J"
+        heading="Kendi plakası olan kontrol"
+        description="Alan bir segmented, radio grubu, switch, checkbox ya da içinde seçim yapılan bir datagrid de tutabilir. Bunlar plakalarını kendileri taşır: alan çevrelerine plaka çizmez, etiketi, ipucunu ve hatası yerinde kalır. Etiket onları aria-labelledby ile adlandırır; switch ile checkbox'ın adı etiket ve kendi sözüdür."
+      >
+        <ng-template>
+          <div class="grid grid--3">
+            <naif-field label="Lowest TLS version" hint="Browsers and API clients.">
+              <naif-segmented [options]="tlsVersions" [(value)]="tls" />
+            </naif-field>
+            <naif-field label="Timestamping" hint="Each entry signed by the authority.">
+              <naif-toggle [(checked)]="stamping">{{ stamping() ? 'On' : 'Off' }}</naif-toggle>
+            </naif-field>
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifField"
         [rows]="[
-          ['label', 'string', '—', 'Gerçek <label for>; yoksa kontrolün kendi adı'],
+          [
+            'label',
+            'string',
+            '—',
+            'Gerçek <label for>; kendi plakası olan kontrolü aria-labelledby ile adlandırır; yoksa kontrolün kendi adı',
+          ],
           ['labelHidden', 'boolean', 'false', 'Etiket yalnız yardımcı teknolojiye'],
           ['hint', 'string', '—', 'Plakanın altında; aria-describedby'],
           [
@@ -483,6 +509,12 @@ export class FieldSection {
     { id: 'disabled', label: 'Failover · disabled', force: null, disabled: true },
   ];
 
+  protected readonly tlsVersions = [
+    { value: '1.2', label: 'TLS 1.2' },
+    { value: '1.3', label: 'TLS 1.3' },
+  ];
+  protected readonly tls = signal<string | null>('1.3');
+  protected readonly stamping = signal(true);
   protected readonly clusters = [
     { id: 'c1', name: 'DC2.TnD.CL.01' },
     { id: 'c2', name: 'DC2.TnD.CL.02' },
