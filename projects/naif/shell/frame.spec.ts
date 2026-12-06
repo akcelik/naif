@@ -9,6 +9,7 @@ import {
   NaifRailItem,
   NaifVerticalNav,
 } from './frame';
+import { NaifButton } from '@akcelik/naif/button';
 import { NaifStateRibbon } from '@akcelik/naif/state-ribbon';
 import { NaifShell, NaifShellService } from './shell';
 
@@ -307,7 +308,9 @@ describe('UIStruct’s body in the Naif shell (K-70)', () => {
     fixture.detectChanges();
     TestBed.tick();
     const row = body(fixture);
-    expect(row.classList, 'UIStruct’s class for its body row, a hook').toContain('naif-shell__main');
+    expect(row.classList, 'UIStruct’s class for its body row, a hook').toContain(
+      'naif-shell__main',
+    );
     expect([...row.children].map((c) => c.className)).toEqual(['sidebar', 'column']);
     expect(getComputedStyle(row).display, 'a row, as UIStruct drew it').toBe('flex');
   });
@@ -371,5 +374,45 @@ describe('a naif-rail written straight into the shell', () => {
     fixture.detectChanges();
     TestBed.tick();
     expect(line.getAttribute('aria-label')).toBe('A');
+  });
+});
+
+/** A tool in the bar, and a layer the bar opened: a menu, a dialog. */
+@Component({
+  imports: [NaifShell, NaifHeader, NaifHeaderAction, NaifButton],
+  template: `
+    <naif-shell storageKey="">
+      <naif-header>
+        <ng-container *naifHeaderAction="{ label: 'Tools' }">
+          <button naif-button variant="flat" id="tool" type="button">Tools</button>
+          <div class="naif-layer">
+            <button naif-button variant="flat" id="in-layer" type="button">Rename</button>
+          </div>
+        </ng-container>
+      </naif-header>
+      <main>Page</main>
+    </naif-shell>
+  `,
+})
+class BarLayer {}
+
+describe('the bar’s tools and its layers (K-71)', () => {
+  it('a flat button in a layer the bar opened keeps its own ink', () => {
+    const fixture = TestBed.createComponent(BarLayer);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const tool = el.querySelector<HTMLElement>('#tool')!;
+    const inLayer = el.querySelector<HTMLElement>('#in-layer')!;
+    expect(
+      inLayer.closest('.naif-header__actions'),
+      'the layer’s element is in the bar',
+    ).not.toBeNull();
+    expect(getComputedStyle(tool).color, 'the bar’s tool: the quiet ink').toContain(
+      '--nf-text-secondary',
+    );
+    expect(getComputedStyle(inLayer).color, 'the layer’s button: a button’s own').not.toContain(
+      '--nf-text-secondary',
+    );
   });
 });

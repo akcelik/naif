@@ -63,7 +63,7 @@ import {
   naifTreeWindow,
   NAIF_TREE_WAITING,
 } from './tree-model';
-import { NAIF_TREE_TEXT, naifTreeStateText } from './tree-text';
+import { NAIF_TREE_TEXT, NAIF_TREE_TEXT_EN, naifTreeStateText } from './tree-text';
 
 /** A boolean input that also says whether it was given at all. */
 const optionalBoolean = (value: unknown): boolean | undefined =>
@@ -164,7 +164,7 @@ interface Drawn {
   busy: boolean;
   /** The object has a menu (a row action is given; not a group, not a waiting line). */
   menu: boolean;
-  /** What a screen reader hears after the name: ", Degraded", ", issue inside". */
+  /** What a screen reader hears after the name: ", Degraded, 1 issue inside, VLAN 210, 39". */
   said: string;
   /** A written node's `[naifTreeTrailing]`, drawn at the row's end. */
   trailing: TemplateRef<unknown> | null;
@@ -194,7 +194,11 @@ interface Drawn {
  * row's height; the arrow turns over 140 ms (`--nf-motion-twist`); the glyph
  * is the card's (`NAIF_KINDS`); a host's name is mono. On the right the
  * signal: the node's own state as a dot, else — the branch closed — the
- * worst state below as a ring, and the count, while closed.
+ * worst state below as a ring, and the count, while closed. The signal is
+ * said, not read off the page: after the name, the node's states (reach,
+ * mode, power, its icon's badge, its own state), how many below are in
+ * trouble or not known while it is closed (", 3 issues inside"), then its
+ * meta, tag and count, each word once.
  *
  * - Selection: a click, Enter or Space selects (`selectedId`,
  *   `nodeActivate`); a node whose data says `active` is the selected one.
@@ -1239,6 +1243,7 @@ export class NaifTree implements AfterContentChecked {
     const words = this.words();
     const loading = this.loadingLabel() ?? this.text.loading;
     const kinds = NAIF_KINDS as Readonly<Record<string, { icon: string }>>;
+    const entries = this.index().entries;
     return this.shown().map((shownRow) => {
       // The waiting line says the tree's own word.
       const row = shownRow.waiting
@@ -1246,56 +1251,70 @@ export class NaifTree implements AfterContentChecked {
         : shownRow;
       const node = row.node;
       const group = node.kind === 'group';
+      const closed = row.branch && !row.open;
+      const below = entries.get(row.id);
       let mark: Drawn['mark'] = null;
       let ring = false;
       let inside: Drawn['inside'] = null;
       const ownState = naifTreeOwnState(node);
-      // What is said of the node's own states: off, not reached, in
-      // maintenance, then its state — or `stateLabel`, all of it.
+      // What is said of the node, each word once: its own states, what is
+      // inside it while it is closed, then its meta, tag and count. The
+      // signal is hidden from the ear; this says all of it.
+      const heard = new Set<string>();
+      const word = (text: string): string => {
+        heard.add(text.toLocaleLowerCase());
+        return this.text.state(text);
+      };
       const told = new Set<string>();
       const say = (key: string | undefined): string => {
-        const word = key && !told.has(key) ? words[key as keyof NaifTreeStateWords] : undefined;
+        const found = key && !told.has(key) ? words[key as keyof NaifTreeStateWords] : undefined;
         if (key) told.add(key);
-        return word ? this.text.state(word) : '';
+        return found ? word(found) : '';
       };
+      // The own states in UIStruct's order: can it be reached, what was it
+      // put in, is it on, what its icon says, then its state — or
+      // `stateLabel`, all of it.
       let lead = '';
       if (node.stateLabel === undefined) {
+        if (node.reach !== 'ok') lead += say(node.reach);
+        if (node.mode !== 'none') lead += say(node.mode);
         if (node.power !== 'on') lead += say(node.power);
         if (node.badge !== 'none' && node.badge !== 'inherit' && node.badge !== ownState)
           lead += say(node.badge);
-        if (node.reach !== 'ok') lead += say(node.reach);
-        if (node.mode !== 'none') lead += say(node.mode);
-      } else if (node.stateLabel) lead = this.text.state(node.stateLabel);
+      } else if (node.stateLabel) lead = word(node.stateLabel);
       let said = lead;
       const own = naifTreeSeverity(ownState);
       if (own) {
         mark = ownState as 'warning' | 'critical' | 'unknown';
-        if (node.stateLabel === undefined)
-          said += node.statusText ? this.text.state(node.statusText) : say(mark);
+        // A stale tree says its marks as unknown, below.
+        if (node.stateLabel === undefined && !failed)
+          said += node.statusText ? word(node.statusText) : say(mark);
         // A closed node keeps its own state and still says what worse is
         // under it (D-1; UIStruct d2f0515): the ring stands beside the dot.
-        if (row.branch && !row.open && row.worst > own && row.worst >= 2) {
+        if (closed && row.worst > own && row.worst >= 2) {
           inside = row.worst === 3 ? 'critical' : 'warning';
-          said += this.text.issueInside;
+          said += this.insideSaid('issue', below?.issues ?? 0);
         }
-      } else if (row.branch && !row.open && row.worst === 1) {
+      } else if (closed && row.worst === 1) {
         // Nothing worse below, but something not known: the dashed ring (K-23).
         mark = 'unknown';
-        said += this.text.unknownInside;
-      } else if (row.branch && !row.open && row.worst) {
+        said += this.insideSaid('unknown', below?.unknowns ?? 0);
+      } else if (closed && row.worst) {
         mark = row.worst === 3 ? 'critical' : 'warning';
         ring = true;
-        said += this.text.issueInside;
+        said += this.insideSaid('issue', below?.issues ?? 0);
       }
       // Stale is never healthy, nor alarming: every mark the unknown's ring.
       if (failed && mark) {
         mark = 'unknown';
         ring = false;
         inside = null;
-        told.delete('unknown');
         said = lead + say('unknown');
       }
-      const closed = row.branch && !row.open;
+      const count = closed && node.count !== undefined ? this.numbers.format(node.count) : null;
+      // The rest of the signal, in the order it is drawn.
+      for (const shown of [node.meta, node.tag?.label, count])
+        if (shown && !heard.has(shown.toLocaleLowerCase())) said += word(shown);
       const m = row.match;
       const object = !group && !row.waiting;
       return {
@@ -1325,7 +1344,7 @@ export class NaifTree implements AfterContentChecked {
         menu: object && (rowAction || treeMenu || !!writers.get(row.id)?.nodeMenu()),
         said,
         trailing: written.get(row.id)?.trailing() ?? null,
-        count: closed && node.count !== undefined ? this.numbers.format(node.count) : null,
+        count,
         parts: m
           ? {
               before: node.label.slice(0, m[0]),
@@ -1339,6 +1358,23 @@ export class NaifTree implements AfterContentChecked {
       };
     });
   });
+
+  /**
+   * What a closed branch says of what it hides, counted: ", 3 issues
+   * inside". An app that gave its own `issueInside` (or `unknownInside`)
+   * and not the counted words — written before there were any — hears its
+   * own word, as before.
+   */
+  private insideSaid(kind: 'issue' | 'unknown', count: number): string {
+    const t = this.text;
+    const en = NAIF_TREE_TEXT_EN;
+    const [word, counted, enWord, enCounted] =
+      kind === 'issue'
+        ? [t.issueInside, t.issueInsideCount, en.issueInside, en.issueInsideCount]
+        : [t.unknownInside, t.unknownInsideCount, en.unknownInside, en.unknownInsideCount];
+    if (!counted || (word !== enWord && counted === enCounted)) return word;
+    return counted(count, this.numbers.format(count));
+  }
 
   /** Stable element ids for the rows, by node id: `aria-activedescendant` points at them. */
   private readonly keyOf = new Map<NaifTreeId, number>();

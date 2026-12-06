@@ -15,7 +15,10 @@ export interface NaifTreeText {
   /** "No objects match “x”." — the query set apart between head and tail; it is text, never markup. */
   noMatch: (query: string) => { head: string; query: string; tail: string };
   clearFilter: string;
-  /** Heard after a node's name for its own state: ", Degraded". */
+  /**
+   * Heard after a node's name for each word the row says of it — a state,
+   * then its meta, tag and count: ", Degraded".
+   */
   state: (words: string) => string;
   /**
    * The states' words (`defaultStateWords`): a state's word when the node
@@ -23,10 +26,27 @@ export interface NaifTreeText {
    * maintenance is called. The tree's `stateWords` input wins over these.
    */
   stateWords: NaifTreeStateWords;
-  /** Heard after a closed branch's name when trouble is inside it. */
+  /**
+   * Heard after a closed branch's name when trouble is inside it, where
+   * `issueInsideCount` is not given, or this is given and it is not.
+   */
   issueInside: string;
-  /** Heard after a closed branch's name when nothing worse is inside but something is not known. */
+  /**
+   * Heard after a closed branch's name when nothing worse is inside but
+   * something is not known, where `unknownInsideCount` is not given, or this
+   * is given and it is not.
+   */
   unknownInside: string;
+  /**
+   * Heard after a closed branch's name when trouble is inside it, counted:
+   * ", 3 issues inside" — how many below are in watch or critical. `count`
+   * picks the word, `countText` is the number in the page's locale. Not
+   * given, `issueInside` is said; an app that gives its own `issueInside`
+   * and not this one hears its own word, as before.
+   */
+  issueInsideCount?: (count: number, countText: string) => string;
+  /** The same for what is not known below: ", 1 unknown inside" (`unknownInside`). */
+  unknownInsideCount?: (count: number, countText: string) => string;
   /** In place of a lazy branch's children while they are asked for. */
   loading: string;
   /** The name a row's menu is opened for: "Actions for HV-DC2-N03". */
@@ -46,6 +66,8 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   stateWords: defaultStateWords,
   issueInside: ', issue inside',
   unknownInside: ', unknown inside',
+  issueInsideCount: (count, n) => `, ${n} ${count === 1 ? 'issue' : 'issues'} inside`,
+  unknownInsideCount: (_count, n) => `, ${n} unknown inside`,
   loading: 'Loading…',
   actionsFor: (name) => `Actions for ${name}`,
   reveal: 'Reveal selected object',

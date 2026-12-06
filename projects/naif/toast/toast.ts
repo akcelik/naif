@@ -26,6 +26,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NAIF_TEXT } from '@akcelik/naif/text';
+import { NaifAnnouncer } from '@akcelik/naif/announcer';
 import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import { ɵNAIF_SHELL_REGIONS as NAIF_SHELL_REGIONS } from '@akcelik/naif/core';
@@ -143,6 +144,9 @@ export function provideNaifToastDefaults(defaults: NaifToastDefaults): Provider 
   return { provide: NAIF_TOAST_DEFAULTS, useValue: defaults };
 }
 
+/** What a toast says; a change to one of them is said again (K-71). */
+const SAID = ['type', 'title', 'message', 'object', 'description'] as const;
+
 /** At most three on screen (spec §17). */
 const VISIBLE = 3;
 const FALLBACK_MS = { success: 6000, warning: 10000 };
@@ -164,9 +168,12 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
  *
  *   <naif-toast [toast]="{ type: 'success', message: 'Storage rescan completed', object: 'DC2.TnD.VG.01', description: '4.1 s' }" />
  *
- * `role="status"`, polite; a critical one `role="alert"`. While the job runs
- * the toast is `aria-busy`, so its percentages are not read out — only the
- * result is (spec §18).
+ * `NaifToastService` reads each toast as it comes, through `NaifAnnouncer`
+ * — a polite line that is in the page before any toast; a critical one
+ * interrupts. A live region that comes with its words, as a toast would be,
+ * is not read everywhere, and the corner's stack is hidden while it is
+ * empty (K-71). A running job is not read: only its result is, when
+ * `update()` ends it (spec §18); the toast is `aria-busy` meanwhile.
  */
 @Component({
   selector: 'naif-toast',
@@ -246,7 +253,6 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
     '[class.naif-toast--info]': "type() === 'info'",
     '[class.naif-toast--warning]': "type() === 'warning'",
     '[class.naif-toast--critical]': "type() === 'critical'",
-    '[attr.role]': "type() === 'critical' ? 'alert' : 'status'",
     '[attr.aria-busy]': "running() ? 'true' : null",
   },
   styles: [
@@ -441,6 +447,7 @@ export class NaifToastService {
   private readonly appRef = inject(ApplicationRef);
   private readonly injector = inject(EnvironmentInjector);
   private readonly doc = inject(DOCUMENT);
+  private readonly announcer = inject(NaifAnnouncer);
   private config: NaifToastDefaults = { ...inject(NAIF_TOAST_DEFAULTS, { optional: true }) };
   private readonly configured = signal(this.config);
   /** Oldest first, as UIStruct keeps them. */
@@ -526,6 +533,7 @@ export class NaifToastService {
     );
     this.arm(entry);
     this.arrived.update((n) => n + 1);
+    this.say(entry.data());
     return id;
   }
 
@@ -553,8 +561,22 @@ export class NaifToastService {
   update(id: number, changes: NaifToastChanges): void {
     const e = this.find(id);
     if (!e) return;
+    const before = e.data();
     e.data.update((d) => ({ ...d, ...changes }));
     this.arm(e);
+    const after = e.data();
+    const ended = before.progress !== undefined && after.progress === undefined;
+    if (ended || SAID.some((k) => before[k] !== after[k])) this.say(after);
+  }
+
+  /**
+   * Say a toast (K-71): its words in their order, politely; a critical one
+   * interrupts. A running job is said when it ends, as its result (§18).
+   */
+  private say(d: NaifToastOptions & { message: string }): void {
+    if (d.progress !== undefined) return;
+    const words = [d.title, d.message, d.object, d.description].filter((w) => !!w).join(', ');
+    this.announcer.announce(words, d.type === 'critical' ? 'assertive' : 'polite');
   }
 
   /** Stop a toast's time (WCAG 2.2.1) until `resume()`. */
@@ -746,8 +768,8 @@ export class NaifToastService {
  *
  *   <naif-toast-outlet />
  *
- * The stack is a region named "Notifications" (`ariaLabel`); each toast is
- * its own live region. `closeLabel` names every toast's ×. UIStruct's
+ * The stack is a region named "Notifications" (`ariaLabel`); the toasts
+ * are read through `NaifAnnouncer` (K-71). `closeLabel` names every toast's ×. UIStruct's
  * `regionLabel` and `dismissLabel` are the same (K-62).
  *
  * One stack shows the toasts at a time: the one placed last. A placed stack

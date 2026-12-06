@@ -113,4 +113,12 @@ describe("UIStruct's format functions and naifBytes", () => {
     expect(text('ui-args')).toBe('2.40 Gbit/s 12.4 k IOPS');
     expect(text('one-unit')).toBe('2 m');
   });
+
+  it('a pipe made with new, outside an injector, still writes (as UIStruct’s may be)', () => {
+    expect(new NaifBytesPipe().transform(1024 ** 3, true)).toBe('1.00 GB');
+    expect(new NaifCapacityPipe().transform(157_840_048_128)).toBe('147 GB');
+    expect(new NaifRatePipe().transform(2_400_000_000)).toBe('2.40 Gbit/s');
+    expect(new NaifDurationPipe().transform(134_000)).toBe('2 m 14 s');
+    expect(new NaifSiPipe().transform(12_400, 'IOPS')).toBe('12.4 k IOPS');
+  });
 });

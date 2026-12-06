@@ -43,11 +43,11 @@ const noop = () => undefined;
         </p>
         <p class="nf-note">
           <b>Süren iş</b>alt kenarda 2 px <code>accent</code> çizgi; <code>aria-busy</code>,
-          yüzdeler okunmaz
+          yüzdeler okunmaz, sonucu okunur
         </p>
         <p class="nf-note">
-          <b>ARIA</b>yığın <code>role=region</code> "Notifications"; toast <code>role=status</code>,
-          critical <code>role=alert</code>
+          <b>ARIA</b>yığın <code>role=region</code> "Notifications"; toast'u duyurucu okur, kibarca;
+          critical araya girer
         </p>
         <p class="nf-note"><b>Kaynak</b>spec §17; UIStruct <code>StrctToastService</code></p>
       </div>

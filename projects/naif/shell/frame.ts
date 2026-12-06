@@ -203,12 +203,19 @@ export class NaifHeaderAction {
         gap: 4px;
         margin-inline-start: auto;
       }
-      /* The bar's tools are chrome: the quiet ink, the pointer darkens it. */
-      .naif-header__actions .naif-button--flat:not(.naif-button--off) {
+      /* The bar's tools are chrome: the quiet ink, the pointer darkens it.
+         Not in a layer the bar opened (a menu, a popover, a dialog): it is
+         in the top layer, but its element stays inside the bar, and its
+         buttons are the layer's own (K-71). */
+      .naif-header__actions .naif-button--flat:not(.naif-button--off):not(.naif-layer *) {
         color: var(--nf-text-secondary);
       }
       .naif-header__actions
-        .naif-button--flat:not(.naif-button--off):is(:hover, :active, [data-naif-state~='hover']) {
+        .naif-button--flat:not(.naif-button--off):not(.naif-layer *):is(
+          :hover,
+          :active,
+          [data-naif-state~='hover']
+        ) {
         color: var(--nf-text-primary);
       }
       .naif-header .naif-button.naif-header__toggle {

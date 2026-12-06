@@ -53,9 +53,12 @@ export interface NaifTreeRollup {
  *   of the node's own states (`''` says nothing).
  * - `power` off or suspended, `reach` other than ok, `badge` off or paused
  *   step the name back to `text-tertiary`; `mode` draws the maintenance
- *   glyph. Each is said after the name.
+ *   glyph. Each is said after the name, in UIStruct's order: reach, mode,
+ *   power, the icon's badge, then the node's own state.
  * - `count` shows on the right while the branch is closed ("39"); `meta` is
  *   a short word on the right, always shown ("VLAN 210"); `tag` a badge.
+ *   They are said after the states, in the order they are drawn — meta,
+ *   tag, count — and a word the states said already is not said again.
  * - `hasChildren` with no `children` yet: a branch whose children are not
  *   read (D-5). Opening it asks for them with the tree's `(loadChildren)`,
  *   and "Loading…" stands in their place; `children: []` without
@@ -203,6 +206,14 @@ export interface NaifTreeEntry {
    * `rollup`'s: the ring a closed branch shows (spec §14, mandatory).
    */
   readonly worst: NaifTreeSeverity;
+  /**
+   * How many below are in trouble — watch or critical — and how many are not
+   * known: the numbers a closed branch says of what it hides ("3 issues
+   * inside"). A node's `rollup` and its children tell of the same objects,
+   * so each number is the larger of the two, never their sum.
+   */
+  readonly issues: number;
+  readonly unknowns: number;
 }
 
 /** The tree's data, read once per change of `nodes` — never per render. */
@@ -219,18 +230,23 @@ export interface NaifTreeIndex {
 
 /**
  * Index the nodes: parents, depths, the lower-cased names and the rollup —
- * the worst state in each subtree. Runs when the data changes.
+ * the worst state in each subtree and how many are in trouble or not known
+ * there. Runs when the data changes.
  */
 export function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex {
   const entries = new Map<NaifTreeId, NaifTreeEntry>();
   const duplicates: NaifTreeId[] = [];
   const expanded = new Set<NaifTreeId>();
   let active: NaifTreeId | null = null;
-  const visit = (node: NaifTreeNodeData, parent: NaifTreeId | null, depth: number): number => {
+  const visit = (
+    node: NaifTreeNodeData,
+    parent: NaifTreeId | null,
+    depth: number,
+  ): NaifTreeEntry | null => {
     const key = naifTreeKey(node);
     if (entries.has(key)) {
       duplicates.push(key);
-      return 0;
+      return null;
     }
     // Held in place first, so a child that repeats an ancestor's key is caught.
     const entry = {
@@ -239,17 +255,27 @@ export function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex
       depth,
       lower: node.label.toLowerCase(),
       worst: 0 as NaifTreeSeverity,
+      issues: 0,
+      unknowns: 0,
     };
     entries.set(key, entry);
     if (node.expanded) expanded.add(key);
     if (node.active && active === null) active = key;
     let worst: number = rollupSeverity(node.rollup);
+    let issues = 0;
+    let unknowns = 0;
     for (const child of node.children ?? []) {
       const below = visit(child, key, depth + 1);
-      worst = Math.max(worst, naifTreeSeverity(naifTreeOwnState(child)), below);
+      const own = naifTreeSeverity(naifTreeOwnState(child));
+      worst = Math.max(worst, own, below?.worst ?? 0);
+      issues += (own >= 2 ? 1 : 0) + (below?.issues ?? 0);
+      unknowns += (own === 1 ? 1 : 0) + (below?.unknowns ?? 0);
     }
+    const rollup = node.rollup;
     entry.worst = worst as NaifTreeSeverity;
-    return worst;
+    entry.issues = Math.max(issues, (rollup?.warning ?? 0) + (rollup?.critical ?? 0));
+    entry.unknowns = Math.max(unknowns, rollup?.unknown ?? 0);
+    return entry;
   };
   for (const root of nodes) visit(root, null, 0);
   return { roots: nodes, entries, duplicates, expanded, active };

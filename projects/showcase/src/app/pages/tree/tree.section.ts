@@ -304,7 +304,7 @@ if (d &gt; 0)
       <app-demo
         letter="C"
         heading="Sinyal"
-        description="Kendi durumu olan nesne dolu bir noktadır (MQ-PRD-01, HV-DC2-N05). Kapalı bir dalda alt ağaçtaki en kötü durum halka olur: HV-DC2-N03 açılmadan sorunlu bir VM taşıdığını söyler; açılınca halka iner, satırlar söyler. Altında yalnız bilinmeyen nesneler olan dal kesik halka taşır (HV-DC2-N06, K-23): kapalı dal hiçbir zaman sağlıklı görünmez. Sayaç yalnız dal kapalıyken görünür (HV-DC2-N02 39, açık HV-DC2-N04'te yok). Kapalı VM'in adı geri çekilir; host adları mono."
+        description="Kendi durumu olan nesne dolu bir noktadır (MQ-PRD-01, HV-DC2-N05). Kapalı bir dalda alt ağaçtaki en kötü durum halka olur: HV-DC2-N03 açılmadan sorunlu bir VM taşıdığını söyler; açılınca halka iner, satırlar söyler. Altında yalnız bilinmeyen nesneler olan dal kesik halka taşır (HV-DC2-N06, K-23): kapalı dal hiçbir zaman sağlıklı görünmez. Sayaç yalnız dal kapalıyken görünür (HV-DC2-N02 39, açık HV-DC2-N04'te yok). Kapalı VM'in adı geri çekilir; host adları mono. Ekran okuyucu sinyali görmez, duyar: adın ardından durumlar (erişim, bakım, güç, kendi durumu), kapalı dalda içeride kaç sorun ya da kaç bilinmeyen olduğu, sonra meta, rozet ve sayaç, çizildikleri sırayla; her söz bir kez. HV-DC2-N07 “HV-DC2-N07, Memory 74%, 1 issue inside, 1” diye söylenir."
       >
         <ng-template>
           <div class="guides" inert aria-hidden="true">
@@ -634,10 +634,20 @@ if (d &gt; 0)
             'on / ok',
             'Kapalı, askıda, ulaşılamayan: ad text-tertiary, söylenir',
           ],
-          ['rollup', '{ warning, critical, unknown }', '—', 'Görünmeyen altın en kötüsü: halka'],
+          [
+            'rollup',
+            '{ warning, critical, unknown }',
+            '—',
+            'Görünmeyen altın en kötüsü: halka; kaç tane olduğu söylenir',
+          ],
           ['stateLabel', 'string', '—', 'Durum için söylenenin tümü; “” hiçbir şey'],
-          ['count', 'number', '—', 'Dal kapalıyken, mono 12'],
-          ['meta / tag', 'string / { label, status }', '—', 'Sağda her zaman: mono söz, rozet'],
+          ['count', 'number', '—', 'Dal kapalıyken, mono 12; söylenir'],
+          [
+            'meta / tag',
+            'string / { label, status }',
+            '—',
+            'Sağda her zaman: mono söz, rozet; ikisi de söylenir',
+          ],
           ['children', 'NaifTreeNodeData[]', '—', 'Alt düğümler'],
           [
             'hasChildren / loading',
@@ -678,7 +688,12 @@ if (d &gt; 0)
             'on / ok',
             'Kapalı, askıda, ulaşılamayan: ad geri çekilir, söylenir',
           ],
-          ['rollup', 'NaifTreeRollup | null', 'null', 'Kapalıyken alttakilerin en kötüsü: halka'],
+          [
+            'rollup',
+            'NaifTreeRollup | null',
+            'null',
+            'Kapalıyken alttakilerin en kötüsü: halka; kaç tane olduğu söylenir',
+          ],
           ['stateLabel', 'string', '—', 'Durum için söylenenin tümü; “” hiçbir şey'],
           ['active', 'boolean', 'false', 'Seçili olan'],
           ['expanded', 'model<boolean>', 'false', 'Satırı açık; ok, → ve ← geri yazar'],
@@ -731,7 +746,7 @@ if (d &gt; 0)
             'provideNaifTreeText()',
             'Provider',
             'English',
-            'Sözler: no match, Clear filter, issue inside…',
+            'Sözler: no match, Clear filter, 3 issues inside…',
           ],
           [
             'naifTreeRows / naifTreeGuides',

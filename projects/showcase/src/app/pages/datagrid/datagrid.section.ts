@@ -918,7 +918,12 @@ const nameOf = (r: Vm) => r.name;
             '[] / null',
             'null: satırın kendisi. İstemcide hepsi, sunucuda o sayfa; seçim ve odak kimlikle',
           ],
-          ['rowName', '(row) => string', 'ilk kolon', 'Select <ad>, Actions for <ad>'],
+          [
+            'rowName',
+            '(row) => string',
+            'ilk kolon',
+            'Select <ad>, Actions for <ad>; varsayılan adı paylaşan satırlar onları ayıran sonraki kolonların sözünü, ayıran yoksa yerini alır (web-01, 8080)',
+          ],
           [
             'caption / ariaLabel / ariaLabelledby / noun',
             'string',
@@ -929,7 +934,7 @@ const nameOf = (r: Vm) => r.name;
             'labels',
             'Partial<NaifDatagridLabels>',
             'NaifText',
-            'Grid’in sözleri; provideNaifDatagridText',
+            'Grid’in sözleri; provideNaifDatagridText. selectRowFor(id, ad): önce kimlik (UIStruct gibi), sonra ad',
           ],
           [
             'dense / densityToggle',

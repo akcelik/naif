@@ -17,8 +17,17 @@ export interface NaifDatagridLabels {
   selectAll: string;
   /** The row checkbox's word; `selectRowFor` adds the row's name. */
   selectRow: string;
-  /** A row checkbox's name, with the row's name (or "row 2" for a row with none). */
-  selectRowFor: (id: string) => string;
+  /**
+   * A row checkbox's (or radio's) name.
+   * @param id The row's identity as UIStruct gives it: its `rowId` value as
+   *   words; for a row without one (or whose id an earlier row took), its
+   *   place in the rows, from 1.
+   * @param name The row's name: `rowName`, else the first column's words,
+   *   lengthened by the next columns that tell it apart (or its place, "row 3")
+   *   until no other row the grid holds has it; "row 2" for a row with none.
+   *   The default text says this one: "Select web-01".
+   */
+  selectRowFor: (id: string, name: string) => string;
   /** A group header's checkbox (`selection.groupSelect`). */
   selectAllInGroup: (group: string) => string;
   openDetail: string;
@@ -79,7 +88,10 @@ export interface NaifDatagridText extends NaifDatagridLabels {
   compactRows: string;
   /** The selection band's name. */
   selection: string;
-  /** A row with nothing to be called by, named by its place: "row 2". */
+  /**
+   * A row named by its place: one with nothing to be called by ("row 2"), or
+   * one whose words other rows share to the last column ("web-01, row 3").
+   */
   rowAt: (place: string) => string;
   actionsFor: (name: string) => string;
   /** The sentence in place of the rows: "Loading virtual machines…". */
@@ -116,7 +128,7 @@ export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
   selected: 'selected',
   selectAll: 'Select all rows on this page',
   selectRow: 'Select row',
-  selectRowFor: (id) => `Select ${id}`,
+  selectRowFor: (_id, name) => `Select ${name}`,
   selectAllInGroup: (group) => `Select all in ${group}`,
   openDetail: 'Open detail',
   toggleDetail: 'Toggle detail',

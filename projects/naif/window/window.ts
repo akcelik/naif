@@ -183,6 +183,7 @@ export class NaifWindowService {
               icon="minus"
               [attr.aria-label]="words().minimize"
               [naifTooltip]="words().minimizeHint || words().minimize"
+              [attr.aria-description]="words().minimizeHint || null"
               (click)="minimize()"
             ></button>
             <button
@@ -197,6 +198,9 @@ export class NaifWindowService {
                   ? words().restoreHint || words().restore
                   : words().maximizeHint || words().maximize
               "
+              [attr.aria-description]="
+                (maximized() ? words().restoreHint : words().maximizeHint) || null
+              "
               (click)="toggleMaximized()"
             ></button>
             <button
@@ -207,6 +211,7 @@ export class NaifWindowService {
               icon="close"
               [attr.aria-label]="words().close"
               [naifTooltip]="words().closeHint || words().close"
+              [attr.aria-description]="words().closeHint || null"
               (click)="close()"
             ></button>
           </span>

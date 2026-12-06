@@ -847,7 +847,7 @@ let nextGrid = 0;
                                 <input
                                   type="radio"
                                   [name]="radioName"
-                                  [attr.aria-label]="L().selectRowFor(nameOf(row))"
+                                  [attr.aria-label]="selectLabel(row)"
                                   [attr.aria-disabled]="locked !== null ? 'true' : null"
                                   [attr.aria-description]="locked || null"
                                   [checked]="picked"
@@ -859,7 +859,7 @@ let nextGrid = 0;
                             } @else {
                               <naif-checkbox
                                 [checked]="picked"
-                                [aria-label]="L().selectRowFor(nameOf(row))"
+                                [aria-label]="selectLabel(row)"
                                 [disabled]="locked !== null"
                                 [disabledReason]="locked || ''"
                                 [attr.tabindex]="null"
@@ -2252,7 +2252,13 @@ export class NaifDatagrid<T = any> {
   readonly labels = input<Partial<NaifDatagridLabels>>({});
   /** The grid's title, drawn above the header; it names the table and its regions. */
   readonly caption = input('');
-  /** A row's name, for "Select <name>" and "Actions for <name>"; the first column's words by default. */
+  /**
+   * A row's name, for "Select <name>" and "Actions for <name>", taken as
+   * given. By default the first column's words; where rows share them, the
+   * words of the next columns that tell them apart follow until no other row
+   * has the name ("web-01, 8080"), and the row's place if none does
+   * ("web-01, row 3").
+   */
   readonly rowName = input<((row: T) => string) | null>(null);
   /** The table's accessible name, when there is no `caption` to read ("Virtual machines"). */
   readonly ariaLabel = input('');
@@ -3656,15 +3662,135 @@ export class NaifDatagrid<T = any> {
     return sort?.key === c.key ? sort.dir : null;
   }
 
-  /** The row's name: `rowName`, else the first column's words, else its place ("row 2"). */
+  /**
+   * The row's name, for its checkbox, its actions and their menu: `rowName`
+   * as the app gives it, else the first column's words, made unique among the
+   * rows the grid holds (`rowNames`). A row whose words other rows share to
+   * the last column says its place too ("web-01, row 3"); a row with none is
+   * its place alone ("row 2").
+   */
   protected nameOf(row: T): string {
+    const known = this.rowNames().get(row);
+    const name = known ? known.name : this.baseName(row, this.rowName(), this.columns()[0]);
+    if (name && !known?.place) return name;
+    const at = this.L().rowAt(this.number((this.places().get(row) ?? 0) + 1));
+    return name ? `${name}, ${at}` : at;
+  }
+  /** A row checkbox's (or radio's) name: `selectRowFor` with the row's identity, then its name. */
+  protected selectLabel(row: T): string {
+    return this.L().selectRowFor(this.idWords(row), this.nameOf(row));
+  }
+  /**
+   * A row's identity in words, as UIStruct's `selectRowFor` receives it: its
+   * `rowId` value; a row that is its own object (no id, or one an earlier row
+   * took), its place among the rows held, from 1.
+   */
+  private idWords(row: T): string {
+    const id = this.idOf(row);
+    if (typeof id === 'string' || typeof id === 'number') return String(id);
+    return String((this.rowNames().get(row)?.index ?? -1) + 1);
+  }
+  /** Each row's place in the whole order, from 0, for a row named by its place. */
+  private readonly places = computed(() => new Map(this.sorted().map((r, i) => [r, i])));
+  /** Every row the grid holds: the rows, and in a tree every row under them, folded or not. */
+  private readonly heldRows = computed<readonly T[]>(() => {
+    const rows = this.rows();
+    const ck = this.childrenKey();
+    if (!ck) return rows;
+    const out: T[] = [];
+    const seen = new Set<T>();
+    const walk = (rs: readonly T[]) => {
+      for (const r of rs) {
+        if (seen.has(r)) continue;
+        seen.add(r);
+        out.push(r);
+        const kids = (r as Record<string, unknown> | null)?.[ck];
+        if (Array.isArray(kids)) walk(kids as T[]);
+      }
+    };
+    walk(rows);
+    return out;
+  });
+  /**
+   * Every held row's name, worked out once per data or column change, not per
+   * cell. `rowName` is taken as given. By default a row whose first-column
+   * words no other row has keeps them; rows that share them take the next
+   * column's words (the columns not put away, in the user's order), ", "
+   * joined, column by column until no other row has the name — a column
+   * whose words the namesakes share is passed over. `place`: the
+   * columns ran out first, so the row says its place too (`nameOf`; the
+   * place follows the order, so it is added there). `index`: the row's place
+   * among the rows held, from 0, for its identity in words.
+   */
+  private readonly rowNames = computed(() => {
     const named = this.rowName();
     const first = this.columns()[0];
+    const out = new Map<T, { name: string; place: boolean; index: number }>();
+    this.heldRows().forEach((row, index) =>
+      out.set(row, { name: this.baseName(row, named, first), place: false, index }),
+    );
+    if (named || !first) return out;
+    const counts = new Map<string, number>();
+    for (const { name } of out.values()) if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+    // The names already told apart; a lengthened name may not take one.
+    const taken = new Set<string>();
+    let open: [T, { name: string; place: boolean }][] = [];
+    for (const [row, entry] of out) {
+      if (!entry.name) continue;
+      if ((counts.get(entry.name) ?? 0) > 1) open.push([row, entry]);
+      else taken.add(entry.name);
+    }
+    // No namesakes: no other column is read, nor watched for a change.
+    if (!open.length) return out;
+    const hidden = this.hiddenColumns();
+    const next = this.orderedColumns().filter((c) => c.key !== first.key && !hidden.has(c.key));
+    for (const c of next) {
+      if (!open.length) break;
+      // Namesakes take the column only where it tells them apart: words
+      // they all share add length, not a difference.
+      const groups = new Map<string, typeof open>();
+      for (const pair of open) {
+        const group = groups.get(pair[1].name);
+        if (group) group.push(pair);
+        else groups.set(pair[1].name, [pair]);
+      }
+      for (const group of groups.values()) {
+        const words = group.map(([row]) => this.spoken(row, c));
+        if (new Set(words).size < 2) continue;
+        group.forEach(([, entry], i) => {
+          if (words[i]) entry.name += `, ${words[i]}`;
+        });
+      }
+      const now = new Map<string, number>();
+      for (const [, { name }] of open) now.set(name, (now.get(name) ?? 0) + 1);
+      const still: typeof open = [];
+      for (const pair of open) {
+        const name = pair[1].name;
+        if (now.get(name) === 1 && !taken.has(name)) taken.add(name);
+        else still.push(pair);
+      }
+      open = still;
+    }
+    for (const [, entry] of open) entry.place = true;
+    return out;
+  });
+  /** A row's own words: `rowName`, else its first column's; '' for none. */
+  private baseName(
+    row: T,
+    named: ((row: T) => string) | null,
+    first: NaifDatagridColumn<T> | undefined,
+  ): string {
     const name = named ? named(row) : first ? (this.cell(row, first).text ?? '') : '';
-    return name.trim() || this.L().rowAt(this.number((this.places().get(row) ?? 0) + 1));
+    return name.trim();
   }
-  /** Each row's place in the whole order, from 0, for a row with no name. */
-  private readonly places = computed(() => new Map(this.sorted().map((r, i) => [r, i])));
+  /** A cell's words as a row's name takes them: the value with its unit. */
+  private spoken(row: T, c: NaifDatagridColumn<T>): string {
+    const v = this.cell(row, c);
+    const text = v.text?.trim();
+    if (!text) return '';
+    const unit = v.meter !== null ? '%' : v.unit;
+    return unit ? `${text}${unit === '%' ? '' : ' '}${unit}` : text;
+  }
 
   private quickText(row: T): string {
     const fields = this.filtering().fields;

@@ -124,6 +124,36 @@ describe('NaifLegend', () => {
     }
   });
 
+  it('says a description beside the tooltip, for a screen reader reading the list (K-71)', () => {
+    const { el, set, buttons } = setup();
+    set((h) =>
+      h.items.set([
+        { label: 'Read latency', value: '12 ms', description: 'Time from request to response' },
+        { label: 'Writes' },
+      ]),
+    );
+    const said = el.querySelector('.naif-legend__said');
+    expect(said?.textContent).toBe(', Time from request to response');
+    expect(said?.parentElement?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Read latency12 ms, Time from request to response',
+    );
+    expect(el.querySelectorAll('.naif-legend__said').length, 'only where there is one').toBe(1);
+    set((h) => {
+      h.interactive.set(true);
+      h.items.set([
+        { label: 'Read latency', description: 'Time from request to response' },
+        { label: 'vm.cpu.wait', disabled: true, disabledReason: 'Not collected on this host' },
+        { label: 'Writes' },
+      ]);
+    });
+    const [described, off, plain] = buttons();
+    expect(described.getAttribute('aria-description')).toBe('Time from request to response');
+    expect(off.getAttribute('aria-description'), 'why it cannot be switched').toBe(
+      'Not collected on this host',
+    );
+    expect(plain.hasAttribute('aria-description')).toBe(false);
+  });
+
   it('a picker checks the picked rows and leaves the others plain', () => {
     const { el, set } = setup();
     set((h) => {

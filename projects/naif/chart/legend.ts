@@ -91,6 +91,11 @@ export interface NaifLegendItem {
                   ? item.disabledReason || item.reason || item.description
                   : item.description
               "
+              [attr.aria-description]="
+                (item.disabled
+                  ? item.disabledReason || item.reason || item.description
+                  : item.description) || null
+              "
               (click)="toggle(item)"
             >
               <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
@@ -109,6 +114,9 @@ export interface NaifLegendItem {
             <ng-container *ngTemplateOutlet="row; context: { $implicit: item }" />
             @if (item.value !== undefined) {
               <span class="naif-legend__value">{{ item.value }}</span>
+            }
+            @if (item.description) {
+              <span class="naif-legend__said">, {{ item.description }}</span>
             }
           }
         </li>
@@ -287,6 +295,18 @@ export interface NaifLegendItem {
       }
       .naif-legend__swatch--critical {
         --naif-legend-ink: var(--nf-status-critical);
+      }
+      /* The description, for a screen reader reading the list (K-71). */
+      .naif-legend__said {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .naif-legend__label {
         min-width: 0;

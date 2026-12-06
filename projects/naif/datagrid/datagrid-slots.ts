@@ -57,7 +57,7 @@ export interface NaifDatagridRowActionContext<T = any> {
   row: T;
   /** The row's identity: its `rowId` value, or the row itself. */
   id: unknown;
-  /** The row's name ("SQL-PRD-01"). */
+  /** The row's name ("SQL-PRD-01"), unique among the rows by default (the grid's `rowName`). */
   name: string;
   /** "Actions for SQL-PRD-01": the name the ⋯ button carries. */
   label: string;

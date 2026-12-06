@@ -163,12 +163,25 @@ export function naifFormatSi(
 }
 
 /**
+ * The page's locale for a pipe; none when the pipe was made with `new`
+ * outside an injector, as UIStruct's pipes may be — then `Intl` takes the
+ * runtime's own.
+ */
+function pipeLocale(): string | undefined {
+  try {
+    return inject(LOCALE_ID);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * `{{ bytes | naifBytes }}` → "147 GB"; `{{ bytes | naifBytes : false }}`
  * in 1000s (UIStruct's `strctBytes`). For words, as the other pipes.
  */
 @Pipe({ name: 'naifBytes' })
 export class NaifBytesPipe implements PipeTransform {
-  private readonly locale = inject(LOCALE_ID);
+  private readonly locale = pipeLocale();
   transform(bytes: number | null | undefined, binary = true, digits = 1): string {
     return bytes == null ? '—' : naifFormatBytes(bytes, { binary, digits, locale: this.locale });
   }
@@ -177,7 +190,7 @@ export class NaifBytesPipe implements PipeTransform {
 /** `{{ bytes | naifCapacity }}` → "147 GB": 1024-based, three figures, for words. */
 @Pipe({ name: 'naifCapacity' })
 export class NaifCapacityPipe implements PipeTransform {
-  private readonly locale = inject(LOCALE_ID);
+  private readonly locale = pipeLocale();
   transform(bytes: number | null | undefined): string {
     return bytes == null ? '—' : naifSaid(naifCapacity(bytes, this.locale));
   }
@@ -186,7 +199,7 @@ export class NaifCapacityPipe implements PipeTransform {
 /** `{{ bps | naifRate }}` → "2.40 Gbit/s", for words. */
 @Pipe({ name: 'naifRate' })
 export class NaifRatePipe implements PipeTransform {
-  private readonly locale = inject(LOCALE_ID);
+  private readonly locale = pipeLocale();
   /** `digits` is UIStruct's, taken: Naif writes three figures. */
   transform(bitsPerSecond: number | null | undefined, digits = 1): string {
     void digits;
@@ -197,7 +210,7 @@ export class NaifRatePipe implements PipeTransform {
 /** `{{ ms | naifDuration }}` → "2 m 14 s", for words. */
 @Pipe({ name: 'naifDuration' })
 export class NaifDurationPipe implements PipeTransform {
-  private readonly locale = inject(LOCALE_ID);
+  private readonly locale = pipeLocale();
   /** `maxUnits` is UIStruct's: 1 keeps the larger unit; Naif says two at most. */
   transform(ms: number | null | undefined, maxUnits = 2): string {
     return ms == null ? '—' : naifFormatDuration(ms, { maxUnits, locale: this.locale });
@@ -207,7 +220,7 @@ export class NaifDurationPipe implements PipeTransform {
 /** `{{ n | naifSi : 'IOPS' }}` → "12.4 k IOPS", for words. */
 @Pipe({ name: 'naifSi' })
 export class NaifSiPipe implements PipeTransform {
-  private readonly locale = inject(LOCALE_ID);
+  private readonly locale = pipeLocale();
   /** `digits` is UIStruct's, taken: Naif writes three figures. */
   transform(value: number | null | undefined, unit = '', digits = 1): string {
     void digits;

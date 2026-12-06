@@ -11,7 +11,11 @@ import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
 import { NaifDatagrid } from './datagrid';
-import { NaifDatagridLabels, provideNaifDatagridText } from './datagrid-text';
+import {
+  NAIF_DATAGRID_TEXT_EN,
+  NaifDatagridLabels,
+  provideNaifDatagridText,
+} from './datagrid-text';
 import {
   NaifDatagridBulkEvent,
   NaifDatagridCellEdit,
@@ -1084,7 +1088,7 @@ describe('NaifDatagrid', () => {
           provideNaifDatagridText({
             selected: 'seçili',
             clearSelection: 'Seçimi kaldır',
-            selectRowFor: (name) => `${name} seç`,
+            selectRowFor: (_id, name) => `${name} seç`,
           }),
         ],
       });
@@ -1106,7 +1110,7 @@ describe('NaifDatagrid', () => {
         h.selectedIds.set(['vm-1']);
         h.labels.set({
           clearSelection: 'Clear these',
-          selectRowFor: (n) => `Pick ${n}`,
+          selectRowFor: (_id, n) => `Pick ${n}`,
           actions: 'Apply',
         });
       });
@@ -1326,6 +1330,130 @@ describe('NaifDatagrid', () => {
       host.rows.set(FIVE.slice(1));
       render();
       expect(host.selectedIds()).toEqual(['vm-2']);
+    });
+  });
+
+  describe('row names (UIStruct’s selectRowFor)', () => {
+    const said = (rows: HTMLTableRowElement[]) =>
+      rows.map((r) => r.querySelector('input[type="checkbox"]')?.getAttribute('aria-label'));
+
+    it('gives selectRowFor the row’s identity first, then its name — a locked row too', () => {
+      const { rows, render, host } = setup((h) => {
+        h.labels.set({ selectRowFor: (id, name) => `${id} | ${name}` });
+        h.selection.set({
+          enabled: true,
+          rowSelectable: (r) => r.state === 'Running' || 'Stopped',
+        });
+      });
+      expect(said(rows())).toEqual([
+        'vm-1 | VM-01',
+        'vm-2 | VM-02',
+        'vm-3 | VM-03',
+        'vm-4 | VM-04',
+        'vm-5 | VM-05',
+      ]);
+      expect(rows()[1].getAttribute('aria-disabled'), 'the locked row').toBe('true');
+      // Without a rowId a row is its object: UIStruct gives its place among
+      // the rows, from 1, whatever the order shown.
+      host.rowId.set(null);
+      host.columnState.set({ sortKey: 'cpu', sortDir: 'desc' });
+      render();
+      expect(said(rows())).toEqual([
+        '3 | VM-03',
+        '1 | VM-01',
+        '4 | VM-04',
+        '5 | VM-05',
+        '2 | VM-02',
+      ]);
+    });
+
+    it('the radio of a single pick says the same', () => {
+      TestBed.configureTestingModule({
+        providers: [provideNaifDatagridText({ selectRowFor: (id, name) => `${id} | ${name}` })],
+      });
+      const { rows } = feature((h) =>
+        h.selection.set({ mode: 'single', rowSelectable: (r) => r.state === 'Running' || 'Off' }),
+      );
+      const radios = rows().map((r) => r.querySelector('input[type="radio"]')!);
+      expect(radios.map((r) => r.getAttribute('aria-label'))).toEqual([
+        'vm-1 | VM-01',
+        'vm-2 | VM-02',
+        'vm-3 | VM-03',
+        'vm-4 | VM-04',
+        'vm-5 | VM-05',
+      ]);
+      expect(radios[1].getAttribute('aria-disabled'), 'the locked row').toBe('true');
+    });
+
+    it('a UIStruct override of one argument still fits, and is given the id', () => {
+      const { rows } = setup((h) =>
+        h.labels.set({ selectRowFor: (id: string) => `Zeile ${id} wählen` }),
+      );
+      expect(said(rows())[0]).toBe('Zeile vm-1 wählen');
+    });
+
+    it('by default says the row’s name, not its id', () => {
+      expect(NAIF_DATAGRID_TEXT_EN.selectRowFor('vm-1', 'VM-01')).toBe('Select VM-01');
+      const { rows } = setup();
+      expect(said(rows())[0]).toBe('Select VM-01');
+    });
+
+    it('rows that share their first column’s words take the next columns that tell them apart', () => {
+      const { rows, render, host } = setup((h) => {
+        h.selectedIds.set(['vm-2']);
+        h.rows.set([
+          make(1, { name: 'web-01', state: 'Running' }),
+          make(2, { name: 'web-01', state: 'Off' }),
+          make(3, { name: 'db-01', host: 'HV-A' }),
+          make(4, { name: 'db-01', host: 'HV-B' }),
+          make(5),
+        ]);
+      });
+      expect(said(rows())).toEqual([
+        'Select web-01, Running',
+        'Select web-01, Off',
+        'Select db-01, HV-A',
+        'Select db-01, HV-B',
+        'Select VM-05',
+      ]);
+      const more = rows()[1].querySelector('td.naif-datagrid__action > button')!;
+      expect(more.getAttribute('aria-label'), 'its actions too').toBe('Actions for web-01, Off');
+
+      // A column the user put away is not read.
+      host.columnState.set({ hidden: ['state'] });
+      render();
+      expect(said(rows()).slice(0, 4)).toEqual([
+        'Select web-01, HV-DC2-N02',
+        'Select web-01, HV-DC2-N03',
+        'Select db-01, HV-A',
+        'Select db-01, HV-B',
+      ]);
+
+      // A live update that brings a namesake renames, and leaves the pick alone.
+      host.columnState.set({ hidden: [] });
+      render();
+      const box = rows()[1].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      expect(box.checked).toBe(true);
+      host.rows.set([...host.rows().map((r) => ({ ...r })), make(6, { name: 'VM-05' })]);
+      render();
+      expect(said(rows()).slice(-2)).toEqual([
+        'Select VM-05, HV-DC2-N02',
+        'Select VM-05, HV-DC2-N03',
+      ]);
+      expect(rows()[1].querySelector('input[type="checkbox"]'), 'the same box').toBe(box);
+      expect(box.checked).toBe(true);
+      expect(host.selectedIds()).toEqual(['vm-2']);
+    });
+
+    it('rows no column tells apart are told apart by their place, in the grid’s words', () => {
+      const twin = (id: string): Vm => ({ ...make(1), id });
+      const { rows, render, host } = setup((h) => h.rows.set([twin('a'), make(2), twin('b')]));
+      // Columns they share add length, not a difference: none is read.
+      expect(said(rows())).toEqual(['Select VM-01, row 1', 'Select VM-02', 'Select VM-01, row 3']);
+      // The place is the row's place in the order shown.
+      host.columnState.set({ sortKey: 'host', sortDir: 'desc' });
+      render();
+      expect(said(rows())).toEqual(['Select VM-02', 'Select VM-01, row 2', 'Select VM-01, row 3']);
     });
   });
 

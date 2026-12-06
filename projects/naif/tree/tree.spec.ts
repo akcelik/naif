@@ -8,7 +8,7 @@ import { NaifTree } from './tree';
 import { NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
 import { NaifTreeId, NaifTreeNodeData } from './tree-model';
 import { NaifTreePanel } from './tree-panel';
-import { provideNaifTreeText } from './tree-text';
+import { NAIF_TREE_TEXT, NAIF_TREE_TEXT_EN, NaifTreeText, provideNaifTreeText } from './tree-text';
 
 const N = (
   id: string,
@@ -249,7 +249,10 @@ describe('NaifTree', () => {
       expect(ring.classList, 'the worst below: a watch VM, an unknown host → watch').toContain(
         'naif-tree__dot--warning',
       );
-      expect(nodes.querySelector('.naif-tree__sr')?.textContent).toBe(', issue inside');
+      expect(
+        nodes.querySelector('.naif-tree__sr')?.textContent,
+        'how many inside, then its count',
+      ).toBe(', 1 issue inside, 3');
       host.expanded.set(['DC2', 'DC2.TnD.CL.01', 'Nodes']);
       render();
       expect(item('Nodes').querySelector('.naif-tree__dot'), 'open: the rows say it').toBeNull();
@@ -287,7 +290,9 @@ describe('NaifTree', () => {
         'naif-tree__dot naif-tree__dot--warning',
         'naif-tree__dot naif-tree__dot--critical naif-tree__dot--ring',
       ]);
-      expect(host.querySelector('.naif-tree__sr')?.textContent).toBe(', Memory 74%, issue inside');
+      expect(host.querySelector('.naif-tree__sr')?.textContent).toBe(
+        ', Memory 74%, 1 issue inside',
+      );
       const worse = item('HV-DC2-N04');
       expect(
         worse.querySelectorAll('.naif-tree__dot'),
@@ -312,7 +317,99 @@ describe('NaifTree', () => {
       );
       const dot = item('CL').querySelector('.naif-tree__dot');
       expect(dot?.classList).toContain('naif-tree__dot--unknown');
-      expect(item('CL').querySelector('.naif-tree__sr')?.textContent).toBe(', unknown inside');
+      expect(item('CL').querySelector('.naif-tree__sr')?.textContent).toBe(', 2 unknown inside');
+    });
+
+    it('says how many are in trouble, or not known, under a closed branch', () => {
+      const { item } = setup((h) =>
+        h.nodes.set([
+          N('CL', 'cluster', {}, [
+            N('H1', 'host', { status: 'warning' }),
+            N('H2', 'host', {}, [
+              N('VM1', 'vm', { status: 'critical' }),
+              N('VM2', 'vm', { status: 'warning' }),
+              N('VM3', 'vm', { status: 'unknown' }),
+            ]),
+          ]),
+          N('ONE', 'host', {}, [N('VM4', 'vm', { status: 'unknown' })]),
+          N('LAZY', 'host', { hasChildren: true, rollup: { critical: 2, warning: 1 } }),
+          N('BOTH', 'host', { rollup: { warning: 2 } }, [N('VM5', 'vm', { status: 'warning' })]),
+          N('BLIND', 'host', { hasChildren: true, rollup: { unknown: 4 } }),
+        ]),
+      );
+      const said = (name: string) => item(name).querySelector('.naif-tree__sr')?.textContent;
+      expect(said('CL'), 'every one below, at any depth; unknown is not trouble').toBe(
+        ', 3 issues inside',
+      );
+      expect(said('ONE'), 'one').toBe(', 1 unknown inside');
+      expect(said('LAZY'), 'the rollup’s numbers, watch and critical together').toBe(
+        ', 3 issues inside',
+      );
+      expect(said('BOTH'), 'a rollup and the children tell of the same objects').toBe(
+        ', 2 issues inside',
+      );
+      expect(said('BLIND')).toBe(', 4 unknown inside');
+    });
+
+    it('says meta, tag and count after the states, in the order they are drawn', () => {
+      const { item, render, host } = setup((h) =>
+        h.nodes.set([
+          N(
+            'HV-01',
+            'host',
+            {
+              status: 'warning',
+              statusText: 'Memory 74%',
+              meta: 'Gen 2',
+              tag: { label: 'Reboot required', status: 'warning' },
+              count: 1039,
+            },
+            [N('VM-1', 'vm', { status: 'critical' })],
+          ),
+        ]),
+      );
+      const row = () => item('HV-01');
+      expect(row().querySelector('.naif-tree__signal')?.getAttribute('aria-hidden')).toBe('true');
+      expect(row().querySelector('.naif-tree__sr')?.textContent).toBe(
+        ', Memory 74%, 1 issue inside, Gen 2, Reboot required, 1,039',
+      );
+      host.expanded.set(['HV-01']);
+      render();
+      expect(
+        row().querySelector('.naif-tree__sr')?.textContent,
+        'open: no count, nothing inside to say',
+      ).toBe(', Memory 74%, Gen 2, Reboot required');
+    });
+
+    it('says each word once: a tag that repeats a state is not said again', () => {
+      const { item } = setup((h) =>
+        h.nodes.set([
+          N('VM-1', 'vm', { status: 'warning', tag: { label: 'Watch', status: 'warning' } }),
+          N('VM-2', 'vm', { power: 'off', meta: 'off' }),
+        ]),
+      );
+      expect(item('VM-1').querySelector('.naif-tree__sr')?.textContent).toBe(', Watch');
+      expect(item('VM-2').querySelector('.naif-tree__sr')?.textContent).toBe(', Off');
+    });
+
+    it('says the states in UIStruct’s order: reach, mode, power, then its state', () => {
+      const { item } = setup((h) =>
+        h.nodes.set([
+          N('VM-1', 'vm', { power: 'off', reach: 'unreachable' }),
+          N('HV-01', 'host', {
+            health: 'warning',
+            power: 'suspended',
+            mode: 'maintenance',
+            reach: 'stale',
+          }),
+        ]),
+      );
+      expect(item('VM-1').querySelector('.naif-tree__sr')?.textContent).toBe(
+        ', Not reachable, Off',
+      );
+      expect(item('HV-01').querySelector('.naif-tree__sr')?.textContent).toBe(
+        ', Not current, In maintenance, Suspended, Watch',
+      );
     });
 
     it('shows the count only while the branch is closed, as a number of the locale', () => {
@@ -334,11 +431,12 @@ describe('NaifTree', () => {
       expect(off.querySelector('.naif-tree__sr')?.textContent).toBe(', Off');
     });
 
-    it('shows meta on the right, always', () => {
+    it('shows meta on the right, always, and says it', () => {
       const { item, render, host } = setup();
       host.expanded.set(['DC2', 'DC2.TnD.CL.01', 'Networks']);
       render();
       expect(item('VS-Prod').querySelector('.naif-tree__meta')?.textContent).toBe('VLAN 210');
+      expect(item('VS-Prod').querySelector('.naif-tree__sr')?.textContent).toBe(', VLAN 210');
     });
   });
 
@@ -932,14 +1030,44 @@ describe('NaifTree', () => {
       ],
     });
     const rows = setup();
-    expect(rows.item('Nodes').querySelector('.naif-tree__sr')?.textContent).toBe(
-      ', içeride sorun var',
-    );
+    expect(
+      rows.item('Nodes').querySelector('.naif-tree__sr')?.textContent,
+      'its own word, given before there were counted words, as before',
+    ).toBe(', içeride sorun var, 3');
     const { el } = setup((h) => h.filter.set('zzz'));
     const none = el.querySelector('.naif-tree__none')!;
     expect(none.textContent).toContain('“zzz” ile eşleşen nesne yok.');
     expect(none.querySelector('button')?.textContent?.trim()).toBe('Filtreyi temizle');
     expect(none.getAttribute('lang')).toBe('tr');
+  });
+
+  it('says the counted words an app gives, over its own word', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideNaifTreeText({
+          issueInside: ', içeride sorun var',
+          issueInsideCount: (_count, n) => `, içeride ${n} sorun`,
+          unknownInsideCount: (_count, n) => `, içeride ${n} bilinmeyen`,
+        }),
+      ],
+    });
+    const { item } = setup((h) =>
+      h.nodes.set([N('CL', 'cluster', {}, [N('H1', 'host', { status: 'unknown' })])]),
+    );
+    expect(item('CL').querySelector('.naif-tree__sr')?.textContent).toBe(', içeride 1 bilinmeyen');
+    expect(setup().item('Nodes').querySelector('.naif-tree__sr')?.textContent).toBe(
+      ', içeride 1 sorun, 3',
+    );
+  });
+
+  it('says the old words where the app’s own words were written in full before the counted ones', () => {
+    const before: NaifTreeText = { ...NAIF_TREE_TEXT_EN };
+    delete before.issueInsideCount;
+    delete before.unknownInsideCount;
+    TestBed.configureTestingModule({ providers: [{ provide: NAIF_TREE_TEXT, useValue: before }] });
+    expect(setup().item('Nodes').querySelector('.naif-tree__sr')?.textContent).toBe(
+      ', issue inside, 3',
+    );
   });
 });
 
@@ -1320,6 +1448,9 @@ describe('NaifTree, written as UIStruct', () => {
     expect(later.getAttribute('aria-expanded'), 'hasChildren: a branch').toBe('false');
     expect(later.querySelector('.naif-tree__dot--critical.naif-tree__dot--ring')).not.toBeNull();
     expect(later.querySelector('naif-badge')!.textContent).toContain('new');
+    expect(later.querySelector('.naif-tree__sr')!.textContent, 'the rollup counted, the tag').toBe(
+      ', 2 issues inside, new',
+    );
   });
 
   it('framed is flush the other way round; maxHeight, density and stale', () => {

@@ -106,13 +106,40 @@ describe('NaifToastService', () => {
     expect(shown().length, 'closed by its ×').toBe(0);
   });
 
-  it('is a polite status; a critical one is an alert', () => {
-    toasts.success('Done');
+  it('is read through the announcer: politely, a critical one at once; no live region of its own (K-71)', () => {
+    const said = (p: string) =>
+      document.querySelector(`.naif-announcer[aria-live="${p}"]`)?.textContent ?? '';
+    toasts.show('Storage rescan completed', {
+      type: 'success',
+      object: 'DC2.TnD.VG.01',
+      description: '4.1 s',
+    });
+    render();
+    vi.advanceTimersByTime(60);
+    expect(said('polite')).toBe('Storage rescan completed, DC2.TnD.VG.01, 4.1 s');
     toasts.critical('Remediation failed');
     render();
-    const [critical, ok] = shown();
-    expect(ok.getAttribute('role')).toBe('status');
-    expect(critical.getAttribute('role')).toBe('alert');
+    vi.advanceTimersByTime(60);
+    expect(said('assertive')).toBe('Remediation failed');
+    for (const t of shown()) {
+      expect(t.hasAttribute('role'), 'read once, by the announcer').toBe(false);
+      expect(t.closest('[aria-live]'), 'in no live region').toBeNull();
+    }
+  });
+
+  it('a running job is not read; its result is, when update() ends it (§18)', () => {
+    const said = () =>
+      document.querySelector('.naif-announcer[aria-live="polite"]')?.textContent ?? '';
+    const id = toasts.show('Copying 3 files', { progress: 10 });
+    render();
+    vi.advanceTimersByTime(60);
+    expect(said(), 'not while it runs').toBe('');
+    toasts.update(id, { progress: 60 });
+    vi.advanceTimersByTime(60);
+    expect(said(), 'nor its percentages').toBe('');
+    toasts.update(id, { progress: undefined, type: 'success', message: 'Copied 3 files' });
+    vi.advanceTimersByTime(60);
+    expect(said()).toBe('Copied 3 files');
   });
 
   it('keeps success and info 6 s, warning 10 s, critical until closed', () => {

@@ -1877,7 +1877,7 @@ export interface NaifDatagridLabels {
     selected: string;
     selectAll: string;
     selectRow: string;
-    selectRowFor: (id: string) => string;
+    selectRowFor: (id: string, name: string) => string;
     selectAllInGroup: (group: string) => string;
     openDetail: string;
     toggleDetail: string;
@@ -7087,6 +7087,8 @@ export interface NaifTreeEntry {
     readonly depth: number;
     readonly lower: string;
     readonly worst: NaifTreeSeverity;
+    readonly issues: number;
+    readonly unknowns: number;
 }
 export interface NaifTreeIndex {
     readonly roots: readonly NaifTreeNodeData[];
@@ -7136,6 +7138,8 @@ export interface NaifTreeText {
     stateWords: NaifTreeStateWords;
     issueInside: string;
     unknownInside: string;
+    issueInsideCount?: (count: number, countText: string) => string;
+    unknownInsideCount?: (count: number, countText: string) => string;
     loading: string;
     actionsFor: (name: string) => string;
     reveal: string;

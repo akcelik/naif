@@ -247,6 +247,10 @@ describe('NaifWindow', () => {
     expect(max.getAttribute('aria-label')).toBe('Maximize');
     expect(close.getAttribute('aria-label')).toBe('Close');
     for (const c of controls()) expect(c.hasAttribute('title')).toBe(false);
+    expect(min.getAttribute('aria-description'), 'the hint is its description too (K-71)').toBe(
+      'Minimize — stays connected',
+    );
+    expect(max.hasAttribute('aria-description'), 'no hint: the tooltip is the name').toBe(false);
     max.click();
     settle();
     expect(host.max()).toBe(true);

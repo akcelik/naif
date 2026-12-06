@@ -79,6 +79,29 @@ describe('naifTreeIndex', () => {
     expect(index.entries.get('Storage')?.worst).toBe(0);
   });
 
+  it('counts what is in trouble and what is not known below each node', () => {
+    expect(index.entries.get('HV-DC2-N03')?.issues, 'a watch VM below').toBe(1);
+    expect(index.entries.get('Nodes')?.issues, 'the watch VM and the critical host').toBe(2);
+    expect(index.entries.get('DC2')?.issues, 'its own critical cluster too').toBe(4);
+    expect(index.entries.get('HV-DC2-N05')?.issues, 'its own state is not "below"').toBe(0);
+    expect(index.entries.get('DC1')?.issues).toBe(0);
+    const counted = naifTreeIndex([
+      N('CL', 'cluster', {}, [
+        N('H1', 'host', { status: 'unknown' }, [N('V1', 'vm', { status: 'unknown' })]),
+        N('H2', 'host', { rollup: { warning: 1, unknown: 3 } }, [
+          N('V2', 'vm', { status: 'warning' }),
+        ]),
+        N('H3', 'host', { hasChildren: true, rollup: { critical: 2, warning: 1 } }),
+      ]),
+    ]);
+    const at = (id: string) => counted.entries.get(id)!;
+    expect(at('H2').issues, 'a rollup and the children tell of the same objects').toBe(1);
+    expect(at('H2').unknowns, 'the larger of the two').toBe(3);
+    expect(at('H3').issues, 'watch and critical together').toBe(3);
+    expect(at('CL').issues, 'H2’s and H3’s').toBe(4);
+    expect(at('CL').unknowns, 'H1, V1 and H2’s three').toBe(5);
+  });
+
   it('draws a repeated id once and says so', () => {
     const twice = naifTreeIndex([N('a', 'vm'), N('a', 'vm', { label: 'again' })]);
     expect(twice.duplicates).toEqual(['a']);
