@@ -58,8 +58,11 @@ export interface NaifTreeRollup {
  *   a short word on the right, always shown ("VLAN 210"); `tag` a badge.
  * - `hasChildren` with no `children` yet: a branch whose children are not
  *   read (D-5). Opening it asks for them with the tree's `(loadChildren)`,
- *   and "Loading…" stands in their place; `children: []` makes it a leaf.
- *   `loading` says they are being read.
+ *   and "Loading…" stands in their place; `children: []` without
+ *   `hasChildren` makes it a leaf. `loading` says they are being read.
+ *   While `hasChildren` stays true the node is a branch even with
+ *   `children: []`, as in UIStruct (K-69): it opens, empty, and
+ *   "Loading…" stands under it only while `loading`.
  * - `active` makes the node the selected one; `expanded` opens it when the
  *   tree first meets it; `data` is the app's, handed back with the node.
  */
@@ -354,7 +357,7 @@ export function naifTreeRows(
       const entry = entries.get(id)!;
       const last = i === shown.length - 1;
       const pending = naifTreePending(node);
-      const branch = !!node.children?.length || pending;
+      const branch = !!node.children?.length || !!node.hasChildren;
       const forced =
         !!q && !pending && branch && node.children!.some((c) => keep.has(naifTreeKey(c)));
       const open = q ? forced : branch && expanded.has(id);

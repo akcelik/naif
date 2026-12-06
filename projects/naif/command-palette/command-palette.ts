@@ -182,9 +182,12 @@ let nextId = 0;
   template: `@if (!native && open() && !inline()) {
       <div class="naif-command-palette__scrim" data-naif-scrim aria-hidden="true"></div>
     }
+    <!-- naif-cmdp, naif-cmdp__*: UIStruct's classes for the same panel and
+         row parts, hooks for the apps written on it (K-69); no style reads
+         them. -->
     <dialog
       #panel
-      class="naif-layer naif-command-palette"
+      class="naif-layer naif-command-palette naif-cmdp"
       [class.naif-command-palette--inline]="inline()"
       [class.naif-layer--inline]="inline()"
       [attr.open]="inline() ? '' : null"
@@ -274,15 +277,21 @@ let nextId = 0;
                       }
                       @if (row.item.badge; as badge) {
                         @if (statusOf(badge.status); as state) {
-                          <naif-badge class="naif-command-palette__badge" [status]="state">{{
-                            badge.label
-                          }}</naif-badge>
+                          <naif-badge
+                            class="naif-command-palette__badge naif-cmdp__badge"
+                            [status]="state"
+                            >{{ badge.label }}</naif-badge
+                          >
                         } @else {
-                          <naif-tag class="naif-command-palette__badge">{{ badge.label }}</naif-tag>
+                          <naif-tag class="naif-command-palette__badge naif-cmdp__badge">{{
+                            badge.label
+                          }}</naif-tag>
                         }
                       }
                       @if (row.item.group) {
-                        <span class="naif-command-palette__group-tag">{{ row.item.group }}</span>
+                        <span class="naif-command-palette__group-tag naif-cmdp__group">{{
+                          row.item.group
+                        }}</span>
                       }
                     </div>
                   }

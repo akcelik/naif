@@ -101,6 +101,11 @@ describe('NaifSectionMenu', () => {
     expect(current.length).toBe(1);
     expect(current[0].classList).toContain('naif-section-menu__item--active');
     expect(current[0].textContent).toContain('Virtual machines');
+    expect(
+      lines(el).every((l) => l.classList.contains('naif-sm__item')),
+      'UIStruct’s class on every line, a hook (K-69)',
+    ).toBe(true);
+    expect(el.querySelectorAll('.naif-sm__item--active')).toEqual(current);
     let picked: NaifMenuLink | undefined;
     f.componentInstance.select.subscribe((i) => (picked = i));
     lines(el)[0].click();

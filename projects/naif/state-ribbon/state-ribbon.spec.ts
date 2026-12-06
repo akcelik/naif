@@ -106,4 +106,17 @@ describe('NaifStateRibbon, UIStruct’s names', () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).getAttribute('data-status')).toBe('critical');
   });
+
+  it('carries UIStruct’s class and its tone, drawing nothing (K-69)', () => {
+    const fixture = TestBed.createComponent(NaifStateRibbon);
+    fixture.componentRef.setInput('tone', 'critical');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.classList).toContain('naif-ribbon');
+    expect(el.classList).toContain('naif-ribbon--critical');
+    fixture.componentRef.setInput('tone', 'accent');
+    fixture.detectChanges();
+    expect(el.classList).toContain('naif-ribbon--accent');
+    expect(el.classList).not.toContain('naif-ribbon--critical');
+  });
 });

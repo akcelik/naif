@@ -102,11 +102,18 @@ const MARK: Record<NaifStatus, NaifStatus | null> = {
     <span class="naif-state-ribbon__said" aria-live="polite">{{ said() }}</span>
   `,
   host: {
-    class: 'naif-state-ribbon',
+    class: 'naif-state-ribbon naif-ribbon',
     role: 'group',
     '[attr.aria-label]': 'label() || words.systemState',
     '[attr.data-status]': 'statusWord()',
     '[class.naif-state-ribbon--full]': "align() === 'full'",
+    // `naif-ribbon` and its tones: UIStruct's classes for the same strip
+    // and its status, hooks for the apps written on it (K-69); no style
+    // reads them.
+    '[class.naif-ribbon--accent]': "statusWord() === 'accent'",
+    '[class.naif-ribbon--success]': "statusWord() === 'success'",
+    '[class.naif-ribbon--warning]': "statusWord() === 'warning'",
+    '[class.naif-ribbon--critical]': "statusWord() === 'critical'",
   },
   styles: [
     `

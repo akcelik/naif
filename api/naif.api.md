@@ -7192,6 +7192,9 @@ interface Drawn {
         hit: string;
         after: string;
     } | null;
+    reach: NaifTreeReach;
+    rollup: 'warning' | 'critical' | null;
+    badge: 'warning' | 'critical' | 'unknown' | null;
 }
 @Component
   selector: "naif-tree"
@@ -7229,7 +7232,7 @@ interface Drawn {
   output nodeMenuSelect
   output retry
   content *
-export declare class NaifTree {
+export declare class NaifTree implements AfterContentChecked {
     readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNodeData[] | null>;
     readonly expandedIds: import("@angular/core").ModelSignal<string[] | null>;
     readonly expandedChange: import("@angular/core").OutputEmitterRef<string[]>;
@@ -7270,6 +7273,7 @@ export declare class NaifTree {
     }): boolean;
     collapseAll(): void;
     expandAll(): void;
+    ngAfterContentChecked(): void;
 }
 @Component
   selector: "naif-tree-node"

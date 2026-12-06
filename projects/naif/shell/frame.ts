@@ -106,7 +106,7 @@ export class NaifHeaderAction {
   ],
   template: `<button
       naif-button
-      class="naif-header__toggle"
+      class="naif-header__toggle naif-header__drawer-toggle"
       variant="flat"
       icon="menu"
       iconOnly
@@ -171,7 +171,15 @@ export class NaifHeaderAction {
         }
       </span>
     }`,
-  host: { class: 'naif-header', role: 'banner' },
+  host: {
+    class: 'naif-header',
+    role: 'banner',
+    // UIStruct's class and property for the product's line under the
+    // header: hooks for the apps written on it (K-69); nothing reads them,
+    // as the colour is not drawn.
+    '[class.naif-header--accent]': '!!railColor()',
+    '[style.--naif-header-accent]': 'railColor()',
+  },
   styles: [
     `
       .naif-header {
@@ -262,6 +270,10 @@ export class NaifHeader {
     (this.service ?? { mobileNavOpen: this.local }).mobileNavOpen(),
   );
   protected readonly toggleLabel = computed(() => this.drawerToggleAriaLabel() || this.text.menu);
+  /** UIStruct's line colour: a ribbon's tone, else the product's accent. */
+  protected readonly railColor = computed(
+    () => (this.service?.railTone() ?? this.accent()) || null,
+  );
   protected readonly moreLabel = computed(() => this.overflowLabel() || this.text.more);
 
   constructor() {
@@ -319,7 +331,7 @@ export class NaifHeader {
   template: `@if (closeButton()) {
       <button
         naif-button
-        class="naif-vertical-nav__close"
+        class="naif-vertical-nav__close naif-vnav__close"
         variant="flat"
         icon="close"
         iconOnly
@@ -524,6 +536,8 @@ export interface NaifRailItem {
       }
     </ng-template>
     <ng-template #row let-item>
+      <!-- Icons alone, the label is not drawn, so it names the line: UIStruct
+           named it with title, which Naif does not write (K-13). -->
       @if (routes().has(item) && !item.disabled) {
         <a
           class="naif-rail__item"
@@ -531,7 +545,8 @@ export interface NaifRailItem {
           [queryParams]="routes().get(item)!.queryParams"
           [fragment]="routes().get(item)!.fragment"
           [attr.aria-current]="isActive(item) ? 'page' : null"
-          [naifTooltip]="collapsed() ? item.label : ''"
+          [attr.aria-label]="iconsAlone() ? item.label : null"
+          [naifTooltip]="iconsAlone() ? item.label : ''"
           (click)="pick(item, $event)"
         >
           <ng-container *ngTemplateOutlet="content; context: { $implicit: item }" />
@@ -541,7 +556,8 @@ export interface NaifRailItem {
           class="naif-rail__item"
           [attr.href]="item.href"
           [attr.aria-current]="item.id === activeId() ? 'page' : null"
-          [naifTooltip]="collapsed() ? item.label : ''"
+          [attr.aria-label]="iconsAlone() ? item.label : null"
+          [naifTooltip]="iconsAlone() ? item.label : ''"
           (click)="pick(item, $event)"
         >
           <ng-container *ngTemplateOutlet="content; context: { $implicit: item }" />
@@ -552,7 +568,8 @@ export interface NaifRailItem {
           class="naif-rail__item"
           [attr.aria-disabled]="item.disabled ? 'true' : null"
           [attr.aria-current]="item.id === activeId() ? 'page' : null"
-          [naifTooltip]="collapsed() ? item.label : ''"
+          [attr.aria-label]="iconsAlone() ? item.label : null"
+          [naifTooltip]="iconsAlone() ? item.label : ''"
           (click)="pick(item, $event)"
         >
           <ng-container *ngTemplateOutlet="content; context: { $implicit: item }" />
@@ -789,10 +806,22 @@ export class NaifRail {
     return out;
   });
 
+  /** The shell whose rail column this rail takes; none inside a vertical nav. */
+  private readonly column: NaifShell | null;
+  /**
+   * Icons alone: collapsed, or in the shell's column under 720, where the
+   * shell draws its icons alone in the drawer.
+   */
+  protected readonly iconsAlone = computed(
+    () => this.collapsed() || this.column?.tier() === 'narrow',
+  );
+
   constructor() {
     // A rail written straight into the shell takes the rail's column; one
     // inside a vertical nav is part of that.
-    takeRegion('rail', !inject(NaifVerticalNav, { optional: true }));
+    const own = !inject(NaifVerticalNav, { optional: true });
+    const shell = takeRegion('rail', own);
+    this.column = own ? shell : null;
     this.router?.events.pipe(takeUntilDestroyed()).subscribe((e: unknown) => {
       if (e instanceof NavigationEnd) this.navTick.update((n) => n + 1);
     });

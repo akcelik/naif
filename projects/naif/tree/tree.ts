@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -170,6 +171,12 @@ interface Drawn {
   count: string | null;
   /** The name around the filter's match. */
   parts: { before: string; hit: string; after: string } | null;
+  /** The node's reach, for UIStruct's row classes (K-69): hooks, nothing draws them. */
+  reach: NaifTreeReach;
+  /** The ring that says what is worse under a closed branch: UIStruct's rollup (K-69). */
+  rollup: 'warning' | 'critical' | null;
+  /** The node's own state as its dot draws it: UIStruct's icon badge (K-69). */
+  badge: 'warning' | 'critical' | 'unknown' | null;
 }
 
 /**
@@ -271,7 +278,7 @@ interface Drawn {
         [class.naif-tree__scroll--keys]="keys()"
         role="tree"
         tabindex="0"
-        [attr.aria-label]="ariaLabel() || ariaLabelAttribute() || null"
+        [attr.aria-label]="ariaLabel() || ariaLabelAttribute() || boundLabel() || null"
         [attr.aria-description]="stale() || null"
         [attr.aria-activedescendant]="activeDom()"
         (keydown)="onKeydown($event)"
@@ -289,11 +296,19 @@ interface Drawn {
       >
         <div #sizer class="naif-tree__rows" [style.height.px]="rows().length * rowHeight()">
           @for (d of drawn(); track d.row.id) {
+            <!-- naif-tnode__*: UIStruct's classes for the same parts, hooks
+                 for the apps written on it (K-69); no style reads them. -->
             <div
-              class="naif-tree__row"
+              class="naif-tree__row naif-tnode__row"
               role="treeitem"
               [id]="d.dom"
               [attr.data-naif-id]="d.row.id"
+              [attr.data-node-id]="d.row.id"
+              [class.naif-tnode__row--stale]="d.reach === 'stale' || !!stale()"
+              [class.naif-tnode__row--unreachable]="
+                d.reach === 'unreachable' || d.reach === 'orphaned'
+              "
+              [class.naif-tnode__row--orphaned]="d.reach === 'orphaned'"
               [style.top.px]="d.top"
               [class.naif-tree__row--group]="d.group"
               [class.naif-tree__row--off]="d.receded"
@@ -319,7 +334,12 @@ interface Drawn {
                   [class.naif-tree__guide--leaf]="$last && !d.row.branch"
                 ></span>
               }
-              <span class="naif-tree__twist" [class.naif-tree__twist--on]="d.row.branch">
+              <span
+                class="naif-tree__twist"
+                [class.naif-tree__twist--on]="d.row.branch"
+                [class.naif-tnode__chevron]="d.row.branch"
+                [class.naif-tnode__chevron--open]="d.row.branch && d.row.open"
+              >
                 @if (d.row.branch) {
                   <naif-icon name="chev-r" [size]="12" />
                 }
@@ -329,7 +349,7 @@ interface Drawn {
               }
               @if (d.parts; as p) {
                 <span
-                  class="naif-tree__name"
+                  class="naif-tree__name naif-tnode__label"
                   dir="auto"
                   [class.naif-tree__name--mono]="d.mono"
                   [attr.lang]="d.group ? text.lang : null"
@@ -340,7 +360,7 @@ interface Drawn {
                 >
               } @else {
                 <span
-                  class="naif-tree__name"
+                  class="naif-tree__name naif-tnode__label"
                   dir="auto"
                   [class.naif-tree__name--mono]="d.mono"
                   [attr.lang]="d.group ? text.lang : null"
@@ -356,8 +376,10 @@ interface Drawn {
                 <span class="naif-tree__signal" aria-hidden="true">
                   @if (d.mode) {
                     <naif-icon
-                      class="naif-tree__mode"
+                      class="naif-tree__mode naif-icon__mode"
                       [class.naif-tree__mode--entering]="d.mode === 'entering'"
+                      [class.naif-icon__mode--maintenance]="d.mode === 'maintenance'"
+                      [class.naif-icon__mode--maintenanceEntering]="d.mode === 'entering'"
                       name="maintenance"
                       [size]="12"
                     />
@@ -366,15 +388,26 @@ interface Drawn {
                     <span
                       class="naif-tree__dot naif-tree__dot--{{ d.mark }}"
                       [class.naif-tree__dot--ring]="d.ring"
+                      [class.naif-icon__badge]="!!d.badge"
+                      [class.naif-icon__badge--warning]="d.badge === 'warning'"
+                      [class.naif-icon__badge--critical]="d.badge === 'critical'"
+                      [class.naif-icon__badge--unknown]="d.badge === 'unknown'"
+                      [class.naif-tnode__rollup]="d.ring && !!d.rollup"
+                      [class.naif-tnode__rollup--warning]="d.ring && d.rollup === 'warning'"
+                      [class.naif-tnode__rollup--critical]="d.ring && d.rollup === 'critical'"
                     ></span>
                   }
                   @if (d.inside) {
                     <span
-                      class="naif-tree__dot naif-tree__dot--{{ d.inside }} naif-tree__dot--ring"
+                      class="naif-tree__dot naif-tree__dot--{{
+                        d.inside
+                      }} naif-tree__dot--ring naif-tnode__rollup"
+                      [class.naif-tnode__rollup--warning]="d.inside === 'warning'"
+                      [class.naif-tnode__rollup--critical]="d.inside === 'critical'"
                     ></span>
                   }
                   @if (d.row.node.meta) {
-                    <span class="naif-tree__meta">{{ d.row.node.meta }}</span>
+                    <span class="naif-tree__meta naif-tnode__meta">{{ d.row.node.meta }}</span>
                   }
                   @if (d.tag; as t) {
                     <naif-badge [status]="t.status">{{ t.label }}</naif-badge>
@@ -456,7 +489,6 @@ interface Drawn {
     '[class.naif-tree--stale]': '!!stale()',
     '[attr.data-naif-density]': 'density()',
     '[style.max-height.px]': 'maxHeight()',
-    '[attr.aria-label]': 'null',
   },
   styles: [
     `
@@ -855,7 +887,7 @@ interface Drawn {
     `,
   ],
 })
-export class NaifTree {
+export class NaifTree implements AfterContentChecked {
   private static next = 0;
   private readonly uid = `naif-tree-${NaifTree.next++}`;
   private readonly doc = inject(DOCUMENT);
@@ -892,6 +924,13 @@ export class NaifTree {
     // eslint-disable-next-line @angular-eslint/no-input-rename -- the native attribute's own name
     alias: 'aria-label',
   });
+  /**
+   * A name bound as `[attr.aria-label]` on the tree's element. UIStruct's
+   * tree element is its `role="tree"`, so its apps name it there; here the
+   * tree is an element inside, so the name moves to it and leaves the host,
+   * where it would name nothing (K-69).
+   */
+  protected readonly boundLabel = signal<string | null>(null);
   /**
    * `comfortable` or `compact`, written as `data-naif-density`; unset
    * follows the page. The rows stay 30 px in both (spec §14).
@@ -1294,6 +1333,9 @@ export class NaifTree {
               after: node.label.slice(m[1]),
             }
           : null,
+        reach: node.reach ?? 'ok',
+        rollup: inside ?? (ring && (mark === 'warning' || mark === 'critical') ? mark : null),
+        badge: own ? mark : null,
       };
     });
   });
@@ -1454,7 +1496,7 @@ export class NaifTree {
   toggleNode(node: NaifTreeNodeData): void {
     const id = naifTreeKey(node);
     const known = this.index().entries.get(id)?.node;
-    if (!known || !(known.children?.length || naifTreePending(known))) return;
+    if (!known || !(known.children?.length || known.hasChildren)) return;
     const open = new Set(this.open());
     const expanded = !open.has(id);
     if (expanded) open.add(id);
@@ -1480,6 +1522,18 @@ export class NaifTree {
     const all = new Set<NaifTreeId>();
     for (const [id, entry] of this.index().entries) if (entry.node.children?.length) all.add(id);
     this.setOpen(all);
+  }
+
+  /**
+   * A name bound on the tree's element is read once the page has written it
+   * — content hooks run after the page's bindings, on the server too — and
+   * moves to the `role="tree"`.
+   */
+  ngAfterContentChecked(): void {
+    const label = this.host.getAttribute('aria-label');
+    if (label === null) return;
+    this.host.removeAttribute('aria-label');
+    this.boundLabel.set(label);
   }
 
   // ── events ──
@@ -1509,6 +1563,11 @@ export class NaifTree {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rows = this.rows();
     if (!rows.length) return;
+    // The focus stays on the tree, so a key comes from it; one sent from a
+    // row — by a script, or from a control in a row's trailing slot — is
+    // that row's, as it was in UIStruct's tree, where each row took focus.
+    const from = this.rowOf(event.target);
+    if (from && from.id !== this.active()?.id) this.activeId.set(from.id);
     const row = this.active();
     // Shift+F10 or the Menu key: the active object's menu (D-5).
     if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu') {

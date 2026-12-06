@@ -760,12 +760,14 @@ export class NaifWindowDockItem {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   imports: [NaifButton, NaifTooltip, NgTemplateOutlet],
+  // naif-windock__*: UIStruct's classes for the same chip and controls,
+  // hooks for the apps written on it (K-69); no style reads them.
   template: `@for (w of service.minimized(); track w) {
-    <span class="naif-window-dock__chip">
+    <span class="naif-window-dock__chip naif-windock__chip">
       <button
         naif-button
         size="sm"
-        class="naif-window-dock__open"
+        class="naif-window-dock__open naif-windock__open"
         [attr.aria-label]="restoreText(w)"
         (click)="onRestore(w)"
       >
@@ -784,7 +786,7 @@ export class NaifWindowDockItem {}
         size="sm"
         iconOnly
         icon="close"
-        class="naif-window-dock__close"
+        class="naif-window-dock__close naif-windock__close"
         [attr.aria-label]="closeText(w.shownTitle())"
         [naifTooltip]="closeText(w.shownTitle())"
         (click)="w.close()"
