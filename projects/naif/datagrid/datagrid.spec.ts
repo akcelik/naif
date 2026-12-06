@@ -809,8 +809,23 @@ describe('NaifDatagrid', () => {
       const { th, render, host } = setup();
       host.columnState.set({ sortKey: 'vcpu', sortDir: 'desc' });
       render();
-      const parts = [...th('vCPU').querySelectorAll('button > span')].map((s) => s.textContent);
-      expect(parts).toEqual(['↓', 'vCPU']);
+      const parts = [...th('vCPU').querySelectorAll('button > span')].map(
+        (s) => s.getAttribute('data-dir') ?? s.textContent,
+      );
+      expect(parts).toEqual(['desc', 'vCPU']);
+    });
+
+    it('a sorted head reads as its label alone: the stylesheet draws the arrow (K-69)', () => {
+      const { th, render, host } = setup();
+      host.columnState.set({ sortKey: 'name', sortDir: 'asc' });
+      render();
+      const sort = th('Name').querySelector<HTMLButtonElement>('.naif-dg__hd > .naif-dg__sortbtn')!;
+      expect(sort.textContent?.trim()).toBe('Name');
+      expect(sort.querySelector('.naif-datagrid__arrow')?.getAttribute('data-dir')).toBe('asc');
+      expect(
+        th('Host').querySelector('.naif-datagrid__arrow')?.getAttribute('data-dir'),
+        'no arrow where the order is not',
+      ).toBeNull();
     });
 
     it('sorts by sortValue, or by the comparator over it', () => {
@@ -2248,16 +2263,33 @@ describe('NaifDatagrid', () => {
       expect(vcpu.querySelector('input')).toBeNull();
     });
 
-    it('a select editor commits the option chosen', () => {
+    it('a select editor is the library’s select: choosing an option commits it (K-69)', () => {
       const { grid, render, host } = feature((h) => h.columns.set(editable));
       const state = cell(grid, 0, 1);
       state.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
       render();
-      const select = state.querySelector<HTMLSelectElement>('select')!;
-      select.value = '1';
-      select.dispatchEvent(new Event('change'));
+      const select = state.querySelector<HTMLElement>('naif-select')!;
+      const trigger = select.querySelector<HTMLButtonElement>('button[role="combobox"]')!;
+      expect(trigger.getAttribute('aria-label')).toBe('Edit: State');
+      expect(document.activeElement, 'the focus goes to it').toBe(trigger);
+      const options = [...select.querySelectorAll<HTMLElement>('[role="option"]')];
+      expect(options.map((o) => o.textContent?.trim())).toEqual(['Running', 'Stopped']);
+      options[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
       render();
       expect(host.edits[0]).toMatchObject({ value: 'Off', typedValue: 'Off', previous: 'Running' });
+      expect(state.querySelector('naif-select'), 'closed').toBeNull();
+    });
+
+    it('a select editor closes on Esc without a commit', () => {
+      const { grid, render, host } = feature((h) => h.columns.set(editable));
+      const state = cell(grid, 0, 1);
+      state.focus();
+      key(state, 'Enter');
+      render();
+      key(state.querySelector('button[role="combobox"]')!, 'Escape');
+      render();
+      expect(host.edits).toHaveLength(0);
+      expect(state.querySelector('naif-select')).toBeNull();
     });
 
     it('the arrows move between editable cells', () => {
@@ -2372,6 +2404,66 @@ describe('NaifDatagrid', () => {
       expect(names()).toEqual(['VM-01', 'VM-02', 'VM-04', 'VM-05']);
       expect(document.activeElement, 'not <body>').toBe(rows()[2]);
       expect(rows()[2].getAttribute('tabindex')).toBe('0');
+    });
+  });
+
+  describe('UIStruct’s class names, as second classes (K-69)', () => {
+    const is = (el: Element | null | undefined, naif: string) =>
+      expect(el?.classList.contains(naif), `${el?.className} is ${naif}`).toBe(true);
+
+    it('ride on the table, its layout, its heads, cells and footer', () => {
+      const { grid, render, host } = setup((h) => h.pageSize.set(2));
+      is(grid.querySelector('table.naif-dg'), 'naif-datagrid__table');
+      is(grid.querySelector('.naif-dg__layout'), 'naif-datagrid__layout');
+      is(grid.querySelector('.naif-dg__layout > .naif-dg__scroll'), 'naif-datagrid__list');
+      is(grid.querySelector('.naif-dg__actions'), 'naif-datagrid__tools');
+      const sorts = [...grid.querySelectorAll('th .naif-dg__hd > button.naif-dg__sortbtn')];
+      expect(sorts.map((b) => b.textContent?.trim())).toEqual(['Name', 'Host', 'vCPU', 'CPU']);
+      const checks = [...grid.querySelectorAll('.naif-datagrid__check')];
+      expect(checks.length, 'the head’s and each row’s').toBe(3);
+      for (const check of checks) is(check, 'naif-dg__sel');
+      for (const sub of grid.querySelectorAll('.naif-datagrid__sub')) is(sub, 'naif-dg__celldesc');
+      is(grid.querySelector('.naif-dg__foot'), 'naif-datagrid__footer');
+      expect(grid.querySelector('.naif-dg__foot .naif-dg__count')?.textContent).toContain('of 5');
+      expect(grid.querySelector('.naif-dg__count-sel'), 'nothing chosen').toBeNull();
+      host.selectedIds.set(['vm-1']);
+      render();
+      is(grid.querySelector('.naif-dg__count-sel'), 'naif-datagrid__count');
+    });
+
+    it('ride on the detail button and the pane', () => {
+      const { grid, rows, render, host } = feature((h) => h.pane.set(true));
+      const open = rows()[1].querySelector('.naif-dg__detailbtn');
+      is(open, 'naif-datagrid__detail-button');
+      (open as HTMLButtonElement).click();
+      render();
+      expect(host.activeRowId()).toBe('vm-2');
+      const pane = grid.querySelector('.naif-dg__layout > .naif-dg__pane');
+      is(pane, 'naif-datagrid__pane');
+      expect(pane?.querySelector('.naif-dg__pane-title')?.textContent?.trim()).toBe('VM-02');
+      expect(pane?.querySelector('.naif-dg__pane-meta .pane-meta')).not.toBeNull();
+      is(pane?.querySelector('.naif-dg__pane-close'), 'naif-datagrid__pane-close');
+    });
+
+    it('ride on group rows, and on the button that loads more', () => {
+      const { grid } = feature((h) => {
+        h.grouping.set({ by: 'state', groups: [{ value: 'Off', label: 'Stopped', note: 'Look' }] });
+        h.paging.set({ mode: 'more', hasMore: true });
+      });
+      const groups = [...grid.querySelectorAll('tr.naif-dg__grouprow')];
+      expect(groups).toHaveLength(2);
+      for (const g of groups) is(g, 'naif-datagrid__group');
+      expect(groups[0].querySelector('.naif-dg__grouplabel')?.textContent?.trim()).toBe('Stopped');
+      expect(groups[0].querySelector('.naif-dg__groupcount')).not.toBeNull();
+      expect(groups[0].querySelector('.naif-dg__groupnote')?.textContent).toBe('Look');
+      is(grid.querySelector('.naif-dg__foot button.naif-dg__more'), 'naif-datagrid__more');
+      expect(grid.querySelector('.naif-dg__count')?.textContent).toContain('5');
+    });
+
+    it('name the quick filter a searchbox, as UIStruct’s is', () => {
+      const { grid } = setup();
+      const search = grid.querySelector('input[type="search"]');
+      expect(search?.getAttribute('role')).toBe('searchbox');
     });
   });
 });
