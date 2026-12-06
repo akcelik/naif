@@ -175,7 +175,7 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | UIStruct'ta | Naif'te | Sebep |
 | --- | --- | --- |
 | datagrid'in ilk kolonu `td` | `th scope="row"`; `td` sayan seçiciler bir eksik sayar, `tr > :nth-child(n)` kullanılır | K-18: ekran okuyucu her hücrede satırın adını duyar |
-| datagrid alt bilgisi "N rows" | sayfalıda "1–8 of 214"; sayfasız grid'in alt bilgisi yoktur, eşitleme ve kolon araçları araç çubuğundadır | §12 |
+| datagrid alt bilgisi "N rows" | tek sayfada aynı ("2 rows"); birden çok sayfada "1–8 of 214"; sayfasız grid'in alt bilgisi yoktur, eşitleme ve kolon araçları araç çubuğundadır | §12 |
 | datagrid seçim kutusu "Select row <id>" | "Select <ad>" | §12 |
 | datagrid "load more" yüklenirken `disabled` | `aria-busy`, odak yerinde kalır | K-13 |
 | datagrid `editor: 'number'` | native `input type=number` | `naif-number` bir form bağı ister |

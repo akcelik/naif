@@ -1374,6 +1374,7 @@ Prova bir adım ileri götürüldü. UIStruct üzerine yazılmış bir uygulama 
     - `editor: 'select'`, kütüphanenin select'ini açar.
     - Sıralanmış başlık yalnız kendi adını okur. Ok stille çizilir.
     - Hızlı filtreler `role="searchbox"` taşır; searchbox ve filter-bar da öyle.
+    - Tek sayfaya sığan sayfalı grid'in alt bilgisi sayıyı adıyla söyler ("2 rows"), aralığı değil: "1–2 of 2" aynı şeyi iki kez söyler. Birden çok sayfada aralık kalır (§12); sayfa düğmeleri yerinde durur.
   - Ağaç:
     - Öğesine `[attr.aria-label]` ile bağlanan ad `role="tree"`'ye taşınır.
     - `hasChildren: true` iken `children: []` dal kalır.
@@ -1384,12 +1385,12 @@ Prova bir adım ileri götürüldü. UIStruct üzerine yazılmış bir uygulama 
     - Yalnız ikonlarla çizilen ray, satırlarını etiketleriyle adlandırır (`aria-label` ve tooltip). Bu, ray daraltıldığında da, 720'nin altında kabuğun kolonunda da geçerlidir. UIStruct bunu `title` ile yapıyordu (K-13).
   - Ürün değiştiricide satırın durumu bir durum noktası ve sözdür.
   - File, alan dışında kendi istemiyle adlandırılır.
-  - Metric-tile'ın sözleri arasında görünmez bir boşluk vardır; bütün metni "Etiket 1" diye okunur.
+  - Metric-tile'ın sözleri arasında, description-list'te de terimle değeri arasında görünmez bir boşluk vardır; metin bütün okunur ("Etiket 1", "Where Gold-01"). Flex ve grid düzeni bu boşluğu çizmez.
   - Form kontrolleri yok olduktan sonra formun yazdığı değeri bırakır (Angular'ın NG0953'ü).
 - **Naif'inki kaldı, uygulama uyarlar:** bağlayıcı kurallardan gelenler. Geçiş belgesinin 6. bölümünde tek tek yazılı.
   - Datagrid:
     - İlk kolon satır başlığıdır (`th scope="row"`, K-18). Ekran okuyucu her hücrede satırın adını da duyar; yalnız uyum için geri alınmaz.
-    - Sayfalı grid'in alt bilgisi aralığı söyler; sayfasız grid'in alt bilgisi yoktur (§12).
+    - Birden çok sayfalı grid'in alt bilgisi aralığı söyler; sayfasız grid'in alt bilgisi yoktur (§12).
     - Seçim kutusu satırın adını söyler (§12).
   - Gerekçeli pasiflik `aria-disabled` ve Naif tooltip'iyle verilir, `disabled` ve `title` ile değil (K-13).
   - Ağaç:

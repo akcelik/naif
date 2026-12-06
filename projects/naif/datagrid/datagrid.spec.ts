@@ -1025,6 +1025,18 @@ describe('NaifDatagrid', () => {
   });
 
   describe('pages', () => {
+    it('says its count, not a range, while everything fits on one page (K-69)', () => {
+      const { grid, render, host } = setup((h) => h.pageSize.set(10));
+      const footer = () =>
+        grid.querySelector('.naif-datagrid__footer')!.textContent!.replace(/\s+/g, ' ');
+      expect(footer()).toContain('5 rows');
+      expect(footer()).not.toContain('of 5');
+      expect(footer(), 'the pager stays').toContain('1 / 1');
+      host.pageSize.set(2);
+      render();
+      expect(footer()).toContain('1–2 of 5');
+    });
+
     it('shows a page, its range and the pages in the footer; prev and next move', () => {
       const { grid, names, render, host, button } = setup((h) => h.pageSize.set(2));
       const footer = () =>

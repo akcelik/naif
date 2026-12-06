@@ -1131,7 +1131,9 @@ let nextGrid = 0;
             <span class="naif-dg__count">{{
               L().showing(rows().length, moreTotal() ?? undefined)
             }}</span>
-          } @else if (paged() && !(loading() && firstLoad())) {
+          } @else if (paged() && pageCount() > 1 && !(loading() && firstLoad())) {
+            <!-- One page says its count, as UIStruct's footer did: "1–2 of 2"
+                 says the same thing twice (K-69). -->
             <span class="naif-dg__count"
               ><span class="naif-datagrid__range" dir="ltr">{{ range() }}</span
               >{{ L().rangeOf(number(count())) }}</span

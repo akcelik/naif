@@ -129,6 +129,9 @@ export class NaifDescActions {}
       }
       <span class="naif-desc__label-text">{{ label() }}</span>
     </dt>
+    <!-- A space between the term and its value, for the text read whole
+         ("Where Gold-01"), as UIStruct's was (K-69); a flex row draws none. -->
+    &ngsp;
     <dd class="naif-desc__value">
       <ng-template #value><ng-content /></ng-template>
       <span #shown class="naif-desc__shown" [hidden]="editing()">

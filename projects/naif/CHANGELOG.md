@@ -45,7 +45,9 @@ for the application in the migration guide (`docs/naif/naif-gecis.md`, §6).
   select chose it; the click that follows does nothing.
 - **Datagrid:** `editor: 'select'` opens the library's select instead of a
   native one. A sorted head's words are its label alone; the arrow is drawn
-  by the stylesheet, `aria-sort` says the order.
+  by the stylesheet, `aria-sort` says the order. A paged grid whose rows fit
+  on one page says its count in the footer ("2 rows"), as UIStruct's did,
+  not "1–2 of 2"; with more pages it says the range.
 - **Product switcher:** a row's state is a status dot and its words, as in
   UIStruct's row, instead of a badge.
 - **Tree:** a node with `hasChildren: true` stays a branch with
@@ -83,8 +85,9 @@ for the application in the migration guide (`docs/naif/naif-gecis.md`, §6).
 - **Tooltip:** answers the mouse's own `mouseenter` and `mouseleave` where
   no pointer event came first.
 - **File:** a file zone outside a field is named by its prompt.
-- **Metric tile:** its words read whole with spaces between them
-  ("Uptime 99.9 %"), not run together.
+- **Metric tile, description list:** their words read whole with spaces
+  between them ("Uptime 99.9 %", "Where Gold-01"), not run together; nothing
+  drawn changes.
 - **Form controls:** a value a form writes to a control after it is gone is
   dropped, instead of emitting `valueChange` to no one (Angular's NG0953).
 

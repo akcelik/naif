@@ -119,6 +119,11 @@ describe('NaifDesc', () => {
     expect(row('old').classList).toContain('naif-desc--muted');
   });
 
+  it('reads whole with a space between the term and its value (K-69)', () => {
+    const { row } = setup();
+    expect(row('ipv4').textContent?.replace(/\s+/g, ' ').trim()).toBe('IPv4 172.16.75.100/24');
+  });
+
   it('draws the state as a dot before the label, with its word', () => {
     const { row } = setup();
     const dot = row('agent').querySelector('dt naif-status-dot') as HTMLElement;
