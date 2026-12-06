@@ -1348,3 +1348,61 @@ Bir göç provası yapıldı: UIStruct üzerine yazılmış bir uygulama yalnız
   - Öğesi olmayan bir menüde, bağlandığı kutuya yapılan basış açan düğmenindir; dışarısı sayılmaz.
   - Açan düğmeye yeniden basınca karar düğmenin tıklamasınındır. Önceden basış menüyü kapatıyor, tıklama yeniden açıyordu.
   - Kural katmandadır: basış almayan (`pointer-events: none`) bir bağ öğesi kutusuyla sayılır.
+
+**K-69 — Çalışma zamanında göç provası: UIStruct uygulamasının kendi testleri.** (K-61'in sınaması; geçiş belgesindeki iç sınıf satırını tersine çevirir)
+Prova bir adım ileri götürüldü. UIStruct üzerine yazılmış bir uygulama yalnız önek değişimiyle Naif'e taşındı ve kendi birim testleri Naif'le çalıştırıldı. UIStruct'la hepsi geçen testlerin bir kısmı Naif'le düştü. Düşenlerin çoğu iki yerden geliyordu: testler (ve uygulamanın birkaç stili) UIStruct'ın iç sınıflarına uzanıyordu, bir kısmı da gerçek davranış farkıydı. Her biri UIStruct'ın kaynağıyla okundu. UIStruct'ın davranışı makulse ve bağlayıcı bir kural yasaklamıyorsa alındı. Yasaklıyorsa Naif'inki kaldı ve uygulamanın uyarlayacağı yer olarak geçiş belgesine yazıldı.
+- **Uyum sınıfları (geçiş belgesinin iç sınıf satırını tersine çevirir):**
+  - Uygulamanın uzandığı bir UIStruct iç sınıfı (`strct-dg__sortbtn`, `strct-tnode__label`, `strct-wiz__foot` …) önek değişimiyle, aynı işi gören Naif öğesine ikinci sınıf olarak eklenir. Naif'in kendi sınıfları yerinde kalır. Bir değiştirici (`--critical`) UIStruct'taki koşulla bağlanır.
+  - Uyum sınıfı yalnız bir kancadır: hiçbir Naif stili onu okumaz, görünüşü değiştirmez.
+  - Bir sınıf için öğe uydurulmaz. Naif'te o işi gören öğe yoksa sınıf da yoktur. Tek istisna modalın çerçevesidir: sayfaların kuralları `__overlay > __dialog` diye yazıldığı için `naif-modal__overlay` eklendi. Hiçbir şey çizmez (`display: contents`).
+  - Uyum sınıfları bir ana sürüm boyunca kalır; README bunu yazar. Bileşenin öteki `naif-*` sınıfları public değildir.
+  - Aileler: datagrid (`naif-dg`, `naif-dg__*`), ağaç (`naif-tnode__*`, `naif-icon__badge`, `naif-icon__mode`), kabuk (`naif-vnav__*`, `naif-header__drawer-toggle`, `naif-header--accent`), section-menu, pencere yuvası, ürün değiştirici (`naif-ps`), durum şeridi (`naif-ribbon`), komut paleti (`naif-cmdp`), sohbet, buton (`naif-btn--primary`, `--flat`, `--link`), wizard (`naif-wiz__*`), select (`naif-sel__*`), input-otp, kart, liste (`naif-li__*`), boş durum, metric-tile, ikon, dropdown öğesi (`naif-dd__*`), akordeon, durum noktası (`naif-dot--*`, `naif-dot__sr`), hero, login, flow, badge, alert, input (`naif-control--mono`), progress (`data-marker`).
+  - Her sınıfın doğru öğede durduğunu `src/uistruct-classes.spec.ts` ile ailelerin kendi spec'leri denetler.
+- **Modal yalnız açıkken çizilir:**
+  - UIStruct'taki gibi kapalı modal sayfada iz bırakmaz. Dialog, başlığı ve gövdesi açılınca çizilir, kapanınca kalkar.
+  - `<dialog>` `role="dialog"` taşır.
+  - Hiçbir yüzeyin içinde olmayan bir Esc en üstteki modalı kapatır; UIStruct'ın Esc'i de belge düzeyindeydi. Bir dialog, menü, liste kutusu, ağaç ya da popover içindeki Esc o yüzeyindir.
+- **Alan, tuttuğu kontrolü adlandırır:**
+  - Segmented, radio grubu, switch, checkbox ve grid bir alanda yazıldığında alanın etiketi onları `aria-labelledby` ile adlandırır. İpucu ve hata `aria-describedby` ile tanımlar. Switch ve checkbox kendi sözünü adda tutar.
+  - Naif'in alan kontrolü olmayan bir şeyi tutan alan plaka çizmez.
+  - Geliştirme uyarısı yalnız `naif-input` olmadan yazılmış native bir `input`, `select` ya da `textarea` için konuşur.
+  - Native `input` ya da `textarea`'nın `placeholder`'ı ya da `title`'ı son çare ad sayılır (HTML-AAM).
+- **UIStruct'tan alınan davranışlar:**
+  - Select bir seçeneği işaretçinin basışıyla (`mousedown`) seçer; ardından gelen tıklama bir şey yapmaz.
+  - Tooltip, öncesinde pointer olayı gelmemişse `mouseenter` ve `mouseleave`'i de sayar.
+  - Datagrid:
+    - `editor: 'select'`, kütüphanenin select'ini açar.
+    - Sıralanmış başlık yalnız kendi adını okur. Ok stille çizilir.
+    - Hızlı filtreler `role="searchbox"` taşır; searchbox ve filter-bar da öyle.
+  - Ağaç:
+    - Öğesine `[attr.aria-label]` ile bağlanan ad `role="tree"`'ye taşınır.
+    - `hasChildren: true` iken `children: []` dal kalır.
+    - Bir satırdan gönderilen tuş o satırındır.
+  - Kabuk:
+    - Genişliği henüz ölçülmemiş kabuk, katmanını pencerenin medya sorgularından alır.
+    - Bir gezinme bittiğinde açık çekmece her genişlikte kapanır.
+    - Yalnız ikonlarla çizilen ray, satırlarını etiketleriyle adlandırır (`aria-label` ve tooltip). Bu, ray daraltıldığında da, 720'nin altında kabuğun kolonunda da geçerlidir. UIStruct bunu `title` ile yapıyordu (K-13).
+  - Ürün değiştiricide satırın durumu bir durum noktası ve sözdür.
+  - File, alan dışında kendi istemiyle adlandırılır.
+  - Metric-tile'ın sözleri arasında görünmez bir boşluk vardır; bütün metni "Etiket 1" diye okunur.
+  - Form kontrolleri yok olduktan sonra formun yazdığı değeri bırakır (Angular'ın NG0953'ü).
+- **Naif'inki kaldı, uygulama uyarlar:** bağlayıcı kurallardan gelenler. Geçiş belgesinin 6. bölümünde tek tek yazılı.
+  - Datagrid:
+    - İlk kolon satır başlığıdır (`th scope="row"`, K-18). Ekran okuyucu her hücrede satırın adını da duyar; yalnız uyum için geri alınmaz.
+    - Sayfalı grid'in alt bilgisi aralığı söyler; sayfasız grid'in alt bilgisi yoktur (§12).
+    - Seçim kutusu satırın adını söyler (§12).
+  - Gerekçeli pasiflik `aria-disabled` ve Naif tooltip'iyle verilir, `disabled` ve `title` ile değil (K-13).
+  - Ağaç:
+    - Sanallaştırılmış ağaçta odak kapta kalır (§14).
+    - Düğümün durumu adın içinde okunur.
+    - Ağaç düzdür; düğüm sarmalayıcısı yoktur.
+  - Wizard'ın adımları bir kez kurulur ve gizlenir, yazılan kaybolmasın diye.
+  - Segmented'ın seçenekleri native radio'dur (K-8, K-33). Tag ve liste öğesinin basışı native butondur.
+  - Yükleme sözü 400 ms sonra görünür (§19).
+  - Renk durumdur: ürünün tonu, badge'in tonu ve metric-tile'ın rayı çizilmez (K-55).
+  - UIStruct'ın kaynak dosyalarını ya da iç değişkenlerini (`--b1`, `--acc-m`) okuyan testler taşınmaz.
+  - Datagrid'in `editorOptions`'ı `readonly` dizi döner.
+- **Teşhisler:**
+  - Uygulama, geliştirme uyarısı veren testi düşürür. Doğru UIStruct kullanımında konuşan bir uyarı Naif'in hatasıdır ve düzeltildi (alan, buton, kabuk).
+  - Gerçek bir kusur bulan uyarı kaldı. Örneğin adı yalnız host'taki `[attr.aria-label]`'da ya da `placeholder`'da olan select uyarı verir: tetikleyicisi adsız kalır, UIStruct'ta da öyleydi. `finishLabel`'ı olmayan wizard da uyarı verir.
+  - Bir uyarı, iletisine göre bir kez söylenir. Test kurulumu `beforeEach` içinde `ɵnaifForgetWarnings()` çağırırsa her dosya kendi uyarısını görür.

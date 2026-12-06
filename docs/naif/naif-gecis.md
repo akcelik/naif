@@ -165,4 +165,37 @@ UIStruct'ın öneksiz tema değişkenlerini (`--b1`, `--t2` …) Sass teması ta
 | `strct-mono`, `strct-sr-only` | `naif-mono`, `naif-sr-only` |
 | `@use '@akcelik/strct/styles/theme'` | `@use '@akcelik/naif/styles/theme'` (önek değişimiyle); `angular.json`'da `@akcelik/naif/styles/theme.scss` ya da `@akcelik/naif/styles/naif.css` |
 | `--strct-progress-value-w`, `--strct-ribbon-gutter`, `--strct-field-label-w` | `--naif-progress-value-w`, `--naif-ribbon-gutter`, `--naif-field-label-w` |
-| `.strct-modal__dialog` gibi iç sınıflara yazılmış seçiciler | taşınmaz: bileşenin iç yapısı ve sınıfları public değildir (README) |
+| UIStruct'ın iç sınıflarına yazılmış seçiciler (`strct-dg__sortbtn`, `strct-tnode__label`, `strct-modal__overlay > strct-modal__dialog` …) | önek değişimiyle çalışır: aynı işi gören Naif öğesi UIStruct'ın sınıfını ikinci sınıf olarak taşır (K-69). Yalnız bir kancadır; hiçbir Naif stili onu okumaz. Naif'te karşılığı olmayan öğenin sınıfı da yoktur. |
+| UIStruct'ın iç değişkenlerini okuyan kurallar (`--b1`, `--acc-m`, `border-collapse` …) | taşınmaz; Naif `--nf-*` token'larını okur (§4) |
+
+## 6. Uygulamanın kendi testlerinde
+
+UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kuralına çarpar. Burada uyarlanacak olan testtir; Naif'in davranışı bilerek böyledir (K-69).
+
+| UIStruct'ta | Naif'te | Sebep |
+| --- | --- | --- |
+| datagrid'in ilk kolonu `td` | `th scope="row"`; `td` sayan seçiciler bir eksik sayar, `tr > :nth-child(n)` kullanılır | K-18: ekran okuyucu her hücrede satırın adını duyar |
+| datagrid alt bilgisi "N rows" | sayfalıda "1–8 of 214"; sayfasız grid'in alt bilgisi yoktur, eşitleme ve kolon araçları araç çubuğundadır | §12 |
+| datagrid seçim kutusu "Select row <id>" | "Select <ad>" | §12 |
+| datagrid "load more" yüklenirken `disabled` | `aria-busy`, odak yerinde kalır | K-13 |
+| datagrid `editor: 'number'` | native `input type=number` | `naif-number` bir form bağı ister |
+| datagrid `editorOptions` | `readonly` dizi döner; onu değiştirilebilir diziye zorlayan tür dönüşümü `readonly` almalıdır | değişmezlik |
+| gerekçeli pasif buton, radio ve satır: `disabled`, `title` | `aria-disabled="true"`, gerekçe Naif tooltip'inde | K-13 |
+| ağaç satırına odak (gezen `tabindex`), Home/End ile odak | odak ağaçta kalır, satır `aria-activedescendant` ile söylenir | §14, sanallaştırma |
+| ağaç düğümünün durumu `aria-description`'da | adın içinde gizli söz (", In maintenance"); kapalı dalın halkası sayı taşımaz | §14 |
+| `strct-tree-node > [role=treeitem]`, `:scope > …` | ağaç düzdür: satır `[role=treeitem][data-node-id]`'dir, düğüm sarmalayıcısı yoktur | sanallaştırma |
+| wizard'da yalnız açık adımın içeriği sayfada | her adım bir kez kurulur ve gizlenir; sorgular görünen adımla sınırlanır (`naif-step:not([hidden])`) | yazılan kaybolmaz |
+| segmented seçenekleri buton | etiket içinde native radio | K-8, K-33 |
+| tag, liste öğesinin basışı `span[role=button]`, `tabindex` özniteliği | native buton; `role` ve `tabindex` özniteliği yok, `.tabIndex === 0` | önce native öğe |
+| yükleme sözü hemen | 400 ms sonra (`--nf-delay-loading`); test zamanı ilerletir | §19 |
+| alert'in etiketi metin dışında | etiket metnin parçasıdır ("Advisory") | §10 |
+| akordeon başlığı bir buton | başlık bir heading içinde buton | APG |
+| metric-tile `data-status`, durum rayı | ray yok; durum `naif-metric-tile__value--<durum>`'da | renk durumdur |
+| ürün, header ve badge tonunun rengi | ton alınır, çizilmez (`naif-badge--tone`, `naif-header--accent` kanca olarak durur) | K-55 |
+| header'ın "More" öğeleri `naif-dropdown-item` | `button[naifDropdownItem]` | önce native öğe |
+| çekmecenin perdesi adlı ve tıklanır | perde `aria-hidden`; çıkış Esc ve kapatma butonudur | |
+| durum şeridi kabuğun doğrudan çocuğu | `naif-shell > .naif-shell__grid` altında; `.naif-shell__main` Naif'in içerik bölgesidir | |
+| toast kutusunda `aria-live` | adlı bir `role=region`; her toast `status` ya da `alert` | §17 |
+| select'in host'una `[attr.aria-label]` ya da yalnız `placeholder` | `[ariaLabel]`; öteki ikisi tetikleyiciyi adsız bırakır ve geliştirmede uyarır (UIStruct'ta da adsızdı) | erişilebilirlik |
+| `styles/_base.scss` gibi kaynak dosyalarını okuyan testler | taşınmaz; Naif'in stil dosyaları başkadır (`styles/base.css`, `styles/naif.css`) | |
+| geliştirme uyarıları her dosyada | uyarı iletisine göre bir kez söylenir; test kurulumu `beforeEach`'te `ɵnaifForgetWarnings()` (`@akcelik/naif/core`) çağırır | |

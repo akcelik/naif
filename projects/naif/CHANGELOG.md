@@ -9,32 +9,75 @@ change what was there; from 1.0 on, only a major version does.
 
 A second migration rehearsal ran an application's own test suite, written
 on UIStruct, against Naif by its prefix alone. What it found is closed here
-(K-69).
+(K-69). What stays as it is, because a binding rule asks for it, is listed
+for the application in the migration guide (`docs/naif/naif-gecis.md`, §6).
+
+### Added
+
+- **UIStruct's class names:** where an application's selectors or tests
+  reach into UIStruct's own parts (`naif-dg__sortbtn`, `naif-tnode__label`,
+  `naif-wiz__foot`, `naif-sel__opt` …, after the prefix rename), the Naif
+  element that does the same job carries the class as a second one, its
+  modifiers under UIStruct's conditions. Datagrid, tree, shell, section
+  menu, window dock, product switcher, state ribbon, command palette, chat,
+  button, wizard, select, input-otp, card, list, empty state, metric tile,
+  icon, dropdown item, accordion, status dot, hero, login, flow, badge,
+  alert, input and progress. They are hooks only: no Naif style reads them,
+  nothing is drawn differently, and they stay within a major version
+  (README).
 
 ### Changed
 
 - **Modal:** a closed modal leaves nothing in the page, as UIStruct's: its
   dialog, heading and body are drawn when it opens and taken away when it
   closes. A page that looked for a closed modal's heading or fields finds
-  none. The dialog carries UIStruct's `naif-modal__dialog` class, in a
-  `naif-modal__overlay` that draws nothing, so a page's rules written for
-  that frame still reach it.
+  none. The dialog carries UIStruct's `naif-modal__dialog` class and
+  `role="dialog"`, in a `naif-modal__overlay` that draws nothing, so a
+  page's rules written for that frame still reach it. An Escape from
+  outside every surface closes the topmost modal, as UIStruct's did; one
+  inside a dialog, menu, listbox, tree or popover stays that surface's.
 - **Field:** a segmented, a radio group, a switch, a checkbox or a grid
   written in a field is named by the field's label (`aria-labelledby`) and
   described by its hint and error; a switch and a checkbox keep their own
   words in the name. A field that holds no field control of Naif's — one of
   these, a value, a code — draws no plate round it.
+- **Select:** an option is chosen on the pointer's press, as UIStruct's
+  select chose it; the click that follows does nothing.
+- **Datagrid:** `editor: 'select'` opens the library's select instead of a
+  native one. A sorted head's words are its label alone; the arrow is drawn
+  by the stylesheet, `aria-sort` says the order.
+- **Product switcher:** a row's state is a status dot and its words, as in
+  UIStruct's row, instead of a badge.
+- **Tree:** a node with `hasChildren: true` stays a branch with
+  `children: []`: it opens, empty, as UIStruct's did. Without
+  `hasChildren`, `children: []` is still a leaf.
 
 ### Fixed
 
 - **Field:** says in development only what it must — a native `input`,
   `select` or `textarea` written in it without `naif-input` — and no longer
   when it holds a segmented, a switch, a grid or words, or a control that
-  comes after its first render.
+  comes after its first render. A text input's `placeholder` or `title`
+  counts as its name of last resort, as the browser computes it.
 - **Button:** an icon-only button named by the icon inside it
   (`<naif-icon ariaLabel="…">`) is not said to have no name.
 - **Shell:** a shell given `skipLinkTarget` is not said to have no content
-  region.
+  region. A shell not yet measured takes its tier from the window's width,
+  and a finished navigation closes an open drawer at any width.
+- **Rail:** a rail drawn as icons alone — collapsed, or in the shell's
+  column under 720 px — names each line by its label and shows it in the
+  tooltip.
+- **Tree:** a name bound as `[attr.aria-label]` on `naif-tree` names its
+  `role="tree"`, not the element round it; `NaifTree` reads it in
+  `ngAfterContentChecked`, which the API report now shows. A key event sent
+  from a row acts on that row.
+- **Searchbox, filter bar, datagrid quick filter:** the search input says
+  `role="searchbox"`.
+- **Tooltip:** answers the mouse's own `mouseenter` and `mouseleave` where
+  no pointer event came first.
+- **File:** a file zone outside a field is named by its prompt.
+- **Metric tile:** its words read whole with spaces between them
+  ("Uptime 99.9 %"), not run together.
 - **Form controls:** a value a form writes to a control after it is gone is
   dropped, instead of emitting `valueChange` to no one (Angular's NG0953).
 

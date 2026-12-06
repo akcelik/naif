@@ -211,7 +211,14 @@ version may still break; from 1.0 only a major version does.
 - The stored keys (`naif-theme`, `naif-density`) and `NAIF_BOOT_SCRIPT` with
   its CSP hash.
 
-**Not public:** a component's markup and its `naif-*` classes, every other
+**Kept for UIStruct applications:** the class names of UIStruct's own parts
+(`naif-dg__sortbtn`, `naif-tnode__label`, `naif-modal__dialog` …, after the
+prefix rename) ride as second classes on the Naif elements that do the same
+job, so selectors and tests written on UIStruct still find them. They stay
+within a major version. They are hooks only: no Naif style reads them, and
+styling through them is styling the markup.
+
+**Not public:** a component's markup and its other `naif-*` classes, every other
 `--naif-*` property, and the English the components say by default. Style a
 component through its inputs and the tokens, and give your own words through
 the providers: then a version that redraws a component, or says something

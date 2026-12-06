@@ -2274,8 +2274,13 @@ describe('NaifDatagrid', () => {
       expect(document.activeElement, 'the focus goes to it').toBe(trigger);
       const options = [...select.querySelectorAll<HTMLElement>('[role="option"]')];
       expect(options.map((o) => o.textContent?.trim())).toEqual(['Running', 'Stopped']);
+      // Opened, then an option pressed: the select chooses on the press.
+      trigger.click();
+      render();
+      options[1].dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
       options[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
       render();
+      expect(host.edits, 'one commit').toHaveLength(1);
       expect(host.edits[0]).toMatchObject({ value: 'Off', typedValue: 'Off', previous: 'Running' });
       expect(state.querySelector('naif-select'), 'closed').toBeNull();
     });
