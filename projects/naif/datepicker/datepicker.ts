@@ -315,7 +315,11 @@ export class NaifDatepicker extends NaifFieldControl implements ControlValueAcce
     if (to) this.close(false);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string | null): void {
+    if (this.lifetime.destroyed) return;
     const iso = parseIso(value) ? (value as string) : '';
     this.value.set(iso);
     this.focused.set(iso);

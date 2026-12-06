@@ -793,7 +793,11 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     return text.toLocaleLowerCase(this.locale);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: unknown): void {
+    if (this.lifetime.destroyed) return;
     if (this.multiple()) {
       this.values.set(Array.isArray(value) ? (value as T[]) : []);
       return;

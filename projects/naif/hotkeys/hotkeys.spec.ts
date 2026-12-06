@@ -103,7 +103,7 @@ describe('NaifHotkeysHelp', () => {
       group: 'Global',
       handler: () => {},
     });
-    expect(dialog().hasAttribute('open')).toBe(false);
+    expect(dialog(), 'nothing drawn while closed').toBeNull();
     key({ key: '?', shiftKey: true });
     await settle(fixture);
     expect(dialog().hasAttribute('open')).toBe(true);
@@ -141,7 +141,7 @@ describe('NaifHotkeysHelp', () => {
     expect(close.getAttribute('aria-label')).toBe('Close');
     close.click();
     await settle(fixture);
-    expect(dialog().hasAttribute('open')).toBe(false);
+    expect(dialog(), 'nothing drawn while closed').toBeNull();
     expect(document.activeElement).toBe(opener);
     key({ key: '?', shiftKey: true });
     await settle(fixture);
@@ -149,12 +149,12 @@ describe('NaifHotkeysHelp', () => {
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
     );
     await settle(fixture);
-    expect(dialog().hasAttribute('open')).toBe(false);
+    expect(dialog(), 'nothing drawn while closed').toBeNull();
     key({ key: '?', shiftKey: true });
     await settle(fixture);
     key({ key: '?', shiftKey: true }, opener);
     await settle(fixture);
-    expect(dialog().hasAttribute('open'), '? closes it too').toBe(false);
+    expect(dialog(), '? closes it too').toBeNull();
     opener.remove();
   });
 

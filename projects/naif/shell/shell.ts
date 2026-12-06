@@ -585,9 +585,10 @@ export class NaifShell implements OnInit {
     });
 
     // No content region: no skip link that goes nowhere, and a word why (§6).
+    // A `skipLinkTarget` is a place the link goes, written by the page (K-69).
     if (typeof ngDevMode !== 'undefined' && ngDevMode)
       afterNextRender(() => {
-        if (!this.mainId())
+        if (!this.skipTarget())
           naifWarn(
             'naif-shell',
             "The shell has no content region, so it draws no skip link. Mark the page's " +

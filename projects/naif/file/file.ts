@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   LOCALE_ID,
   ViewEncapsulation,
@@ -327,7 +328,11 @@ export class NaifFile extends NaifFieldControl implements ControlValueAccessor {
     this.onTouched();
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: File[] | null): void {
+    if (this.lifetime.destroyed) return;
     this.files.set(Array.isArray(value) ? value : []);
   }
   registerOnChange(fn: (value: File[]) => void): void {

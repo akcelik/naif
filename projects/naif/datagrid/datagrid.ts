@@ -414,7 +414,7 @@ let nextGrid = 0;
               [attr.role]="tableRole()"
               [attr.aria-rowcount]="ariaRowCount()"
               [attr.aria-label]="ariaLabel() || null"
-              [attr.aria-labelledby]="ariaLabelledby() || null"
+              [attr.aria-labelledby]="tableLabelledBy()"
               [attr.aria-busy]="loading() || loadingMore() ? 'true' : null"
             >
               @if (caption()) {
@@ -2215,6 +2215,17 @@ export class NaifDatagrid<T = any> {
   readonly ariaLabel = input('');
   /** Or the id of the heading that names it. */
   readonly ariaLabelledby = input('');
+  /**
+   * The field it is written in, if any — a grid a choice is made in: its
+   * label names the table when nothing else does (K-69). Only the field of
+   * the same template (`host`).
+   */
+  private readonly field = inject(NaifField, { optional: true, host: true });
+  protected readonly tableLabelledBy = computed(
+    () =>
+      this.ariaLabelledby() ||
+      (!this.ariaLabel() && !this.caption() && this.field?.label() ? this.field.labelId : null),
+  );
   /** What the rows are, in the plural: "Loading virtual machines…", "No virtual machines yet". */
   readonly noun = input('rows');
 

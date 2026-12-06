@@ -793,7 +793,11 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
     return text.toLocaleLowerCase(this.locale);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: T | null): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(value ?? null);
   }
   registerOnChange(fn: (value: T | null) => void): void {

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   LOCALE_ID,
   ViewEncapsulation,
@@ -14,6 +15,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { naifControlHeight, type NaifControlSize, type NaifStatus } from '@akcelik/naif/core';
+import { NaifField } from '@akcelik/naif/field';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 
 import { NaifTooltip, injectNaifTooltip } from '@akcelik/naif/tooltip';
@@ -153,6 +155,9 @@ let nextSegmented = 0;
     '[class.naif-segmented--block]': 'block()',
     '[style.--naif-segmented-h]': 'height()',
     '[attr.aria-label]': 'shownAriaLabel()',
+    '[attr.aria-labelledby]': 'labelledBy()',
+    '[attr.aria-describedby]': 'fieldDescribedBy()',
+    '[attr.aria-invalid]': "field?.invalid() ? 'true' : null",
   },
   styles: [
     `
@@ -441,6 +446,18 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
   protected readonly shownAriaLabel = computed(
     () => this.ariaLabel() || this.ariaLabelAttribute() || null,
   );
+  /**
+   * The field it is written in, if any: its label names the group, its
+   * hint and error describe it (K-69). Only the field of the same template
+   * (`host`): a segmented inside another component is that component's.
+   */
+  protected readonly field = inject(NaifField, { optional: true, host: true });
+  /** Named by its field's label when it has no name of its own. */
+  protected readonly labelledBy = computed(() =>
+    !this.shownAriaLabel() && this.field?.label() ? this.field.labelId : null,
+  );
+  /** Described by its field's hint and error. */
+  protected readonly fieldDescribedBy = computed(() => this.field?.describedBy().join(' ') || null);
   /** The plates' height: the controls' three (`sm` 28, `md` 30, `lg` 40 px). */
   readonly size = input<NaifSegmentedSize>('md');
   /** The plates share the whole width they stand in. */
@@ -562,7 +579,11 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
       .forEach((input, i) => (input.checked = options[i]?.value === value));
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: unknown): void {
+    if (this.lifetime.destroyed) return;
     this.value.set((value ?? null) as T | null);
   }
   registerOnChange(fn: (value: T | null) => void): void {

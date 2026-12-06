@@ -385,7 +385,11 @@ export class NaifDatetimePicker extends NaifFieldControl implements ControlValue
     if (to) this.close(false);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string | null): void {
+    if (this.lifetime.destroyed) return;
     const text = value ?? '';
     const [day, time] = text.split('T');
     const ymd = parseIso(day);

@@ -445,7 +445,11 @@ export class NaifKnob extends NaifFieldControl implements ControlValueAccessor {
     return Math.max(this.min(), Math.min(this.max(), n));
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: number | null): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(this.clamp(Number(value) || 0));
   }
   registerOnChange(fn: (value: number) => void): void {

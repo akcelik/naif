@@ -207,7 +207,8 @@ async function setup(
   host.initialFocus.set(opts.initialFocus ?? '');
   await settle(fixture);
   const el = fixture.nativeElement as HTMLElement;
-  const dialog = el.querySelector('dialog') as HTMLDialogElement;
+  // Drawn only while open (K-69): asked for each time.
+  const dialog = () => el.querySelector('dialog') as HTMLDialogElement;
   const opener = el.querySelector('#opener') as HTMLButtonElement;
   const open = async () => {
     opener.focus();
@@ -215,7 +216,7 @@ async function setup(
     await settle(fixture);
   };
   const key = (key: string, init: KeyboardEventInit = {}) => {
-    const target = (document.activeElement as HTMLElement) ?? dialog;
+    const target = (document.activeElement as HTMLElement) ?? dialog();
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
     target.dispatchEvent(event);
     return event;
@@ -227,19 +228,20 @@ describe('NaifModal', () => {
   afterEach(() => document.documentElement.style.removeProperty('overflow'));
 
   it('is a native dialog, labelled by its heading and described by its first paragraph', async () => {
-    const { dialog, open } = await setup();
-    expect(dialog.tagName).toBe('DIALOG');
-    expect(dialog.hasAttribute('open'), 'closed at first').toBe(false);
+    const { el, dialog, open } = await setup();
+    expect(dialog(), 'nothing drawn while closed').toBeNull();
+    expect(el.querySelector('h2'), 'not its heading either').toBeNull();
     await open();
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
-    const heading = document.getElementById(dialog.getAttribute('aria-labelledby')!);
+    expect(dialog().tagName).toBe('DIALOG');
+    expect(dialog().getAttribute('aria-modal')).toBe('true');
+    const heading = document.getElementById(dialog().getAttribute('aria-labelledby')!);
     expect(heading?.textContent?.trim()).toBe('Create checkpoint');
     expect(heading?.tagName).toBe('H2');
-    const desc = document.getElementById(dialog.getAttribute('aria-describedby')!);
+    const desc = document.getElementById(dialog().getAttribute('aria-describedby')!);
     expect(desc?.textContent).toContain('A checkpoint saves the state');
-    const close = dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement;
+    const close = dialog().querySelector('[data-naif-modal-close]') as HTMLButtonElement;
     expect(close.getAttribute('aria-label'), 'the × has a name').toBe('Close');
-    expect(dialog.querySelector('.naif-modal-footer__description')?.textContent).toBe(
+    expect(dialog().querySelector('.naif-modal-footer__description')?.textContent).toBe(
       'Recorded in the audit log',
     );
   });
@@ -248,7 +250,7 @@ describe('NaifModal', () => {
     const { el, dialog, open } = await setup();
     expect(el.querySelector('.naif-modal__scrim'), 'no scrim while closed').toBeNull();
     await open();
-    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(dialog().hasAttribute('open')).toBe(true);
     expect(el.querySelector('.naif-modal__scrim'), 'scrim').toBeTruthy();
   });
 
@@ -273,8 +275,8 @@ describe('NaifModal', () => {
   it('keeps Tab inside: past the last stop to the first, and back', async () => {
     const { dialog, open, key } = await setup({ field: false });
     await open();
-    const close = dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement;
-    const action = dialog.querySelector('#action') as HTMLButtonElement;
+    const close = dialog().querySelector('[data-naif-modal-close]') as HTMLButtonElement;
+    const action = dialog().querySelector('#action') as HTMLButtonElement;
     action.focus();
     let event = key('Tab');
     expect(event.defaultPrevented, 'wrapped').toBe(true);
@@ -282,7 +284,7 @@ describe('NaifModal', () => {
     event = key('Tab', { shiftKey: true });
     expect(event.defaultPrevented).toBe(true);
     expect(document.activeElement, 'from the first back to the last').toBe(action);
-    (dialog.querySelector('#cancel') as HTMLButtonElement).focus();
+    (dialog().querySelector('#cancel') as HTMLButtonElement).focus();
     event = key('Tab');
     expect(event.defaultPrevented, 'inside, the browser moves on').toBe(false);
   });
@@ -294,7 +296,7 @@ describe('NaifModal', () => {
     key('Escape');
     await settle(fixture);
     expect(host.open()).toBe(false);
-    expect(dialog.hasAttribute('open')).toBe(false);
+    expect(dialog(), 'gone once closed').toBeNull();
     expect(el.querySelector('.naif-modal__scrim')).toBeNull();
     expect(host.reasons).toEqual(['escape']);
     expect(document.activeElement).toBe(opener);
@@ -324,7 +326,7 @@ describe('NaifModal', () => {
   it('leaves Esc to a search field that clears itself', async () => {
     const { fixture, host, dialog, open, key } = await setup({ closeOnEscape: true });
     await open();
-    const search = dialog.querySelector('#search') as HTMLInputElement;
+    const search = dialog().querySelector('#search') as HTMLInputElement;
     search.value = 'sql';
     search.focus();
     key('Escape');
@@ -336,14 +338,14 @@ describe('NaifModal', () => {
   it('leaves Esc to a plain search field too, and to an IME finishing a word', async () => {
     const { fixture, host, dialog, open, key } = await setup({ closeOnEscape: true });
     await open();
-    const plain = dialog.querySelector('#plain') as HTMLInputElement;
+    const plain = dialog().querySelector('#plain') as HTMLInputElement;
     plain.value = 'sql';
     plain.focus();
     const event = key('Escape');
     await settle(fixture);
     expect(event.defaultPrevented, 'the browser clears it').toBe(false);
     expect(host.open(), 'still open').toBe(true);
-    (dialog.querySelector('#name') as HTMLInputElement).focus();
+    (dialog().querySelector('#name') as HTMLInputElement).focus();
     key('Escape', { isComposing: true });
     await settle(fixture);
     expect(host.open(), 'the key ended a composition').toBe(true);
@@ -379,7 +381,7 @@ describe('NaifModal', () => {
   it('closes on the ×', async () => {
     const { fixture, host, dialog, opener, open } = await setup();
     await open();
-    (dialog.querySelector('[data-naif-modal-close]') as HTMLButtonElement).click();
+    (dialog().querySelector('[data-naif-modal-close]') as HTMLButtonElement).click();
     await settle(fixture);
     expect(host.open()).toBe(false);
     expect(host.reasons).toEqual(['close-button']);
@@ -389,7 +391,7 @@ describe('NaifModal', () => {
   it('passes the page’s own reasons through close()', async () => {
     const { fixture, host, dialog, open } = await setup();
     await open();
-    (dialog.querySelector('#action') as HTMLButtonElement).click();
+    (dialog().querySelector('#action') as HTMLButtonElement).click();
     await settle(fixture);
     expect(host.reasons).toEqual(['action']);
   });
@@ -429,7 +431,9 @@ describe('NaifModal', () => {
   it('does not count a drag that ends on the scrim', async () => {
     const { fixture, host, el, dialog, open } = await setup({ dismissible: true });
     await open();
-    dialog.querySelector('#name')!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    dialog()
+      .querySelector('#name')!
+      .dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     el.querySelector('.naif-modal__scrim')!.dispatchEvent(
       new MouseEvent('click', { bubbles: true }),
     );
@@ -570,14 +574,17 @@ describe('NaifModal', () => {
       expect(el.querySelector('.naif-modal__scrim')).toBeNull();
       host.open.set(false);
       await settle(fixture);
-      expect(calls).toEqual(['showModal', 'close']);
+      // The page's flag takes the dialog out of the page, and the browser
+      // out of the top layer with it (K-69).
+      expect(calls).toEqual(['showModal']);
+      expect(el.querySelector('dialog')).toBeNull();
     });
 
     it('turns the platform’s cancel (Esc in the top layer) into its own close', async () => {
       const { fixture, host, dialog, open } = await setup({ closeOnEscape: true });
       await open();
       const cancel = new Event('cancel', { cancelable: true });
-      dialog.dispatchEvent(cancel);
+      dialog().dispatchEvent(cancel);
       await settle(fixture);
       expect(cancel.defaultPrevented).toBe(true);
       expect(host.open()).toBe(false);
@@ -588,7 +595,7 @@ describe('NaifModal', () => {
       const { fixture, host, dialog, open } = await setup();
       await open();
       const cancel = new Event('cancel', { cancelable: true });
-      dialog.dispatchEvent(cancel);
+      dialog().dispatchEvent(cancel);
       await settle(fixture);
       expect(cancel.defaultPrevented).toBe(true);
       expect(host.open()).toBe(true);
@@ -758,7 +765,9 @@ describe('NaifModal', () => {
         await settle(fixture);
         host.open.set(true);
         await settle(fixture);
-        expect(dialog.style.translate).toBe('');
+        const again = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+        expect(again, 'drawn anew at each opening (K-69)').not.toBe(dialog);
+        expect(again.style.translate).toBe('');
       });
 
       it('never starts from the ×', async () => {

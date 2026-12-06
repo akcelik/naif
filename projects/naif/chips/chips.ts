@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
   forwardRef,
+  inject,
   input,
   signal,
   viewChild,
@@ -155,7 +157,11 @@ export class NaifChips extends NaifFieldControl implements ControlValueAccessor 
     this.input().nativeElement.focus({ preventScroll: true });
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string[] | null): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(Array.isArray(value) ? [...value] : []);
   }
   registerOnChange(fn: (value: string[]) => void): void {

@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
   forwardRef,
+  inject,
   input,
   signal,
   viewChild,
@@ -150,7 +152,11 @@ export class NaifInputMask extends NaifFieldControl implements ControlValueAcces
     this.onChange(formatted);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string | null): void {
+    if (this.lifetime.destroyed) return;
     this.display.set(naifMask(value ?? '', this.mask(), this.uppercase()));
   }
   registerOnChange(fn: (value: string) => void): void {

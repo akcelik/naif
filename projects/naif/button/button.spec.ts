@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
+import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifButton, NaifButtonGroup, NaifButtonSize, NaifButtonVariant } from './button';
 
 @Component({
@@ -54,6 +55,15 @@ class Worded {}
     <button naif-button variant="flat" icon="more" iconOnly></button>`,
 })
 class Nameless {}
+
+/** Named by the icon inside it, as UIStruct pages write it (K-69). */
+@Component({
+  imports: [NaifButton, NaifIcon],
+  template: `<button naif-button variant="flat" iconOnly>
+    <naif-icon name="sync" ariaLabel="Configuration drift" />
+  </button>`,
+})
+class IconNamed {}
 
 @Component({
   imports: [NaifButton],
@@ -331,6 +341,15 @@ describe('NaifButton', () => {
     expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(
       /\[naif-button\].*icon-only.*no name/,
     );
+    warn.mockRestore();
+  });
+
+  it('takes the name of a named icon inside it, and says nothing (K-69)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(IconNamed);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).not.toMatch(/\[naif-button\]/);
     warn.mockRestore();
   });
 

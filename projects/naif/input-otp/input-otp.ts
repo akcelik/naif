@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   afterNextRender,
@@ -286,7 +287,11 @@ export class NaifInputOtp extends NaifFieldControl implements ControlValueAccess
     this.onChange(this.slots().join(''));
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string | null): void {
+    if (this.lifetime.destroyed) return;
     const v = value ?? '';
     this.slots.set(Array.from({ length: this.length() }, (_, i) => v[i] ?? ''));
   }

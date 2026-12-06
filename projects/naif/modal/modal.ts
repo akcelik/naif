@@ -178,63 +178,67 @@ const FOOTER_STYLES = `
   template: `@if (!native && open() && !inline()) {
       <div class="naif-modal__scrim {{ backdropClass() }}" data-naif-scrim aria-hidden="true"></div>
     }
-    <dialog
-      #panel
-      class="naif-layer naif-modal {{ panelClass() }} {{ backdropClass() }}"
-      [class.naif-modal--sm]="width() === 'sm'"
-      [class.naif-modal--lg]="width() === 'lg'"
-      [class.naif-modal--chromeless]="chromeless()"
-      [class.naif-modal--inline]="inline()"
-      [style.translate]="dragTranslate()"
-      [attr.open]="inline() ? '' : null"
-      [attr.aria-modal]="inline() ? null : 'true'"
-      [attr.aria-labelledby]="labelledBy()"
-      [attr.aria-label]="chromeless() ? title() || null : null"
-      (cancel)="onCancel($event)"
-      (close)="onPlatformClose()"
-    >
-      @if (!chromeless()) {
-        <div
-          class="naif-modal__head"
-          [class.naif-modal__head--drag]="draggable()"
-          (pointerdown)="onHeadPointerDown($event)"
-          (pointermove)="onHeadPointerMove($event)"
-          (pointerup)="onHeadPointerEnd()"
-          (lostpointercapture)="onHeadPointerEnd()"
+    @if (open() || inline()) {
+      <div class="naif-modal__overlay">
+        <dialog
+          #panel
+          class="naif-layer naif-modal naif-modal__dialog {{ panelClass() }} {{ backdropClass() }}"
+          [class.naif-modal--sm]="width() === 'sm'"
+          [class.naif-modal--lg]="width() === 'lg'"
+          [class.naif-modal--chromeless]="chromeless()"
+          [class.naif-modal--inline]="inline()"
+          [style.translate]="dragTranslate()"
+          [attr.open]="inline() ? '' : null"
+          [attr.aria-modal]="inline() ? null : 'true'"
+          [attr.aria-labelledby]="labelledBy()"
+          [attr.aria-label]="chromeless() ? title() || null : null"
+          (cancel)="onCancel($event)"
+          (close)="onPlatformClose()"
         >
-          @if (title()) {
-            <h2 class="naif-modal__title" [id]="titleId">{{ title() }}</h2>
-          } @else {
-            <div class="naif-modal__title" aria-hidden="true"></div>
+          @if (!chromeless()) {
+            <div
+              class="naif-modal__head"
+              [class.naif-modal__head--drag]="draggable()"
+              (pointerdown)="onHeadPointerDown($event)"
+              (pointermove)="onHeadPointerMove($event)"
+              (pointerup)="onHeadPointerEnd()"
+              (lostpointercapture)="onHeadPointerEnd()"
+            >
+              @if (title()) {
+                <h2 class="naif-modal__title" [id]="titleId">{{ title() }}</h2>
+              } @else {
+                <div class="naif-modal__title" aria-hidden="true"></div>
+              }
+              <button
+                naif-button
+                class="naif-modal__close"
+                variant="flat"
+                size="sm"
+                icon="close"
+                iconOnly
+                data-naif-modal-close
+                [attr.aria-label]="closeLabel() || words.close"
+                (click)="close('close-button')"
+              ></button>
+            </div>
           }
-          <button
-            naif-button
-            class="naif-modal__close"
-            variant="flat"
-            size="sm"
-            icon="close"
-            iconOnly
-            data-naif-modal-close
-            [attr.aria-label]="closeLabel() || words.close"
-            (click)="close('close-button')"
-          ></button>
-        </div>
-      }
-      <div #body class="naif-modal__body">
-        <ng-content />
-        @if (lazy(); as lazy) {
-          @if (open() || inline()) {
-            <ng-container [ngTemplateOutlet]="lazy.template" />
+          <div #body class="naif-modal__body">
+            <ng-content />
+            @if (lazy(); as lazy) {
+              @if (open() || inline()) {
+                <ng-container [ngTemplateOutlet]="lazy.template" />
+              }
+            }
+          </div>
+          @if (!hideFooter() && !chromeless()) {
+            <ng-content select="naif-modal-footer" />
+            <div class="naif-modal__foot">
+              <ng-content select="[naifModalFooter]" />
+            </div>
           }
-        }
+        </dialog>
       </div>
-      @if (!hideFooter() && !chromeless()) {
-        <ng-content select="naif-modal-footer" />
-        <div class="naif-modal__foot">
-          <ng-content select="[naifModalFooter]" />
-        </div>
-      }
-    </dialog>`,
+    }`,
   host: {
     // The title is the modal's own heading, never the host's native tooltip (K-13).
     '[attr.title]': 'null',
@@ -248,6 +252,11 @@ const FOOTER_STYLES = `
     FOOTER_STYLES,
     `
       naif-modal {
+        display: contents;
+      }
+      /* UIStruct's frame round the dialog, kept by its class name so a page's
+         rules written for it still find the dialog; it draws nothing (K-69). */
+      .naif-modal__overlay {
         display: contents;
       }
       /* The sheet, centred; only the body scrolls. The UA hides a closed
@@ -436,8 +445,10 @@ export class NaifModal {
 
   /** A body built only while open, when one is given. */
   protected readonly lazy = contentChild(NaifModalContent);
-  private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
-  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  // Drawn only while open, as UIStruct's: a closed modal leaves nothing in
+  // the page — no heading, no field, no text (K-69).
+  private readonly panelRef = viewChild<ElementRef<HTMLDialogElement>>('panel');
+  private readonly bodyRef = viewChild<ElementRef<HTMLElement>>('body');
   private shown = false;
   private reason: NaifModalCloseReason | null = null;
   private opener: HTMLElement | null = null;
@@ -508,8 +519,9 @@ export class NaifModal {
 
   /** Described by the body's first paragraph (spec §17); named by its nearest text without a title. */
   private describe(): void {
-    const panel = this.panel().nativeElement;
-    const body = this.body().nativeElement;
+    const panel = this.panelRef()?.nativeElement;
+    const body = this.bodyRef()?.nativeElement;
+    if (!panel || !body) return;
     const name = this.title() ? null : body.querySelector<HTMLElement>(NEAREST_TEXT);
     if (name && !name.id) name.id = `${this.uid}-name`;
     this.nearest.set(name?.id ?? null);
@@ -523,7 +535,8 @@ export class NaifModal {
   }
 
   private show(): void {
-    const panel = this.panel().nativeElement;
+    const panel = this.panelRef()?.nativeElement;
+    if (!panel) return;
     this.shown = true;
     // Every opening starts centred again.
     this.dragOffset.set({ x: 0, y: 0 });
@@ -540,12 +553,13 @@ export class NaifModal {
   }
 
   private hide(): void {
-    const panel = this.panel().nativeElement;
+    // Closed by the page's flag, the panel has left the page already.
+    const panel = this.panelRef()?.nativeElement;
     this.shown = false;
-    if (this.native) {
+    if (panel && this.native) {
       if (panel.open) panel.close();
     } else {
-      panel.removeAttribute('open');
+      panel?.removeAttribute('open');
     }
     unlockScroll(this.doc);
     const back = this.returnFocus() ?? this.opener;
@@ -554,10 +568,12 @@ export class NaifModal {
   }
 
   private focusFirst(): void {
-    const panel = this.panel().nativeElement;
+    const panel = this.panelRef()?.nativeElement;
+    const body = this.bodyRef()?.nativeElement;
+    if (!panel || !body) return;
     const selector = this.initialFocus();
     const footer = panel.querySelector('.naif-modal-footer, .naif-modal__foot:not(:empty)');
-    const field = tabbables(this.body().nativeElement).find((el) => el.matches(FIELDS));
+    const field = tabbables(body).find((el) => el.matches(FIELDS));
     const target =
       (selector ? panel.querySelector<HTMLElement>(selector) : null) ??
       field ??
@@ -584,7 +600,8 @@ export class NaifModal {
       event.preventDefault();
       if (this.escapes()) this.close('escape');
     } else if (event.key === 'Tab') {
-      naifWrapTab(event, this.panel().nativeElement);
+      const panel = this.panelRef()?.nativeElement;
+      if (panel) naifWrapTab(event, panel);
     }
   }
 
@@ -601,7 +618,8 @@ export class NaifModal {
 
   /** A press on the scrim: the browser's backdrop (target is the dialog, outside its box) or ours. */
   private onScrim(event: MouseEvent): boolean {
-    return naifOnScrim(event, this.panel().nativeElement);
+    const panel = this.panelRef()?.nativeElement;
+    return !!panel && naifOnScrim(event, panel);
   }
 
   protected onPointerDown(event: MouseEvent): void {
@@ -626,7 +644,9 @@ export class NaifModal {
     if ((event.target as Element).closest('button, a, input, select, textarea')) return;
     const view = this.doc.defaultView;
     if (!view) return;
-    const rect = this.panel().nativeElement.getBoundingClientRect();
+    const panel = this.panelRef()?.nativeElement;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
     const o = this.dragOffset();
     this.dragStart = {
       px: event.clientX,

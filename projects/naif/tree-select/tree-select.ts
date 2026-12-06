@@ -441,7 +441,11 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
     if (to) this.close(false);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: NaifTreeId | null): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(value ?? null);
   }
   registerOnChange(fn: (value: NaifTreeId | null) => void): void {

@@ -5,6 +5,39 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+A second migration rehearsal ran an application's own test suite, written
+on UIStruct, against Naif by its prefix alone. What it found is closed here
+(K-69).
+
+### Changed
+
+- **Modal:** a closed modal leaves nothing in the page, as UIStruct's: its
+  dialog, heading and body are drawn when it opens and taken away when it
+  closes. A page that looked for a closed modal's heading or fields finds
+  none. The dialog carries UIStruct's `naif-modal__dialog` class, in a
+  `naif-modal__overlay` that draws nothing, so a page's rules written for
+  that frame still reach it.
+- **Field:** a segmented, a radio group, a switch, a checkbox or a grid
+  written in a field is named by the field's label (`aria-labelledby`) and
+  described by its hint and error; a switch and a checkbox keep their own
+  words in the name. A field that holds no field control of Naif's — one of
+  these, a value, a code — draws no plate round it.
+
+### Fixed
+
+- **Field:** says in development only what it must — a native `input`,
+  `select` or `textarea` written in it without `naif-input` — and no longer
+  when it holds a segmented, a switch, a grid or words, or a control that
+  comes after its first render.
+- **Button:** an icon-only button named by the icon inside it
+  (`<naif-icon ariaLabel="…">`) is not said to have no name.
+- **Shell:** a shell given `skipLinkTarget` is not said to have no content
+  region.
+- **Form controls:** a value a form writes to a control after it is gone is
+  dropped, instead of emitting `valueChange` to no one (Angular's NG0953).
+
 ## 1.0.0 — 2026-12-05
 
 The first stable release: the code of 1.0.0-rc.1, unchanged. The public

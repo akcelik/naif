@@ -25,9 +25,13 @@ import {
 })
 class Sized {}
 
-/** Spellings that look right and wire nothing (review R-44). */
+/** A component with a native control of its own, as a grid's filter or a segmented's radios. */
+@Component({ selector: 'app-own-input', template: '<input aria-label="Own" />' })
+class OwnInput {}
+
+/** Spellings that look right and wire nothing (review R-44), and fields that hold other things (K-69). */
 @Component({
-  imports: [NaifField, NaifInput],
+  imports: [NaifField, NaifInput, OwnInput],
   template: `
     <naif-field label="Plain"><input id="plain" /></naif-field>
     <naif-field label="Select"
@@ -36,9 +40,18 @@ class Sized {}
       </select></naif-field
     >
     <naif-field label="Wired"><input naif-input /></naif-field>
+    <naif-field label="Words"><code>hs-01</code></naif-field>
+    <naif-field label="Inside"><app-own-input /></naif-field>
+    <naif-field label="Later">
+      @if (later()) {
+        <input naif-input />
+      }
+    </naif-field>
   `,
 })
-class Unwired {}
+class Unwired {
+  readonly later = signal(false);
+}
 
 @Component({
   imports: [NaifField, NaifInput, ReactiveFormsModule],
@@ -93,17 +106,43 @@ const escape = () =>
 describe('NaifField', () => {
   afterEach(() => naifForgetWarnings());
 
-  it('says so in development when it holds no Naif control: its label names nothing (R-44)', async () => {
+  it('says so in development when it holds a native control it cannot wire (R-44), and only then (K-69)', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(Unwired);
     fixture.detectChanges();
     await fixture.whenStable();
     const said = warn.mock.calls.map((c) => String(c[0]));
     expect(said.filter((w) => w.startsWith('[naif-field]'))).toHaveLength(2);
-    expect(said.join('\n')).toMatch(/\[naif-field\] The field "Plain" holds no Naif control/);
+    expect(said.join('\n')).toMatch(
+      /\[naif-field\] The field "Plain" holds a native control without naif-input/,
+    );
     expect(said.join('\n')).toMatch(/"Select"/);
     expect(said.join('\n'), 'a wired field says nothing').not.toMatch(/"Wired"/);
+    expect(said.join('\n'), 'words read here').not.toMatch(/"Words"/);
+    expect(said.join('\n'), 'a component’s own input').not.toMatch(/"Inside"/);
+    expect(said.join('\n'), 'a control still to come').not.toMatch(/"Later"/);
     warn.mockRestore();
+  });
+
+  it('draws no plate round what is not a field control, and keeps the label for one (K-69)', async () => {
+    const fixture = TestBed.createComponent(Unwired);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const field = (label: string) =>
+      [...el.querySelectorAll('naif-field')].find(
+        (f) => f.querySelector('label')?.textContent?.trim() === label,
+      )!;
+    expect(field('Words').classList).toContain('naif-field--value');
+    expect(field('Words').querySelector('label')!.hasAttribute('for'), 'for nothing').toBe(false);
+    expect(field('Words').querySelector('label')!.id, 'an id to be named by').toMatch(/-label$/);
+    expect(field('Wired').classList).not.toContain('naif-field--value');
+    expect(field('Wired').querySelector('label')!.getAttribute('for')).toBe(
+      field('Wired').querySelector('input')!.id,
+    );
+    fixture.componentInstance.later.set(true);
+    fixture.detectChanges();
+    expect(field('Later').classList, 'its control came').not.toContain('naif-field--value');
   });
 
   it('keeps an id and a description the page binds, and follows them', () => {

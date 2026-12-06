@@ -508,15 +508,22 @@ export class NaifButton {
     inject(DestroyRef).onDestroy(() => tip.detach());
 
     // An icon-only button with no words and no label has no name: say so
-    // rather than ship a silent button (UIStruct silent-misuse).
+    // rather than ship a silent button (UIStruct silent-misuse). A named
+    // icon inside it — `<naif-icon ariaLabel="…">` — names it (K-69).
     if (typeof ngDevMode !== 'undefined' && ngDevMode)
       afterNextRender(() => {
         const el = this.host;
+        const named = [
+          ...el.querySelectorAll('[aria-label]:not([aria-label=""]), [aria-labelledby], img[alt]'),
+        ].some(
+          (child) => !child.closest('[aria-hidden="true"]') && child.getAttribute('alt') !== '',
+        );
         if (
           this.iconOnly() &&
           !el.textContent?.trim() &&
           !el.getAttribute('aria-label') &&
-          !el.getAttribute('aria-labelledby')
+          !el.getAttribute('aria-labelledby') &&
+          !named
         )
           naifWarn(
             'naif-button',

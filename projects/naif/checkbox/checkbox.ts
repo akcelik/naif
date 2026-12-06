@@ -1,18 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
   computed,
   contentChild,
   forwardRef,
+  inject,
   input,
   model,
   signal,
   viewChild,
 } from '@angular/core';
 import { NaifControlDescription } from '@akcelik/naif/core';
+import { NaifField } from '@akcelik/naif/field';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -57,6 +60,7 @@ let nextDescribed = 0;
           [disabled]="nativeDisabled()"
           [attr.aria-disabled]="reason() ? 'true' : null"
           [attr.aria-label]="shownAriaLabel()"
+          [attr.aria-labelledby]="labelledBy()"
           [attr.tabindex]="tabIndex()"
           [attr.aria-describedby]="describedBy()"
           (click)="guard($event)"
@@ -71,7 +75,7 @@ let nextDescribed = 0;
           }
         </svg>
       </span>
-      <span class="naif-checkbox__label"><ng-content /></span>
+      <span class="naif-checkbox__label" [id]="wordsId"><ng-content /></span>
     </label>
     @if (description()) {
       <span class="naif-checkbox__description" [id]="descriptionId">{{ description() }}</span>
@@ -259,6 +263,7 @@ export class NaifCheckbox implements ControlValueAccessor {
         this.description() ? this.descriptionId : '',
         this.projected() ? this.projectedId : '',
         this.reason() ? this.tipId : '',
+        ...(this.field?.describedBy() ?? []),
       ]
         .filter(Boolean)
         .join(' ') || null,
@@ -272,6 +277,17 @@ export class NaifCheckbox implements ControlValueAccessor {
   });
   protected readonly shownAriaLabel = computed(
     () => this.ariaLabel() || this.ariaLabelAttribute() || null,
+  );
+  /**
+   * The field it is written in, if any: its label names the checkbox, its
+   * hint and error describe it (K-69). Only the field of the same template
+   * (`host`): a checkbox inside another component is that component's.
+   */
+  protected readonly field = inject(NaifField, { optional: true, host: true });
+  protected readonly wordsId = `naif-checkbox-${this.described}-words`;
+  /** Named by its field's label and its own words when it has no name of its own. */
+  protected readonly labelledBy = computed(() =>
+    !this.shownAriaLabel() && this.field?.label() ? `${this.field.labelId} ${this.wordsId}` : null,
   );
 
   private readonly formDisabled = signal(false);
@@ -303,7 +319,11 @@ export class NaifCheckbox implements ControlValueAccessor {
     this.onChange(box.checked);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: unknown): void {
+    if (this.lifetime.destroyed) return;
     this.checked.set(!!value);
   }
   registerOnChange(fn: (value: boolean) => void): void {

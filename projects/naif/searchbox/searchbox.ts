@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -288,7 +289,11 @@ export class NaifSearchbox extends NaifFieldControl implements ControlValueAcces
     this.clear();
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string | null): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(value ?? '');
   }
   registerOnChange(fn: (value: string) => void): void {

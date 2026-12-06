@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -271,7 +272,11 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
     this.capsLock.emit(on);
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: string | null): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(value ?? '');
   }
   registerOnChange(fn: (value: string) => void): void {

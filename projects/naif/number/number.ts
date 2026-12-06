@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -297,7 +298,11 @@ export class NaifNumber extends NaifFieldControl implements ControlValueAccessor
     return Number(n.toFixed(Math.min(decimals + 2, 12)));
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: number | null): void {
+    if (this.lifetime.destroyed) return;
     const parsed = value === null || value === undefined ? null : Number(value);
     const held = parsed !== null && Number.isFinite(parsed) ? this.clamp(parsed) : null;
     this.value.set(held);

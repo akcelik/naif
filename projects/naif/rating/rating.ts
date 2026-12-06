@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   LOCALE_ID,
   ViewEncapsulation,
@@ -286,7 +287,11 @@ export class NaifRating extends NaifFieldControl implements ControlValueAccessor
     buttons[next].focus();
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: number | null): void {
+    if (this.lifetime.destroyed) return;
     const n = Math.round(Number(value) || 0);
     this.value.set(Math.max(0, Math.min(this.max(), n)));
   }

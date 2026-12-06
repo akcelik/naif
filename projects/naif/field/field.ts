@@ -406,7 +406,8 @@ const NAIF_INPUT_STYLES = `
       <label
         class="naif-field__label"
         [class.naif-field__label--hidden]="labelHidden()"
-        [attr.for]="value() ? null : control()?.id() || controlId"
+        [id]="labelId"
+        [attr.for]="value() || !control() ? null : control()?.id() || controlId"
       >{{ label() }}@if (required()) {<span class="naif-field__required" aria-hidden="true">*</span>}</label>
     }
     <div
@@ -471,7 +472,7 @@ const NAIF_INPUT_STYLES = `
     '[class.naif-field--select]': "kind() === 'select'",
     '[class.naif-field--multiline]': "kind() === 'textarea'",
     '[class.naif-field--bare]': '!!control()?.ownsPlate',
-    '[class.naif-field--value]': '!!value() && !control()',
+    '[class.naif-field--value]': '!control()',
     '[class.naif-field--inline]': "layout() === 'inline'",
     '[class.naif-field--compact]': "density() === 'compact'",
     '[class.naif-field--prefix]': '!!prefix()',
@@ -565,9 +566,10 @@ const NAIF_INPUT_STYLES = `
         color: var(--nf-text-disabled);
         --naif-field-quiet: var(--nf-text-disabled);
       }
-      /* A control with plates of its own, or a value read here: the field
-         draws no plate round it and leaves its tones to the control. A
-         value stands on the control's line. */
+      /* A control with plates of its own, or no field control at all — a
+         value read here, a segmented, a switch, a grid: the field draws no
+         plate round it and leaves its tones to what it holds, which stands
+         on the control's line (K-69). */
       .naif-field:is(.naif-field--bare, .naif-field--value) > .naif-field__plate,
       .naif-field:is(.naif-field--bare, .naif-field--value)
         > .naif-field__plate:is(:hover, :focus-within, [data-naif-state] > *) {
@@ -775,6 +777,14 @@ export class NaifField {
    * @internal
    */
   readonly controlId = `${this.uid}-control`;
+  /**
+   * The label's id: a control that is not a field control of its own — a
+   * segmented, a radio group, a switch, a checkbox, a grid — is named by it
+   * through `aria-labelledby` (K-69).
+   * @internal
+   */
+  readonly labelId = `${this.uid}-label`;
+  private readonly element: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly unitId = `${this.uid}-unit`;
   protected readonly prefixId = `${this.uid}-prefix`;
   protected readonly suffixId = `${this.uid}-suffix`;
@@ -894,20 +904,37 @@ export class NaifField {
   );
 
   constructor() {
-    // A plain <input>, or <select> without naif-input, looks right and
-    // wires nothing: the label is for an id no control has (review R-44).
+    // A plain <input>, or <select> without naif-input, wires nothing: the
+    // label is for an id no control has (review R-44). Only that is said:
+    // a field may hold any other thing — a segmented, a switch, a grid, a
+    // value — or its control may come later (K-69).
     if (typeof ngDevMode !== 'undefined' && ngDevMode)
       afterNextRender(() => {
-        if (this.control() || this.value()) return;
+        if (this.control() || this.value() || !this.looseControl()) return;
         const name = this.label();
         naifWarn(
           'naif-field',
-          `The field "${name}" holds no Naif control, so its label names nothing. ` +
-            'Write input naif-input, textarea naif-input, select naif-input, naif-select ' +
-            'or naif-combobox inside it, or mark a value read here naifFieldValue.',
+          `The field "${name}" holds a native control without naif-input, so its label ` +
+            'names nothing. Write input naif-input, textarea naif-input or select naif-input, ' +
+            'or use naif-select or naif-combobox.',
           `unwired\u0000${name}`,
         );
       });
+  }
+
+  /**
+   * A native control written in the field itself, not inside another
+   * component: one that `naif-input` would have wired.
+   */
+  private looseControl(): boolean {
+    return [
+      ...this.element.querySelectorAll<HTMLElement>('input:not([type=hidden]), select, textarea'),
+    ].some((control) => {
+      let parent = control.parentElement;
+      while (parent && parent !== this.element && !parent.localName.includes('-'))
+        parent = parent.parentElement;
+      return parent === this.element;
+    });
   }
 
   /** A press on the plate around the control — its padding, icon or unit — focuses it. */

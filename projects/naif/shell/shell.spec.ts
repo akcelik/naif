@@ -118,8 +118,29 @@ function setup(before?: (host: Host) => void) {
 })
 class NoMain {}
 
+/** The page's own main, deeper down, named by skipLinkTarget (UIStruct's way, K-69). */
+@Component({
+  imports: [NaifShell, NaifShellBar],
+  template: `<naif-shell storageKey="" skipLinkTarget="page-main"
+    ><header naif-shell-bar product="Console"></header>
+    <div><main id="page-main" tabindex="-1">Page</main></div></naif-shell
+  >`,
+})
+class TargetMain {}
+
 describe('NaifShell', () => {
   afterEach(() => localStorage.clear());
+
+  it('with a skipLinkTarget has a place to go, and says nothing (K-69)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const fixture = TestBed.createComponent(TargetMain);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const skip = (fixture.nativeElement as HTMLElement).querySelector('.naif-shell__skip');
+    expect(skip?.getAttribute('href')).toBe('#page-main');
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).not.toMatch(/\[naif-shell\]/);
+    warn.mockRestore();
+  });
 
   it('with no naifShellMain draws no skip link that goes nowhere, and says so (§6)', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

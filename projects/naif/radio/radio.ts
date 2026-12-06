@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -16,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NaifControlDescription, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import { NaifField } from '@akcelik/naif/field';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -60,6 +62,9 @@ let nextDescribed = 0;
     class: 'naif-radio-group',
     role: 'radiogroup',
     '[attr.aria-label]': 'shownAriaLabel()',
+    '[attr.aria-labelledby]': 'labelledBy()',
+    '[attr.aria-describedby]': 'fieldDescribedBy()',
+    '[attr.aria-invalid]': "field?.invalid() ? 'true' : null",
     '[class.naif-radio-group--card]': "variant() === 'card'",
   },
   styles: [
@@ -94,6 +99,18 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
   protected readonly shownAriaLabel = computed(
     () => this.ariaLabel() || this.ariaLabelAttribute() || null,
   );
+  /**
+   * The field it is written in, if any: its label names the group, its
+   * hint and error describe it (K-69). Only the field of the same template
+   * (`host`): a radio group inside another component is that component's.
+   */
+  protected readonly field = inject(NaifField, { optional: true, host: true });
+  /** Named by its field's label when it has no name of its own. */
+  protected readonly labelledBy = computed(() =>
+    !this.shownAriaLabel() && this.field?.label() ? this.field.labelId : null,
+  );
+  /** Described by its field's hint and error. */
+  protected readonly fieldDescribedBy = computed(() => this.field?.describedBy().join(' ') || null);
   /** `card`: each choice a tile, with room for an icon and a sentence. */
   readonly variant = input<'default' | 'card'>('default');
   /** The radios' shared `name`; unique unless given. */
@@ -147,7 +164,11 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
     for (const radio of this.radios()) radio.sync();
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: unknown): void {
+    if (this.lifetime.destroyed) return;
     this.value.set((value ?? null) as T | null);
   }
   registerOnChange(fn: (value: T | null) => void): void {

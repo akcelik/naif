@@ -812,7 +812,11 @@ export class NaifCascadeSelect
     return null;
   }
 
+  /** A value the form writes after the control is gone is dropped: its model would emit to no one. */
+  private readonly lifetime = inject(DestroyRef);
+
   writeValue(value: unknown): void {
+    if (this.lifetime.destroyed) return;
     this.value.set(value ?? null);
   }
   registerOnChange(fn: (value: unknown) => void): void {
