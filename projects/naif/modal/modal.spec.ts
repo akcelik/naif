@@ -419,6 +419,66 @@ describe('NaifModal', () => {
     expect(host.reasons).toEqual(['scrim']);
   });
 
+  it("says its role; an Esc from nowhere and a click on the overlay close it, as UIStruct's (K-69)", async () => {
+    const { fixture, host, el, dialog, open } = await setup({ dismissible: true });
+    await open();
+    expect(dialog().getAttribute('role')).toBe('dialog');
+    const esc = () =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+    esc();
+    await settle(fixture);
+    expect(host.open()).toBe(false);
+    expect(host.reasons).toEqual(['escape']);
+
+    await open();
+    (el.querySelector('.naif-modal__overlay') as HTMLElement).click();
+    await settle(fixture);
+    expect(host.open()).toBe(false);
+    expect(host.reasons).toEqual(['escape', 'scrim']);
+
+    host.dismissible.set(false);
+    await open();
+    esc();
+    (el.querySelector('.naif-modal__overlay') as HTMLElement).click();
+    await settle(fixture);
+    expect(host.open(), 'not dismissible: neither closes it').toBe(true);
+  });
+
+  it('leaves an Esc from nowhere to the modal on top, and one on another surface to it', async () => {
+    @Component({
+      imports: [NaifModal],
+      template: `
+        <naif-modal title="Under" [(open)]="under" dismissible><p>Under</p></naif-modal>
+        <naif-modal title="Over" [(open)]="over" dismissible><p>Over</p></naif-modal>
+      `,
+    })
+    class Stacked {
+      under = signal(false);
+      over = signal(false);
+    }
+    const fixture = TestBed.createComponent(Stacked);
+    const host = fixture.componentInstance;
+    host.under.set(true);
+    await settle(fixture);
+    host.over.set(true);
+    await settle(fixture);
+    const menu = document.body.appendChild(document.createElement('div'));
+    menu.setAttribute('role', 'menu');
+    menu.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await settle(fixture);
+    expect([host.under(), host.over()], "the menu's own").toEqual([true, true]);
+    menu.remove();
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await settle(fixture);
+    expect([host.under(), host.over()]).toEqual([true, false]);
+  });
+
   it('keeps focus inside on a scrim press', async () => {
     const { el, open } = await setup();
     await open();

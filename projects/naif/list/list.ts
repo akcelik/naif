@@ -39,7 +39,7 @@ export class NaifListItemLeading {}
 @Directive({
   selector: '[naifListItemDescription]',
   host: {
-    class: 'naif-list-item__description',
+    class: 'naif-list-item__description naif-li__desc',
     '[class.naif-list-item__description--mono]': 'mono()',
   },
 })
@@ -141,14 +141,15 @@ const OWN = 'a, button, input, select, textarea, label, summary, [tabindex], [co
         }
         <ng-content select="[naifListItemLeading]" /></span
       ><span class="naif-list-item__main"
-        ><span class="naif-list-item__title"><ng-content /></span
+        ><span class="naif-list-item__title naif-li__title"><ng-content /></span
         ><ng-content select="[naifListItemDescription]" /></span
-      ><span class="naif-list-item__meta"><ng-content select="[naifListItemMeta]" /></span
+      ><span class="naif-list-item__meta naif-li__meta"
+        ><ng-content select="[naifListItemMeta]" /></span
     ></ng-template>
     @if (interactive()) {
       <button
         type="button"
-        class="naif-list-item__press"
+        class="naif-list-item__press naif-li__main"
         [attr.aria-current]="selected() ? 'true' : null"
         [attr.aria-disabled]="disabled() ? 'true' : null"
         [attr.aria-description]="reason() || null"

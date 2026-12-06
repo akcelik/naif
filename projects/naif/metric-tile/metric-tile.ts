@@ -89,7 +89,8 @@ export class NaifMetricMeter {}
         </span>
       }
     </div>
-
+    <!-- A space between the words, for the text read whole; a flex column draws none. -->
+    &ngsp;
     <div class="naif-metric-tile__value naif-metric-tile__value--{{ status() }}">
       @if (statusLabel() && !loading()) {
         <span class="naif-metric-tile__sr">{{ statusLabel() }}: </span>
@@ -119,10 +120,12 @@ export class NaifMetricMeter {}
     <div class="naif-metric-tile__meter"><ng-content select="[naifMetricMeter]" /></div>
 
     @if (shownDescription()) {
+      @let tone = shownDescriptionStatus() ?? 'none';
+      &ngsp;
       <div
         class="naif-metric-tile__description naif-metric-tile__description--{{
-          shownDescriptionStatus() ?? 'none'
-        }}"
+          tone
+        }} naif-mt__caption naif-mt__caption--{{ tone }}"
       >
         {{ shownDescription() }}
       </div>

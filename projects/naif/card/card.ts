@@ -381,36 +381,36 @@ export class NaifCardHeaderActions {}
       @if (shownTitle()) {
         @switch (level()) {
           @case (2) {
-            <h2 class="naif-card-header__title">{{ shownTitle() }}</h2>
+            <h2 class="naif-card-header__title naif-card__htitle">{{ shownTitle() }}</h2>
           }
           @case (3) {
-            <h3 class="naif-card-header__title">{{ shownTitle() }}</h3>
+            <h3 class="naif-card-header__title naif-card__htitle">{{ shownTitle() }}</h3>
           }
           @case (4) {
-            <h4 class="naif-card-header__title">{{ shownTitle() }}</h4>
+            <h4 class="naif-card-header__title naif-card__htitle">{{ shownTitle() }}</h4>
           }
           @case (5) {
-            <h5 class="naif-card-header__title">{{ shownTitle() }}</h5>
+            <h5 class="naif-card-header__title naif-card__htitle">{{ shownTitle() }}</h5>
           }
           @case (6) {
-            <h6 class="naif-card-header__title">{{ shownTitle() }}</h6>
+            <h6 class="naif-card-header__title naif-card__htitle">{{ shownTitle() }}</h6>
           }
           @default {
-            <span class="naif-card-header__title">{{ shownTitle() }}</span>
+            <span class="naif-card-header__title naif-card__htitle">{{ shownTitle() }}</span>
           }
         }
       }
       <ng-content select="[naifCardHeaderMeta]" />
       <ng-content />
     </span>
-    <span class="naif-card-header__end">
+    <span class="naif-card-header__end naif-card__hend">
       <ng-content select="[naifCardHeaderNote]" />
       <ng-content select="[naifCardHeaderActions]" />
     </span>
     @if (card?.collapsible()) {
       <button
         type="button"
-        class="naif-card-header__toggle"
+        class="naif-card-header__toggle naif-card__collapse"
         [attr.aria-expanded]="!card!.collapsed()"
         [attr.aria-label]="card!.collapsed() ? expandText() : collapseText()"
         (click)="card!.toggle()"

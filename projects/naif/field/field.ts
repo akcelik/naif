@@ -258,14 +258,20 @@ export abstract class NaifFieldControl {
    * A control outside a field stands alone when it has a name of its own —
    * an `aria-label`, an `aria-labelledby`, a `<label for>` — as a knob's
    * label or a rating's `ariaLabel` gives one; asked once its inputs are read.
+   * A text input or a textarea is also named, as a last resort, by its
+   * `title` or its `placeholder` (HTML-AAM's name computation).
    * @internal
    */
   protected standsAlone(): boolean {
     const element = this.element;
+    const lastResort =
+      (element.localName === 'input' || element.localName === 'textarea') &&
+      (!!element.getAttribute('title')?.trim() || !!element.getAttribute('placeholder')?.trim());
     return (
       !!element.getAttribute('aria-label') ||
       !!element.getAttribute('aria-labelledby') ||
-      !!(element as HTMLInputElement).labels?.length
+      !!(element as HTMLInputElement).labels?.length ||
+      lastResort
     );
   }
 
@@ -997,6 +1003,8 @@ class NaifInputStyleLoader {
   host: {
     class: 'naif-input',
     '[class.naif-input--mono]': 'mono()',
+    // UIStruct's class, a hook for UIStruct applications (K-69).
+    '[class.naif-control--mono]': 'mono()',
     '[class.naif-alone]': '!field',
     '[attr.data-naif-size]': '!field ? aloneSize() || null : null',
     '(keydown.escape)': 'clearSearch($event)',

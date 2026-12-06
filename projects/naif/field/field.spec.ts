@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, Type, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
@@ -419,6 +419,18 @@ class Sizes {}
 @Component({ imports: [NaifInput], template: '<input naif-input />' })
 class Nameless {}
 
+@Component({
+  imports: [NaifInput],
+  template: `
+    <input naif-input placeholder="e.g. 192.0.2.10" />
+    <textarea naif-input title="Notes"></textarea>
+  `,
+})
+class LastResortNames {}
+
+@Component({ imports: [NaifInput], template: '<input naif-input placeholder="  " />' })
+class BlankPlaceholder {}
+
 describe('NaifField — UIStruct strct-field (K-61)', () => {
   afterEach(() => naifForgetWarnings());
 
@@ -607,6 +619,21 @@ describe('NaifInput and NaifControlSizeDirective (K-61)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toMatch(/has no label/);
+    warn.mockRestore();
+  });
+
+  it('a placeholder or a title names an input or a textarea; a blank one does not', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const said = async (type: Type<unknown>) => {
+      naifForgetWarnings();
+      warn.mockClear();
+      const fixture = TestBed.createComponent(type);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      return warn.mock.calls.map((c) => String(c[0])).filter((w) => /has no label/.test(w));
+    };
+    expect(await said(LastResortNames)).toEqual([]);
+    expect((await said(BlankPlaceholder)).length).toBe(1);
     warn.mockRestore();
   });
 });

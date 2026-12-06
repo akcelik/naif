@@ -90,7 +90,7 @@ export class NaifAccordionPanelMeta {}
   template: `<ng-template #press>
       <button
         type="button"
-        class="naif-accordion-panel__toggle"
+        class="naif-accordion-panel__toggle naif-acc__head"
         [id]="headId"
         [attr.aria-expanded]="expanded()"
         [attr.aria-controls]="bodyId"

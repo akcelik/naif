@@ -65,7 +65,7 @@ let next = 0;
       <naif-icon [name]="resolvedIcon()" [size]="dense() ? 15 : 24" />
     </span>
     <div class="naif-hero__text">
-      <h2 class="naif-hero__title" [id]="headingId">{{ shownTitle() }}</h2>
+      <h2 class="naif-hero__title naif-hero__heading" [id]="headingId">{{ shownTitle() }}</h2>
       <div class="naif-hero__desc"><ng-content /></div>
     </div>
     <div class="naif-hero__aside">

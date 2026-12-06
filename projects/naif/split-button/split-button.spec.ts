@@ -173,7 +173,7 @@ describe('NaifSplitButton (UIStruct strct-split-button)', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance.solid()).toBe(true);
     expect(el.querySelector('.naif-split-button__action')!.className).toBe(
-      'naif-button naif-split-button__action naif-button--primary',
+      'naif-button naif-split-button__action naif-button--primary naif-btn--primary',
     );
   });
 });

@@ -91,6 +91,28 @@ describe('NaifTooltip', () => {
     expect(tips.isShown).toBe(false);
   });
 
+  it("answers the mouse's own events where no pointer event came, as UIStruct's (K-69)", () => {
+    const { $, tips } = setup();
+    const b = $('b');
+    b.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(b.getAttribute('aria-describedby')).toBe(tips.element!.id);
+    vi.advanceTimersByTime(400);
+    expect(tips.isShown).toBe(true);
+    b.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+    expect(tips.isShown).toBe(false);
+
+    // Once a pointer event has come, the mouse's are its echo and change nothing.
+    const a = $('a');
+    enter(a);
+    vi.advanceTimersByTime(400);
+    a.dispatchEvent(new MouseEvent('mouseleave', { relatedTarget: document.body }));
+    expect(tips.isShown, 'the echo does not close it').toBe(true);
+    leave(a);
+    a.dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(400);
+    expect(tips.isShown, 'nor open it').toBe(false);
+  });
+
   it('is linked with aria-describedby while it belongs to the anchor, beside any other', () => {
     const { $, tips } = setup();
     const c = $('c');

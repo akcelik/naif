@@ -95,6 +95,11 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
     '[class.naif-button--icon]': 'iconOnly()',
     '[class.naif-button--off]': 'disabled()',
     '[class.naif-button--block]': 'block()',
+    // UIStruct's classes, as hooks for UIStruct applications (K-69): no
+    // Naif style reads them.
+    '[class.naif-btn--primary]': "variant() === 'primary'",
+    '[class.naif-btn--flat]': "variant() === 'flat'",
+    '[class.naif-btn--link]': "variant() === 'link'",
     '[attr.disabled]': 'nativeDisabled() ? "" : null',
     '[attr.aria-disabled]': 'ariaDisabled() ? "true" : null',
     '[attr.aria-busy]': 'loading() !== false ? "true" : null',

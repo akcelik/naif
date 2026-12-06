@@ -101,7 +101,7 @@ describe('NaifList', () => {
     expect(Array.from(row.children).map((c) => c.className)).toEqual([
       'naif-list-item__leading',
       'naif-list-item__main',
-      'naif-list-item__meta',
+      'naif-list-item__meta naif-li__meta',
       'naif-list-item__trailing',
     ]);
   });
@@ -283,7 +283,7 @@ describe('NaifList — UIStruct’s list', () => {
     expect(parts).toEqual([
       'naif-list-item__leading',
       'naif-list-item__main',
-      'naif-list-item__meta',
+      'naif-list-item__meta naif-li__meta',
     ]);
     expect(press.querySelector('.naif-list-item__title')?.textContent?.trim()).toBe(
       'Node unreachable',

@@ -140,6 +140,8 @@ interface Anchor {
   focus: boolean;
   /** Esc put it away: quiet until the pointer and the focus have both left. */
   dismissed: boolean;
+  /** A pointer event has reached the anchor: the mouse's own events are its echo. */
+  pointer: boolean;
   off: () => void;
 }
 
@@ -325,6 +327,7 @@ export class NaifTooltips implements OnDestroy {
       hover: false,
       focus: false,
       dismissed: false,
+      pointer: false,
       off: () => undefined,
     };
     const enter = () => {
@@ -350,13 +353,29 @@ export class NaifTooltips implements OnDestroy {
       a.focus = false;
       this.settle(a);
     };
-    el.addEventListener('pointerenter', enter);
+    const pointerEnter = () => {
+      a.pointer = true;
+      enter();
+    };
+    // UIStruct's tooltip listened for the mouse's events: one that comes with
+    // no pointer event before it (a page that sends only those) still counts.
+    const mouseEnter = () => {
+      if (!a.pointer) enter();
+    };
+    const mouseLeave = (event: Event) => {
+      if (!a.pointer) leave(event);
+    };
+    el.addEventListener('pointerenter', pointerEnter);
     el.addEventListener('pointerleave', leave);
+    el.addEventListener('mouseenter', mouseEnter);
+    el.addEventListener('mouseleave', mouseLeave);
     el.addEventListener('focusin', focusIn);
     el.addEventListener('focusout', focusOut);
     a.off = () => {
-      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerenter', pointerEnter);
       el.removeEventListener('pointerleave', leave);
+      el.removeEventListener('mouseenter', mouseEnter);
+      el.removeEventListener('mouseleave', mouseLeave);
       el.removeEventListener('focusin', focusIn);
       el.removeEventListener('focusout', focusOut);
     };

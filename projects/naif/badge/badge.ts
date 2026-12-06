@@ -83,6 +83,9 @@ export type NaifBadgeStatus = 'neutral' | 'accent' | 'success' | 'warning' | 'cr
     '[class.naif-badge--unknown]': "shown() === 'unknown'",
     '[class.naif-badge--rollup]': 'rollup()',
     '[class.naif-badge--stale]': 'old()',
+    // UIStruct's class, a hook for UIStruct applications (K-69): the tone
+    // itself is taken and not drawn.
+    '[class.naif-badge--tone]': '!!tone()',
   },
   styles: [
     `

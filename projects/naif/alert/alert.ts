@@ -84,7 +84,9 @@ export class NaifAlertActions {}
       }}</span>
     }
     <span class="naif-alert__text"><ng-content /></span>
-    <span class="naif-alert__action"><ng-content select="[naifAlertActions]" /></span>
+    <span class="naif-alert__action naif-alert__actions"
+      ><ng-content select="[naifAlertActions]"
+    /></span>
     @if (isDismissible()) {
       <button
         naif-button

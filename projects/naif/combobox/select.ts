@@ -88,7 +88,7 @@ const TYPEAHEAD_MS = 500;
       #trigger
       type="button"
       role="combobox"
-      class="naif-select__trigger"
+      class="naif-select__trigger naif-sel__btn"
       aria-haspopup="listbox"
       [attr.id]="id() || null"
       [attr.aria-label]="ariaLabel() || null"
@@ -107,9 +107,11 @@ const TYPEAHEAD_MS = 500;
       @if (chosen()?.icon; as glyph) {
         <naif-icon class="naif-select__glyph" [name]="glyph" [size]="14" />
       }
-      <span class="naif-select__value" [class.naif-select__value--placeholder]="!chosen()">{{
-        chosen()?.label || placeholder() || words.select
-      }}</span>
+      <span
+        class="naif-select__value naif-sel__value"
+        [class.naif-select__value--placeholder]="!chosen()"
+        >{{ chosen()?.label || placeholder() || words.select }}</span
+      >
       <naif-icon class="naif-select__chevron" name="chev-d" [size]="12" />
     </button>
     <div
@@ -150,7 +152,7 @@ const TYPEAHEAD_MS = 500;
           @for (row of rows(); track row.key) {
             @if (row.option; as option) {
               <div
-                class="naif-listbox__option"
+                class="naif-listbox__option naif-sel__opt"
                 role="option"
                 [id]="listId + '-' + row.index"
                 [class.naif-listbox__option--selected]="isSelected(option.value)"
@@ -191,6 +193,7 @@ const TYPEAHEAD_MS = 500;
     '[class.naif-alone--off]': '!field && allOff()',
     '[attr.data-naif-size]': '!field ? aloneSize() || null : null',
     '(focusout)': 'onFocusOut($event)',
+    '(mousedown)': 'pick($event)',
     '(click)': 'pick($event)',
   },
   styles: [
@@ -571,12 +574,18 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
     this.query.set('');
   }
 
-  /** A press on an option chooses it. */
-  /** A press on an option chooses it: one listener for the list, read from the row's id. */
+  /**
+   * A press on an option chooses it, as UIStruct's select does: the
+   * pointer's press (`mousedown`), or a click that came without one. One
+   * listener for the list, read from the row's id.
+   */
   protected pick(event: Event): void {
     const row = (event.target as Element).closest?.('[role="option"]');
     if (!row || !this.list().nativeElement.contains(row)) return;
     event.preventDefault();
+    if (event.type === 'mousedown' && (event as MouseEvent).button !== 0) return;
+    // The click after a press finds the choice made and the list closed.
+    if (event.type === 'click' && !this.expanded()) return;
     this.choose(Number(row.id.slice(this.listId.length + 1)));
   }
 

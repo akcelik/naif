@@ -59,6 +59,13 @@ const NEAREST_TEXT = 'h1, h2, h3, h4, h5, h6, [role="heading"], p';
 /** Keeps a dragged modal this far inside the window (px). */
 const DRAG_MARGIN = 8;
 
+/** The modals shown, in the order they opened: an Escape from nowhere is the last one's. */
+const SHOWN: unknown[] = [];
+
+/** Surfaces of their own that an Escape inside belongs to. */
+const SURFACES =
+  'dialog, [role="dialog"], [role="menu"], [role="listbox"], [role="tree"], [popover]';
+
 /**
  * A modal's body built only while it is open, and built afresh at each
  * opening — a form starts empty, nothing inside runs while it is closed
@@ -182,6 +189,7 @@ const FOOTER_STYLES = `
       <div class="naif-modal__overlay">
         <dialog
           #panel
+          role="dialog"
           class="naif-layer naif-modal naif-modal__dialog {{ panelClass() }} {{ backdropClass() }}"
           [class.naif-modal--sm]="width() === 'sm'"
           [class.naif-modal--lg]="width() === 'lg'"
@@ -243,6 +251,7 @@ const FOOTER_STYLES = `
     // The title is the modal's own heading, never the host's native tooltip (K-13).
     '[attr.title]': 'null',
     '(keydown)': 'onKeydown($event)',
+    '(document:keydown)': 'onDocumentKeydown($event)',
     '(pointerdown)': 'onPointerDown($event)',
     '(mousedown)': 'onMouseDown($event)',
     '(click)': 'onClick($event)',
@@ -382,6 +391,7 @@ const FOOTER_STYLES = `
 export class NaifModal {
   private static next = 0;
   private readonly doc = inject(DOCUMENT);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly uid = `naif-modal-${NaifModal.next++}`;
   protected readonly titleId = `${this.uid}-title`;
   /** True where the browser has `showModal()` and the top layer. */
@@ -538,6 +548,7 @@ export class NaifModal {
     const panel = this.panelRef()?.nativeElement;
     if (!panel) return;
     this.shown = true;
+    SHOWN.push(this);
     // Every opening starts centred again.
     this.dragOffset.set({ x: 0, y: 0 });
     this.dragStart = null;
@@ -556,6 +567,8 @@ export class NaifModal {
     // Closed by the page's flag, the panel has left the page already.
     const panel = this.panelRef()?.nativeElement;
     this.shown = false;
+    const at = SHOWN.indexOf(this);
+    if (at >= 0) SHOWN.splice(at, 1);
     if (panel && this.native) {
       if (panel.open) panel.close();
     } else {
@@ -605,6 +618,22 @@ export class NaifModal {
     }
   }
 
+  /**
+   * An Escape from outside every surface — the focus on nothing in
+   * particular — closes the topmost modal, as the browser's top layer does
+   * and UIStruct's modal did; where there is no top layer, too.
+   */
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !this.shown || event.defaultPrevented || event.isComposing)
+      return;
+    if (SHOWN[SHOWN.length - 1] !== this) return;
+    const t = event.target;
+    if (t instanceof Node && this.host.contains(t)) return;
+    if (t instanceof Element && t.closest(SURFACES)) return;
+    event.preventDefault();
+    if (this.escapes()) this.close('escape');
+  }
+
   /** The platform asks to close (Esc in the top layer, a back gesture). */
   protected onCancel(event: Event): void {
     event.preventDefault();
@@ -631,9 +660,14 @@ export class NaifModal {
     if (this.shown && this.onScrim(event)) event.preventDefault();
   }
 
-  /** Only a press that began and ended on the scrim counts: a drag out of a field does not. */
+  /**
+   * Only a press that began and ended on the scrim counts: a drag out of a
+   * field does not. A click on the overlay itself, which draws nothing, is
+   * UIStruct's backdrop click, and counts too.
+   */
   protected onClick(event: MouseEvent): void {
-    const scrim = this.pressOnScrim && this.onScrim(event);
+    const overlay = (event.target as Element | null)?.classList?.contains('naif-modal__overlay');
+    const scrim = (this.pressOnScrim && this.onScrim(event)) || (this.shown && !!overlay);
     this.pressOnScrim = false;
     if (scrim && (this.closeOnBackdrop() ?? this.dismissible())) this.close('scrim');
   }

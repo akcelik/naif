@@ -83,6 +83,7 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
     } @else {
       <div
         class="naif-login__frame"
+        [class.naif-login__card--full]="mode() === 'full'"
         [style.max-width.px]="mode() === 'split' ? maxWidth() : null"
         [style.--naif-login-main]="mode() === 'full' && mainWidth() ? mainWidth() + 'px' : null"
       >
