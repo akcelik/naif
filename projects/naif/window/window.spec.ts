@@ -189,6 +189,8 @@ describe('NaifWindow', () => {
     const chip = el.querySelector<HTMLElement>('.naif-window-dock__open')!;
     expect(chip.textContent!.trim()).toBe('APP01');
     expect(chip.getAttribute('aria-label')).toBe('Restore APP01');
+    expect(chip.classList, 'UIStruct’s class, a hook (K-69)').toContain('naif-windock__open');
+    expect(chip.closest('.naif-window-dock__chip')!.classList).toContain('naif-windock__chip');
     chip.click();
     settle();
     expect(host.min()).toBe(false);

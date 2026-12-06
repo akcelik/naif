@@ -299,6 +299,11 @@ describe('NaifCommandPalette', () => {
     const [first, second] = options();
     expect(first.querySelector('naif-badge')?.textContent?.trim()).toBe('Backup');
     expect(second.querySelector('naif-tag')?.textContent?.trim()).toBe('Compute');
+    expect(first.querySelector('naif-badge')!.classList, 'UIStruct’s class (K-69)').toContain(
+      'naif-cmdp__badge',
+    );
+    expect(second.querySelector('naif-tag')!.classList).toContain('naif-cmdp__badge');
+    expect(first.querySelector('.naif-cmdp__group')?.textContent?.trim()).toBe('Virtual machine');
     expect(first.querySelector('.naif-command-palette__desc')?.textContent?.trim()).toBe(
       'HV-DC2-N01 · 8 vCPU',
     );

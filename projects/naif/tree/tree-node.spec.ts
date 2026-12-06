@@ -144,6 +144,7 @@ function look(item: HTMLElement): string {
   const copy = item.cloneNode(true) as HTMLElement;
   copy.removeAttribute('id');
   copy.removeAttribute('data-naif-id');
+  copy.removeAttribute('data-node-id');
   copy.removeAttribute('aria-haspopup');
   copy.querySelector('.naif-tree__more')?.remove();
   copy.querySelector('.naif-tree__trailing')?.remove();

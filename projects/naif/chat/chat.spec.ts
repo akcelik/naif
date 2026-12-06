@@ -132,6 +132,10 @@ describe('NaifChatThread and NaifChatMessage', () => {
     expect(bubble.querySelector('.card')).toBeNull();
     expect(assistant.querySelector('.naif-chat__attachment.card')).toBeTruthy();
     expect(assistant.querySelector('.naif-chat-message__actions .copy')).toBeTruthy();
+    expect(
+      assistant.querySelector('.naif-msg__actions .copy'),
+      'UIStruct’s class (K-69)',
+    ).toBeTruthy();
   });
 
   describe('following the newest message', () => {
@@ -288,6 +292,8 @@ describe('NaifChatComposer', () => {
     fixture.detectChanges();
     expect(button().getAttribute('aria-label')).toBe('Stop');
     expect(button().disabled).toBe(false);
+    expect(button().classList, 'UIStruct’s classes (K-69)').toContain('naif-composer__send--stop');
+    expect(button().classList).toContain('naif-composer__send');
     key(field(), 'Enter');
     expect(host.sent).toEqual([]);
     button().click();

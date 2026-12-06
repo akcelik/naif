@@ -127,11 +127,13 @@ export interface NaifMenuSection {
       }
     </ng-template>
 
+    <!-- naif-sm__item: UIStruct's class for the same line, a hook for the
+         apps written on it (K-69); no style reads it. -->
     <ng-template #row let-item>
       @if (item.disabled) {
         <button
           type="button"
-          class="naif-section-menu__item naif-section-menu__item--off"
+          class="naif-section-menu__item naif-section-menu__item--off naif-sm__item"
           aria-disabled="true"
           [naifTooltip]="item.disabledReason ?? ''"
           (click)="pick(item, $event)"
@@ -140,11 +142,12 @@ export interface NaifMenuSection {
         </button>
       } @else if (item.routerLink !== undefined) {
         <a
-          class="naif-section-menu__item"
+          class="naif-section-menu__item naif-sm__item"
           [routerLink]="routes().get(item)!.commands"
           [queryParams]="routes().get(item)!.queryParams"
           [fragment]="routes().get(item)!.fragment"
           [class.naif-section-menu__item--active]="isActive(item)"
+          [class.naif-sm__item--active]="isActive(item)"
           [attr.aria-current]="isActive(item) ? 'page' : null"
           (click)="pick(item, $event)"
         >
@@ -152,9 +155,10 @@ export interface NaifMenuSection {
         </a>
       } @else if (item.href) {
         <a
-          class="naif-section-menu__item"
+          class="naif-section-menu__item naif-sm__item"
           [attr.href]="item.href"
           [class.naif-section-menu__item--active]="item.id === activeId()"
+          [class.naif-sm__item--active]="item.id === activeId()"
           [attr.aria-current]="item.id === activeId() ? 'page' : null"
           (click)="pick(item, $event)"
         >
@@ -163,8 +167,9 @@ export interface NaifMenuSection {
       } @else {
         <button
           type="button"
-          class="naif-section-menu__item"
+          class="naif-section-menu__item naif-sm__item"
           [class.naif-section-menu__item--active]="item.id === activeId()"
+          [class.naif-sm__item--active]="item.id === activeId()"
           [attr.aria-current]="item.id === activeId() ? 'page' : null"
           (click)="pick(item)"
         >

@@ -214,7 +214,8 @@ export class NaifChatThread {
         />
       }
       <ng-content select="[naifChatAttachment]" />
-      <div class="naif-chat-message__actions">
+      <!-- naif-msg__actions: UIStruct's class, a hook (K-69). -->
+      <div class="naif-chat-message__actions naif-msg__actions">
         <ng-content select="[naifChatMessageActions]" />
       </div>
     </div>`,
@@ -389,10 +390,13 @@ let composerCounter = 0;
         (compositionend)="composing.set(false)"
         (keydown.enter)="onEnter($event)"
       ></textarea>
+      <!-- naif-composer__send(--stop): UIStruct's classes for the same
+           button, hooks for the apps written on it (K-69); no style reads
+           them. -->
       @if (isLoading()) {
         <button
           naif-button
-          class="naif-chat-composer__send"
+          class="naif-chat-composer__send naif-composer__send naif-composer__send--stop"
           variant="primary"
           size="sm"
           iconOnly
@@ -405,7 +409,7 @@ let composerCounter = 0;
       } @else {
         <button
           naif-button
-          class="naif-chat-composer__send"
+          class="naif-chat-composer__send naif-composer__send"
           variant="primary"
           size="sm"
           iconOnly

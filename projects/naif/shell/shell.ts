@@ -51,6 +51,13 @@ export function naifShellTier(width: number): NaifShellTier {
   return 'narrow';
 }
 
+/** A width in the window's tier, asked of its media queries: under 720, 1080 or 1280, else wide. */
+function viewportWidth(view: Window): number {
+  for (const below of [720, 1080, 1280])
+    if (view.matchMedia(`(max-width: ${below - 1}px)`).matches) return below - 1;
+  return 1280;
+}
+
 // The regions' type lives in core, beside the token the toast stack asks for.
 export type { NaifShellRegion };
 
@@ -192,7 +199,9 @@ interface ShellSearch {
       <ng-content select="naif-header, header[naif-shell-bar]" />
       <ng-content select="naif-state-ribbon" />
       @if (drawerOpen()) {
-        <div class="naif-shell__scrim" aria-hidden="true"></div>
+        <!-- naif-vnav__backdrop: UIStruct's class for the same scrim, a hook
+             (K-69); no style reads it. -->
+        <div class="naif-shell__scrim naif-vnav__backdrop" aria-hidden="true"></div>
       }
       <ng-content />
       <ng-content select="naif-footer, footer[naif-taskbar]" />
@@ -564,7 +573,14 @@ export class NaifShell implements OnInit {
     inject(Router, { optional: true })
       ?.events.pipe(takeUntilDestroyed())
       .subscribe((event) => {
-        if (event instanceof NavigationEnd && this.closeNavOnNavigate()) this.objectChosen();
+        if (!(event instanceof NavigationEnd) || !this.closeNavOnNavigate()) return;
+        // Open on any width, as UIStruct's closes it: a drawer an app opened
+        // where none is drawn closes too, without moving the focus.
+        if (this.drawerTier()) this.objectChosen();
+        else if (this.drawerOpen()) {
+          this.opener = null;
+          this.drawerOpen.set(false);
+        }
       });
 
     // A plain <main> among the regions is the content (UIStruct writes it so):
@@ -626,6 +642,11 @@ export class NaifShell implements OnInit {
     // The tier follows the shell's own width.
     afterNextRender(() => {
       const view = this.doc.defaultView as (Window & typeof globalThis) | null;
+      // A shell with no width yet — or in a document that lays nothing out,
+      // a test's — takes the window's, as UIStruct's drawer read it, until
+      // its own is measured.
+      if (typeof view?.matchMedia === 'function' && !this.host.getBoundingClientRect().width)
+        this.measureTier(viewportWidth(view));
       if (!view?.ResizeObserver) return;
       const observer = new view.ResizeObserver((entries) => {
         const box = entries[entries.length - 1];

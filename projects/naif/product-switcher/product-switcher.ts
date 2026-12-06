@@ -27,7 +27,7 @@ import {
   NaifDropdownItemDescription,
   NaifDropdownTrigger,
 } from '@akcelik/naif/dropdown';
-import { NaifBadge } from '@akcelik/naif/badge';
+import { NaifStatusDot } from '@akcelik/naif/status-dot';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 
 /** A product (or the platform) a person may switch to (UIStruct `StrctProductItem`). */
@@ -98,22 +98,26 @@ export interface NaifProductItem {
     NaifDropdownItem,
     NaifDropdownItemDescription,
     NaifDropdownTrigger,
-    NaifBadge,
+    NaifStatusDot,
   ],
   template: `
     <ng-template #chipBody>
       @if (currentItem(); as item) {
         @if (item.icon) {
-          <naif-icon class="naif-product-switcher__icon" [name]="item.icon" [size]="16" />
+          <naif-icon
+            class="naif-product-switcher__icon naif-ps__icon"
+            [name]="item.icon"
+            [size]="16"
+          />
         }
-        <span class="naif-product-switcher__label">{{ chipText() }}</span>
+        <span class="naif-product-switcher__label naif-ps__label">{{ chipText() }}</span>
       }
     </ng-template>
 
     @if (hasMenu()) {
       <button
         naif-button
-        class="naif-product-switcher__chip"
+        class="naif-product-switcher__chip naif-ps__chip"
         variant="flat"
         icon="chev-d"
         iconPosition="end"
@@ -123,7 +127,9 @@ export interface NaifProductItem {
         <ng-container *ngTemplateOutlet="chipBody" />
       </button>
     } @else {
-      <span class="naif-product-switcher__chip naif-product-switcher__chip--plain">
+      <span
+        class="naif-product-switcher__chip naif-product-switcher__chip--plain naif-ps__chip naif-ps__chip--plain"
+      >
         <ng-container *ngTemplateOutlet="chipBody" />
       </span>
     }
@@ -140,15 +146,17 @@ export interface NaifProductItem {
             [queryParams]="routes().get(item)!.queryParams"
             [fragment]="routes().get(item)!.fragment"
             [attr.data-item]="item.id"
+            [attr.data-accent]="item.accent || null"
             (click)="pick(item, $event)"
           >
             {{ item.name }}
-            @if (item.description && item.status) {
-              <naif-badge naifDropdownItemDescription [status]="item.status">{{
-                item.description
-              }}</naif-badge>
-            } @else if (item.description) {
-              <span naifDropdownItemDescription>{{ item.description }}</span>
+            @if (item.description) {
+              <span naifDropdownItemDescription>
+                @if (item.status) {
+                  <naif-status-dot [status]="item.status" />
+                }
+                {{ item.description }}</span
+              >
             }
           </a>
         } @else if (item.href && !item.disabled) {
@@ -158,15 +166,17 @@ export interface NaifProductItem {
             [selected]="item.id === current()"
             [attr.href]="item.href"
             [attr.data-item]="item.id"
+            [attr.data-accent]="item.accent || null"
             (click)="pick(item, $event)"
           >
             {{ item.name }}
-            @if (item.description && item.status) {
-              <naif-badge naifDropdownItemDescription [status]="item.status">{{
-                item.description
-              }}</naif-badge>
-            } @else if (item.description) {
-              <span naifDropdownItemDescription>{{ item.description }}</span>
+            @if (item.description) {
+              <span naifDropdownItemDescription>
+                @if (item.status) {
+                  <naif-status-dot [status]="item.status" />
+                }
+                {{ item.description }}</span
+              >
             }
           </a>
         } @else {
@@ -177,15 +187,17 @@ export interface NaifProductItem {
             [disabled]="!!item.disabled"
             [disabledReason]="item.disabled ? (item.disabledReason ?? '') : ''"
             [attr.data-item]="item.id"
+            [attr.data-accent]="item.accent || null"
             (click)="pick(item)"
           >
             {{ item.name }}
-            @if (item.description && item.status) {
-              <naif-badge naifDropdownItemDescription [status]="item.status">{{
-                item.description
-              }}</naif-badge>
-            } @else if (item.description) {
-              <span naifDropdownItemDescription>{{ item.description }}</span>
+            @if (item.description) {
+              <span naifDropdownItemDescription>
+                @if (item.status) {
+                  <naif-status-dot [status]="item.status" />
+                }
+                {{ item.description }}</span
+              >
             }
           </button>
         }
@@ -202,7 +214,7 @@ export interface NaifProductItem {
       }
     </naif-dropdown>
   `,
-  host: { class: 'naif-product-switcher' },
+  host: { class: 'naif-product-switcher naif-ps' },
   styles: [
     `
       .naif-product-switcher {

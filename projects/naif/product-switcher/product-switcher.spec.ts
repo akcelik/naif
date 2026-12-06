@@ -96,9 +96,12 @@ describe('NaifProductSwitcher', () => {
   it('gives each line its health under the name, with its state', () => {
     const { line } = setup();
     const health = line('recovery').querySelector('.naif-dropdown-item__description')!;
-    expect(health.tagName).toBe('NAIF-BADGE');
     expect(health.textContent).toContain('2 VMs past RPO');
-    expect(health.classList).toContain('naif-badge--warning');
+    // The state's dot before the words, as UIStruct draws it (K-69).
+    expect(health.querySelector('naif-status-dot')!.classList).toContain(
+      'naif-status-dot--warning',
+    );
+    expect(line('admin').querySelector('naif-status-dot'), 'no state, no dot').toBeNull();
     expect(line('recovery').querySelector('.naif-dropdown-item__label')!.textContent!.trim()).toBe(
       'Site Recovery',
     );
@@ -146,8 +149,23 @@ describe('NaifProductSwitcher', () => {
     });
     expect(chip().tagName).toBe('SPAN');
     expect(chip().classList).toContain('naif-product-switcher__chip--plain');
+    expect(chip().classList).toContain('naif-ps__chip--plain');
     expect(chip().textContent).toContain('Compute');
     expect(el.querySelector('[aria-haspopup]')).toBeNull();
+  });
+
+  it('carries UIStruct’s classes and accent on the same parts, drawing nothing (K-69)', () => {
+    const { chip, el, line, host, settle } = setup();
+    expect(el.querySelector('naif-product-switcher')!.classList).toContain('naif-ps');
+    expect(chip().classList).toContain('naif-ps__chip');
+    expect(chip().querySelector('.naif-ps__icon')).toBe(
+      chip().querySelector('.naif-product-switcher__icon'),
+    );
+    expect(chip().querySelector('.naif-ps__label')!.textContent!.trim()).toBe('Site Recovery');
+    host.items.set([{ ...PRODUCTS[0], accent: 'compute' }, PRODUCTS[1]]);
+    settle();
+    expect(line('compute').getAttribute('data-accent')).toBe('compute');
+    expect(line('recovery').hasAttribute('data-accent')).toBe(false);
   });
 
   it('shows the short label on a narrow screen', () => {

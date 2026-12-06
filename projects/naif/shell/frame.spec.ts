@@ -91,9 +91,13 @@ describe('UIStruct’s frame in the Naif shell', () => {
     render();
     const toggle = q<HTMLButtonElement>('.naif-header__toggle');
     expect(toggle.getAttribute('aria-label')).toBe('Toggle navigation');
+    expect(toggle.classList, 'UIStruct’s class, a hook (K-69)').toContain(
+      'naif-header__drawer-toggle',
+    );
     toggle.click();
     render();
     expect(shell.drawerOpen()).toBe(true);
+    expect(q('.naif-shell__scrim').classList).toContain('naif-vnav__backdrop');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     const nav = q('naif-vertical-nav');
     expect(toggle.getAttribute('aria-controls')).toBe(nav.id);
@@ -106,6 +110,7 @@ describe('UIStruct’s frame in the Naif shell', () => {
     expect(nav.id).toBe(service.navId);
     const close = q<HTMLButtonElement>('.naif-vertical-nav__close');
     expect(close.getAttribute('aria-label'), 'the shell’s name for it').toBe('Close the menu');
+    expect(close.classList).toContain('naif-vnav__close');
     close.click();
     render();
     expect(shell.drawerOpen()).toBe(false);
@@ -120,6 +125,11 @@ describe('UIStruct’s frame in the Naif shell', () => {
 
   it('draws header actions at the end', () => {
     const { q } = setup();
+    const header = q('naif-header');
+    expect(header.classList, 'UIStruct’s class, a hook; nothing drawn (K-69)').toContain(
+      'naif-header--accent',
+    );
+    expect(header.style.getPropertyValue('--naif-header-accent')).toBe('var(--brand)');
     expect(q('.naif-header__actions #create')).not.toBeNull();
     expect(q('.naif-header__more')).toBeNull();
   });
@@ -128,6 +138,7 @@ describe('UIStruct’s frame in the Naif shell', () => {
     const { el, q, render, host } = setup();
     const items = () => [...el.querySelectorAll<HTMLElement>('.naif-rail__item')];
     expect(q('.naif-rail__nav').getAttribute('aria-label')).toBe('Primary');
+    expect(items()[0].hasAttribute('aria-label'), 'its label names it').toBe(false);
     expect(items()[0].getAttribute('aria-current')).toBe('page');
     expect(items()[0].querySelector('naif-badge')?.textContent).toContain('3');
     expect(items()[1].querySelector('naif-status-dot')).not.toBeNull();
@@ -154,6 +165,9 @@ describe('UIStruct’s frame in the Naif shell', () => {
     expect(q('naif-rail').classList).toContain('naif-rail--collapsed');
     expect(toggle.getAttribute('aria-label')).toBe('Expand navigation');
     const first = el.querySelector('.naif-rail__item')!;
+    expect(first.getAttribute('aria-label'), 'its label not drawn, it names the line').toBe(
+      'Hosts',
+    );
     expect(first.querySelector('naif-badge')).toBeNull();
     expect(first.querySelector('naif-status-dot')).not.toBeNull();
   });
@@ -291,5 +305,17 @@ describe('a naif-rail written straight into the shell', () => {
     expect(el.querySelector('.naif-shell__skip')?.getAttribute('href')).toMatch(
       /^#naif-shell-main-/,
     );
+  });
+
+  it('names its lines under 720, where the shell draws its icons alone', () => {
+    const fixture = TestBed.createComponent(BareRail);
+    fixture.detectChanges();
+    TestBed.tick();
+    const line = (fixture.nativeElement as HTMLElement).querySelector('.naif-rail__item')!;
+    expect(line.hasAttribute('aria-label')).toBe(false);
+    fixture.componentInstance.shell().measureTier(600);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(line.getAttribute('aria-label')).toBe('A');
   });
 });

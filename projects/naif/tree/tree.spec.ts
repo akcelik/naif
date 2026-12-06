@@ -282,7 +282,8 @@ describe('NaifTree', () => {
       );
       const host = item('HV-DC2-N03');
       const dots = [...host.querySelectorAll('.naif-tree__dot')];
-      expect(dots.map((d) => d.className)).toEqual([
+      const own = (d: Element) => [...d.classList].filter((c) => c.startsWith('naif-tree__'));
+      expect(dots.map((d) => own(d).join(' '))).toEqual([
         'naif-tree__dot naif-tree__dot--warning',
         'naif-tree__dot naif-tree__dot--critical naif-tree__dot--ring',
       ]);
@@ -1384,5 +1385,91 @@ describe('NaifTree, written as UIStruct', () => {
     drag('drop', row('HV-01'));
     expect(page.said).toEqual(['refused HV-02 is full', 'drop VM-A into HV-01']);
     expect(el.querySelector('.naif-tree__refusal')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [NaifTree],
+  template: `<naif-tree [attr.aria-label]="name()" [nodes]="nodes" />`,
+})
+class BoundName {
+  name = signal('Estate');
+  nodes: NaifTreeNodeData[] = [
+    { label: 'Later', hasChildren: true, children: [] },
+    { label: 'Empty', children: [] },
+  ];
+}
+
+describe('NaifTree, UIStruct’s classes and hooks (K-69)', () => {
+  function rows(el: HTMLElement) {
+    return (label: string) =>
+      [...el.querySelectorAll<HTMLElement>('[role="treeitem"]')].find(
+        (i) => i.querySelector('.naif-tree__name')!.textContent!.trim() === label,
+      );
+  }
+
+  it('carries UIStruct’s classes on the same parts, drawing nothing', () => {
+    const fixture = TestBed.createComponent(Compat);
+    fixture.componentInstance.ids.set(['DC1', 'HV-01']);
+    fixture.detectChanges();
+    TestBed.tick();
+    const row = rows(fixture.nativeElement);
+    const hv = row('HV-01')!;
+    expect(hv.classList).toContain('naif-tnode__row');
+    expect(hv.getAttribute('data-node-id')).toBe(hv.getAttribute('data-naif-id'));
+    expect(hv.querySelector('.naif-tnode__label')!.textContent!.trim()).toBe('HV-01');
+    expect(hv.querySelector('.naif-tnode__chevron.naif-tnode__chevron--open')).not.toBeNull();
+    expect(hv.querySelector('.naif-tree__mode.naif-icon__mode--maintenance')).not.toBeNull();
+    expect(hv.querySelector('.naif-tree__dot.naif-icon__badge--warning')).not.toBeNull();
+    expect(row('VM-A')!.querySelector('.naif-tnode__chevron'), 'a leaf').toBeNull();
+    expect(row('VM-B')!.classList).toContain('naif-tnode__row--unreachable');
+    expect(
+      row('HV-02')!.querySelector('.naif-tree__dot--ring.naif-tnode__rollup--critical'),
+    ).not.toBeNull();
+  });
+
+  it('names the tree from a bound aria-label and keeps it off the host', () => {
+    const fixture = TestBed.createComponent(BoundName);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const host = el.querySelector('naif-tree')!;
+    expect(host.hasAttribute('aria-label')).toBe(false);
+    expect(el.querySelector('[role="tree"]')!.getAttribute('aria-label')).toBe('Estate');
+    fixture.componentInstance.name.set('Sites');
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(host.hasAttribute('aria-label')).toBe(false);
+    expect(el.querySelector('[role="tree"]')!.getAttribute('aria-label')).toBe('Sites');
+  });
+
+  it('keeps hasChildren a branch with children: [], as UIStruct does; without it a leaf', () => {
+    const fixture = TestBed.createComponent(BoundName);
+    fixture.detectChanges();
+    TestBed.tick();
+    const row = rows(fixture.nativeElement);
+    expect(row('Later')!.getAttribute('aria-expanded')).toBe('false');
+    expect(row('Empty')!.hasAttribute('aria-expanded')).toBe(false);
+    const said: boolean[] = [];
+    fixture.debugElement
+      .query((d) => d.name === 'naif-tree')
+      .componentInstance.nodeToggled.subscribe((e: { expanded: boolean }) => said.push(e.expanded));
+    row('Later')!.querySelector<HTMLElement>('.naif-tnode__chevron')!.click();
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(row('Later')!.getAttribute('aria-expanded'), 'it opens, empty').toBe('true');
+    expect(said).toEqual([true]);
+  });
+
+  it('acts on the row a key comes from', () => {
+    const fixture = TestBed.createComponent(Compat);
+    fixture.detectChanges();
+    TestBed.tick();
+    const row = rows(fixture.nativeElement);
+    row('DC1')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(row('DC1')!.getAttribute('aria-expanded')).toBe('false');
+    expect(row('HV-01'), 'closed').toBeUndefined();
   });
 });

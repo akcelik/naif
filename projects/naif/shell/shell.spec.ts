@@ -1,5 +1,6 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifToastOutlet, NaifToastService } from '@akcelik/naif/toast';
 import { NaifShellNav } from './navigator';
@@ -539,5 +540,49 @@ describe('NaifShell', () => {
     settle();
     expect(shell.drawerOpen()).toBe(false);
     expect(shell.navShown()).toBe(true);
+  });
+});
+
+/** A shell as UIStruct's apps write it, under the router. */
+@Component({
+  imports: [NaifShell, NaifShellBar, NaifShellMain],
+  template: `<naif-shell storageKey=""
+    ><header naif-shell-bar product="Console"></header>
+    <main naifShellMain>Page</main></naif-shell
+  >`,
+})
+class Routed {
+  readonly shell = viewChild.required(NaifShell);
+}
+
+describe('NaifShell, its drawer as UIStruct’s (K-69)', () => {
+  it('takes the window’s tier until it has a width of its own', () => {
+    const view = document.defaultView as unknown as { matchMedia?: (query: string) => unknown };
+    const had = view.matchMedia;
+    const below = (query: string) => 600 <= Number(/(\d+)px/.exec(query)![1]);
+    view.matchMedia = (query: string) => ({ matches: below(query), media: query });
+    try {
+      const fixture = TestBed.createComponent(Routed);
+      fixture.detectChanges();
+      TestBed.tick();
+      expect(fixture.componentInstance.shell().tier(), 'a 600 px window').toBe('narrow');
+    } finally {
+      view.matchMedia = had;
+    }
+  });
+
+  it('closes an open drawer on a navigation at any width', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: '**', children: [] }])],
+    });
+    const fixture = TestBed.createComponent(Routed);
+    fixture.detectChanges();
+    TestBed.tick();
+    const shell = fixture.componentInstance.shell();
+    expect(shell.drawerTier()).toBe(false);
+    shell.openDrawer();
+    expect(shell.drawerOpen()).toBe(true);
+    await TestBed.inject(Router).navigateByUrl('/hosts');
+    expect(shell.drawerOpen()).toBe(false);
   });
 });
