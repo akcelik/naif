@@ -2877,7 +2877,7 @@ export declare class NaifFieldGroup {
   selector: never
   input id (ownId)
   input aria-describedby (ownDescribedBy)
-export declare abstract class NaifFieldControl {
+export declare abstract class NaifFieldControl implements AfterViewChecked {
     readonly ownId: InputSignal<string | null | undefined>;
     readonly ownDescribedBy: InputSignal<string | null | undefined>;
     readonly id: Signal<string>;

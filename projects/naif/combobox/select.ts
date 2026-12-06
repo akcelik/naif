@@ -91,7 +91,7 @@ const TYPEAHEAD_MS = 500;
       class="naif-select__trigger naif-sel__btn"
       aria-haspopup="listbox"
       [attr.id]="id() || null"
-      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-label]="triggerLabel()"
       [attr.aria-describedby]="triggerDescribedBy()"
       [attr.aria-disabled]="reason() ? 'true' : null"
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
@@ -385,7 +385,11 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
    * a combobox take its name from its content.
    */
   readonly ariaLabel = input<string | null>(null);
-  /** The list's name; empty: the field's label, else `ariaLabel`. */
+  /**
+   * The list's name; empty: the field's label, else `ariaLabel`. Outside a
+   * field, with no `ariaLabel`, it names the trigger too, as `ariaLabel`
+   * names the list (K-69).
+   */
   readonly listLabel = input('');
   /**
    * The line when there is nothing to show: no options, or none the filter
@@ -479,6 +483,9 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
     if (this.query() && !this.reachable().length) return this.emptyText() || this.words.noMatch;
     return '';
   });
+  protected readonly triggerLabel = computed(
+    () => this.ariaLabel() || (this.field ? null : this.listLabel()) || null,
+  );
   protected readonly shownListLabel = computed(
     () => this.listLabel() || this.field?.label() || this.ariaLabel() || null,
   );
@@ -511,7 +518,7 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
 
   /** @internal */
   protected override standsAlone(): boolean {
-    return !!this.ariaLabel() || super.standsAlone();
+    return !!this.triggerLabel() || super.standsAlone();
   }
 
   /** True when this value is the chosen one. */

@@ -1404,5 +1404,7 @@ Prova bir adım ileri götürüldü. UIStruct üzerine yazılmış bir uygulama 
   - Datagrid'in `editorOptions`'ı `readonly` dizi döner.
 - **Teşhisler:**
   - Uygulama, geliştirme uyarısı veren testi düşürür. Doğru UIStruct kullanımında konuşan bir uyarı Naif'in hatasıdır ve düzeltildi (alan, buton, kabuk).
-  - Gerçek bir kusur bulan uyarı kaldı. Örneğin adı yalnız host'taki `[attr.aria-label]`'da ya da `placeholder`'da olan select uyarı verir: tetikleyicisi adsız kalır, UIStruct'ta da öyleydi. `finishLabel`'ı olmayan wizard da uyarı verir.
+  - Gerçek bir kusur bulan uyarı kaldı: hiç adı olmayan select, number ya da tablo hücresindeki input; `finishLabel`'ı olmayan wizard. Uyarı, sayfadaki ilk adsız kontrolü öğesi ve onu bulduran öznitelikleriyle söyler (`<naif-select formcontrolname="action">`).
+  - Bileşik bir kontrolün öğesine yazılan ad (`aria-label="…"` ya da `[attr.aria-label]`) orada hiçbir şeyi adlandırmaz. Uygulamalar onu UIStruct'ta böyle yazmıştı ve tetikleyici adsız kalıyordu. Naif adı kontrolün odak alan parçasına taşır; kontrolün kendi adı (`ariaLabel`) varsa ona dokunmaz. Kural `NaifFieldControl`'dadır ve select, combobox, number, datepicker gibi native kontrolünü içinde tutan her kontrole uyar. Ağacın kuralıyla aynıdır.
+  - Select'in `listLabel`'ı alan dışında, `ariaLabel` yoksa tetikleyiciyi de adlandırır; `ariaLabel` de listeyi adlandırır.
   - Bir uyarı, iletisine göre bir kez söylenir. Test kurulumu `beforeEach` içinde `ɵnaifForgetWarnings()` çağırırsa her dosya kendi uyarısını görür.

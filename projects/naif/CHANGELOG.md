@@ -59,6 +59,13 @@ for the application in the migration guide (`docs/naif/naif-gecis.md`, §6).
   when it holds a segmented, a switch, a grid or words, or a control that
   comes after its first render. A text input's `placeholder` or `title`
   counts as its name of last resort, as the browser computes it.
+- **Field controls:** an `aria-label` written on a control that holds its
+  native one — `naif-select`, `naif-combobox`, `naif-number`, a date picker
+  …, static or bound with `[attr.aria-label]` — names that native control,
+  where it named nothing before; the control's own `ariaLabel` still comes
+  first. Outside a field, a select's `listLabel` names its trigger where no
+  `ariaLabel` does. The warning about an unnamed control names the first
+  one on the page (`<naif-select formcontrolname="action">`).
 - **Button:** an icon-only button named by the icon inside it
   (`<naif-icon ariaLabel="…">`) is not said to have no name.
 - **Shell:** a shell given `skipLinkTarget` is not said to have no content

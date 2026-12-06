@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  type AfterViewChecked,
   ChangeDetectionStrategy,
   Component,
   ComponentRef,
@@ -159,6 +160,17 @@ export class NaifFieldValue {
 @Directive({ selector: '[naifFieldGroup]', host: { class: 'naif-field-group' } })
 export class NaifFieldGroup {}
 
+/** A control's opening tag with the attributes that find it: `<naif-select formcontrolname="action">`. */
+function naifTagOf(element: Element): string {
+  const words = ['id', 'name', 'formcontrolname', 'placeholder']
+    .map((name) => [name, element.getAttribute(name)] as const)
+    .filter(([, value]) => value)
+    .map(([name, value]) => ` ${name}="${value}"`);
+  const own = [...element.classList].filter((c) => !c.startsWith('naif-') && !c.startsWith('ng-'));
+  if (own.length) words.push(` class="${own.join(' ')}"`);
+  return `<${element.localName}${words.join('')}>`;
+}
+
 /**
  * What a field holds: the native control a `naif-input` sits on, or the
  * trigger button of a `naif-select`. The field finds it through this token,
@@ -183,7 +195,7 @@ export class NaifFieldGroup {}
     '[attr.aria-required]': 'wiresHost && field?.required() ? "true" : null',
   },
 })
-export abstract class NaifFieldControl {
+export abstract class NaifFieldControl implements AfterViewChecked {
   protected readonly field = inject(NaifField, { optional: true });
   private readonly around = inject(NaifControlSizeDirective, { optional: true });
   /**
@@ -275,15 +287,44 @@ export abstract class NaifFieldControl {
     );
   }
 
+  /** The name moved from the component's element, and the one last written on the control. */
+  private hostName: string | null = null;
+  private wroteName: string | null = null;
+
+  /**
+   * A name written on a component that holds its native control —
+   * `aria-label="…"` or `[attr.aria-label]` on `naif-select`, as UIStruct's
+   * applications write it — names nothing there: it moves to the control,
+   * unless the control is named already (`ariaLabel`), as the tree's does
+   * (K-69). After the view, so the control's own binding is written first;
+   * on the server too.
+   * @internal
+   */
+  ngAfterViewChecked(): void {
+    const element = this.element;
+    if (element === this.host) return;
+    const name = this.host.getAttribute('aria-label');
+    if (name !== null) {
+      this.host.removeAttribute('aria-label');
+      this.hostName = name.trim() || null;
+    }
+    if (this.hostName === null) return;
+    const own = element.getAttribute('aria-label');
+    if (own !== null && own !== this.wroteName) return;
+    if (own !== this.hostName) element.setAttribute('aria-label', this.hostName);
+    this.wroteName = this.hostName;
+  }
+
   constructor() {
     if (typeof ngDevMode !== 'undefined' && ngDevMode && !this.field)
       afterNextRender(() => {
-        if (!this.standsAlone())
-          naifWarn(
-            'naif-field',
+        if (!this.standsAlone()) {
+          const said =
             'A naif-input, naif-select or naif-combobox outside <naif-field> has no label. ' +
-              'Put it in a <naif-field label="…">, or give it an aria-label.',
-          );
+            'Put it in a <naif-field label="…">, or give it an aria-label.';
+          // Said once a page; the first such control is named, so it can be found.
+          naifWarn('naif-field', `${said} The first: ${naifTagOf(this.host)}.`, said);
+        }
       });
   }
 }

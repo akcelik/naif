@@ -196,6 +196,6 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | çekmecenin perdesi adlı ve tıklanır | perde `aria-hidden`; çıkış Esc ve kapatma butonudur | |
 | durum şeridi kabuğun doğrudan çocuğu | `naif-shell > .naif-shell__grid` altında; `.naif-shell__main` Naif'in içerik bölgesidir | |
 | toast kutusunda `aria-live` | adlı bir `role=region`; her toast `status` ya da `alert` | §17 |
-| select'in host'una `[attr.aria-label]` ya da yalnız `placeholder` | `[ariaLabel]`; öteki ikisi tetikleyiciyi adsız bırakır ve geliştirmede uyarır (UIStruct'ta da adsızdı) | erişilebilirlik |
+| select'in yalnız `placeholder`'la ya da hiç adlandırılmaması | `[ariaLabel]`, alan ya da `listLabel`; adsız kontrol geliştirmede uyarır ve ilkini öğesiyle söyler. Host'a yazılan `aria-label` ise artık tetikleyiciyi adlandırır (K-69); UIStruct'ta adsızdı | erişilebilirlik |
 | `styles/_base.scss` gibi kaynak dosyalarını okuyan testler | taşınmaz; Naif'in stil dosyaları başkadır (`styles/base.css`, `styles/naif.css`) | |
 | geliştirme uyarıları her dosyada | uyarı iletisine göre bir kez söylenir; test kurulumu `beforeEach`'te `ɵnaifForgetWarnings()` (`@akcelik/naif/core`) çağırır | |

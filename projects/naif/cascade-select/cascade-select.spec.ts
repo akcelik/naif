@@ -274,10 +274,11 @@ describe('NaifCascadeSelect: UIStruct’s members and size', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('naif-field')?.getAttribute('data-naif-size')).toBe('sm');
-    const alone = el.querySelector('naif-cascade-select[aria-label="Port group"]')!;
+    const [, alone, around] = el.querySelectorAll('naif-cascade-select');
+    // The name written on the element names its trigger (K-69).
+    expect(alone.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe('Port group');
     expect(alone.classList).toContain('naif-alone');
     expect(alone.getAttribute('data-naif-size')).toBe('lg');
-    const around = el.querySelector('naif-cascade-select[aria-label="Uplink"]')!;
     expect(around.getAttribute('data-naif-size')).toBe('sm');
     const inField = el.querySelector('naif-field naif-cascade-select')!;
     expect(inField.classList).not.toContain('naif-alone');
