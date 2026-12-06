@@ -129,6 +129,20 @@ describe('NaifTreeSelect', () => {
     expect(tree()?.getAttribute('aria-activedescendant')).toBe(item('HV-N02')?.id);
   });
 
+  it('a scroll its tree does not take goes on to the page, which closes it', async () => {
+    const { host, render, trigger, panel } = setup();
+    trigger.click();
+    await render();
+    const scroller = panel.querySelector<HTMLElement>('.naif-tree__scroll')!;
+    expect(
+      getComputedStyle(scroller).getPropertyValue('overscroll-behavior'),
+      'not kept in the panel, as a tree on a page keeps it',
+    ).toBe('auto');
+    document.dispatchEvent(new Event('scroll'));
+    await render();
+    expect(host.select().open(), 'the page scrolled: put away, as a select is').toBe(false);
+  });
+
   it('a press on an object chooses it and closes; a group only opens', async () => {
     const { host, render, trigger, item, click } = setup();
     trigger.click();

@@ -214,6 +214,13 @@ let next = 0;
       .naif-tree-select__panel.naif-layer[hidden] {
         display: none;
       }
+      /* A scroll the tree does not take goes on to the page, which puts the
+         panel away, as a select's list does. The tree keeps its scroll to
+         itself on a page; here, in Chrome, that left the page still under a
+         pointer on the panel and the panel open. */
+      .naif-tree-select__panel .naif-tree__scroll {
+        overscroll-behavior: auto;
+      }
       .naif-tree-select__panel.naif-layer--inline {
         position: absolute;
         top: calc(100% + var(--nf-overlay-offset));

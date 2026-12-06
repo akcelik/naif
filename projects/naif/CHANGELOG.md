@@ -5,6 +5,15 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+### Fixed
+
+- **Tree select:** a scroll over its open panel, with nothing in the tree
+  left to scroll, goes on to the page, which puts the panel away, as a
+  select's list does. The tree keeps its scroll to itself on a page; in the
+  panel, Chrome left the page still and the panel open under the pointer.
+
 ## 1.3.0 — 2026-12-06
 
 A review of 1.2.0 measured a UIStruct application again, moved by its
