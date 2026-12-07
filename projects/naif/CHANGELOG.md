@@ -5,7 +5,7 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.6.0 — 2026-12-07
 
 Two things left over from the last trial of a UIStruct application on
 Naif (K-74), and a way back to UIStruct that keeps every user's choices
