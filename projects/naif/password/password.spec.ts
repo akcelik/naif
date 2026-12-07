@@ -65,6 +65,22 @@ describe('NaifPassword', () => {
     expect(host.caps()).toBe(true);
   });
 
+  it('an empty capsLockText turns the warning off, UIStruct’s way (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifPassword);
+    fixture.componentRef.setInput('capsLockText', '');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const input = el.querySelector('input')!;
+    const key = new KeyboardEvent('keydown', { key: 'A' });
+    Object.defineProperty(key, 'getModifierState', { value: () => true });
+    input.dispatchEvent(key);
+    fixture.detectChanges();
+    const caps = el.querySelector('.naif-password__caps')!;
+    expect(caps.textContent?.trim(), 'the live region stays, silent').toBe('');
+    expect(caps.querySelector('naif-icon')).toBeNull();
+    expect(input.getAttribute('aria-describedby') ?? '').not.toContain(caps.id);
+  });
+
   it('is a form control, both ways', () => {
     const { fixture, input, eye, type, host } = setup();
     type(input, 's3cret');

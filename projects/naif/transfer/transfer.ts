@@ -182,12 +182,12 @@ let nextTransfer = 0;
             [query]="query().trim()"
             (clear)="query.set('')"
           />
-        } @else {
+        } @else if (emptyWords() !== '') {
           <naif-empty-state
             [level]="null"
             class="naif-transfer__state"
             variant="empty"
-            [title]="emptyText() || emptyLabel() || words.noItems"
+            [title]="emptyWords()"
           />
         }
       </div>
@@ -323,10 +323,13 @@ export class NaifTransfer {
   readonly targetLabel = input('');
   /** The searches' placeholder and name. Empty: the words' "Search". */
   readonly searchPlaceholder = input('');
-  /** Said on a side with nothing on it. Empty: the words' "No items". */
-  readonly emptyText = input('');
+  /**
+   * Said on a side with nothing on it. Unset: the words' "No items"; `''`:
+   * nothing, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** UIStruct's name for {@link emptyText}. */
-  readonly emptyLabel = input('');
+  readonly emptyLabel = input<string>();
   /** The move to the assigned side. Empty: the words' "Assign selected". */
   readonly assignLabel = input('');
   /** The move back. Empty: the words' "Unassign selected". */
@@ -344,6 +347,9 @@ export class NaifTransfer {
   protected readonly sourceName = computed(() => this.sourceLabel() || this.words.available);
   protected readonly targetName = computed(() => this.targetLabel() || this.words.assigned);
   protected readonly searchName = computed(() => this.searchPlaceholder() || this.words.search);
+  protected readonly emptyWords = computed(
+    () => this.emptyText() ?? this.emptyLabel() ?? this.words.noItems,
+  );
   protected readonly assignName = computed(() => this.assignLabel() || this.words.assignSelected);
   protected readonly unassignName = computed(
     () => this.unassignLabel() || this.words.unassignSelected,

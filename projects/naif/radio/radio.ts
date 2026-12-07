@@ -16,7 +16,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NaifControlDescription, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import {
+  NaifControlDescription,
+  ɵnaifHostAria as naifHostAria,
+  ɵnaifWarn as naifWarn,
+} from '@akcelik/naif/core';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
@@ -38,7 +42,11 @@ let nextDescribed = 0;
  *   </naif-radio-group>
  *
  * The radios are native and share one `name`, so the arrow keys move and
- * choose as the platform does, and Tab stops once.
+ * choose as the platform does, and Tab stops once. The name is the group's
+ * alone: two groups given one `name` on a page never share their radios.
+ * A name the page writes on the element stays and names the group —
+ * `aria-labelledby="…"`, `aria-label`, either bound with `[attr.…]` — and
+ * so does its `aria-describedby`, before a field's hint and error.
  *
  * `variant="card"` draws each choice as a tile — a plate, felt like the
  * controls (K-8), with room for an icon and a sentence: a choice between a
@@ -61,9 +69,9 @@ let nextDescribed = 0;
   host: {
     class: 'naif-radio-group',
     role: 'radiogroup',
-    '[attr.aria-label]': 'shownAriaLabel()',
-    '[attr.aria-labelledby]': 'labelledBy()',
-    '[attr.aria-describedby]': 'fieldDescribedBy()',
+    '[attr.aria-label]': 'hostLabel()',
+    '[attr.aria-labelledby]': 'hostLabelledBy()',
+    '[attr.aria-describedby]': 'hostDescribedBy()',
     '[attr.aria-invalid]': "field?.invalid() ? 'true' : null",
     '[class.naif-radio-group--card]': "variant() === 'card'",
   },
@@ -87,6 +95,7 @@ let nextDescribed = 0;
   ],
 })
 export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   /** Two-way: `[(value)]`; the chosen radio's value, `null` when none is chosen. */
   readonly value = model<T | null>(null);
   /** The group's accessible name ("Migration"). */
@@ -105,16 +114,36 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
    * (`host`): a radio group inside another component is that component's.
    */
   protected readonly field = inject(NaifField, { optional: true, host: true });
-  /** Named by its field's label when it has no name of its own. */
-  protected readonly labelledBy = computed(() =>
-    !this.shownAriaLabel() && this.field?.label() ? this.field.labelId : null,
-  );
-  /** Described by its field's hint and error. */
-  protected readonly fieldDescribedBy = computed(() => this.field?.describedBy().join(' ') || null);
+  private readonly labelAttr = naifHostAria(this.host, 'aria-label');
+  private readonly labelledByAttr = naifHostAria(this.host, 'aria-labelledby');
+  private readonly describedByAttr = naifHostAria(this.host, 'aria-describedby', true);
+  /** Its name: the page's own on the element, else `ariaLabel`. */
+  protected hostLabel(): string | null {
+    return this.labelAttr(this.shownAriaLabel(), this.ariaLabelAttribute());
+  }
+  /** The page's `aria-labelledby`; else, with no name of its own, its field's label. */
+  protected hostLabelledBy(): string | null {
+    const field = !this.hostLabel() && this.field?.label() ? this.field.labelId : null;
+    return this.labelledByAttr(field);
+  }
+  /** The page's descriptions, then its field's hint and error. */
+  protected hostDescribedBy(): string | null {
+    return this.describedByAttr(this.field?.describedBy().join(' ') || null);
+  }
   /** `card`: each choice a tile, with room for an icon and a sentence. */
   readonly variant = input<'default' | 'card'>('default');
-  /** The radios' shared `name`; unique unless given. */
-  readonly name = input(`naif-radio-group-${nextGroup++}`);
+  /**
+   * The group's name on the page (`name="policy"`, a form's `[(ngModel)]`).
+   * Its native radios take it with a number of this group's own after it,
+   * so two groups of one name never share their radios.
+   */
+  readonly name = input('');
+  private readonly instance = nextGroup++;
+  /**
+   * The native radios' shared `name`: the page's, made this group's alone.
+   * @internal
+   */
+  readonly nativeName = computed(() => `${this.name() || 'naif-radio-group'}-${this.instance}`);
   /** Every radio unavailable, with the native attribute. */
   readonly disabled = input(false, { transform: booleanAttribute });
 
@@ -206,7 +235,7 @@ export class NaifRadioGroup<T = unknown> implements ControlValueAccessor {
           #input
           type="radio"
           class="naif-radio__input"
-          [name]="group.name()"
+          [name]="group.nativeName()"
           [value]="nativeValue()"
           [checked]="checked()"
           [disabled]="nativeDisabled()"

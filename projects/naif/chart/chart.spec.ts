@@ -183,6 +183,21 @@ describe('NaifChart', () => {
     expect(tip(el)).toBe('okunmadı');
   });
 
+  it('an empty gapText, nowLabel or emptyText says nothing, as UIStruct drew (K-73)', () => {
+    const { el, key, set } = make({ data: [1, null, 3], gapText: '' });
+    key('ArrowRight');
+    key('ArrowRight');
+    expect(tip(el)).toBe('');
+    expect(el.querySelector('.naif-chart__live')!.textContent).toBe('Point 2');
+    const live = make({ data: [1, 2, 3], live: true, interval: 5000, nowLabel: '' });
+    live.key('End');
+    expect(tip(live.el)).not.toContain('now');
+    set('data', []);
+    expect(el.querySelector('naif-empty-state')!.textContent).toContain('No data');
+    set('emptyText', '');
+    expect(el.querySelector('naif-empty-state')).toBeNull();
+  });
+
   it('breaks the line at a gap, nothing made up', () => {
     const el = build({ data: [1, 2, null, 4, 5] });
     const lines = el.querySelectorAll('.naif-chart__line');

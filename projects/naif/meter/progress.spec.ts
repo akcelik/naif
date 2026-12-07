@@ -69,7 +69,7 @@ class Host {
     { value: 60, label: 'Arriving', status: 'warning' },
   ]);
   markers = signal<NaifProgressMarker[] | null>(null);
-  unread = signal('');
+  unread = signal<string | undefined>(undefined);
 }
 
 function setup() {
@@ -174,6 +174,30 @@ describe('NaifProgress', () => {
     host.unread.set('Okunmadı');
     fixture.detectChanges();
     expect(b.querySelector('.naif-progress__text')?.textContent).toBe('Okunmadı');
+  });
+
+  it('an unread bar never looks like 0%: its track is the dashed line (K-73)', () => {
+    const { fixture, host, bar } = setup();
+    const track = (name: string) => bar(name).querySelector('.naif-progress__track') as HTMLElement;
+    expect(track('unread').classList).toContain('naif-progress__track--unread');
+    // The engine under test does not cascade a shorthand with var(); read the rule.
+    const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+    expect(css).toMatch(/\.naif-progress__track--unread\s*\{[^}]*1px dashed/);
+    host.value.set(0);
+    fixture.detectChanges();
+    expect(track('full').classList, 'a real zero keeps the plain track').not.toContain(
+      'naif-progress__track--unread',
+    );
+  });
+
+  it('an empty unreadText says nothing; the dashed track stays (K-73)', () => {
+    const { fixture, host, bar } = setup();
+    host.unread.set('');
+    fixture.detectChanges();
+    const b = bar('unread');
+    expect(b.querySelector('.naif-progress__text')?.textContent).toBe('');
+    expect(b.hasAttribute('aria-valuetext')).toBe(false);
+    expect(b.querySelector('.naif-progress__track--unread')).toBeTruthy();
   });
 
   it('a real zero is still a real zero', () => {

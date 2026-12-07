@@ -176,6 +176,16 @@ describe('NaifHotkeysHelp', () => {
     dispose();
   });
 
+  it('an empty emptyText says nothing, as UIStruct drew (K-73)', async () => {
+    const fixture = TestBed.createComponent(NaifHotkeysHelp);
+    fixture.componentRef.setInput('inline', true);
+    fixture.componentRef.setInput('emptyText', '');
+    await settle(fixture);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.naif-hotkeys-help__empty'),
+    ).toBeNull();
+  });
+
   it('gives its key back when it goes', async () => {
     const fixture = TestBed.createComponent(NaifHotkeysHelp);
     await settle(fixture);

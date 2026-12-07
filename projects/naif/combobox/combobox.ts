@@ -25,7 +25,13 @@ import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifLoadingLine } from '@akcelik/naif/loading-line';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
-import { NAIF_LISTBOX_STYLES, NaifOption, naifOptionOff, naifOptionRows } from './option';
+import {
+  NAIF_LISTBOX_STYLES,
+  NaifOption,
+  naifOptionOff,
+  naifOptionRows,
+  naifSameValue,
+} from './option';
 
 let nextCombobox = 0;
 
@@ -387,8 +393,11 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
    * list stays open while picking.
    */
   readonly multiple = input(false, { transform: booleanAttribute });
-  /** The line when the words typed match nothing; empty: the words' ("No match"). */
-  readonly emptyText = input('');
+  /**
+   * The line when the words typed match nothing; unset: the words' ("No
+   * match"); `''`: no line, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** The ×'s name; empty: the words' ("Clear selection"). */
   readonly clearLabel = input('');
   /** The start of a chip's × name, before its words ("Remove"); empty: the words'. */
@@ -467,8 +476,8 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     if (this.loading()) return this.words.loading;
     if (this.filtered().length || this.customRow()) return '';
     return this.options().length
-      ? this.emptyText() || this.words.noMatch
-      : this.emptyText() || this.words.noOptions;
+      ? (this.emptyText() ?? this.words.noMatch)
+      : (this.emptyText() ?? this.words.noOptions);
   });
   protected readonly shownListLabel = computed(
     () => this.field?.label() || this.ariaLabel() || null,
@@ -520,15 +529,16 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
     const current = this.value();
     return this.multiple()
       ? this.values().some((v) => same(v, value))
-      : current !== null && current !== undefined && same(current, value);
+      : naifSameValue(same, current, value);
   }
 
   protected off(option: NaifOption<T>): boolean {
     return naifOptionOff(option);
   }
 
-  protected optionOf(value: T): NaifOption<T> | undefined {
-    return this.options().find((o) => this.compareWith()(o.value, value));
+  /** The option holding a value; a `null` value finds a "None" option, as UIStruct's did. */
+  protected optionOf(value: T | null): NaifOption<T> | undefined {
+    return this.options().find((o) => naifSameValue(this.compareWith(), o.value, value));
   }
 
   protected labelOf(value: T): string {
@@ -780,8 +790,12 @@ export class NaifCombobox<T = unknown> extends NaifFieldControl implements Contr
       return;
     }
     const value = this.value();
-    // A value of its own matches no option: its words are itself.
-    this.query.set(value === null || value === undefined ? '' : this.labelOf(value));
+    // A null value says the words of the option that holds it (a "None"),
+    // else nothing. A value of its own matches no option: its words are itself.
+    const option = this.optionOf(value);
+    this.query.set(
+      option ? option.label : value === null || value === undefined ? '' : String(value),
+    );
   }
 
   /** The labels of the input — the field's. */

@@ -157,4 +157,12 @@ describe('NaifTransfer', () => {
     expect(el.querySelector('#ui naif-empty-state')?.textContent).toContain('Nothing to assign');
     expect(el.querySelector('#both naif-empty-state')?.textContent).toContain('No networks');
   });
+
+  it('an empty emptyLabel says nothing, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifTransfer);
+    fixture.componentRef.setInput('items', []);
+    fixture.componentRef.setInput('emptyLabel', '');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('naif-empty-state')).toBeNull();
+  });
 });

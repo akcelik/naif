@@ -444,18 +444,23 @@ function elevenFortySix(): Date {
           <b>Eşik</b><code>status-watch</code> · <code>status-critical</code>;
           <code>aria-valuetext</code> eşiği söyler
         </p>
+        <p class="nf-note">
+          <b>Okunmamış</b>değer <code>null</code>: iz 1 px kesik <code>text-tertiary</code>, dolgu
+          yok; sıfır gibi görünmez, okunmadığı söylenir
+        </p>
       </div>
 
       <app-demo
         letter="A"
         heading="Eşik, aşım ve en küçük genişlik"
-        description="CPU %42, eşik %70: dolgu text-primary. %71 eşiği geçer: dolgu ve değer status-watch olur. %0,4 gibi küçük bir değer en az 2 px genişlikte çizilir, görünmez olmaz."
+        description="CPU %42, eşik %70: dolgu text-primary. %71 eşiği geçer: dolgu ve değer status-watch olur. %0,4 gibi küçük bir değer en az 2 px genişlikte çizilir, görünmez olmaz. Okunmamış disk ise kesik izdir, %0 değil."
       >
         <ng-template>
           <div class="sheet sheet--pad meters">
             <naif-meter label="CPU" [value]="42" [threshold]="70" />
             <naif-meter label="Memory" [value]="71" [threshold]="70" />
             <naif-meter label="CSV used" [value]="0.4" [threshold]="80" />
+            <naif-meter label="Disk" [value]="null" [threshold]="80" />
           </div>
         </ng-template>
       </app-demo>
@@ -502,7 +507,12 @@ function elevenFortySix(): Date {
       <app-api-table
         of="NaifMeter"
         [rows]="[
-          ['value', 'number (0–100)', '0', 'Bir ondalıkla, Intl.NumberFormat'],
+          [
+            'value',
+            'number (0–100) | null',
+            '0',
+            'Bir ondalıkla, Intl.NumberFormat; null: okunmadı',
+          ],
           ['threshold', 'number (0–100)', '—', 'Çentik konumu ve renk eşiği'],
           ['label', 'string', '—', 'Solda ad; meter’ın aria-label’ı'],
           ['showValue', 'boolean', 'true', 'Sağda değer, 600; birim ayrı span'],

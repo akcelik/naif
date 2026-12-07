@@ -2,7 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NaifField } from '@akcelik/naif/field';
 import { NaifModal } from '@akcelik/naif/modal';
 import { NaifRadio, NaifRadioGroup } from './radio';
 
@@ -215,5 +216,81 @@ describe('NaifRadioGroup and NaifRadio', () => {
     host.control.disable();
     fixture.detectChanges();
     expect(radios(1).every((r) => r.disabled)).toBe(true);
+  });
+});
+
+/** Two groups of one name, and names the page writes on the element (K-73). */
+@Component({
+  imports: [NaifRadio, NaifRadioGroup, NaifField, FormsModule],
+  template: `
+    <form>
+      <naif-radio-group class="one" name="policy" [(ngModel)]="first">
+        <naif-radio value="a">A</naif-radio>
+        <naif-radio value="b">B</naif-radio>
+      </naif-radio-group>
+      <naif-radio-group class="two" name="policy" [(value)]="second">
+        <naif-radio value="a">A</naif-radio>
+        <naif-radio value="b">B</naif-radio>
+      </naif-radio-group>
+    </form>
+    <span id="policy-word">Policy</span>
+    <naif-radio-group class="static" aria-labelledby="policy-word">
+      <naif-radio value="a">A</naif-radio>
+    </naif-radio-group>
+    <naif-radio-group class="bound" [attr.aria-labelledby]="labelId()">
+      <naif-radio value="a">A</naif-radio>
+    </naif-radio-group>
+    <naif-field class="field" label="Policy" hint="Where it goes">
+      <naif-radio-group aria-describedby="policy-word" [(value)]="second">
+        <naif-radio value="a">A</naif-radio>
+      </naif-radio-group>
+    </naif-field>
+  `,
+})
+class Named {
+  first = 'a';
+  second = signal<string | null>('b');
+  labelId = signal<string | null>('policy-word');
+}
+
+describe('NaifRadioGroup: its name and the page’s (K-73)', () => {
+  async function named() {
+    const fixture = TestBed.createComponent(Named);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const group = (cls: string) =>
+      el.querySelector<HTMLElement>(`.${cls} naif-radio-group, naif-radio-group.${cls}`)!;
+    const radios = (cls: string) => [...group(cls).querySelectorAll<HTMLInputElement>('input')];
+    return { fixture, group, radios, host: fixture.componentInstance, el };
+  }
+
+  it('two groups of one name keep their own radios; the form still hears its own', async () => {
+    const { fixture, radios, host } = await named();
+    expect(radios('one')[0].name).not.toBe(radios('two')[0].name);
+    expect(radios('one')[0].name.startsWith('policy-')).toBe(true);
+    expect(radios('one')[0].checked).toBe(true);
+    expect(radios('two')[1].checked).toBe(true);
+    radios('one')[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.first).toBe('b');
+    expect(radios('two')[1].checked, 'the other group keeps its check').toBe(true);
+    radios('two')[0].click();
+    fixture.detectChanges();
+    expect(radios('one')[1].checked).toBe(true);
+    expect(host.second()).toBe('a');
+  });
+
+  it('keeps the page’s aria-labelledby, written or bound, and its aria-describedby', async () => {
+    const { fixture, group, host, el } = await named();
+    expect(group('static').getAttribute('aria-labelledby')).toBe('policy-word');
+    expect(group('bound').getAttribute('aria-labelledby')).toBe('policy-word');
+    host.labelId.set('elsewhere');
+    fixture.detectChanges();
+    expect(group('bound').getAttribute('aria-labelledby')).toBe('elsewhere');
+    const hint = el.querySelector('naif-field.field .naif-field__hint')!;
+    expect(group('field').getAttribute('aria-describedby')).toBe(`policy-word ${hint.id}`);
   });
 });

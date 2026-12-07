@@ -123,6 +123,21 @@ describe('NaifLogViewer', () => {
     expect(el.textContent).not.toContain('Nothing logged yet');
   });
 
+  it('an empty emptyLabel or wrapLimitNote says nothing, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifLogViewer);
+    fixture.componentRef.setInput('emptyLabel', '');
+    fixture.componentRef.setInput('wrapLimitNote', '');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('naif-empty-state')).toBeNull();
+    expect(fixture.componentInstance['wrapNote']()).toBe('');
+    fixture.componentRef.setInput('emptyText', 'No lines');
+    fixture.detectChanges();
+    expect(el.querySelector('naif-empty-state')?.textContent, 'emptyText wins').toContain(
+      'No lines',
+    );
+  });
+
   it('follow toggle reflects and flips the two-way model', () => {
     const { fixture, host, el } = setup(['a', 'b']);
     const btn = button(el, 'Follow');

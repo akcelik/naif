@@ -63,9 +63,10 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
         class="naif-inline-edit__value"
         [class.naif-inline-edit__value--empty]="!value()"
         [disabled]="isDisabled()"
+        [attr.aria-label]="shown() ? null : shownEditLabel()"
         (click)="startEdit()"
       >
-        {{ value() || placeholder() || words.empty }}
+        {{ shown() }}
       </button>
       @if (!isDisabled()) {
         <button
@@ -170,8 +171,12 @@ export class NaifInlineEdit implements ControlValueAccessor {
 
   /** Unavailable: it only reads. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
-  /** The words shown, quiet, while the value is empty; empty: the words' ("Empty"). */
-  readonly placeholder = input('');
+  /**
+   * The words shown, quiet, while the value is empty; unset: the words'
+   * ("Empty"); `''`: none, as UIStruct drew. The button then takes the
+   * pencil's name, so it is never nameless.
+   */
+  readonly placeholder = input<string>();
   /** The pencil's and the field's name; empty: the words' ("Edit"). */
   readonly editLabel = input('');
   /** What is said once saved; empty: the words' ("Changed to …", "Value cleared"). */
@@ -191,6 +196,10 @@ export class NaifInlineEdit implements ControlValueAccessor {
   private readonly formsDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   protected readonly shownEditLabel = computed(() => this.editLabel() || this.words.edit);
+  /** The button's words: the value, else the placeholder. */
+  protected readonly shown = computed(
+    () => this.value() || (this.placeholder() ?? this.words.empty),
+  );
 
   private onChange: (value: string) => void = () => undefined;
   private onTouched: () => void = () => undefined;

@@ -62,7 +62,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Durum</b>başlığın önünde nokta + görünmez söz; kritikte
-          <code>fill-critical-quiet</code>
+          <code>fill-critical-quiet</code>. Başlığı olmayan kartta nokta gövdenin önündeki boşlukta
+          durur ve söz yine söylenir; durum kaybolmaz
         </p>
         <p class="nf-note">
           <b>Seçili · etkileşimli</b>çift mürekkep çizgi; hover'da çerçeve

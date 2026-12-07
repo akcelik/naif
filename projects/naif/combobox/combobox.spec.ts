@@ -240,6 +240,14 @@ describe('NaifCombobox: groups, marks and keys', () => {
     fixture.detectChanges();
     expect(el.querySelector('.naif-listbox__empty')?.textContent?.trim()).toBe('No options');
   });
+
+  it('an empty emptyText says nothing, as UIStruct drew (K-73)', () => {
+    const { fixture, cmp, el, typed } = make(RICH, { emptyText: '' });
+    cmp.openList();
+    typed('qqq');
+    fixture.detectChanges();
+    expect(el.querySelector('.naif-listbox__empty')?.textContent).toBe('');
+  });
 });
 
 describe('NaifCombobox: icons, descriptions and a value of its own', () => {
@@ -438,5 +446,30 @@ describe('NaifCombobox on a field and alone', () => {
     expect(host.classList).toContain('naif-alone');
     expect(host.getAttribute('data-naif-size')).toBe('sm');
     expect(host.querySelector('input')!.getAttribute('aria-label')).toBe('Tags');
+  });
+});
+
+describe('NaifCombobox: an option whose value is null (K-73)', () => {
+  const WITH_NONE: NaifOption<{ id: string } | null>[] = [
+    { value: null, label: 'None' },
+    { value: { id: 'a' }, label: 'Alpha' },
+  ];
+  // Written for objects: never handed a null.
+  const byId = (a: { id: string } | null, b: { id: string } | null) => a!.id === b!.id;
+
+  it('says the None option’s words while the value is null, and checks it', () => {
+    const { fixture, cmp, el } = make(WITH_NONE, { compareWith: byId });
+    cmp.writeValue(null);
+    fixture.detectChanges();
+    expect(cmp.query()).toBe('None');
+    expect(el.querySelector('.naif-listbox__option')!.getAttribute('aria-selected')).toBe('true');
+    cmp.writeValue({ id: 'a' });
+    expect(cmp.query()).toBe('Alpha');
+  });
+
+  it('with no None option, null leaves the input empty', () => {
+    const { cmp } = make(OPTIONS);
+    cmp.writeValue(null);
+    expect(cmp.query()).toBe('');
   });
 });

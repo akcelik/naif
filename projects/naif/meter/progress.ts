@@ -69,7 +69,9 @@ export interface NaifProgressSegment {
  * value on the right (or after the line: `valuePosition="end"`), and the
  * description goes under it. `indeterminate` is the loading line's stroke,
  * drifting — still, across the track, under reduced motion. A `null` value
- * was never read: no fill, and "Not read" where the value would be.
+ * was never read: no fill, the unknown ring's 1px dashed line for a track —
+ * it never looks like 0%, words or none — and "Not read" where the value
+ * would be (`unreadText`; empty, nothing).
  * `inline` is a 56 px line and the share after it, for a row of a table or
  * a list; the share keeps the room of "100%", so the lines of a column stand
  * in one place.
@@ -92,7 +94,10 @@ export interface NaifProgressSegment {
         }
       </div>
     }
-    <div class="naif-progress__track">
+    <div
+      class="naif-progress__track"
+      [class.naif-progress__track--unread]="unread() && !indeterminate()"
+    >
       @if (indeterminate()) {
         <div class="naif-progress__fill naif-progress__fill--drift"></div>
       } @else if (stacked(); as parts) {
@@ -233,6 +238,13 @@ export interface NaifProgressSegment {
       }
       .naif-progress--ground .naif-progress__track {
         background: var(--nf-line-rule);
+      }
+      /* Never read: the unknown ring's dashed line in place of the track —
+         unread data never looks empty, let alone healthy. */
+      .naif-progress .naif-progress__track--unread {
+        box-sizing: border-box;
+        border-top: 1px dashed var(--nf-text-tertiary);
+        background: none;
       }
       .naif-progress__fill {
         flex: none;
@@ -410,6 +422,10 @@ export interface NaifProgressSegment {
         .naif-progress__track {
           background: GrayText;
         }
+        .naif-progress .naif-progress__track--unread {
+          border-color: GrayText;
+          background: none;
+        }
         .naif-progress .naif-progress__fill {
           background: Highlight;
         }
@@ -426,8 +442,11 @@ export class NaifProgress {
 
   /** The share done, 0–100; `null` when it was never read — not zero. */
   readonly value = input<number | null | undefined>(0);
-  /** What a bar never read shows and says; empty, NaifText's "Not read". */
-  readonly unreadText = input('');
+  /**
+   * What a bar never read shows and says; unset, NaifText's "Not read";
+   * empty, nothing (UIStruct's empty string). The dashed track stays.
+   */
+  readonly unreadText = input<string>();
   /** What it measures or what is being done: the bar's name, shown with `visibleLabel`. */
   readonly label = input('');
   /** Its colour: the accent (default), `neutral`, or a status. */
@@ -469,7 +488,7 @@ export class NaifProgress {
   protected readonly descriptionTone = computed(
     () => this.descriptionStatus() ?? this.captionStatus() ?? null,
   );
-  protected readonly unreadWords = computed(() => this.unreadText() || this.words.notRead);
+  protected readonly unreadWords = computed(() => this.unreadText() ?? this.words.notRead);
   protected readonly name = computed(() => this.ariaLabel() || this.label() || this.words.progress);
 
   /** Never read — as opposed to zero. */
@@ -521,7 +540,7 @@ export class NaifProgress {
   /** What a screen reader reads with the share: the text, the segments, the markers. */
   protected readonly spoken = computed(() => {
     if (this.indeterminate()) return this.valueText() || this.words.inProgress;
-    if (this.unread()) return this.valueText() || this.unreadWords();
+    if (this.unread()) return this.valueText() || this.unreadWords() || null;
     const pct = (v: number) => `${this.number().format(v)}%`;
     const segments = this.segments();
     let head = segments?.length

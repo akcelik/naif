@@ -138,6 +138,19 @@ describe('NaifDiff', () => {
     expect(lone.querySelectorAll('.naif-diff__cell--add').length).toBeGreaterThan(0);
   });
 
+  it('an empty beforeLabel or afterLabel names no side, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifDiff);
+    fixture.componentRef.setInput('before', 'a');
+    fixture.componentRef.setInput('after', 'b');
+    fixture.componentRef.setInput('mode', 'split');
+    fixture.componentRef.setInput('beforeLabel', '');
+    fixture.detectChanges();
+    const sides = [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('.naif-diff__sides span'),
+    ].map((s) => s.textContent);
+    expect(sides).toEqual(['', 'After']);
+  });
+
   it('closes the folds when the texts change', () => {
     const { fixture, diff, host } = setup();
     const u = diff('unified');

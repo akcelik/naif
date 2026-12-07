@@ -217,7 +217,9 @@ const CASCADE_COLUMN_STYLES = `
         </button>
       }
     } @empty {
-      <p class="naif-cascade-column__empty">{{ emptyText() || words.noItems }}</p>
+      @if (emptyText() !== '') {
+        <p class="naif-cascade-column__empty">{{ emptyText() ?? words.noItems }}</p>
+      }
     }
     @for (group of openGroup(); track group) {
       <naif-cascade-column
@@ -261,8 +263,8 @@ export class NaifCascadeColumn {
   readonly id = input(`naif-cascade-column-${next++}`);
   /** The id of what names it: the trigger, or the group's row. */
   readonly ariaLabelledby = input('');
-  /** The line when there is nothing to choose; empty: the words' ("No items"). */
-  readonly emptyText = input('');
+  /** The line when there is nothing to choose; unset: the words' ("No items"); `''`: no line. */
+  readonly emptyText = input<string>();
   /** Drawn open in the flow of the page, with no layer: documentation and tests. */
   readonly inline = input(false, { transform: booleanAttribute });
 
@@ -525,7 +527,7 @@ export class NaifCascadeColumn {
       <span
         class="naif-cascade-select__value"
         [class.naif-cascade-select__value--placeholder]="!selectedLabel()"
-        >{{ selectedLabel() || placeholder() || words.select }}</span
+        >{{ selectedLabel() || (placeholder() ?? words.select) }}</span
       >
       <naif-icon class="naif-cascade-select__chevron" name="chev-d" [size]="12" />
     </button>
@@ -642,10 +644,16 @@ export class NaifCascadeSelect
 
   /** The choices: leaves, and groups of them, any depth. */
   readonly options = input<readonly NaifCascadeOption[]>([]);
-  /** The trigger's words while nothing is chosen; empty: the words' ("Select…"). */
-  readonly placeholder = input('');
-  /** The column's line when there is nothing to choose; empty: the words' ("No items"). */
-  readonly emptyText = input('');
+  /**
+   * The trigger's words while nothing is chosen; unset: the words'
+   * ("Select…"); `''`: none, as UIStruct drew.
+   */
+  readonly placeholder = input<string>();
+  /**
+   * The column's line when there is nothing to choose; unset: the words'
+   * ("No items"); `''`: no line, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** Unavailable: the trigger is natively disabled. Forms' `setDisabledState` sets it too. */
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
@@ -714,9 +722,22 @@ export class NaifCascadeSelect
     inject(DestroyRef).onDestroy(() => this.layer?.destroy());
   }
 
-  /** True when `value` is the chosen leaf's: its row is checked (`NaifCascadeHost`). */
+  /**
+   * True when `value` is the chosen leaf's: its row is checked
+   * (`NaifCascadeHost`). A leaf whose value is `null` (a "None") is chosen
+   * while nothing is, as UIStruct's `===` chose it; `compareWith` only sees
+   * two real values.
+   */
   isSelected(value: unknown): boolean {
-    return value !== undefined && this.value() !== null && this.compareWith()(value, this.value());
+    return this.isSelectedIn(value, this.value());
+  }
+
+  /** A leaf's value against a chosen one: a leaf with no value (a group) is never chosen. */
+  private isSelectedIn(value: unknown, current: unknown): boolean {
+    if (value === undefined) return false;
+    const none = current === null || current === undefined;
+    if (value === null || none) return value === null && none;
+    return this.compareWith()(value, current);
   }
 
   /** Open the cascade, or put it away. */
@@ -800,12 +821,11 @@ export class NaifCascadeSelect
     options: readonly NaifCascadeOption[],
     value: unknown,
   ): NaifCascadeOption[] | null {
-    if (value === null || value === undefined) return null;
     for (const option of options) {
       if (option.children?.length) {
         const below = this.pathTo(option.children, value);
         if (below) return [option, ...below];
-      } else if (option.value !== undefined && this.compareWith()(option.value, value)) {
+      } else if (this.isSelectedIn(option.value, value)) {
         return [option];
       }
     }

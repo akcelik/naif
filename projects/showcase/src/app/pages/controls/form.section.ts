@@ -259,7 +259,7 @@ interface Probe {
                 <dd>
                   <naif-inline-edit
                     [formControl]="e.control"
-                    [placeholder]="e.placeholder ?? ''"
+                    [placeholder]="e.placeholder"
                     [editing]="!!e.editing"
                     [editLabel]="'Edit ' + e.name"
                     [attr.data-naif-state]="e.force ?? null"

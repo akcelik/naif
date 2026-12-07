@@ -170,4 +170,12 @@ describe('NaifStatusMatrix', () => {
     expect(empty.querySelector('table')).toBeNull();
     expect(empty.querySelector('naif-empty-state')?.textContent).toContain('No checks to show.');
   });
+
+  it('an empty emptyText says nothing, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifStatusMatrix);
+    fixture.componentRef.setInput('rows', []);
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('naif-empty-state')).toBeNull();
+  });
 });

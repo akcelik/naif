@@ -154,6 +154,20 @@ describe('NaifNotificationCenter', () => {
     expect(document.activeElement).toBe(panel());
   });
 
+  it('an empty emptyText says nothing, as UIStruct drew (K-73)', async () => {
+    const fixture = TestBed.createComponent(NaifNotificationCenter);
+    document.body.append(fixture.nativeElement);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.toggle();
+    fixture.detectChanges();
+    const panel = (fixture.nativeElement as HTMLElement).querySelector('[role="dialog"]')!;
+    expect(panel.querySelector('naif-empty-state')?.textContent).toContain('No notifications');
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    expect(panel.querySelector('naif-empty-state')).toBeNull();
+  });
+
   it('closes on Esc back to the bell, and on a press outside', async () => {
     const { settle, bell, panel, el } = await setup();
     bell().click();

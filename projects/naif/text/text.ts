@@ -78,7 +78,10 @@ export interface NaifText {
   typeToConfirm: { head: string; tail: string };
   /** The objects past the fifth in a confirmation: "+2 more". */
   more: (count: string) => string;
-  /** The LABEL of a warning or critical alert: the object page's advisory. */
+  /**
+   * The object page's advisory LABEL, for a page to give an alert:
+   * `[label]="text.alert"`. No alert draws it unasked (K-73).
+   */
   alert: string;
   /** The alert bar's words (`naif-alert-bar`; its `labels` and `provideNaifAlertBarText` override them). */
   alertBar: NaifAlertBarLabels;

@@ -132,11 +132,13 @@ const ROLLUP_ID = '__naif_rollup__';
   encapsulation: ViewEncapsulation.None,
   imports: [NaifIcon, NaifEmptyState],
   template: `@if (!rowsView().length || !colsView().length) {
-      <naif-empty-state
-        [titleLevel]="null"
-        variant="empty"
-        [title]="emptyText() || words.matrix.empty"
-      />
+      @if (emptyText() !== '') {
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="empty"
+          [title]="emptyText() ?? words.matrix.empty"
+        />
+      }
     } @else {
       <table
         class="naif-status-matrix__grid"
@@ -493,8 +495,11 @@ export class NaifStatusMatrix {
   readonly rowHeading = input('');
   /** A caption under the grid; it also leads the grid's name. */
   readonly label = input('');
-  /** What is said when there is nothing to draw. Empty: the words' "No checks to show." */
-  readonly emptyText = input('');
+  /**
+   * What is said when there is nothing to draw. Unset: the words' "No
+   * checks to show."; `''`: nothing, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** Roll-ups: the worst of each column along the bottom (`row`), of each row at the end (`col`). */
   readonly rollup = input<NaifMatrixRollup>('none');
   /** A roll-up line's name. Empty: the words' "Worst". */

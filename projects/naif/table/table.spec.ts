@@ -108,6 +108,20 @@ describe('NaifTable', () => {
     expect(table('loading').querySelector('table')?.getAttribute('aria-busy')).toBe('true');
   });
 
+  it('an empty emptyText says nothing, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifTable);
+    fixture.componentRef.setInput('columns', COLUMNS);
+    fixture.componentRef.setInput('rows', []);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('naif-empty-state')?.textContent, 'unset: the words').toContain(
+      'No data',
+    );
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    expect(el.querySelector('naif-empty-state')).toBeNull();
+  });
+
   it('keeps the rows while it reloads', () => {
     const { fixture, table, host } = setup();
     host.loading.set(true);

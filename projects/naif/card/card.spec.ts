@@ -317,3 +317,53 @@ describe('NaifCard — the whole header toggles (opt-in)', () => {
     expect(host.closed()).toBe(false);
   });
 });
+
+/** A card with a status and no title, as a UIStruct application writes one (K-73). */
+@Component({
+  imports: [NaifCard, NaifCardHeader, NaifCardBlock],
+  template: `
+    <naif-card class="bare" [status]="status()">
+      <naif-card-block>Keep these recovery codes somewhere safe.</naif-card-block>
+    </naif-card>
+    <naif-card class="untitled" status="warning">
+      <naif-card-header />
+      <naif-card-block>Codes</naif-card-block>
+    </naif-card>
+    <naif-card class="outer" status="critical">
+      <naif-card-block>
+        <naif-card class="inner"><naif-card-header title="Inner" /></naif-card>
+      </naif-card-block>
+    </naif-card>
+  `,
+})
+class Untitled {
+  status = signal<NaifStatus>('warning');
+}
+
+describe('NaifCard — a status without a title (K-73)', () => {
+  function untitled() {
+    const fixture = TestBed.createComponent(Untitled);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const card = (cls: string) => el.querySelector(`naif-card.${cls}`) as HTMLElement;
+    return { fixture, host: fixture.componentInstance, card };
+  }
+
+  it('with no header, the card draws the dot and says its word first', () => {
+    const { fixture, host, card } = untitled();
+    const dot = card('bare').querySelector(':scope > .naif-card__status naif-status-dot');
+    expect(dot?.classList).toContain('naif-status-dot--warning');
+    expect(card('bare').textContent?.trim().startsWith('Warning')).toBe(true);
+    host.status.set('neutral');
+    fixture.detectChanges();
+    expect(card('bare').querySelector('naif-status-dot'), 'neutral: no dot').toBeNull();
+  });
+
+  it('a header without a title carries it once; a nested card’s header is its own', () => {
+    const { card } = untitled();
+    expect(card('untitled').querySelectorAll('naif-status-dot').length).toBe(1);
+    expect(card('untitled').querySelector('.naif-card-header__main naif-status-dot')).toBeTruthy();
+    expect(card('outer').querySelector(':scope > .naif-card__status naif-status-dot')).toBeTruthy();
+    expect(card('inner').querySelector('naif-status-dot')).toBeNull();
+  });
+});

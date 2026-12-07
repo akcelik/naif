@@ -283,13 +283,15 @@ const clean = (v: number): number => Number(v.toPrecision(12));
     <div #figure class="naif-chart__figure" dir="ltr" [style.height.px]="boxHeight()">
       @if (isEmpty()) {
         <div class="naif-chart__empty">
-          <naif-empty-state
-            [titleLevel]="null"
-            variant="empty"
-            icon="chart"
-            [title]="emptyText() || text.chartEmpty"
-            [line]="false"
-          />
+          @if (emptyText() !== '') {
+            <naif-empty-state
+              [titleLevel]="null"
+              variant="empty"
+              icon="chart"
+              [title]="emptyText() ?? text.chartEmpty"
+              [line]="false"
+            />
+          }
         </div>
       } @else {
         @let g = geo();
@@ -788,8 +790,8 @@ export class NaifChart {
   readonly axisFormat = input<((v: number) => string) | null>(null);
   /** Reference lines; a line past one takes its status colour there. */
   readonly thresholds = input<NaifChartThreshold[]>([]);
-  /** The sentence of the empty state; by default "No data". */
-  readonly emptyText = input<string>('');
+  /** The sentence of the empty state; unset: "No data"; `''`: nothing, as UIStruct drew. */
+  readonly emptyText = input<string>();
   /** With `live`: writes how long ago a point came (seconds). */
   readonly agoFormat = input<((seconds: number) => string) | null>(null);
   /** Writes a value in the tooltip and the summary; else the locale's number. */
@@ -808,12 +810,12 @@ export class NaifChart {
   readonly scale = input<'linear' | 'log'>('linear');
   /** Each point's moment (epoch ms or Date): uneven sampling is drawn as it is. */
   readonly times = input<(number | Date)[] | null>(null);
-  /** The tooltip's words for a gap; by default "no data". */
-  readonly gapText = input('');
+  /** The tooltip's words for a gap; unset: "no data"; `''`: none, as UIStruct drew. */
+  readonly gapText = input<string>();
   /** The zoom's way out; by default "Reset zoom". */
   readonly resetLabel = input('');
-  /** With `live`: the newest point's words; by default "now". */
-  readonly nowLabel = input('');
+  /** With `live`: the newest point's words; unset: "now"; `''`: none, as UIStruct drew. */
+  readonly nowLabel = input<string>();
   /** Writes the drawing's name from its facts; by default a sentence from `NaifChartText`. */
   readonly summaryFormat = input<((info: NaifChartSummaryInfo) => string) | null>(null);
   /** What the chart shows ("CPU of HV-DC2-N03"), said before the summary. */
@@ -1373,7 +1375,9 @@ export class NaifChart {
       const ago = Math.round(((this.nx() - 1 - i) * this.interval()) / 1000);
       const fmt = this.agoFormat();
       if (fmt) return fmt(ago);
-      return ago <= 0 ? this.nowLabel() || this.text.now : this.text.ago(this.numbers.format(ago));
+      return ago <= 0
+        ? (this.nowLabel() ?? this.text.now)
+        : this.text.ago(this.numbers.format(ago));
     }
     const l = this.labels() ?? [];
     if (i < 0 || i >= l.length) return '';
@@ -1382,7 +1386,7 @@ export class NaifChart {
   }
 
   private gap(): string {
-    return this.gapText() || this.text.noValue;
+    return this.gapText() ?? this.text.noValue;
   }
 
   /** Each series' reading at i (several series): its value, a band as "avg (min–max)". */
@@ -1466,7 +1470,8 @@ export class NaifChart {
         .map((r) => `${r.label} ${r.value}`)
         .join(', ')}`;
     const at = this.valueAt(i);
-    return at ? `${meta}: ${at.value}` : meta;
+    // An empty gapText leaves a gap without words: the point's name alone.
+    return at?.value ? `${meta}: ${at.value}` : meta;
   });
 
   /** The drawing's name: `ariaLabel`, then the summary. */
@@ -1490,7 +1495,7 @@ export class NaifChart {
     } else {
       const d = this.data() ?? [];
       const reals = d.filter(isVal);
-      if (!reals.length) sentence = this.emptyText() || this.text.chartEmpty;
+      if (!reals.length) sentence = this.emptyText() ?? this.text.chartEmpty;
       else {
         const info: NaifChartSummaryInfo = {
           count: d.length,

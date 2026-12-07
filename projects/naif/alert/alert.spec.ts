@@ -93,26 +93,41 @@ describe('NaifAlert', () => {
     expect(el.querySelector('naif-icon svg')!.innerHTML).toBe(critical);
   });
 
-  it('warning and critical: the LABEL “Advisory”, in English for its capitals', () => {
+  it('no LABEL unless asked, on any type: UIStruct’s alert had none (K-60, K-73)', () => {
     const { fixture, host, el } = setup();
-    const label = () => el.querySelector('.naif-alert__label');
-    expect(label()!.textContent!.trim()).toBe('Advisory');
-    expect(label()!.getAttribute('lang')).toBe('en');
-    host.type.set('critical');
-    fixture.detectChanges();
-    expect(label()!.textContent!.trim()).toBe('Advisory');
-    host.type.set('success');
-    fixture.detectChanges();
-    expect(label(), 'none on success').toBeNull();
+    for (const type of ['info', 'success', 'warning', 'critical'] as const) {
+      host.type.set(type);
+      fixture.detectChanges();
+      expect(el.querySelector('.naif-alert__label'), type).toBeNull();
+      expect(el.textContent, type).not.toMatch(/Advisory/i);
+    }
   });
 
-  it('a label of its own replaces the word, in the page’s language; empty, none', () => {
+  it('without a LABEL, a warning and a critical say their type first, to the ear', () => {
     const { fixture, host, el } = setup();
-    host.label.set('Öneri');
+    const said = () => el.querySelector('.naif-alert__sr')?.textContent?.trim() ?? null;
+    expect(said()).toBe('Warning');
+    const row = el.querySelector('.naif-alert__row')!;
+    expect(row.children[1].classList, 'right after the mark').toContain('naif-alert__sr');
+    host.type.set('critical');
+    fixture.detectChanges();
+    expect(said()).toBe('Critical');
+    host.type.set('info');
+    fixture.detectChanges();
+    expect(said(), 'info says nothing more, as before').toBeNull();
+  });
+
+  it('a label draws the LABEL, which then speaks for it; empty, none', () => {
+    const { fixture, host, el } = setup();
+    host.label.set('Advisory');
     fixture.detectChanges();
     const label = el.querySelector('.naif-alert__label')!;
-    expect(label.textContent!.trim()).toBe('Öneri');
-    expect(label.hasAttribute('lang')).toBe(false);
+    expect(label.textContent!.trim()).toBe('Advisory');
+    expect(el.querySelector('.naif-alert__sr'), 'said once').toBeNull();
+    host.label.set('Öneri');
+    host.type.set('info');
+    fixture.detectChanges();
+    expect(el.querySelector('.naif-alert__label')!.textContent!.trim(), 'any type').toBe('Öneri');
     host.label.set('');
     fixture.detectChanges();
     expect(el.querySelector('.naif-alert__label')).toBeNull();

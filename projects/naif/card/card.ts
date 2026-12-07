@@ -5,6 +5,7 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  contentChildren,
   inject,
   input,
   model,
@@ -45,7 +46,10 @@ const OWN =
  *   — is the object card (`naif-object-card`).
  * - `status` is said as the state's dot before the header's title, with
  *   its word for a screen reader; `critical` lays the header on the
- *   danger's quiet plate. Colour is state: no coloured rail (K-42).
+ *   danger's quiet plate. Colour is state: no coloured rail (K-42). A card
+ *   with no header still says it: the dot stands in the leading gutter
+ *   beside the first line, where UIStruct drew its rail, and its word is
+ *   read first.
  * - `interactive`: the frame deepens under the pointer — the card is
  *   clicked as a whole (wrap it in a link, or listen to its click).
  *   `selected`: the ink frame and a second ink line 3px out, as the object
@@ -64,9 +68,12 @@ const OWN =
   selector: 'naif-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [NaifLoadingLine],
+  imports: [NaifLoadingLine, NaifStatusDot],
   template: `@if (loading()) {
       <naif-loading-line class="naif-card__loading" active [label]="words.loading" />
+    }
+    @if (headless()) {
+      <span class="naif-card__status"><naif-status-dot [status]="status()" /></span>
     }
     <ng-content />`,
   host: {
@@ -111,6 +118,20 @@ const OWN =
       }
       .naif-card--fill > .naif-card-footer {
         margin-top: auto;
+      }
+      /* No header to carry the status: its dot stands in the leading
+         gutter, centred on the first line of the content, where UIStruct
+         drew its rail. Nothing moves for it. */
+      .naif-card__status {
+        position: absolute;
+        inset-block-start: var(--naif-card-pad-y);
+        inset-inline-start: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--naif-card-pad-x);
+        height: 1lh;
+        font: var(--nf-type-body);
       }
       /* The loading line along the top edge, over the header's band. */
       .naif-card__loading {
@@ -316,6 +337,12 @@ export class NaifCard {
   readonly collapsed = model(false);
 
   protected readonly words = inject(NAIF_TEXT);
+  /** The headers written in it: the first carries the status before its title. */
+  private readonly headers = contentChildren(NaifCardHeader);
+  /** A status and no header to say it: the card draws and says it itself. */
+  protected readonly headless = computed(
+    () => this.status() !== 'neutral' && !this.headers().length,
+  );
 
   /** Fold it if open, open it if folded. */
   toggle(): void {

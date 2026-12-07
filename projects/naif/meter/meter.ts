@@ -32,8 +32,10 @@ export type NaifMeterSurface = 'sheet' | 'ground';
  * decimal (74%, 2.4%; K-21); the `%` is its own quieter span. The track draws
  * 0–100; a value past 100 (an overcommitted host) fills it and is said as it
  * is. A value never read — `null`, or NaN — is no value: no fill, "—", and
- * "Not read" to a screen reader, never a zero (UIStruct FR-84). A stale value
- * is grey and is never said as an alarm.
+ * "Not read" to a screen reader, never a zero (UIStruct FR-84). Its track is
+ * the unknown ring's 1px dashed line, so with no words beside it the bar
+ * still never looks like an empty one (0%). A stale value is grey and is
+ * never said as an alarm.
  */
 @Component({
   selector: 'naif-meter',
@@ -117,6 +119,13 @@ export type NaifMeterSurface = 'sheet' | 'ground';
       .naif-meter--ground .naif-meter__track {
         background: var(--nf-line-rule);
       }
+      /* Never read: the unknown ring's dashed line in place of the track —
+         unread data never looks empty, let alone healthy. */
+      .naif-meter.naif-meter--unread .naif-meter__track {
+        box-sizing: border-box;
+        border-top: 1px dashed var(--nf-text-tertiary);
+        background: none;
+      }
       .naif-meter__fill {
         max-width: 100%;
         height: 100%;
@@ -163,6 +172,10 @@ export type NaifMeterSurface = 'sheet' | 'ground';
         }
         .naif-meter__track {
           background: GrayText;
+        }
+        .naif-meter.naif-meter--unread .naif-meter__track {
+          border-color: GrayText;
+          background: none;
         }
         .naif-meter__fill,
         .naif-meter--quiet .naif-meter__fill,

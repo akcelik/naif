@@ -150,7 +150,7 @@ function states<T>(
           ['hideLabel', 'string', '—', 'UIStruct API’si için; ad değişmez'],
           ['autocomplete', 'string', 'current-password', 'Yeni parolada new-password'],
           ['size', 'sm | md | lg', '—', 'Plakanın boyu; verilmezse field’ınki'],
-          ['capsLockText', 'string', 'Caps Lock is on', 'Boş: Naif’in sözleri'],
+          ['capsLockText', 'string', 'Caps Lock is on', 'Boş dize: uyarı hiç çıkmaz'],
           ['disabled', 'boolean', 'false', 'Formun setDisabledState’i de verir'],
           ['(capsLock)', 'boolean', '—', 'Bir tuşla öğrenilen Caps Lock değişti'],
           ['naifPasswordScore(value)', '0–4', '—', 'Gücün hesabı'],

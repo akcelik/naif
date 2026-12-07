@@ -109,6 +109,17 @@ describe('NaifInlineEdit', () => {
     expect(said().textContent).toBe('Value cleared');
     expect(words()?.textContent?.trim()).toBe('Empty');
     expect(words()?.classList).toContain('naif-inline-edit__value--empty');
+    expect(words()?.hasAttribute('aria-label'), 'its words name it').toBe(false);
+  });
+
+  it('an empty placeholder shows nothing, as UIStruct drew, and keeps a name (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifInlineEdit);
+    fixture.componentRef.setInput('placeholder', '');
+    fixture.componentRef.setInput('editLabel', 'Edit notes');
+    fixture.detectChanges();
+    const words = (fixture.nativeElement as HTMLElement).querySelector('.naif-inline-edit__value')!;
+    expect(words.textContent?.trim()).toBe('');
+    expect(words.getAttribute('aria-label'), 'never a nameless button').toBe('Edit notes');
   });
 
   it('off, it only reads: no pencil, the words disabled', async () => {
