@@ -64,10 +64,13 @@ const DROPDOWN_STYLES = `
   }
   /* The sheet: as wide as its words, between the two measures. Two
      classes, so the layer's own rules never undo these, whatever order
-     the stylesheets come in. */
+     the stylesheets come in. Never wider than the window less the 8 px
+     the placement keeps from each edge: a name or a reason that wraps
+     (K-73) brings the sheet to its widest, and a 320 px window must still
+     hold it (reflow). */
   .naif-dropdown__panel.naif-layer {
-    min-width: var(--nf-menu-min-w);
-    max-width: var(--nf-menu-max-w);
+    min-width: min(var(--nf-menu-min-w), calc(100vw - 16px));
+    max-width: min(var(--nf-menu-max-w), calc(100vw - 16px));
     padding: 4px 0;
   }
   /* A submenu rises by its own padding, so its first item sits level
@@ -79,9 +82,11 @@ const DROPDOWN_STYLES = `
   .naif-dropdown__panel--popover.naif-layer {
     padding: 12px 16px;
   }
+  /* In the flow, as wide as its words but never wider than its holder:
+     a wrapping reason (K-73) then wraps inside a narrow column too. */
   .naif-dropdown__panel.naif-layer--inline {
     display: block;
-    width: max-content;
+    width: fit-content;
   }
   /* The title: what the actions are for, in the book's small capitals. */
   .naif-dropdown__title,

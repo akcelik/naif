@@ -737,7 +737,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       }
       @media (max-width: 720px) {
         .states {
-          grid-template-columns: max-content;
+          grid-template-columns: minmax(0, 1fr);
         }
       }
     `,
