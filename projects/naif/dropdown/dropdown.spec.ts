@@ -1331,7 +1331,7 @@ describe('NaifDropdownItem: its name never goes (K-73)', () => {
   it('the name wraps, never cut; why it cannot run follows it, under it when both do not fit', () => {
     const { items } = setup();
     const off = items[4];
-    const line = off.querySelector<HTMLElement>('.naif-dropdown-item__line')!;
+    const line = off.querySelector<HTMLElement>('.naif-dropdown-item__text')!;
     const label = line.querySelector<HTMLElement>('.naif-dropdown-item__label')!;
     const reason = off.querySelector<HTMLElement>('.naif-dropdown-item__aside')!;
     expect(reason.parentElement, 'the name and the reason share one line that wraps').toBe(line);

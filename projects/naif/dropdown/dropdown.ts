@@ -148,8 +148,11 @@ const DROPDOWN_STYLES = `
      cannot run: one line while both fit; when they do not, the end words
      go under the name, quiet as ever, and the row grows to hold them. The
      name is never cut for them, and nothing is drawn past the menu's edge:
-     a name or a reason longer than the menu wraps inside it. */
-  .naif-dropdown-item__line {
+     a name or a reason longer than the menu wraps inside it (K-73). A
+     second line (K-55) takes a line of its own under both. The words stay
+     the direct children of UIStruct's item text, so a page's
+     \`.naif-dd__itemtext > .naif-dd__itemlabel\` still finds them (K-69). */
+  .naif-dropdown-item__text {
     display: flex;
     flex: 1 1 auto;
     flex-wrap: wrap;
@@ -165,26 +168,14 @@ const DROPDOWN_STYLES = `
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  /* A second line under the words (K-55): the row grows to hold it, the
-     words and the line are one column. Without one, the wrapper makes
-     no box and the row is as it always was. */
-  .naif-dropdown-item__text {
-    display: contents;
-  }
   .naif-dropdown-item:has(.naif-dropdown-item__description) {
     padding-block: 6px;
   }
-  .naif-dropdown-item:has(.naif-dropdown-item__description) .naif-dropdown-item__line {
+  .naif-dropdown-item:has(.naif-dropdown-item__description) > .naif-dropdown-item__text {
     padding-block: 0;
   }
-  .naif-dropdown-item:has(.naif-dropdown-item__description) > .naif-dropdown-item__text {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
   .naif-dropdown-item__description {
+    flex: 1 0 100%;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1069,27 +1060,26 @@ export class NaifDropdownItemDescription {}
     }
     <ng-content select="[naifDropdownItemIcon]" />
     <span class="naif-dropdown-item__text naif-dd__itemtext"
-      ><span class="naif-dropdown-item__line"
-        ><span class="naif-dropdown-item__label naif-dd__itemlabel"
-          ><ng-content select="[naifDropdownItemLabel]" /><ng-content
-        /></span>
-        @if (reason()) {
-          <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
-            reason()
-          }}</span>
-        } @else if (shortcut()) {
-          <span class="naif-dropdown-item__aside naif-dropdown-item__aside--key">{{
-            shortcut()
-          }}</span>
-          @if (hint()) {
-            <span [id]="asideId" hidden>{{ hint() }}</span>
-          }
-        } @else if (hint()) {
-          <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
-            hint()
-          }}</span>
-        }</span
-      ><ng-content select="[naifDropdownItemDescription]"
+      ><span class="naif-dropdown-item__label naif-dd__itemlabel"
+        ><ng-content select="[naifDropdownItemLabel]" /><ng-content
+      /></span>
+      @if (reason()) {
+        <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
+          reason()
+        }}</span>
+      } @else if (shortcut()) {
+        <span class="naif-dropdown-item__aside naif-dropdown-item__aside--key">{{
+          shortcut()
+        }}</span>
+        @if (hint()) {
+          <span [id]="asideId" hidden>{{ hint() }}</span>
+        }
+      } @else if (hint()) {
+        <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
+          hint()
+        }}</span>
+      }
+      <ng-content select="[naifDropdownItemDescription]"
     /></span>
     <ng-content select="[naifDropdownItemAction]" />
     @if (selected()) {
