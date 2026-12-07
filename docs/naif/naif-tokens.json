@@ -785,6 +785,14 @@
           "dark": "rgb(0 0 0 / 0.6)"
         },
         "$description": "Modal backdrop; no blur (§17)"
+      },
+      "overlay-shadow-color": {
+        "$type": "color",
+        "$value": {
+          "light": "rgb(17 19 22 / 0.14)",
+          "dark": "rgb(0 0 0 / 0.5)"
+        },
+        "$description": "The ink of a menu's shadow (K-76): the scrim's tones, lighter. Darker in the dark theme, where a shadow on a near-black ground needs more to be seen."
       }
     },
     "type": {
@@ -1060,6 +1068,11 @@
         "$type": "dimension",
         "$value": "6px",
         "$description": "Distance from a layer to its trigger: the mat's width, so the mat meets the trigger and never covers it (K-13; was 4px, which let the mat hide 2px of a plate)."
+      },
+      "overlay-shadow": {
+        "$type": "shadow",
+        "$value": "0 0 0 1px {semantic.color.overlay-shadow-color}, 0 1px 3px {semantic.color.overlay-shadow-color}, 0 8px 24px {semantic.color.overlay-shadow-color}",
+        "$description": "A menu's edge (K-76): the open menu — dropdown, context menu, submenu — is lifted off the page by a soft shadow instead of the 6px mat. The shadow's first ring, one pixel and unblurred, keeps the edge where the menu lies on a sheet of its own tone (a dark table). The other layers keep the mat. Under forced colours the shadow is gone and the layer's 1px edge stands in."
       },
       "z-popover": {
         "$type": "number",

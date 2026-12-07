@@ -64,7 +64,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <div class="component__label nf-cetvel" lang="en">§17 · Dropdown</div>
       <h2 id="dropdown-h" class="component__title">Açılır menü</h2>
       <p class="component__lead">
-        Bir nesnenin eylemleri, tablonun üstüne konmuş bir kâğıtta. Başta kimin için olduğu yazar;
+        Bir nesnenin eylemleri, tablonun üstüne konmuş bir kâğıtta; kâğıt sayfadan yumuşak bir
+        gölgeyle kalkar. Başta kimin için olduğu yazar;
         eylemler gruplarla ayrılır, tehlikeli olan en sondadır. Yetkisi olmayan eylem saklanmaz:
         soluk durur ve nedenini sağda söyler. İmleç satırı tonlar, klavye içine ince bir çizgi
         çeker; hiçbir şey yerinden oynamaz. Tetikleyici menünün içine yazılır ya da menüyü adıyla
@@ -73,6 +74,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <div class="component__notes">
         <p class="nf-note">
           <b>Ölçü</b>öğe 32 px, yanlardan 12; ikon 14 + 10 px; yazı 13/400; genişlik 200–320 px
+        </p>
+        <p class="nf-note">
+          <b>Kenar</b>paspartu yok; menü sayfadan <code>overlay-shadow</code> ile kalkar, kenar
+          çizgisi yok. Alt menü öğesinin yanında, kenar kenara. Zorlanmış renklerde 1 px kenar (K-76)
+        </p>
+        <p class="nf-note">
+          <b>Alt menü</b>basışla açılır, ikinci basış kapatır; işaretçi üstünden geçince açılmaz,
+          başka bir öğeye geçince kapanmaz. Odak işaretçiyi izler (K-76)
         </p>
         <p class="nf-note"><b>Ayırıcı</b><code>line-divider</code>, iki yandan 12 px içeride</p>
         <p class="nf-note">
@@ -96,7 +105,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           tetikleyiciye · → alt menü ya da ikinci eylem, ← geri · Delete ikinci eylem
         </p>
         <p class="nf-note">
-          <b>Sağ tık</b>aynı menü imleçte; paspartunun köşesi imlece değer, kenarda öbür yana döner.
+          <b>Sağ tık</b>aynı menü imleçte; menünün köşesi imlece değer, kenarda öbür yana döner.
           Shift+F10, Menu tuşu odaktakinin yanında. Hep görünür bir tetikleyicinin kısayolu (K-46)
         </p>
         <p class="nf-note">
@@ -187,7 +196,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="C"
         heading="Canlı"
-        description="Gerçek menüler. ⋯ menüyü adıyla çağırır; Actions · 3 VMs UIStruct’taki gibi menünün içine yazıldı ve align=end ile menüyü kendi sonuna hizalar. Tıklayın ya da odaklayıp ↓'ye basın: odak ilk öğeye gider. Live migrate to → ile ya da imleçle yanında bir alt menü açar; ← ve Esc geri götürür. Bir eylem çalışınca menü kapanır, odak tetikleyiciye döner."
+        description="Gerçek menüler. ⋯ menüyü adıyla çağırır; Actions · 3 VMs UIStruct’taki gibi menünün içine yazıldı ve align=end ile menüyü kendi sonuna hizalar. Tıklayın ya da odaklayıp ↓'ye basın: odak ilk öğeye gider. Live migrate to → ile ya da tıklayınca yanında bir alt menü açar, üstünden geçmek açmaz; ← ve Esc geri götürür. Bir eylem çalışınca menü kapanır, odak tetikleyiciye döner."
       >
         <ng-template>
           <div class="live">
@@ -399,7 +408,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="H"
         heading="Menünün içine yazılan alt menü"
-        description="naif-submenu bir öğedir; içine yazılan öğeler yanında açılan kendi menüsünündür. Basışla, Enter, Space ve → ile açılır, odak ilk öğesine geçer; ← ve Esc onu kapatıp odağı öğesine verir. [naifSubmenuLabel] öğenin sözüne eklenir. Menü burada sayfada çizildi (inline); alt menü katmanında, öğesinin yanında açılır. Sayfadaki bir menü, üstünden geçen işaretçiye odağı vermez; okur menüye girince odak ve alt menü işaretçiyi izler."
+        description="naif-submenu bir öğedir; içine yazılan öğeler yanında açılan kendi menüsünündür. Basışla, Enter, Space ve → ile açılır, odak ilk öğesine geçer; ← ve Esc onu kapatıp odağı öğesine verir. [naifSubmenuLabel] öğenin sözüne eklenir. Menü burada sayfada çizildi (inline); alt menü katmanında, öğesinin yanında açılır. Sayfadaki bir menü, üstünden geçen işaretçiye odağı vermez; okur menüye girince odak işaretçiyi izler, alt menü yine basışla açılır."
       >
         <ng-template>
           <div class="live live--top">
@@ -501,7 +510,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'naif-dropdown',
             'component',
             '—',
-            'Panel: role=menu, sheet + paspartu; tetikleyici içine yazılabilir',
+            'Panel: role=menu, sheet + gölge (K-76); tetikleyici içine yazılabilir',
           ],
           ['title', 'string', '—', 'LABEL satırı: VM · SQL-PRD-01, 3 VMs; menünün adı'],
           ['ariaLabel', 'string', '—', 'Başlık yoksa ad; HTML aria-label da okunur'],

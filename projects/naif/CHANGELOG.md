@@ -5,6 +5,25 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+Menus are lifted off the page by a shadow, and a submenu opens by a press
+(K-76).
+
+### Changed
+
+- **Menus:** an open menu — a dropdown, a context menu, a submenu, the
+  menu service's and the tree's and the grid's — has no mat any more: it
+  is lifted off the page by a soft shadow, `--nf-overlay-shadow` (a new
+  token, with `--nf-overlay-shadow-color`), whose first ring is one
+  unblurred pixel so a menu on a sheet of its own tone keeps its edge. A
+  submenu sits edge to edge with its menu. Popovers, select panels,
+  dialogs and toasts keep the mat.
+- **Submenus:** open by a press, Enter, Space or →, no longer by the
+  pointer passing over their item; the pointer passing over another item
+  no longer closes an open one, and a second press closes it. Focus still
+  follows the pointer.
+
 ## 1.6.0 — 2026-12-07
 
 Two things left over from the last trial of a UIStruct application on

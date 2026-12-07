@@ -558,7 +558,7 @@ export class HomePage {
       id: 'fakr',
       name: 'Fakr',
       rule: 'süssüzlük',
-      text: 'Derviş fazlalıktan arınır. Gölge, köşe ve süs yoktur. Tek yumuşak gölge klavye odağının soluk hâlesidir; açılan bir katman da bulanıklıkla değil, zeminden bir paspartuyla ayrılır.',
+      text: 'Derviş fazlalıktan arınır. Gölge, köşe ve süs yoktur. Yumuşak gölge iki yerdedir: klavye odağının soluk hâlesi ve açılan menünün kenarı; öteki katmanlar bulanıklıkla değil, zeminden bir paspartuyla ayrılır.',
     },
     {
       id: 'mizan',

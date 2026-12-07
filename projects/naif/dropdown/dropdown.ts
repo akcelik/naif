@@ -73,6 +73,17 @@ const DROPDOWN_STYLES = `
     max-width: min(var(--nf-menu-max-w), calc(100vw - 16px));
     padding: 4px 0;
   }
+  /* A menu is lifted off the page by a shadow, not set in a mat (K-76):
+     the thick ring of the ground's colour is gone. A popover keeps the
+     layer's mat; under forced colours the layer's 1px edge stands in. */
+  .naif-dropdown__panel.naif-layer:not(.naif-dropdown__panel--popover) {
+    box-shadow: var(--nf-overlay-shadow);
+  }
+  @media (forced-colors: active) {
+    .naif-dropdown__panel.naif-layer:not(.naif-dropdown__panel--popover) {
+      box-shadow: none;
+    }
+  }
   /* A submenu rises by its own padding, so its first item sits level
      with the item that opened it. */
   .naif-dropdown__panel--sub.naif-layer {
@@ -630,8 +641,8 @@ export class NaifDropdown implements OnDestroy {
     const restore = options.restore === undefined ? anchor : options.restore;
     if (restore && restore !== this.doc.body && !restore.id) restore.id = `${this.id()}-opener`;
     this.layerPlacement = parent
-      ? // Beside its item, one mat's width away, so the two sheets keep their mats.
-        { side: 'after', align: 'start', offset: this.matWidth() }
+      ? // Beside its item, edge to edge: the shadow tells the two sheets apart (K-76).
+        { side: 'after', align: 'start', offset: 0 }
       : (options.placement ?? { side: 'below', align: this.align(), ...this.placement() });
     const wasOpen = this.open();
     this.isSub.set(!!parent);
@@ -690,19 +701,19 @@ export class NaifDropdown implements OnDestroy {
   }
 
   /**
-   * The pointer came onto an item: focus follows it, and its submenu opens.
-   * An inline menu is part of the page, so the pointer passing over it does
-   * not take the focus from a field the reader is typing in: there focus
-   * follows the pointer once the reader is in the menu.
+   * The pointer came onto an item: focus follows it. A submenu does not
+   * open by the pointer passing over its item, nor close when the pointer
+   * passes over another: it opens by a press (K-76), so the way to it
+   * crosses other items without losing it. An inline menu is part of the
+   * page, so the pointer passing over it does not take the focus from a
+   * field the reader is typing in: there focus follows the pointer once the
+   * reader is in the menu.
    * @internal
    */
   hovered(item: NaifDropdownItem): void {
     if ((!this.open() && !this.inline()) || this.popover()) return;
     if (!this.open() && !this.holdsFocus()) return;
     item.host.focus({ preventScroll: true });
-    const sub = item.naifSubmenu();
-    if (this.child && this.child !== sub) this.child.close();
-    if (sub && !item.off()) sub.openFrom(item.host, null, this);
   }
 
   /** Whether the focus is in this menu or in a submenu it opened. */
@@ -742,14 +753,6 @@ export class NaifDropdown implements OnDestroy {
     if (top < menu.scrollTop) menu.scrollTop = top;
     else if (bottom > menu.scrollTop + menu.clientHeight)
       menu.scrollTop = bottom - menu.clientHeight;
-  }
-
-  /** The width of the mat, `--nf-overlay-mat`; 6 px without a theme. */
-  private matWidth(): number {
-    const view = this.doc.defaultView;
-    const raw = view ? view.getComputedStyle(this.panel).getPropertyValue('--nf-overlay-mat') : '';
-    const px = parseFloat(raw);
-    return Number.isFinite(px) ? px : 6;
   }
 
   /** The event came from inside this panel, not from its trigger or a menu written inside it. */
@@ -870,7 +873,12 @@ export class NaifDropdown implements OnDestroy {
     if (!item || item.off()) return;
     const sub = item.naifSubmenu();
     if (sub) {
-      // Enter or Space (a click with no pointer) goes into it; the pointer only opens it.
+      // A press opens it (K-76) and a second press closes it; Enter or
+      // Space (a click with no pointer) goes into it, open or not.
+      if (event.detail !== 0 && this.child === sub && sub.open()) {
+        sub.close();
+        return;
+      }
       sub.openFrom(item.host, event.detail === 0 ? 'first' : null, this);
       return;
     }
@@ -1595,9 +1603,10 @@ export class NaifMenuPanel {
  *   </naif-dropdown>
  *
  * Its items are the dropdown's own: the same sheet, keys and reasons. It
- * opens with the pointer, a press, Enter, Space and → (← right to left),
- * the focus then on its first item; ← and Esc close it and give the focus
- * back to its item. Its menu sits on the after side of the item, turned at
+ * opens with a press — not by the pointer passing over (K-76) — and a
+ * second press closes it; Enter, Space and → (← right to left) open it with
+ * the focus on its first item; ← and Esc close it and give the focus back
+ * to its item. Its menu sits on the after side of the item, turned at
  * the edge of the screen. `[naifSubmenuLabel]` adds to the item's words;
  * `open` says whether the submenu is open, and set, opens or closes it.
  */

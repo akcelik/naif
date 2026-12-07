@@ -37,8 +37,8 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Bileşen stilleri yalnızca semantic ve component token okur. Hex, `rgb()`, isimli renk ve primitive token yasak.
 - Tek çizgi kalınlığı: `border-width: 1px`. 2 px işaretler (aktif sekme, segmented seçimi, meter dolgusu, yükleme çizgisi) `box-shadow: inset` ya da 2 px yükseklikli öğeyle çizilir.
 - `border-radius: 0`. Tek istisna: durum noktası ve radio (`50%`); yuvarlak segmented'ın glif daireleri de birer radiodur (K-33).
-- Gölge, gradyan ve blur yok. `box-shadow` yalnızca `inset` ya da bulanıklığı 0 olan yayılım. İstisnalar: overlay paspartusu `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (§17) ve klavye odağı `var(--nf-focus-halo)` / `var(--nf-focus-halo-inset)` (K-10, K-14).
-- Katmanlar (menü, select paneli, dialog, toast) kenarsızdır: `surface-sheet` + paspartu (K-9).
+- Gölge, gradyan ve blur yok. `box-shadow` yalnızca `inset` ya da bulanıklığı 0 olan yayılım. İstisnalar: overlay paspartusu `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (§17), klavye odağı `var(--nf-focus-halo)` / `var(--nf-focus-halo-inset)` (K-10, K-14) ve menünün gölgesi `var(--nf-overlay-shadow)` (K-76). Gölge yalnız token olarak yazılır.
+- Katmanlar (select paneli, popover, dialog, toast) kenarsızdır: `surface-sheet` + paspartu (K-9). Menü (açılır menü, sağ tık menüsü, alt menü) paspartusuz, kenarsızdır; sayfadan `var(--nf-overlay-shadow)` ile kalkar. Alt menü üstünden geçen işaretçiyle değil, basışla açılır (K-76).
 - Dört çizgi görevi, dört token: sayfa içeriği → `line-rule`; başka bir nesneyi dört yandan kapatan → `line-frame`; nesnenin içini bölen, çerçeveye değmeyen (18 px içeride) → `line-divider`; sheet içinde kenardan kenara satır → `line-row`.
 - Üç yüzey: `surface-ground` (sayfa), `surface-sheet` (veri yüzeyi, kabuk, katman), `surface-band` (sheet içindeki başlık/alt bilgi şeridi).
 - Renk = durum. Normal durum nötrdür; `accent` yalnızca etkileşim, `status-*` yalnızca durum için.

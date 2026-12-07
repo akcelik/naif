@@ -104,7 +104,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | `STRCT_DP_MONTHS`, `STRCT_DP_DOW`, `STRCT_DP_DOW_FULL` | `NAIF_DP_*` UIStruct'ın İngilizce sözleridir; datepicker'ın varsayılanı `Intl`'in adlarıdır | §9 |
 | nav item | 32 px kare, rayın görünüşü; `aria-pressed`'li native buton; adı Naif tooltip'inde | K-13 |
 | split button'un çizgili accent bölümleri | iki primary plaka, 1 px aralıklı; `solid` dolgu getirmez; öğenin `hint`'i satırın sonunda | K-7 |
-| menu panel, alt menü | pasif öğeye oklar uğrar; `hint` ve pasifliğin gerekçesi satırın sonunda, sığmazsa adın altında (ad hiç kesilmez, söz menünün dışına taşmaz); iç içe alt menüde Esc yalnız onu kapatır; varsayılan aralık paspartu (6 px) | K-13, K-9, K-73 |
+| menu panel, alt menü | pasif öğeye oklar uğrar; `hint` ve pasifliğin gerekçesi satırın sonunda, sığmazsa adın altında (ad hiç kesilmez, söz menünün dışına taşmaz); iç içe alt menüde Esc yalnız onu kapatır; tetikleyiciye aralık 6 px. Panel kenarsız, UIStruct'taki gibi gölgeyle kalkar (`--nf-overlay-shadow`, paspartu yok); alt menü öğesinin yanında kenar kenara. Alt menü yalnız basışla, Enter, Space ve → ile açılır: UIStruct'ta işaretçi üstüne gelince de açılıyordu, Naif'te açılmaz; işaretçi başka öğeye geçince de kapanmaz, ikinci basış kapatır | K-13, K-9, K-73, K-76 |
 | alt menünün CSS ile yana açılması | öğesinin yanında bir dropdown katmanı, ekranın kenarında döner | K-9 |
 | sayfadaki menünün işaretçiyle odağı alması | okur menüdeyken; geçen işaretçi bir alandaki odağı almaz | K-66 |
 | overlay `right` / `left`, `gap` 5 px, `matchWidth` | sağdan sola aynalanır; aralık paspartu (6 px); `matchWidth` en az genişliktir; katmanın görünüşü | D-3, K-27, K-9 |

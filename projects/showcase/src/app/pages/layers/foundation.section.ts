@@ -33,12 +33,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
         Açılan her şey sayfaya konmuş bir kâğıttır: veri yüzeyi tonunda, kenarsız. Zeminden tonuyla,
         alttaki çizgilerden paspartuyla ayrılır. Paspartu bulanık bir gölge değil, zemin renginde 6
         px'lik bir boşluktur; altındaki satır çizgilerini keser, böylece açılan panel alttaki
-        tablonun parçası gibi okunmaz.
+        tablonun parçası gibi okunmaz. Menü bunun tek istisnasıdır: paspartu yerine yumuşak bir
+        gölgeyle sayfadan kalkar (K-76).
       </p>
       <div class="component__notes">
         <p class="nf-note">
           <b>Paspartu</b>6 px, <code>overlay-mat-color</code> = <code>surface-ground</code>; kenar
-          yok (K-9)
+          yok (K-9). Menüde paspartu yerine <code>overlay-shadow</code> (K-76)
         </p>
         <p class="nf-note">
           <b>Uzaklık</b>6 px, paspartu kadar; ekranın kenarında karşı yöne döner

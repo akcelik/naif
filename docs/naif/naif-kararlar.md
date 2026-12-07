@@ -1599,3 +1599,29 @@ UIStruct uygulamasının üçüncü incelemesinde iki şey kalmıştı. İkisi d
   - kopyalanan anahtar yerinde kalır, Naif yalnız kendininkini yazar, ikinci açılış Naif'in anahtarını okur;
   - geri yazma açıkken tablo düzeni aynı biçimle, tema UIStruct'ın sözleriyle yazılır; `system` anahtarı siler, `naif` paleti yazılmaz;
   - ayar kapanınca yazılmaz.
+
+**K-76 — Menü gölgeyle kalkar; alt menü basışla açılır.** (Kullanıcının kararı. K-9'un menü için paspartusunu, spec §17'nin "gölge yok" satırını menü için ve K-10'un "tek yumuşak gölge" ilkesini değiştirir)
+Bağlam menüsünün etrafındaki 6 px'lik paspartu kalın bir çerçeve gibi okunuyordu. Alt menünün işaretçi üstüne gelince açılması da istenmedi: alt menüye giden yol başka öğelerin üstünden geçince açık menü kapanıyor ya da yenisi açılıyordu.
+- **Gölge:**
+  - Açık menü — açılır menü, sağ tık menüsü, alt menü, menü servisinin, ağacın ve tablonun menüleri — paspartusuzdur. Sayfadan yumuşak bir gölgeyle kalkar: `--nf-overlay-shadow`.
+  - Gölge yalnız token olarak yazılır, bileşende değer yoktur. Değeri `naif-tokens.json`'dadır: üç halka, hepsi `--nf-overlay-shadow-color` renginde.
+    - `0 0 0 1px`: bulanıksız tek piksel. Menü kendi tonundaki bir sheet'in (koyu temada bir tablonun) üstüne açılınca kenarı kaybolmasın diye. Bir çizgi ya da çerçeve değil, gölgenin ilk halkasıdır.
+    - `0 1px 3px`: yakın gölge.
+    - `0 8px 24px`: uzak gölge.
+  - Renk perdenin tonlarından türetildi: açıkta `rgb(17 19 22 / 0.14)`, koyuda `rgb(0 0 0 / 0.5)`. Koyu zeminde gölgenin seçilmesi için daha fazlası gerekir.
+  - Alt menü öğesinin yanında kenar kenara durur; iki kâğıdı aradaki boşluk değil, gölge ayırır. Tetikleyiciyle arası 6 px kalır.
+  - Zorlanmış renklerde gölge kalkar, katmanın 1 px kenarı yerini alır (önceden olduğu gibi).
+  - Popover, select paneli, dialog, toast ve öteki katmanlar paspartuyu korur. Popover kipindeki dropdown da bir popover'dır; o da paspartuyu korur.
+  - Stil denetimi bu gölgeyi yalnız `var(--nf-overlay-shadow)` olarak kabul eder.
+- **Alt menü basışla açılır:**
+  - İşaretçi öğenin üstüne gelince odak onu izler, ama alt menü açılmaz.
+  - Basış açar, ikinci basış kapatır. Enter, Space ve → açar, odak ilk öğesine geçer; ← ve Esc kapatır.
+  - İşaretçi başka bir öğenin üstüne geçince açık alt menü kapanmaz; alt menüye giden yol başka öğeleri kesebilir.
+  - Başka bir alt menünün öğesine basmak öncekini kapatıp onu açar. Sıradan bir öğeye basmak eylemi çalıştırır ve bütün menüleri kapatır.
+  - Kural `naif-dropdown`'ın her alt menüsü içindir: `naif-submenu`, `[naifSubmenu]`, menü servisinin `children`'ı, menü çubuğunun alt menüleri.
+- **UIStruct'tan:** UIStruct'ın menü paneli de gölgeliydi (`--shh`); Naif'in menüsü görünüşte ona yaklaşır. UIStruct'ın alt menüsü işaretçiyle de açılıyordu; Naif'te açılmaz. Geçiş §2'de yazılı.
+- **Görünüş:** her açık menünün kenarı; alt menünün yeri.
+- **Denendi:**
+  - dropdown testi: üstünden geçmek açmaz, basış açar, başka öğeye geçmek kapatmaz, ikinci basış kapatır;
+  - menü, menü çubuğu, katman ve ağaç testleri; kütüphanenin bütün testleri;
+  - açık ve koyu temada ekran görüntüleri; vitrin `npm run verify`.

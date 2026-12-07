@@ -13,7 +13,8 @@
  *   2. one line weight: a border is 1px (or none/0);
  *   3. border-radius is 0, or 50% for the dot and the radio;
  *   4. box-shadow is none, inset, or a spread with no offset and no blur —
- *      or exactly var(--nf-focus-halo), the button's keyboard focus (K-10);
+ *      or exactly a shadow token: var(--nf-focus-halo) / -inset, keyboard
+ *      focus (K-10, K-14), or var(--nf-overlay-shadow), a menu's edge (K-76);
  *   5. no gradient, no blur, no filter, no text-shadow;
  *   6. nothing moves but what the language allows: a transition or animation
  *      must read --nf-motion-twist, --nf-motion-loading or --nf-motion-hover
@@ -152,9 +153,17 @@ function lintCss(css, library = false) {
         say(`${prop}: ${value} — radius is 0 (50% for a dot or radio)`);
     }
     if (prop === 'box-shadow') {
-      // The one blurred shadow: keyboard focus (K-10), and the same halo
-      // turned inward for an item inside a sheet (K-14).
-      if (!['none', 'var(--nf-focus-halo)', 'var(--nf-focus-halo-inset)'].includes(lower)) {
+      // The blurred shadows: keyboard focus (K-10), the same halo turned
+      // inward for an item inside a sheet (K-14), and an open menu's edge
+      // (K-76) — each a token, never a value written in a component.
+      if (
+        ![
+          'none',
+          'var(--nf-focus-halo)',
+          'var(--nf-focus-halo-inset)',
+          'var(--nf-overlay-shadow)',
+        ].includes(lower)
+      ) {
         for (const layer of value.split(/,(?![^(]*\))/)) {
           const l = layer.trim();
           if (/^inset\b/.test(l)) continue;
@@ -298,5 +307,5 @@ if (problems.length) {
 }
 console.log(
   `✓ style-lint: ${declarations} declarations in ${sheets} stylesheets — colour from tokens, 1px lines, ` +
-    `square corners, no shadow but inset or mat, nothing moves unbidden, type from roles.`,
+    `square corners, no shadow but inset, mat or a token, nothing moves unbidden, type from roles.`,
 );

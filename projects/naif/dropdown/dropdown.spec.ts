@@ -293,15 +293,25 @@ describe('NaifDropdown', () => {
     expect(active()).toBe(trigger);
   });
 
-  it('the pointer opens the submenu and focus follows it, one level only', () => {
+  it('a press opens the submenu, not the pointer passing over; a second press closes it (K-76)', () => {
     const { trigger, sub, items } = setup();
+    // A press with the pointer: a click with a count (Enter's has none).
+    const pointerPress = (el: Element) =>
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     trigger.click();
     items[1].dispatchEvent(new MouseEvent('pointerenter'));
-    expect(sub.hidden, 'opened by the pointer').toBe(false);
+    expect(sub.hidden, 'passing over opens nothing').toBe(true);
+    expect(active(), 'focus follows the pointer').toBe(items[1]);
+    pointerPress(items[1]);
+    expect(sub.hidden, 'opened by a press').toBe(false);
     expect(active(), 'focus stays on the item').toBe(items[1]);
     items[2].dispatchEvent(new MouseEvent('pointerenter'));
-    expect(sub.hidden, 'another item closes it').toBe(true);
+    expect(sub.hidden, 'the way to it may cross another item').toBe(false);
     expect(active()).toBe(items[2]);
+    items[1].dispatchEvent(new MouseEvent('pointerenter'));
+    pointerPress(items[1]);
+    expect(sub.hidden, 'a second press closes it').toBe(true);
+    expect(active(), 'focus stays on the item').toBe(items[1]);
   });
 
   it('a press in the submenu keeps both; a press outside closes both', () => {

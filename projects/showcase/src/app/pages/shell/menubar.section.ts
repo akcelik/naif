@@ -63,7 +63,7 @@ const CONSOLE_MENUS: NaifMenubarItem[] = [
           <b>Başlık</b>flat sm buton, 13/400 <code>text-primary</code>; açık olanın
           <code>fill-plate</code> plakası
         </p>
-        <p class="nf-note"><b>Menü</b><code>naif-dropdown</code>: sheet + paspartu, 32 px öğe</p>
+        <p class="nf-note"><b>Menü</b><code>naif-dropdown</code>: sheet + gölge (K-76), 32 px öğe</p>
         <p class="nf-note">
           <b>Erişim</b><code>role="menubar"</code>, başlıklar <code>menuitem</code> +
           <code>aria-haspopup</code>, <code>aria-expanded</code>

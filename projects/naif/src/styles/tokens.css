@@ -112,6 +112,7 @@
   --nf-fill-accent-plate-hover:   light-dark(var(--nf-blue-100), var(--nf-blue-900));
   --nf-fill-accent-plate-pressed: light-dark(var(--nf-blue-300), var(--nf-blue-800));
   --nf-overlay-scrim:             light-dark(rgb(17 19 22 / 0.32), rgb(0 0 0 / 0.6));
+  --nf-overlay-shadow-color:      light-dark(rgb(17 19 22 / 0.14), rgb(0 0 0 / 0.5));
   --nf-overlay-mat-color: var(--nf-surface-ground);
 
   /* type: font shorthand + tracking */
@@ -174,6 +175,7 @@
   --nf-icon-stroke-chevron: 1.5;
   --nf-overlay-mat: 6px;
   --nf-overlay-offset: 6px;
+  --nf-overlay-shadow: 0 0 0 1px var(--nf-overlay-shadow-color), 0 1px 3px var(--nf-overlay-shadow-color), 0 8px 24px var(--nf-overlay-shadow-color);
   --nf-z-popover: 1000;
   --nf-z-dialog: 1100;
   --nf-z-toast: 1200;
@@ -252,6 +254,7 @@
     --nf-fill-accent-plate-hover: var(--nf-blue-100);
     --nf-fill-accent-plate-pressed: var(--nf-blue-300);
     --nf-overlay-scrim: rgb(17 19 22 / 0.32);
+    --nf-overlay-shadow-color: rgb(17 19 22 / 0.14);
   }
   :root[data-theme="dark"] {
     --nf-surface-ground: var(--nf-gray-975);
@@ -290,6 +293,7 @@
     --nf-fill-accent-plate-hover: var(--nf-blue-900);
     --nf-fill-accent-plate-pressed: var(--nf-blue-800);
     --nf-overlay-scrim: rgb(0 0 0 / 0.6);
+    --nf-overlay-shadow-color: rgb(0 0 0 / 0.5);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -329,6 +333,7 @@
       --nf-fill-accent-plate-hover: var(--nf-blue-900);
       --nf-fill-accent-plate-pressed: var(--nf-blue-800);
       --nf-overlay-scrim: rgb(0 0 0 / 0.6);
+      --nf-overlay-shadow-color: rgb(0 0 0 / 0.5);
     }
   }
 }
