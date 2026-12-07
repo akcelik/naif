@@ -160,6 +160,30 @@ const DROPDOWN_STYLES = `
     display: inline-flex;
     align-items: center;
   }
+  /* The icons keep to the name's line. The words' box is padded above so
+     its first line sits in the middle of a one-line row, and each icon is
+     put in the middle of that same row: on one line nothing moves, and when
+     the end words wrap under the name (K-73) the icons stay with the name,
+     not in the middle of the wrapped block. Below, the 4 px it always had:
+     a line holding a name and smaller end words is a little taller than
+     the name's, and the row must still be the row's height. An item with a
+     second line (K-55) keeps its icon between the two. A second action
+     stays in the middle. */
+  .naif-dropdown-item:not(:has(.naif-dropdown-item__description)) {
+    align-items: flex-start;
+  }
+  .naif-dropdown-item:not(:has(.naif-dropdown-item__description)) > .naif-dropdown-item__text {
+    padding-block: calc((var(--nf-menu-item-h) - 1lh) / 2) 4px;
+  }
+  .naif-dropdown-item:not(:has(.naif-dropdown-item__description)) > .naif-icon {
+    margin-block-start: calc((var(--nf-menu-item-h) - var(--naif-icon-size)) / 2);
+  }
+  .naif-dropdown-item:not(:has(.naif-dropdown-item__description)) > .naif-dropdown-item__lead {
+    height: var(--nf-menu-item-h);
+  }
+  .naif-dropdown-item > .naif-dropdown-item__action {
+    align-self: center;
+  }
   /* The words and what is said at their end — a shortcut, a hint, why it
      cannot run: one line while both fit; when they do not, the end words
      go under the name, quiet as ever, and the row grows to hold them. The

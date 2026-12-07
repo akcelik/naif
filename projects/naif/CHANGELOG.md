@@ -24,6 +24,13 @@ Menus are lifted off the page by a shadow, and a submenu opens by a press
   no longer closes an open one, and a second press closes it. Focus still
   follows the pointer.
 
+### Fixed
+
+- **Menu items:** when the end words — a reason, a hint, a shortcut — wrap
+  under an item's name, the icon and the second action stay on the name's
+  line instead of moving to the middle of the item. A one-line item keeps
+  its height.
+
 ## 1.6.0 — 2026-12-07
 
 Two things left over from the last trial of a UIStruct application on

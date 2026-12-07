@@ -1359,6 +1359,19 @@ describe('NaifDropdownItem: its name never goes (K-73)', () => {
     const shortcut = items[0].querySelector<HTMLElement>('.naif-dropdown-item__aside--key')!;
     expect(getComputedStyle(shortcut).whiteSpace, 'a shortcut stays whole').toBe('nowrap');
   });
+
+  it('the icon keeps to the name, not the middle of the wrapped words', () => {
+    const { items } = setup();
+    const off = items[4];
+    const icon = off.querySelector<HTMLElement>('.naif-icon')!;
+    expect(getComputedStyle(off).alignItems, 'the row does not centre the block').toBe(
+      'flex-start',
+    );
+    expect(
+      getComputedStyle(icon).getPropertyValue('margin-block-start'),
+      'the icon in the same place',
+    ).toContain('--nf-menu-item-h');
+  });
 });
 
 @Component({

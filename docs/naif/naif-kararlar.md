@@ -1625,3 +1625,9 @@ Bağlam menüsünün etrafındaki 6 px'lik paspartu kalın bir çerçeve gibi ok
   - dropdown testi: üstünden geçmek açmaz, basış açar, başka öğeye geçmek kapatmaz, ikinci basış kapatır;
   - menü, menü çubuğu, katman ve ağaç testleri; kütüphanenin bütün testleri;
   - açık ve koyu temada ekran görüntüleri; vitrin `npm run verify`.
+- **Ek — simge adın satırında durur:**
+  - Uç sözler (gerekçe, ipucu, kısayol) adın altına sarınca öğe uzar. Simge ve ikinci eylem eskiden bu uzun bloğun ortasına iniyordu; şimdi adın satırında kalır.
+  - Sözlerin kutusu üstten, ilk satırı tek satırlık bir öğenin ortasına oturacak kadar itilir; simge aynı satırın ortasına konur. Altta eskisi gibi 4 px kalır. Tek satırda hiçbir şey yerinden oynamaz: öğe yine 32 px (sık yoğunlukta 28 px).
+  - İkinci satırı (açıklaması, K-55) olan öğede simge iki satırın arasında kalır.
+  - Ana makine adı gibi tireli bir ad dar menüde tireden bölünür. Bu bilerek böyle kalır: Naif'te adlar `. - _ / \ :` işaretlerinden sonra bölünür (`naifBreakable`), kesilmez (K-73).
+  - Denendi: Chrome ve Firefox'ta iki yoğunlukta her öğenin simgesi adın ilk satırının ortasında (sapma 0); tek satırlık öğeler 32 / 28 px. Dropdown testi satırın ve simgenin hizasını denetler.
