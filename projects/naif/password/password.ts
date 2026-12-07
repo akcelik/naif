@@ -212,8 +212,11 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   readonly hideLabel = input('');
   /** Lets a password manager fill it: `current-password` or `new-password`. */
   readonly autocomplete = input('current-password');
-  /** What the plate says while Caps Lock is on. Empty: the words'. */
-  readonly capsLockText = input('');
+  /**
+   * What the plate says while Caps Lock is on. Unset: the words'; `''`: no
+   * warning at all, UIStruct's way to turn it off.
+   */
+  readonly capsLockText = input<string>();
   /** Caps Lock went on or off, read from a key typed into the field. */
   readonly capsLock = output<boolean>();
 
@@ -225,7 +228,7 @@ export class NaifPassword extends NaifFieldControl implements ControlValueAccess
   /** Unavailable: `disabled`, or a form's `disable()`. */
   readonly isDisabled = computed(() => this.disabled() || this.formsDisabled());
   private readonly caps = signal(false);
-  protected readonly capsText = computed(() => this.capsLockText() || this.text.capsLock);
+  protected readonly capsText = computed(() => this.capsLockText() ?? this.text.capsLock);
   protected readonly capsOn = computed(() => this.caps() && !!this.capsText());
   protected readonly eyeLabel = computed(() => this.showLabel() || this.text.showPassword);
 

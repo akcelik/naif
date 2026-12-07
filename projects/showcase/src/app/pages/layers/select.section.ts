@@ -55,6 +55,10 @@ interface TriggerState {
           <code>aria-disabled</code>, nedeni 12 px <code>text-tertiary</code>
         </p>
         <p class="nf-note">
+          <b>Hiçbiri</b>değeri <code>null</code> olan seçenek (None) değer boşken seçilidir;
+          tetikleyici yer tutucuyu değil onun sözünü gösterir
+        </p>
+        <p class="nf-note">
           <b>Klavye</b>↑ ↓ uçlarda durur, seçilemeyende de durup nedenini okutur · Home/End · Enter,
           Space seçer · Esc vazgeçer · Tab seçmeden kapatır · harf atlar
         </p>
@@ -198,10 +202,20 @@ interface TriggerState {
         [rows]="[
           ['options', 'NaifOption<T>[]', '[]', 'Seçenekler; group başlık çizer'],
           ['value', 'T | null', 'null', 'İki yönlü [(value)]; formControl ve ngModel de bağlanır'],
-          ['placeholder', 'string', 'Select…', 'Seçim yokken; alanın sessiz mürekkebi'],
+          [
+            'placeholder',
+            'string',
+            'Select…',
+            'Seçim yokken; alanın sessiz mürekkebi; boş dize: söz yok',
+          ],
           ['ariaLabel', 'string', '—', 'Alan dışında tetikleyicinin adı'],
           ['listLabel', 'string', 'alanın etiketi', 'Listenin adı'],
-          ['emptyText', 'string', 'No options / No match', 'Gösterilecek seçenek yokken'],
+          [
+            'emptyText',
+            'string',
+            'No options / No match',
+            'Gösterilecek seçenek yokken; boş dize: söz yok',
+          ],
           ['disabled', 'boolean', 'false', 'Native disabled; formdan setDisabledState'],
           [
             'disabledReason',

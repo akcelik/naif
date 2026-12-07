@@ -246,11 +246,13 @@ const round = (n: number): number => Math.round(n * 100) / 100;
   encapsulation: ViewEncapsulation.None,
   imports: [NgTemplateOutlet, NaifIcon, NaifEmptyState],
   template: `@if (!nodes().length) {
-      <naif-empty-state
-        [titleLevel]="null"
-        variant="empty"
-        [title]="emptyText() || words.noWiring"
-      />
+      @if (emptyText() !== '') {
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="empty"
+          [title]="emptyText() ?? words.noWiring"
+        />
+      }
     } @else {
       <div class="naif-wiring__map">
         <svg class="naif-wiring__links" aria-hidden="true" [attr.viewBox]="viewBox()">
@@ -758,10 +760,16 @@ export class NaifWiring {
   readonly columns = input<readonly string[] | null>(null);
   /** The words under the map. */
   readonly label = input('');
-  /** What is said with nothing to draw; "No wiring to show." by default. */
-  readonly emptyText = input('');
-  /** What a port with no drawn cable says, unless it sets its own; "not wired" by default. */
-  readonly unlinkedText = input('');
+  /**
+   * What is said with nothing to draw; unset, "No wiring to show."; empty,
+   * nothing — the page says it elsewhere, as UIStruct's empty string did.
+   */
+  readonly emptyText = input<string>();
+  /**
+   * What a port with no drawn cable says, unless it sets its own; unset,
+   * "not wired"; empty, nothing (UIStruct's empty string).
+   */
+  readonly unlinkedText = input<string>();
   /** One tab stop with the arrows inside it; ports are buttons, cables can be clicked. */
   readonly navigable = input(false, { transform: booleanAttribute });
   /** While a cable is picked, the rest of the drawing recedes. */
@@ -1360,7 +1368,7 @@ export class NaifWiring {
         const tone = said ? `, ${said}` : '';
         return `${where}${tone}${l.label ? ` — ${l.label}` : ''}`;
       });
-    if (!out.length) return port.unlinked ?? (this.unlinkedText() || this.words.notWired);
+    if (!out.length) return port.unlinked ?? this.unlinkedText() ?? this.words.notWired;
     return `→ ${out.join('; ')}`;
   }
 

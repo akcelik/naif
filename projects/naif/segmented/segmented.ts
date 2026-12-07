@@ -14,7 +14,12 @@ import {
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { naifControlHeight, type NaifControlSize, type NaifStatus } from '@akcelik/naif/core';
+import {
+  naifControlHeight,
+  ɵnaifHostAria as naifHostAria,
+  type NaifControlSize,
+  type NaifStatus,
+} from '@akcelik/naif/core';
 import { NaifField } from '@akcelik/naif/field';
 import { NaifIcon, type NaifIconKey } from '@akcelik/naif/icon';
 
@@ -96,6 +101,11 @@ let nextSegmented = 0;
  * once, and forms read the value. `data-naif-state="hover|focus"` shows a
  * state for documentation only: hover on the segment after the chosen one,
  * focus on the chosen one.
+ *
+ * A name the page writes on the element stays and names the group:
+ * `aria-labelledby="…"` (a visible label beside it), `aria-label`, either
+ * bound with `[attr.…]`; so does its `aria-describedby`, before a field's
+ * hint and error.
  */
 @Component({
   selector: 'naif-segmented',
@@ -118,7 +128,7 @@ let nextSegmented = 0;
       <input
         type="radio"
         class="naif-segmented__input"
-        [name]="name()"
+        [name]="nativeName()"
         [value]="'' + option.value"
         [checked]="option.value === value()"
         [disabled]="nativeOff() || (!!option.disabled && !reasonOf(option))"
@@ -154,9 +164,9 @@ let nextSegmented = 0;
     '[class.naif-segmented--round]': 'round()',
     '[class.naif-segmented--block]': 'block()',
     '[style.--naif-segmented-h]': 'height()',
-    '[attr.aria-label]': 'shownAriaLabel()',
-    '[attr.aria-labelledby]': 'labelledBy()',
-    '[attr.aria-describedby]': 'fieldDescribedBy()',
+    '[attr.aria-label]': 'hostLabel()',
+    '[attr.aria-labelledby]': 'hostLabelledBy()',
+    '[attr.aria-describedby]': 'hostDescribedBy()',
     '[attr.aria-invalid]': "field?.invalid() ? 'true' : null",
   },
   styles: [
@@ -431,6 +441,7 @@ let nextSegmented = 0;
 })
 export class NaifSegmented<T = unknown> implements ControlValueAccessor {
   private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID));
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
 
   /** The segments, two to four. */
   readonly options = input<readonly NaifSegmentedOption<T>[]>([]);
@@ -452,18 +463,37 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
    * (`host`): a segmented inside another component is that component's.
    */
   protected readonly field = inject(NaifField, { optional: true, host: true });
-  /** Named by its field's label when it has no name of its own. */
-  protected readonly labelledBy = computed(() =>
-    !this.shownAriaLabel() && this.field?.label() ? this.field.labelId : null,
-  );
-  /** Described by its field's hint and error. */
-  protected readonly fieldDescribedBy = computed(() => this.field?.describedBy().join(' ') || null);
+  private readonly labelAttr = naifHostAria(this.host, 'aria-label');
+  private readonly labelledByAttr = naifHostAria(this.host, 'aria-labelledby');
+  private readonly describedByAttr = naifHostAria(this.host, 'aria-describedby', true);
+  /** Its name: the page's own on the element, else `ariaLabel`. */
+  protected hostLabel(): string | null {
+    return this.labelAttr(this.shownAriaLabel(), this.ariaLabelAttribute());
+  }
+  /** The page's `aria-labelledby`; else, with no name of its own, its field's label. */
+  protected hostLabelledBy(): string | null {
+    const field = !this.hostLabel() && this.field?.label() ? this.field.labelId : null;
+    return this.labelledByAttr(field);
+  }
+  /** The page's descriptions, then its field's hint and error. */
+  protected hostDescribedBy(): string | null {
+    return this.describedByAttr(this.field?.describedBy().join(' ') || null);
+  }
   /** The plates' height: the controls' three (`sm` 28, `md` 30, `lg` 40 px). */
   readonly size = input<NaifSegmentedSize>('md');
   /** The plates share the whole width they stand in. */
   readonly block = input(false, { transform: booleanAttribute });
-  /** The radios' shared `name`; unique unless given. */
-  readonly name = input(`naif-segmented-${nextSegmented++}`);
+  /**
+   * The group's name on the page (`name="tls"`, a form's `[(ngModel)]`).
+   * Its native radios take it with a number of this group's own after it,
+   * so two groups of one name never share their radios.
+   */
+  readonly name = input('');
+  private readonly instance = nextSegmented++;
+  /** The native radios' shared `name`: the page's, made this group's alone. */
+  protected readonly nativeName = computed(
+    () => `${this.name() || 'naif-segmented'}-${this.instance}`,
+  );
   /**
    * Every segment unavailable. Alone it is the native attribute; with a
    * `disabledReason` the segments stay focusable and say why.
@@ -488,7 +518,6 @@ export class NaifSegmented<T = unknown> implements ControlValueAccessor {
    */
   readonly round = input(false, { transform: booleanAttribute });
 
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly formDisabled = signal(false);
   /** Every segment unavailable: `disabled`, or a form's `disable()`. */
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());

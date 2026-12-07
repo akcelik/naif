@@ -167,13 +167,13 @@ const WRAP_CAP = 10_000;
             }
           </div>
         </div>
-      } @else {
+      } @else if (emptyWords() !== '') {
         <naif-empty-state
           [titleLevel]="null"
           class="naif-log-viewer__empty"
           variant="empty"
           icon="logs"
-          [title]="emptyText() || emptyLabel() || words.log.empty"
+          [title]="emptyWords()"
           [live]="false"
         />
       }
@@ -354,20 +354,27 @@ export class NaifLogViewer {
   /** The words, over `NaifText.log`; empty keeps the words'. */
   readonly followLabel = input('');
   readonly wrapLabel = input('');
-  readonly wrapLimitNote = input('');
+  /** Why wrapping is off past the line limit. Unset: the words'; `''`: no note, as UIStruct drew. */
+  readonly wrapLimitNote = input<string>();
   /** Written after the count: "lines". Empty: the words' own ("1,204 lines"). */
   readonly linesLabel = input('');
-  /** The sentence when there is no line. Empty: the words' "No log lines". */
-  readonly emptyText = input('');
+  /**
+   * The sentence when there is no line. Unset: the words' "No log lines";
+   * `''`: nothing, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** UIStruct's name for {@link emptyText}. */
-  readonly emptyLabel = input('');
+  readonly emptyLabel = input<string>();
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly scrollTop = signal(0);
   private ignoreScroll = false;
 
   protected readonly name = computed(() => this.title() || this.words.log.title);
-  protected readonly wrapNote = computed(() => this.wrapLimitNote() || this.words.log.wrapLimit);
+  protected readonly wrapNote = computed(() => this.wrapLimitNote() ?? this.words.log.wrapLimit);
+  protected readonly emptyWords = computed(
+    () => this.emptyText() ?? this.emptyLabel() ?? this.words.log.empty,
+  );
 
   protected readonly normalized = computed<NaifLogLine[]>(() =>
     this.lines().map((l) => (typeof l === 'string' ? { text: l } : l)),

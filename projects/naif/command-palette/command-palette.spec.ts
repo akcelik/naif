@@ -237,6 +237,25 @@ describe('NaifCommandPalette', () => {
     expect(el.textContent).toContain('No matches for');
   });
 
+  it('an empty emptyText leaves the query alone; an empty loadingText the line alone (K-73)', async () => {
+    const fixture = TestBed.createComponent(NaifCommandPalette);
+    fixture.componentRef.setInput('items', ITEMS);
+    fixture.componentRef.setInput('inline', true);
+    fixture.componentRef.setInput('query', 'zzz');
+    fixture.componentRef.setInput('emptyText', '');
+    await settle(fixture);
+    const el = fixture.nativeElement as HTMLElement;
+    const state = () => el.querySelector('naif-empty-state');
+    expect(state()!.textContent).toContain('“zzz”');
+    expect(state()!.textContent).not.toContain('No matches');
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('loadingText', '');
+    await settle(fixture);
+    expect(state()).toBeNull();
+    expect(el.querySelector('naif-loading-line')).toBeTruthy();
+    expect(el.textContent).not.toContain('Searching');
+  });
+
   it('keeps the active row in range when the results shrink', async () => {
     const { fixture, host, press, active } = await setup();
     await press('End');

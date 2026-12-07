@@ -206,6 +206,18 @@ describe('NaifTreeSelect', () => {
     await render();
     expect(el.querySelector('.naif-tree-select__empty')?.textContent?.trim()).toBe('No items');
   });
+
+  it('an empty placeholder and emptyText say nothing, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifTreeSelect);
+    fixture.componentRef.setInput('nodes', []);
+    fixture.componentRef.setInput('inline', true);
+    fixture.componentRef.setInput('placeholder', '');
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.naif-tree-select__value')?.textContent?.trim()).toBe('');
+    expect(el.querySelector('.naif-tree-select__empty')).toBeNull();
+  });
 });
 
 describe('NaifTreeSelect with a reason (R-37)', () => {

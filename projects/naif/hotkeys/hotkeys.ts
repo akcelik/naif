@@ -182,7 +182,9 @@ function hotkeyParts(combo: string): string[] {
           }
         </section>
       } @empty {
-        <p class="naif-hotkeys-help__empty">{{ emptyText() || words.noShortcuts }}</p>
+        @if (emptyText() !== '') {
+          <p class="naif-hotkeys-help__empty">{{ emptyText() ?? words.noShortcuts }}</p>
+        }
       }
     </ng-template>
   </naif-modal>`,
@@ -234,8 +236,11 @@ export class NaifHotkeysHelp {
   readonly open = model(false);
   /** Its heading and name. Empty: the words' "Keyboard shortcuts". */
   readonly title = input('');
-  /** Said when nothing is registered. Empty: the words' "No shortcuts registered." */
-  readonly emptyText = input('');
+  /**
+   * Said when nothing is registered. Unset: the words' "No shortcuts
+   * registered."; `''`: nothing, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** The ×'s name. Empty: the words' "Close". */
   readonly closeLabel = input('');
   /** Drawn open in the page, not modal: documentation and tests only. */

@@ -598,3 +598,118 @@ describe('NaifSelect inline', () => {
     expect(panel.hidden, 'stays open').toBe(false);
   });
 });
+
+/** A "None" option whose value is null, as a UIStruct application writes it (K-73). */
+@Component({
+  imports: [NaifField, NaifSelect, ReactiveFormsModule],
+  template: `
+    <naif-field label="Proxy">
+      <naif-select
+        [options]="proxies"
+        [(value)]="proxy"
+        [compareWith]="byId"
+        placeholder="Choose a proxy"
+      />
+    </naif-field>
+    <naif-field label="Mode">
+      <naif-select [options]="modes" [formControl]="mode" placeholder="Choose a mode" />
+    </naif-field>
+    <naif-field label="Zone">
+      <naif-select [options]="zones" [(value)]="zone" placeholder="Choose a zone" />
+    </naif-field>
+  `,
+})
+class NoneHost {
+  proxy = signal<{ id: string } | null>(null);
+  proxies: NaifOption<{ id: string } | null>[] = [
+    { value: null, label: 'None' },
+    { value: { id: 'p1' }, label: 'Proxy one' },
+  ];
+  // Written for objects: never handed a null.
+  byId = (a: { id: string } | null, b: { id: string } | null) => a!.id === b!.id;
+  mode = new FormControl<string | null>(null);
+  modes: NaifOption<string | null>[] = [
+    { value: null, label: 'Inherit' },
+    { value: '', label: 'Empty' },
+    { value: 'on', label: 'On' },
+  ];
+  zone = signal<string | null>(null);
+  zones: NaifOption<string>[] = [{ value: 'a', label: 'Zone A' }];
+}
+
+describe('NaifSelect: an option whose value is null', () => {
+  function none() {
+    const fixture = TestBed.createComponent(NoneHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const triggers = el.querySelectorAll<HTMLButtonElement>('button[role="combobox"]');
+    const value = (i: number) => triggers[i].querySelector('.naif-select__value') as HTMLElement;
+    const press = (option: Element) => {
+      option.dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }),
+      );
+      fixture.detectChanges();
+    };
+    return { fixture, host: fixture.componentInstance, el, value, press };
+  }
+
+  it('is chosen while the value is null: its words show, not the placeholder', () => {
+    const { el, value } = none();
+    expect(value(0).textContent?.trim()).toBe('None');
+    expect(value(0).classList).not.toContain('naif-select__value--placeholder');
+    const first = el.querySelectorAll('[role="listbox"]')[0].querySelector('[role="option"]')!;
+    expect(first.getAttribute('aria-selected')).toBe('true');
+    expect(value(1).textContent?.trim(), 'through a form too').toBe('Inherit');
+  });
+
+  it('the placeholder shows only where no option holds the value', () => {
+    const { value } = none();
+    expect(value(2).textContent?.trim()).toBe('Choose a zone');
+    expect(value(2).classList).toContain('naif-select__value--placeholder');
+  });
+
+  it('an empty string is a value of its own; an object still matches by compareWith', () => {
+    const { fixture, host, value } = none();
+    host.mode.setValue('');
+    host.proxy.set({ id: 'p1' });
+    fixture.detectChanges();
+    expect(value(1).textContent?.trim()).toBe('Empty');
+    expect(value(0).textContent?.trim()).toBe('Proxy one');
+    host.proxy.set(null);
+    fixture.detectChanges();
+    expect(value(0).textContent?.trim()).toBe('None');
+  });
+
+  it('choosing None sets null; choosing it again changes nothing', () => {
+    const { fixture, host, el, press } = none();
+    host.mode.setValue('on');
+    fixture.detectChanges();
+    let changes = 0;
+    host.mode.valueChanges.subscribe(() => changes++);
+    const inherit = el.querySelectorAll('[role="listbox"]')[1].querySelector('[role="option"]')!;
+    press(inherit);
+    expect(host.mode.value).toBeNull();
+    expect(changes).toBe(1);
+    press(inherit);
+    expect(changes, 'the chosen None is not chosen again').toBe(1);
+  });
+});
+
+describe('NaifSelect: an empty string says nothing (K-73)', () => {
+  it('an empty placeholder and emptyText draw no words; unset keeps the words', () => {
+    const fixture = TestBed.createComponent(NaifSelect<string>);
+    fixture.componentRef.setInput('options', []);
+    fixture.componentRef.setInput('ariaLabel', 'Zone');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const value = () => el.querySelector('.naif-select__value')!.textContent!.trim();
+    const empty = () => el.querySelector('.naif-listbox__empty')!.textContent!.trim();
+    expect(value()).toBe('Select…');
+    expect(empty()).toBe('No options');
+    fixture.componentRef.setInput('placeholder', '');
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    expect(value()).toBe('');
+    expect(empty()).toBe('');
+  });
+});

@@ -57,9 +57,12 @@ export class NaifAlertActions {}
  * - The host is a block, as UIStruct's: a page may set its margin, or its
  *   display to block, without breaking the line (a dev-mode check says
  *   when another display is set).
- * - A warning or a critical alert carries the LABEL "ADVISORY" in its
- *   colour, before the sentence — the object page's advisory (spec §10).
- *   `label` gives it another word, or one to an info or success alert.
+ * - `label` draws a LABEL in the type's colour before the sentence. The
+ *   object page's advisory (spec §10) writes `label="Advisory"`; none is
+ *   drawn unless asked, as in UIStruct's alert, whose sentences ("This
+ *   object could not be read.") were never advisories (K-60). Without a
+ *   LABEL a warning or a critical alert still says its type first, to the
+ *   ear alone ("Warning", "Critical").
  * - It is its own live region: `role="alert"` when critical, `role="status"`
  *   otherwise. A container that announces on its behalf sets `live` false,
  *   and it is a `role="group"`.
@@ -78,10 +81,10 @@ export class NaifAlertActions {}
   // the host's display for its spacing does not break the line.
   template: `<div class="naif-alert__row">
     <naif-icon class="naif-alert__icon" [name]="iconName()" [size]="16" />
-    @if (labelText()) {
-      <span class="naif-alert__label" [attr.lang]="label() === null ? words.lang : null">{{
-        labelText()
-      }}</span>
+    @if (label()) {
+      <span class="naif-alert__label">{{ label() }}</span>
+    } @else if (typeWord()) {
+      <span class="naif-alert__sr">{{ typeWord() }}</span>
     }
     <span class="naif-alert__text"><ng-content /></span>
     <span class="naif-alert__action naif-alert__actions"
@@ -147,6 +150,16 @@ export class NaifAlertActions {}
       }
       .naif-alert__icon {
         flex: none;
+      }
+      /* The type's word, for the ear alone, where no LABEL says it. */
+      .naif-alert__sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
       .naif-alert__text {
         flex: 1 1 auto;
@@ -251,8 +264,10 @@ export class NaifAlert {
   /** UIStruct's name for {@link closeLabel}. */
   readonly dismissLabel = input('');
   /**
-   * The LABEL before the sentence. `null` (the default): "Advisory" on a
-   * warning or a critical alert, none on the others; '' for none at all.
+   * The LABEL before the sentence, in the type's colour: `label="Advisory"`
+   * for the object page's advisory. `null` (the default) or empty: none, on
+   * any alert — UIStruct's alert had none (K-60). Its holder carries the
+   * `lang` of its words, for the capitals.
    */
   readonly label = input<string | null>(null);
   /** The × was pressed. */
@@ -266,11 +281,10 @@ export class NaifAlert {
     if (own) return own;
     return this.statusWord();
   });
-  protected readonly labelText = computed(() => {
-    const label = this.label();
-    if (label !== null) return label;
+  /** A warning's or a critical's word, said first where no LABEL stands. */
+  protected readonly typeWord = computed(() => {
     const status = this.statusWord();
-    return status === 'warning' || status === 'critical' ? this.words.alert : '';
+    return status === 'warning' || status === 'critical' ? this.words.statusLabel[status] : '';
   });
   protected readonly role = computed(() => {
     if (!this.live()) return 'group';

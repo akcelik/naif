@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NaifField } from '@akcelik/naif/field';
 import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifSegmented, NaifSegmentedOption } from './segmented';
 
@@ -359,5 +360,97 @@ describe('NaifSegmented in UIStruct’s shape (K-61)', () => {
     expect(segmented.isDisabled()).toBe(false);
     segmented.setDisabledState(true);
     expect(segmented.isDisabled()).toBe(true);
+  });
+});
+
+/** Two groups of one name, and names the page writes on the element (K-73). */
+@Component({
+  imports: [NaifSegmented, NaifField, FormsModule],
+  template: `
+    <form>
+      <naif-segmented class="one" name="mode" [options]="modes" [(ngModel)]="first" />
+      <naif-segmented class="two" name="mode" [options]="modes" [(value)]="second" />
+    </form>
+    <span id="theme-word">Theme</span>
+    <naif-segmented class="static" aria-labelledby="theme-word" [options]="modes" />
+    <naif-segmented class="bound" [attr.aria-labelledby]="labelId()" [options]="modes" />
+    <naif-segmented class="named" [attr.aria-label]="name()" [options]="modes" />
+    <naif-field class="field" label="Mode" hint="How it runs">
+      <naif-segmented aria-describedby="theme-word" [options]="modes" [(value)]="second" />
+    </naif-field>
+    <naif-field class="own" label="Mode">
+      <naif-segmented aria-labelledby="theme-word" [options]="modes" [(value)]="second" />
+    </naif-field>
+  `,
+})
+class Named {
+  modes: NaifSegmentedOption<string>[] = [
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+  first = 'light';
+  second = signal<string | null>('dark');
+  labelId = signal<string | null>('theme-word');
+  name = signal<string | null>('Appearance');
+}
+
+describe('NaifSegmented: its name and the page’s (K-73)', () => {
+  async function named() {
+    const fixture = TestBed.createComponent(Named);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const seg = (cls: string) =>
+      el.querySelector<HTMLElement>(`.${cls} naif-segmented, naif-segmented.${cls}`)!;
+    const radios = (cls: string) => [...seg(cls).querySelectorAll<HTMLInputElement>('input')];
+    return { fixture, el, seg, radios, host: fixture.componentInstance };
+  }
+
+  it('two groups of one name keep their own radios: checking one leaves the other', async () => {
+    const { fixture, radios, host } = await named();
+    expect(radios('one')[0].name).not.toBe(radios('two')[0].name);
+    expect(radios('one')[0].name.startsWith('mode-'), 'the page’s name, made its own').toBe(true);
+    expect(radios('one')[0].checked).toBe(true);
+    expect(radios('two')[1].checked).toBe(true);
+    radios('one')[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host.first, 'the form hears its own group').toBe('dark');
+    expect(radios('two')[1].checked, 'the other group keeps its check').toBe(true);
+    expect(host.second()).toBe('dark');
+  });
+
+  it('keeps the page’s aria-labelledby, written or bound', async () => {
+    const { fixture, seg, host } = await named();
+    expect(seg('static').getAttribute('aria-labelledby')).toBe('theme-word');
+    expect(seg('bound').getAttribute('aria-labelledby')).toBe('theme-word');
+    host.labelId.set(null);
+    fixture.detectChanges();
+    expect(seg('bound').hasAttribute('aria-labelledby')).toBe(false);
+    host.labelId.set('theme-word');
+    fixture.detectChanges();
+    expect(seg('bound').getAttribute('aria-labelledby')).toBe('theme-word');
+  });
+
+  it('keeps the page’s bound aria-label', async () => {
+    const { fixture, seg, host } = await named();
+    expect(seg('named').getAttribute('aria-label')).toBe('Appearance');
+    host.name.set('Look');
+    fixture.detectChanges();
+    expect(seg('named').getAttribute('aria-label')).toBe('Look');
+  });
+
+  it('in a field: the page’s labelledby wins over the label; its describedby comes first', async () => {
+    const { el, seg } = await named();
+    expect(seg('own').getAttribute('aria-labelledby')).toBe('theme-word');
+    const field = el.querySelector('naif-field.field')!;
+    const hint = field.querySelector('.naif-field__hint')!;
+    const said = seg('field').getAttribute('aria-describedby')!.split(' ');
+    expect(said[0]).toBe('theme-word');
+    expect(said).toContain(hint.id);
+    expect(seg('field').getAttribute('aria-labelledby'), 'named by the field’s label').toBe(
+      field.querySelector('.naif-field__label')!.id,
+    );
   });
 });

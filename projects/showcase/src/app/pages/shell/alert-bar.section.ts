@@ -105,7 +105,7 @@ const ARRIVING: NaifAlertBarItem = {
       <app-demo
         letter="C"
         heading="Hâller ve dar şerit"
-        description="Üstte bir sayının üstünde imleç, sonraki sayfa düğmesinde klavye odağı; hâller data-naif-state ile sabitlendi. Altta 480 px’lik bir şerit: işaret, etiket ve × ilk satırda kalır; cümle altında sarar, defter ve sayfa düğmeleri onun altına, sona iner."
+        description="Üstte bir sayının üstünde imleç, sonraki sayfa düğmesinde klavye odağı; hâller data-naif-state ile sabitlendi. Altta 480 px’lik bir şerit: işaret ve × ilk satırda kalır; cümle altında sarar, defter ve sayfa düğmeleri onun altına, sona iner."
       >
         <ng-template>
           <naif-alert-bar

@@ -141,14 +141,14 @@ let nextId = 0;
             </li>
           }
         </ul>
-      } @else {
+      } @else if (emptyText() !== '') {
         <naif-empty-state
           [level]="null"
           class="naif-notification-center__empty"
           variant="empty"
           icon="bell"
           noun="notifications"
-          [title]="emptyText() || text.notificationsEmpty"
+          [title]="emptyText() ?? text.notificationsEmpty"
           [live]="false"
         />
       }
@@ -340,8 +340,8 @@ export class NaifNotificationCenter {
   readonly clearLabel = input('');
   /** The button that marks every result read. Empty: the words' "Mark all read". */
   readonly markAllReadLabel = input('');
-  /** Said when there is nothing. Empty: the words' "No notifications". */
-  readonly emptyText = input('');
+  /** Said when there is nothing. Unset: the words' "No notifications"; `''`: nothing, as UIStruct drew. */
+  readonly emptyText = input<string>();
   /** At most this many results in the panel, the newest. */
   readonly maxItems = input(20);
   /** The bell's name from the unread count. Unset: "Notifications, 3 unread". */

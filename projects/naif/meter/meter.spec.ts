@@ -148,6 +148,18 @@ describe('NaifMeter', () => {
     expect(meter.getAttribute('role'), 'read again: a meter').toBe('meter');
   });
 
+  it('an unread track is the dashed line, never the empty track of 0% (K-73)', () => {
+    const { fixture, host, meter } = setup();
+    host.label.set('');
+    host.value.set(null);
+    fixture.detectChanges();
+    expect(meter.classList).toContain('naif-meter--unread');
+    // The engine under test does not cascade a shorthand with var(); read the rule.
+    const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+    expect(css).toMatch(/\.naif-meter--unread \.naif-meter__track\s*\{[^}]*1px dashed/);
+    expect(meter.getAttribute('aria-label'), 'said, with no words drawn').toBe('Not read');
+  });
+
   it('a stale value is never read as an alarm', () => {
     const { fixture, host, meter } = setup();
     host.value.set(84);

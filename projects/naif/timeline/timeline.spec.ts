@@ -92,3 +92,36 @@ describe('NaifTimeline — UIStruct’s element form', () => {
     );
   });
 });
+
+describe('NaifTimeline — each entry says itself with its state (K-73)', () => {
+  @Component({
+    imports: [NaifTimeline, NaifTimelineItem],
+    template: `
+      <naif-timeline>
+        @for (c of chain; track c.name) {
+          <naif-timeline-item [title]="c.name" [state]="c.state">{{ c.note }}</naif-timeline-item>
+        }
+      </naif-timeline>
+    `,
+  })
+  class Chain {
+    chain: { name: string; state: NaifTimelineState; note: string }[] = [
+      { name: 'Root CA', state: 'success', note: 'Trusted' },
+      { name: 'Leaf', state: 'critical', note: 'Expired' },
+      { name: '', state: 'success', note: 'Unnamed intermediate' },
+    ];
+  }
+
+  it('the state’s word stands with its entry’s title, never alone or as a key', () => {
+    const fixture = TestBed.createComponent(Chain);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const said = [...el.querySelectorAll('naif-timeline-item')].map((item) =>
+      item.querySelector('.naif-timeline-item__title')!.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(said[0]).toBe('Root CA, done');
+    expect(said[1]).toBe('Leaf, failed');
+    expect(said[2], 'no title: the word alone, no stray comma').toBe('done');
+    expect(said.join(' ')).not.toMatch(/success|critical/);
+  });
+});

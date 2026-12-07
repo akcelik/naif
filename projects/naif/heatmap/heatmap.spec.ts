@@ -139,4 +139,14 @@ describe('NaifHeatmap', () => {
     expect(empty.querySelector('.naif-heatmap__plot')).toBeNull();
     expect(empty.querySelector('naif-empty-state')?.textContent).toContain('Nothing measured.');
   });
+
+  it('an empty emptyText says nothing, as UIStruct drew (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifHeatmap);
+    fixture.componentRef.setInput('data', []);
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('naif-empty-state')).toBeNull();
+    expect(el.querySelector('.naif-heatmap__plot')).toBeNull();
+  });
 });

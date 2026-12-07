@@ -172,8 +172,8 @@ export class NaifCellDef {
       <div class="naif-table__message">
         @if (loading()) {
           <naif-empty-state [level]="null" variant="loading" [delayed]="false" [line]="false" />
-        } @else {
-          <naif-empty-state [level]="null" variant="empty" [title]="emptyText() || words.noData" />
+        } @else if (emptyText() !== '') {
+          <naif-empty-state [level]="null" variant="empty" [title]="emptyText() ?? words.noData" />
         }
       </div>
     }
@@ -259,8 +259,11 @@ export class NaifTable {
   readonly striped = input(false, { transform: booleanAttribute });
   /** The row under the pointer takes the hover tone. */
   readonly hover = input(false, { transform: booleanAttribute });
-  /** Said in the rows' place when there are none. Empty: the words' "No data". */
-  readonly emptyText = input('');
+  /**
+   * Said in the rows' place when there are none. Unset: the words' "No
+   * data"; `''`: nothing, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** The data is on its way: the line under the head; with no rows, the loading state. */
   readonly loading = input(false, { transform: booleanAttribute });
   /** The table's name, and its scroll's when it scrolls. Empty: the words' "Table". */

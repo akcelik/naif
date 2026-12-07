@@ -298,11 +298,18 @@ let nextId = 0;
                 </div>
               }
             </div>
+          } @else if (loading() && loadingText() === '') {
+            <!-- UIStruct drew its spinner alone for an empty loadingText: the line alone here. -->
+            <naif-loading-line
+              class="naif-command-palette__line"
+              active
+              [label]="words.searching"
+            />
           } @else if (loading()) {
             <naif-empty-state
               [level]="null"
               variant="loading"
-              [title]="loadingText() || words.searching"
+              [title]="loadingText() ?? words.searching"
             />
           } @else {
             <naif-empty-state
@@ -470,8 +477,11 @@ export class NaifCommandPalette {
   readonly hotkey = input(true, { transform: booleanAttribute });
   /** The field's placeholder and the palette's name. Empty: the words' "Type a command or search…". */
   readonly placeholder = input('');
-  /** Before the query that found nothing. Empty: the words' "No matches for". */
-  readonly emptyText = input('');
+  /**
+   * Before the query that found nothing. Unset: the words' "No matches
+   * for"; `''`: the query alone, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** The most rows it draws. */
   readonly maxResults = input(50);
   /**
@@ -483,8 +493,11 @@ export class NaifCommandPalette {
   readonly sectionOrder = input<readonly string[]>([]);
   /** Results are on their way (a server-backed palette). */
   readonly loading = input(false, { transform: booleanAttribute });
-  /** Said while they are. Empty: the words' "Searching…". */
-  readonly loadingText = input('');
+  /**
+   * Said while they are. Unset: the words' "Searching…"; `''`: the loading
+   * line alone, as UIStruct drew its spinner alone. The line keeps its name.
+   */
+  readonly loadingText = input<string>();
   /** Drawn open in the page, not modal: documentation and tests only. */
   readonly inline = input(false, { transform: booleanAttribute });
   /**
@@ -504,8 +517,10 @@ export class NaifCommandPalette {
   protected readonly placeholderText = computed(
     () => this.placeholder() || this.words.commandSearch,
   );
-  protected readonly emptyLine = computed(
-    () => `${this.emptyText() || this.words.noMatchesFor} “${this.query().trim()}”`,
+  protected readonly emptyLine = computed(() =>
+    [this.emptyText() ?? this.words.noMatchesFor, `“${this.query().trim()}”`]
+      .filter(Boolean)
+      .join(' '),
   );
 
   private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');

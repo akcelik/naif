@@ -157,8 +157,11 @@ export class NaifTimeline {}
 /**
  * One entry of a `naif-timeline`: its mark on the rail, its title, and the
  * words projected under it. `state` colours the mark — and the title, past a
- * threshold; a screen reader hears it as a word after the title ("Deploy,
- * done"); the current entry is `aria-current="step"`.
+ * threshold; a screen reader hears it as a word on the title's line, with
+ * the entry's own words ("Root CA, done", "Leaf, failed"), never a state's
+ * key and never apart from its entry — an entry with no title says its word
+ * alone, before the words under it. The current entry is
+ * `aria-current="step"`.
  */
 @Component({
   selector: 'naif-timeline-item, li[naif-timeline-item]',
@@ -169,10 +172,11 @@ export class NaifTimeline {}
       <span class="naif-timeline-item__line"></span>
     </span>
     <div class="naif-timeline-item__content">
+      <!-- The title in a span of its own: the space between it and the word goes. -->
       <div class="naif-timeline-item__title">
-        {{ title() }}
-        @if (stateWord(); as w) {
-          <span class="naif-timeline-item__sr">, {{ w }}</span>
+        <span>{{ title() }}</span>
+        @if (said(); as s) {
+          <span class="naif-timeline-item__sr">{{ s }}</span>
         }
       </div>
       <div class="naif-timeline-item__body"><ng-content /></div>
@@ -206,5 +210,13 @@ export class NaifTimelineItem {
     return state === 'success' || state === 'warning' || state === 'critical'
       ? this.words.timeline[state]
       : '';
+  });
+  /**
+   * The state's word as it follows the title, joined to it with no space
+   * between (", done"); alone where there is no title.
+   */
+  protected readonly said = computed(() => {
+    const word = this.stateWord();
+    return word && this.title() ? `, ${word}` : word;
   });
 }

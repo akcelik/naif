@@ -78,7 +78,7 @@ export const PICKER_PANEL_STYLES = `
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [value]="display()"
-      [placeholder]="placeholder() || words.selectDate"
+      [placeholder]="placeholder() ?? words.selectDate"
       [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onInputKeydown($event)"
@@ -168,8 +168,11 @@ export class NaifDatepicker extends NaifFieldControl implements ControlValueAcce
   readonly size = input<NaifControlSize | undefined>(undefined);
   /** @internal */
   override readonly ownSize = this.size;
-  /** The plate's words while no day is chosen; empty: the words' ("Select a date"). */
-  readonly placeholder = input('');
+  /**
+   * The plate's words while no day is chosen; unset: the words' ("Select a
+   * date"); `''`: none, as UIStruct drew.
+   */
+  readonly placeholder = input<string>();
   /** Month names, January first; empty: Intl's in the app's language. */
   readonly monthNames = input<readonly string[] | null>(null);
   /** Short weekday names for the columns, Sunday first; empty: Intl's. */

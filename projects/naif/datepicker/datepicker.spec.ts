@@ -218,6 +218,16 @@ describe('NaifDatepicker', () => {
     expect(input.value).toBe('');
     expect(input.placeholder).toBe('Select a date');
   });
+
+  it('an empty placeholder says nothing, as UIStruct drew; the date and time picker too (K-73)', () => {
+    for (const type of [NaifDatepicker, NaifDatetimePicker]) {
+      const fixture = TestBed.createComponent<NaifDatepicker | NaifDatetimePicker>(type);
+      fixture.componentRef.setInput('placeholder', '');
+      fixture.detectChanges();
+      const input = (fixture.nativeElement as HTMLElement).querySelector('input')!;
+      expect(input.placeholder, type.name).toBe('');
+    }
+  });
 });
 
 @Component({

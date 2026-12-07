@@ -65,6 +65,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note"><b>Satırda</b>56 px çizgi, 10 px sonra pay; ad söylenir, gösterilmez</p>
         <p class="nf-note">
+          <b>Okunmamış</b>pay <code>null</code> ise iz 1 px kesik <code>text-tertiary</code> çizgiye
+          döner, eski verinin dili; yüzde sıfır gibi görünmez, Not read söylenir
+        </p>
+        <p class="nf-note">
           <b>Erişim</b><code>progressbar</code>; pay, sözü, parçaları ve işaretleri birlikte
           söylenir, açıklama tanımlar; ilerlerken duyurulmaz (§18)
         </p>
@@ -171,7 +175,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="D"
         heading="Bir bütünün payı: eşik, parça, işaret"
-        description="Bir hacmin doluluğu, bir kota. Eşikler dolguyu değerine göre boyar: uyarıyı geçen amber, kritiği geçen kırmızı, altında sessiz. Parçalar yan yana yığılır (kullanılan, gelecek); işaret izi keser: dengeleyicinin devreye girdiği yer. Pay hiç okunmadıysa dolgu yok, yerinde Not read."
+        description="Bir hacmin doluluğu, bir kota. Eşikler dolguyu değerine göre boyar: uyarıyı geçen amber, kritiği geçen kırmızı, altında sessiz. Parçalar yan yana yığılır (kullanılan, gelecek); işaret izi keser: dengeleyicinin devreye girdiği yer. Pay hiç okunmadıysa dolgu yok, iz kesik çizgidir, yerinde Not read."
       >
         <ng-template>
           <naif-sheet class="box" heading="DC2.TnD.VG.01">
@@ -224,7 +228,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['value', 'number (0–100) | null', '0', 'Biten pay; null: hiç okunmadı, Not read'],
           ['visibleLabel · showValue', 'boolean', 'false', 'Adı üstte solda; payı sağda gösterir'],
           ['valuePosition', 'top | end', 'top', 'Pay üstte ya da çizginin ardında'],
-          ['valueText · unreadText', 'string', '—', 'Payın başka sözlerle; okunmamışın sözü'],
+          [
+            'valueText · unreadText',
+            'string',
+            '—',
+            'Payın başka sözlerle; okunmamışın sözü, boş dize: söz yok',
+          ],
           ['indeterminate', 'boolean', 'false', 'Pay bilinmiyor: yükleme çizgisi kayar'],
           ['status', 'NaifProgressStatus', 'accent', 'Dolgunun rengi; neutral sessiz'],
           ['thresholds', 'NaifThresholds', '—', 'Geçilen eşiğin rengi; altında sessiz'],

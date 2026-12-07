@@ -54,9 +54,9 @@ import { VG_SECTIONS } from './tabs.section';
         Sayfanın kendi sözü: zeminin üstünde tek bir satırdır, altında bir çizgi. Türün işareti, ne
         olduğunu ve neyi etkilediğini söyleyen bir cümle, sağda sessiz bir eylem. Rengi durumun
         rengidir: izlenecek bir şey kehribar, zaten bozuk olan kırmızı, biten iş yeşil; bilgi
-        etkileşimin mavisiyle yalnız işaretini boyar. Uyarı ve kritik satır başında ADVISORY
-        etiketini taşır: nesne sayfasının uyarısı budur. Alarm değildir; alarmlar görev çubuğuna
-        gider, uyarı sayfada durur.
+        etkileşimin mavisiyle yalnız işaretini boyar. Nesne sayfasının uyarısı satır başında
+        ADVISORY etiketini taşır; onu sayfa ister (<code>label="Advisory"</code>), uyarı
+        kendiliğinden yazmaz. Alarm değildir; alarmlar görev çubuğuna gider, uyarı sayfada durur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -79,6 +79,11 @@ import { VG_SECTIONS } from './tabs.section';
           <b>Ritim</b>beş parça sırayla kardeşken araları kendiliğinden: breadcrumb altı 18,
           sekmeler üstü 22, şerit üstü 24, uyarı üstü 20
         </p>
+        <p class="nf-note">
+          <b>Etiket</b>istenmedikçe yok; UIStruct'ın uyarısının etiketi yoktu, “Bu nesne okunamadı”
+          bir advisory değildir. Etiketsiz uyarı ve kritik türünü kulağa önce söyler: “Warning”,
+          “Critical”
+        </p>
         <p class="nf-note"><b>Kaynak</b>spec §10, §6, §17; UIStruct <code>strct-alert</code></p>
       </div>
 
@@ -88,7 +93,7 @@ import { VG_SECTIONS } from './tabs.section';
         description="Storage QoS ilkesi atanmamış: dört birim de sınırsız IOPS çekebilir. Henüz bir şey bozulmadı ama bir bakış istiyor; eylem ilkeyi atamaya götürür."
       >
         <ng-template>
-          <naif-alert status="warning">
+          <naif-alert status="warning" label="Advisory">
             No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
             <span naifAlertActions>
               <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
@@ -105,7 +110,7 @@ import { VG_SECTIONS } from './tabs.section';
         description="Zaten bozuk olan bir şey kırmızı ve kendi işaretiyle söylenir. Eylemi olmayan uyarı yalnız cümledir; ardışık uyarılar çizgileriyle üst üste dizilir."
       >
         <ng-template>
-          <naif-alert status="critical">
+          <naif-alert status="critical" label="Advisory">
             The quorum witness is unreachable since 14:20 — losing one more node stops
             DC2.TnD.CL.01.
             <span naifAlertActions>
@@ -114,7 +119,9 @@ import { VG_SECTIONS } from './tabs.section';
               </button>
             </span>
           </naif-alert>
-          <naif-alert status="warning">Two CSVs are owned by the same node, HV-DC2-N03.</naif-alert>
+          <naif-alert status="warning" label="Advisory"
+            >Two CSVs are owned by the same node, HV-DC2-N03.</naif-alert
+          >
         </ng-template>
       </app-demo>
 
@@ -211,7 +218,7 @@ import { VG_SECTIONS } from './tabs.section';
                 description="no policy assigned"
               ></div>
             </naif-stat-strip>
-            <naif-alert status="warning">
+            <naif-alert status="warning" label="Advisory">
               No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
               <span naifAlertActions>
                 <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
@@ -236,7 +243,7 @@ import { VG_SECTIONS } from './tabs.section';
       >
         <ng-template>
           <div class="narrow">
-            <naif-alert status="warning" dismissible>
+            <naif-alert status="warning" label="Advisory" dismissible>
               No Storage QoS policy is assigned — all 4 volumes can draw unrestricted IOPS.
               <span naifAlertActions>
                 <button naif-button variant="flat" icon="arrow-r" iconPosition="end">
@@ -263,7 +270,7 @@ import { VG_SECTIONS } from './tabs.section';
             'label',
             'string | null',
             'null',
-            'LABEL; null iken uyarı ve kritikte Advisory (lang=en), boş iken yok',
+            'LABEL, türün renginde; null ya da boş iken hiçbir türde yok',
           ],
           ['(closed)', 'void', '—', '× basıldı; sayfa uyarıyı kaldırır'],
           ['<ng-content>', 'içerik', '—', 'Cümle: ne oldu, neyi etkiliyor'],

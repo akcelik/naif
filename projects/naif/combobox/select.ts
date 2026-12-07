@@ -25,7 +25,13 @@ import { NaifIcon } from '@akcelik/naif/icon';
 import { NAIF_LAYER_STYLES, NaifLayer } from '@akcelik/naif/overlay';
 import { NAIF_TEXT } from '@akcelik/naif/text';
 import { injectNaifTooltip } from '@akcelik/naif/tooltip';
-import { NAIF_LISTBOX_STYLES, NaifOption, naifOptionOff, naifOptionRows } from './option';
+import {
+  NAIF_LISTBOX_STYLES,
+  NaifOption,
+  naifOptionOff,
+  naifOptionRows,
+  naifSameValue,
+} from './option';
 
 let nextSelect = 0;
 
@@ -110,7 +116,7 @@ const TYPEAHEAD_MS = 500;
       <span
         class="naif-select__value naif-sel__value"
         [class.naif-select__value--placeholder]="!chosen()"
-        >{{ chosen()?.label || placeholder() || words.select }}</span
+        >{{ chosen() ? chosen()!.label : (placeholder() ?? words.select) }}</span
       >
       <naif-icon class="naif-select__chevron" name="chev-d" [size]="12" />
     </button>
@@ -378,8 +384,13 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
   readonly options = input<readonly NaifOption<T>[]>([]);
   /** Two-way: `[(value)]`; the chosen option's value, `null` for none. Forms bind it too. */
   readonly value = model<T | null>(null);
-  /** The trigger's words while nothing is chosen; empty: the words' ("Select…"). */
-  readonly placeholder = input('');
+  /**
+   * The trigger's words while no option is chosen; unset: the words'
+   * ("Select…"); `''`: none, as UIStruct drew. An option whose value is
+   * `null` (a "None") is chosen while the value is null, and its words show
+   * instead.
+   */
+  readonly placeholder = input<string>();
   /**
    * The trigger's name where no field's label gives one: ARIA does not let
    * a combobox take its name from its content.
@@ -393,9 +404,10 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
   readonly listLabel = input('');
   /**
    * The line when there is nothing to show: no options, or none the filter
-   * lets through; empty: the words' ("No options", "No match").
+   * lets through; unset: the words' ("No options", "No match"); `''`: no
+   * line, as UIStruct drew.
    */
-  readonly emptyText = input('');
+  readonly emptyText = input<string>();
   /**
    * Unavailable. Alone the trigger is natively disabled; with a
    * `disabledReason` it stays focusable and says why. Forms set it too.
@@ -479,8 +491,8 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
       : null,
   );
   protected readonly emptyLine = computed(() => {
-    if (!this.options().length) return this.emptyText() || this.words.noOptions;
-    if (this.query() && !this.reachable().length) return this.emptyText() || this.words.noMatch;
+    if (!this.options().length) return this.emptyText() ?? this.words.noOptions;
+    if (this.query() && !this.reachable().length) return this.emptyText() ?? this.words.noMatch;
     return '';
   });
   protected readonly triggerLabel = computed(
@@ -521,10 +533,9 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
     return !!this.triggerLabel() || super.standsAlone();
   }
 
-  /** True when this value is the chosen one. */
+  /** True when this value is the chosen one; a `null` value is chosen while the value is null. */
   isSelected(value: T): boolean {
-    const current = this.value();
-    return current !== null && current !== undefined && this.compareWith()(value, current);
+    return naifSameValue(this.compareWith(), value, this.value());
   }
 
   /** True where the option may not be chosen. */
@@ -601,8 +612,7 @@ export class NaifSelect<T = unknown> extends NaifFieldControl implements Control
     const option = this.options()[index];
     if (!option || naifOptionOff(option) || this.allOff()) return;
     const value = option.value;
-    const current = this.value();
-    if (current === null || current === undefined || !this.compareWith()(value, current)) {
+    if (!this.isSelected(value)) {
       this.value.set(value);
       this.onChange(value);
     }

@@ -66,7 +66,7 @@ let next = 0;
       [attr.aria-invalid]="field?.invalid() ? 'true' : null"
       [attr.aria-required]="field?.required() ? 'true' : null"
       [value]="display()"
-      [placeholder]="placeholder() || words.selectDate"
+      [placeholder]="placeholder() ?? words.selectDate"
       [disabled]="nativeOff()"
       (click)="toggle()"
       (keydown)="onInputKeydown($event)"
@@ -216,8 +216,11 @@ export class NaifDatetimePicker extends NaifFieldControl implements ControlValue
   readonly size = input<NaifControlSize | undefined>(undefined);
   /** @internal */
   override readonly ownSize = this.size;
-  /** The date's words while no day is chosen; empty: the words' ("Select a date"). */
-  readonly placeholder = input('');
+  /**
+   * The date's words while no day is chosen; unset: the words' ("Select a
+   * date"); `''`: none, as UIStruct drew.
+   */
+  readonly placeholder = input<string>();
   /** The minute list's step: 1 every minute, 15 a quarter. */
   readonly minuteStep = input(1);
   /** The calendar's names and first day, as on the date picker. */

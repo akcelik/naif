@@ -82,13 +82,15 @@ function uniqueOrder(values: string[]): string[] {
   encapsulation: ViewEncapsulation.None,
   imports: [NaifEmptyState, NaifTooltip],
   template: `@if (isEmpty()) {
-      <naif-empty-state
-        [titleLevel]="null"
-        variant="empty"
-        icon="chart"
-        [title]="emptyText() || words.noData"
-        [line]="false"
-      />
+      @if (emptyText() !== '') {
+        <naif-empty-state
+          [titleLevel]="null"
+          variant="empty"
+          icon="chart"
+          [title]="emptyText() ?? words.noData"
+          [line]="false"
+        />
+      }
     } @else {
       <div
         class="naif-heatmap__plot"
@@ -280,8 +282,8 @@ export class NaifHeatmap {
   readonly thresholds = input<NaifThresholds | null>(null);
   /** What the top of the scale is, without thresholds. */
   readonly status = input<NaifHeatmapStatus>('accent');
-  /** What is said with no data. Empty: the words' "No data". */
-  readonly emptyText = input('');
+  /** What is said with no data. Unset: the words' "No data"; `''`: nothing, as UIStruct drew. */
+  readonly emptyText = input<string>();
   /** The grid's name, leading its summary. Empty: the words' "Heatmap". */
   readonly ariaLabel = input('');
   /** The summary, written by the consumer. Unset: name, size and range, and the counts past the thresholds. */

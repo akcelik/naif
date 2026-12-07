@@ -283,6 +283,50 @@ describe('NaifCascadeSelect: UIStruct’s members and size', () => {
     const inField = el.querySelector('naif-field naif-cascade-select')!;
     expect(inField.classList).not.toContain('naif-alone');
   });
+
+  it('a leaf whose value is null is chosen while nothing is, and shows its words (K-73)', () => {
+    @Component({
+      imports: [NaifField, NaifCascadeSelect, ReactiveFormsModule],
+      template: `<naif-field label="Port group">
+        <naif-cascade-select [options]="options" [formControl]="group" />
+      </naif-field>`,
+    })
+    class WithNone {
+      options = [{ label: 'No port group', value: null }, ...SWITCHES];
+      group = new FormControl<unknown>(null);
+      readonly select = viewChild.required(NaifCascadeSelect);
+    }
+    const fixture = TestBed.createComponent(WithNone);
+    fixture.detectChanges();
+    const host = fixture.componentInstance;
+    const trigger = (fixture.nativeElement as HTMLElement).querySelector('[role="combobox"]')!;
+    const select = host.select();
+    expect(trigger.textContent?.trim()).toBe('No port group');
+    expect(select.isSelected(null)).toBe(true);
+    expect(select.isSelected('pg-220')).toBe(false);
+    expect(select.isSelected(undefined), 'a group is never chosen').toBe(false);
+    host.group.setValue('pg-220');
+    fixture.detectChanges();
+    expect(select.isSelected(null)).toBe(false);
+    expect(trigger.textContent?.trim()).toBe('PG-DB-220');
+  });
+
+  it('an empty placeholder and emptyText say nothing; unset keeps the words (K-73)', () => {
+    const fixture = TestBed.createComponent(NaifCascadeSelect);
+    fixture.componentRef.setInput('options', []);
+    fixture.componentRef.setInput('inline', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const trigger = () => el.querySelector('[role="combobox"]')!.textContent!.trim();
+    const empty = () => el.querySelector('.naif-cascade-column__empty');
+    expect(trigger()).toBe('Select…');
+    expect(empty()?.textContent?.trim()).toBe('No items');
+    fixture.componentRef.setInput('placeholder', '');
+    fixture.componentRef.setInput('emptyText', '');
+    fixture.detectChanges();
+    expect(trigger()).toBe('');
+    expect(empty()).toBeNull();
+  });
 });
 
 /** A page's own cascade: its columns under a host it provides (UIStruct StrctCascadeHost). */

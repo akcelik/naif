@@ -33,6 +33,23 @@ export interface NaifOption<T = unknown> {
   disabledReason?: string;
 }
 
+/**
+ * True when an option's value is the chosen one. `null` and `undefined` are
+ * one value, "nothing": an option that carries it (a "None") is chosen while
+ * nothing is, as UIStruct's `===` chose it, and shows its words in place of
+ * the placeholder. `compareWith` only ever sees two real values, so one
+ * written for objects (`a.id === b.id`) is never handed a null.
+ */
+export function naifSameValue<T>(
+  compare: (a: T, b: T) => boolean,
+  value: T | null | undefined,
+  current: T | null | undefined,
+): boolean {
+  const none = (v: unknown) => v === null || v === undefined;
+  if (none(current) || none(value)) return none(current) && none(value);
+  return compare(value as T, current as T);
+}
+
 /** True where the option may not be chosen: `disabled`. A reason alone never disables (K-64). */
 export function naifOptionOff(option: NaifOption<unknown>): boolean {
   return !!option.disabled;

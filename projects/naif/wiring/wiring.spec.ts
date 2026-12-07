@@ -39,6 +39,7 @@ const LINKS: NaifWiringLink[] = [
     [navigable]="navigable()"
     [isolate]="isolate()"
     [unlinkedText]="unlinkedText()"
+    [emptyText]="emptyText()"
     label="LLDP, 2 min ago"
     [(selected)]="selected"
     (portActivate)="lastPort = $event"
@@ -50,7 +51,8 @@ class Host {
   columns = signal<string[] | null>(['Nodes', 'Switches']);
   navigable = signal(false);
   isolate = signal(true);
-  unlinkedText = signal('');
+  unlinkedText = signal<string | undefined>(undefined);
+  emptyText = signal<string | undefined>(undefined);
   selected = signal<string | null>(null);
   lastPort: NaifWiringPortEvent | null = null;
 }
@@ -130,6 +132,25 @@ describe('NaifWiring', () => {
     expect(port('a12').querySelector('.naif-wiring__sr')?.textContent).toBe(
       'nothing heard from a switch',
     );
+  });
+
+  it('an empty unlinkedText says nothing; unset keeps the words (K-73)', () => {
+    const { port, fixture, vm } = setup((h) => h.links.set([LINKS[0]]));
+    vm.unlinkedText.set('');
+    fixture.detectChanges();
+    expect(port('a12').querySelector('.naif-wiring__sr')?.textContent).toBe('');
+    vm.unlinkedText.set(undefined);
+    fixture.detectChanges();
+    expect(port('a12').querySelector('.naif-wiring__sr')?.textContent).toBe('not wired');
+  });
+
+  it('an empty emptyText draws no empty state; unset says the words (K-73)', () => {
+    const { el, fixture, vm } = setup((h) => h.nodes.set([]));
+    expect(el.querySelector('naif-empty-state')?.textContent).toContain('No wiring to show.');
+    vm.emptyText.set('');
+    fixture.detectChanges();
+    expect(el.querySelector('naif-empty-state')).toBeNull();
+    expect(el.textContent?.trim()).toBe('');
   });
 
   it('neither draws nor announces a cable whose far end is not on the map', () => {

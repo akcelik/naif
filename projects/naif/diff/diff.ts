@@ -160,8 +160,8 @@ export function naifComputeDiff(before: string, after: string): NaifDiffRow[] {
     @if (mode() === 'split') {
       <!-- The sides follow the lines below them, which read left to right. -->
       <div class="naif-diff__sides" dir="ltr" aria-hidden="true">
-        <span dir="auto">{{ beforeLabel() || words.before }}</span>
-        <span dir="auto">{{ afterLabel() || words.after }}</span>
+        <span dir="auto">{{ beforeLabel() ?? words.before }}</span>
+        <span dir="auto">{{ afterLabel() ?? words.after }}</span>
       </div>
     }
     <div
@@ -471,10 +471,10 @@ export class NaifDiff {
   readonly title = input('');
   /** The language, as a LABEL in the head. */
   readonly language = input('');
-  /** The old side's name in a split. Empty: the words' "Before". */
-  readonly beforeLabel = input('');
-  /** The new side's name in a split. Empty: the words' "After". */
-  readonly afterLabel = input('');
+  /** The old side's name in a split. Unset: the words' "Before"; `''`: none, as UIStruct drew. */
+  readonly beforeLabel = input<string>();
+  /** The new side's name in a split. Unset: the words' "After"; `''`: none, as UIStruct drew. */
+  readonly afterLabel = input<string>();
   /** A button that copies the new text. */
   readonly copyable = input(true, { transform: booleanAttribute });
   /** The copy button's name. Empty: the words' "Copy new version". */

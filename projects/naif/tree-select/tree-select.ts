@@ -86,7 +86,7 @@ let next = 0;
       <span
         class="naif-tree-select__value"
         [class.naif-tree-select__value--placeholder]="!selectedLabel()"
-        >{{ selectedLabel() || placeholder() || words.select }}</span
+        >{{ selectedLabel() || (placeholder() ?? words.select) }}</span
       >
     </button>
     @if (showClear()) {
@@ -118,8 +118,8 @@ let next = 0;
           [selectedId]="value()"
           (nodeActivate)="pick($event)"
         />
-      } @else {
-        <p class="naif-tree-select__empty">{{ emptyText() || words.noItems }}</p>
+      } @else if (emptyText() !== '') {
+        <p class="naif-tree-select__empty">{{ emptyText() ?? words.noItems }}</p>
       }
     </div>`,
   host: {
@@ -259,12 +259,18 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   override readonly ownSize = this.size;
   /** The tree's roots, Naif's tree data (`NaifTreeNodeData`). */
   readonly nodes = input<readonly NaifTreeNodeData[]>([]);
-  /** The trigger's words while nothing is chosen; empty: the words' ("Select…"). */
-  readonly placeholder = input('');
+  /**
+   * The trigger's words while nothing is chosen; unset: the words'
+   * ("Select…"); `''`: none, as UIStruct drew.
+   */
+  readonly placeholder = input<string>();
   /** Show an × that empties the value. */
   readonly clearable = input(false, { transform: booleanAttribute });
-  /** The panel's line when there are no nodes; empty: the words' ("No items"). */
-  readonly emptyText = input('');
+  /**
+   * The panel's line when there are no nodes; unset: the words' ("No
+   * items"); `''`: no line, as UIStruct drew.
+   */
+  readonly emptyText = input<string>();
   /** The ×'s name; empty: the words' ("Clear selection"). */
   readonly clearLabel = input('');
   /** Unavailable: the trigger is natively disabled. Forms' `setDisabledState` sets it too. */
