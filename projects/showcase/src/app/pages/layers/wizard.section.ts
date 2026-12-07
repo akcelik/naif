@@ -56,6 +56,10 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
           <b>Pencere</b><code>size="lg"</code>, 880 px; footer gövdenin dibinde durur
         </p>
         <p class="nf-note">
+          <b>Chromeless</b>pencere sihirbazın kendisidir: 200 liste + 880 form = 1080
+          (<code>dialog-w-xl</code>); özet formu daraltmaz, bütüne 220 ekler
+        </p>
+        <p class="nf-note">
           <b>Liste</b>200 px; adım 14/400, satırı 12.5 <code>text-tertiary</code>; numara mono; açık
           adım 500 ve 2 px <code>accent</code>; ayırıcı <code>line-divider</code>
         </p>

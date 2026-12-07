@@ -29,7 +29,8 @@
     "tslib": "^2.3.0"
   },
   "exports": {
-    "./styles/*": "./styles/*"
+    "./styles/*": "./styles/*",
+    "./boot/*": "./boot/*"
   },
   "sideEffects": [
     "*.css"

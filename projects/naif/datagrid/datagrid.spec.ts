@@ -2174,6 +2174,51 @@ describe('NaifDatagrid', () => {
       expect(again.th('host'), 'put away, as the user left it').toBeUndefined();
     });
 
+    it("takes UIStruct's stored columns once, under Naif's key (K-72)", () => {
+      localStorage.setItem(
+        'strct-dg:vms',
+        JSON.stringify({
+          widths: { name: 180 },
+          hidden: ['host'],
+          sortKey: 'cpu',
+          sortDir: 'desc',
+        }),
+      );
+      const first = feature((h) => h.state.set({ key: 'vms' }));
+      expect(first.th('host'), 'put away, as the user left it in UIStruct').toBeUndefined();
+      expect(first.names(), 'by CPU, highest first').toEqual([
+        'VM-03',
+        'VM-01',
+        'VM-04',
+        'VM-05',
+        'VM-02',
+      ]);
+      expect(localStorage.getItem('strct-dg:vms'), 'moved, not copied').toBeNull();
+      expect(JSON.parse(localStorage.getItem('naif-dg:vms')!)).toMatchObject({
+        widths: { name: 180 },
+        hidden: ['host'],
+      });
+      first.fixture.destroy();
+      const again = feature((h) => h.state.set({ key: 'vms' }));
+      expect(again.th('host'), 'the second opening reads Naif’s key').toBeUndefined();
+    });
+
+    it("leaves a UIStruct state it cannot read, and Naif's own wins over it", () => {
+      localStorage.setItem('strct-dg:bad', '{not json');
+      const bad = feature((h) => h.state.set({ key: 'bad' }));
+      expect(bad.th('host'), 'nothing restored, nothing broken').toBeDefined();
+      expect(localStorage.getItem('strct-dg:bad')).toBe('{not json');
+      bad.fixture.destroy();
+      localStorage.setItem('naif-dg:both', JSON.stringify({ hidden: [] }));
+      localStorage.setItem('strct-dg:both', JSON.stringify({ hidden: ['host'] }));
+      const both = feature((h) => h.state.set({ key: 'both' }));
+      expect(both.th('host'), 'Naif’s key is the newer word').toBeDefined();
+      expect(
+        localStorage.getItem('strct-dg:both'),
+        'not touched once Naif has its own',
+      ).not.toBeNull();
+    });
+
     it('state.sync draws the refresh button; it sends syncChange', () => {
       const { button, host } = feature((h) => h.state.set({ sync: true }));
       button('Refresh data').click();

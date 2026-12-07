@@ -64,9 +64,9 @@ const shutDown = (count: number): NaifConfirmOptions => ({
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Genişlik</b><code>size</code> sm 440 onay · md 640 form · lg 880 sihirbaz;
-          <code>dialog-w-s · m · l</code>; xl’in token’ı yok, lg çizilir; en fazla
-          <code>100vh − 96</code>, yalnız gövde kayar
+          <b>Genişlik</b><code>size</code> sm 440 onay · md 640 form · lg 880 sihirbaz · xl 1080;
+          <code>dialog-w-s · m · l · xl</code>; chromeless sihirbazın genişliğidir: 200 liste + 880
+          form = xl, özet +220; en fazla <code>100vh − 96</code>, yalnız gövde kayar
         </p>
         <p class="nf-note"><b>Başlık</b>16/600, iç boşluk 18 20; sağda 28 px ×</p>
         <p class="nf-note">
@@ -302,7 +302,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
             '—',
             'Soru ya da eylem; yoksa gövdenin ilk başlığı ya da paragrafı adlandırır',
           ],
-          ['size', 'sm | md | lg | xl', 'sm', '440 · 640 · 880 px; xl lg çizilir'],
+          ['size', 'sm | md | lg | xl', 'sm', '440 · 640 · 880 · 1080 px'],
           ['dismissible', 'boolean', 'false', 'Esc ve perde kapatır; yalnız bilgi penceresi'],
           ['closeOnEscape · closeOnBackdrop', 'boolean | null', 'null', 'null: dismissible’a uyar'],
           ['hideFooter', 'boolean', 'false', 'Footer’ı gizler'],
@@ -310,7 +310,7 @@ const shutDown = (count: number): NaifConfirmOptions => ({
             'chromeless',
             'boolean',
             'false',
-            'Başlık, iç boşluk, footer yok; lg genişlik; sihirbaz',
+            'Başlık, iç boşluk, footer yok; sihirbazın genişliği: xl, özetle +220 px',
           ],
           ['draggable', 'boolean', 'false', 'Başlıktan sürüklenir; her açılış ortadan'],
           ['panelClass · backdropClass', 'string', '—', 'Uygulamanın kendi sınıfları'],

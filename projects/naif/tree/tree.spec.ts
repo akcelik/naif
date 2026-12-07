@@ -293,6 +293,7 @@ describe('NaifTree', () => {
       expect(host.querySelector('.naif-tree__sr')?.textContent).toBe(
         ', Memory 74%, 1 issue inside',
       );
+      expect(host.querySelector('.naif-tree__issues')?.textContent, 'beside the ring').toBe('1');
       const worse = item('HV-DC2-N04');
       expect(
         worse.querySelectorAll('.naif-tree__dot'),
@@ -349,6 +350,24 @@ describe('NaifTree', () => {
         ', 2 issues inside',
       );
       expect(said('BLIND')).toBe(', 4 unknown inside');
+      // The same numbers drawn beside the ring, plain (K-72); not for unknowns.
+      const drawn = (name: string) =>
+        item(name).querySelector('.naif-tree__issues')?.textContent ?? null;
+      expect(['CL', 'ONE', 'LAZY', 'BOTH', 'BLIND'].map(drawn)).toEqual([
+        '3',
+        null,
+        '3',
+        '2',
+        null,
+      ]);
+      const number = item('CL').querySelector('.naif-tree__issues')!;
+      expect(number.previousElementSibling?.classList, 'right after its ring').toContain(
+        'naif-tree__dot--ring',
+      );
+      expect(
+        number.closest('[aria-hidden="true"]'),
+        'said once, by the words above',
+      ).not.toBeNull();
     });
 
     it('says meta, tag and count after the states, in the order they are drawn', () => {
@@ -858,6 +877,10 @@ describe('NaifTree', () => {
       ).toContain('naif-tree__dot--unknown');
       expect(cluster.querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
       expect(el.querySelector('.naif-tree__dot--critical, .naif-tree__dot--warning')).toBeNull();
+      expect(
+        el.querySelector('.naif-tree__issues'),
+        'no number for what is not known now',
+      ).toBeNull();
     });
   });
 

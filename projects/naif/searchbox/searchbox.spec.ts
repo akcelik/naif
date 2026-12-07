@@ -96,6 +96,14 @@ describe('NaifSearchbox', () => {
     expect(outer).toHaveBeenCalledTimes(1);
   });
 
+  it('Esc empties the input at once, before change detection runs', () => {
+    const { type, input } = setup();
+    type('db-01');
+    // No detectChanges: a dialog reads the input's own value on the next Esc.
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(input.value).toBe('');
+  });
+
   it('the button form: named by what it shows first, then the extra words', () => {
     const { host, button } = setup();
     expect(button.getAttribute('aria-label')).toBe('Search Ctrl K, Ctrl or Cmd K');

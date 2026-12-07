@@ -160,6 +160,11 @@ interface Drawn {
   ring: boolean;
   /** A closed branch with its own state and worse below it: that worse, as a ring beside (D-1). */
   inside: 'warning' | 'critical' | null;
+  /**
+   * How many below are in trouble, beside the ring of a closed branch
+   * (K-72): a plain number; the colour stays in the ring.
+   */
+  issues: string | null;
   /** An open lazy branch whose children are asked for: `aria-busy`. */
   busy: boolean;
   /** The object has a menu (a row action is given; not a group, not a waiting line). */
@@ -194,7 +199,8 @@ interface Drawn {
  * row's height; the arrow turns over 140 ms (`--nf-motion-twist`); the glyph
  * is the card's (`NAIF_KINDS`); a host's name is mono. On the right the
  * signal: the node's own state as a dot, else — the branch closed — the
- * worst state below as a ring, and the count, while closed. The signal is
+ * worst state below as a ring with how many are in trouble beside it
+ * (K-72), and the count, while closed. The signal is
  * said, not read off the page: after the name, the node's states (reach,
  * mode, power, its icon's badge, its own state), how many below are in
  * trouble or not known while it is closed (", 3 issues inside"), then its
@@ -409,6 +415,9 @@ interface Drawn {
                       [class.naif-tnode__rollup--warning]="d.inside === 'warning'"
                       [class.naif-tnode__rollup--critical]="d.inside === 'critical'"
                     ></span>
+                  }
+                  @if (d.issues) {
+                    <span class="naif-tree__issues">{{ d.issues }}</span>
                   }
                   @if (d.row.node.meta) {
                     <span class="naif-tree__meta naif-tnode__meta">{{ d.row.node.meta }}</span>
@@ -795,11 +804,20 @@ interface Drawn {
         border: 1px dashed var(--naif-tree-mark);
       }
       .naif-tree__count,
-      .naif-tree__meta {
+      .naif-tree__meta,
+      .naif-tree__issues {
         font: var(--nf-type-small);
         font-family: var(--nf-font-mono);
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--nf-text-tertiary);
+      }
+      /* How many are in trouble under a closed branch, against its ring
+         (K-72): 4 px from it, not the 8 between the signal's parts, so the
+         two read as one mark. No colour: the ring carries the state; the
+         number is ink, a step stronger than the meta beside it. */
+      .naif-tree__issues {
+        margin-inline-start: calc(var(--nf-space-4) - 8px);
+        color: var(--nf-text-secondary);
       }
       .naif-tree__sr {
         position: absolute;
@@ -853,7 +871,7 @@ interface Drawn {
           color: HighlightText;
         }
         .naif-tree__row--selected :is(.naif-tree__twist, .naif-tree__glyph, .naif-tree__name),
-        .naif-tree__row--selected :is(.naif-tree__count, .naif-tree__meta) {
+        .naif-tree__row--selected :is(.naif-tree__count, .naif-tree__meta, .naif-tree__issues) {
           color: HighlightText;
         }
         .naif-tree__row--selected .naif-tree__guide::before,
@@ -1312,6 +1330,8 @@ export class NaifTree implements AfterContentChecked {
         said = lead + say('unknown');
       }
       const count = closed && node.count !== undefined ? this.numbers.format(node.count) : null;
+      // The ring's number: what it says, counted (K-72).
+      const troubled = inside || (ring && mark !== 'unknown') ? (below?.issues ?? 0) : 0;
       // The rest of the signal, in the order it is drawn.
       for (const shown of [node.meta, node.tag?.label, count])
         if (shown && !heard.has(shown.toLocaleLowerCase())) said += word(shown);
@@ -1354,6 +1374,7 @@ export class NaifTree implements AfterContentChecked {
           : null,
         reach: node.reach ?? 'ok',
         rollup: inside ?? (ring && (mark === 'warning' || mark === 'critical') ? mark : null),
+        issues: troubled ? this.numbers.format(troubled) : null,
         badge: own ? mark : null,
       };
     });

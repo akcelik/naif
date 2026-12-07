@@ -196,6 +196,7 @@
   --nf-dialog-w-s: 440px;
   --nf-dialog-w-m: 640px;
   --nf-dialog-w-l: 880px;
+  --nf-dialog-w-xl: 1080px;
   --nf-toast-w: 360px;
   --nf-tooltip-max-w: 280px;
   --nf-focus-halo: 0 0 8px 2px var(--nf-fill-accent-plate-pressed);

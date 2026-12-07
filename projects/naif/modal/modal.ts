@@ -34,8 +34,8 @@ import { NgTemplateOutlet } from '@angular/common';
 
 /**
  * A modal's width (UIStruct `StrctModalSize`): `sm` 440 px (a
- * confirmation), `md` 640 px (a form), `lg` 880 px (a wizard). `xl` has no
- * width of its own in Naif yet and draws as `lg`.
+ * confirmation), `md` 640 px (a form), `lg` 880 px (a wizard), `xl`
+ * 1080 px (a wide one: a table to choose from, a list beside a form).
  */
 export type NaifModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -163,8 +163,10 @@ const FOOTER_STYLES = `
  * scrolls (review R-31). `hideFooter` hides both.
  *
  * `chromeless` drops the head, the body's inset and the footer: the content
- * — a wizard — is the modal, at the wizard's width (`lg`); `title` still
- * names it. `draggable` lets the head move the modal (pointer and touch),
+ * — a wizard — is the modal, as wide as the wizard needs: its step list
+ * (200 px) beside a form as wide as `lg` (880 px), which makes `xl`; a
+ * summary beside it adds its own 220 px and never narrows the form (K-72).
+ * `title` still names it. `draggable` lets the head move the modal (pointer and touch),
  * kept inside the window; each opening starts centred again.
  *
  * Focus: on opening it goes to `initialFocus` (a selector inside the
@@ -191,8 +193,9 @@ const FOOTER_STYLES = `
           #panel
           role="dialog"
           class="naif-layer naif-modal naif-modal__dialog {{ panelClass() }} {{ backdropClass() }}"
-          [class.naif-modal--sm]="width() === 'sm'"
-          [class.naif-modal--lg]="width() === 'lg'"
+          [class.naif-modal--sm]="size() === 'sm'"
+          [class.naif-modal--lg]="size() === 'lg'"
+          [class.naif-modal--xl]="size() === 'xl'"
           [class.naif-modal--chromeless]="chromeless()"
           [class.naif-modal--inline]="inline()"
           [style.translate]="dragTranslate()"
@@ -289,9 +292,20 @@ const FOOTER_STYLES = `
       .naif-layer.naif-modal--sm {
         --naif-modal-w: var(--nf-dialog-w-s);
       }
-      .naif-layer.naif-modal--lg,
-      .naif-layer.naif-modal--chromeless {
+      .naif-layer.naif-modal--lg {
         --naif-modal-w: var(--nf-dialog-w-l);
+      }
+      /* A chromeless modal is its wizard's width, whatever its size (K-72):
+         the 200 px step list beside an lg-wide form is xl, and a summary
+         adds its 220 px to the whole rather than taking them from the form.
+         The window still bounds it; the wizard's own container queries then
+         put the summary under the form. */
+      .naif-layer.naif-modal--xl,
+      .naif-layer.naif-modal--chromeless {
+        --naif-modal-w: var(--nf-dialog-w-xl);
+      }
+      .naif-layer.naif-modal--chromeless:has(.naif-wizard__frame--summary) {
+        --naif-modal-w: calc(var(--nf-dialog-w-xl) + 220px);
       }
       .naif-layer.naif-modal--inline {
         position: relative;
@@ -404,15 +418,16 @@ export class NaifModal {
   readonly title = input('');
   /**
    * `sm` 440 px (confirmation, the default), `md` 640 px (form), `lg`
-   * 880 px (wizard); `xl` draws as `lg`. A `chromeless` modal is as wide as
-   * `lg`, whatever its size.
+   * 880 px (wizard), `xl` 1080 px. A `chromeless` modal is as wide as its
+   * wizard, whatever its size.
    */
   readonly size = input<NaifModalSize>('sm');
   /** Hide the footer: the `[naifModalFooter]` band and a `naif-modal-footer`. */
   readonly hideFooter = input(false, { transform: booleanAttribute });
   /**
    * No head, no body inset, no footer: the content (a wizard) is the modal,
-   * at the wizard's width (`lg`). `title` still names it.
+   * at the wizard's width — `xl`, and 220 px more with a summary. `title`
+   * still names it.
    */
   readonly chromeless = input(false, { transform: booleanAttribute });
   /** The × button's accessible name. Empty: the words' "Close". */
@@ -464,11 +479,6 @@ export class NaifModal {
   private opener: HTMLElement | null = null;
   private pressOnScrim = false;
 
-  /** The width drawn: `xl` has no token yet and is `lg`. */
-  protected readonly width = computed(() => {
-    const size = this.size();
-    return size === 'xl' ? 'lg' : size;
-  });
   /** By its title; with none, by the body's nearest text (set on each opening). */
   private readonly nearest = signal<string | null>(null);
   protected readonly labelledBy = computed(() => {

@@ -1151,6 +1151,10 @@
       "$type": "dimension",
       "$value": "880px"
     },
+    "dialog-w-xl": {
+      "$type": "dimension",
+      "$value": "1080px"
+    },
     "toast-w": {
       "$type": "dimension",
       "$value": "360px"

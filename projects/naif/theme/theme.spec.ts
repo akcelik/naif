@@ -88,6 +88,28 @@ describe('NaifThemeService', () => {
     expect(TestBed.inject(NaifThemeService).choice()).toBe('light');
   });
 
+  it("takes UIStruct's stored theme and palette once (K-72)", () => {
+    localStorage.setItem('strct-theme', 'dark');
+    localStorage.setItem('strct-palette', 'sage');
+    const theme = TestBed.inject(NaifThemeService);
+    expect(theme.choice()).toBe('dark');
+    expect(theme.palette()).toBe('sage');
+    expect(localStorage.getItem(NAIF_THEME_KEY)).toBe('dark');
+    expect(localStorage.getItem(NAIF_PALETTE_KEY)).toBe('sage');
+    expect(localStorage.getItem('strct-theme'), 'moved, not copied').toBeNull();
+    expect(localStorage.getItem('strct-palette')).toBeNull();
+  });
+
+  it("leaves a UIStruct value it does not know, and Naif's own wins", () => {
+    localStorage.setItem('strct-theme', 'purple');
+    localStorage.setItem('naif-palette', 'ember');
+    localStorage.setItem('strct-palette', 'sage');
+    const theme = TestBed.inject(NaifThemeService);
+    expect(theme.palette()).toBe('ember');
+    expect(localStorage.getItem('strct-theme')).toBe('purple');
+    expect(localStorage.getItem(NAIF_THEME_KEY)).toBeNull();
+  });
+
   it("lists UIStruct's palettes and keeps the one chosen, changing nothing on screen", () => {
     const theme = TestBed.inject(NaifThemeService);
     expect(theme.palettes.map((p) => p.id)).toEqual(['arctic', 'ember', 'sage', 'naif']);

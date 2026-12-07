@@ -50,6 +50,8 @@ import {
   ɵnaifMenuKey as naifMenuKey,
   ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifWarn as naifWarn,
+  ɵnaifStored as naifStored,
+  ɵnaifLocalStorage as naifLocalStorage,
   NAIF_STALE,
 } from '@akcelik/naif/core';
 import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
@@ -3963,14 +3965,19 @@ export class NaifDatagrid<T = any> {
     this.compactChoice.set(!this.isCompact());
   }
 
+  /**
+   * The state kept under `naif-dg:<key>` — or, the first time, under
+   * UIStruct's `strct-dg:<key>`, which is moved to Naif's key (K-72): an
+   * app that moved by the prefix rename keeps every user's columns.
+   */
   private readSavedState(key: string): NaifDatagridColumnState | null {
-    if (typeof localStorage === 'undefined') return null;
-    try {
-      const raw = localStorage.getItem(`naif-dg:${key}`);
-      return raw ? (JSON.parse(raw) as NaifDatagridColumnState) : null;
-    } catch {
-      return null;
-    }
+    const raw = naifStored(
+      naifLocalStorage(typeof window === 'undefined' ? null : window),
+      `naif-dg:${key}`,
+      `strct-dg:${key}`,
+      (old) => naifColumnStateOf(old) !== null,
+    );
+    return raw === null ? null : naifColumnStateOf(raw);
   }
 
   private applyColumnState(st: NaifDatagridColumnState): void {
@@ -4923,6 +4930,38 @@ export class NaifDatagrid<T = any> {
 
 function sameSet(a: ReadonlySet<unknown>, b: ReadonlySet<unknown>): boolean {
   return a.size === b.size && [...a].every((v) => b.has(v));
+}
+
+/**
+ * A stored column state as Naif reads it, or `null` when it is not one. UIStruct
+ * kept the same shape (`widths`, `hidden`, `order`, `sortKey`, `sortDir`);
+ * a part that does not read is dropped, the rest kept.
+ */
+function naifColumnStateOf(raw: string): NaifDatagridColumnState | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  const words = (list: unknown) =>
+    Array.isArray(list) ? list.filter((k): k is string => typeof k === 'string') : undefined;
+  const state: NaifDatagridColumnState = {};
+  if (v['widths'] && typeof v['widths'] === 'object' && !Array.isArray(v['widths']))
+    state.widths = Object.fromEntries(
+      Object.entries(v['widths'] as Record<string, unknown>).filter(
+        (e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]),
+      ),
+    );
+  const hidden = words(v['hidden']);
+  if (hidden) state.hidden = hidden;
+  const order = words(v['order']);
+  if (order) state.order = order;
+  if (v['sortKey'] === null || typeof v['sortKey'] === 'string') state.sortKey = v['sortKey'];
+  if (v['sortDir'] === 'asc' || v['sortDir'] === 'desc') state.sortDir = v['sortDir'];
+  return state;
 }
 
 // The comparison the client sorts with, for a column that has no column object.

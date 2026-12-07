@@ -64,13 +64,24 @@ for (const id of [NAME, ...entries.map((e) => `${NAME}/${e}`)]) {
   if (entry?.default) bundleOf.set(id, join(dist, entry.default));
 }
 const exported = Object.keys(pkg.exports ?? {}).filter(
-  (k) => k !== './package.json' && k !== './styles/*',
+  (k) => k !== './package.json' && k !== './styles/*' && k !== './boot/*',
 );
 if (exported.length !== entries.length + 1)
   problems.push(
     `exports has ${exported.length} entry points; the sources have ${entries.length + 1}`,
   );
 if (pkg.exports?.['./styles/*'] !== './styles/*') problems.push('exports has no "./styles/*"');
+if (pkg.exports?.['./boot/*'] !== './boot/*') problems.push('exports has no "./boot/*"');
+// The boot script as a file, for a policy that allows only 'self' (K-72):
+// the same script as NAIF_BOOT_SCRIPT, which scripts/boot-check.mjs holds
+// to the source file.
+const bootFile = join(dist, 'boot/naif-boot.js');
+if (!existsSync(bootFile)) problems.push('boot/naif-boot.js is missing');
+else if (
+  readFileSync(bootFile, 'utf8') !==
+  readFileSync(resolve('projects/naif/src/boot/naif-boot.js'), 'utf8')
+)
+  problems.push('boot/naif-boot.js is not the source file');
 
 // 2. imports against peers, and the package's own entry points.
 const bundles = readdirSync(join(dist, 'fesm2022')).filter((f) => f.endsWith('.mjs'));

@@ -5,3 +5,5 @@ projects/naif/src/styles/tokens.css
 dist/
 # Written by scripts/api-report.mjs from the published declarations.
 api/naif.api.md
+# The boot script, byte for byte the NAIF_BOOT_SCRIPT constant (scripts/boot-check.mjs).
+projects/naif/src/boot/

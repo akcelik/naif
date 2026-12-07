@@ -1,4 +1,8 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
+import {
+  ɵnaifLocalStorage as naifLocalStorage,
+  ɵnaifStored as naifStored,
+} from '@akcelik/naif/core';
 
 /** Light or dark (UIStruct's `StrctMode`): the theme in effect. */
 export type NaifMode = 'dark' | 'light';
@@ -48,9 +52,11 @@ export const NAIF_DENSITY_KEY = 'naif-density';
  *
  *   <script>try{var s=localStorage,…}catch(e){}</script>
  *
- * Under a strict CSP allow it by its hash (the README gives it). It sets
- * only what differs from the defaults — `system`, `comfortable` — and does
- * nothing where storage is unavailable.
+ * Under a strict CSP allow it by its hash (the README gives it), or load
+ * the same script from the package's `boot/naif-boot.js` where the policy
+ * allows no inline script (K-72). It sets only what differs from the
+ * defaults — `system`, `comfortable` — and does nothing where storage is
+ * unavailable.
  */
 export const NAIF_BOOT_SCRIPT =
   "try{var s=localStorage,r=document.documentElement,t=s.getItem('naif-theme'),d=s.getItem('naif-density');" +
@@ -145,12 +151,14 @@ export class NaifThemeService {
   }
 
   private read(): NaifThemeMode {
-    try {
-      const stored = this.doc.defaultView?.localStorage.getItem(KEY);
-      if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
-    } catch {
-      // fall through
-    }
+    // UIStruct's choice (`strct-theme`) is moved here the first time (K-72).
+    const stored = naifStored(
+      naifLocalStorage(this.doc.defaultView),
+      KEY,
+      'strct-theme',
+      (old) => old === 'light' || old === 'dark',
+    );
+    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
     // No choice made: the system's (K-70). The page's attribute only where
     // nothing can be asked.
     if (typeof this.doc.defaultView?.matchMedia === 'function') return 'system';
@@ -159,13 +167,15 @@ export class NaifThemeService {
   }
 
   private readPalette(): NaifPalette {
-    try {
-      const stored = this.doc.defaultView?.localStorage.getItem(NAIF_PALETTE_KEY);
-      if (NAIF_PALETTES.some((p) => p.id === stored)) return stored as NaifPalette;
-    } catch {
-      // fall through
-    }
-    return 'naif';
+    const known = (id: string | null) => NAIF_PALETTES.some((p) => p.id === id);
+    // UIStruct's (`strct-palette`) is moved here the first time (K-72).
+    const stored = naifStored(
+      naifLocalStorage(this.doc.defaultView),
+      NAIF_PALETTE_KEY,
+      'strct-palette',
+      known,
+    );
+    return known(stored) ? (stored as NaifPalette) : 'naif';
   }
 
   private queryDark(): boolean {

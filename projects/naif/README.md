@@ -76,6 +76,23 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
   [Content Security Policy](#content-security-policy)). The keys are
   `NAIF_THEME_KEY` and `NAIF_DENSITY_KEY`.
 
+  Where the policy allows no inline script at all, the package carries the
+  same script as a file, `boot/naif-boot.js`. Copy it with the app's assets
+  and load it, not deferred, in `<head>`:
+
+  ```json
+  "assets": [{ "glob": "naif-boot.js", "input": "node_modules/@akcelik/naif/boot", "output": "/" }]
+  ```
+
+  ```html
+  <script src="naif-boot.js"></script>
+  ```
+
+- **Moving from UIStruct:** what UIStruct kept in `localStorage` is taken
+  over the first time Naif reads it — a grid's columns (`strct-dg:<key>`), the
+  theme (`strct-theme`) and the palette (`strct-palette`) move to Naif's keys,
+  and the old ones are removed. A value Naif cannot read is left where it is.
+
 - **Right to left:** `dir="rtl"` on `<html>` (or any region) mirrors every
   component: sides are logical, what moves turns, directional icons turn.
   A number with its unit and a time axis read left to right in every
@@ -172,7 +189,8 @@ require-trusted-types-for 'script'; trusted-types angular angular#bundler
 ```
 
 - **`script-src`:** the hash is `NAIF_BOOT_SCRIPT`'s, if you put it in the
-  page.
+  page. Load `boot/naif-boot.js` instead and `script-src 'self'` is the whole
+  of it: no hash to carry from one version to the next.
 - **`style-src`:** Angular writes component styles in `<style>` elements.
   Give it the page's nonce — `ngCspNonce="…"` on the root element, or the
   `CSP_NONCE` token — or allow `'unsafe-inline'`.
@@ -208,8 +226,8 @@ version may still break; from 1.0 only a major version does.
   the six component properties their documentation names —
   `--naif-icon-size`, `--naif-glyph-edge`, `--naif-glyph-ink`,
   `--naif-empty-state-inset`, `--naif-toasts-bottom`, `--naif-tree-pad`.
-- The stored keys (`naif-theme`, `naif-density`) and `NAIF_BOOT_SCRIPT` with
-  its CSP hash.
+- The stored keys (`naif-theme`, `naif-density`), and `NAIF_BOOT_SCRIPT`
+  with its CSP hash and its file, `boot/naif-boot.js`.
 
 **Kept for UIStruct applications:** the class names of UIStruct's own parts
 (`naif-dg__sortbtn`, `naif-tnode__label`, `naif-modal__dialog` …, after the

@@ -264,10 +264,16 @@ export class NaifSearchbox extends NaifFieldControl implements ControlValueAcces
     return this.control()?.nativeElement ?? (this.host as unknown as NaifFieldElement);
   }
 
-  /** Empty the text. */
+  /**
+   * Empty the text — the input's too, at once: a dialog gives Esc to a
+   * search box that still shows words, so a second Esc before the next
+   * change detection would otherwise not reach the dialog.
+   */
   clear(): void {
     if (!this.value()) return;
     this.value.set('');
+    const control = this.control()?.nativeElement;
+    if (control instanceof HTMLInputElement) control.value = '';
     this.onChange('');
   }
 

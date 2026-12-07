@@ -687,7 +687,7 @@ describe('NaifModal', () => {
       scrim.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     };
 
-    it('is sm by default; md, lg, and xl drawn as lg', async () => {
+    it('is sm by default; md, lg and xl', async () => {
       const { fixture, host, dialog } = await make();
       expect(dialog.classList).toContain('naif-modal--sm');
       host.size.set('md');
@@ -699,7 +699,22 @@ describe('NaifModal', () => {
       expect(dialog.classList).toContain('naif-modal--lg');
       host.size.set('xl');
       await settle(fixture);
-      expect(dialog.classList, 'no xl width yet').toContain('naif-modal--lg');
+      expect(dialog.classList).toContain('naif-modal--xl');
+      expect(dialog.classList).not.toContain('naif-modal--lg');
+    });
+
+    it('xl is its token; chromeless is its wizard’s width, a summary adding to it (K-72)', async () => {
+      await make();
+      const css = [...document.querySelectorAll('style')]
+        .map((s) => s.textContent)
+        .join(' ')
+        .replace(/\s+/g, ' ');
+      expect(css).toContain(
+        '.naif-layer.naif-modal--xl, .naif-layer.naif-modal--chromeless { --naif-modal-w: var(--nf-dialog-w-xl); }',
+      );
+      expect(css).toContain(
+        '.naif-layer.naif-modal--chromeless:has(.naif-wizard__frame--summary) { --naif-modal-w: calc(var(--nf-dialog-w-xl) + 220px); }',
+      );
     });
 
     it('draws the [naifModalFooter] slot in the footer band, and opens on its first button', async () => {
