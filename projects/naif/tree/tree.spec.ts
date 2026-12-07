@@ -893,7 +893,7 @@ describe('NaifTree', () => {
       expect(host.retried).toBe(1);
     });
 
-    it('a refresh that failed: the tree stays, every mark unknown, "as of" above it', () => {
+    it('a refresh that failed: the tree stays with its marks as last known, "as of" above it (K-73)', () => {
       const asOf = new Date();
       asOf.setHours(11, 46, 0, 0);
       const { el, item } = setup((h) => h.problem.set({ kind: 'error', source: 'VMM', asOf }));
@@ -903,14 +903,15 @@ describe('NaifTree', () => {
       const cluster = item('DC2.TnD.CL.01');
       expect(
         cluster.querySelector('.naif-tree__dot')?.classList,
-        'never critical-red, never green',
-      ).toContain('naif-tree__dot--unknown');
-      expect(cluster.querySelector('.naif-tree__sr')?.textContent).toBe(', Unknown');
-      expect(el.querySelector('.naif-tree__dot--critical, .naif-tree__dot--warning')).toBeNull();
+        'an alarm from then is still an alarm',
+      ).toContain('naif-tree__dot--critical');
+      expect(cluster.querySelector('.naif-tree__sr')?.textContent).toBe(', Degraded');
+      const nodes = item('Nodes');
+      expect(nodes.querySelector('.naif-tree__dot--warning.naif-tree__dot--ring')).not.toBeNull();
       expect(
-        el.querySelector('.naif-tree__issues'),
-        'no number for what is not known now',
-      ).toBeNull();
+        nodes.querySelector('.naif-tree__issues')?.textContent,
+        'the closed branch counts what was in trouble then',
+      ).toBe('1');
     });
   });
 
@@ -1526,7 +1527,13 @@ describe('NaifTree, written as UIStruct', () => {
     expect(el.querySelector('[role="tree"]')!.getAttribute('aria-description')).toBe(
       'Not current since 14:02',
     );
-    expect(row('HV-01').querySelector('.naif-tree__dot--unknown'), 'never healthy').not.toBeNull();
+    expect(
+      row('HV-01').querySelector('.naif-tree__dot--warning'),
+      'the alarm from then stays (K-73)',
+    ).not.toBeNull();
+    expect(row('HV-01').querySelector('.naif-tree__sr')!.textContent).toBe(
+      ', In maintenance, Watch',
+    );
   });
 
   it('opens a node’s menu from data and says what was chosen', () => {
@@ -1655,5 +1662,208 @@ describe('NaifTree, UIStruct’s classes and hooks (K-69)', () => {
     TestBed.tick();
     expect(row('DC1')!.getAttribute('aria-expanded')).toBe('false');
     expect(row('HV-01'), 'closed').toBeUndefined();
+  });
+});
+
+describe('NaifTree, three ways a row steps back (K-73)', () => {
+  it('cuts an unreachable glyph, dashes an orphaned one, marks off and suspended, leaves stale', () => {
+    const { item } = setup((h) =>
+      h.nodes.set([
+        N('VM-1', 'vm', { reach: 'unreachable' }),
+        N('VM-2', 'vm', { reach: 'orphaned' }),
+        N('VM-3', 'vm', { power: 'off' }),
+        N('VM-4', 'vm', { power: 'suspended' }),
+        N('VM-5', 'vm', { reach: 'stale' }),
+        N('VM-6', 'vm'),
+      ]),
+    );
+    const glyph = (name: string) => item(name).querySelector<HTMLElement>('.naif-tree__glyph')!;
+    const off = '.naif-icon__mark--bottom.naif-icon__mark--off';
+    expect(glyph('VM-1').classList).toContain('naif-tree__glyph--cut');
+    expect(glyph('VM-1').classList).not.toContain('naif-tree__glyph--orphaned');
+    expect(glyph('VM-1').querySelector(off), 'not reached is not off').toBeNull();
+    expect(glyph('VM-2').classList).toContain('naif-tree__glyph--cut');
+    expect(glyph('VM-2').classList, 'a dashed cut').toContain('naif-tree__glyph--orphaned');
+    for (const name of ['VM-3', 'VM-4']) {
+      expect(glyph(name).querySelector(off), `${name}: the off ring`).not.toBeNull();
+      expect(glyph(name).classList).not.toContain('naif-tree__glyph--cut');
+    }
+    expect(glyph('VM-5').classList, 'stale: the glyph as it is').not.toContain(
+      'naif-tree__glyph--cut',
+    );
+    expect(glyph('VM-5').querySelector('.naif-icon__mark')).toBeNull();
+    for (const name of ['VM-1', 'VM-2', 'VM-3', 'VM-4', 'VM-5'])
+      expect(item(name).classList, `${name} recedes`).toContain('naif-tree__row--off');
+    expect(glyph('VM-6').classList).not.toContain('naif-tree__glyph--cut');
+    expect(glyph('VM-6').querySelector('.naif-icon__mark')).toBeNull();
+    expect(
+      ['VM-1', 'VM-2', 'VM-3', 'VM-4', 'VM-5'].map(
+        (name) => item(name).querySelector('.naif-tree__sr')!.textContent,
+      ),
+      'the words as they were',
+    ).toEqual([', Not reachable', ', Orphaned', ', Off', ', Suspended', ', Not current']);
+  });
+
+  it('keeps the alarms a node last knew while its reading is not current', () => {
+    const { item } = setup((h) =>
+      h.nodes.set([
+        N('HV-1', 'host', { reach: 'stale', status: 'critical', statusText: 'Degraded' }),
+        N('HV-2', 'host', { reach: 'unreachable', health: 'warning' }),
+        N('HV-3', 'host', { reach: 'stale', health: 'ok' }),
+        N('HV-4', 'host', { reach: 'orphaned', status: 'success' }),
+        N('HV-5', 'host', { reach: 'stale' }, [N('VM-9', 'vm', { status: 'critical' })]),
+      ]),
+    );
+    const dot = (name: string) => item(name).querySelector('.naif-tree__dot')?.classList;
+    const said = (name: string) => item(name).querySelector('.naif-tree__sr')!.textContent;
+    expect(dot('HV-1')).toContain('naif-tree__dot--critical');
+    expect(said('HV-1')).toBe(', Not current, Degraded');
+    expect(dot('HV-2')).toContain('naif-tree__dot--warning');
+    expect(said('HV-2')).toBe(', Not reachable, Watch');
+    expect(dot('HV-3'), 'never healthy: the unknown ring').toContain('naif-tree__dot--unknown');
+    expect(said('HV-3')).toBe(', Not current, Unknown');
+    expect(dot('HV-4')).toContain('naif-tree__dot--unknown');
+    expect(said('HV-4')).toBe(', Orphaned, Unknown');
+    expect(
+      item('HV-5').querySelector('.naif-tree__dot--critical.naif-tree__dot--ring'),
+    ).not.toBeNull();
+    expect(item('HV-5').querySelector('.naif-tree__issues')?.textContent).toBe('1');
+  });
+});
+
+/** UIStruct's data without ids: two hosts, each with a "Templates" folder. */
+const SITE = (): NaifTreeNodeData[] => [
+  {
+    label: 'DC1',
+    children: [
+      {
+        label: 'HV-01',
+        health: 'warning',
+        children: [{ label: 'Templates', children: [{ label: 'win' }] }],
+      },
+      {
+        label: 'HV-02',
+        status: 'success',
+        children: [{ label: 'Templates', children: [{ label: 'linux', status: 'critical' }] }],
+      },
+    ],
+  },
+];
+
+@Component({
+  imports: [NaifTree],
+  template: `<naif-tree
+    aria-label="Estate"
+    [nodes]="nodes()"
+    [(expandedIds)]="ids"
+    [(selectedId)]="selected"
+    [stale]="stale()"
+    [nodeMenu]="menu"
+  />`,
+})
+class Site {
+  nodes = signal(SITE());
+  ids = signal<string[] | null>(['DC1']);
+  selected = signal<NaifTreeId | null>(null);
+  stale = signal<string | null>(null);
+  /** What the user may do, arriving after a menu opened. */
+  rights = signal<'none' | 'read' | 'all'>('read');
+  asked: string[] = [];
+  menu = (node: NaifTreeNodeData) => {
+    this.asked.push(node.label);
+    const rights = this.rights();
+    if (rights === 'none') return [];
+    return rights === 'all' ? [{ label: 'Open' }, { label: 'Delete' }] : [{ label: 'Open' }];
+  };
+}
+
+describe('NaifTree, K-73', () => {
+  function site() {
+    const fixture = TestBed.createComponent(Site);
+    fixture.detectChanges();
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    const rows = (label: string) =>
+      [...el.querySelectorAll<HTMLElement>('[role="treeitem"]')].filter(
+        (i) => i.querySelector('.naif-tree__name')!.textContent!.trim() === label,
+      );
+    const row = (label: string) => rows(label)[0];
+    return { fixture, el, render, rows, row, page: fixture.componentInstance };
+  }
+  const S = '\u001f';
+
+  it('keeps the last known alarms under the whole tree’s stale; a healthy state is unknown', () => {
+    const { row, render, page } = site();
+    page.stale.set('Not current since 14:02');
+    render();
+    expect(row('HV-01').querySelector('.naif-tree__dot--warning'), 'watch stays').not.toBeNull();
+    const healthy = row('HV-02');
+    expect(healthy.querySelector('.naif-tree__dot--unknown'), 'never healthy').not.toBeNull();
+    expect(
+      healthy.querySelector('.naif-tree__dot--critical.naif-tree__dot--ring'),
+      'what was in trouble inside stays',
+    ).not.toBeNull();
+    expect(healthy.querySelector('.naif-tree__issues')?.textContent).toBe('1');
+    expect(healthy.querySelector('.naif-tree__sr')!.textContent).toBe(', Unknown, 1 issue inside');
+  });
+
+  it('draws both folders of the same name without ids, each with what is in it', () => {
+    const { rows, row, render, page } = site();
+    page.ids.set(['DC1', 'HV-01', 'HV-02']);
+    render();
+    expect(rows('Templates').length, 'neither is lost').toBe(2);
+    rows('Templates')[1].querySelector<HTMLElement>('.naif-tree__twist')!.click();
+    render();
+    expect(page.ids()).toEqual(['DC1', 'HV-01', 'HV-02', `HV-02${S}Templates`]);
+    expect(row('linux')).toBeTruthy();
+    expect(row('win'), 'the other stays closed').toBeUndefined();
+  });
+
+  it('keeps an id-less node open, chosen and active across a live update', () => {
+    const { rows, row, render, page, el } = site();
+    page.ids.set(['DC1', 'HV-01', 'HV-02', `HV-02${S}Templates`]);
+    render();
+    rows('Templates')[1].click();
+    render();
+    expect(page.selected()).toBe(`HV-02${S}Templates`);
+    page.nodes.set(SITE());
+    render();
+    const again = rows('Templates')[1];
+    expect(again.getAttribute('aria-selected')).toBe('true');
+    expect(again.getAttribute('aria-expanded')).toBe('true');
+    expect(rows('Templates')[0].getAttribute('aria-selected')).toBe('false');
+    expect(row('linux')).toBeTruthy();
+    expect(el.querySelector('[role="tree"]')!.getAttribute('aria-activedescendant')).toBe(again.id);
+  });
+
+  it('makes the menu for the row asked, once, and follows its source while open', () => {
+    const { row, render, page } = site();
+    page.ids.set(['DC1', 'HV-01', 'HV-02']);
+    render();
+    expect(page.asked, 'nothing is made for the rows drawn').toEqual([]);
+    row('HV-01').dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 50 }),
+    );
+    render();
+    const entries = () =>
+      [...document.querySelectorAll<HTMLElement>('naif-menu-panel [naifDropdownItem]')].map((e) =>
+        e.textContent!.trim(),
+      );
+    expect(entries()).toEqual(['Open']);
+    expect(page.asked).toEqual(['HV-01']);
+    page.rights.set('all');
+    render();
+    expect(entries(), 'rights that arrived after it opened').toEqual(['Open', 'Delete']);
+    expect(page.asked).toEqual(['HV-01', 'HV-01']);
+    page.rights.set('none');
+    render();
+    expect(
+      document.querySelector('naif-menu-panel'),
+      'nothing left to offer: it closes',
+    ).toBeNull();
   });
 });

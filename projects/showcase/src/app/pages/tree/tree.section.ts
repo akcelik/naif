@@ -138,8 +138,18 @@ const STATES: RowState[] = [
   },
   {
     title: 'Kapalı',
-    note: 'Çalışmayan VM’in adı text-tertiary’ye çekilir; ekran okuyucu “Off” duyar.',
+    note: 'Çalışmayan VM’in adı text-tertiary’ye çekilir, glifin alt köşesinde kapalı halkası durur; ekran okuyucu “Off” duyar. Askıdaki VM aynı halkayı taşır, “Suspended” duyulur.',
     nodes: [N('BATCH-NGT-07', 'vm', { power: 'off' })],
+  },
+  {
+    title: 'Erişilemiyor',
+    note: 'Ad geri çekilir, glif de; üstünden 1 px eğik bir çizgi geçer. Son bilinen uyarı sonda kalır: “Not reachable, Watch”. Öksüz düğümde çizgi kesiklidir.',
+    nodes: [N('HV-DC2-N08', 'host', { reach: 'unreachable', health: 'warning' })],
+  },
+  {
+    title: 'Eski',
+    note: 'Yalnız ad geri çekilir, glif olduğu gibi: cevap verdi, söylediğinin yaşı şüpheli. Yirmi dakikalık alarm hâlâ alarmdır, nokta kalır (K-73).',
+    nodes: [N('SQL-PRD-03', 'vm', { reach: 'stale', status: 'critical', statusText: 'Failed' })],
   },
 ];
 
@@ -210,6 +220,15 @@ if (d &gt; 0)
           <b>Sinyal</b>sağda, sol 10, ara 8 · kendi durumu dolu nokta · kapalı dalda en kötü alt
           durum halka (critical &gt; warning), 4 px yanında sorunlu nesne sayısı, mono 12
           <code>text-secondary</code>, renksiz · sayaç mono 12, yalnız dal kapalıyken
+        </p>
+        <p class="nf-note">
+          <b>Geri çekilme</b>ad <code>text-tertiary</code> · erişilemeyen: glif
+          <code>text-tertiary</code>, üstünde 1 px eğik çizgi <code>text-secondary</code>, öksüzde
+          kesikli · kapalı ve askıda: glifin alt köşesinde kapalı halkası · eski: yalnız ad
+        </p>
+        <p class="nf-note">
+          <b>Eski veri</b>son bilinen uyarı ve alarm kalır, kapalı dalın halkası ve sayısı da ·
+          sağlıklı işaret bilinmeyenin kesik halkası (K-73)
         </p>
         <p class="nf-note">
           <b>Hâl</b>hover <code>surface-hover</code> · seçili <code>surface-selected</code> + 500 ·
@@ -324,7 +343,7 @@ if (d &gt; 0)
       <app-demo
         letter="D"
         heading="Satır hâlleri"
-        description="Dinlenen, imlecin altındaki, seçili, klavyenin etkin satırı, ikisi birden, filtre eşleşmesi ve kapalı VM. İmleç ve klavye gereken hâller data-naif-state ile (rowState) sabitlendi."
+        description="Dinlenen, imlecin altındaki, seçili, klavyenin etkin satırı, ikisi birden, filtre eşleşmesi; sonra geri çekilen üç satır: kapalı VM, erişilemeyen host ve eski veri. Üçünün adı aynı mürekkeple geri çekilir, glifleri ayrılır. İmleç ve klavye gereken hâller data-naif-state ile (rowState) sabitlendi."
       >
         <ng-template>
           <dl class="states" inert aria-hidden="true">
@@ -396,7 +415,7 @@ if (d &gt; 0)
       <app-demo
         letter="G"
         heading="Okunamadı"
-        description="Başarısız okuma boş değildir (§19). Yenileme düşerse ağaç yerinde kalır ama hiçbir işareti sağlıklı ya da alarmlı görünmez: hepsi bilinmeyenin kesik halkası, üstte as of ve Retry now. İlk okuma düşerse hata ağacın yerinde durur."
+        description="Başarısız okuma boş değildir (§19). Yenileme düşerse ağaç yerinde kalır, üstte as of ve Retry now; gördükleriniz o andandır. Son bilinen uyarı ve alarm noktaları, kapalı dalın halkası ve sayısı kalır (K-73); sağlıklı işaret sağlık iddia etmez, bilinmeyenin kesik halkasına döner. İlk okuma düşerse hata ağacın yerinde durur."
       >
         <ng-template>
           <div class="failures">
@@ -425,7 +444,7 @@ if (d &gt; 0)
       <app-demo
         letter="H"
         heading="UIStruct’ın yazdığı gibi"
-        description="Kimliksiz veri (anahtar label), health, mode, power, reach, rollup ve tag; menü veriden (nodeMenu), sürükle-bırak canDrag ve canDrop ile. VM'leri bir host'a sürükleyin; bakıma giren host cümleyle reddeder. framed çerçeveyi çizer, maxHeight içinde kaydırır. Sağdaki ağacın tümü eski (stale): söz bir kez üstte, işaretler kesik halka, adlar geri çekilir."
+        description="Kimliksiz veri (anahtar label; label yinelenirse üst düğümün anahtarı ve label, K-73), health, mode, power, reach, rollup ve tag; menü veriden (nodeMenu), sürükle-bırak canDrag ve canDrop ile. VM'leri bir host'a sürükleyin; bakıma giren host cümleyle reddeder. framed çerçeveyi çizer, maxHeight içinde kaydırır. Erişilemeyen düğümün glifi kesik, kapalı VM'in glifinde kapalı halkası. Sağdaki ağacın tümü eski (stale): söz bir kez üstte, son bilinen alarmlar kalır, sağlıklı işaret bilinmeyenin kesik halkası olur, adlar geri çekilir."
       >
         <ng-template>
           <div class="estate">
@@ -574,7 +593,7 @@ if (d &gt; 0)
             'stale',
             'string | null',
             'null',
-            'Ağacın tümü eski: üstte bir kez; işaretler kesik halka',
+            'Ağacın tümü eski: üstte bir kez; alarmlar kalır, sağlıklı işaret kesik halka',
           ],
           [
             'stateWords',
@@ -587,7 +606,7 @@ if (d &gt; 0)
             'nodeMenu / (nodeMenuSelect)',
             '(node) => NaifMenuItem[]',
             'null',
-            'Veriden menü: ⋯, sağ tık, Shift+F10',
+            'Veriden menü: ⋯, sağ tık, Shift+F10. Yalnız açılan satır için; açıkken kaynağını izler',
           ],
           [
             'canDrag / canDrop',
@@ -612,7 +631,12 @@ if (d &gt; 0)
       <app-api-table
         of="NaifTreeNodeData"
         [rows]="[
-          ['id', 'string', 'label', 'Her görünümde aynı nesne, aynı kimlik (§18)'],
+          [
+            'id',
+            'string',
+            'label',
+            'Her görünümde aynı nesne, aynı kimlik (§18). Yoksa label; yinelenen label yolla anahtarlanır',
+          ],
           ['label', 'string', '—', 'Taşarsa üç nokta, tamamı ipucunda'],
           [
             'kind / icon',
@@ -636,7 +660,7 @@ if (d &gt; 0)
             'power / reach',
             'NaifTreePower / NaifTreeReach',
             'on / ok',
-            'Kapalı, askıda, ulaşılamayan: ad text-tertiary, söylenir',
+            'Ad text-tertiary, söylenir. Kapalı, askıda: glifte kapalı halkası; ulaşılamayan: glif kesik',
           ],
           [
             'rollup',
@@ -690,7 +714,7 @@ if (d &gt; 0)
             'power / reach',
             'NaifTreePower / NaifTreeReach',
             'on / ok',
-            'Kapalı, askıda, ulaşılamayan: ad geri çekilir, söylenir',
+            'Ad geri çekilir, söylenir. Kapalı, askıda: glifte kapalı halkası; ulaşılamayan: glif kesik',
           ],
           [
             'rollup',

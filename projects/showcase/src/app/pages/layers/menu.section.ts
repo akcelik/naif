@@ -83,7 +83,13 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Yetkisiz</b><code>aria-disabled</code>, <code>text-disabled</code>; gerekçe (<code
             >disabledReason</code
           >
-          ya da <code>hint</code>) sağda, odaklanabilir
+          ya da <code>hint</code>) sağda, odaklanabilir; adla bir satıra sığmazsa adın altında,
+          ikinci satırda, ara 2 px. Ad kesilmez, satır uzar (K-73)
+        </p>
+        <p class="nf-note">
+          <b>Kaydırma</b>tetikleyiciden açılan menü sayfa kayarken tetikleyicisini izler; panelin
+          içindeki kaydırma panelindir. Tetikleyici görünümden çıkınca kapanır. Sağ tıkla ya da
+          servisle açılan menü kaydırmada kapanır (K-73)
         </p>
         <p class="nf-note">
           <b>Klavye</b>↑ ↓ döner · Home End · harf · Enter çalıştırır · Esc kapatır, odak
@@ -152,7 +158,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="B"
         heading="Öğenin hâlleri"
-        description="Dinlenen, imlecin altındaki, klavyenin odakladığı, tehlikeli, yetkisiz ve sağında kısayol ya da hint taşıyan öğe. İçerik hiçbir hâlde yerinden oynamaz."
+        description="Dinlenen, imlecin altındaki, klavyenin odakladığı, tehlikeli, yetkisiz ve sağında kısayol ya da hint taşıyan öğe. İçerik hiçbir hâlde yerinden oynamaz. Sonuncunun gerekçesi adıyla bir satıra sığmaz: adın altına, ikinci satıra iner, öğe onu taşıyacak kadar uzar. Ad hiçbir zaman kesilmez, gerekçe menünün dışına taşmaz (K-73)."
       >
         <ng-template>
           <div class="states">
@@ -781,6 +787,13 @@ export class MenuSection {
     },
     { id: 'key', label: 'Kısayol', words: 'Open console', icon: 'console', shortcut: 'Ctrl+↵' },
     { id: 'hint', label: 'Hint', words: 'Live migrate…', icon: 'migrate', hint: '2 hosts ready' },
+    {
+      id: 'off-long',
+      label: 'Yetkisiz · uzun gerekçe',
+      words: 'Delete all checkpoints',
+      icon: 'ckpt',
+      reason: 'Requires the Compute Operator role on HV-DC2-N04',
+    },
   ].map((s) => ({ force: null, critical: false, reason: '', shortcut: '', hint: '', ...s }));
   protected readonly targets = [
     { name: 'HV-DC2-N01', reason: '', hint: '' },

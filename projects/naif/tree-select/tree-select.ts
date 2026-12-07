@@ -26,6 +26,7 @@ import {
   NaifTree,
   NaifTreeId,
   NaifTreeNodeData,
+  naifTreeIndex,
   naifTreeKey,
   naifTreePath,
 } from '@akcelik/naif/tree';
@@ -36,7 +37,9 @@ let next = 0;
  * A choice from a tree, on a field's plate (UIStruct `strct-tree-select`,
  * decision K-51): the trigger shows the chosen node's path ("DC2 / CL-01 /
  * HV-N02"); its panel, a layer at least the plate's width, holds Naif's
- * inventory tree. The value is the chosen node's `id`, `null` for none.
+ * inventory tree. The value is the chosen node's key — its `id`, else its
+ * label, or its path where the label is repeated (`NaifTreeIndex.keys`) —
+ * `null` for none.
  *
  *   <naif-field label="Place in">
  *     <naif-tree-select [nodes]="inventory" [(ngModel)]="folder" clearable />
@@ -365,8 +368,10 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
 
   /** Choose a node, as the tree does: its id becomes the value, the panel closes. */
   pick(node: NaifTreeNodeData): void {
-    this.value.set(naifTreeKey(node));
-    this.onChange(naifTreeKey(node));
+    // The tree's key: a label repeated without ids is keyed by its path.
+    const key = this.tree()?.keyOfNode(node) ?? naifTreeKey(node);
+    this.value.set(key);
+    this.onChange(key);
     this.onTouched();
     this.close();
   }
@@ -406,10 +411,11 @@ export class NaifTreeSelect extends NaifFieldControl implements ControlValueAcce
   /** Open the chosen node's branch, so the choice is in sight. */
   private openWay(): void {
     const id = this.value();
-    const path = id === null ? null : naifTreePath(this.nodes(), id);
-    if (path && path.length > 1) {
+    const entries = id === null ? null : naifTreeIndex(this.nodes()).entries;
+    let parent = entries?.get(id!)?.parent ?? null;
+    if (parent !== null) {
       const open = new Set(this.expandedIds());
-      for (const node of path.slice(0, -1)) open.add(naifTreeKey(node));
+      for (; parent !== null; parent = entries!.get(parent)?.parent ?? null) open.add(parent);
       this.expandedIds.set([...open]);
     }
   }
