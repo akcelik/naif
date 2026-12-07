@@ -61,6 +61,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Erişim</b>yan <code>header</code>, şerit adlı bir <code>section</code>, resim
           <code>aria-hidden</code>; formun çevresine <code>main</code>
         </p>
+        <p class="nf-note">
+          <b>Yükseklik</b>en az pencere kadar, <code>100vh</code> (varsa <code>100dvh</code>),
+          UIStruct'ınki gibi: kabı kısa bir sayfada form ve resim ekranın dibine iner. Şekillerin
+          pencereleri kendi yüksekliklerini verir
+        </p>
         <p class="nf-note"><b>Kaynak</b>spec §18; K-48</p>
       </div>
 
@@ -215,6 +220,11 @@ import { SECTION_STYLES } from '../../ui/section.css';
       }
       .window--a {
         min-height: 640px;
+      }
+      /* The figures are windows of their own: the screen is the window's
+         height, not the page's. */
+      .window naif-login {
+        min-height: 0;
       }
       .window--b {
         width: min(360px, 100%);

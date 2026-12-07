@@ -87,8 +87,8 @@ export class NaifHeaderAction {
  * bar's place and look. The app writes the brand and its tools inside;
  * `*naifHeaderAction`s go to the end, and under `overflowBreakpoint` those
  * that may move go into a "More" menu. Where the navigation is a drawer
- * (under 1080 px in a shell with a `naif-vertical-nav`) a menu button opens
- * it.
+ * (from 768 px down in a shell with a `naif-vertical-nav`, as UIStruct's;
+ * under 1080 px beside Naif's navigator) a menu button opens it.
  *
  * `accent` is taken, not drawn: a product's colour is not a state (§9).
  */
@@ -221,7 +221,16 @@ export class NaifHeaderAction {
       .naif-header .naif-button.naif-header__toggle {
         display: none;
       }
+      /* Shown where the navigator is a drawer: UIStruct's vertical nav from
+         768 px down, as UIStruct's toggle was (K-73); Naif's under 1080. */
       @container naif-shell (width < 1080px) {
+        .naif-shell:not(.naif-shell--no-nav):not(.naif-shell--vertical-nav)
+          .naif-header
+          .naif-button.naif-header__toggle {
+          display: inline-flex;
+        }
+      }
+      @container naif-shell (width <= 768px) {
         .naif-shell:not(.naif-shell--no-nav) .naif-header .naif-button.naif-header__toggle {
           display: inline-flex;
         }
@@ -325,10 +334,10 @@ export class NaifHeader {
 /**
  * The navigation column, as UIStruct writes it (`strct-vertical-nav`): the
  * navigator's place and width beside the content — a sheet with a
- * `line-frame` on its inline end — and under 1080 px its drawer, opened by
- * the header's toggle, closed by Esc, the scrim, a finished navigation and
- * `closeButton`. While it is a drawer it is a dialog and keeps the Tab key
- * (`trapFocus`).
+ * `line-frame` on its inline end — and from 768 px down, as UIStruct's
+ * was, its drawer (K-73): opened by the header's toggle, closed by Esc, the
+ * scrim, a finished navigation and `closeButton`. While it is a drawer it
+ * is a dialog and keeps the Tab key (`trapFocus`).
  */
 @Component({
   selector: 'naif-vertical-nav',
@@ -379,7 +388,7 @@ export class NaifHeader {
         align-self: flex-end;
         margin: 6px;
       }
-      @container naif-shell (width < 1080px) {
+      @container naif-shell (width <= 768px) {
         .naif-vertical-nav .naif-button.naif-vertical-nav__close {
           display: inline-flex;
         }

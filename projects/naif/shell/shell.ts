@@ -40,6 +40,10 @@ import { NAIF_SHELL_TEXT } from './text';
  * - `drawer`, 720–1079: the navigator is a drawer over the content;
  * - `narrow`, under 720: the rail goes into the drawer too, behind a menu
  *   button in the bar, and the taskbar shows only a counter (best effort).
+ *
+ * UIStruct's frame keeps UIStruct's one breakpoint: a shell whose navigator
+ * is a `naif-vertical-nav` is `mid` down to 769 px, and its drawer starts at
+ * 768 px, as UIStruct's `(max-width: 768px)` did (K-73).
  */
 export type NaifShellTier = 'wide' | 'mid' | 'drawer' | 'narrow';
 
@@ -51,9 +55,18 @@ export function naifShellTier(width: number): NaifShellTier {
   return 'narrow';
 }
 
-/** A width in the window's tier, asked of its media queries: under 720, 1080 or 1280, else wide. */
+/** UIStruct's vertical nav is a drawer at this width (px) and under: `(max-width: 768px)`. */
+const VERTICAL_NAV_DRAWER = 768;
+
+/** The tier of a shell this wide whose navigator is UIStruct's vertical nav (K-73). */
+function verticalNavTier(width: number): NaifShellTier {
+  const tier = naifShellTier(width);
+  return tier === 'drawer' && width > VERTICAL_NAV_DRAWER ? 'mid' : tier;
+}
+
+/** A width in the window's tier, asked of its media queries: under 720, 769, 1080 or 1280, else wide. */
 function viewportWidth(view: Window): number {
-  for (const below of [720, 1080, 1280])
+  for (const below of [720, VERTICAL_NAV_DRAWER + 1, 1080, 1280])
     if (view.matchMedia(`(max-width: ${below - 1}px)`).matches) return below - 1;
   return 1280;
 }
@@ -143,7 +156,8 @@ interface ShellSearch {
  * with no content region standing in it — the app's sidebar and column,
  * each in a wrapper of its own, as UIStruct's shell takes them — is
  * UIStruct's row: under the bar, across every column, side by side; its
- * navigator, wherever it is written, is the drawer under 1080 px (K-70).
+ * navigator, wherever it is written, is the drawer under 1080 px (K-70),
+ * UIStruct's vertical nav from 768 px down (K-73).
  *
  * - The navigator's width is `navWidth` (px; `null` is the default: 280, or
  *   240 between 1080 and 1280 px), dragged on its edge between 220 and 420;
@@ -152,7 +166,8 @@ interface ShellSearch {
  *   (`''` keeps nothing; put the user in the key where people share a
  *   browser).
  * - The tiers (`NaifShellTier`) follow the shell's own width through
- *   container queries. Under 1080 px the navigator is a drawer — a sheet
+ *   container queries. Under 1080 px the navigator is a drawer (UIStruct's
+ *   vertical nav from 768 px down, as UIStruct's was) — a sheet
  *   over a scrim, like the layers of §17; `drawerOpen` is its model. It
  *   stands where its column would, against the bar, the rail (or the
  *   shell's edge) and the foot; its mat is on the one side it lays over
@@ -219,6 +234,7 @@ interface ShellSearch {
     '[class.naif-shell--drawer]': 'drawerOpen()',
     '[class.naif-shell--no-rail]': '!regions().rail',
     '[class.naif-shell--no-nav]': '!regions().nav',
+    '[class.naif-shell--vertical-nav]': 'verticalNav()',
     '[style.--nf-nav-width.px]': 'navWidth()',
     '(keydown)': 'onKeydown($event)',
     '(focusin)': 'onFocusin($event)',
@@ -319,7 +335,10 @@ interface ShellSearch {
       .naif-shell__grid > :is(.naif-taskbar, .naif-footer) {
         grid-area: tasks;
       }
-      .naif-shell--collapsed > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
+      .naif-shell--collapsed
+        > .naif-shell__grid
+        > .naif-shell__body
+        > :is(.naif-shell-nav, .naif-vertical-nav) {
         display: none;
       }
 
@@ -366,13 +385,28 @@ interface ShellSearch {
         clip-path: inset(50%);
       }
 
+      /* The drawer's scrim dims only the content. It is drawn while the
+         drawer is open, and seen where the navigator is a drawer. */
       .naif-shell__scrim {
         display: none;
+        position: absolute;
+        z-index: 1;
+        grid-area: main-start / rail-start / main-end / main-end;
+        inset-block: 0;
+        inset-inline: var(--naif-shell-rail-w) 0;
+        background: var(--nf-overlay-scrim);
       }
 
-      /* 1080–1279: the navigator starts narrower. */
+      /* 1080–1279: the navigator starts narrower. So it does down to 769 px
+         beside UIStruct's vertical nav, which is a drawer only from 768 px
+         down, as UIStruct's was (K-73). */
       @container naif-shell (1080px <= width < 1280px) {
         .naif-shell__grid {
+          --naif-shell-nav-default: var(--nf-shell-nav-mid);
+        }
+      }
+      @container naif-shell (768px < width < 1080px) {
+        .naif-shell--vertical-nav > .naif-shell__grid {
           --naif-shell-nav-default: var(--nf-shell-nav-mid);
         }
       }
@@ -387,10 +421,10 @@ interface ShellSearch {
          (K-65). clip-path has no logical sides: the right to left one is
          below. */
       @container naif-shell (width < 1080px) {
-        .naif-shell__grid {
+        .naif-shell:not(.naif-shell--vertical-nav) > .naif-shell__grid {
           --naif-shell-col: 0px;
         }
-        .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell__grid > .naif-shell__body > .naif-shell-nav {
           display: none;
           position: absolute;
           z-index: 2;
@@ -406,10 +440,47 @@ interface ShellSearch {
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
           clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
         }
-        .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav):dir(rtl) {
+        .naif-shell__grid > .naif-shell__body > .naif-shell-nav:dir(rtl) {
           clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
         }
-        .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > .naif-shell-nav {
+          display: flex;
+        }
+        .naif-shell--drawer:not(.naif-shell--vertical-nav)
+          > .naif-shell__grid
+          > .naif-shell__scrim {
+          display: block;
+        }
+      }
+
+      /* UIStruct's vertical nav is a drawer from 768 px down, as UIStruct's
+         was (max-width: 768px); wider, it is a column beside the content
+         (K-73). As a drawer it stands and looks as the navigator does
+         under 1080 px. */
+      @container naif-shell (width <= 768px) {
+        .naif-shell__grid {
+          --naif-shell-col: 0px;
+        }
+        .naif-shell__grid > .naif-shell__body > .naif-vertical-nav {
+          display: none;
+          position: absolute;
+          z-index: 2;
+          grid-area: main-start / rail-start / main-end / main-end;
+          inset-block: 0;
+          inset-inline-start: var(--naif-shell-rail-w);
+          width: min(
+            var(--nf-nav-width, var(--nf-shell-nav)),
+            100% - var(--naif-shell-rail-w) - var(--nf-overlay-mat)
+          );
+          max-inline-size: var(--naif-drawer-max, none);
+          border-inline-end: 0;
+          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+        }
+        .naif-shell__grid > .naif-shell__body > .naif-vertical-nav:dir(rtl) {
+          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
+        }
+        .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > .naif-vertical-nav {
           display: flex;
         }
         /* In UIStruct's body the navigator is the drawer wherever the app
@@ -442,12 +513,6 @@ interface ShellSearch {
         }
         .naif-shell--drawer > .naif-shell__grid > .naif-shell__scrim {
           display: block;
-          position: absolute;
-          z-index: 1;
-          grid-area: main-start / rail-start / main-end / main-end;
-          inset-block: 0;
-          inset-inline: var(--naif-shell-rail-w) 0;
-          background: var(--nf-overlay-scrim);
         }
       }
 
@@ -477,14 +542,23 @@ interface ShellSearch {
           inset-inline-start: 0;
           width: var(--nf-shell-rail);
         }
-        .naif-shell--no-nav > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
+        .naif-shell--no-nav
+          > .naif-shell__grid
+          > .naif-shell__body
+          > :is(.naif-shell-rail, .naif-rail) {
           box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
           clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
         }
-        .naif-shell--no-nav > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
+        .naif-shell--no-nav
+          > .naif-shell__grid
+          > .naif-shell__body
+          > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
           clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
         }
-        .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-rail, .naif-rail) {
+        .naif-shell--drawer
+          > .naif-shell__grid
+          > .naif-shell__body
+          > :is(.naif-shell-rail, .naif-rail) {
           display: flex;
         }
         .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
@@ -494,7 +568,10 @@ interface ShellSearch {
             100% - var(--nf-shell-rail) - var(--nf-overlay-mat)
           );
         }
-        .naif-shell--no-rail > .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav) {
+        .naif-shell--no-rail
+          > .naif-shell__grid
+          > .naif-shell__body
+          > :is(.naif-shell-nav, .naif-vertical-nav) {
           inset-inline-start: 0;
           width: min(var(--nf-nav-width, var(--nf-shell-nav)), 100% - var(--nf-overlay-mat));
         }
@@ -512,7 +589,12 @@ interface ShellSearch {
           border: 1px solid ButtonText;
         }
         @container naif-shell (width < 1080px) {
-          .naif-shell__grid > .naif-shell__body > :is(.naif-shell-nav, .naif-vertical-nav),
+          .naif-shell__grid > .naif-shell__body > .naif-shell-nav {
+            border: 1px solid CanvasText;
+          }
+        }
+        @container naif-shell (width <= 768px) {
+          .naif-shell__grid > .naif-shell__body > .naif-vertical-nav,
           .naif-shell__grid
             > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
             .naif-vertical-nav {
@@ -543,7 +625,7 @@ export class NaifShell implements OnInit {
   readonly navWidth = model<number | null>(null);
   /** The navigator is taken away (width 0); the rail's views bring it back. */
   readonly navCollapsed = model(false);
-  /** Under 1080 px: the navigator's drawer is open. */
+  /** Under 1080 px (UIStruct's vertical nav: 768 and under): the navigator's drawer is open. */
   readonly drawerOpen = model(false);
   /**
    * Where width and collapse are remembered in `localStorage`; `''`
@@ -565,10 +647,12 @@ export class NaifShell implements OnInit {
   private readonly service = inject(NaifShellService);
 
   private readonly measured = signal<NaifShellTier | null>(null);
+  /** The width the tier was last measured at (px). */
+  private measuredWidth: number | null = null;
   /** The tier of the shell's width now; `wide` until it is measured. */
   readonly tier = computed<NaifShellTier>(() => this.measured() ?? 'wide');
   /**
-   * Under 1080 px, where the navigator is a drawer.
+   * Under 1080 px (768 and under for UIStruct's vertical nav), where the navigator is a drawer.
    * @internal
    */
   readonly drawerTier = computed(() => this.tier() === 'drawer' || this.tier() === 'narrow');
@@ -588,6 +672,10 @@ export class NaifShell implements OnInit {
   );
 
   protected readonly regions = signal<Partial<Record<NaifShellRegion, HTMLElement>>>({});
+  /** The navigator is UIStruct's vertical nav, a drawer only from 768 px down (K-73). */
+  protected readonly verticalNav = computed(
+    () => this.regions().nav?.localName === 'naif-vertical-nav',
+  );
   protected readonly mainId = computed(() => this.regions().main?.id ?? '');
   /** Where the skip link goes: `skipLinkTarget`, else the content region. */
   protected readonly skipTarget = computed(() => this.skipLinkTarget() || this.mainId());
@@ -642,7 +730,9 @@ export class NaifShell implements OnInit {
     // it takes the content's place, look and id, and is inert under the drawer.
     afterNextRender(() => {
       if (this.regions().main) return;
-      const main = this.host.querySelector<HTMLElement>(':scope > .naif-shell__grid > .naif-shell__body > main');
+      const main = this.host.querySelector<HTMLElement>(
+        ':scope > .naif-shell__grid > .naif-shell__body > main',
+      );
       if (!main) return;
       main.classList.add('naif-shell__content');
       if (!main.id) main.id = `naif-shell-main-${NaifShell.mains++}`;
@@ -693,6 +783,24 @@ export class NaifShell implements OnInit {
     };
     this.doc.addEventListener('keydown', onF6);
     this.destroyRef.onDestroy(() => this.doc.removeEventListener('keydown', onF6));
+
+    // A navigator that comes or goes may move the drawer's breakpoint.
+    effect(() => {
+      this.verticalNav();
+      untracked(() => {
+        if (this.measuredWidth !== null) this.measureTier(this.measuredWidth);
+      });
+    });
+
+    // The drawer closed by its flag alone (UIStruct's mobileNavOpen.set(false))
+    // with the focus in it: the focus lands as when an object is chosen,
+    // never on <body>. Where it is already somewhere seen, it stays.
+    let wasOpen = false;
+    effect(() => {
+      const open = this.drawerOpen();
+      if (wasOpen && !open && untracked(this.drawerTier)) untracked(() => this.landAfterDrawer());
+      wasOpen = open;
+    });
 
     // The tier follows the shell's own width.
     afterNextRender(() => {
@@ -789,8 +897,9 @@ export class NaifShell implements OnInit {
    * @internal
    */
   measureTier(width: number): void {
+    this.measuredWidth = width;
     const was = this.measured();
-    const now = naifShellTier(width);
+    const now = untracked(this.verticalNav) ? verticalNavTier(width) : naifShellTier(width);
     if (was === now) return;
     const nav = this.regions().nav;
     const active = this.doc.activeElement;
@@ -804,7 +913,7 @@ export class NaifShell implements OnInit {
     }
     // The navigator went away under the focus (the window narrowed, 200%
     // zoom): the focus goes to the content, never to <body>.
-    if (held && !this.navShown()) this.landAfterRender(['main']);
+    if (held && !this.navShown()) this.landAfterDrawer();
   }
 
   /**
@@ -882,7 +991,7 @@ export class NaifShell implements OnInit {
     this.drawerOpen.set(false);
     if (!returnFocus && !inside) return;
     if (back?.isConnected && !this.drawerHolds(back)) back.focus();
-    else this.landAfterRender(['main']);
+    else this.landAfterDrawer();
   }
 
   toggleDrawer(from?: HTMLElement | null): void {
@@ -899,7 +1008,7 @@ export class NaifShell implements OnInit {
     this.opener = null;
     this.drawerOpen.set(false);
     // The content is inert until the drawer is drawn closed.
-    this.landAfterRender(['main']);
+    this.landAfterDrawer();
   }
 
   /** Focus the search (`[naifShellSearch]`), as Ctrl K does. */
@@ -1025,6 +1134,51 @@ export class NaifShell implements OnInit {
     const step = back ? list.length - 1 : 1;
     const next = at < 0 ? (back ? list.length - 1 : 0) : (at + step) % list.length;
     this.focusRegion(list[next]);
+  }
+
+  /**
+   * Once the drawer is drawn closed, focus that was in it, or fell to
+   * <body>, goes to the content, where the chosen object now is: the
+   * content region, else the page's own `<main>` in UIStruct's body (K-70),
+   * else the button that opens the drawer (☰). Focus that is somewhere
+   * seen stays there (K-73).
+   */
+  private landAfterDrawer(): void {
+    afterNextRender(
+      () => {
+        if (!this.focusFell()) return;
+        const { main } = this.regions();
+        if (main && this.reachable('main', main)) {
+          this.focusRegion('main', false);
+          return;
+        }
+        const own = Array.from(
+          this.host.querySelectorAll<HTMLElement>(
+            ':scope > .naif-shell__grid > .naif-shell__body main',
+          ),
+        ).find((el) => !this.regions().nav?.contains(el) && shown(el));
+        if (own) {
+          if (!own.hasAttribute('tabindex')) own.setAttribute('tabindex', '-1');
+          own.focus();
+          return;
+        }
+        const toggle =
+          this.service.drawerToggle ??
+          this.host.querySelector<HTMLElement>('.naif-header__toggle, .naif-shell-bar__menu');
+        if (toggle?.isConnected && shown(toggle)) toggle.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** The focus is nowhere seen: on <body>, or in the navigator or rail the closed drawer hides. */
+  private focusFell(): boolean {
+    const active = this.doc.activeElement;
+    if (!active || active === this.doc.body || active === this.doc.documentElement) return true;
+    const { nav, rail } = this.regions();
+    if (nav?.contains(active)) return !this.navShown();
+    if (rail?.contains(active) && this.tier() === 'narrow') return !this.drawerOpen();
+    return active instanceof HTMLElement && !shown(active);
   }
 
   /** Once the shell is drawn anew, focus the first of these regions that is there. */

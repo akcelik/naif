@@ -11,7 +11,7 @@ import {
 } from './frame';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifStateRibbon } from '@akcelik/naif/state-ribbon';
-import { NaifShell, NaifShellService } from './shell';
+import { NaifShell, NaifShellService, naifShellTier } from './shell';
 
 /** UIStruct's frame, written as UIStruct writes it. */
 @Component({
@@ -88,7 +88,7 @@ describe('UIStruct’s frame in the Naif shell', () => {
   it('the header’s toggle opens the drawer the service shares; closeNav closes it', () => {
     const { q, render, host, fixture } = setup();
     const shell = host.shell();
-    shell.measureTier(900);
+    shell.measureTier(760);
     render();
     const toggle = q<HTMLButtonElement>('.naif-header__toggle');
     expect(toggle.getAttribute('aria-label')).toBe('Toggle navigation');
@@ -217,7 +217,7 @@ describe('the shell’s slots (UIStruct’s)', () => {
       'naif-footer',
     ]);
     const shell = fixture.componentInstance.shell();
-    shell.measureTier(900);
+    shell.measureTier(760);
     shell.openDrawer();
     fixture.detectChanges();
     expect(order(), 'the scrim is the shell’s, before the body, outside the drawer').toEqual([
@@ -331,10 +331,146 @@ describe('UIStruct’s body in the Naif shell (K-70)', () => {
     expect(shell.region('main')).toBeUndefined();
     expect(el.querySelector('.naif-shell__skip')?.getAttribute('href')).toBe('#page');
     expect(shell.region('nav')).toBe(el.querySelector('naif-vertical-nav'));
-    shell.measureTier(900);
+    shell.measureTier(760);
     shell.openDrawer();
     fixture.detectChanges();
     expect(el.querySelector('naif-shell')!.classList).toContain('naif-shell--drawer');
+  });
+});
+
+@Component({ template: '' })
+class Blank {}
+
+/** UIStruct's body with the rail's links in the vertical nav, and the page's main in its column. */
+@Component({
+  imports: [NaifShell, NaifHeader, NaifVerticalNav, NaifRail],
+  template: `<naif-shell skipLinkTarget="page" storageKey="">
+    <naif-header>Console</naif-header>
+    <div class="sidebar">
+      <naif-vertical-nav><naif-rail [items]="items" /></naif-vertical-nav>
+    </div>
+    <div class="column">
+      @if (withMain()) {
+        <main>Page</main>
+      } @else {
+        <div id="page">Page</div>
+      }
+    </div>
+  </naif-shell>`,
+})
+class RoutedBody {
+  readonly shell = viewChild.required(NaifShell);
+  readonly withMain = signal(true);
+  items: NaifRailItem[] = [
+    { id: 'hosts', label: 'Hosts', icon: 'host', routerLink: '/hosts' },
+    { id: 'vms', label: 'Virtual machines', icon: 'vm', routerLink: '/vms' },
+  ];
+}
+
+describe('UIStruct’s breakpoint and the focus after the drawer (K-73)', () => {
+  /** The rules of a component's sheet inside one container query. */
+  const query = (marker: string, condition: string): string => {
+    const sheet = [...document.querySelectorAll('style')]
+      .map((st) => st.textContent ?? '')
+      .find((css) => css.includes(marker))!;
+    const blocks = sheet.split('@container naif-shell ').slice(1);
+    return blocks
+      .filter((b) => b.startsWith(`(${condition})`))
+      .map((b) => b.slice(0, b.search(/\n\s*@|$/)))
+      .join('\n');
+  };
+
+  it('is a column down to 769 px and a drawer from 768, as UIStruct’s vertical nav was', () => {
+    const { fixture, host, render, q } = setup();
+    const shell = host.shell();
+    expect(fixture.nativeElement.querySelector('naif-shell').classList).toContain(
+      'naif-shell--vertical-nav',
+    );
+    shell.measureTier(1024);
+    render();
+    expect(shell.tier(), 'beside the content, where UIStruct drew it').toBe('mid');
+    expect(shell.drawerTier()).toBe(false);
+    shell.measureTier(769);
+    expect(shell.tier()).toBe('mid');
+    shell.measureTier(768);
+    expect(shell.tier(), 'UIStruct’s (max-width: 768px)').toBe('drawer');
+    shell.measureTier(700);
+    expect(shell.tier()).toBe('narrow');
+    expect(naifShellTier(1024), 'Naif’s own navigator keeps spec §18').toBe('drawer');
+    expect(q('naif-vertical-nav')).toBeTruthy();
+
+    const naif = query('.naif-shell__scrim', 'width < 1080px');
+    expect(naif).toContain('.naif-shell-nav');
+    expect(naif, 'not the vertical nav under 1080').not.toContain('.naif-vertical-nav');
+    expect(naif).toContain('.naif-shell:not(.naif-shell--vertical-nav) > .naif-shell__grid');
+    expect(query('.naif-shell__scrim', 'width <= 768px')).toContain('.naif-vertical-nav');
+    expect(query('.naif-header__toggle', 'width <= 768px')).toContain('.naif-header__toggle');
+    expect(query('.naif-header__toggle', 'width < 1080px')).toContain(
+      ':not(.naif-shell--vertical-nav)',
+    );
+    expect(query('.naif-vertical-nav__close', 'width <= 768px')).toContain(
+      '.naif-vertical-nav__close',
+    );
+  });
+
+  async function routed(withMain = true) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'hosts', component: Blank },
+          { path: 'vms', component: Blank },
+        ]),
+      ],
+    });
+    const fixture = TestBed.createComponent(RoutedBody);
+    fixture.componentInstance.withMain.set(withMain);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const shell = fixture.componentInstance.shell();
+    shell.measureTier(760);
+    const toggle = el.querySelector<HTMLButtonElement>('.naif-header__toggle')!;
+    toggle.focus();
+    toggle.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(shell.drawerOpen()).toBe(true);
+    const link = el.querySelector<HTMLAnchorElement>('naif-vertical-nav a[href="/vms"]')!;
+    link.focus();
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      TestBed.tick();
+    };
+    return { fixture, el, shell, toggle, link, settle };
+  }
+
+  it('choosing a destination in the drawer puts the focus on the page’s main, not on <body>', async () => {
+    const { el, shell, link, settle } = await routed();
+    link.click();
+    await settle();
+    expect(shell.drawerOpen()).toBe(false);
+    const main = el.querySelector('main')!;
+    expect(document.activeElement, 'where the chosen page now is').toBe(main);
+    expect(main.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('with no main in the page, the focus goes back to the ☰', async () => {
+    const { shell, toggle, link, settle } = await routed(false);
+    link.click();
+    await settle();
+    expect(shell.drawerOpen()).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it('closed by UIStruct’s flag alone, the drawer leaves the focus on the page’s main', async () => {
+    const { fixture, el, settle } = await routed();
+    const service = fixture.debugElement
+      .query((d) => d.name === 'naif-vertical-nav')
+      .injector.get(NaifShellService);
+    service.mobileNavOpen.set(false);
+    await settle();
+    expect(document.activeElement).toBe(el.querySelector('main'));
   });
 });
 

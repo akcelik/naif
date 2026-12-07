@@ -57,8 +57,10 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
  * - Under 720 px the side comes first with its brand and words, the picture
  *   goes, and the form follows.
  *
- * It fills its container, as the shell does: give that a height (`100vh`).
- * Write `main` round the form unless the page already has one.
+ * It fills at least the window (`100vh`, the dynamic viewport where there is
+ * one), as UIStruct's did, whatever height its container has; a page that
+ * draws it in a smaller frame gives it that frame's height itself. Write
+ * `main` round the form unless the page already has one.
  */
 @Component({
   selector: 'naif-login',
@@ -126,12 +128,17 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
     `
       /* The page is the ground; the form stands on a column of sheet at the
          end, closed by a line-frame, as the shell's regions are. No picture
-         of the library's own: no glow, no gradient, nothing that moves. */
+         of the library's own: no glow, no gradient, nothing that moves.
+         The one screen with nothing else on it fills at least the window,
+         as UIStruct's did, whatever height the page gave its container:
+         the dynamic viewport where there is one, so a phone's toolbar does
+         not push the form's foot off the screen. */
       .naif-login {
         container: naif-login / inline-size;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        min-height: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
         background: var(--nf-surface-ground);
         color: var(--nf-text-primary);
       }

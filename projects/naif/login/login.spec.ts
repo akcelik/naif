@@ -76,6 +76,20 @@ describe('NaifLogin', () => {
     expect(q('.naif-login__frame')!.style.maxWidth).toBe('880px');
   });
 
+  it('fills at least the window in every layout, whatever its container’s height (UIStruct)', () => {
+    setup(Full);
+    const css = [...document.querySelectorAll('style')]
+      .map((s) => s.textContent ?? '')
+      .find((t) => t.includes('.naif-login__frame'))!
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const host = /(?:^| )\.naif-login \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(host, 'the window, and the dynamic viewport where there is one').toContain(
+      'min-height: 100vh; min-height: 100dvh;',
+    );
+    expect(host).not.toContain('min-height: 100%');
+  });
+
   it('center, the default, is one column for what is written inside', () => {
     const { q, el } = setup(Bare);
     expect(el.querySelector('naif-login')!.classList).toContain('naif-login--center');
