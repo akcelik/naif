@@ -501,7 +501,7 @@ export declare class NaifCascadeColumn {
     readonly focusOnOpen: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly id: import("@angular/core").InputSignal<string>;
     readonly ariaLabelledby: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly closed: import("@angular/core").OutputEmitterRef<void>;
     readonly close: import("@angular/core").OutputEmitterRef<void>;
@@ -520,8 +520,8 @@ export declare class NaifCascadeColumn {
   input inline
 export declare class NaifCascadeSelect extends NaifFieldControl implements ControlValueAccessor, NaifCascadeHost {
     readonly options: import("@angular/core").InputSignal<readonly NaifCascadeOption[]>;
-    readonly placeholder: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly compareWith: import("@angular/core").InputSignal<(a: unknown, b: unknown) => boolean>;
@@ -873,7 +873,7 @@ export declare class NaifChart {
     readonly yTicks: import("@angular/core").InputSignal<number>;
     readonly axisFormat: import("@angular/core").InputSignal<((v: number) => string) | null>;
     readonly thresholds: import("@angular/core").InputSignal<NaifChartThreshold[]>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly agoFormat: import("@angular/core").InputSignal<((seconds: number) => string) | null>;
     readonly valueFormat: import("@angular/core").InputSignal<((v: number) => string) | null>;
     readonly annotations: import("@angular/core").InputSignal<NaifChartAnnotation[]>;
@@ -883,9 +883,9 @@ export declare class NaifChart {
     readonly stacked: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly scale: import("@angular/core").InputSignal<"linear" | "log">;
     readonly times: import("@angular/core").InputSignal<(number | Date)[] | null>;
-    readonly gapText: import("@angular/core").InputSignal<string>;
+    readonly gapText: import("@angular/core").InputSignal<string | undefined>;
     readonly resetLabel: import("@angular/core").InputSignal<string>;
-    readonly nowLabel: import("@angular/core").InputSignal<string>;
+    readonly nowLabel: import("@angular/core").InputSignal<string | undefined>;
     readonly summaryFormat: import("@angular/core").InputSignal<((info: NaifChartSummaryInfo) => string) | null>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly hoverIndex: import("@angular/core").OutputEmitterRef<number | null>;
@@ -1438,10 +1438,10 @@ interface NaifOptionRow<T> {
 export declare class NaifSelect<T = unknown> extends NaifFieldControl implements ControlValueAccessor {
     readonly options: import("@angular/core").InputSignal<readonly NaifOption<T>[]>;
     readonly value: import("@angular/core").ModelSignal<T | null>;
-    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<string | null>;
     readonly listLabel: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
     readonly compareWith: import("@angular/core").InputSignal<(a: T, b: T) => boolean>;
@@ -1484,7 +1484,7 @@ export declare class NaifCombobox<T = unknown> extends NaifFieldControl implemen
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly multiple: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly removeLabel: import("@angular/core").InputSignal<string>;
     readonly allowCustomValue: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -1558,12 +1558,12 @@ export declare class NaifCommandPalette {
     readonly open: import("@angular/core").ModelSignal<boolean>;
     readonly hotkey: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly placeholder: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly maxResults: import("@angular/core").InputSignal<number>;
     readonly filter: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly sectionOrder: import("@angular/core").InputSignal<readonly string[]>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly loadingText: import("@angular/core").InputSignal<string>;
+    readonly loadingText: import("@angular/core").InputSignal<string | undefined>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly select: import("@angular/core").OutputEmitterRef<NaifCommandItem>;
     readonly picked: import("@angular/core").OutputEmitterRef<NaifCommandItem>;
@@ -2162,7 +2162,7 @@ export declare class NaifDatagrid<T = any> {
     readonly singleLine: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly flush: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly toolbarSize: import("@angular/core").InputSignal<"lg" | "md" | "sm" | undefined>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | null | undefined>;
     readonly verticalAlign: import("@angular/core").InputSignal<"middle" | "top">;
     readonly sortMark: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly rowStatus: import("@angular/core").InputSignal<((row: T) => NaifDatagridStatus | null | undefined) | null>;
@@ -2264,7 +2264,7 @@ export declare class NaifDatagrid<T = any> {
   input inline
 export declare class NaifDatepicker extends NaifFieldControl implements ControlValueAccessor {
     readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
-    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
     readonly monthNames: import("@angular/core").InputSignal<readonly string[] | null>;
     readonly weekdayNames: import("@angular/core").InputSignal<readonly string[] | null>;
     readonly weekdayNamesFull: import("@angular/core").InputSignal<readonly string[] | null>;
@@ -2306,7 +2306,7 @@ export declare class NaifDatepicker extends NaifFieldControl implements ControlV
   input inline
 export declare class NaifDatetimePicker extends NaifFieldControl implements ControlValueAccessor {
     readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
-    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
     readonly minuteStep: import("@angular/core").InputSignal<number>;
     readonly monthNames: import("@angular/core").InputSignal<readonly string[] | null>;
     readonly weekdayNames: import("@angular/core").InputSignal<readonly string[] | null>;
@@ -2481,8 +2481,8 @@ export declare class NaifDiff {
     readonly context: import("@angular/core").InputSignal<number>;
     readonly title: import("@angular/core").InputSignal<string>;
     readonly language: import("@angular/core").InputSignal<string>;
-    readonly beforeLabel: import("@angular/core").InputSignal<string>;
-    readonly afterLabel: import("@angular/core").InputSignal<string>;
+    readonly beforeLabel: import("@angular/core").InputSignal<string | undefined>;
+    readonly afterLabel: import("@angular/core").InputSignal<string | undefined>;
     readonly copyable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly copyAfterLabel: import("@angular/core").InputSignal<string>;
     readonly unchangedLabel: import("@angular/core").InputSignal<string>;
@@ -3223,7 +3223,7 @@ export declare class NaifHeatmap {
     readonly valueFormat: import("@angular/core").InputSignal<((value: number, row: string, col: string) => string) | null>;
     readonly thresholds: import("@angular/core").InputSignal<NaifThresholds | null>;
     readonly status: import("@angular/core").InputSignal<NaifHeatmapStatus>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly ariaLabel: import("@angular/core").InputSignal<string>;
     readonly summaryFormat: import("@angular/core").InputSignal<((info: NaifHeatmapSummaryInfo) => string) | null>;
     readonly cellHeight: import("@angular/core").InputSignal<number>;
@@ -3290,7 +3290,7 @@ export declare class NaifHotkeysService implements OnDestroy {
 export declare class NaifHotkeysHelp {
     readonly open: import("@angular/core").ModelSignal<boolean>;
     readonly title: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly closeLabel: import("@angular/core").InputSignal<string>;
     readonly inline: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     constructor();
@@ -3662,7 +3662,7 @@ export declare class NaifIcon {
   output editingChange (editing)
 export declare class NaifInlineEdit implements ControlValueAccessor {
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
     readonly editLabel: import("@angular/core").InputSignal<string>;
     readonly announcement: import("@angular/core").InputSignal<((value: string) => string) | null>;
     readonly editing: import("@angular/core").ModelSignal<boolean>;
@@ -4026,10 +4026,10 @@ export declare class NaifLogViewer {
     readonly title: import("@angular/core").InputSignal<string>;
     readonly followLabel: import("@angular/core").InputSignal<string>;
     readonly wrapLabel: import("@angular/core").InputSignal<string>;
-    readonly wrapLimitNote: import("@angular/core").InputSignal<string>;
+    readonly wrapLimitNote: import("@angular/core").InputSignal<string | undefined>;
     readonly linesLabel: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
-    readonly emptyLabel: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
+    readonly emptyLabel: import("@angular/core").InputSignal<string | undefined>;
     constructor();
 }
 ```
@@ -4312,7 +4312,7 @@ export interface NaifProgressSegment {
   input surface
 export declare class NaifProgress {
     readonly value: import("@angular/core").InputSignal<number | null | undefined>;
-    readonly unreadText: import("@angular/core").InputSignal<string>;
+    readonly unreadText: import("@angular/core").InputSignal<string | undefined>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly status: import("@angular/core").InputSignal<NaifProgressStatus>;
     readonly visibleLabel: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -4520,7 +4520,7 @@ export declare class NaifNotificationCenter {
     readonly title: import("@angular/core").InputSignal<string>;
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly markAllReadLabel: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly maxItems: import("@angular/core").InputSignal<number>;
     readonly bellLabelFormat: import("@angular/core").InputSignal<((unread: number) => string) | null>;
     readonly timeFormat: import("@angular/core").InputSignal<((timestamp: number) => string) | null>;
@@ -4802,7 +4802,7 @@ export declare class NaifPassword extends NaifFieldControl implements ControlVal
     readonly showLabel: import("@angular/core").InputSignal<string>;
     readonly hideLabel: import("@angular/core").InputSignal<string>;
     readonly autocomplete: import("@angular/core").InputSignal<string>;
-    readonly capsLockText: import("@angular/core").InputSignal<string>;
+    readonly capsLockText: import("@angular/core").InputSignal<string | undefined>;
     readonly capsLock: import("@angular/core").OutputEmitterRef<boolean>;
     readonly value: import("@angular/core").WritableSignal<string>;
     readonly revealed: import("@angular/core").WritableSignal<boolean>;
@@ -6107,7 +6107,7 @@ export declare class NaifStatusMatrix {
     readonly defaultState: import("@angular/core").InputSignal<NaifMatrixState>;
     readonly rowHeading: import("@angular/core").InputSignal<string>;
     readonly label: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly rollup: import("@angular/core").InputSignal<NaifMatrixRollup>;
     readonly rollupLabel: import("@angular/core").InputSignal<string>;
     readonly rowIds: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
@@ -6205,7 +6205,7 @@ export declare class NaifTable {
     readonly rows: import("@angular/core").InputSignal<NaifRow[]>;
     readonly striped: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly hover: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly label: import("@angular/core").InputSignal<string>;
     readonly rowState: import("@angular/core").InputSignal<((row: NaifRow, index: number) => string | null) | null>;
@@ -6972,8 +6972,8 @@ export declare class NaifTransfer {
     readonly sourceLabel: import("@angular/core").InputSignal<string>;
     readonly targetLabel: import("@angular/core").InputSignal<string>;
     readonly searchPlaceholder: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
-    readonly emptyLabel: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
+    readonly emptyLabel: import("@angular/core").InputSignal<string | undefined>;
     readonly assignLabel: import("@angular/core").InputSignal<string>;
     readonly unassignLabel: import("@angular/core").InputSignal<string>;
     readonly noun: import("@angular/core").InputSignal<string>;
@@ -7000,9 +7000,9 @@ export declare class NaifTransfer {
 export declare class NaifTreeSelect extends NaifFieldControl implements ControlValueAccessor {
     readonly size: import("@angular/core").InputSignal<NaifControlSize | undefined>;
     readonly nodes: import("@angular/core").InputSignal<readonly NaifTreeNodeData[]>;
-    readonly placeholder: import("@angular/core").InputSignal<string>;
+    readonly placeholder: import("@angular/core").InputSignal<string | undefined>;
     readonly clearable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
     readonly clearLabel: import("@angular/core").InputSignal<string>;
     readonly disabled: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly disabledReason: import("@angular/core").InputSignal<string>;
@@ -7093,6 +7093,7 @@ export interface NaifTreeEntry {
 export interface NaifTreeIndex {
     readonly roots: readonly NaifTreeNodeData[];
     readonly entries: ReadonlyMap<NaifTreeId, NaifTreeEntry>;
+    readonly keys: ReadonlyMap<NaifTreeNodeData, NaifTreeId>;
     readonly duplicates: readonly NaifTreeId[];
     readonly expanded: ReadonlySet<NaifTreeId>;
     readonly active: NaifTreeId | null;
@@ -7173,6 +7174,8 @@ interface Drawn {
     mono: boolean;
     icon: string | null;
     receded: boolean;
+    cut: 'unreachable' | 'orphaned' | null;
+    stopped: boolean;
     mode: 'maintenance' | 'entering' | null;
     tag: {
         label: string;
@@ -7584,8 +7587,8 @@ export declare class NaifWiring {
     readonly links: import("@angular/core").InputSignal<readonly NaifWiringLink[]>;
     readonly columns: import("@angular/core").InputSignal<readonly string[] | null>;
     readonly label: import("@angular/core").InputSignal<string>;
-    readonly emptyText: import("@angular/core").InputSignal<string>;
-    readonly unlinkedText: import("@angular/core").InputSignal<string>;
+    readonly emptyText: import("@angular/core").InputSignal<string | undefined>;
+    readonly unlinkedText: import("@angular/core").InputSignal<string | undefined>;
     readonly navigable: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly isolate: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly selected: import("@angular/core").ModelSignal<string | null>;

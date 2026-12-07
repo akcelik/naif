@@ -5,6 +5,104 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+A UIStruct application was tried again, and deeply, on 1.4.0: every
+behaviour it relies on had to be the same in Naif, or better. What broke
+it, or fell short, is closed here (K-73).
+
+### Added
+
+- **Tree:** `NaifTreeIndex.keys` gives each node's key as the tree uses
+  it: its id, else its label, or its path where an id-less label repeats.
+- **Chart:** in development, a chart given more than four series warns
+  once and points at `naif-small-multiples` (§20); so does a donut with
+  more than four slices and no status.
+
+### Changed
+
+- **Empty words say nothing:** an empty string a page gives to a content
+  text means "say nothing", as in UIStruct; left unset, the text keeps
+  Naif's words. This covers `emptyText` (datagrid, wiring, select,
+  combobox, cascade-select, tree-select, hotkeys, table, heatmap,
+  notification center, status matrix, chart, log viewer, transfer,
+  command palette), `unlinkedText`, `placeholder` (select, cascade-select,
+  tree-select, datepickers, inline edit), `gapText`, `nowLabel`,
+  `loadingText`, `wrapLimitNote`, `emptyLabel`, `capsLockText`,
+  `unreadText`, and the diff's labels. These inputs are typed
+  `string | undefined` now (the datagrid's `emptyText`
+  `string | null | undefined`); a template binding is unaffected. Text
+  that names a control or a button keeps its default. A datagrid column's
+  `emptyText: ''` leaves the cell blank.
+- **Retry:** drawn only when `retryable` and someone listens to `(retry)`
+  — empty state, datagrid, tree, time series, bar ranking, small
+  multiples. A Retry nobody heard did nothing.
+- **Datagrid:** thousands are grouped only in `numeric` columns; a VLAN,
+  a PID or a revision is written as given.
+- **Tree:** an unreachable node's glyph is cut by a 1 px line (dashed when
+  orphaned), an off or suspended node carries the off ring on its glyph,
+  and a stale one only steps its name back: the three no longer look
+  alike.
+- **Tree:** under `stale`, a failed refresh, or a node's stale or
+  unreachable reach, the last known watch and critical marks stay, with a
+  closed branch's ring and count; only a healthy mark becomes the unknown
+  ring (it was every mark).
+- **Dropdown:** one opened from an element follows it while the page
+  scrolls and closes once it leaves view; a point menu and the menu
+  service's menus still close on scroll.
+- **Menu item:** a hint, shortcut or disabled reason that does not fit
+  beside the name goes under it; the name is never cut, and nothing is
+  drawn past the menu.
+- **Modal:** its sizing has no weight (`:where`) and the width is a
+  `max-width`, so a page rule with one class widens the dialog or fixes
+  its height, as in UIStruct. The K-72 widths are unchanged.
+- **Toast:** while a modal, confirm, drawer or command palette is open,
+  the toast stack moves inside it, so it can be pressed and reached with
+  Tab; it goes back when the layer closes.
+- **Shell:** with `naif-vertical-nav`, the navigation stays a column down
+  to 769 px and becomes a drawer at 768 px, as in UIStruct; Naif's own
+  navigator keeps 1080 px.
+- **Login:** fills at least the window (`100vh`, `100dvh`) in every
+  layout.
+- **Theme (UIStruct):** `--chart-1…8` are the inks the series are drawn
+  with: 1–3 the text tones, 4 the control line, 5–8 repeat 1–4. A legend
+  and a donut read `chart-N` as that ink.
+- **Alert:** draws a LABEL only when `label` is given, as UIStruct's did;
+  warning and critical still say their status to screen readers. It wrote
+  "ADVISORY" before every warning and critical notice.
+- **Meter, progress:** an unread value (`null`) is a 1 px dashed track,
+  said as "Not read", not an empty bar that reads as 0 %.
+- **Segmented, radio:** the native group name is the instance's own
+  (`<name>-<n>`), so two groups with the same `name` no longer interfere.
+
+### Fixed
+
+- **Modal:** a page's capture guard on `.naif-modal__overlay` keeps a
+  dismissible modal open again: a press on the scrim is sent to the
+  overlay, as UIStruct's click was. Pressing a nested modal's fallback
+  scrim no longer closes the outer one.
+- **Datagrid:** `maxHeight: 'fill'` follows the window, its pane and a
+  band inserted above it, and counts the flex or grid gap.
+- **Datagrid:** Esc anywhere in the grid closes the detail pane and
+  returns focus to its row; an inner layer's, a used key's and a search
+  field's Esc are left alone.
+- **Datagrid:** a select column shows a matching option's label when its
+  value is `''` or `null`, not "—".
+- **Datagrid:** while the order is held, a new row goes where the fresh
+  order puts it, not after every held row.
+- **Tree:** id-less nodes that share a label no longer vanish with their
+  subtree; and an open context menu follows its source.
+- **Select, combobox, cascade-select:** an option whose value is `null`
+  ("None") shows as chosen while the value is empty, not the placeholder.
+- **Segmented, radio group:** a page's `aria-label` and
+  `aria-labelledby` survive; `aria-describedby` joins the page's.
+- **Card:** a status card without a header keeps its status: a dot in the
+  leading gutter, and its word.
+- **Timeline:** each item says its status with its title ("Root CA,
+  done").
+- **Shell:** after choosing a destination in the drawer, focus lands on
+  the content, its `<main>` or the ☰ toggle, never on `<body>`.
+
 ## 1.4.0 — 2026-12-07
 
 A UIStruct application was moved to 1.3.1 by its prefix alone and its own

@@ -1512,3 +1512,54 @@ UIStruct üzerine yazılmış uygulama, geçişe başlamadan önce önek değiş
 - **Geçiş belgesi §6:** testlerin takıldığı üç fark eklendi: kapalı akordeon ve popover içeriği sayfada `hidden` durur; atlanan sihirbaz adımı gizli bir sözle okunur; `[pane]` açıkken satırın ilk hücresi detay hücresidir. §2'deki `xl` satırı kalktı, chromeless satırı yeni genişliği yazar.
 - **Görünüş:** `xl` ve chromeless pencereler genişler; ağacın kapalı dalında halkanın yanına bir sayı gelir; `singleLine` tabloda uzun hücre kesilir.
 - **Denendi:** tablo, tema, arama kutusu, pencere ve ağaç için birim testleri; Chrome'da `singleLine` (240 px'lik kolon 240'ta, verilmemiş kolon 360'ta kesilir, 600 px'lik kâğıtta tablo yana kaymaz; sürüklenen kolonla kesim yer değiştirir; tooltip imleçte ve klavyede; sağdan sola); kütüphanenin bütün testleri; Chrome'da pencere genişlikleri (1440 px'te 440 · 640 · 880 · 1080, chromeless 1080, özetle 1300; 1100 px'te 1060) ve ağaç sayısının yeri; vitrin `npm run verify`.
+
+**K-73 — Tam uyumdan fazlası.** (K-61'in sürmesi; spec §17'nin kaydırma satırını dropdown için değiştirir, K-71'in bayat ağaç kuralını ve K-70'in çekmece eşiğini vertical nav'lı kabukta değiştirir)
+UIStruct üzerine yazılmış uygulama 1.4.0'la yeniden ve derinlemesine denendi. Ölçüt "uygulamanın dayandığı her davranış Naif'te aynı ya da daha iyi" oldu. Testlerin göremediği bozan farklar ve eksikler kaynakta doğrulandı; hepsi burada kapanır.
+- **Bir kural: sayfanın verdiği boş dize susar.**
+  - UIStruct'ta `emptyText=""`, `unlinkedText=""`, `placeholder=""` "hiçbir şey söyleme" demekti. Naif boş dizeyi verilmemiş sayıp kendi sözünü yazıyordu ("No rows…", "not wired").
+  - Artık verilmeyen metin Naif'in sözünü alır, boş dize susar. Tablo boş durumun yerini korur ama bir şey çizmez ve söylemez. Kolonun `emptyText: ''`'i hücreyi boş bırakır.
+  - Bir öğenin adı ya da düğme etiketi olan metinler varsayılanını korur (`resetLabel`, `searchPlaceholder`, `dropLabel` …), öğe adsız kalmasın. Komut paletinde boş `loadingText` yükleme çizgisini tek başına bırakır; boş `placeholder`'lı satır içi düzenlemenin düğmesi `editLabel` adını taşır.
+  - Bu metin girdilerinin türü `string | undefined` olur. Şablondan bağlayan sayfa için bir şey değişmez.
+- **Retry yalnız biri dinliyorsa çizilir.**
+  - UIStruct'ta Retry yoktu. Naif boş durumda, tabloda, ağaçta ve grafiklerde `retryable` varsayılanıyla bir Retry çiziyordu. Bağlanmamış bir Retry'a basınca bir şey olmuyordu.
+  - Artık Retry, `retryable` ve `(retry)` dinleniyorsa çizilir. Tablo, ağaç ve grafik kendi `(retry)`'ının dinlenip dinlenmediğini içlerindeki boş duruma taşır.
+  - Dinleyiciyi `core`'daki `ɵnaifHeard` sayar. Çıktı `output()` ve `OutputEmitterRef` kalır; public tür değişmez.
+- **Tablo:**
+  - `maxHeight: 'fill'` bölmesini izler: pencere, bölme ve üstüne giren bir bant (hata bandı) değişince tavan yeniden ölçülür. Kardeşlerin arasındaki flex/grid boşluğu düşülür. Ölçü bir karede toplanır; bir ResizeObserver kendi geri çağrısında ölçmez.
+  - Yan bölme açıkken Esc tablonun her yerinde bölmeyi kapatır ve odağı satıra döndürür. UIStruct belgenin her yerinde dinliyordu; Naif yalnız tablonun içinde dinler. İç katmanın, kullanılmış tuşun ve değeri olan arama kutusunun Esc'i onlarındır.
+  - Binlik ayraç yalnız `numeric` kolondadır. VLAN, PID, MTU ve sürüm "5,986" yazılmaz; UIStruct da yazmazdı.
+  - Select kolonunda değeri `''` ya da `null` olan seçenek boşluktan önce aranır: "Any" ve "Not mapped" "—" olmaz.
+  - Sıra tutulurken gelen yeni satır, taze sıradaki yerine girer. Olay akışında yeni olay 500 satırın sonuna düşmez; tutulan satırlar yerinde kalır.
+  - Hücre önbelleği satır nesnesi başınadır: kolon işlevinde okunan bir signal yeniden sorulmaz. Ucuz ve güvenli bir düzeltme yok (hücre başına `computed` büyük tabloda pahalı). Sözleşme kolonun belgesinde ve geçiş §6'dadır: katalog kolonların `computed`'ında okunur.
+- **Ağaç (K-71'in bayat kuralını değiştirir):**
+  - Üç durum gözle ayrılır. Erişilemeyenin glifi 1 px eğik bir çizgiyle kesilir, öksüzünki kesik çizgiyle. Kapalı ve askıdaki düğümün glifinin köşesinde ikonun kapalı halkası durur. Bayat yalnız adını geri çeker. Renk yalnız durumdur: askıda, izleme rengindeki nokta değil kapalı halkasını taşır.
+  - Bayat ağaç bilinen son alarmlarını tutar: uyarı ve kritik işaret, kapalı dalın halkası ve sayısı kalır. Yirmi dakikalık bir alarm hâlâ alarmdır; ne kadar eski olduğunu geri çekilen satır ve "as of" söyler. Sağlıklı işaret sağlık iddia etmez, bilinmeyenin kesik halkası olur. Başarısız bir yenileme ile düğümün bayat, erişilemeyen ve öksüz erimi de aynı kuralla çizilir.
+  - Kimliği olmayan ve adı başka bir yerde de geçen düğüm alt ağacıyla birlikte kayboluyordu (anahtar bütün ağaçta tekti). Artık adı yinelenen kimliksiz düğümün anahtarı yoludur: üst anahtar, U+001F, ad; aynı adlı kardeşte U+001E ve sırası. Adı yinelenmeyen kimliksiz düğümün anahtarı UIStruct'taki gibi adı kalır. `NaifTreeIndex.keys` her düğümün anahtarını verir.
+  - Açık bağlam menüsü kaynağını izler: menü açıkken gelen yetkiler menüyü değiştirir, boşalan menü kapanır. Menü yine yalnız istenen satır için yapılır; çizilen her satır için hesaplanmaz.
+- **Menü ve dropdown (spec §17'nin kaydırma satırını değiştirir):**
+  - Pasif bir eylemin adı kaybolmaz. Ad ile sondaki söz (kısayol, ipucu, gerekçe) sığdıkça aynı satırdadır; sığmayınca söz adın altına iner, satır büyür. Ad kesilmez, söz menünün dışına taşmaz. Sözler UIStruct'ın `.naif-dd__itemtext`'inin doğrudan çocukları kalır (K-69).
+  - Tetikleyiciden açılan dropdown sayfa kayınca kapanmaz, tetikleyicisini izler; tetikleyici pencereden ya da onu kesen bir kutudan çıkınca kapanır. Süzgeç panelinde yarım kalan seçim kaybolmaz. Noktadan açılan menü ve menü servisinin menüsü UIStruct'ınki gibi kaydırmada kapanır; select değişmez.
+- **Pencere:**
+  - Sayfanın bekçisi çalışır. UIStruct'ta perdeye tıklamanın hedefi `.strct-modal__overlay`'di; uygulama yakalama aşamasında o tıklamayı durdurarak `dismissible` sihirbazın dışarı tıklamayla kapanmasını önlüyordu. Naif'te hedef `<dialog>` olduğu için bekçi ölüydü ve girilen iş kayboluyordu. Artık perdeye tıklama host'ta durur ve `.naif-modal__overlay`'e yeniden gönderilir; sayfa onu durdurursa pencere açık kalır. İç içe pencerenin yedek perdesine basmak dıştakini de kapatıyordu; düzeldi.
+  - Ölçü sayfaya yol verir. Genişlik `max-width` ile verilir, Naif'in ölçü kuralları ağırlıksızdır (`:where`). Sayfanın tek sınıflı bir kuralı pencereyi genişletir ya da boyunu sabitler; K-72'nin genişlikleri ve `--naif-modal-w` aynı kalır.
+  - Açık pencerenin altında toast'lar erişilmezdi: `showModal()` dışarıdaki her şeyi erişilmez kılar. Artık bir modal, onay, çekmece ya da komut paleti açıkken toast yığını onun içine, sonuna taşınır ve kapanınca yerine döner. Pencerenin üstünde durur; tıklanır ve sekmeyle ulaşılır. Bir kez okunur.
+- **Kabuk (K-70'in çekmece eşiğini değiştirir):**
+  - UIStruct'ın tek kırılma noktası 768 px'tir. `naif-vertical-nav`'lı kabuk navigasyonu 769 px'e dek kolon olarak tutar, 768 px ve altında çekmeceye alır. Ekranın değil kabuğun genişliğine bakılır. Naif'in kendi navigator'ı §18'in 1080'ini korur.
+  - Çekmecede bir yer seçilince odak `<body>`'ye düşüyordu. Artık içerik bölgesine, yoksa sayfanın `<main>`'ine, o da yoksa ☰'ye iner.
+- **Giriş sayfası** her yerleşimde en az pencere boyundadır (`100vh`, `100dvh`); UIStruct'ınki de öyleydi. Kendi pencerelerinde duran vitrin şekilleri bunu sıfırlar.
+- **Grafik:**
+  - Dörtten çok seri verilen grafik geliştirmede bir kez uyarır ve `naif-small-multiples`'ı gösterir (§20). Durumsuz dörtten çok dilimli donut da uyarır.
+  - Uyum temasında `--chart-N`, N. serinin çizildiği mürekkeptir: 1–3 metin tonları, 4 kontrol çizgisi, 5–8 1–4'ü yineler. Sayfanın kendi lejant kutusu çizgiyle aynı olur. Lejant ve donut `chart-N` rengini o sıranın mürekkebi okur. Stil lint'i eşlemeyi grafiğin çizgileriyle karşılaştırır.
+- **Formlar ve içerik:**
+  - Değeri `null` olan seçenek ("None") model boşken seçilidir; yer tutucu yerine adı görünür (select, combobox, cascade-select). `null` ile `undefined` tek bir "hiç"tir; `compareWith` yalnız gerçek değerleri görür.
+  - Segmented ve radio grubunun native adı örneğe özgüdür (`<name>-<n>`); aynı adlı iki grup birbirini etkilemez. Sayfanın host'a yazdığı `aria-label` ve `aria-labelledby` kalır ve grubu adlandırır; `aria-describedby` sayfanınkiyle birleşir. Ortak okuma `core`'da `ɵnaifHostAria`.
+  - Başlıksız durum kartı durumunu kaybetmez: baştaki boşlukta bir durum noktası ve sözü.
+  - Okunmamış meter ve progress %0 gibi görünmez: dolgusuz, 1 px kesik bir iz ve "Not read". Kesik çizgi bilinmeyenin halkasının dilidir.
+  - Timeline her öğenin durumunu kendi başlığıyla söyler ("Root CA, done").
+  - Alert, UIStruct'ınki gibi, etiketi yalnız `label` verilince çizer. "ADVISORY" her uyarının ve kritik bildirimin önüne yazılıyordu ("Advisory: This object could not be read."). Uyarı ve kritik alert durum sözünü ekran okuyucuya söylemeyi sürdürür. Nesne sayfasının advisory'si `label="Advisory"` alır; Naif'in sayfaları değişmez.
+- **Kararlar:**
+  - Kritik toast kapatılana dek kalır: kullanıcının işinin başarısızlığı onaylanmadan silinmez (zaman sınırı). Süre isteyen uygulama `provideNaifToastDefaults` verir.
+  - Login'in 44 px kontrolleri, 440 px formu ve yalnız critical'da plakalı bandı ile `'system'` temada silinen `data-theme` Naif'in kuralıdır; geçiş §2'de yazılıdır.
+- **Geçiş belgesi:** §2'ye ve §6'ya birer satır grubu eklendi; alert, çekmece, menü, grafik ve ağaç satırları güncellendi.
+- **Görünüş:** ağaçta erişilemeyen, öksüz ve kapalı düğümün glifi; bayat ağaçta alarmlar; menüde iki satıra inen gerekçe; okunmamış çubuğun kesik izi; başlıksız durum kartının noktası; etiketsiz alert; dinlenmeyen Retry'ın yokluğu; sayı kolonu olmayan sayılar; giriş sayfasının boyu; vertical nav'lı kabukta 769–1079 px.
+- **Denendi:** her değişiklik için birim testleri, düzeltme olmadan düşenler; kütüphanenin bütün testleri; vitrin `npm run verify`.

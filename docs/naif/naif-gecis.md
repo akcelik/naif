@@ -36,7 +36,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | gauge, durumsuz | mürekkep; renk yalnız eşik aşılınca, eşit aşmak değildir | K-20 |
 | modal `chromeless` | sihirbazın genişliği: 200 px liste + 880 px form = `xl` (1080); özet bütüne 220 px ekler (UIStruct'ta 232 + 864, özetle +280) | Naif sihirbazının ölçüleri; form daralmaz (K-72) |
 | modal `variant="glass"` | düz sheet, bulanıklık yok | K-9 |
-| alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve etikette | §17, renk durumdur |
+| alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve (verilmişse) etikette. UIStruct gibi etiket yalnız `label` verilince çizilir | §17, renk durumdur, K-73 |
 | alert dar yerde (560 px'ten dar) | işaret, etiket ve × ilk satırda; eylem cümlenin altına, sona iner. UIStruct'ta tek satırdı, eylem cümlenin ilk satırının sonunda | K-68 |
 | `strctBytes`, `strctFormatBytes` 1024 tabanında "1.5 GiB", "512 KiB" | aynı sayı Windows'un yazımıyla: "1.50 GB", "512 KB"; üç hane. `binary: false` 1000 tabanında "kB", "MB" | §9, K-18, K-71 |
 | alert, toast türleri | success → `status-ok`, warning → `status-watch`, critical → `status-critical`, info → accent | §9 |
@@ -64,10 +64,10 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | list'in varsayılan kesmesi (ellipsis) | Naif hep sarar | metin seçilebilir kalır |
 | tabs native `disabled` | `aria-disabled`: oklar sekmeye uğrar, açmaz | K-13 |
 | code'un katlama oku | ağacın 140 ms dönüşü; satır içi kod kutusuz mono | §hareket |
-| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; sayıyla söylenir (", 2 issues inside"), çizilmez | renk durumdur, K-71 |
+| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; kapalı dalın sorun sayısı halkanın yanında renksiz mono bir sayıdır ve söylenir (", 2 issues inside") | renk durumdur, K-71, K-72 |
 | tree `density` | yalnız öznitelik; satır 30 px | |
 | header `accent`, shell service `railTone` | çizilmez | renk durumdur |
-| header'ın çekmece düğmesi 768 px ekran altında | kabuğun 1080 px genişliği altında (container query) | |
+| header'ın çekmece düğmesi 768 px ekran altında | `naif-vertical-nav`'lı kabukta UIStruct gibi 768 px ve altında, ama ekranın değil kabuğun genişliğiyle (container query); Naif'in kendi navigator'ında 1080 px altında | K-73 |
 | rail'in etkin satırı, daraltılmış rayın `title`'ı | soluk accent plaka; Naif tooltip'i | K-8, K-13 |
 | wizard'ın yatay varsayılanı | dikey; `provideNaifWizardDefaults({ orientation: 'horizontal' })` UIStruct'ınkini verir | K-65 |
 | login `art` (network, grid) | çizilmez; resim `[naifLoginArt]`'a | |
@@ -80,7 +80,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | tag `shape="pill"`, `mono` | kare; tag hep mono | köşe 0 |
 | avatar daire, `accent` / `accent-soft` | kare; accent tonları nötr | köşe 0, accent yalnız etkileşim |
 | chart `glow`, `dots`, `strokeWidth`, yumuşak eğri, gradyan alan | kabul edilir, çizilmez; düz çizgi, düz alan | gölge ve gradyan yok |
-| chart `chart-1` … `chart-8` renkleri, legend ve donut `color` | dört mürekkep, düz ya da kesik | §20 |
+| chart `chart-1` … `chart-8` renkleri, legend ve donut `color` | dört mürekkep, düz ya da kesik; `chart-N` N. serinin çizildiği mürekkeptir (5–8, 1–4'ü yineler). Dörtten çok seri geliştirmede uyarır; fazlası `naif-small-multiples`'a | §20, K-73 |
 | chart eşik çizgisi, canlı kaydırma, nabız, hover noktaları | üçüncül kesik çizgi, aşılan kısım durum renginde; hareket yok | §hareket |
 | ▲ ▼ değişim okları | `+` `−` `±` | |
 | gauge `thickness`, heatmap eşiği `>=` | çizilmez; `>` | K-20 |
@@ -102,10 +102,24 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | `STRCT_DP_MONTHS`, `STRCT_DP_DOW`, `STRCT_DP_DOW_FULL` | `NAIF_DP_*` UIStruct'ın İngilizce sözleridir; datepicker'ın varsayılanı `Intl`'in adlarıdır | §9 |
 | nav item | 32 px kare, rayın görünüşü; `aria-pressed`'li native buton; adı Naif tooltip'inde | K-13 |
 | split button'un çizgili accent bölümleri | iki primary plaka, 1 px aralıklı; `solid` dolgu getirmez; öğenin `hint`'i satırın sonunda | K-7 |
-| menu panel, alt menü | pasif öğeye oklar uğrar; `hint` satırın sonunda; iç içe alt menüde Esc yalnız onu kapatır; varsayılan aralık paspartu (6 px) | K-13, K-9 |
+| menu panel, alt menü | pasif öğeye oklar uğrar; `hint` ve pasifliğin gerekçesi satırın sonunda, sığmazsa adın altında (ad hiç kesilmez, söz menünün dışına taşmaz); iç içe alt menüde Esc yalnız onu kapatır; varsayılan aralık paspartu (6 px) | K-13, K-9, K-73 |
 | alt menünün CSS ile yana açılması | öğesinin yanında bir dropdown katmanı, ekranın kenarında döner | K-9 |
 | sayfadaki menünün işaretçiyle odağı alması | okur menüdeyken; geçen işaretçi bir alandaki odağı almaz | K-66 |
 | overlay `right` / `left`, `gap` 5 px, `matchWidth` | sağdan sola aynalanır; aralık paspartu (6 px); `matchWidth` en az genişliktir; katmanın görünüşü | D-3, K-27, K-9 |
+| tablo, empty-state ve grafiklerde Retry | yalnız `retryable` ve `(retry)` dinleniyorsa çizilir; dinlenmeyen Retry çizilmez (UIStruct'ta hiç yoktu) | K-73 |
+| datagrid'de sayı kolonu olmayan sayılar (VLAN, PID, MTU) | verildiği gibi yazılır; binlik ayraç yalnız `numeric` kolonda | K-73 |
+| datagrid'in `[pane]`'inde Esc | odak tablodaki herhangi bir yerdeyken paneli kapatır ve odağı satıra döndürür; UIStruct belgenin her yerinde dinliyordu, Naif yalnız tablonun içinde | K-73 |
+| datagrid `emptyText=""` | boş durum sessizdir, yeri korunur (UIStruct başlıksız bir ikon kutusu çiziyordu); kolonun `emptyText: ''`'i hücreyi boş bırakır | K-73 |
+| boş dize verilen içerik metinleri (`emptyText`, `unlinkedText`, `placeholder` …) | "hiçbir şey söyleme" demektir; verilmeyen Naif'in sözünü alır. Bir öğenin adı ya da düğme etiketi olan metinler (`resetLabel`, `searchPlaceholder`, `dropLabel` …) varsayılanını korur, öğe adsız kalmasın | K-73 |
+| select'te değeri `null` olan seçenek ("None") | model `null` ya da `undefined`'ken seçilidir ve adı görünür; UIStruct yalnız `null`'da seçerdi | K-73 |
+| okunmamış meter ve progress (`[value]=null`) | taralı değil, 1 px kesik iz; ekran okuyucuya "Not read" | eski veri asla sağlıklı görünmez, K-73 |
+| başlıksız durum kartı | renkli ray yok; durum baştaki boşlukta nokta ve söz olarak durur | renk durumdur, K-73 |
+| ağaçta erişilemeyen, öksüz, bayat ve kapalı/askıdaki düğüm | yarı saydam değil: erişilemeyenin glifi 1 px eğik çizgiyle kesik (öksüzde kesikli), kapalı ve askıdakinin glifinin köşesinde kapalı halkası, bayat yalnız adını geri çeker. Askıda, izleme rengindeki nokta değil kapalı halkasını taşır | renk durumdur, K-73 |
+| ağacın `[stale]`'i | bilinen son uyarı ve kritik işaretleri ve kapalı dalın sayısı kalır; sağlıklı işaret sağlık iddia etmez, bilinmeyenin kesik halkası olur. Başarısız bir yenileme de aynı kuralla çizilir | K-73 |
+| tetikleyiciden açılan dropdown ve sayfa kaydırması | kapanmaz, tetikleyicisini izler; tetikleyici görünümden çıkınca kapanır. Noktadan açılan menü (`openAt`) ve menü servisinin menüsü kaydırmada kapanır | K-73 |
+| kritik toast'ın süresi | kapatılana dek kalır, ekranda en çok üçü; süreyi `provideNaifToastDefaults` verir | erişilebilirlik (zaman sınırı) |
+| modal ölçüleri | sm 440, md 640, lg 880, xl 1080 px; en çok boy ekranın 96 px eksiği. Naif'in ölçüsü ağırlıksızdır (`:where`): sayfanın tek sınıflı bir kuralı genişliği (`max-width`) ve boyu verir | §17, K-72, K-73 |
+| `'system'` tema | `data-theme` silinir; sayfanın kuralı Naif token'larını ya da `prefers-color-scheme`'i okur | K-67 |
 
 ## 3. Naif'e gelmeyenler
 
@@ -149,7 +163,7 @@ UIStruct'ın öneksiz tema değişkenlerini (`--b1`, `--t2` …) Sass teması ta
 | `--space-1` … `--space-6` | `--nf-space-4` … `--nf-space-32` (aynı adımlar) |
 | `--control-h-sm`, `-md`, `-lg`, `--control-h` | `--nf-control-s`, `-m`, `-l` (28 · 32 · 40) |
 | `--icon-size-sm`, `-md`, `-lg`, `--icon-size` | `--nf-icon-s`, `--nf-icon-m`, `--nf-icon` (12 · 14 · 16) |
-| `--chart-1` … `--chart-8` | mürekkep tonları: 1–3 birincil, ikincil, üçüncül metin; 4 kesik çizgi; 5–8 üçüncül (§20) |
+| `--chart-1` … `--chart-8` | serilerin çizildiği mürekkepler: 1–3 birincil, ikincil, üçüncül metin; 4 kontrol çizgisi (`line-control`); 5–8, 1–4'ü yineler (§20, K-73) |
 | `--data-stroke`, `--data-stroke-sm` | 1.5 · 1.25 (§20 seri, §9 sparkline) |
 | `--disabled-opacity` | 1: pasiflik renktir |
 | `--z-base` … `--z-toast` | UIStruct'ın merdiveni, aynı sayılar; Naif'in katmanları `--nf-z-*` okur |
@@ -192,7 +206,7 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | segmented seçenekleri buton | etiket içinde native radio | K-8, K-33 |
 | tag, liste öğesinin basışı `span[role=button]`, `tabindex` özniteliği | native buton; `role` ve `tabindex` özniteliği yok, `.tabIndex === 0` | önce native öğe |
 | yükleme sözü hemen | 400 ms sonra (`--nf-delay-loading`); test zamanı ilerletir | §19 |
-| alert'in etiketi metin dışında | etiket metnin parçasıdır ("Advisory") | §10 |
+| alert'in etiketi metin dışında | etiket yalnız `label` verilince çizilir ve metnin parçasıdır; verilmezse uyarı ve kritik alert durum sözünü gizli `.naif-alert__sr`'de taşır | §10, K-73 |
 | akordeon başlığı bir buton | başlık bir heading içinde buton | APG |
 | metric-tile `data-status`, durum rayı | ray yok; durum `naif-metric-tile__value--<durum>`'da | renk durumdur |
 | ürün, header ve badge tonunun rengi | ton alınır, çizilmez (`naif-badge--tone`, `naif-header--accent` kanca olarak durur) | K-55 |
@@ -206,3 +220,14 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | `registerStrctIcon` yerleşik bir adı ezer | yerleşik ad kendi çizimini korur, kayıt yok sayılır ve geliştirmede uyarılır; uygulamanın kendi çizimi kendi adıyla kaydedilir | bir adın anlamı her uygulamada aynı; çizim 16 ızgaradadır (K-70) |
 | datagrid'de aynı kimliği taşıyan iki satır | geliştirmede uyarır; her satırın kimliği tektir | seçim ve odak satırı kimliğiyle tutar |
 | geliştirme uyarıları her dosyada | uyarı iletisine göre bir kez söylenir; test kurulumu `beforeEach`'te `ɵnaifForgetWarnings()` (`@akcelik/naif/core`) çağırır | |
+| perdeye tıklama `.naif-modal__overlay`'in tıklamasıdır | asıl tıklama `<dialog>`'a gelir ve host'ta durur; Naif aynı tıklamayı `.naif-modal__overlay`'e yeniden gönderir, sayfanın yakalama aşamasındaki bekçisi onu durdurabilir. Dialog'a tıklayan test overlay'de ikinci bir tıklama görür | K-73 |
+| toast yığını sayfada durur | bir modal, onay, çekmece ya da komut paleti açıkken yığın onun `dialog`'unun sonuna taşınır, kapanınca yerine döner; yerinde `<!-- naif-toasts -->` yorumu kalır | `showModal()` dışarısını erişilmez kılar, K-73 |
+| kabuğun sınıfları | `naif-vertical-nav`'lı kabukta `naif-shell--vertical-nav` kancası; 769–1079 px'te `tier()` `mid`'dir | K-73 |
+| menü öğesinin sözleri | ad ve sondaki söz `.naif-dd__itemtext`'in doğrudan çocuklarıdır, sığmayınca sarar; öğenin sabit yüksekliği yok, en az yüksekliği var | K-73 |
+| ağaç glifinin sınıfları | `naif-tree__glyph--cut`, `--orphaned` | K-73 |
+| kimliği olmayan, adı yinelenen ağaç düğümü | anahtarı yoludur: üst anahtar, U+001F ve ad; aynı adlı kardeşte U+001E ve sırası. Adı yinelenmeyen kimliksiz düğümün anahtarı yine adıdır; `NaifTreeIndex.keys` her düğümün anahtarını verir | K-73 |
+| segmented ve radio grubunun native `name`'i | `<name>-<n>`; aynı adlı iki grup birbirini etkilemez. `input[name="x"]` arayan seçici `[name^="x-"]` olur | K-73 |
+| timeline öğesinin sözü | başlık kendi `span`'ındadır; durum sözü `.naif-timeline-item__sr`'de (", done") | K-73 |
+| başlıksız kartın durumu | `.naif-card__status > naif-status-dot` | K-73 |
+| `''` verilen boş durumlar | `naif-empty-state` çizilmez; tablonunki `.naif-datagrid__silence` olarak görünmez ve `aria-hidden` durur | K-73 |
+| datagrid'in kolon işlevleri (`format`, `editorOptions` …) | her satır nesnesi için bir kez sorulur; içlerinde okunan signal değişince yeniden sorulmaz. Katalog gibi signal'leri kolonların `computed`'ında okuyun | büyük ve sanallaştırılmış tablonun hızı, K-73 |
