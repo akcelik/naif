@@ -5,6 +5,32 @@
  * they can be read, and tested, alone.
  */
 
+/**
+ * At most four series share one chart (spec §20): the four inks — the
+ * primary, secondary and tertiary text's and the control line's — tell
+ * them apart. More go to small multiples.
+ */
+export const NAIF_CHART_INKS = 4;
+
+/**
+ * The ink of the series at `place` (0 the first): the four inks in turn,
+ * so a fifth is drawn in the first's. UIStruct's palette slot `chart-N` is
+ * place N − 1, and `--chart-N` of its theme is this ink (K-73).
+ */
+export function naifChartInkAt(place: number): 1 | 2 | 3 | 4 {
+  return ((((place % NAIF_CHART_INKS) + NAIF_CHART_INKS) % NAIF_CHART_INKS) + 1) as 1 | 2 | 3 | 4;
+}
+
+/**
+ * UIStruct's palette slot named by a colour — `chart-3`, `var(--chart-3)` —
+ * as its place (2), or null for any other colour.
+ */
+export function naifChartSlotPlace(color: string | null | undefined): number | null {
+  const m = color ? /^(?:chart-(\d+)|var\(\s*--chart-(\d+)\s*\))$/.exec(color.trim()) : null;
+  const n = m ? Number(m[1] ?? m[2]) : 0;
+  return n >= 1 ? n - 1 : null;
+}
+
 /** A moment: a `Date`, epoch milliseconds, or an ISO 8601 string. */
 export type NaifChartTime = Date | number | string;
 

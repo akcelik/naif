@@ -1,4 +1,4 @@
-import { type NaifStatus } from '@akcelik/naif/core';
+import { type NaifStatus, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,11 +6,13 @@ import {
   ViewEncapsulation,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   signal,
 } from '@angular/core';
 
+import { NAIF_CHART_INKS, naifChartInkAt, naifChartSlotPlace } from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';
 import { NaifChartInk } from './legend';
 
@@ -25,7 +27,9 @@ export interface NaifDonutSegment {
   ink?: NaifChartInk;
   /**
    * UIStruct's free colour for the slice. Taken and not drawn: colour is a
-   * state (spec §2), so a slice is `status`'s colour or an `ink`.
+   * state (spec §2), so a slice is `status`'s colour or an `ink`. UIStruct's
+   * palette slot (`chart-N`, `var(--chart-N)`) is read as the ink a chart
+   * draws its Nth series in, so the slice matches the line (K-73).
    */
   color?: string;
 }
@@ -305,8 +309,30 @@ const round = (n: number): number => Math.round(n * 100) / 100;
   ],
 })
 export class NaifDonut {
+  private static next = 0;
   private readonly text = inject(NAIF_CHART_TEXT);
   private readonly locale = inject(LOCALE_ID);
+  private readonly uid = NaifDonut.next++;
+  // Four neutral slices at most share one ring (spec §20): past the fourth
+  // the inks come round again and two slices read as one. Said once a ring,
+  // in development, as naif-chart says it of its series. A field, not a
+  // constructor: the ring's public face stays as it was.
+  private readonly tooMany =
+    typeof ngDevMode !== 'undefined' && ngDevMode
+      ? effect(() => {
+          const n = this.segments().filter(
+            (s) => !s.status && !s.ink && naifChartSlotPlace(s.color) === null,
+          ).length;
+          if (n > NAIF_CHART_INKS)
+            naifWarn(
+              'naif-donut',
+              `At most four slices without a status share one ring (spec §20); ${n} given. ` +
+                'Past the fourth the inks come round again: the fifth is drawn as the first. ' +
+                'Give the slices a status, or use naif-bar-ranking.',
+              `too-many-slices-${this.uid}`,
+            );
+        })
+      : null;
 
   /** The slices, in order clockwise from the top. */
   readonly segments = input.required<readonly NaifDonutSegment[]>();
@@ -353,7 +379,10 @@ export class NaifDonut {
     let turn = 0;
     return segments.map((s, i) => {
       const share = total ? positive(s.value) / total : 0;
-      const ink = s.status ? 1 : (s.ink ?? (((turn++ % 4) + 1) as NaifChartInk));
+      const slot = naifChartSlotPlace(s.color);
+      const ink: NaifChartInk = s.status
+        ? 1
+        : (s.ink ?? naifChartInkAt(slot !== null ? slot : turn++));
       const length = Math.max(0, share - gap) * c;
       const arc = {
         index: i,

@@ -12,6 +12,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { NaifIcon } from '@akcelik/naif/icon';
 
 import { NaifTooltip } from '@akcelik/naif/tooltip';
+import { naifChartInkAt, naifChartSlotPlace } from './chart-model';
 
 /**
  * One of the four inks a drawing's neutral parts are told apart by: 1 the
@@ -33,6 +34,8 @@ export interface NaifLegendItem {
   /**
    * UIStruct's free colour for the swatch. Taken and not drawn: colour is a
    * state (spec §2), so the swatch is `status`'s colour or an `ink`.
+   * UIStruct's palette slot (`chart-N`, `var(--chart-N)`) is read as the
+   * ink a chart draws its Nth series in, so the key matches the line (K-73).
    */
   color?: string;
   /** What the swatch looks like: a fill, a dot, a solid line, a dashed line. */
@@ -356,7 +359,9 @@ export class NaifLegend {
 
   protected tone(item: NaifLegendItem): string {
     if (item.status) return `naif-legend__swatch--${item.status}`;
-    return item.ink && item.ink > 1 ? `naif-legend__swatch--ink-${item.ink}` : '';
+    const slot = naifChartSlotPlace(item.color);
+    const ink = item.ink ?? (slot !== null ? naifChartInkAt(slot) : 1);
+    return ink > 1 ? `naif-legend__swatch--ink-${ink}` : '';
   }
 
   protected toggle(item: NaifLegendItem): void {

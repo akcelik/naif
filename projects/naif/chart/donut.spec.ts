@@ -115,4 +115,38 @@ describe('NaifDonut', () => {
     expect(write.getAttribute('class')).toContain('warning');
     expect(write.getAttribute('style') ?? '').not.toContain('#ff0000');
   });
+
+  it('reads a UIStruct chart slot as its ink, and says once a ring when more than four slices share the inks (K-73)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const { set, arcs } = setup();
+      expect(warn, 'one state and three inks').not.toHaveBeenCalled();
+      set((h) =>
+        h.segments.set([
+          { value: 1, label: 'A', color: 'var(--chart-3)' },
+          { value: 1, label: 'B', color: 'chart-6' },
+        ]),
+      );
+      expect(arcs()[0].getAttribute('class')).toContain('naif-donut__arc--ink-3');
+      expect(arcs()[1].getAttribute('class')).toContain('naif-donut__arc--ink-2');
+
+      const five = Array.from({ length: 5 }, (_, i) => ({ value: 1, label: `S${i + 1}` }));
+      set((h) => h.segments.set(five));
+      expect(arcs()[4].getAttribute('class'), 'the fifth in the first’s ink').toContain(
+        'naif-donut__arc--ink-1',
+      );
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0][0])).toMatch(/^\[naif-donut\] .*5 given/);
+      set((h) => h.segments.set([...five, { value: 1, label: 'S6' }]));
+      expect(warn, 'once a ring').toHaveBeenCalledTimes(1);
+
+      set((h) =>
+        h.segments.set(five.map((s, i) => (i < 2 ? { ...s, status: 'success' as const } : s))),
+      );
+      setup().set((h) => h.segments.set(five));
+      expect(warn, 'another ring says it too').toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });

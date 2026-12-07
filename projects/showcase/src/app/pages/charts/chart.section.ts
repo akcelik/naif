@@ -119,7 +119,10 @@ const UNEVEN_AT = [0, 2, 3, 4, 9, 10, 11, 12, 13, 21, 22, 23].map((h) =>
         </p>
         <p class="nf-note">
           <b>Seri</b>1.5 px; sırayla <code>text-primary</code>, <code>text-secondary</code>,
-          <code>text-tertiary</code>, <code>line-control</code>; her ikincisi 4 3 kesik
+          <code>text-tertiary</code>, <code>line-control</code>; her ikincisi 4 3 kesik. Bir
+          grafikte en fazla dört seri; beşinci birincinin mürekkebine döner, geliştirmede konsol
+          bunu grafik başına bir kez söyler ve <code>naif-small-multiples</code>'ı gösterir.
+          UIStruct'ın <code>--chart-N</code>'i N. serinin mürekkebidir (K-73)
         </p>
         <p class="nf-note">
           <b>Izgara</b>yalnız yatay, <code>line-divider</code>; taban <code>line-frame</code>
