@@ -1,4 +1,4 @@
-import { NaifDismissReason, NaifLayer } from './layer';
+import { NAIF_LAYER_STYLES, NaifDismissReason, NaifLayer } from './layer';
 
 describe('NaifLayer', () => {
   let anchor: HTMLButtonElement;
@@ -89,5 +89,21 @@ describe('NaifLayer', () => {
     press(outside);
     document.dispatchEvent(new Event('scroll'));
     expect(reasons).toEqual([]);
+  });
+});
+
+describe('NAIF_LAYER_STYLES', () => {
+  const css = NAIF_LAYER_STYLES.replace(/\s+/g, ' ');
+
+  it('lifts every layer off the page by the overlay’s shadow: no mat, no frame (K-79)', () => {
+    expect(css).toContain('box-shadow: var(--nf-overlay-shadow);');
+    expect(css).toContain('border: 0;');
+    expect(css, 'the mat is gone').not.toContain('--nf-overlay-mat');
+  });
+
+  it('gives forced colours a 1 px edge in the shadow’s place', () => {
+    expect(css).toContain(
+      '@media (forced-colors: active) { .naif-layer { box-shadow: none; border: 1px solid CanvasText; } }',
+    );
   });
 });

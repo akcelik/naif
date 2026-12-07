@@ -1670,3 +1670,25 @@ Bağlam menüsünün etrafındaki 6 px'lik paspartu kalın bir çerçeve gibi ok
 - **Denendi:**
   - tablo testleri: varsayılanlar verilmeden tablo `max-content`, sarma yok; `fit: 'sheet'`te min-width yok, tablonun kendi `minWidth`'i kazanır; `wrap`'te değerler sarılır, mono, `wrap: false` ve birimli sayı tek satırda kalır, başlık sarılmaz, `singleLine` tablo değişmez.
   - Chrome ve Firefox'ta Şekil Q (beş kolon 730 px ister, altıncı genişlik vermez): 700 px'lik kâğıtta yana kayma yok, altıncı kolonun başlığı kesilmiyor; 600 px'te başlıklar ve makine adı tek satırda 634 px tuttuğu için tablo yana kayar, hiçbir şey kesilmez; geniş kâğıtta beş kolon istedikleri px'te (200, 120, 140, 130, 140), altıncı kalanı alıyor.
+
+**K-79 — Bütün katmanlar gölgeyle kalkar; paspartu ve çerçeve yok.** (Kullanıcının kararı. K-76'yı menüden bütün katmanlara genişletir; K-9'un paspartusunu ve spec §17'nin "gölge yok" satırını katmanlar için değiştirir)
+Kullanıcı modal, sihirbaz ve katman olarak açılan öbür bileşenlerin kalın çerçeveli (paspartulu) değil, bağlam menüsü gibi gölgeli olmasını istedi: "bunlara çerçeve çizme".
+- **Gölge:**
+  - Ortak katman stili (`NAIF_LAYER_STYLES`, `.naif-layer`) paspartu yerine `var(--nf-overlay-shadow)` taşır. Bu stil bütün katmanlarda ortaktır: dialog ve içindeki sihirbaz, popover, select, combobox, cascade ve tree-select panelleri, tarih ve saat seçicileri, renk seçici, komut paleti, bildirim merkezi, çekmece, pencere, toast, turun kartı, hızlı eylem, kablolama kartı, overlay ve menüler. Bir katmana ne çerçeve ne paspartu çizilir.
+  - Gölge K-76'nın tokenıdır: ilk halkası bulanıksız 1 px'tir. Koyu temada kâğıt kendi tonundaki bir yüzeyin ya da perdenin üstünde kenarını bu halkayla tutar; bir çizgi değil, gölgenin parçasıdır.
+  - Menünün K-76'da kendine yazdığı kural kalktı; menü artık ortak stilden gelen gölgeyi taşır. Popover kipindeki dropdown da aynı gölgededir.
+  - Kabuğun açılan çekmeceleri (gezgin, dikey menü, 720 px altında ray) paspartu yerine aynı gölgeyi taşır. Gölge yalnız içeriğe bakan yana düşer: öteki üç yan çubuklara ve kabuğun kenarına yaslıdır (K-65, K-66).
+  - Ağacın bırakma uyarısı (sürüklenen nesnenin oraya gidemeyeceğini söyleyen küçük kutu) da aynı gölgededir.
+  - Turun ışığı: hedefin çevresindeki zemin renkli 6 px'lik halka kalktı. Perde hedefin 6 px dışından başlar; aradaki şerit sayfanın kendisidir, boyanmaz.
+  - UIStruct'ın gölge değişkenleri (`--shh`, `--shadow-elevated`, `--shadow-floating`) artık bu gölgedir; UIStruct'ın kendi panellerine bunlarla gölge veren uygulama Naif'in gölgesini alır.
+- **Yerleşim:**
+  - Katmanın çapadan uzaklığı 6 px kalır (`--nf-overlay-offset`, K-13). Toast'lar arası, pencerenin büyütüldüğünde ekran kenarından ve çekmecenin pencere kenarından uzaklığı da aynıdır. Bu aralıklar artık paspartunun değil, aralığın kendisidir.
+  - Cascade-select'in alt sütunu, K-76'daki alt menü gibi sütununun yanında kenar kenara durur. Eskiden iki paspartu sığsın diye arada boşluk vardı.
+- **Tokenlar:** `--nf-overlay-mat` ve `--nf-overlay-mat-color` yerinde kalır. Kütüphane mat'ı artık çizmez, yalnız 6 px'lik aralıkları ondan okur. Kendi panellerinde bu tokenları kullanan uygulama bozulmaz.
+- **Zorlanmış renkler:** gölge kalkar, katmanın 1 px kenarı yerini alır (önceden olduğu gibi). Turun ışığı Highlight renginde 1 px çizgiyle çizilir.
+- **Stil denetimi:** değişmedi. Katmanın gölgesi `var(--nf-overlay-shadow)` olarak yazılır; turun perdesi bulanıksız bir yayılımdır.
+- **Görünüş:** sayfanın üstünde açılan her katmanın kenarı; kabuk çekmecesinin içeriğe bakan yanı; turun ışığı; cascade-select'in alt sütununun yeri.
+- **Denendi:**
+  - katman stilinin testi: gölge `var(--nf-overlay-shadow)`, mat yok, zorlanmış renklerde 1 px kenar;
+  - kütüphanenin bütün testleri;
+  - açık ve koyu temada dialog içindeki sihirbaz ve katmanlar sayfası; vitrin `npm run verify`.

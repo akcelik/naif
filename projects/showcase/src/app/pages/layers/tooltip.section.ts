@@ -28,7 +28,7 @@ function moment(at: Date): { short: string; full: string } {
       <p class="component__lead">
         Bir değerin tamamı, bir saatin UTC karşılığı, bir eylemin neden yapılamadığı: sayfada yer
         tutmayan, sorulunca söylenen bir kelime daha. Ters mürekkeple yazılır; tek başına ayrıldığı
-        için paspartuya ve oka ihtiyacı yoktur. Bekletir, sonra açılır; hemen kapanır. Klavyeyle de
+        için gölgeye ve oka ihtiyacı yoktur. Bekletir, sonra açılır; hemen kapanır. Klavyeyle de
         gelir, Esc ile gider, üzerine gelinince kaçmaz.
       </p>
       <div class="component__notes">

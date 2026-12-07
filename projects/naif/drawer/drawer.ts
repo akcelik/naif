@@ -56,7 +56,7 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
  *     </ng-container>
  *   </naif-drawer>
  *
- * It is a layer (spec §17, K-9): a sheet with its mat, no edge and no line,
+ * It is a layer (spec §17, K-9, K-79): a sheet lifted by its shadow, no edge and no line,
  * standing a mat's width in from the window's edges over the scrim — as the
  * shell's own navigator drawer does under 1080 px. It does not slide: it
  * opens and closes. A native `<dialog>` opened with `showModal()` puts it in
@@ -138,8 +138,8 @@ export type NaifDrawerSize = 'sm' | 'md' | 'lg';
         display: contents;
       }
       /* The sheet at its edge, a mat's width in from the window on its
-         three outer sides, as the shell's drawer stands; its mat parts it
-         from the scrim on the fourth. The UA hides a closed dialog with
+         three outer sides, as the shell's drawer stands; its shadow lifts
+         it off the scrim (K-79). The UA hides a closed dialog with
          display: none — flex is given only to an open one. Two classes: the
          layer's own rules may come later in the page. */
       .naif-layer.naif-drawer {

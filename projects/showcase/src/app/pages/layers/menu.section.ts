@@ -65,11 +65,10 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <h2 id="dropdown-h" class="component__title">Açılır menü</h2>
       <p class="component__lead">
         Bir nesnenin eylemleri, tablonun üstüne konmuş bir kâğıtta; kâğıt sayfadan yumuşak bir
-        gölgeyle kalkar. Başta kimin için olduğu yazar;
-        eylemler gruplarla ayrılır, tehlikeli olan en sondadır. Yetkisi olmayan eylem saklanmaz:
-        soluk durur ve nedenini sağda söyler. İmleç satırı tonlar, klavye içine ince bir çizgi
-        çeker; hiçbir şey yerinden oynamaz. Tetikleyici menünün içine yazılır ya da menüyü adıyla
-        çağırır; menü bir diziden de kurulur.
+        gölgeyle kalkar. Başta kimin için olduğu yazar; eylemler gruplarla ayrılır, tehlikeli olan
+        en sondadır. Yetkisi olmayan eylem saklanmaz: soluk durur ve nedenini sağda söyler. İmleç
+        satırı tonlar, klavye içine ince bir çizgi çeker; hiçbir şey yerinden oynamaz. Tetikleyici
+        menünün içine yazılır ya da menüyü adıyla çağırır; menü bir diziden de kurulur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -77,7 +76,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Kenar</b>paspartu yok; menü sayfadan <code>overlay-shadow</code> ile kalkar, kenar
-          çizgisi yok. Alt menü öğesinin yanında, kenar kenara. Zorlanmış renklerde 1 px kenar (K-76)
+          çizgisi yok, öteki katmanlar gibi. Alt menü öğesinin yanında, kenar kenara. Zorlanmış
+          renklerde 1 px kenar (K-76, K-79)
         </p>
         <p class="nf-note">
           <b>Alt menü</b>basışla açılır, ikinci basış kapatır; işaretçi üstünden geçince açılmaz,
@@ -606,7 +606,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           ['x · y', 'number', '0', 'anchorRect yoksa açıldığı nokta, px'],
           ['anchorRect', 'DOMRect | null', 'null', 'Yanında açıldığı kutu; üstüne binmez'],
           ['placement', 'NaifMenuPlacement', 'bottom-start', 'anchorRect’in tarafı; kenarda döner'],
-          ['offset', 'number', 'paspartu, 6', 'anchorRect’e uzaklık, px'],
+          ['offset', 'number', '6', 'anchorRect’e uzaklık, px'],
           ['submenu', 'boolean', 'false', 'Sayfanın akışında; ← back ister'],
           ['(select)', 'NaifMenuItem', '—', 'Bir girdi seçildi; action’ı sayfa çalıştırır'],
           ['(closed) · (close)', 'void', '—', 'Kapandı; close UIStruct’ın adı'],

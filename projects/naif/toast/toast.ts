@@ -163,7 +163,7 @@ const asList = (action: NaifToastOptions['action']): readonly NaifToastAction[] 
       : [action as NaifToastAction];
 
 /**
- * One toast, drawn (spec §17): a layer — sheet and mat, no edge — with an
+ * One toast, drawn (spec §17): a layer — sheet and shadow, no edge — with an
  * 8 px status dot, the message at 13/500 (under a title, when there is
  * one), a description at 12 in the second ink (the object's name in mono),
  * the action and the ×. A running job draws a 2 px accent line on its

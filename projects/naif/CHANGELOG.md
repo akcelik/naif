@@ -7,9 +7,10 @@ change what was there; from 1.0 on, only a major version does.
 
 ## Unreleased
 
-Three gaps found in the last check of a UIStruct application on Naif
-(K-77), and two app-wide datagrid defaults that let a table fit its sheet
-and its values wrap, as UIStruct's did (K-78).
+Every layer is lifted off the page by a shadow, as menus were in 1.7.0:
+no mat, no frame (K-79). Three gaps found in the last check of a UIStruct
+application on Naif (K-77), and two app-wide datagrid defaults that let a
+table fit its sheet and its values wrap, as UIStruct's did (K-78).
 
 ### Added
 
@@ -28,6 +29,21 @@ and its values wrap, as UIStruct's did (K-78).
 
 ### Changed
 
+- **Layers:** a dialog and the wizard in it, a popover, the select,
+  combobox, cascade and tree-select panels, the date, time and colour
+  pickers, the command palette, the notification centre, a drawer, a
+  window, a toast, the tour's card — every `.naif-layer` — is lifted off
+  the page by `--nf-overlay-shadow`, the menus' shadow (K-76), in place of
+  the 6 px mat. The shell's drawers cast it on the side they lay over the
+  content; the tree's refusal note takes it too. UIStruct's `--shh`,
+  `--shadow-elevated` and `--shadow-floating` are that shadow. The 6 px
+  gaps — to the anchor, between toasts, from the window's edge — stay.
+  `--nf-overlay-mat` and `--nf-overlay-mat-color` stay as tokens; the
+  library no longer draws a mat with them.
+- **Tour:** the light round the target has no ring of the ground's colour;
+  the scrim starts 6 px out and the strip between is the page itself.
+- **Cascade select:** a group's column stands edge to edge with its
+  column, as a submenu does.
 - **Datagrid:** `minWidth` is `undefined` unless set: the table is still
   at least its one-line width (`max-content`) unless the app's `fit` or
   `wrap` default says otherwise. A grid's own `minWidth` wins over both.

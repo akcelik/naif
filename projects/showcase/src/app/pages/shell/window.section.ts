@@ -16,9 +16,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <p class="component__lead">
         Sayfanın yanında yaşayan iş: operatör gezinirken bir makinenin konsolu açık kalır. Pencere
         taşınır, boyutlanır, küçülür ve rıhtımdan geri gelir. Diyalog sayfayı durdurur, çekmece bir
-        kenara iğnelidir; ikisi de pencere değildir. Pencere bir katmandır: sheet ve paspartusu,
-        başlık çubuğu bir şerit. Modal değildir, odağı tutmaz; Esc onu kapatmaz, küçültür. En son
-        basılan öbürlerinin üstüne çıkar, menülerin ve tooltip’lerin altında kalır.
+        kenara iğnelidir; ikisi de pencere değildir. Pencere bir katmandır: sheet ve gölgesi, başlık
+        çubuğu bir şerit. Modal değildir, odağı tutmaz; Esc onu kapatmaz, küçültür. En son basılan
+        öbürlerinin üstüne çıkar, menülerin ve tooltip’lerin altında kalır.
       </p>
       <div class="component__notes">
         <p class="nf-note">

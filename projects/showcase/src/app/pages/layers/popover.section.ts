@@ -41,9 +41,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Ölçü</b>iç boşluk 12 16; en fazla 320 px (<code>menu-max-w</code>),
           <code>maxWidth</code> ile değişir
         </p>
-        <p class="nf-note">
-          <b>Yer</b>altı yer; tetikle arasında paspartu kadar 6 px; ekranın kenarında döner
-        </p>
+        <p class="nf-note"><b>Yer</b>altı yer; tetikle arasında 6 px; ekranın kenarında döner</p>
         <p class="nf-note">
           <b>Odak</b>almaz; <code>trap</code> ile ilk öğeye gider ve içeride döner; Esc tetiğe geri
           verir

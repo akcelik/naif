@@ -143,7 +143,7 @@ let nextId = 0;
  * the built-in Ctrl K / ⌘K (`hotkey`); a shortcut some other listener has
  * already taken is left alone.
  *
- * It is a layer (spec §17, K-9): the dialog's sheet with its mat over the
+ * It is a layer (spec §17, K-9): the dialog's sheet, lifted by its shadow, over the
  * scrim, as wide as a form dialog (640 px), a seventh of the window from the
  * top. The field is a plate (K-8), its focus the accent's tint; the rows are
  * the menu's, the keyboard's place the inward halo (K-14); a section's

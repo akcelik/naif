@@ -114,7 +114,7 @@ const LINKS: NaifWiringLink[] = [
           <code>accent</code>
         </p>
         <p class="nf-note">
-          <b>Kart</b>katman: <code>surface-sheet</code> + paspartu; 300 ms bekler, odakta hemen; Esc
+          <b>Kart</b>katman: <code>surface-sheet</code> + gölge; 300 ms bekler, odakta hemen; Esc
           kapatır
         </p>
         <p class="nf-note">

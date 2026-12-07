@@ -118,7 +118,7 @@ export class NaifWindowService {
  * - A non-modal dialog (`role="dialog"`, `aria-modal="false"`): the page
  *   stays live, nothing is trapped. Opened or restored, the focus goes to
  *   its title bar; minimized or closed, back to where it was.
- * - It is a layer: the sheet and its mat, the title bar a band. It stands
+ * - It is a layer: the sheet and its shadow, the title bar a band. It stands
  *   under menus and tooltips (`--nf-z-popover`), the one pressed last over
  *   the others. Write it at the app's root, outside any scrolling column.
  * - The title bar moves it, by the pointer or Alt+arrows (Shift: 64 px); a
@@ -153,7 +153,7 @@ export class NaifWindowService {
       (pointerdown)="raise()"
       (keydown)="onFrameKey($event)"
     >
-      <!-- What the window holds, in its own scheme: the frame and its mat
+      <!-- What the window holds, in its own scheme: the frame and its shadow
            keep the page's. -->
       <div
         class="naif-window__scheme"
@@ -241,7 +241,7 @@ export class NaifWindowService {
       .naif-window {
         display: contents;
       }
-      /* The frame: the layer's sheet and mat, a column of title, body and
+      /* The frame: the layer's sheet and shadow, a column of title, body and
          status. Fixed in the viewport where it was put. */
       .naif-layer.naif-window__frame {
         display: flex;

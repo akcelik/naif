@@ -60,13 +60,13 @@
   --warning-bg: transparent;
   --critical-bg: var(--nf-fill-critical-quiet);
 
-  /* No shadow. A layer is told from the page by its mat (K-9), the one
-     spread Naif draws: no offset, no blur. */
+  /* No shadow on the page. A layer is lifted off it by the one soft
+     shadow Naif draws, the overlay's (K-76, K-79). */
   --sh: none;
   --shadow-rest: none;
-  --shh: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-  --shadow-elevated: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-  --shadow-floating: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+  --shh: var(--nf-overlay-shadow);
+  --shadow-elevated: var(--nf-overlay-shadow);
+  --shadow-floating: var(--nf-overlay-shadow);
 
   /* Series are drawn in ink tones (spec §20): four at most, the rest a
      small multiple. Each slot is the ink naif-chart draws its series in,

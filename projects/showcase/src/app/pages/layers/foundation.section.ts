@@ -30,20 +30,18 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <div class="component__label nf-cetvel" lang="en">§17 · Overlay</div>
       <h2 id="overlay-h" class="component__title">Katman</h2>
       <p class="component__lead">
-        Açılan her şey sayfaya konmuş bir kâğıttır: veri yüzeyi tonunda, kenarsız. Zeminden tonuyla,
-        alttaki çizgilerden paspartuyla ayrılır. Paspartu bulanık bir gölge değil, zemin renginde 6
-        px'lik bir boşluktur; altındaki satır çizgilerini keser, böylece açılan panel alttaki
-        tablonun parçası gibi okunmaz. Menü bunun tek istisnasıdır: paspartu yerine yumuşak bir
-        gölgeyle sayfadan kalkar (K-76).
+        Açılan her şey sayfaya konmuş bir kâğıttır: veri yüzeyi tonunda, kenarsız, çerçevesiz.
+        Sayfadan yumuşak bir gölgeyle kalkar; böylece açılan panel alttaki tablonun parçası gibi
+        okunmaz. Gölgenin ilk halkası bulanıksız tek pikseldir: kâğıt kendi tonundaki bir yüzeyin
+        üstünde de kenarını kaybetmez. Menü, pencere, sihirbaz, popover, seçim paneli ve toast aynı
+        gölgeyi taşır (K-76, K-79).
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Paspartu</b>6 px, <code>overlay-mat-color</code> = <code>surface-ground</code>; kenar
-          yok (K-9). Menüde paspartu yerine <code>overlay-shadow</code> (K-76)
+          <b>Gölge</b><code>overlay-shadow</code>: 1 px bulanıksız halka, 0 1 3 ve 0 8 24; renk
+          <code>overlay-shadow-color</code>. Kenar ve paspartu yok (K-76, K-79)
         </p>
-        <p class="nf-note">
-          <b>Uzaklık</b>6 px, paspartu kadar; ekranın kenarında karşı yöne döner
-        </p>
+        <p class="nf-note"><b>Uzaklık</b>6 px; ekranın kenarında karşı yöne döner</p>
         <p class="nf-note">
           <b>Katman sırası</b>tarayıcının üst katmanı; yoksa z 1000 · 1100 · 1200 · 1300
         </p>
@@ -52,8 +50,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
 
       <app-demo
         letter="A"
-        heading="Paspartu"
-        description="Bir tablonun üstünde açık bir katman. Satır çizgileri paspartuya varınca kesilir; katmanın kendi kenarı yoktur."
+        heading="Gölge"
+        description="Bir tablonun üstünde açık bir katman. Kâğıt sayfadan gölgesiyle kalkar, satır çizgileri altında kalır; katmanın kendi kenarı ve paspartusu yoktur (K-79)."
       >
         <ng-template>
           <div class="stage">
@@ -78,7 +76,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="B"
         heading="Konum"
-        description="Gerçek bir katman: tetikleyiciden paspartu kadar, 6 px uzakta açılır, ekranın kenarında karşı yöne döner. Dışarı basınca, sayfa kayınca ya da Esc ile kapanır ve odak tetikleyiciye döner."
+        description="Gerçek bir katman: tetikleyiciden 6 px uzakta açılır, ekranın kenarında karşı yöne döner. Dışarı basınca, sayfa kayınca ya da Esc ile kapanır ve odak tetikleyiciye döner."
       >
         <ng-template>
           <div class="triggers">
@@ -98,7 +96,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="C"
         heading="Sayfanın kendi paneli: [naifOverlay]"
-        description="[naifOverlay] sayfanın kendi öğesini bir Naif katmanı yapar: üst katmanda, paspartusuyla, tetikleyicinin yanında; sayfa kayarken ve pencere boyutlanırken onu izler. Öğe durdukça açıktır; kapatmak sayfanındır, burada buton ve Esc. right ve left after ve before taraflarıdır: sağdan sola bir sayfada yer değiştirirler (D-3)."
+        description="[naifOverlay] sayfanın kendi öğesini bir Naif katmanı yapar: üst katmanda, gölgesiyle, tetikleyicinin yanında; sayfa kayarken ve pencere boyutlanırken onu izler. Öğe durdukça açıktır; kapatmak sayfanındır, burada buton ve Esc. right ve left after ve before taraflarıdır: sağdan sola bir sayfada yer değiştirirler (D-3)."
       >
         <ng-template>
           <div class="triggers">
@@ -143,7 +141,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-api-table
         of="NaifLayer"
         [rows]="[
-          ['NAIF_LAYER_STYLES', 'string', '—', 'Katmanın görünüşü: sheet + paspartu; .naif-layer'],
+          [
+            'NAIF_LAYER_STYLES',
+            'string',
+            '—',
+            'Katmanın görünüşü: sheet + overlay-shadow; .naif-layer',
+          ],
           [
             'new NaifLayer(panel, opts)',
             'class',
@@ -175,7 +178,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'bottom-start | bottom-end | top-start | top-end | right | left; kenarda döner',
           ],
           ['naifOverlayMatchWidth', 'boolean', 'false', 'En az tetikleyici kadar geniş'],
-          ['naifOverlayGap', 'number', 'paspartu, 6', 'Tetikleyiciye uzaklık, px'],
+          ['naifOverlayGap', 'number', '6', 'Tetikleyiciye uzaklık, px'],
           ['position()', 'method', '—', 'Yeniden yerleştirir: içerik ya da tetikleyici değişince'],
         ]"
       />

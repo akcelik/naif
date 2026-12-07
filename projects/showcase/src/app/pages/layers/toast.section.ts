@@ -58,7 +58,7 @@ const noop = () => undefined;
       <app-demo
         letter="A"
         heading="Üç sonuç"
-        description="Bir tarama bitti, bir canlı taşıma yüzde 64’te, bir düzeltme tutmadı. Her toast paspartulu bir kâğıttır, kenarı yoktur; durum noktada ve hatada iletinin mürekkebinde."
+        description="Bir tarama bitti, bir canlı taşıma yüzde 64’te, bir düzeltme tutmadı. Her toast gölgeli bir kâğıttır, kenarı yoktur; durum noktada ve hatada iletinin mürekkebinde."
       >
         <ng-template>
           <div class="column">

@@ -16,8 +16,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <p class="component__lead">
         Bir köşede duran bir buton ve yanında açtığı birkaç eylem: sayfanın ana eylemleri elin
         altında. Buton birincil bir simge butonudur — accent’in soluk plakası, accent simge; açıkken
-        simgesi ×’tir, dönmez. Eylemler bir katmanda açılır: sheet ve paspartusu, istenen yanda; sağ
-        ve sol metnin yönüdür, sağdan sola aynalanır. Bir eylem çalışınca, Esc’te ya da dışarıya
+        simgesi ×’tir, dönmez. Eylemler bir katmanda açılır: sheet ve gölgesi, istenen yanda; sağ ve
+        sol metnin yönüdür, sağdan sola aynalanır. Bir eylem çalışınca, Esc’te ya da dışarıya
         basınca kapanır, odak butona döner.
       </p>
       <div class="component__notes">

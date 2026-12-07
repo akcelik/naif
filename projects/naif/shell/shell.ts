@@ -170,8 +170,8 @@ interface ShellSearch {
  *   vertical nav from 768 px down, as UIStruct's was) — a sheet
  *   over a scrim, like the layers of §17; `drawerOpen` is its model. It
  *   stands where its column would, against the bar, the rail (or the
- *   shell's edge) and the foot; its mat is on the one side it lays over
- *   the content. Esc and the scrim close it, and so does choosing an object
+ *   shell's edge) and the foot; its shadow falls on the one side it lays
+ *   over the content (K-79). Esc and the scrim close it, and so does choosing an object
  *   (`objectChosen()`; a link or a tree item pressed in it does that).
  * - Keyboard: the first focusable element is a "Skip to content" link;
  *   F6 and Shift+F6 walk the regions — bar, rail, navigator, content,
@@ -415,10 +415,10 @@ interface ShellSearch {
          sheet laid over the content beside the rail, over a scrim that dims
          only the content (spec §18, §17). It stands where its column would:
          against the bar, the rail (or the shell's edge) and the foot, whose
-         lines already part it from them. Its mat is on the one side it lays
-         over the content, where it cuts the content's lines; on the other
-         three it would only leave a strip of ground inside the frame
-         (K-65). clip-path has no logical sides: the right to left one is
+         lines already part it from them. Its shadow falls on the one side it
+         lays over the content, lifting it off the content's lines; on the
+         other three it would only dim the frame it stands against (K-65,
+         K-79). clip-path has no logical sides: the right to left one is
          below. */
       @container naif-shell (width < 1080px) {
         .naif-shell:not(.naif-shell--vertical-nav) > .naif-shell__grid {
@@ -437,11 +437,11 @@ interface ShellSearch {
           );
           max-inline-size: var(--naif-drawer-max, none);
           border-inline-end: 0;
-          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+          box-shadow: var(--nf-overlay-shadow);
+          clip-path: inset(0 -100vmax 0 0);
         }
         .naif-shell__grid > .naif-shell__body > .naif-shell-nav:dir(rtl) {
-          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
+          clip-path: inset(0 0 0 -100vmax);
         }
         .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > .naif-shell-nav {
           display: flex;
@@ -474,18 +474,18 @@ interface ShellSearch {
           );
           max-inline-size: var(--naif-drawer-max, none);
           border-inline-end: 0;
-          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+          box-shadow: var(--nf-overlay-shadow);
+          clip-path: inset(0 -100vmax 0 0);
         }
         .naif-shell__grid > .naif-shell__body > .naif-vertical-nav:dir(rtl) {
-          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
+          clip-path: inset(0 0 0 -100vmax);
         }
         .naif-shell--drawer > .naif-shell__grid > .naif-shell__body > .naif-vertical-nav {
           display: flex;
         }
         /* In UIStruct's body the navigator is the drawer wherever the app
            wrote it, laid over the row from the shell's edge; the width the
-           app gave it holds, up to the row less the mat. */
+           app gave it holds, up to the row less a strip of the content. */
         .naif-shell__grid
           > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
           .naif-vertical-nav {
@@ -497,13 +497,13 @@ interface ShellSearch {
           width: min(var(--nf-nav-width, var(--nf-shell-nav)), 100% - var(--nf-overlay-mat));
           max-inline-size: min(var(--naif-drawer-max, 100%), 100% - var(--nf-overlay-mat));
           border-inline-end: 0;
-          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+          box-shadow: var(--nf-overlay-shadow);
+          clip-path: inset(0 -100vmax 0 0);
         }
         .naif-shell__grid
           > .naif-shell__body:not(:has(> :is(.naif-shell__content, main)))
           .naif-vertical-nav:dir(rtl) {
-          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
+          clip-path: inset(0 0 0 -100vmax);
         }
         .naif-shell--drawer
           > .naif-shell__grid
@@ -518,7 +518,7 @@ interface ShellSearch {
 
       /* Under 720: the rail goes into the drawer too, before the navigator;
          the bar's menu button opens them. The rail stands against the
-         shell's edge and the navigator beside it, so the mat is the
+         shell's edge and the navigator beside it, so the shadow is the
          navigator's alone — the rail's, only where there is no navigator. */
       @container naif-shell (width < 720px) {
         .naif-shell__grid,
@@ -546,14 +546,14 @@ interface ShellSearch {
           > .naif-shell__grid
           > .naif-shell__body
           > :is(.naif-shell-rail, .naif-rail) {
-          box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
-          clip-path: inset(0 calc(-1 * var(--nf-overlay-mat)) 0 0);
+          box-shadow: var(--nf-overlay-shadow);
+          clip-path: inset(0 -100vmax 0 0);
         }
         .naif-shell--no-nav
           > .naif-shell__grid
           > .naif-shell__body
           > :is(.naif-shell-rail, .naif-rail):dir(rtl) {
-          clip-path: inset(0 0 0 calc(-1 * var(--nf-overlay-mat)));
+          clip-path: inset(0 0 0 -100vmax);
         }
         .naif-shell--drawer
           > .naif-shell__grid
@@ -578,7 +578,7 @@ interface ShellSearch {
       }
 
       /* Forced colours: the regions keep their lines (the system draws
-         them in its own colour); the drawer, whose mat is gone, takes an
+         them in its own colour); the drawer, whose shadow is gone, takes an
          edge; focus in the content is an outline. */
       @media (forced-colors: active) {
         .naif-shell__content:focus-visible {

@@ -38,6 +38,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | gauge, durumsuz | mürekkep; renk yalnız eşik aşılınca, eşit aşmak değildir | K-20 |
 | modal `chromeless` | sihirbazın genişliği: 200 px liste + 880 px form = `xl` (1080); özet bütüne 220 px ekler (UIStruct'ta 232 + 864, özetle +280) | Naif sihirbazının ölçüleri; form daralmaz (K-72) |
 | modal `variant="glass"` | düz sheet, bulanıklık yok | K-9 |
+| modal, sihirbaz penceresi, popover, select paneli, çekmece, toast: gölge | hepsi Naif'in tek katman gölgesiyle kalkar (`--nf-overlay-shadow`, ilk halkası bulanıksız 1 px); kenar, çerçeve ve paspartu yok. UIStruct'ın katmanları da gölgeliydi; değeri Naif'indir | K-76, K-79 |
 | alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve (verilmişse) etikette. UIStruct gibi etiket yalnız `label` verilince çizilir | §17, renk durumdur, K-73 |
 | alert dar yerde (560 px'ten dar) | işaret, etiket ve × ilk satırda; eylem cümlenin altına, sona iner. UIStruct'ta tek satırdı, eylem cümlenin ilk satırının sonunda | K-68 |
 | `strctBytes`, `strctFormatBytes` 1024 tabanında "1.5 GiB", "512 KiB" | aynı sayı Windows'un yazımıyla: "1.50 GB", "512 KB"; üç hane. `binary: false` 1000 tabanında "kB", "MB" | §9, K-18, K-71 |
@@ -94,7 +95,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | düğümün `rowEl()?.focus()`'u | `rowEl()` satırı verir, satır odak almaz; `tree.reveal(id, { focus: true })` | tek odak modeli |
 | içerikle yazılmış ağaçta ağacın `nodeMenu`'sü | yazılan satırlara da uygulanır (UIStruct'ta içerik satırının menüsü yoktu) | |
 | kabuğun perdesi `role=button`, adı `closeNavLabel` | perde `aria-hidden`; çekmece Esc, kapatma düğmesi ya da biten gezinmeyle kapanır; `closeNavLabel` kapatma düğmesinin adıdır | önce native öğe |
-| kabuğun çekmecesi görüntü alanına sabit | kabuğun ızgarasında, çubuklara yaslı; paspartusu yalnız içeriğe bakan yanında | K-66 |
+| kabuğun çekmecesi görüntü alanına sabit | kabuğun ızgarasında, çubuklara yaslı; gölgesi yalnız içeriğe bakan yanına düşer | K-66, K-79 |
 | alert bar'ın tek satıra kesilen mesajı | kendi kolonunda sarar, düğmeler yerinde kalır | metin seçilebilir kalır |
 | alert bar'da okunan türün renkli çerçevesi | accent'in soluk plakası | K-8 |
 | alert bar'ın `StrctAnnouncer` ile duyurusu | kendi gizli `aria-live` satırları; yeni kritik hemen, sayfa çevirmek nazikçe | K-66 |
@@ -108,7 +109,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | menu panel, alt menü | pasif öğeye oklar uğrar; `hint` ve pasifliğin gerekçesi satırın sonunda, sığmazsa adın altında (ad hiç kesilmez, söz menünün dışına taşmaz); iç içe alt menüde Esc yalnız onu kapatır; tetikleyiciye aralık 6 px. Panel kenarsız, UIStruct'taki gibi gölgeyle kalkar (`--nf-overlay-shadow`, paspartu yok); alt menü öğesinin yanında kenar kenara. Alt menü yalnız basışla, Enter, Space ve → ile açılır: UIStruct'ta işaretçi üstüne gelince de açılıyordu, Naif'te açılmaz; işaretçi başka öğeye geçince de kapanmaz, ikinci basış kapatır | K-13, K-9, K-73, K-76 |
 | alt menünün CSS ile yana açılması | öğesinin yanında bir dropdown katmanı, ekranın kenarında döner | K-9 |
 | sayfadaki menünün işaretçiyle odağı alması | okur menüdeyken; geçen işaretçi bir alandaki odağı almaz | K-66 |
-| overlay `right` / `left`, `gap` 5 px, `matchWidth` | sağdan sola aynalanır; aralık paspartu (6 px); `matchWidth` en az genişliktir; katmanın görünüşü | D-3, K-27, K-9 |
+| overlay `right` / `left`, `gap` 5 px, `matchWidth` | sağdan sola aynalanır; aralık 6 px; `matchWidth` en az genişliktir; katmanın görünüşü | D-3, K-27, K-9 |
 | tablo, empty-state ve grafiklerde Retry | yalnız `retryable` ve `(retry)` dinleniyorsa çizilir; dinlenmeyen Retry çizilmez (UIStruct'ta hiç yoktu) | K-73 |
 | datagrid'de sayı kolonu olmayan sayılar (VLAN, PID, MTU) | verildiği gibi yazılır; binlik ayraç yalnız `numeric` kolonda | K-73 |
 | datagrid'in `[pane]`'inde Esc | odak tablodaki herhangi bir yerdeyken paneli kapatır ve odağı satıra döndürür; UIStruct belgenin her yerinde dinliyordu, Naif yalnız tablonun içinde | K-73 |
@@ -159,7 +160,7 @@ UIStruct'ın öneksiz tema değişkenlerini (`--b1`, `--t2` …) Sass teması ta
 | `--success-bg`, `--warning-bg`, `--critical-bg` | `transparent`, `transparent`, `--nf-fill-critical-quiet`: durum nokta ve sözle söylenir, yalnız hatanın plakası var (K-8) |
 | `--backdrop` | `--nf-overlay-scrim` |
 | `--sh`, `--shadow-rest` | `none` |
-| `--shh`, `--shadow-elevated`, `--shadow-floating` | paspartu: `0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color)` (K-9) |
+| `--shh`, `--shadow-elevated`, `--shadow-floating` | katmanların gölgesi: `var(--nf-overlay-shadow)` (K-79) |
 | `--radius-xs` … `--radius-pill` | `--nf-radius` (0) |
 | `--text-xs` … `--text-3xl` | 12 · 12 · 13 · 15 · 18 · 22 · 26 px: Naif rollerinin boyları (small, small, control, name, value-s, value, title); yeni stil `--nf-type-*` rolünü okur |
 | `--leading-tight`, `-normal`, `-loose` | 1.2 · 1.45 · 1.45 |

@@ -44,8 +44,8 @@ interface Operation {
         zeminden bir ton açık bir kâğıda, sheet'e çıkar ve dört yanından tek bir çerçeveyle kapanır.
         Başında grubun adını taşıyan bir band, sonunda isteğe bağlı bir alt band vardır; aradaki
         satırlar kenardan kenara en silik çizgiyle ayrılır. Datagrid, property sheet ve ağaç paneli
-        bu kâğıda yazılır. Sayfanın üstünde açılan katmanlar ise çerçevesiz bir kâğıt ve
-        paspartudur; sheet yalnız sayfanın içindeki veri yüzeyidir.
+        bu kâğıda yazılır. Sayfanın üstünde açılan katmanlar ise çerçevesiz, gölgeyle kalkan bir
+        kâğıttır; sheet yalnız sayfanın içindeki veri yüzeyidir.
       </p>
       <div class="component__notes">
         <p class="nf-note">

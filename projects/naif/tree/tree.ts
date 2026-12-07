@@ -583,7 +583,7 @@ interface Drawn {
         letter-spacing: var(--nf-type-small-tracking);
         color: var(--nf-text-primary);
         background: var(--nf-surface-sheet);
-        box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+        box-shadow: var(--nf-overlay-shadow);
         pointer-events: none;
       }
       .naif-tree__mode {

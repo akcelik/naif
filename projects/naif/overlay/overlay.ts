@@ -66,7 +66,7 @@ class NaifOverlayStyleLoader {
 
 /**
  * Lays its element over the page beside an anchor (UIStruct
- * `[strctOverlay]`): a Naif layer (spec §17, K-9) — the sheet with its mat,
+ * `[strctOverlay]`): a Naif layer (spec §17, K-9) — the sheet with its shadow,
  * in the browser's top layer, so no ancestor's overflow or transform cuts
  * it — placed by `naifPlace`, one mat's width from the anchor unless
  * `naifOverlayGap` says otherwise, and turned to the other side at the edge

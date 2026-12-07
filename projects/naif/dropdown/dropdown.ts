@@ -73,17 +73,6 @@ const DROPDOWN_STYLES = `
     max-width: min(var(--nf-menu-max-w), calc(100vw - 16px));
     padding: 4px 0;
   }
-  /* A menu is lifted off the page by a shadow, not set in a mat (K-76):
-     the thick ring of the ground's colour is gone. A popover keeps the
-     layer's mat; under forced colours the layer's 1px edge stands in. */
-  .naif-dropdown__panel.naif-layer:not(.naif-dropdown__panel--popover) {
-    box-shadow: var(--nf-overlay-shadow);
-  }
-  @media (forced-colors: active) {
-    .naif-dropdown__panel.naif-layer:not(.naif-dropdown__panel--popover) {
-      box-shadow: none;
-    }
-  }
   /* A submenu rises by its own padding, so its first item sits level
      with the item that opened it. */
   .naif-dropdown__panel--sub.naif-layer {
@@ -337,7 +326,7 @@ const DROPDOWN_STYLES = `
 
 /**
  * A dropdown (spec §17, decision K-9; UIStruct `strct-dropdown`): a sheet
- * of actions laid on the page with its mat, no edge, opened by its trigger.
+ * of actions lifted off the page by its shadow, no edge, opened by its trigger.
  * The trigger is written inside it, as in UIStruct:
  *
  *   <naif-dropdown align="end" title="VM · SQL-PRD-01">

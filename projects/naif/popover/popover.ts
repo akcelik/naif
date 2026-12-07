@@ -54,8 +54,8 @@ let nextId = 0;
  * `open` is a model, so the page may open and close it too:
  * `<naif-popover [(open)]="shown">`.
  *
- * It is a layer (spec §17, K-9): a sheet with its mat, no edge and no line,
- * no arrow; its mat meets the trigger (K-13). It opens in the browser's
+ * It is a layer (spec §17, K-9, K-79): a sheet lifted by its shadow, no edge and no line,
+ * no arrow; it stands 6 px from the trigger (K-13). It opens in the browser's
  * top layer next to its trigger (`NaifLayer`), turns at the edge of the
  * screen and follows the trigger as the page scrolls. A press outside it
  * closes it and leaves the focus where it went; Esc closes it and gives the

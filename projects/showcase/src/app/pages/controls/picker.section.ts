@@ -173,7 +173,7 @@ export class PortGroupHost extends NaifCascadeHost {
       <app-demo
         letter="A"
         heading="Açık takvim"
-        description="Takvim plakanın 6 px altında; kenarı yok, paspartusu var. Seçili gün soluk çini mavisi plaka, bugün kalın ve altı işaretli; ay dışındaki günler sessiz. Burada takvim yerinde çizildi (inline); gerçek kullanımda üst katmanda açılır."
+        description="Takvim plakanın 6 px altında; kenarı yok, gölgesi var. Seçili gün soluk çini mavisi plaka, bugün kalın ve altı işaretli; ay dışındaki günler sessiz. Burada takvim yerinde çizildi (inline); gerçek kullanımda üst katmanda açılır."
       >
         <ng-template>
           <div class="open open--calendar">
@@ -530,13 +530,13 @@ export class PortGroupHost extends NaifCascadeHost {
       <p class="component__lead">
         İç içe gruplardan bir yaprak: sanal anahtarın altında bir port grubu, kümenin altında bir
         konak. Panel grupların bir sütunudur; her grup kendi sütununu yanında açar, her sütun
-        paspartulu bir katman. Grup bir menü açan <code>menuitem</code>'dır, yaprak bir
+        gölgeli bir katman. Grup bir menü açan <code>menuitem</code>'dır, yaprak bir
         <code>menuitemradio</code>. İşaretçi gruba gelince sütunu açar; → (sağdan sola ←) içine
         girer, ← geri gelir.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Sütun</b>menü sheet'i; alt sütun satırının hizasında, bir paspartu öte
+          <b>Sütun</b>menü sheet'i; alt sütun satırının hizasında, sütununa kenar kenara
         </p>
         <p class="nf-note">
           <b>Satır</b>32 px; grup <code>chev-r</code>, açık grup <code>surface-hover</code> · seçili

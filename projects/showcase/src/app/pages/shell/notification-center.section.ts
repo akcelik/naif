@@ -98,7 +98,7 @@ export class NcFigure implements OnInit {
           <code>status-critical</code> 600
         </p>
         <p class="nf-note">
-          <b>Panel</b>katman: sheet + paspartu, toast eninde (360); başlık LABEL, satır arası
+          <b>Panel</b>katman: sheet + gölge, toast eninde (360); başlık LABEL, satır arası
           <code>line-row</code>, en çok 320 px kayar
         </p>
         <p class="nf-note"><b>Okunmamış</b>ad 600 ve bir nokta: iki işaret, yalnız renk değil</p>

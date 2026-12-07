@@ -126,7 +126,7 @@ const FOOTER_STYLES = `
 
 /**
  * A modal (spec §17, decision K-9; UIStruct `strct-modal`): a sheet laid
- * over the page with its mat, no edge and no line, over a scrim with no
+ * over the page, lifted by its shadow (K-79), no edge and no line, over a scrim with no
  * blur. The native `<dialog>` and `showModal()` put it in the browser's top
  * layer and make the page behind it inert; where there is no `showModal()`
  * it opens with the `open` attribute, `aria-modal`, a scrim of its own and

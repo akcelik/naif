@@ -45,7 +45,7 @@ let nextId = 0;
  *   beside the bell (the critical ink when a failure is among them), and
  *   its name says it too: "Notifications, 3 unread".
  * - It opens a non-modal panel (`role="dialog"`, the layer's sheet and
- *   mat) under it, focus on the panel; Esc closes it, focus back on the
+ *   shadow) under it, focus on the panel; Esc closes it, focus back on the
  *   bell. A press outside closes it too.
  * - A result is a button: its state, its name, what it worked on, its
  *   detail and when it ended (in the user's time zone, UTC on hover).
@@ -165,7 +165,7 @@ let nextId = 0;
         display: inline-flex;
       }
       /* Drawn open in the page, for documentation: the panel under the
-         bell, its mat meeting it. */
+         bell, 6 px from it. */
       .naif-notification-center--inline {
         flex-direction: column;
         align-items: flex-end;
@@ -197,7 +197,7 @@ let nextId = 0;
         display: none;
       }
       /* The panel itself takes the focus only while it is empty: the
-         opened sheet is the sign, and its mat stays. */
+         opened sheet is the sign, and its shadow stays. */
       .naif-notification-center__panel:focus-visible {
         outline: 1px solid transparent;
       }

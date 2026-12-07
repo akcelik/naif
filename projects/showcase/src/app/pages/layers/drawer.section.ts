@@ -23,7 +23,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         Bir kaydı tablodan ayrılmadan görmek ya da değiştirmek için pencerenin bir kenarında duran
         kâğıt. Tablonun kaydırma konumu ve seçimi yerinde kalır; çekmece kapanınca okur kaldığı
         satırdadır. Kaymaz, açılır ve kapanır. Kabuğun dar ekrandaki gezgini de aynı biçimde durur:
-        pencereden bir paspartu içeride, perdenin üstünde.
+        pencereden 6 px içeride, perdenin üstünde, gölgesiyle.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -31,7 +31,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           pencereye sığar
         </p>
         <p class="nf-note">
-          <b>Kenar</b>pencereden 6 px içeride; dördüncü yanda paspartu perdeyi ayırır
+          <b>Kenar</b>pencereden 6 px içeride; gölgesi onu perdeden kaldırır (K-79)
         </p>
         <p class="nf-note"><b>Başlık</b>16/600, iç boşluk 18 20; köşede 28 px ×</p>
         <p class="nf-note">

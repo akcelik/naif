@@ -45,11 +45,11 @@ import { HotkeysSection } from './layers/hotkeys.section';
     <app-page
       label="Faz 2b · §17"
       heading="Katmanlar"
-      lead="Sayfanın üstünde açılan her şey tek kuralla çizilir: sayfaya konmuş bir kâğıt, kenarsız. Zeminden tonuyla, alttaki çizgilerden paspartunun boşluğuyla ayrılır; menü ise yumuşak bir gölgeyle. Hiçbiri kaymaz, solmaz; açılır ve kapanır."
+      lead="Sayfanın üstünde açılan her şey tek kuralla çizilir: sayfaya konmuş bir kâğıt, kenarsız. Sayfadan yumuşak bir gölgeyle kalkar; çerçevesi ve paspartusu yoktur. Hiçbiri kaymaz, solmaz; açılır ve kapanır."
     >
       <div hasiye>
         <p class="nf-note">
-          <b>Ortak dil</b>sheet zemin · 6 px paspartu, menüde gölge · kenar yok · hareket yok
+          <b>Ortak dil</b>sheet zemin · gölge · kenar ve paspartu yok · hareket yok
         </p>
         <p class="nf-note"><b>Kaynak</b>spec §17; kararlar K-9, K-10, K-46, K-52, K-76</p>
       </div>

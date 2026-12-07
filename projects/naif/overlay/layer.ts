@@ -3,13 +3,13 @@ import { NaifPlacement, NaifPlaced, naifPosition } from './position';
 
 /**
  * The one look of everything that opens over the page — menu, select panel,
- * toast; the dialog builds on it (spec §17, decision K-9). A layer is a sheet
- * laid on the page: `surface-sheet`, no edge and no line, separated from what
- * is under it by the mat — 6 px of the ground's colour around it, which cuts
- * the lines beneath so the panel never reads as part of the table it opened
- * over. The mat is a spread with no blur, the only outer box-shadow the line
- * language allows. Under forced colours the mat is gone and a 1 px edge
- * stands in.
+ * popover, toast; the dialog and the wizard in it build on it (spec §17,
+ * decisions K-9, K-76, K-79). A layer is a sheet laid on the page:
+ * `surface-sheet`, no edge and no line, lifted off what is under it by a
+ * soft shadow, `--nf-overlay-shadow` — the token's first ring one unblurred
+ * pixel, so a layer on a sheet of its own tone keeps its edge. No mat and
+ * no frame. Under forced colours the shadow is gone and a 1 px edge stands
+ * in.
  *
  * A component that opens a layer puts these styles in its own `styles` and
  * the class `naif-layer` on its panel:
@@ -33,7 +33,7 @@ export const NAIF_LAYER_STYLES = `
     background: var(--nf-surface-sheet);
     color: var(--nf-text-primary);
     font: var(--nf-type-body);
-    box-shadow: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
+    box-shadow: var(--nf-overlay-shadow);
   }
   .naif-layer--inline {
     position: relative;

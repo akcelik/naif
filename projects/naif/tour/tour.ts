@@ -123,15 +123,18 @@ let nextId = 0;
       .naif-tour__catch--dim {
         background: var(--nf-overlay-scrim);
       }
-      /* The target, lifted: its mat, and the scrim everywhere else. */
+      /* The target in the light: the scrim everywhere else, starting 6 px
+         out, so the target keeps a strip of its own page round it. No mat
+         and no frame of the ground's colour (K-79): the box is the target's
+         and its padding, and the scrim is spread from its edge. */
       .naif-tour__spot {
         position: fixed;
         z-index: var(--nf-z-dialog);
-        box-sizing: border-box;
+        box-sizing: content-box;
+        margin: calc(-1 * var(--nf-overlay-mat));
+        padding: var(--nf-overlay-mat);
         pointer-events: none;
-        box-shadow:
-          0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color),
-          0 0 0 100vmax var(--nf-overlay-scrim);
+        box-shadow: 0 0 0 100vmax var(--nf-overlay-scrim);
       }
       .naif-tour__card.naif-layer {
         z-index: var(--nf-z-dialog);
@@ -177,7 +180,7 @@ let nextId = 0;
         .naif-tour__spot {
           box-shadow: none;
           outline: 1px solid Highlight;
-          outline-offset: var(--nf-overlay-mat);
+          outline-offset: 0;
         }
       }
     `,
@@ -247,7 +250,7 @@ export class NaifTour {
       const open = this.open();
       untracked(() => (open ? this.begin() : this.end()));
     });
-    // The card goes next to its target, the mats meeting; at the screen's edge it turns.
+    // The card goes next to its target, where the light ends; at the screen's edge it turns.
     afterRenderEffect(() => {
       const card = this.inline() ? undefined : this.card()?.nativeElement;
       const spot = this.spot();

@@ -27,15 +27,15 @@ interface Shown {
         Kullanıcının bir şeye verdiği renk: bir etiketin, bir kabinin, haritadaki bir kümenin.
         Renkler kullanıcının verisidir, arayüzün değil; bu yüzden örnekler kendi renklerinde
         çizilir, seçicinin kendisi Naif'in plakası ve katmanıdır. Düğme bir alan plakasıdır; açılan
-        panel kenarsız bir sheet ve paspartudur. Bir örnek seçmek paneli kapatır ve odağı düğmeye
-        geri verir; altı haneli bir hex yazmak da seçer.
+        panel kenarsız, gölgeli bir sheet'tir. Bir örnek seçmek paneli kapatır ve odağı düğmeye geri
+        verir; altı haneli bir hex yazmak da seçer.
       </p>
       <div class="component__notes">
         <p class="nf-note">
           <b>Düğme</b>alan plakası; 16 px örnek 1 px <code>line-frame</code> çerçeveyle, değer mono
         </p>
         <p class="nf-note">
-          <b>Panel</b>katman: <code>surface-sheet</code> + paspartu; 216 px, altı sütun örnek, 8 px
+          <b>Panel</b>katman: <code>surface-sheet</code> + gölge; 216 px, altı sütun örnek, 8 px
           aralık; altında hex alanı
         </p>
         <p class="nf-note">

@@ -23,7 +23,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           <b>Ölçü</b>en fazla 280 px (<code>tooltip-max-w</code>); başlık 14/600, paragraf ikinci
           mürekkep
         </p>
-        <p class="nf-note"><b>Yer</b>üst · alt · sağ · sol; tetikle arasında paspartu; ok yok</p>
+        <p class="nf-note"><b>Yer</b>üst · alt · sağ · sol; tetikle arasında 6 px; ok yok</p>
         <p class="nf-note">
           <b>Odak</b>almaz; Esc kapatır ve odağı tetiğe geri verir; dışarı basmak kapatır
         </p>

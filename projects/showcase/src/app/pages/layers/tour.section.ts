@@ -15,8 +15,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <h2 id="tour-h" class="component__title">Tanıtım turu</h2>
       <p class="component__lead">
         Canlı sayfanın üstünde birkaç kart: yeni gelen bir şey ya da nereden başlanacağı. Her kart
-        söz ettiği şeyin yanında durur; o şey kararan sayfadan bir katman gibi kaldırılır,
-        çevresinde paspartusuyla. Halka ve ok yok, kart ve ışık yer değiştirirken hiçbir şey kaymaz.
+        söz ettiği şeyin yanında durur; o şey kararan sayfada aydınlık kalır, çevresinde 6 px'lik
+        bir şerit de; paspartu ve çerçeve yok (K-79). Halka ve ok yok, kart ve ışık yer
+        değiştirirken hiçbir şey kaymaz.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -24,7 +25,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           16/600
         </p>
         <p class="nf-note">
-          <b>Işık</b>hedefin çevresinde 6 px paspartu, kalanı <code>overlay-scrim</code>; hedefsiz
+          <b>Işık</b>hedef ve çevresinde 6 px aydınlık, kalanı <code>overlay-scrim</code>; hedefsiz
           adımda kart ortada
         </p>
         <p class="nf-note">
@@ -40,7 +41,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="A"
         heading="Bir butonun yanında"
-        description="Araç çubuğundaki Live migrate kaldırıldı, sayfanın kalanı perdenin altında; kart altında, paspartular buluşur. Yerinde ve hareketsiz çizildi."
+        description="Araç çubuğundaki Live migrate kaldırıldı, sayfanın kalanı perdenin altında; kart altında, ışığın kenarında. Yerinde ve hareketsiz çizildi."
       >
         <ng-template>
           <div class="stage">

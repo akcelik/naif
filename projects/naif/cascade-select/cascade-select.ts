@@ -50,8 +50,8 @@ let next = 0;
 
 /** The look of a cascade's columns: a menu's sheet and rows (spec §17). */
 const CASCADE_COLUMN_STYLES = `
-  /* A column: a menu's sheet; a group's column opens beside its row, one
-     mat away, its first row level with the row (its padding risen). */
+  /* A column: a menu's sheet; a group's column opens beside its row, edge
+     to edge with its column (K-79), its first row level with the row (its padding risen). */
   .naif-cascade-column.naif-layer {
     display: block;
     min-width: var(--nf-menu-min-w);
@@ -64,7 +64,7 @@ const CASCADE_COLUMN_STYLES = `
     margin-top: -4px;
   }
   /* Drawn in place (documentation): nothing scrolls, so the column beside
-     shows; it stands two mats after its column, level with its top. */
+     shows; it stands edge to edge with its column, level with its top. */
   .naif-cascade-column.naif-layer--inline {
     max-height: none;
     overflow: visible;
@@ -72,7 +72,7 @@ const CASCADE_COLUMN_STYLES = `
   .naif-cascade-column--sub.naif-layer--inline {
     position: absolute;
     top: 0;
-    inset-inline-start: calc(100% + var(--nf-overlay-mat) * 2);
+    inset-inline-start: 100%;
     margin-top: 0;
   }
 
@@ -328,13 +328,13 @@ export class NaifCascadeColumn {
       : this.chosen(option);
   }
 
-  /** A group's column is a layer of its own, beside its row, one mat away. */
+  /** A group's column is a layer of its own, edge to edge with its column, as a submenu (K-79). */
   private openLayer(): void {
     const parent = this.parent;
     if (!parent) return;
     this.layer = new NaifLayer(this.el, {
       anchor: () => parent.openRow(),
-      placement: { side: 'after', align: 'start', offset: this.matWidth() },
+      placement: { side: 'after', align: 'start', offset: 0 },
       // It follows its row; the cascade's own layer closes on a scroll.
       closeOnScroll: false,
     });
@@ -345,14 +345,6 @@ export class NaifCascadeColumn {
   private openRow(): HTMLElement | null {
     const at = this.openAt();
     return at === null ? null : this.doc.getElementById(this.rowId(at));
-  }
-
-  /** The width of the mat, `--nf-overlay-mat`; 6 px without a theme. */
-  private matWidth(): number {
-    const view = this.doc.defaultView;
-    const raw = view ? view.getComputedStyle(this.el).getPropertyValue('--nf-overlay-mat') : '';
-    const px = parseFloat(raw);
-    return Number.isFinite(px) ? px : 6;
   }
 
   private focusRow(index: number): void {

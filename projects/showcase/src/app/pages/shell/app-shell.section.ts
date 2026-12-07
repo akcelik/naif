@@ -655,7 +655,7 @@ export class TaskbarSample {
           <b>Arama</b>içerik kolonunun başladığı çizgide, en fazla 420 px; Ctrl K, ⌘K
         </p>
         <p class="nf-note">
-          <b>Kademe</b>≥ 1280 hepsi · 1080–1279 gezgin 240 · &lt; 1080 çekmece (sheet + paspartu +
+          <b>Kademe</b>≥ 1280 hepsi · 1080–1279 gezgin 240 · &lt; 1080 çekmece (sheet + gölge +
           scrim) · &lt; 720 ray menü düğmesinde, görev çubuğu sayaç. UIStruct'ın
           <code>naif-vertical-nav</code>'ı 769 px'e dek kolondur; 768 ve altında çekmece,
           UIStruct'taki gibi (K-73)
@@ -743,7 +743,7 @@ export class TaskbarSample {
       <app-demo
         letter="D"
         heading="Dar pencerede çekmece"
-        description="900 px'lik bir kabukta gezgin çekmecedir: kolonunun yerinde, içeriğin üstüne konmuş bir kâğıt. Çubuklara ve raya yaslanır; paspartusu yalnız içeriğe bakan yanındadır. Scrim yalnız içeriği karartır, ray ve çubuklar çalışır. Esc ya da scrim kapatır, bir nesne seçmek de. 600 px'te ray da çekmeceye girer, üst çubuktaki menü düğmesi açar; görev çubuğu yalnız sayacı gösterir."
+        description="900 px'lik bir kabukta gezgin çekmecedir: kolonunun yerinde, içeriğin üstüne konmuş bir kâğıt. Çubuklara ve raya yaslanır; gölgesi yalnız içeriğe bakan yanına düşer. Scrim yalnız içeriği karartır, ray ve çubuklar çalışır. Esc ya da scrim kapatır, bir nesne seçmek de. 600 px'te ray da çekmeceye girer, üst çubuktaki menü düğmesi açar; görev çubuğu yalnız sayacı gösterir."
       >
         <ng-template>
           <div class="stack">
@@ -760,7 +760,7 @@ export class TaskbarSample {
       <app-demo
         letter="E"
         heading="Görev çubuğu ve paneli"
-        description="Son işler, en fazla üç: süren önce, her biri 2 px ilerleme çizgisiyle; bilinmeyen payda çizgi kayar. Sağda alarm özeti ve paneli açan ok. Panel içerik kolonunun üstüne paspartusuyla konan bir kâğıttır, 240 px; tüm işler bir tabloda, başarısız işin nedeni ikinci satırda. Yüzdeler okunmaz; yalnız bitiş ve hata duyurulur."
+        description="Son işler, en fazla üç: süren önce, her biri 2 px ilerleme çizgisiyle; bilinmeyen payda çizgi kayar. Sağda alarm özeti ve paneli açan ok. Panel içerik kolonunun üstüne gölgesiyle konan bir kâğıttır, 240 px; tüm işler bir tabloda, başarısız işin nedeni ikinci satırda. Yüzdeler okunmaz; yalnız bitiş ve hata duyurulur."
       >
         <ng-template>
           <div class="window--e">
@@ -784,7 +784,7 @@ export class TaskbarSample {
       <app-demo
         letter="G"
         heading="UIStruct'ın çerçevesi"
-        description="UIStruct'ın yazdığı kabuk, önek değişince aynı bölgelere ve aynı görünüşe oturur. Kabuk UIStruct'ınki gibi yuvalarına dağıtır: atlama bağlantısı önce, naif-header üst çubuk, naif-state-ribbon çubuğun altında bütün genişlikte bir satır, naif-vertical-nav içindeki naif-rail gezgin kolonu, düz main içerik, naif-footer en sonda alt satır; nerede yazılırlarsa yazılsınlar. Rayın etkin satırı accent'in soluk plakasıdır; sayılar rozet, daraltınca nokta. Altta aynı kabuk 900 px'te: gezgin kolonu çekmeceye çekilir, üst çubuktaki menü düğmesi açar; burada açık, kapatma düğmesi başında. Çekmece çubuklara, şeride ve pencerenin kenarına yaslanır, paspartusu yalnız içeriğe bakan yanındadır. Şekil bir resimdir; sayfanın içinde ikinci bir banner ve main olmasın diye etkileşimsizdir."
+        description="UIStruct'ın yazdığı kabuk, önek değişince aynı bölgelere ve aynı görünüşe oturur. Kabuk UIStruct'ınki gibi yuvalarına dağıtır: atlama bağlantısı önce, naif-header üst çubuk, naif-state-ribbon çubuğun altında bütün genişlikte bir satır, naif-vertical-nav içindeki naif-rail gezgin kolonu, düz main içerik, naif-footer en sonda alt satır; nerede yazılırlarsa yazılsınlar. Rayın etkin satırı accent'in soluk plakasıdır; sayılar rozet, daraltınca nokta. Altta aynı kabuk 900 px'te: gezgin kolonu çekmeceye çekilir, üst çubuktaki menü düğmesi açar; burada açık, kapatma düğmesi başında. Çekmece çubuklara, şeride ve pencerenin kenarına yaslanır, gölgesi yalnız içeriğe bakan yanına düşer. Şekil bir resimdir; sayfanın içinde ikinci bir banner ve main olmasın diye etkileşimsizdir."
       >
         <ng-template>
           <div class="stack" inert aria-hidden="true">
