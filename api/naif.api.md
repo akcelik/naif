@@ -1680,6 +1680,7 @@ export interface NaifThresholds {
     critical?: number;
 }
 export declare const NAIF_STALE: InjectionToken<Signal<boolean>>;
+export declare function provideNaifUiStructWriteBack(on?: boolean | (() => boolean)): Provider;
 export declare function naifCheckHostInputs(host: HTMLElement, selector: string, owns: Record<string, string>): void;
 export declare function naifCheckHostDisplay(host: HTMLElement, selector: string, expected: string): void;
 export type NaifTextPart<T> = T extends ((...args: never[]) => unknown) ? T : T extends readonly unknown[] ? T : T extends object ? {

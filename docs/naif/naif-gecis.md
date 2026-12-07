@@ -14,6 +14,8 @@ Kararlar K-60, K-61 ve K-62. UIStruct'la yazılmış bir uygulama Naif'e önekin
 | `provideStrctX` | `provideNaifX` |
 | `--strct-…` (bileşen değişkeni) | `--naif-…` |
 
+**Saklanan seçimler.** UIStruct'ın `localStorage`'da tuttukları — tablonun kolonları (`strct-dg:<key>`), tema (`strct-theme`), palet (`strct-palette`) — Naif ilk okuduğunda kendi anahtarına kopyalanır (K-72). UIStruct'ın anahtarı silinmez, kopyalandığı andaki haliyle kalır: uygulama UIStruct'a dönerse her kullanıcı geçişten önceki düzenini bulur (K-75). Geri dönüş yolu açıkken `provideNaifUiStructWriteBack()` Naif'te yapılan her değişikliği UIStruct'ın anahtarına da UIStruct'ın biçimiyle yazar; işlev alır (`() => Date.now() < until`), yol kapanınca kendiliğinden durur. UIStruct'ın okuyamadığı yazılmaz: `system` tema `strct-theme`'yi siler (UIStruct o zaman sistemi izler), Naif'in kendi paleti `strct-palette`'e dokunmaz.
+
 **Adlar.** Kanonik adla UIStruct'ın sapan adı arasındaki farklar `naif-sozluk.md`'dedir. UIStruct'ın sapan adı Naif'te uyum adı olarak çalışmaya devam eder; değiştirmek gerekmez, ama yeni kod kanonik adı kullanır.
 
 ## 2. Kabul edilen, ama Naif'in diliyle çizilen

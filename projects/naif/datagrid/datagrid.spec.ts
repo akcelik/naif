@@ -1,6 +1,9 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ɵnaifForgetWarnings as naifForgetWarnings } from '@akcelik/naif/core';
+import {
+  ɵnaifForgetWarnings as naifForgetWarnings,
+  provideNaifUiStructWriteBack,
+} from '@akcelik/naif/core';
 import {
   NaifDropdown,
   NaifDropdownItem,
@@ -2527,16 +2530,14 @@ describe('NaifDatagrid', () => {
       expect(again.th('host'), 'put away, as the user left it').toBeUndefined();
     });
 
-    it("takes UIStruct's stored columns once, under Naif's key (K-72)", () => {
-      localStorage.setItem(
-        'strct-dg:vms',
-        JSON.stringify({
-          widths: { name: 180 },
-          hidden: ['host'],
-          sortKey: 'cpu',
-          sortDir: 'desc',
-        }),
-      );
+    it("takes UIStruct's stored columns once, under Naif's key, and keeps them for the way back (K-72, K-75)", () => {
+      const uiStruct = JSON.stringify({
+        widths: { name: 180 },
+        hidden: ['host'],
+        sortKey: 'cpu',
+        sortDir: 'desc',
+      });
+      localStorage.setItem('strct-dg:vms', uiStruct);
       const first = feature((h) => h.state.set({ key: 'vms' }));
       expect(first.th('host'), 'put away, as the user left it in UIStruct').toBeUndefined();
       expect(first.names(), 'by CPU, highest first').toEqual([
@@ -2546,14 +2547,40 @@ describe('NaifDatagrid', () => {
         'VM-05',
         'VM-02',
       ]);
-      expect(localStorage.getItem('strct-dg:vms'), 'moved, not copied').toBeNull();
+      expect(localStorage.getItem('strct-dg:vms'), 'copied, and left for the way back').toBe(
+        uiStruct,
+      );
       expect(JSON.parse(localStorage.getItem('naif-dg:vms')!)).toMatchObject({
         widths: { name: 180 },
         hidden: ['host'],
       });
+      first.host.grid().toggleColumn('host', true);
+      first.render();
+      expect(JSON.parse(localStorage.getItem('naif-dg:vms')!).hidden).toEqual([]);
+      expect(localStorage.getItem('strct-dg:vms'), 'Naif writes only its own key').toBe(uiStruct);
       first.fixture.destroy();
       const again = feature((h) => h.state.set({ key: 'vms' }));
-      expect(again.th('host'), 'the second opening reads Naif’s key').toBeUndefined();
+      expect(again.th('host'), 'the second opening reads Naif’s key').toBeDefined();
+    });
+
+    it("writes the columns under UIStruct's key too, while the way back is open (K-75)", () => {
+      let open = true;
+      TestBed.configureTestingModule({ providers: [provideNaifUiStructWriteBack(() => open)] });
+      const grid = feature((h) => h.state.set({ key: 'vms' }));
+      grid.host.grid().toggleColumn('host', false);
+      grid.render();
+      const naif = localStorage.getItem('naif-dg:vms');
+      expect(naif).not.toBeNull();
+      expect(localStorage.getItem('strct-dg:vms'), "the same shape, UIStruct's to read").toBe(naif);
+      expect(JSON.parse(localStorage.getItem('strct-dg:vms')!)).toMatchObject({
+        hidden: ['host'],
+        sortKey: null,
+      });
+      open = false;
+      grid.host.grid().toggleColumn('host', true);
+      grid.render();
+      expect(JSON.parse(localStorage.getItem('naif-dg:vms')!).hidden).toEqual([]);
+      expect(localStorage.getItem('strct-dg:vms'), 'closed: left as last written').toBe(naif);
     });
 
     it("leaves a UIStruct state it cannot read, and Naif's own wins over it", () => {

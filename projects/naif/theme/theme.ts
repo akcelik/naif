@@ -1,7 +1,9 @@
 import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import {
+  ɵNAIF_UISTRUCT_WRITE_BACK as NAIF_UISTRUCT_WRITE_BACK,
   ɵnaifLocalStorage as naifLocalStorage,
   ɵnaifStored as naifStored,
+  ɵnaifWriteUiStruct as naifWriteUiStruct,
 } from '@akcelik/naif/core';
 
 /** Light or dark (UIStruct's `StrctMode`): the theme in effect. */
@@ -88,6 +90,7 @@ const KEY = NAIF_THEME_KEY;
 @Injectable({ providedIn: 'root' })
 export class NaifThemeService {
   private readonly doc = inject(DOCUMENT);
+  private readonly writeBack = inject(NAIF_UISTRUCT_WRITE_BACK);
   private readonly _choice = signal<NaifThemeMode>(this.read());
   private readonly _systemDark = signal(this.queryDark());
   private readonly _palette = signal<NaifPalette>(this.readPalette());
@@ -123,6 +126,9 @@ export class NaifThemeService {
     this._choice.set(mode);
     this.apply(mode);
     this.write(KEY, mode);
+    // UIStruct reads light and dark; with no choice stored it follows the
+    // system, so `system` is the key removed (K-75).
+    this.writeUiStruct('strct-theme', mode === 'system' ? null : mode);
   }
 
   /** Light → dark → light, from whatever is in effect. */
@@ -134,6 +140,8 @@ export class NaifThemeService {
   setPalette(palette: NaifPalette): void {
     this._palette.set(palette);
     this.write(NAIF_PALETTE_KEY, palette);
+    // Naif's own palette is none of UIStruct's: what UIStruct had stays (K-75).
+    if (palette !== 'naif') this.writeUiStruct('strct-palette', palette);
   }
 
   private apply(mode: NaifThemeMode): void {
@@ -150,8 +158,13 @@ export class NaifThemeService {
     }
   }
 
+  /** UIStruct's key too, while the application can go back to it (K-75). */
+  private writeUiStruct(key: string, value: string | null): void {
+    if (this.writeBack()) naifWriteUiStruct(naifLocalStorage(this.doc.defaultView), key, value);
+  }
+
   private read(): NaifThemeMode {
-    // UIStruct's choice (`strct-theme`) is moved here the first time (K-72).
+    // UIStruct's choice (`strct-theme`) is copied here the first time (K-72, K-75).
     const stored = naifStored(
       naifLocalStorage(this.doc.defaultView),
       KEY,
@@ -168,7 +181,7 @@ export class NaifThemeService {
 
   private readPalette(): NaifPalette {
     const known = (id: string | null) => NAIF_PALETTES.some((p) => p.id === id);
-    // UIStruct's (`strct-palette`) is moved here the first time (K-72).
+    // UIStruct's (`strct-palette`) is copied here the first time (K-72, K-75).
     const stored = naifStored(
       naifLocalStorage(this.doc.defaultView),
       NAIF_PALETTE_KEY,

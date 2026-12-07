@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideNaifUiStructWriteBack } from '@akcelik/naif/core';
 import {
   NAIF_BOOT_SCRIPT,
   NAIF_DENSITY_KEY,
@@ -88,7 +89,7 @@ describe('NaifThemeService', () => {
     expect(TestBed.inject(NaifThemeService).choice()).toBe('light');
   });
 
-  it("takes UIStruct's stored theme and palette once (K-72)", () => {
+  it("takes UIStruct's stored theme and palette once, and keeps them for the way back (K-72, K-75)", () => {
     localStorage.setItem('strct-theme', 'dark');
     localStorage.setItem('strct-palette', 'sage');
     const theme = TestBed.inject(NaifThemeService);
@@ -96,8 +97,38 @@ describe('NaifThemeService', () => {
     expect(theme.palette()).toBe('sage');
     expect(localStorage.getItem(NAIF_THEME_KEY)).toBe('dark');
     expect(localStorage.getItem(NAIF_PALETTE_KEY)).toBe('sage');
-    expect(localStorage.getItem('strct-theme'), 'moved, not copied').toBeNull();
-    expect(localStorage.getItem('strct-palette')).toBeNull();
+    expect(localStorage.getItem('strct-theme'), 'copied, and left for the way back').toBe('dark');
+    expect(localStorage.getItem('strct-palette')).toBe('sage');
+    theme.setMode('light');
+    theme.setPalette('ember');
+    expect(localStorage.getItem(NAIF_THEME_KEY)).toBe('light');
+    expect(localStorage.getItem('strct-theme'), 'Naif writes only its own key').toBe('dark');
+    expect(localStorage.getItem('strct-palette')).toBe('sage');
+  });
+
+  it("writes the theme and palette under UIStruct's keys too, in UIStruct's words, while the way back is open (K-75)", () => {
+    let open = true;
+    TestBed.configureTestingModule({ providers: [provideNaifUiStructWriteBack(() => open)] });
+    localStorage.setItem('strct-palette', 'sage');
+    const theme = TestBed.inject(NaifThemeService);
+    theme.setMode('light');
+    expect(localStorage.getItem('strct-theme')).toBe('light');
+    theme.setMode('system');
+    expect(localStorage.getItem('strct-theme'), 'UIStruct follows the system with no key').toBeNull();
+    theme.setPalette('ember');
+    expect(localStorage.getItem('strct-palette')).toBe('ember');
+    theme.setPalette('naif');
+    expect(localStorage.getItem('strct-palette'), 'not a palette UIStruct has').toBe('ember');
+    open = false;
+    theme.setMode('dark');
+    expect(localStorage.getItem(NAIF_THEME_KEY)).toBe('dark');
+    expect(localStorage.getItem('strct-theme'), 'closed: left as last written').toBeNull();
+  });
+
+  it('writes nothing of UIStruct when the application turns it off', () => {
+    TestBed.configureTestingModule({ providers: [provideNaifUiStructWriteBack(false)] });
+    TestBed.inject(NaifThemeService).setMode('dark');
+    expect(localStorage.getItem('strct-theme')).toBeNull();
   });
 
   it("leaves a UIStruct value it does not know, and Naif's own wins", () => {

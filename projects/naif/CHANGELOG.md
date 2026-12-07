@@ -8,14 +8,28 @@ change what was there; from 1.0 on, only a major version does.
 ## Unreleased
 
 Two things left over from the last trial of a UIStruct application on
-Naif (K-74).
+Naif (K-74), and a way back to UIStruct that keeps every user's choices
+(K-75).
 
 ### Added
+
+- **Core:** `provideNaifUiStructWriteBack()`. While an application can
+  still go back to UIStruct, each change Naif stores — a grid's columns,
+  the theme, the palette — is written under UIStruct's key too, in the form
+  UIStruct reads. It takes a function, asked at every write, so it closes
+  itself when the way back does.
 
 - **Icons:** `activity` (a pulse line) and `move` (arrows to four sides),
   and `play` as another name for `start`. A UIStruct application wrote
   these three names; UIStruct drew nothing for them, and neither did
   Naif. `NaifIconName` takes them.
+
+### Changed
+
+- **Storage:** UIStruct's stored choices (`strct-dg:<key>`, `strct-theme`,
+  `strct-palette`) are copied to Naif's keys the first time and no longer
+  removed. Going back to UIStruct finds every user's layout and theme from
+  before the move; Naif reads and writes only its own keys.
 
 ### Documentation
 

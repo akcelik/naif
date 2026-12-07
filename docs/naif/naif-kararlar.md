@@ -1577,3 +1577,25 @@ UIStruct uygulamasının üçüncü incelemesinde iki şey kalmıştı. İkisi d
   - İkisi de arayüz ağırlığındadır (1.3), 16 ızgarada, yalnız çizgi; `icons-lint` geçer. `naif-icon-map.csv`'de birer satır.
 - **Görünüş:** iki yeni glif; vitrinin ikon sayfası onları gruplarında çizer.
 - **Denendi:** ikon birim testleri (üç ad çizilir, `play` `start`'ın çizimidir, ağırlık ve grup); `icons-lint`; kütüphanenin bütün testleri; vitrin `npm run verify`.
+
+**K-75 — Geri dönüş yolu: UIStruct'ın saklı seçimleri kalır.** (K-61'in sürmesi; K-72'nin "Saklanan seçimler taşınır" maddesini değiştirir)
+Önek değişimiyle Naif'e geçen bir uygulama, geçişten sonra UIStruct'a dönmek isteyebilir. Bunun yolu bir güncellemenin geri alınması ya da arayüzü UIStruct'a çeviren yeni bir sürüm olabilir. K-72'de Naif, UIStruct'ın saklı değerini ilk okumada kendi anahtarına yazıp UIStruct'ın anahtarını siliyordu. Bu yüzden Naif'li sürümü bir kez açmış her kullanıcı, geri dönüşte tablo düzenini (kolon sırası, gizlenen kolonlar, sıralama) ve tema seçimini kaybediyordu.
+- **Kopyalanır, silinmez:**
+  - UIStruct'ın anahtarı (`strct-dg:<key>`, `strct-theme`, `strct-palette`) Naif'in anahtarına ilk okumada kopyalanır ve kopyalandığı andaki haliyle yerinde kalır.
+  - Naif bundan sonra yalnız kendi anahtarını okur ve yazar. Naif'in anahtarı varsa o kazanır (K-72'deki gibi).
+  - Geri dönen kullanıcı geçişten önceki düzenini bulur.
+- **Geri yazma, uygulama isterse:**
+  - `provideNaifUiStructWriteBack()` (`@akcelik/naif/core`) açıkken Naif kendi anahtarına yazdığı her değeri UIStruct'ın anahtarına da UIStruct'ın biçimiyle yazar. Geri dönen kullanıcı Naif'te en son kurduğu düzeni bulur.
+  - Ayar bir işlev de alır (`() => Date.now() < until`, ya da bir signal) ve her yazışta sorulur. Geri dönüş penceresi geçince kendiliğinden kapanır; kapanınca UIStruct'ın anahtarları son yazıldıkları gibi kalır.
+- **Biçim UIStruct'ınkidir:**
+  - Tablo düzeni aynı JSON'dur (`widths`, `hidden`, `order`, `sortKey`, `sortDir`; UIStruct 7.27.1 aynı alanları yazar ve okur).
+  - Tema yalnız `light` ya da `dark` yazılır. Naif'in `system` seçimi `strct-theme`'yi siler; UIStruct saklı seçim yokken sistemi izler, aynı anlam budur.
+  - Palet yalnız UIStruct'ta olan üçünden biriyse yazılır (`arctic`, `ember`, `sage`). Naif'in kendi paleti UIStruct'ta yok; `strct-palette` olduğu gibi kalır, UIStruct bilmediği bir paleti çizmeye kalkmaz.
+  - Yoğunluk ve kabuk UIStruct'ta saklanmıyordu; onlarda yazılacak bir şey yok.
+- **Bilinen sınır:** uygulama UIStruct'a dönüp yeniden Naif'e geçerse, Naif kendi anahtarını okur. Kullanıcının o arada UIStruct'ta değiştirdiği düzen, Naif'in anahtarı sürdükçe alınmaz. Naif'in anahtarı daha yeni söz sayılır; K-72'nin kuralı budur.
+- **Ortak okuma ve yazma:** `core`'da `ɵnaifStored` ve `ɵnaifWriteUiStruct`.
+- **Görünüş:** yok.
+- **Denendi:** tablo ve tema birim testleri:
+  - kopyalanan anahtar yerinde kalır, Naif yalnız kendininkini yazar, ikinci açılış Naif'in anahtarını okur;
+  - geri yazma açıkken tablo düzeni aynı biçimle, tema UIStruct'ın sözleriyle yazılır; `system` anahtarı siler, `naif` paleti yazılmaz;
+  - ayar kapanınca yazılmaz.

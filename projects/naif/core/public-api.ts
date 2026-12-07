@@ -9,7 +9,13 @@ export { NAIF_STALE } from './stale';
 
 export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
 export { naifHostAria as ɵnaifHostAria } from './host-aria';
-export { naifStored as ɵnaifStored, naifLocalStorage as ɵnaifLocalStorage } from './stored';
+export {
+  naifStored as ɵnaifStored,
+  naifLocalStorage as ɵnaifLocalStorage,
+  naifWriteUiStruct as ɵnaifWriteUiStruct,
+  NAIF_UISTRUCT_WRITE_BACK as ɵNAIF_UISTRUCT_WRITE_BACK,
+  provideNaifUiStructWriteBack,
+} from './stored';
 export { naifHeard as ɵnaifHeard, type NaifHeard as ɵNaifHeard } from './heard';
 export { naifCheckHostInputs, naifCheckHostDisplay } from './host-check';
 export { type NaifTextPart, naifTextOverlay as ɵnaifTextOverlay } from './text-overlay';

@@ -52,6 +52,8 @@ import {
   ɵNAIF_TABLE_STYLES as NAIF_TABLE_STYLES,
   ɵnaifWarn as naifWarn,
   ɵnaifStored as naifStored,
+  ɵnaifWriteUiStruct as naifWriteUiStruct,
+  ɵNAIF_UISTRUCT_WRITE_BACK as NAIF_UISTRUCT_WRITE_BACK,
   ɵnaifLocalStorage as naifLocalStorage,
   NAIF_STALE,
   ɵnaifHeard as naifHeard,
@@ -2653,6 +2655,8 @@ export class NaifDatagrid<T = any> {
   protected readonly quickFilterAlign = computed(() => this.filtering().align ?? 'start');
   protected readonly sync = computed(() => this.state().sync ?? false);
   private readonly stateKey = computed(() => this.state().key ?? null);
+  /** Whether the columns go under UIStruct's key too (K-75). */
+  private readonly writeBack = inject(NAIF_UISTRUCT_WRITE_BACK);
   protected readonly groupSelect = computed(() => this.selection().groupSelect ?? false);
 
   /** How rows are picked: `selection.mode`, else `multiple` when `selection.enabled`. */
@@ -3429,6 +3433,9 @@ export class NaifDatagrid<T = any> {
           } catch {
             // Storage full or denied: keeping state is best effort.
           }
+          // The same shape UIStruct keeps, under its key, while the
+          // application can go back to it (K-75).
+          if (this.writeBack()) naifWriteUiStruct(localStorage, `strct-dg:${key}`, json);
         }
       });
     });
@@ -4159,8 +4166,9 @@ export class NaifDatagrid<T = any> {
 
   /**
    * The state kept under `naif-dg:<key>` — or, the first time, under
-   * UIStruct's `strct-dg:<key>`, which is moved to Naif's key (K-72): an
-   * app that moved by the prefix rename keeps every user's columns.
+   * UIStruct's `strct-dg:<key>`, which is copied to Naif's key (K-72): an
+   * app that moved by the prefix rename keeps every user's columns, and
+   * UIStruct's key stays for the way back (K-75).
    */
   private readSavedState(key: string): NaifDatagridColumnState | null {
     const raw = naifStored(

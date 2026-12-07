@@ -90,8 +90,12 @@ import { NaifButton, NaifIcon } from '@akcelik/naif';
 
 - **Moving from UIStruct:** what UIStruct kept in `localStorage` is taken
   over the first time Naif reads it — a grid's columns (`strct-dg:<key>`), the
-  theme (`strct-theme`) and the palette (`strct-palette`) move to Naif's keys,
-  and the old ones are removed. A value Naif cannot read is left where it is.
+  theme (`strct-theme`) and the palette (`strct-palette`) are copied to Naif's
+  keys. UIStruct's keys stay as they were, so going back to UIStruct finds
+  every user's choices from before the move. A value Naif cannot read is
+  left where it is. While the way back is open, `provideNaifUiStructWriteBack()`
+  writes each change under UIStruct's keys too, in the form UIStruct reads;
+  give it a function (`() => Date.now() < until`) and it stops by itself.
 
 - **Right to left:** `dir="rtl"` on `<html>` (or any region) mirrors every
   component: sides are logical, what moves turns, directional icons turn.
