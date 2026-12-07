@@ -5,7 +5,7 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.7.0 — 2026-12-07
 
 Menus are lifted off the page by a shadow, and a submenu opens by a press
 (K-76).
