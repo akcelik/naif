@@ -1842,6 +1842,8 @@ export interface NaifDatagridCellEdit<T = any> {
 export interface NaifDatagridDefaults {
     maxHeight?: number | 'fill' | null;
     fillMin?: number;
+    fit?: 'content' | 'sheet';
+    wrap?: 'columns' | 'unless-single-line';
 }
 export declare const NAIF_DATAGRID_DEFAULTS: InjectionToken<NaifDatagridDefaults>;
 export declare function provideNaifDatagridDefaults(defaults: NaifDatagridDefaults): Provider;
@@ -2172,7 +2174,7 @@ export declare class NaifDatagrid<T = any> {
     readonly fixedHeader: import("@angular/core").InputSignal<boolean | "auto">;
     readonly maxHeightInput: import("@angular/core").InputSignalWithTransform<string | number | null | undefined, string | number | null | undefined>;
     readonly fillMinInput: import("@angular/core").InputSignal<number | null>;
-    readonly minWidth: import("@angular/core").InputSignal<string>;
+    readonly minWidth: import("@angular/core").InputSignal<string | undefined>;
     readonly densityToggle: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly loading: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
     readonly error: import("@angular/core").InputSignal<string | null>;
@@ -7143,7 +7145,7 @@ export interface NaifTreeText {
     stateWords: NaifTreeStateWords;
     issueInside: string;
     unknownInside: string;
-    issueInsideCount?: (count: number, countText: string) => string;
+    issueInsideCount?: (count: number, countText: string, worst?: 'critical' | 'warning', worstText?: string) => string;
     unknownInsideCount?: (count: number, countText: string) => string;
     loading: string;
     actionsFor: (name: string) => string;

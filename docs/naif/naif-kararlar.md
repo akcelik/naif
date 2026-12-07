@@ -1631,3 +1631,42 @@ Bağlam menüsünün etrafındaki 6 px'lik paspartu kalın bir çerçeve gibi ok
   - İkinci satırı (açıklaması, K-55) olan öğede simge iki satırın arasında kalır.
   - Ana makine adı gibi tireli bir ad dar menüde tireden bölünür. Bu bilerek böyle kalır: Naif'te adlar `. - _ / \ :` işaretlerinden sonra bölünür (`naifBreakable`), kesilmez (K-73).
   - Denendi: Chrome ve Firefox'ta iki yoğunlukta her öğenin simgesi adın ilk satırının ortasında (sapma 0); tek satırlık öğeler 32 / 28 px. Dropdown testi satırın ve simgenin hizasını denetler.
+
+**K-77 — Son kontrolün üç açığı: chromeless sihirbazın altbilgisi, bantsız giriş sayfası, kapalı dalın sorununun ağırlığı.** (Bir UIStruct uygulamasının Naif 1.6.0 ile son kontrolünden ve geçişinden)
+- **Chromeless penceredeki altbilgi pencerenin içinde biter:**
+  - Gövdeye yazılan altbilginin kuralı (R-31) gövdenin 18 px alt ve 20 px yan dolgusunu aşmak için yazılmıştı: `bottom: -18px; margin: 18px -20px -18px`. Chromeless gövdenin dolgusu yok; kural `flush` sihirbazın kendi altbilgisine de uyuyor ve onu pencerenin 18 px dışına itiyordu. Back, Cancel ve Next'in altı kesik kalıyordu.
+  - Chromeless gövdede altbilginin aşacağı dolgu yoktur: `bottom: 0; margin: 0`. Dolgulu pencerede R-31 değişmez.
+  - Denendi: Chrome ve Firefox'ta chromeless benzetilmiş pencerede altbilginin alt kenarı pencerenin iç alt kenarıyla aynı (fark 0), gövde kaydırılınca da; modal testi iki kuralı denetler.
+- **Giriş sayfasının çerçevesi şerit yokken de pencereyi doldurur:**
+  - `naif-login`'in satırları `auto minmax(0, 1fr)`: şerit ve çerçeve. Şerit çizilmeyince (`display: none`) çerçeve ilk satıra (`auto`) düşüyordu; pencere boyunda değil, içeriği boyundaydı. K-73'ün "pencere boyunda" düzeltmesi şeritsiz sayfada tutmuyordu.
+  - Şerit birinci, çerçeve (ve `center` sütunu) ikinci satıra yazılır. Şerit yokken ilk satır boş kalır, çerçeve kalanın tümünü alır.
+  - Denendi: Chrome ve Firefox'ta şeritsiz giriş sayfasında çerçevenin alt kenarı pencerenin alt kenarı (1440×900 ve 390×844).
+- **Kapalı dal sorunlarının ağırlığını söyler:**
+  - Kapalı dalın halkası içindeki en ağır sorunun rengindedir; ekran okuyucu yalnız ", 2 issues inside" duyuyordu. 2 kritik ile 2 uyarı kulağa aynı geliyordu: bilgi yalnız renkle veriliyordu (WCAG 1.4.1). UIStruct "2 critical" diyordu.
+  - Söz artık halkanın ağırlığını taşır: ", 2 issues inside, the worst critical"; tek sorunda ", 1 issue inside, critical". Ağırlığın sözü ağacın kendi durum sözüdür (`stateWords`): Naif'in varsayılanında uyarı "watch", uyarısına "Warning" diyen uygulamada "warning". Böylece kapalı dalın sözü açık düğümün sözüyle aynı adı kullanır.
+  - `issueInsideCount` iki isteğe bağlı argüman daha alır: `worst` (`'critical' | 'warning'`) ve `worstText` (ağacın o durum için sözü). Kendi işlevini veren uygulama bu argümanları kullanmadıkça bugünkü sözünü duyar; kendi `issueInside`'ını vermiş, sayılı sözü vermemiş uygulama da eskisi gibi kendi sözünü duyar.
+  - Denendi: ağaç testleri. Kritik halkalı dal "the worst critical", uyarı halkalı dal uygulamanın sözüyle "warning" der; kendi durumu olan dal önce kendi durumunu, sonra içindeki daha ağırı söyler; iki argümanlı eski çeviri değişmez.
+- **Görünüş:** chromeless sihirbazın altbilgisi; şeritsiz giriş sayfasının yüksekliği. Ağacın görünüşü değişmez.
+
+**K-78 — Tablo kâğıda sığabilir, değerleri sarılabilir: uygulama düzeyinde iki varsayılan.** (Bir UIStruct uygulamasının Naif'li ve UIStruct'lı sürümlerinin karşılaştırılmasından)
+- **Bağlam:**
+  - Naif'in tablosu en az tek satırlık genişliğindedir (`minWidth` = `max-content`). Verilen her genişlik tutulur, hücre sarılmaz (yalnız `wrap` kolonu sarılır), kâğıt dar gelince tablo yana kayar. Hiçbir değer kesilmez.
+  - UIStruct verilen px genişlikleri tablonun genişliğine oranlayıp paya çeviriyordu: sığmayan tablo orantılı daralır, yana kaymaz (BUG-65-03). `singleLine` olmayan tabloda hücre sarılıyordu. Ama sığdırmak için sığmayan hücreyi kesiyordu.
+  - UIStruct'a göre yazılmış bir uygulamada Naif'li sayfaların tabloları yana kayabiliyor: genişlik vermeyen son kolon ekranın dışında kalıyor, sarılmayan uzun bir açıklama tabloyu uzatıyor. Her tabloya ve her kolona tek tek girdi vermek çok iş.
+- **Karar:** `provideNaifDatagridDefaults` iki varsayılan daha alır. Verilmezlerse bugünkü davranış aynen kalır; tablonun kendi `[minWidth]`'i her zaman kazanır.
+  - **`fit`:** `'content'` (varsayılan) bugünkü düzendir. `'sheet'`te tablonun tek satırlık tabanı kalkar, tablo kâğıdın genişliğindedir.
+    - Verilen genişlikler satır sığınca olduğu gibi kalır. Sığmayınca kolonların içeriğine doğru iner; aradaki pay orantılıdır.
+    - Genişlik vermeyen kolon kalanı alır, ama başlığından dar olmaz: başlık tek satırdır.
+    - Bunu tarayıcının kendi tablo düzeni yapar (`table-layout: auto`, `width: 100%`, min-width yok). Ölçüm, hesap ya da ilk çizimden sonra yeniden yerleşme yoktur; sunucuda çizilen sayfa da aynı düzendedir.
+    - Hiçbir değer kesilmez. Sarılamayan bir değer satırını tutar; tablo yalnız o zaman yana kayar ya da kişi bir kolonu sürükleyince: sürüklenen kolon tam kalır, tablo o zaman yana kayabilir (bugünkü sabit düzen).
+  - **`wrap`:** `'columns'` (varsayılan) bugünkü kuraldır: yalnız `wrap` diyen kolon sarılır. `'unless-single-line'`de `singleLine` olmayan tablonun değerleri sarılır, UIStruct'taki gibi.
+    - Tek satırda kalanlar: birimiyle bir sayı (64 GB bölünmez), makine adı (`mono` kolon), denetim taşıyan hücreler (seçim, ok, satır eylemi) ve `wrap: false` diyen kolon. Başlıklar sarılmaz.
+    - Değerleri sarılan tablo tek satırlık genişliğine de tutulmaz. Öyle tutulsa sarılacak yer kalmazdı. Bu yüzden `wrap` tek başına da `fit`'in tabanını kaldırır.
+    - `singleLine` tablo bugünkü gibi üç nokta ve tooltip'le kalır.
+  - Kolonun `wrap` alanı artık üç değerlidir: `true` sarar (24ch'lik kutusuyla, R-39), `false` uygulamanın sarmasından çıkar, verilmezse uygulamanın kuralı geçerlidir.
+  - `minWidth` girdisinin varsayılanı `undefined`'dır: verilmezse yukarıdaki kural, `''` hiç min-width yok, bir değer o değer. Verilmeyen bir `minWidth` eskiden de `max-content` demekti; varsayılanlar verilmedikçe çizim aynıdır.
+- **UIStruct'tan farkı:** UIStruct paylarla sabit düzen (`table-layout: fixed`) kuruyordu; sığmayan değer kesilirdi. Naif tarayıcının kendi düzenine bırakır: kolon içeriğinden dar olmaz, metin bütün ve seçilebilir kalır. Geçiş §2'de yazılı.
+- **Görünüş:** varsayılanları veren uygulamada tabloların genişliği ve sarması; vitrinde Datagrid Şekil Q.
+- **Denendi:**
+  - tablo testleri: varsayılanlar verilmeden tablo `max-content`, sarma yok; `fit: 'sheet'`te min-width yok, tablonun kendi `minWidth`'i kazanır; `wrap`'te değerler sarılır, mono, `wrap: false` ve birimli sayı tek satırda kalır, başlık sarılmaz, `singleLine` tablo değişmez.
+  - Chrome ve Firefox'ta Şekil Q (beş kolon 730 px ister, altıncı genişlik vermez): 700 px'lik kâğıtta yana kayma yok, altıncı kolonun başlığı kesilmiyor; 600 px'te başlıklar ve makine adı tek satırda 634 px tuttuğu için tablo yana kayar, hiçbir şey kesilmez; geniş kâğıtta beş kolon istedikleri px'te (200, 120, 140, 130, 140), altıncı kalanı alıyor.

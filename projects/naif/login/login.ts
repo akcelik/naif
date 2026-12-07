@@ -164,6 +164,16 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
       .naif-login__band--critical {
         background: var(--nf-fill-critical-quiet);
       }
+      /* Each in its own row, so the page fills the window with the band or
+         without it: a band not drawn leaves its row empty, and the frame
+         does not fall into it (K-77). */
+      .naif-login > .naif-login__band {
+        grid-row: 1;
+      }
+      .naif-login > .naif-login__inner,
+      .naif-login > .naif-login__frame {
+        grid-row: 2;
+      }
 
       /* center: one column in the middle of the ground. */
       .naif-login__inner {

@@ -58,6 +58,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | datagrid `expandable` | 140 ms çevirme oku | §hareket |
 | datagrid `toolbarSize` | yalnız arama alanının boyu | |
 | datagrid `compact` | `data-naif-density="compact"` | K-15 |
+| datagrid'in verilen px genişlikleri ve sarması | varsayılanda tablo tek satırlık genişliğindedir: verilen genişlik tutulur, hücre sarılmaz (yalnız `wrap` kolonu), kâğıt dar gelince tablo yana kayar. UIStruct'ın düzeni uygulama düzeyinde bir varsayılandır: `provideNaifDatagridDefaults({ fit: 'sheet', wrap: 'unless-single-line' })` tabloyu kâğıda sığdırır (verilen genişlikler sığmayınca içeriklerine doğru iner, genişliksiz kolon kalanı alır, başlığından dar olmaz) ve `singleLine` olmayan tablonun değerlerini sarar. UIStruct sığdırırken hücreyi keserdi; Naif kesmez: sayı ile birimi, makine adı (`mono`) ve `wrap: false` kolon tek satırda kalır, sarılamayan bir değer tabloyu o kadar geniş tutar. Tablonun kendi `[minWidth]`'i her zaman kazanır | metin seçilebilir ve bütün kalır, K-78 |
 | card, metric tile, list, accordion: durum rayı | rayı yok: başta nokta ve söz; kritik kartın başlığı soluk plakada, metric tile'da değer durumun renginde | renk durumdur, çerçeve tek çizgi |
 | card, metric tile `interactive` yükselmesi | çerçeve koyulaşır; seçili ya da basılı olan çift mürekkep çizgi | gölge yok |
 | card, metric tile `loading`, iskelet | üst kenarda yükleme çizgisi, `aria-busy`; değerin yerinde sessiz tire | §19: iskelet yok |
@@ -66,7 +67,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | list'in varsayılan kesmesi (ellipsis) | Naif hep sarar | metin seçilebilir kalır |
 | tabs native `disabled` | `aria-disabled`: oklar sekmeye uğrar, açmaz | K-13 |
 | code'un katlama oku | ağacın 140 ms dönüşü; satır içi kod kutusuz mono | §hareket |
-| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; kapalı dalın sorun sayısı halkanın yanında renksiz mono bir sayıdır ve söylenir (", 2 issues inside") | renk durumdur, K-71, K-72 |
+| tree `rollup` sayıları, `badge` running/success/info | halkaya katlanır, sayı çipi yok; kapalı dalın sorun sayısı halkanın yanında renksiz mono bir sayıdır ve söylenir; söz halkanın ağırlığını da taşır (", 2 issues inside, the worst critical"; uyarı ağacın `stateWords`'teki sözüyle). Kendi `issueInsideCount`'unu veren uygulama üçüncü ve dördüncü argümanı (`worst`, `worstText`) kullanmadıkça kendi sözünü duyar | renk durumdur, bilgi yalnız renkle verilmez; K-71, K-72, K-77 |
 | tree `density` | yalnız öznitelik; satır 30 px | |
 | header `accent`, shell service `railTone` | çizilmez | renk durumdur |
 | header'ın çekmece düğmesi 768 px ekran altında | `naif-vertical-nav`'lı kabukta UIStruct gibi 768 px ve altında, ama ekranın değil kabuğun genişliğiyle (container query); Naif'in kendi navigator'ında 1080 px altında | K-73 |

@@ -469,7 +469,7 @@ let nextGrid = 0;
             <table
               class="naif-datagrid__table naif-dg"
               [class.naif-datagrid__table--fixed]="widthsApplied()"
-              [style.min-width]="widthsApplied() ? '100%' : minWidth() || null"
+              [style.min-width]="widthsApplied() ? '100%' : tableMinWidth()"
               [style.width.px]="widthsApplied() ? fixedWidth() : null"
               [attr.role]="tableRole()"
               [attr.aria-rowcount]="ariaRowCount()"
@@ -1413,6 +1413,7 @@ let nextGrid = 0;
     '[class.naif-datagrid--frameless]': 'flush()',
     '[class.naif-datagrid--top]': "verticalAlign() === 'top'",
     '[class.naif-datagrid--single-line]': 'singleLine()',
+    '[class.naif-datagrid--wrap]': 'wraps()',
     '[class.naif-datagrid--grid]': "interactionMode() === 'grid'",
     '[class.naif-datagrid--picks]': "mode() === 'single'",
     '[attr.data-naif-density]': "isCompact() ? 'compact' : null",
@@ -2047,6 +2048,26 @@ let nextGrid = 0;
       .naif-datagrid--single-line .naif-datagrid__table .naif-datagrid__wrap {
         white-space: nowrap;
       }
+      /* The app's values wrap (K-78): a value takes more lines where the
+         sheet is narrower than its one, as UIStruct's did. A number stays
+         with its unit; a name of a machine, the cells that hold a control
+         and a column that says wrap: false keep one line. */
+      .naif-datagrid--wrap
+        .naif-datagrid__table
+        tbody
+        :is(th, td):not(
+          .naif-datagrid__check,
+          .naif-datagrid__util,
+          .naif-datagrid__action,
+          .naif-datagrid__filler,
+          .naif-datagrid__mono,
+          .naif-datagrid__nowrap
+        ) {
+        white-space: normal;
+      }
+      .naif-datagrid--wrap .naif-datagrid__figure:has(> .naif-datagrid__unit) {
+        white-space: nowrap;
+      }
       /* A column that wraps lends the table 24 characters, not its words'
          one long line: size containment keeps that line out of the
          table's max-content, so the table fits its sheet and the words
@@ -2441,8 +2462,13 @@ export class NaifDatagrid<T = any> {
   /** The least a `'fill'` grid is given, px; 280 by default. */
   readonly fillMinInput = input<number | null>(null, { alias: 'fillMin' });
   /* eslint-enable @angular-eslint/no-input-rename */
-  /** The table's own minimum width; it scrolls sideways inside the sheet below it. */
-  readonly minWidth = input('max-content');
+  /**
+   * The table's own minimum width; it scrolls sideways inside the sheet
+   * below it. Unset, `max-content` — its one-line width — unless the app's
+   * `fit` is `'sheet'` or its values wrap (`provideNaifDatagridDefaults`,
+   * K-78); `''` none.
+   */
+  readonly minWidth = input<string | undefined>(undefined);
   /** A density button among the tools, beside the column chooser. */
   readonly densityToggle = input(false, { transform: booleanAttribute });
 
@@ -2706,6 +2732,23 @@ export class NaifDatagrid<T = any> {
     return this.defaults.maxHeight ?? null;
   });
   protected readonly fillMin = computed(() => this.fillMinInput() ?? this.defaults.fillMin ?? 280);
+
+  // ── width and wrapping (K-78) ──
+  /** Every value may wrap: the app's policy, on a grid that is not singleLine. */
+  protected readonly wraps = computed(
+    () => this.defaults.wrap === 'unless-single-line' && !this.singleLine(),
+  );
+  /**
+   * The table's least width: the grid's own; else its one-line width, unless
+   * the app fits tables to their sheet or this one's values wrap — then
+   * none, and the browser's table layout gives each stated width way toward
+   * its column's content where the row does not fit.
+   */
+  protected readonly tableMinWidth = computed(() => {
+    const own = this.minWidth();
+    if (own !== undefined) return own || null;
+    return this.defaults.fit === 'sheet' || this.wraps() ? null : 'max-content';
+  });
   private readonly fillCap = signal<number | null>(null);
   /** What a 'fill' grid watches; made the first time it fills. */
   private fill: NaifFillWatch | null = null;
@@ -4014,6 +4057,7 @@ export class NaifDatagrid<T = any> {
     if (c.muted) cls += ' naif-datagrid__muted';
     if (c.strong) cls += ' naif-datagrid__strong';
     if (c.wrap) cls += ' naif-datagrid__wrap';
+    else if (c.wrap === false) cls += ' naif-datagrid__nowrap';
     // A stale cell is never past its threshold: no breach colour (§9).
     if (v.status && !this.failed()) cls += ` naif-datagrid__tone--${v.status}`;
     return cls.trim();

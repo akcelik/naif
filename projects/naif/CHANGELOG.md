@@ -5,6 +5,46 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+Three gaps found in the last check of a UIStruct application on Naif
+(K-77), and two app-wide datagrid defaults that let a table fit its sheet
+and its values wrap, as UIStruct's did (K-78).
+
+### Added
+
+- **Datagrid:** `provideNaifDatagridDefaults()` takes `fit` and `wrap`.
+  `fit: 'sheet'` makes a table its sheet's width: a stated column width
+  stands where the row fits and gives way toward the column's content
+  where it does not; a column that states none takes what is left, never
+  narrower than its header. `wrap: 'unless-single-line'` wraps the values
+  of every grid that is not `singleLine` — a number with its unit, a name
+  of a machine (`mono`) and a column that says `wrap: false` keep one line.
+  No value is cut; a table still scrolls sideways where a value cannot
+  wrap, or once a column has been dragged. Given neither, nothing changes.
+- **Tree:** `issueInsideCount` is also given the ring's state and the
+  tree's word for it, `worst` and `worstText`; a function that takes only
+  the first two says what it said.
+
+### Changed
+
+- **Datagrid:** `minWidth` is `undefined` unless set: the table is still
+  at least its one-line width (`max-content`) unless the app's `fit` or
+  `wrap` default says otherwise. A grid's own `minWidth` wins over both.
+- **Tree:** a closed branch says how bad the worst of its trouble is, in
+  the tree's own word for the state: ", 2 issues inside, the worst
+  critical"; ", 1 issue inside, watch". The ring's colour is no longer the
+  only place it is said.
+
+### Fixed
+
+- **Modal:** in a `chromeless` modal a footer written in the body — a
+  flush wizard's — ends at the modal's lower edge; it was pushed 18 px past
+  it, its buttons cut.
+- **Login:** the frame fills the window with no environment band too; with
+  the band not drawn it fell into the band's row and stood its content's
+  height.
+
 ## 1.7.0 — 2026-12-07
 
 Menus are lifted off the page by a shadow, and a submenu opens by a press

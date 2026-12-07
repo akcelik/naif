@@ -960,6 +960,20 @@ describe('NaifModal', () => {
       expect(dialog.hasAttribute('aria-labelledby')).toBe(false);
     });
 
+    it('chromeless: a footer in its body ends inside the modal, not past its foot (K-77)', async () => {
+      await make();
+      const css = [...document.querySelectorAll('style')]
+        .map((s) => s.textContent)
+        .join(' ')
+        .replace(/\s+/g, ' ');
+      expect(css, 'a padded body: across its padding (R-31)').toContain(
+        '.naif-modal__body .naif-modal-footer { position: sticky; bottom: -18px; z-index: 1; margin: 18px -20px -18px; }',
+      );
+      expect(css, 'no padding to cross').toContain(
+        '.naif-modal--chromeless .naif-modal__body .naif-modal-footer { bottom: 0; margin: 0; }',
+      );
+    });
+
     it('glass draws as the plain sheet (K-9)', async () => {
       const { dialog } = await make();
       expect([...dialog.classList].some((c) => c.includes('glass'))).toBe(false);

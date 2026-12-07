@@ -408,6 +408,12 @@ const FOOTER_STYLES = `
         z-index: 1;
         margin: 18px -20px -18px;
       }
+      /* A chromeless body has no padding to cross: a footer in it — a flush
+         wizard's — ends at the sheet's lower edge, inside the modal (K-77). */
+      .naif-modal--chromeless .naif-modal__body .naif-modal-footer {
+        bottom: 0;
+        margin: 0;
+      }
     `,
   ],
 })

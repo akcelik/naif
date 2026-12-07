@@ -90,6 +90,22 @@ describe('NaifLogin', () => {
     expect(host).not.toContain('min-height: 100%');
   });
 
+  it('the frame keeps the second row with no band, so it fills the window still (K-77)', () => {
+    setup(Full);
+    const css = [...document.querySelectorAll('style')]
+      .map((s) => s.textContent ?? '')
+      .find((t) => t.includes('.naif-login__frame'))!
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    expect(css).toContain(
+      '.naif-login { container: naif-login / inline-size; display: grid; grid-template-rows: auto minmax(0, 1fr);',
+    );
+    expect(css).toContain('.naif-login > .naif-login__band { grid-row: 1; }');
+    expect(css, 'the band hidden or not drawn').toContain(
+      '.naif-login > .naif-login__inner, .naif-login > .naif-login__frame { grid-row: 2; }',
+    );
+  });
+
   it('center, the default, is one column for what is written inside', () => {
     const { q, el } = setup(Bare);
     expect(el.querySelector('naif-login')!.classList).toContain('naif-login--center');

@@ -221,7 +221,8 @@ interface Drawn {
  * (K-72), and the count, while closed. The signal is
  * said, not read off the page: after the name, the node's states (reach,
  * mode, power, its icon's badge, its own state), how many below are in
- * trouble or not known while it is closed (", 3 issues inside"), then its
+ * trouble or not known while it is closed (", 3 issues inside, the worst
+ * critical"), then its
  * meta, tag and count, each word once.
  *
  * - Selection: a click, Enter or Space selects (`selectedId`,
@@ -1408,16 +1409,17 @@ export class NaifTree implements AfterContentChecked {
         // under it (D-1; UIStruct d2f0515): the ring stands beside the dot.
         if (closed && row.worst > own && row.worst >= 2) {
           inside = row.worst === 3 ? 'critical' : 'warning';
-          said += this.insideSaid('issue', below?.issues ?? 0);
+          said += this.insideSaid('issue', below?.issues ?? 0, inside, words[inside]);
         }
       } else if (closed && row.worst === 1) {
         // Nothing worse below, but something not known: the dashed ring (K-23).
         mark = 'unknown';
         said += this.insideSaid('unknown', below?.unknowns ?? 0);
       } else if (closed && row.worst) {
-        mark = row.worst === 3 ? 'critical' : 'warning';
+        const worst = row.worst === 3 ? 'critical' : 'warning';
+        mark = worst;
         ring = true;
-        said += this.insideSaid('issue', below?.issues ?? 0);
+        said += this.insideSaid('issue', below?.issues ?? 0, worst, words[worst]);
       }
       const count = closed && node.count !== undefined ? this.numbers.format(node.count) : null;
       // The ring's number: what it says, counted (K-72).
@@ -1473,12 +1475,18 @@ export class NaifTree implements AfterContentChecked {
   });
 
   /**
-   * What a closed branch says of what it hides, counted: ", 3 issues
-   * inside". An app that gave its own `issueInside` (or `unknownInside`)
+   * What a closed branch says of what it hides, counted, and for trouble
+   * how bad the worst of it is: ", 3 issues inside, the worst critical"
+   * (K-77). An app that gave its own `issueInside` (or `unknownInside`)
    * and not the counted words — written before there were any — hears its
    * own word, as before.
    */
-  private insideSaid(kind: 'issue' | 'unknown', count: number): string {
+  private insideSaid(
+    kind: 'issue' | 'unknown',
+    count: number,
+    worst?: 'critical' | 'warning',
+    worstText?: string,
+  ): string {
     const t = this.text;
     const en = NAIF_TREE_TEXT_EN;
     const [word, counted, enWord, enCounted] =
@@ -1486,7 +1494,7 @@ export class NaifTree implements AfterContentChecked {
         ? [t.issueInside, t.issueInsideCount, en.issueInside, en.issueInsideCount]
         : [t.unknownInside, t.unknownInsideCount, en.unknownInside, en.unknownInsideCount];
     if (!counted || (word !== enWord && counted === enCounted)) return word;
-    return counted(count, this.numbers.format(count));
+    return counted(count, this.numbers.format(count), worst, worstText);
   }
 
   /** Stable element ids for the rows, by node id: `aria-activedescendant` points at them. */

@@ -140,7 +140,11 @@ export interface NaifDatagridColumn<T = any> {
   threshold?: number | ((row: T) => number | null | undefined);
   /** A `line-row` on its start side, as the first column of a group has, without a group header. */
   separated?: boolean;
-  /** The value may wrap to more lines (a failed event's explanation). */
+  /**
+   * The value may wrap to more lines (a failed event's explanation). Where
+   * the app's values wrap (`provideNaifDatagridDefaults({ wrap:
+   * 'unless-single-line' })`), `false` keeps this column's on one line.
+   */
   wrap?: boolean;
   /** Listed in the column chooser. The first column, the row's header, is not, unless it says so. */
   hideable?: boolean;
@@ -307,6 +311,27 @@ export interface NaifDatagridDefaults {
   maxHeight?: number | 'fill' | null;
   /** The least a `'fill'` grid is given, px. 280 by default. */
   fillMin?: number;
+  /**
+   * How wide a grid's table is (K-78). `'content'`, the default: at least
+   * its one-line width — every value whole on one line, a stated width
+   * kept — and it scrolls sideways inside the sheet below that. `'sheet'`:
+   * the sheet's width. A stated width stands where the row fits and gives
+   * way toward its column's content where it does not, as UIStruct's
+   * shares did; a column that states none takes what is left, never
+   * narrower than its header. Text is not cut for it: what cannot wrap
+   * still holds its line, and the table scrolls only then, or once a
+   * column has been dragged. A grid's own `minWidth` wins.
+   */
+  fit?: 'content' | 'sheet';
+  /**
+   * Which values wrap (K-78). `'columns'`, the default: those of a column
+   * that says `wrap`. `'unless-single-line'`: every value of a grid that is
+   * not `singleLine`, as UIStruct's did, but a number with its unit, a
+   * name of a machine (`mono`) and a column that says `wrap: false`; a
+   * grid whose values wrap is not held at its one-line width either. A
+   * `singleLine` grid keeps its ellipsis and its tooltip.
+   */
+  wrap?: 'columns' | 'unless-single-line';
 }
 
 export const NAIF_DATAGRID_DEFAULTS = new InjectionToken<NaifDatagridDefaults>(

@@ -6,7 +6,7 @@ import { NaifShellNav, NaifShell, NaifShellMain } from '@akcelik/naif/shell';
 import { NaifDropdown, NaifDropdownItem } from '@akcelik/naif/dropdown';
 import { NaifTree } from './tree';
 import { NaifTreeRowAction, NaifTreeRowMenu } from './tree-slots';
-import { NaifTreeId, NaifTreeNodeData } from './tree-model';
+import { NaifTreeId, NaifTreeNodeData, defaultStateWords } from './tree-model';
 import { NaifTreePanel } from './tree-panel';
 import { NAIF_TREE_TEXT, NAIF_TREE_TEXT_EN, NaifTreeText, provideNaifTreeText } from './tree-text';
 
@@ -262,7 +262,7 @@ describe('NaifTree', () => {
       expect(
         nodes.querySelector('.naif-tree__sr')?.textContent,
         'how many inside, then its count',
-      ).toBe(', 1 issue inside, 3');
+      ).toBe(', 1 issue inside, watch, 3');
       host.expanded.set(['DC2', 'DC2.TnD.CL.01', 'Nodes']);
       render();
       expect(item('Nodes').querySelector('.naif-tree__dot'), 'open: the rows say it').toBeNull();
@@ -301,7 +301,7 @@ describe('NaifTree', () => {
         'naif-tree__dot naif-tree__dot--critical naif-tree__dot--ring',
       ]);
       expect(host.querySelector('.naif-tree__sr')?.textContent).toBe(
-        ', Memory 74%, 1 issue inside',
+        ', Memory 74%, 1 issue inside, critical',
       );
       expect(host.querySelector('.naif-tree__issues')?.textContent, 'beside the ring').toBe('1');
       const worse = item('HV-DC2-N04');
@@ -350,14 +350,14 @@ describe('NaifTree', () => {
       );
       const said = (name: string) => item(name).querySelector('.naif-tree__sr')?.textContent;
       expect(said('CL'), 'every one below, at any depth; unknown is not trouble').toBe(
-        ', 3 issues inside',
+        ', 3 issues inside, the worst critical',
       );
       expect(said('ONE'), 'one').toBe(', 1 unknown inside');
       expect(said('LAZY'), 'the rollup’s numbers, watch and critical together').toBe(
-        ', 3 issues inside',
+        ', 3 issues inside, the worst critical',
       );
       expect(said('BOTH'), 'a rollup and the children tell of the same objects').toBe(
-        ', 2 issues inside',
+        ', 2 issues inside, the worst watch',
       );
       expect(said('BLIND')).toBe(', 4 unknown inside');
       // The same numbers drawn beside the ring, plain (K-72); not for unknowns.
@@ -400,7 +400,7 @@ describe('NaifTree', () => {
       const row = () => item('HV-01');
       expect(row().querySelector('.naif-tree__signal')?.getAttribute('aria-hidden')).toBe('true');
       expect(row().querySelector('.naif-tree__sr')?.textContent).toBe(
-        ', Memory 74%, 1 issue inside, Gen 2, Reboot required, 1,039',
+        ', Memory 74%, 1 issue inside, critical, Gen 2, Reboot required, 1,039',
       );
       host.expanded.set(['HV-01']);
       render();
@@ -1114,6 +1114,30 @@ describe('NaifTree', () => {
     );
   });
 
+  it('says how bad the worst inside is, in the tree’s word for it, as the ring shows it (K-77)', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideNaifTreeText({ stateWords: { ...defaultStateWords, warning: 'Warning' } }),
+      ],
+    });
+    const { item } = setup((h) =>
+      h.nodes.set([
+        N('CRIT', 'cluster', {}, [
+          N('H1', 'host', { status: 'critical' }),
+          N('H2', 'host', { status: 'warning' }),
+        ]),
+        N('WARN', 'cluster', {}, [N('H3', 'host', { status: 'warning' })]),
+        N('SICK', 'host', { status: 'warning' }, [N('V1', 'vm', { status: 'critical' })]),
+      ]),
+    );
+    const said = (name: string) => item(name).querySelector('.naif-tree__sr')?.textContent;
+    expect(said('CRIT'), 'the ring critical').toBe(', 2 issues inside, the worst critical');
+    expect(said('WARN'), 'the ring watch, in the app’s word').toBe(', 1 issue inside, warning');
+    expect(said('SICK'), 'its own state, then what is worse inside').toBe(
+      ', Warning, 1 issue inside, critical',
+    );
+  });
+
   it('says the old words where the app’s own words were written in full before the counted ones', () => {
     const before: NaifTreeText = { ...NAIF_TREE_TEXT_EN };
     delete before.issueInsideCount;
@@ -1503,7 +1527,7 @@ describe('NaifTree, written as UIStruct', () => {
     expect(later.querySelector('.naif-tree__dot--critical.naif-tree__dot--ring')).not.toBeNull();
     expect(later.querySelector('naif-badge')!.textContent).toContain('new');
     expect(later.querySelector('.naif-tree__sr')!.textContent, 'the rollup counted, the tag').toBe(
-      ', 2 issues inside, new',
+      ', 2 issues inside, the worst critical, new',
     );
   });
 
@@ -1808,7 +1832,9 @@ describe('NaifTree, K-73', () => {
       'what was in trouble inside stays',
     ).not.toBeNull();
     expect(healthy.querySelector('.naif-tree__issues')?.textContent).toBe('1');
-    expect(healthy.querySelector('.naif-tree__sr')!.textContent).toBe(', Unknown, 1 issue inside');
+    expect(healthy.querySelector('.naif-tree__sr')!.textContent).toBe(
+      ', Unknown, 1 issue inside, critical',
+    );
   });
 
   it('draws both folders of the same name without ids, each with what is in it', () => {

@@ -457,6 +457,7 @@ class Filling {
     [interactionMode]="interactionMode()"
     (rowActivate)="activated.push($event.id)"
     [maxHeight]="maxHeight()"
+    [minWidth]="minWidth()"
   >
     @if (bar()) {
       <span naifDatagridActionBarCaption>Updated every 30 s</span>
@@ -506,6 +507,7 @@ class Feature {
   emptyText = signal<string | undefined>(undefined);
   error = signal<string | null>(null);
   toolbarSize = signal<'sm' | 'md' | 'lg' | undefined>(undefined);
+  minWidth = signal<string | undefined>(undefined);
   interactionMode = signal<'table' | 'grid'>('table');
   activated: string[] = [];
   maxHeight = signal<number | 'fill' | string | null | undefined>(undefined);
@@ -2118,6 +2120,64 @@ describe('NaifDatagrid', () => {
       render();
       expect(scroll.style.maxHeight).toBe('');
       expect(scroll.classList).not.toContain('naif-datagrid__scroll--fixed');
+    });
+  });
+
+  describe('width and wrapping (K-78)', () => {
+    const table = (grid: HTMLElement) =>
+      grid.querySelector<HTMLTableElement>('table.naif-datagrid__table')!;
+    /** The first row's cell of a column: the row holds them in the columns' order. */
+    const cell = (grid: HTMLElement, col: string) =>
+      grid.querySelector('tr.naif-datagrid__row')!.children[
+        COLUMNS.findIndex((c) => c.key === col)
+      ] as HTMLElement;
+
+    it('by default a table is its one-line width at least, and only a wrap column wraps', () => {
+      const { grid } = feature();
+      expect(table(grid).style.minWidth).toBe('max-content');
+      expect(grid.classList).not.toContain('naif-datagrid--wrap');
+    });
+
+    it('fit: sheet lets the table be its sheet’s width; a grid’s own minWidth wins', () => {
+      TestBed.configureTestingModule({
+        providers: [provideNaifDatagridDefaults({ fit: 'sheet' })],
+      });
+      const { grid, host, render } = feature();
+      expect(table(grid).style.minWidth, 'no one-line floor').toBe('');
+      expect(getComputedStyle(table(grid)).width, 'the sheet’s width').toBe('100%');
+      host.minWidth.set('max-content');
+      render();
+      expect(table(grid).style.minWidth).toBe('max-content');
+      host.minWidth.set('');
+      render();
+      expect(table(grid).style.minWidth).toBe('');
+    });
+
+    it('wrap: unless-single-line wraps the values, keeps a number with its unit, a machine’s name whole', () => {
+      TestBed.configureTestingModule({
+        providers: [provideNaifDatagridDefaults({ wrap: 'unless-single-line' })],
+      });
+      const { grid, host, render } = feature((h) =>
+        h.columns.set(COLUMNS.map((c) => (c.key === 'vcpu' ? { ...c, wrap: false } : c))),
+      );
+      expect(grid.classList).toContain('naif-datagrid--wrap');
+      expect(table(grid).style.minWidth, 'a table that wraps has no one line').toBe('');
+      expect(getComputedStyle(cell(grid, 'state')).whiteSpace).toBe('normal');
+      expect(getComputedStyle(cell(grid, 'host')).whiteSpace, 'mono: a name of a machine').toBe(
+        'nowrap',
+      );
+      expect(getComputedStyle(cell(grid, 'vcpu')).whiteSpace, 'wrap: false').toBe('nowrap');
+      const figure = cell(grid, 'memory').querySelector<HTMLElement>('.naif-datagrid__figure')!;
+      expect(getComputedStyle(figure).whiteSpace, '64 GB stays one').toBe('nowrap');
+      expect(
+        getComputedStyle(grid.querySelector<HTMLElement>('.naif-datagrid__head > th')!).whiteSpace,
+        'a header keeps its line: no column is narrower than its header',
+      ).toBe('nowrap');
+      host.singleLine.set(true);
+      render();
+      expect(grid.classList, 'singleLine keeps its ellipsis').not.toContain('naif-datagrid--wrap');
+      expect(table(grid).style.minWidth).toBe('max-content');
+      expect(getComputedStyle(cell(grid, 'state')).whiteSpace).toBe('nowrap');
     });
   });
 

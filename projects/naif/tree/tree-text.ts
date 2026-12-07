@@ -38,13 +38,22 @@ export interface NaifTreeText {
    */
   unknownInside: string;
   /**
-   * Heard after a closed branch's name when trouble is inside it, counted:
-   * ", 3 issues inside" — how many below are in watch or critical. `count`
-   * picks the word, `countText` is the number in the page's locale. Not
-   * given, `issueInside` is said; an app that gives its own `issueInside`
-   * and not this one hears its own word, as before.
+   * Heard after a closed branch's name when trouble is inside it, counted,
+   * and how bad the worst of it is: ", 3 issues inside, the worst critical"
+   * — how many below are in watch or critical. `count` picks the word,
+   * `countText` is the number in the page's locale; `worst` is the ring's
+   * state and `worstText` the tree's word for it (`stateWords`), so the ear
+   * hears what the eye reads from the ring's colour (K-77). Not given,
+   * `issueInside` is said; an app that gives its own `issueInside` and not
+   * this one hears its own word, as before, and a function that takes only
+   * the first two says what it said.
    */
-  issueInsideCount?: (count: number, countText: string) => string;
+  issueInsideCount?: (
+    count: number,
+    countText: string,
+    worst?: 'critical' | 'warning',
+    worstText?: string,
+  ) => string;
   /** The same for what is not known below: ", 1 unknown inside" (`unknownInside`). */
   unknownInsideCount?: (count: number, countText: string) => string;
   /** In place of a lazy branch's children while they are asked for. */
@@ -66,7 +75,12 @@ export const NAIF_TREE_TEXT_EN: NaifTreeText = {
   stateWords: defaultStateWords,
   issueInside: ', issue inside',
   unknownInside: ', unknown inside',
-  issueInsideCount: (count, n) => `, ${n} ${count === 1 ? 'issue' : 'issues'} inside`,
+  issueInsideCount: (count, n, _worst, worstText) => {
+    const said = `, ${n} ${count === 1 ? 'issue' : 'issues'} inside`;
+    if (!worstText) return said;
+    const worst = worstText.toLowerCase();
+    return count === 1 ? `${said}, ${worst}` : `${said}, the worst ${worst}`;
+  },
   unknownInsideCount: (_count, n) => `, ${n} unknown inside`,
   loading: 'Loading…',
   actionsFor: (name) => `Actions for ${name}`,

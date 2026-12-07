@@ -39,6 +39,7 @@ import {
   naifDatagridSort,
 } from '@akcelik/naif';
 import { Demo } from '../../ui/demo';
+import { FitGrid, FitGridFitted } from './fit.demo';
 import { ApiTable } from '../../ui/api-table';
 import { SECTION_STYLES } from '../../ui/section.css';
 
@@ -226,6 +227,8 @@ const nameOf = (r: Vm) => r.name;
   imports: [
     Demo,
     ApiTable,
+    FitGrid,
+    FitGridFitted,
     NaifButton,
     NaifCellDef,
     NaifDatagrid,
@@ -921,6 +924,19 @@ const nameOf = (r: Vm) => r.name;
         </ng-template>
       </app-demo>
 
+      <app-demo
+        letter="Q"
+        heading="Kâğıda sığan tablo"
+        description="Aynı küme tablosu 700 px'lik bir kâğıtta. Beş kolon aralarında 730 px ister, altıncısı (Last event) genişlik vermez. Üstte varsayılan: tablo tek satırlık genişliğindedir, verilen genişlikler tutulur, kâğıt dar gelince tablo yana kayar ve altıncı kolon ekranın dışında kalır. Altta uygulama provideNaifDatagridDefaults ile fit: 'sheet' ve wrap: 'unless-single-line' vermiştir (K-78): tablo kâğıdın genişliğindedir; verilen genişlikler sığmayınca içeriklerine doğru iner, sığınca olduğu gibi kalır; genişliksiz kolon kalanı alır ama başlığından dar olmaz; uzun söz sarılır. Sayı ile birimi ve makine adı bölünmez; hiçbir değer kesilmez. Bir kolon sürüklenirse o kolon tam kalır ve tablo o zaman yana kayabilir."
+      >
+        <ng-template>
+          <div class="fit stack">
+            <app-fit-grid label="Clusters, one line each" />
+            <app-fit-grid-fitted label="Clusters, fitted to the sheet" />
+          </div>
+        </ng-template>
+      </app-demo>
+
       <app-api-table
         of="NaifDatagrid"
         [rows]="[
@@ -1074,7 +1090,18 @@ const nameOf = (r: Vm) => r.name;
             'auto / 20 satır / 280',
             '20 satırı aşınca sticky başlık; fill: kalan yer; provideNaifDatagridDefaults',
           ],
-          ['minWidth', 'string', 'max-content', 'Tablonun kendi min-width’i'],
+          [
+            'minWidth',
+            'string',
+            'max-content',
+            'Tablonun kendi min-width’i; verilmezse uygulamanın fit ve wrap varsayılanına bakılır (K-78); boş dize: yok',
+          ],
+          [
+            'provideNaifDatagridDefaults · fit / wrap',
+            'content | sheet / columns | unless-single-line',
+            'content / columns',
+            'sheet: tablo kâğıt genişliğinde, verilen genişlikler sığmayınca içeriğe doğru iner. unless-single-line: singleLine olmayan tabloda değerler sarılır (K-78)',
+          ],
           ['verticalAlign / sortMark', 'middle | top / boolean', 'middle / true', 'top: ledger'],
           [
             'sections',
@@ -1195,6 +1222,9 @@ const nameOf = (r: Vm) => r.name;
       }
       .tasks {
         max-width: 600px;
+      }
+      .fit {
+        max-width: 700px;
       }
       .failures,
       .stack {
