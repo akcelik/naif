@@ -114,6 +114,27 @@ describe('datagrid model', () => {
     expect(kept[0].cpu, 'the new value').toBe(2);
   });
 
+  it('puts a new row where the fresh order puts it, not after every held row', () => {
+    const row = (id: number): Row => ({ id, name: `E-${id}`, cpu: id });
+    // A live stream, newest first: 9 and 8 arrived while 1–5 were held.
+    const shown = [5, 4, 3, 2, 1].map(row);
+    expect(ids(naifDatagridKeepOrder(shown, [9, 8, 5, 4, 3, 2, 1].map(row), (r) => r.id))).toEqual([
+      9, 8, 5, 4, 3, 2, 1,
+    ]);
+    // In the middle: right after the row before it in the fresh order, and
+    // a run of new rows stays together in that order.
+    expect(ids(naifDatagridKeepOrder(shown, [5, 4, 7, 6, 3, 2, 1].map(row), (r) => r.id))).toEqual([
+      5, 4, 7, 6, 3, 2, 1,
+    ]);
+    // The held rows keep the order they were shown in, though the fresh
+    // order has moved them; a new row follows its predecessor wherever
+    // that is held.
+    const moved = [1, 2, 3, 6, 4, 5].map(row);
+    expect(ids(naifDatagridKeepOrder(shown, moved, (r) => r.id))).toEqual([5, 4, 3, 6, 2, 1]);
+    // Gone rows go; nothing held left, the fresh order stands.
+    expect(ids(naifDatagridKeepOrder(shown, [8, 7].map(row), (r) => r.id))).toEqual([8, 7]);
+  });
+
   it('cuts rows into runs of the same section, in order', () => {
     const day = (r: Row) =>
       r.id < 3

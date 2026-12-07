@@ -9,9 +9,10 @@ import {
   inject,
   input,
   model,
-  output,
   signal,
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { NaifProblem, NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
@@ -100,8 +101,8 @@ interface Cell {
     [hasData]="hasData()"
     [asOf]="staleAt()"
     [stale]="failed()"
-    [retryable]="failed() && (problem()?.retryable ?? true)"
-    (retry)="retry.emit()"
+    [retryable]="failed() && (problem()?.retryable ?? true) && retryHeard()"
+    (retry)="retried.next()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="text.points"
@@ -132,9 +133,9 @@ interface Cell {
               [source]="p.source ?? ''"
               [errorKind]="p.errorKind ?? ''"
               [requestId]="p.requestId ?? ''"
-              [retryable]="p.retryable ?? true"
+              [retryable]="(p.retryable ?? true) && retryHeard()"
               [live]="false"
-              (retry)="retry.emit()"
+              (retry)="retried.next()"
             />
           } @else if (why === 'empty') {
             <naif-empty-state
@@ -412,10 +413,16 @@ export class NaifSmallMultiples {
   /**
    * A read that failed (spec §19, review R-29): with nothing to draw the
    * error stands in the plot's place; with data on screen it is drawn
-   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks again.
+   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks
+   * again; Retry is offered only while the page listens to it.
    */
   readonly problem = input<NaifProblem | null>(null);
-  readonly retry = output<void>();
+  protected readonly retried = new Subject<void>();
+  readonly retry = outputFromObservable(this.retried);
+  /** The page listens to `(retry)`; read at each check, listeners come before it. */
+  protected retryHeard(): boolean {
+    return this.retried.observed;
+  }
   /** A refresh failed with data on screen. */
   protected readonly failed = computed(() => this.problem()?.kind === 'error' && this.hasData());
   private readonly stateSlot = contentChild(NaifChartState);

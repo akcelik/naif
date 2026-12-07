@@ -406,6 +406,7 @@ if (d &gt; 0)
                 [nodes]="signals"
                 [expandedIds]="signalsOpen"
                 [problem]="failedRefresh"
+                (retry)="failedSaid.set('(retry): VMM')"
               />
             </naif-tree-panel>
             <naif-tree-panel title="Hosts & clusters" summary="—" total="—">
@@ -413,9 +414,11 @@ if (d &gt; 0)
                 ariaLabel="Hosts and clusters, first read failed"
                 [nodes]="[]"
                 [problem]="failedFirst"
+                (retry)="failedSaid.set('(retry): VMM')"
               />
             </naif-tree-panel>
           </div>
+          <p class="readout" lang="tr" aria-live="polite">{{ failedSaid() }}</p>
         </ng-template>
       </app-demo>
 
@@ -969,6 +972,8 @@ export class TreeSection {
   }
 
   // G · a read that failed
+  /** What the failed trees' Retry asked; Retry is drawn because the page listens (K-73). */
+  protected readonly failedSaid = signal('');
   protected readonly failedRefresh: NaifProblem = {
     kind: 'error',
     source: 'VMM-DC2',

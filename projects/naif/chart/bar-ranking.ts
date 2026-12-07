@@ -9,9 +9,10 @@ import {
   inject,
   input,
   model,
-  output,
   signal,
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { NaifDatagridColumn } from '@akcelik/naif/datagrid';
 import { NaifProblem, NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
@@ -78,8 +79,8 @@ interface Bar {
     [hasData]="bars().length > 0"
     [asOf]="old() ? (asOf() ?? problem()?.asOf ?? null) : null"
     [stale]="old()"
-    [retryable]="failed() && (problem()?.retryable ?? true)"
-    (retry)="retry.emit()"
+    [retryable]="failed() && (problem()?.retryable ?? true) && retryHeard()"
+    (retry)="retried.next()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="noun()"
@@ -107,9 +108,9 @@ interface Bar {
               [source]="p.source ?? ''"
               [errorKind]="p.errorKind ?? ''"
               [requestId]="p.requestId ?? ''"
-              [retryable]="p.retryable ?? true"
+              [retryable]="(p.retryable ?? true) && retryHeard()"
               [live]="false"
-              (retry)="retry.emit()"
+              (retry)="retried.next()"
             />
           } @else if (why === 'empty') {
             <naif-empty-state
@@ -360,10 +361,16 @@ export class NaifBarRanking {
   /**
    * A read that failed (spec §19, review R-29): with nothing to draw the
    * error stands in the plot's place; with data on screen it is drawn
-   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks again.
+   * stale — "as of" `asOf` — and the band offers Retry. `(retry)` asks
+   * again; Retry is offered only while the page listens to it.
    */
   readonly problem = input<NaifProblem | null>(null);
-  readonly retry = output<void>();
+  protected readonly retried = new Subject<void>();
+  readonly retry = outputFromObservable(this.retried);
+  /** The page listens to `(retry)`; read at each check, listeners come before it. */
+  protected retryHeard(): boolean {
+    return this.retried.observed;
+  }
   /** A refresh failed with data on screen. */
   protected readonly failed = computed(
     () => this.problem()?.kind === 'error' && this.items().length > 0,

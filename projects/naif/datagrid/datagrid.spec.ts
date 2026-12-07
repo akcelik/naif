@@ -364,6 +364,51 @@ class Unasked {
   rows = Array.from({ length: 600 }, (_, i) => make(600 - i));
 }
 
+/** A grid whose read fails, on a page that never listens to (retry) (K-73). */
+@Component({
+  imports: [NaifDatagrid],
+  template: `<naif-datagrid
+    ariaLabel="Virtual machines"
+    noun="virtual machines"
+    [columns]="columns"
+    [rows]="rows()"
+    [problem]="problem()"
+  />`,
+})
+class Unheard {
+  columns = COLUMNS;
+  rows = signal<Vm[]>([]);
+  problem = signal<NaifProblem | null>(null);
+}
+
+/**
+ * A 'fill' grid in a scrolling pane, a flex column with a gap: a band may
+ * come above it, a note stays under it (K-73).
+ */
+@Component({
+  imports: [NaifDatagrid],
+  template: `<div class="pane">
+    @if (band()) {
+      <div class="band"></div>
+    }
+    <naif-datagrid
+      ariaLabel="Virtual machines"
+      [columns]="columns"
+      [rows]="rows"
+      [maxHeight]="height()"
+      [fillMin]="100"
+    />
+    <div class="note"></div>
+    <div class="fab"></div>
+  </div>`,
+})
+class Filling {
+  columns = COLUMNS;
+  rows = FIVE;
+  band = signal(false);
+  height = signal<number | 'fill'>('fill');
+}
+
 /** UIStruct's features, one grid with each of them a signal away. */
 @Component({
   imports: [
@@ -455,7 +500,7 @@ class Feature {
   edits: NaifDatagridCellEdit<Vm>[] = [];
   virtual = signal<boolean | NaifDatagridVirtual>(false);
   singleLine = signal(false);
-  emptyText = signal('');
+  emptyText = signal<string | undefined>(undefined);
   error = signal<string | null>(null);
   toolbarSize = signal<'sm' | 'md' | 'lg' | undefined>(undefined);
   interactionMode = signal<'table' | 'grid'>('table');
@@ -527,6 +572,99 @@ function withLayout(size: { scrollWidth: number; scrollHeight: number }) {
   return () => {
     spies.forEach((s) => s.mockRestore());
     view.ResizeObserver = had;
+  };
+}
+
+/**
+ * jsdom has no layout (K-73): a scrolling pane of `pane` px, a flex column
+ * with a 10 px gap; the grid 400 px tall, its rows 40 px in from its top and
+ * 40 px up from its bottom; a 50 px band above it when there is one; a 30 px
+ * note under it and an absolutely placed button that takes no room.
+ * ResizeObservers call back only when told (`resized`), frames run only when
+ * told (`frame`).
+ */
+function fillLayout() {
+  const geometry = { pane: 600 };
+  const view = window as unknown as Record<string, unknown>;
+  const had = {
+    ro: view['ResizeObserver'],
+    raf: view['requestAnimationFrame'],
+    caf: view['cancelAnimationFrame'],
+  };
+  const watching = new Set<{ cb: ResizeObserverCallback; els: Set<Element> }>();
+  view['ResizeObserver'] = class {
+    private readonly own: { cb: ResizeObserverCallback; els: Set<Element> };
+    constructor(cb: ResizeObserverCallback) {
+      this.own = { cb, els: new Set<Element>() };
+      watching.add(this.own);
+    }
+    observe(el: Element): void {
+      this.own.els.add(el);
+    }
+    unobserve(el: Element): void {
+      this.own.els.delete(el);
+    }
+    disconnect(): void {
+      this.own.els.clear();
+    }
+  };
+  const frames = new Map<number, FrameRequestCallback>();
+  let next = 0;
+  view['requestAnimationFrame'] = (cb: FrameRequestCallback) => {
+    frames.set(++next, cb);
+    return next;
+  };
+  view['cancelAnimationFrame'] = (id: number) => frames.delete(id);
+  const box = (top: number, height: number, width = 800) =>
+    ({ top, bottom: top + height, height, left: 0, right: width, width, x: 0, y: top }) as DOMRect;
+  const rects = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: Element,
+  ) {
+    const shift = this.ownerDocument.querySelector('.pane > .band') ? 60 : 0;
+    if (this.classList.contains('pane')) return box(0, geometry.pane);
+    if (this.classList.contains('band')) return box(0, 50);
+    if (this.tagName === 'NAIF-DATAGRID') return box(shift, 400);
+    if (this.classList.contains('naif-datagrid__scroll')) return box(shift + 40, 320);
+    if (this.classList.contains('note')) return box(shift + 410, 30);
+    if (this.classList.contains('fab')) return box(shift + 450, 40);
+    return box(0, 0, 0);
+  });
+  const real = window.getComputedStyle.bind(window);
+  const styles = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+    if (el.classList.contains('pane'))
+      return {
+        overflowY: 'auto',
+        display: 'flex',
+        rowGap: '10px',
+        position: 'static',
+        paddingTop: '0px',
+        paddingBottom: '0px',
+        borderTopWidth: '0px',
+        borderBottomWidth: '0px',
+      } as CSSStyleDeclaration;
+    if (el.classList.contains('fab'))
+      return { position: 'absolute', display: 'block' } as CSSStyleDeclaration;
+    return real(el, pseudo);
+  });
+  return {
+    geometry,
+    resized(el: Element): void {
+      for (const w of watching)
+        if (w.els.has(el)) w.cb([{ target: el } as ResizeObserverEntry], {} as ResizeObserver);
+    },
+    frames,
+    frame(): void {
+      const due = [...frames.values()];
+      frames.clear();
+      due.forEach((cb) => cb(0));
+    },
+    restore(): void {
+      rects.mockRestore();
+      styles.mockRestore();
+      view['ResizeObserver'] = had.ro;
+      view['requestAnimationFrame'] = had.raf;
+      view['cancelAnimationFrame'] = had.caf;
+    },
   };
 }
 
@@ -2869,6 +3007,285 @@ describe('NaifDatagrid', () => {
       const { grid } = setup();
       const search = grid.querySelector('input[type="search"]');
       expect(search?.getAttribute('role')).toBe('searchbox');
+    });
+  });
+
+  describe('UIStruct compatibility (K-73)', () => {
+    describe('a fill grid follows its pane', () => {
+      function filling() {
+        const layout = fillLayout();
+        const fixture = TestBed.createComponent(Filling);
+        const render = () => {
+          fixture.detectChanges();
+          TestBed.tick();
+        };
+        render();
+        render();
+        const el = fixture.nativeElement as HTMLElement;
+        const cap = () => el.querySelector<HTMLElement>('.naif-datagrid__scroll')!.style.maxHeight;
+        const later = () => {
+          layout.frame();
+          render();
+        };
+        return { layout, fixture, el, render, cap, later };
+      }
+
+      it('takes the gap of a flex column, and not what lies out of the flow', () => {
+        const { layout, cap } = filling();
+        try {
+          // 600 − 40 above the rows − 40 under them − 30 note − 10 gap.
+          expect(cap()).toBe('480px');
+        } finally {
+          layout.restore();
+        }
+      });
+
+      it('measures again when the pane shrinks, once a frame', () => {
+        const { layout, el, cap, later } = filling();
+        try {
+          layout.geometry.pane = 500;
+          const pane = el.querySelector('.pane')!;
+          layout.resized(pane);
+          layout.resized(pane);
+          expect(layout.frames.size, 'one frame for many changes').toBe(1);
+          later();
+          expect(cap()).toBe('380px');
+          later();
+          expect(cap(), 'and it stays').toBe('380px');
+        } finally {
+          layout.restore();
+        }
+      });
+
+      it('measures again when the window changes size', () => {
+        const { layout, cap, later } = filling();
+        try {
+          layout.geometry.pane = 450;
+          window.dispatchEvent(new Event('resize'));
+          later();
+          expect(cap()).toBe('330px');
+        } finally {
+          layout.restore();
+        }
+      });
+
+      it('measures again when something comes above it', async () => {
+        const { layout, fixture, render, cap, later } = filling();
+        try {
+          fixture.componentInstance.band.set(true);
+          render();
+          await Promise.resolve();
+          later();
+          // 600 − (60 + 40) − 40 − 30 − 10.
+          expect(cap()).toBe('420px');
+        } finally {
+          layout.restore();
+        }
+      });
+
+      it('watches nothing once it is given a height of its own', () => {
+        const { layout, fixture, render, el, cap } = filling();
+        try {
+          fixture.componentInstance.height.set(200);
+          render();
+          expect(cap()).toBe('200px');
+          layout.resized(el.querySelector('.pane')!);
+          window.dispatchEvent(new Event('resize'));
+          expect(layout.frames.size).toBe(0);
+        } finally {
+          layout.restore();
+        }
+      });
+    });
+
+    describe('Retry only when someone listens', () => {
+      it('a grid whose page does not listen to (retry) offers none', () => {
+        const fixture = TestBed.createComponent(Unheard);
+        const host = fixture.componentInstance;
+        const el = fixture.nativeElement as HTMLElement;
+        const render = () => {
+          fixture.detectChanges();
+          TestBed.tick();
+        };
+        const words = () =>
+          [...el.querySelectorAll('naif-empty-state button')].map((b) => b.textContent?.trim());
+        host.problem.set({ kind: 'error', source: 'HV-DC2-N05' });
+        render();
+        expect(el.querySelector('.naif-datagrid__message naif-empty-state')?.classList).toContain(
+          'naif-empty-state--error',
+        );
+        expect(words()).toEqual(['Copy details']);
+        host.rows.set(FIVE);
+        render();
+        expect(el.querySelector('.naif-datagrid__problem naif-empty-state')?.classList).toContain(
+          'naif-empty-state--stale',
+        );
+        expect(words()).toEqual([]);
+      });
+    });
+
+    describe('Esc in the detail pane', () => {
+      it('closes the pane from anywhere in the grid; the focus goes back to its row', () => {
+        const { grid, rows, render, host } = feature((h) => h.pane.set(true));
+        const toggle = () =>
+          rows()[2].querySelector<HTMLButtonElement>('.naif-datagrid__detail-button')!;
+        toggle().click();
+        render();
+        expect(host.activeRowId()).toBe('vm-3');
+        const close = grid.querySelector<HTMLButtonElement>('.naif-datagrid__pane-close')!;
+        close.focus();
+        const esc = key(close, 'Escape');
+        render();
+        expect(esc.defaultPrevented, 'the grid used it').toBe(true);
+        expect(host.activeRowId()).toBeNull();
+        expect(document.activeElement, 'back on the row it came from').toBe(toggle());
+        // From the row's own toggle, which the row's keys leave to it.
+        toggle().click();
+        render();
+        toggle().focus();
+        key(toggle(), 'Escape');
+        render();
+        expect(host.activeRowId()).toBeNull();
+      });
+
+      it('leaves an Esc that was used, a layer’s, a search’s, or one outside the grid', () => {
+        const { grid, rows, render, host } = feature((h) => {
+          h.pane.set(true);
+          h.filtering.set({ quick: true });
+          h.quickFilter.set('VM');
+        });
+        rows()[0].querySelector<HTMLButtonElement>('.naif-datagrid__detail-button')!.click();
+        render();
+        expect(host.activeRowId()).toBe('vm-1');
+        const pane = grid.querySelector<HTMLElement>('.naif-datagrid__pane')!;
+        const close = pane.querySelector<HTMLElement>('.naif-datagrid__pane-close')!;
+        close.addEventListener('keydown', (e) => e.preventDefault(), { once: true });
+        key(close, 'Escape');
+        const menu = document.createElement('div');
+        menu.setAttribute('role', 'menu');
+        const item = menu.appendChild(document.createElement('button'));
+        pane.appendChild(menu);
+        key(item, 'Escape');
+        menu.remove();
+        const search = grid.querySelector<HTMLInputElement>('input[type="search"]')!;
+        expect(search.value).toBe('VM');
+        key(search, 'Escape');
+        key(document.body, 'Escape');
+        render();
+        expect(host.activeRowId()).toBe('vm-1');
+      });
+    });
+
+    describe('cells', () => {
+      it('groups thousands only in a number column; any other writes the number as it is', () => {
+        const { rows, render, host } = feature((h) =>
+          h.columns.set([
+            COLUMNS[0],
+            { key: 'vlan', label: 'VLAN', value: () => 5986 },
+            { key: 'packets', label: 'Packets', numeric: true, value: () => 5986 },
+            { key: 'cpu', label: 'CPU', meter: true },
+          ]),
+        );
+        const cells = rows()[0].querySelectorAll('td');
+        expect(cells[0].textContent?.trim()).toBe('5986');
+        expect(cells[1].textContent?.trim()).toBe('5,986');
+        expect(cells[2].textContent).toContain('34%');
+        expect(host.grid().toCSV().split('\n')[1], 'the export keeps the value').toBe(
+          'VM-01,5986,5986,34',
+        );
+        host.quickFilter.set('5986');
+        render();
+        expect(rows(), 'found as it is written').toHaveLength(5);
+      });
+
+      it('a select column’s option valued null or "" is a choice, not an empty cell', () => {
+        const { rows } = feature((h) =>
+          h.columns.set([
+            COLUMNS[0],
+            {
+              key: 'host',
+              label: 'Host',
+              editor: 'select',
+              editorOptions: [
+                { value: null, label: 'Unplaced' },
+                { value: 'HV-DC2-N02', label: 'Node 2' },
+              ],
+            },
+            {
+              key: 'os',
+              label: 'OS',
+              editor: 'select',
+              value: () => '',
+              editorOptions: [{ value: '', label: 'None' }],
+            },
+            {
+              key: 'state',
+              label: 'State',
+              editor: 'select',
+              value: () => '',
+              editorOptions: [{ value: 'Off', label: 'Stopped' }],
+            },
+          ]),
+        );
+        expect(rows()[0].querySelectorAll('td')[0].textContent?.trim()).toBe('Node 2');
+        const off = rows()[1].querySelectorAll('td');
+        expect(off[0].textContent?.trim()).toBe('Unplaced');
+        expect(off[1].textContent?.trim()).toBe('None');
+        expect(
+          off[2].querySelector('.naif-datagrid__empty')?.textContent,
+          'no option names it: empty',
+        ).toBe('—');
+      });
+
+      it('a column’s emptyText of "" leaves its empty cell blank, as UIStruct did', () => {
+        const { rows } = feature((h) =>
+          h.columns.set([
+            COLUMNS[0],
+            { key: 'host', label: 'Host', emptyText: '' },
+            { key: 'cpu', label: 'CPU' },
+          ]),
+        );
+        const off = rows()[1].querySelectorAll('td');
+        expect(off[0].textContent?.trim()).toBe('');
+        expect(off[0].querySelector('.naif-datagrid__empty')).toBeNull();
+        expect(off[1].querySelector('.naif-datagrid__empty')?.textContent, 'unset: “—”').toBe('—');
+      });
+    });
+
+    it('an emptyText of "" says nothing in the rows’ place, which stays; unset says Naif’s', () => {
+      const { grid, render, host } = feature((h) => h.rows.set([]));
+      const message = () => grid.querySelector<HTMLElement>('.naif-datagrid__message')!;
+      expect(message().textContent).toContain('No virtual machines yet');
+      host.emptyText.set('');
+      render();
+      const state = message().querySelector<HTMLElement>('naif-empty-state')!;
+      expect(state, 'the place stays').not.toBeNull();
+      expect(state.getAttribute('aria-hidden')).toBe('true');
+      expect(getComputedStyle(state).visibility).toBe('hidden');
+      expect(message().textContent?.trim()).toBe('');
+      host.emptyText.set(undefined);
+      render();
+      expect(message().textContent).toContain('No virtual machines yet');
+    });
+
+    it('a row that comes while the rows are held takes its place in the order, not the end', () => {
+      const { grid, names, render, host } = setup((h) =>
+        h.columnState.set({ sortKey: 'cpu', sortDir: 'desc' }),
+      );
+      expect(names()).toEqual(['VM-03', 'VM-01', 'VM-04', 'VM-05', 'VM-02']);
+      grid.querySelector('.naif-datagrid__scroll')!.dispatchEvent(new Event('pointerenter'));
+      render();
+      host.rows.set([...FIVE, make(6, { cpu: 99 }), make(7, { cpu: 20 })]);
+      render();
+      expect(names(), 'held rows stay; new ones go where the sort puts them').toEqual([
+        'VM-06',
+        'VM-03',
+        'VM-01',
+        'VM-07',
+        'VM-04',
+        'VM-05',
+        'VM-02',
+      ]);
     });
   });
 });

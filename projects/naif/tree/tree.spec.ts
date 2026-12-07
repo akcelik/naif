@@ -68,6 +68,16 @@ class Host {
   readonly tree = viewChild.required(NaifTree);
 }
 
+/** A tree whose read fails, on a page that never listens to (retry) (K-73). */
+@Component({
+  imports: [NaifTree],
+  template: `<naif-tree ariaLabel="Hosts and clusters" [nodes]="nodes()" [problem]="problem()" />`,
+})
+class Unheard {
+  nodes = signal<readonly NaifTreeNodeData[]>([]);
+  problem = signal<NaifProblem | null>({ kind: 'error', source: 'VMM', errorKind: 'HTTP 503' });
+}
+
 function setup(init: (host: Host) => void = () => undefined) {
   const fixture = TestBed.createComponent(Host);
   init(fixture.componentInstance);
@@ -852,6 +862,26 @@ describe('NaifTree', () => {
   });
 
   describe('a read that failed (R-29, R-7)', () => {
+    it('offers Retry only to a page that listens to (retry) (K-73)', () => {
+      const fixture = TestBed.createComponent(Unheard);
+      const render = () => {
+        fixture.detectChanges();
+        TestBed.tick();
+      };
+      render();
+      const el = fixture.nativeElement as HTMLElement;
+      const words = () =>
+        [...el.querySelectorAll('naif-empty-state button')].map((b) => b.textContent?.trim());
+      expect(el.querySelector('naif-empty-state')?.classList).toContain('naif-empty-state--error');
+      expect(words()).toEqual(['Copy details']);
+      fixture.componentInstance.nodes.set(TREE);
+      render();
+      expect(el.querySelector('.naif-tree__problem naif-empty-state')?.classList).toContain(
+        'naif-empty-state--stale',
+      );
+      expect(words()).toEqual([]);
+    });
+
     it('with no objects, the error stands in the tree’s place', () => {
       const { el, host } = setup((h) => {
         h.nodes.set([]);

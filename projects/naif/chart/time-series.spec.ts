@@ -109,6 +109,22 @@ class Ahead {
   ];
 }
 
+/** A chart whose read fails, on a page that never listens to (retry) (K-73). */
+@Component({
+  imports: [NaifTimeSeries],
+  template: `<naif-time-series
+    title="Memory"
+    [series]="series()"
+    [now]="now"
+    [problem]="problem"
+  />`,
+})
+class Unheard {
+  now = NOW;
+  series = signal<NaifTimedSeries[]>([]);
+  problem: NaifProblem = { kind: 'error', source: 'HV-DC2-N05', errorKind: 'WinRM timeout' };
+}
+
 function setup(init: (h: Host) => void = () => undefined) {
   const fixture = TestBed.createComponent(Host);
   init(fixture.componentInstance);
@@ -418,6 +434,24 @@ describe('NaifTimeSeries', () => {
     expect(words(el), 'never "No data"').not.toContain('No data');
     [...state.querySelectorAll('button')].find((b) => b.textContent?.includes('Retry'))!.click();
     expect(host.retried).toBe(1);
+  });
+
+  it('offers Retry, in the plot or the band, only to a page that listens (K-73)', () => {
+    const fixture = TestBed.createComponent(Unheard);
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    render();
+    const el = fixture.nativeElement as HTMLElement;
+    const retries = () =>
+      [...el.querySelectorAll('button')].filter((b) => b.textContent?.trim().startsWith('Retry'));
+    expect(el.querySelector('naif-empty-state')?.classList).toContain('naif-empty-state--error');
+    expect(retries(), 'none in the plot').toHaveLength(0);
+    fixture.componentInstance.series.set([{ name: 'Memory', points: MEMORY }]);
+    render();
+    expect(el.querySelector('naif-badge'), 'drawn stale').not.toBeNull();
+    expect(retries(), 'none in the band').toHaveLength(0);
   });
 
   it('a refresh that failed: the lines drawn stale, the band offers Retry', () => {

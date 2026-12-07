@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifChartPoint, NaifTimedSeries, NaifChartUnit } from './chart-model';
 import { NaifSmallMultiples } from './small-multiples';
 
@@ -65,6 +66,29 @@ class Host {
   scrub = signal<number | null>(null);
   active = signal<string | null>(null);
   table = signal(false);
+}
+
+/** Small multiples whose read fails, heard or not (K-73). */
+@Component({
+  imports: [NaifSmallMultiples],
+  template: `@if (heard()) {
+      <naif-small-multiples
+        title="Host CPU"
+        [series]="series()"
+        [now]="now"
+        [problem]="problem"
+        (retry)="retried = retried + 1"
+      />
+    } @else {
+      <naif-small-multiples title="Host CPU" [series]="series()" [now]="now" [problem]="problem" />
+    }`,
+})
+class Failing {
+  now = NOW;
+  heard = signal(false);
+  series = signal<NaifTimedSeries[]>([]);
+  problem: NaifProblem = { kind: 'error', source: 'HV-DC2-N05', errorKind: 'WinRM timeout' };
+  retried = 0;
 }
 
 function setup(init: (h: Host) => void = () => undefined) {
@@ -293,5 +317,29 @@ describe('NaifSmallMultiples', () => {
     expect(words(el.querySelector('.naif-small-multiples__instead'))).toBe(
       'No data in this range.',
     );
+  });
+
+  it('offers Retry, in its place or the band, only to a page that listens (K-73)', () => {
+    const fixture = TestBed.createComponent(Failing);
+    const host = fixture.componentInstance;
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    render();
+    const el = fixture.nativeElement as HTMLElement;
+    const retries = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('button')].filter((b) =>
+        b.textContent?.trim().startsWith('Retry'),
+      );
+    expect(retries(), 'nobody listens').toHaveLength(0);
+    host.series.set(HOSTS);
+    render();
+    expect(retries(), 'nor in the band').toHaveLength(0);
+    host.heard.set(true);
+    render();
+    expect(retries()).toHaveLength(1);
+    retries()[0].click();
+    expect(host.retried).toBe(1);
   });
 });

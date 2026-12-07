@@ -87,6 +87,15 @@ class Host {
   retried = 0;
 }
 
+/** A state on a page that does not listen to (retry) (K-73). */
+@Component({
+  imports: [NaifEmptyState],
+  template: `<naif-empty-state [variant]="variant()" source="HV-DC2-N05" errorKind="HTTP 503" />`,
+})
+class Unheard {
+  variant = signal<NaifEmptyVariant | NaifEmptyVariantExtra>('error');
+}
+
 function setup(init: (host: Host) => void = () => undefined) {
   const fixture = TestBed.createComponent(Host);
   init(fixture.componentInstance);
@@ -492,5 +501,32 @@ describe('NaifEmptyState', () => {
     host.errorKind.set('WinRM timeout');
     render();
     expect(buttons()).toEqual(['Yeniden dene', 'Copy details']);
+  });
+
+  it('draws Retry only while someone listens to (retry): a button that does nothing is not offered', () => {
+    const fixture = TestBed.createComponent(Unheard);
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    render();
+    const el = (fixture.nativeElement as HTMLElement).querySelector('naif-empty-state')!;
+    const words = () => [...el.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(words()).toEqual(['Copy details']);
+    for (const variant of ['stale', 'partial'] as const) {
+      fixture.componentInstance.variant.set(variant);
+      render();
+      expect(words(), variant).toEqual([]);
+    }
+    // A listener that comes later, from code, is heard at the next check.
+    const heard: unknown[] = [];
+    const state = fixture.debugElement.children[0].componentInstance as NaifEmptyState;
+    state.retry.subscribe(() => heard.push(1));
+    fixture.componentInstance.variant.set('stale');
+    render();
+    fixture.componentInstance.variant.set('error');
+    render();
+    el.querySelector<HTMLButtonElement>('button')!.click();
+    expect(heard).toHaveLength(1);
   });
 });
