@@ -107,6 +107,73 @@ describe('naifTreeIndex', () => {
     expect(twice.duplicates).toEqual(['a']);
     expect(ids(naifTreeRows(twice, new Set()))).toEqual(['a']);
   });
+
+  describe('a node without an id (K-73)', () => {
+    /** Two hosts, each with a "Templates" folder and nothing to tell the folders apart. */
+    const SITE = (): NaifTreeNodeData[] => [
+      {
+        label: 'DC1',
+        children: [
+          { label: 'HV-01', children: [{ label: 'Templates', children: [{ label: 'win' }] }] },
+          { label: 'HV-02', children: [{ label: 'Templates', children: [{ label: 'linux' }] }] },
+          { id: 'x', label: 'Templates' },
+        ],
+      },
+    ];
+    const S = '\u001f';
+
+    it('goes by its label while no other node does', () => {
+      const index = naifTreeIndex(SITE());
+      const [dc] = index.roots;
+      expect(index.keys.get(dc)).toBe('DC1');
+      expect(index.keys.get(dc.children![0])).toBe('HV-01');
+      expect(index.keys.get(dc.children![0].children![0].children![0])).toBe('win');
+    });
+
+    it('goes by its path where its label repeats: every holder drawn, none lost', () => {
+      const index = naifTreeIndex(SITE());
+      const [dc] = index.roots;
+      const first = dc.children![0].children![0];
+      const second = dc.children![1].children![0];
+      expect(index.keys.get(first)).toBe(`HV-01${S}Templates`);
+      expect(index.keys.get(second)).toBe(`HV-02${S}Templates`);
+      expect(index.keys.get(dc.children![2]), 'an id stays its key').toBe('x');
+      expect(index.duplicates, 'nothing is a duplicate').toEqual([]);
+      const open = new Set(['DC1', 'HV-01', 'HV-02', `HV-01${S}Templates`, `HV-02${S}Templates`]);
+      expect(naifTreeRows(index, open).map((r) => r.node.label)).toEqual([
+        'DC1',
+        'HV-01',
+        'Templates',
+        'win',
+        'HV-02',
+        'Templates',
+        'linux',
+        'Templates',
+      ]);
+    });
+
+    it('tells apart one parent’s children of the same name by their place', () => {
+      const index = naifTreeIndex([{ label: 'A', children: [{ label: 'x' }, { label: 'x' }] }]);
+      const [a] = index.roots;
+      expect(index.keys.get(a.children![0])).toBe(`A${S}x`);
+      expect(index.keys.get(a.children![1])).toBe(`A${S}x\u001e2`);
+      expect(naifTreeRows(index, new Set(['A'])).length).toBe(3);
+    });
+
+    it('keeps the key across new objects of the same shape: a live update loses nothing', () => {
+      const before = naifTreeIndex(SITE());
+      const after = naifTreeIndex(SITE());
+      expect([...after.entries.keys()]).toEqual([...before.entries.keys()]);
+    });
+
+    it('finds its path by that key', () => {
+      expect(naifTreePath(SITE(), `HV-02${S}Templates`)?.map((n) => n.label)).toEqual([
+        'DC1',
+        'HV-02',
+        'Templates',
+      ]);
+    });
+  });
 });
 
 describe('naifTreeGuides — the §14 algorithm', () => {

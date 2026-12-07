@@ -25,11 +25,17 @@ import {
   untracked,
   viewChild,
   viewChildren,
+  type EffectRef,
   type InputSignal,
 } from '@angular/core';
 import { NaifIcon, NaifIconKey } from '@akcelik/naif/icon';
 import { ɵnaifBrowserMenu, ɵnaifInField, ɵnaifMenuKey } from '@akcelik/naif/core';
-import { NAIF_LAYER_STYLES, NaifLayer, NaifPlacement } from '@akcelik/naif/overlay';
+import {
+  NAIF_LAYER_STYLES,
+  NaifLayer,
+  NaifPlacement,
+  type NaifDismissReason,
+} from '@akcelik/naif/overlay';
 
 let nextId = 0;
 
@@ -113,7 +119,7 @@ const DROPDOWN_STYLES = `
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: var(--nf-menu-item-h);
+    min-height: var(--nf-menu-item-h);
     margin: 0;
     padding: 0 12px;
     border: 0;
@@ -138,11 +144,26 @@ const DROPDOWN_STYLES = `
     display: inline-flex;
     align-items: center;
   }
+  /* The words and what is said at their end — a shortcut, a hint, why it
+     cannot run: one line while both fit; when they do not, the end words
+     go under the name, quiet as ever, and the row grows to hold them. The
+     name is never cut for them, and nothing is drawn past the menu's edge:
+     a name or a reason longer than the menu wraps inside it. */
+  .naif-dropdown-item__line {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 2px;
+    min-width: 0;
+    padding-block: 4px;
+  }
   .naif-dropdown-item__label {
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   /* A second line under the words (K-55): the row grows to hold it, the
      words and the line are one column. Without one, the wrapper makes
@@ -151,9 +172,10 @@ const DROPDOWN_STYLES = `
     display: contents;
   }
   .naif-dropdown-item:has(.naif-dropdown-item__description) {
-    height: auto;
-    min-height: var(--nf-menu-item-h);
     padding-block: 6px;
+  }
+  .naif-dropdown-item:has(.naif-dropdown-item__description) .naif-dropdown-item__line {
+    padding-block: 0;
   }
   .naif-dropdown-item:has(.naif-dropdown-item__description) > .naif-dropdown-item__text {
     display: flex;
@@ -183,13 +205,17 @@ const DROPDOWN_STYLES = `
   }
   /* The end: a shortcut in mono, a hint, or why it cannot run. */
   .naif-dropdown-item__aside {
-    flex: none;
+    flex: 0 1 auto;
+    min-width: 0;
     font: var(--nf-type-small);
     letter-spacing: var(--nf-type-small-tracking);
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--nf-text-tertiary);
   }
   .naif-dropdown-item__aside--key {
     font-family: var(--nf-font-mono);
+    white-space: nowrap;
   }
   /* A second action at the end of the item: out of the Tab order. */
   .naif-dropdown-item__action {
@@ -250,9 +276,12 @@ const DROPDOWN_STYLES = `
       color: HighlightText;
     }
     .naif-dropdown-item:not(.naif-dropdown-item--off):is(:hover, [data-naif-state~='hover'])
-      > :is(.naif-icon, .naif-dropdown-item__lead, .naif-dropdown-item__aside, .naif-dropdown-item__more),
+      > :is(.naif-icon, .naif-dropdown-item__lead, .naif-dropdown-item__more),
     .naif-dropdown-item[aria-expanded='true']
-      > :is(.naif-icon, .naif-dropdown-item__lead, .naif-dropdown-item__aside, .naif-dropdown-item__more) {
+      > :is(.naif-icon, .naif-dropdown-item__lead, .naif-dropdown-item__more),
+    .naif-dropdown-item:not(.naif-dropdown-item--off):is(:hover, [data-naif-state~='hover'])
+      .naif-dropdown-item__aside,
+    .naif-dropdown-item[aria-expanded='true'] .naif-dropdown-item__aside {
       color: HighlightText;
     }
     .naif-dropdown-item:not(.naif-dropdown-item--off):is(
@@ -264,7 +293,8 @@ const DROPDOWN_STYLES = `
       box-shadow: none;
     }
     .naif-dropdown-item--off,
-    .naif-dropdown-item--off > * {
+    .naif-dropdown-item--off > *,
+    .naif-dropdown-item--off .naif-dropdown-item__aside {
       color: GrayText;
     }
     .naif-dropdown-divider,
@@ -300,7 +330,11 @@ const DROPDOWN_STYLES = `
  *   `ariaLabel` (or the HTML `aria-label`), or else by what opened it.
  * - It opens below its trigger, at its start — `align="end"` at its end,
  *   `placement` for any side — in the browser's top layer (`NaifLayer`); a
- *   press outside it or a scroll of the page closes it.
+ *   press outside it closes it. While the page scrolls it follows its
+ *   trigger, as UIStruct's dropdown did — a filter being filled in stays
+ *   open, and a scroll inside the panel is its own — and closes once the
+ *   trigger has left the view. Opened at a point (`openAt`, a context
+ *   menu), a scroll closes it.
  * - Keyboard: ↑ ↓ go round, Home and End to the ends, Enter and Space run the
  *   item, a letter goes to the next item that begins with it, Esc closes and
  *   gives focus back to the trigger, Tab closes and moves on from the
@@ -451,6 +485,14 @@ export class NaifDropdown implements OnDestroy {
   private child: NaifDropdown | null = null;
   private typed = '';
   private typedAt = 0;
+  /**
+   * Opened beside an element of the page — its trigger, or a submenu's
+   * item in such a menu — the panel follows it while the page scrolls;
+   * opened at a point, or by the menu service, a scroll closes it.
+   */
+  private follows = false;
+  /** The anchor's ancestors that cut what overflows them: it is out of view past their edge. */
+  private clips: readonly Element[] = [];
 
   ngOnDestroy(): void {
     this.child?.close();
@@ -469,11 +511,57 @@ export class NaifDropdown implements OnDestroy {
       get placement() {
         return placement();
       },
-      dismiss: () => this.close(),
+      dismiss: (reason) => this.dismissed(reason),
       // A press in the open submenu is not outside.
       inside: () => (this.child ? [this.child.panel] : []),
     });
     return this.layer;
+  }
+
+  /**
+   * A press outside closes it. A scroll of the page (never one inside the
+   * panel) moves a panel opened from its trigger along with it — a filter
+   * being filled in stays open, as UIStruct's dropdown did — until the
+   * trigger has left the view; then, and for a menu opened at a point or
+   * by the menu service, it closes.
+   */
+  private dismissed(reason: NaifDismissReason): void {
+    const anchor = this.opener();
+    if (reason === 'scroll' && this.follows && anchor && this.inView(anchor)) {
+      this.layer?.reposition();
+      return;
+    }
+    this.close();
+  }
+
+  /**
+   * The anchor can still be seen: it is laid out and some of it lies
+   * inside the window and inside every ancestor that cuts what overflows.
+   */
+  private inView(anchor: HTMLElement): boolean {
+    const view = this.doc.defaultView;
+    if (!view || !anchor.isConnected) return false;
+    const box = anchor.getBoundingClientRect();
+    if (box.width <= 0 && box.height <= 0) return false;
+    const apart = (r: { top: number; right: number; bottom: number; left: number }) =>
+      box.bottom <= r.top || box.top >= r.bottom || box.right <= r.left || box.left >= r.right;
+    if (apart({ top: 0, left: 0, right: view.innerWidth, bottom: view.innerHeight })) return false;
+    return !this.clips.some((clip) => apart(clip.getBoundingClientRect()));
+  }
+
+  /** The anchor's ancestors whose overflow is cut: read once per opening. */
+  private clipsOf(anchor: HTMLElement): Element[] {
+    const view = this.doc.defaultView;
+    const out: Element[] = [];
+    if (!view) return out;
+    const root = this.doc.documentElement;
+    for (let el = anchor.parentElement; el && el !== root; el = el.parentElement) {
+      if (el === this.doc.body) break;
+      const style = view.getComputedStyle(el);
+      if (/auto|scroll|hidden|clip/.test(`${style.overflow} ${style.overflowX} ${style.overflowY}`))
+        out.push(el);
+    }
+    return out;
   }
 
   /** Open it if closed, close it if open (UIStruct). */
@@ -517,7 +605,9 @@ export class NaifDropdown implements OnDestroy {
 
   /**
    * Open next to `anchor`, or at `point`; `restore` takes the focus back and
-   * names the menu, the anchor by default.
+   * names the menu, the anchor by default. Beside an anchor it follows it
+   * while the page scrolls; `scroll: 'close'` — and a point — closes it on
+   * a scroll instead.
    * @internal
    */
   ɵshow(
@@ -528,6 +618,7 @@ export class NaifDropdown implements OnDestroy {
       point?: { x: number; y: number } | null;
       placement?: NaifPlacement;
       restore?: HTMLElement | null;
+      scroll?: 'follow' | 'close';
     } = {},
   ): void {
     const layer = this.layerOf();
@@ -549,6 +640,11 @@ export class NaifDropdown implements OnDestroy {
     const wasOpen = this.open();
     this.isSub.set(!!parent);
     this.point = options.point ?? null;
+    // A submenu goes the way of the menu it opens from.
+    this.follows = parent
+      ? parent.follows
+      : !this.point && (options.scroll ?? 'follow') === 'follow';
+    this.clips = this.follows ? this.clipsOf(anchor) : [];
     this.restore = restore;
     this.namer.set(restore);
     this.lastOpener = anchor;
@@ -570,6 +666,7 @@ export class NaifDropdown implements OnDestroy {
     const hadFocus = !!active && this.panel.contains(active);
     this.layer?.close();
     this.point = null;
+    this.clips = [];
     const back = this.restore;
     this.restore = null;
     this.opener.set(null);
@@ -577,6 +674,14 @@ export class NaifDropdown implements OnDestroy {
     this.parent = null;
     if ((restoreFocus || hadFocus) && back) back.focus({ preventScroll: true });
     this.closed.emit();
+  }
+
+  /**
+   * Place the open panel again — its items changed size.
+   * @internal
+   */
+  ɵreposition(): void {
+    this.layer?.reposition();
   }
 
   /**
@@ -938,8 +1043,11 @@ export class NaifDropdownItemDescription {}
  *
  * 32 px high, 12 px in from both sides; the 14 px icon 10 px before the
  * words, 13/400. At the end, 12 px `text-tertiary`: a shortcut in mono, the
- * hint, or the reason it cannot run. An action that asks for confirmation
- * ends its words with "…".
+ * hint, or the reason it cannot run. When the words and the end do not
+ * fit on one line of the menu, the end goes under the words and the row
+ * grows: the words are never cut for it, and nothing is drawn past the
+ * menu's edge. An action that asks for confirmation ends its words with
+ * "…".
  *
  * An unauthorised item is not hidden (spec §9): `disabled` sets
  * `aria-disabled` and draws it in the disabled ink; its `disabledReason` (or
@@ -961,22 +1069,28 @@ export class NaifDropdownItemDescription {}
     }
     <ng-content select="[naifDropdownItemIcon]" />
     <span class="naif-dropdown-item__text naif-dd__itemtext"
-      ><span class="naif-dropdown-item__label naif-dd__itemlabel"
-        ><ng-content select="[naifDropdownItemLabel]" /><ng-content /></span
+      ><span class="naif-dropdown-item__line"
+        ><span class="naif-dropdown-item__label naif-dd__itemlabel"
+          ><ng-content select="[naifDropdownItemLabel]" /><ng-content
+        /></span>
+        @if (reason()) {
+          <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
+            reason()
+          }}</span>
+        } @else if (shortcut()) {
+          <span class="naif-dropdown-item__aside naif-dropdown-item__aside--key">{{
+            shortcut()
+          }}</span>
+          @if (hint()) {
+            <span [id]="asideId" hidden>{{ hint() }}</span>
+          }
+        } @else if (hint()) {
+          <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
+            hint()
+          }}</span>
+        }</span
       ><ng-content select="[naifDropdownItemDescription]"
     /></span>
-    @if (reason()) {
-      <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{
-        reason()
-      }}</span>
-    } @else if (shortcut()) {
-      <span class="naif-dropdown-item__aside naif-dropdown-item__aside--key">{{ shortcut() }}</span>
-      @if (hint()) {
-        <span [id]="asideId" hidden>{{ hint() }}</span>
-      }
-    } @else if (hint()) {
-      <span class="naif-dropdown-item__aside" [id]="asideId" aria-hidden="true">{{ hint() }}</span>
-    }
     <ng-content select="[naifDropdownItemAction]" />
     @if (selected()) {
       <naif-icon class="naif-dropdown-item__check" name="check" [size]="14" />
@@ -1414,6 +1528,8 @@ export class NaifMenuPanel {
       ...PLACEMENTS[this.placement()],
       ...(offset === undefined ? {} : { offset }),
     };
+    // A menu from data closes when the page scrolls, as UIStruct's menu
+    // service's did: it is a moment's choice, not a panel to work in.
     const element = anchor.element;
     if (element) {
       const back =
@@ -1422,7 +1538,7 @@ export class NaifMenuPanel {
           : element.matches(FOCUSABLE)
             ? element
             : before;
-      dropdown.ɵshow(element, { placement, restore: back, focus: null });
+      dropdown.ɵshow(element, { placement, restore: back, focus: null, scroll: 'close' });
     } else {
       // A box, a point: placed from the panel's empty anchor.
       const proxy = this.anchor().nativeElement;
@@ -1435,16 +1551,29 @@ export class NaifMenuPanel {
           width: `${box.width}px`,
           height: `${box.height}px`,
         });
-        dropdown.ɵshow(proxy, { placement, restore: back, focus: null });
+        dropdown.ɵshow(proxy, { placement, restore: back, focus: null, scroll: 'close' });
       } else {
         dropdown.ɵshow(proxy, {
           point: { x: this.x(), y: this.y() },
           restore: back,
           focus: null,
+          scroll: 'close',
         });
       }
     }
     this.focusFirst();
+  }
+
+  /**
+   * Its entries were drawn anew while it is open (the menu service
+   * follows a source): placed again for their size; the focus, if it was
+   * in the menu and its entry went, on the first entry that can run.
+   * @internal
+   */
+  ɵfollowed(hadFocus: boolean): void {
+    const dropdown = this.dropdown();
+    dropdown.ɵreposition();
+    if (hadFocus && !dropdown.panel.contains(this.doc.activeElement)) this.focusFirst();
   }
 
   /** The focus on the first entry that can run; on the first entry when none can (UIStruct). */
@@ -1546,6 +1675,8 @@ export class NaifMenuService {
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly doc = inject(DOCUMENT);
   private ref: ComponentRef<NaifMenuPanel> | null = null;
+  /** The open menu following its source, if it was given one. */
+  private follow: EffectRef | null = null;
 
   /** Open a menu of `items`; one already open closes first. */
   open(options: NaifMenuOpenOptions): void {
@@ -1554,9 +1685,17 @@ export class NaifMenuService {
 
   /**
    * As `open`; `restore` takes the focus back in place of what had it.
+   * `live` is where the entries come from: while the menu is open it
+   * follows it — a source whose signals change (rights that arrive after
+   * the menu opened) redraws the entries in place, and one that has none
+   * left closes the menu.
    * @internal
    */
-  ɵopen(options: NaifMenuOpenOptions, restore?: HTMLElement | null): void {
+  ɵopen(
+    options: NaifMenuOpenOptions,
+    restore?: HTMLElement | null,
+    live?: () => readonly NaifMenuItem[],
+  ): void {
     this.close();
     if (!options.items?.length) return;
     const ref = createComponent(NaifMenuPanel, {
@@ -1587,6 +1726,39 @@ export class NaifMenuService {
         box: anchor ? (anchor instanceof Element ? anchor.getBoundingClientRect() : anchor) : null,
         restore,
       });
+    if (live) this.follow = this.followSource(ref, live);
+  }
+
+  /**
+   * Keep an open menu's entries those of its source: computed only while
+   * the menu is open, redrawn in place (the focus stays on its place, or
+   * goes to the first entry that can run if its entry went), and the menu
+   * closed when nothing is left in it.
+   */
+  private followSource(
+    ref: ComponentRef<NaifMenuPanel>,
+    live: () => readonly NaifMenuItem[],
+  ): EffectRef {
+    let shown = untracked(live);
+    return effect(
+      () => {
+        const items = live();
+        untracked(() => {
+          if (this.ref !== ref || items === shown) return;
+          shown = items;
+          if (!items.length) {
+            this.close();
+            return;
+          }
+          const panel = ref.instance.dropdown().panel;
+          const had = panel.contains(this.doc.activeElement);
+          ref.setInput('items', [...items]);
+          ref.changeDetectorRef.detectChanges();
+          ref.instance.ɵfollowed(had);
+        });
+      },
+      { injector: this.environmentInjector },
+    );
   }
 
   /** Close the open menu, if any. */
@@ -1594,6 +1766,8 @@ export class NaifMenuService {
     const ref = this.ref;
     if (!ref) return;
     this.ref = null;
+    this.follow?.destroy();
+    this.follow = null;
     ref.instance.dropdown().close();
     this.appRef.detachView(ref.hostView);
     ref.destroy();
@@ -1612,7 +1786,8 @@ export class NaifMenuService {
  * The right button opens the menu where the pointer pressed; the keys open
  * it beside the element that has the focus, on its first item. What
  * opened it — the link or button pressed, or else this element — takes the
- * focus back when it closes.
+ * focus back when it closes. Entries given anew while it is open are drawn
+ * in place; with none left it closes.
  *
  * A context menu is a shortcut, never the only way: it cannot be seen, and
  * a touch screen or a keyboard does not find it unless told. The same menu
@@ -1657,7 +1832,7 @@ export class NaifContextMenuTrigger {
     const opener = this.openerOf(event.target);
     const point = { x: event.clientX, y: event.clientY };
     if (menu instanceof NaifDropdown) menu.openAt(opener, point);
-    else this.menus.ɵopen({ ...point, ...this.from(menu) }, opener);
+    else this.menus.ɵopen({ ...point, ...this.from(menu) }, opener, this.live);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -1669,8 +1844,17 @@ export class NaifContextMenuTrigger {
     event.preventDefault();
     const opener = this.openerOf(event.target);
     if (menu instanceof NaifDropdown) menu.openFrom(opener, 'first');
-    else this.menus.ɵopen({ anchor: opener, ...this.from(menu) }, opener);
+    else this.menus.ɵopen({ anchor: opener, ...this.from(menu) }, opener, this.live);
   }
+
+  /**
+   * The entries as they are now: the open menu follows them — entries
+   * given anew while it is open are drawn in place; none left closes it.
+   */
+  private readonly live = (): readonly NaifMenuItem[] => {
+    const items = this.items();
+    return items && !(items instanceof NaifDropdown) ? items : [];
+  };
 
   private from(
     items: readonly NaifMenuItem[],

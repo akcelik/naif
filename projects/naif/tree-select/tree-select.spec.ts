@@ -255,4 +255,52 @@ describe('NaifTreeSelect with a reason (R-37)', () => {
     expect(host.select().open()).toBe(false);
     expect(document.activeElement).toBe(trigger);
   });
+
+  describe('two folders of the same name without ids (K-73)', () => {
+    const SITE: NaifTreeNodeData[] = [
+      {
+        label: 'DC1',
+        children: [
+          { label: 'HV-01', children: [{ label: 'Templates' }] },
+          { label: 'HV-02', children: [{ label: 'Templates' }] },
+        ],
+      },
+    ];
+    const KEY = 'HV-02\u001fTemplates';
+
+    it('chooses one by its path', async () => {
+      const { host, render, trigger, item, click } = setup((h) => {
+        h.nodes = SITE;
+        h.place.setValue(null);
+      });
+      trigger.click();
+      await render();
+      click(item('DC1')!.querySelector('.naif-tree__twist')!);
+      await render();
+      click(item('HV-02')!.querySelector('.naif-tree__twist')!);
+      await render();
+      click(item('Templates')!.querySelector('.naif-tree__name')!);
+      await render();
+      expect(host.place.value).toBe(KEY);
+      expect(trigger.textContent?.trim()).toBe('DC1 / HV-02 / Templates');
+    });
+
+    it('opens the way to the one chosen, and only it is chosen', async () => {
+      const { render, trigger, panel } = setup((h) => {
+        h.nodes = SITE;
+        h.place.setValue(KEY);
+      });
+      expect(trigger.textContent?.trim()).toBe('DC1 / HV-02 / Templates');
+      trigger.click();
+      await render();
+      const chosen = [...panel.querySelectorAll<HTMLElement>('[role="treeitem"]')].filter(
+        (i) => i.getAttribute('aria-selected') === 'true',
+      );
+      expect(chosen.length).toBe(1);
+      expect(chosen[0].getAttribute('aria-level')).toBe('3');
+      expect(chosen[0].getAttribute('aria-posinset'), 'under HV-02, the second host').toBe('1');
+      const hosts = [...panel.querySelectorAll<HTMLElement>('[aria-level="2"]')];
+      expect(hosts.map((h) => h.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    });
+  });
 });

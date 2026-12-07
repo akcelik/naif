@@ -52,6 +52,7 @@ import {
   NaifTreeRollup,
   NaifTreeRow,
   NaifTreeStateWords,
+  naifTreeHealthy,
   naifTreeIndex,
   naifTreeKey,
   naifTreeOwnState,
@@ -60,6 +61,7 @@ import {
   naifTreeReceded,
   naifTreeRows,
   naifTreeSeverity,
+  naifTreeStopped,
   naifTreeWindow,
   NAIF_TREE_WAITING,
 } from './tree-model';
@@ -98,6 +100,12 @@ const NAIF_TREE_NODE_ALONE = new InjectionToken<NaifTreeNode>('NAIF_TREE_NODE_AL
 interface Written {
   /** The roots, as data. */
   readonly roots: readonly NaifTreeNodeData[];
+  /** The root components, as written. */
+  readonly nodes: readonly NaifTreeNode[];
+}
+
+/** Content mode: which component wrote each row, by the key the index gives the row. */
+interface Writers {
   /** Every key a node component wrote — its own row, or one under its `node` — and that component. */
   readonly by: ReadonlyMap<NaifTreeId, NaifTreeNode>;
   /** The rows that are a component's own: its `[naifTreeTrailing]` is drawn there. */
@@ -106,7 +114,8 @@ interface Written {
   readonly plain: ReadonlyMap<NaifTreeId, NaifTreeNode>;
 }
 
-const NOTHING_WRITTEN: Written = { roots: [], by: new Map(), own: new Map(), plain: new Map() };
+const NOTHING_WRITTEN: Written = { roots: [], nodes: [] };
+const NO_WRITERS: Writers = { by: new Map(), own: new Map(), plain: new Map() };
 
 /**
  * A name that the row's width cuts short says itself whole in the Naif
@@ -145,6 +154,10 @@ interface Drawn {
   icon: string | null;
   /** Off, suspended, paused, not reached, or the whole tree stale: the name steps back. */
   receded: boolean;
+  /** Out of reach: a line cuts the glyph — dashed when orphaned. Stale cuts nothing. */
+  cut: 'unreachable' | 'orphaned' | null;
+  /** Off or suspended (or the badge's off, paused): the off ring in the glyph's bottom corner. */
+  stopped: boolean;
   /** The operator's mode: the maintenance glyph; `entering` is quieter. */
   mode: 'maintenance' | 'entering' | null;
   tag: { label: string; status: NaifBadgeStatus } | null;
@@ -240,8 +253,13 @@ interface Drawn {
  *   sentence refuses, shown beside the pointer and said. A closed branch
  *   held under a drag opens after `dragExpandDelay`.
  * - `stale` says the whole tree is out of date: once, above the rows and on
- *   the tree for a screen reader; every name steps back and every mark is
- *   the unknown's ring.
+ *   the tree for a screen reader; every name steps back. The marks are
+ *   from then: watch and critical stay, with the count of a closed
+ *   branch; a healthy state is the unknown's ring, never healthy.
+ * - A row steps back three ways, told apart on its glyph: out of reach
+ *   (`reach` unreachable, orphaned) a line cuts it, dashed when orphaned;
+ *   off or suspended (`power`) the off ring sits in its corner; stale
+ *   (`reach`) leaves it as it is.
  * - Content mode (UIStruct): without `nodes`, the `naif-tree-node`s written
  *   in the tree are its nodes, nested as written. The tree reads them as
  *   data and draws them as it draws `nodes` — the same rows, marks,
@@ -355,7 +373,14 @@ interface Drawn {
                 }
               </span>
               @if (!d.group && !d.row.waiting && d.icon) {
-                <naif-icon class="naif-tree__glyph" [name]="d.icon" weight="glyph" />
+                <naif-icon
+                  class="naif-tree__glyph"
+                  [class.naif-tree__glyph--cut]="!!d.cut"
+                  [class.naif-tree__glyph--orphaned]="d.cut === 'orphaned'"
+                  [name]="d.icon"
+                  weight="glyph"
+                  [lifecycle]="d.stopped ? 'off' : 'none'"
+                />
               }
               @if (d.parts; as p) {
                 <span
@@ -685,6 +710,28 @@ interface Drawn {
         margin-inline: 4px 8px;
         color: var(--nf-text-secondary);
       }
+      /* Three ways a row steps back, told apart on the glyph. Out of reach:
+         the glyph steps back too and a line cuts it, so the part of the
+         tree still heard from reads at a glance; orphaned (its parent no
+         longer knows it) is cut with a dashed line. Off and suspended: the
+         off ring in its bottom corner (the icon's own mark). Stale: the
+         glyph as it is — it answered, only the age of what the row says is
+         in doubt. The marks at the row's end stay as last known. */
+      .naif-tree__glyph--cut {
+        position: relative;
+        color: var(--nf-text-tertiary);
+      }
+      .naif-tree__glyph--cut::after {
+        content: '';
+        position: absolute;
+        inset-inline: -2px;
+        inset-block-start: 50%;
+        border-block-start: 1px solid var(--nf-text-secondary);
+        transform: rotate(-45deg);
+      }
+      .naif-tree__glyph--orphaned::after {
+        border-block-start-style: dashed;
+      }
       .naif-tree__name {
         flex: 1 1 auto;
         min-width: 0;
@@ -875,7 +922,8 @@ interface Drawn {
           color: HighlightText;
         }
         .naif-tree__row--selected .naif-tree__guide::before,
-        .naif-tree__row--selected .naif-tree__guide::after {
+        .naif-tree__row--selected .naif-tree__guide::after,
+        .naif-tree__row--selected .naif-tree__glyph--cut::after {
           border-color: HighlightText;
         }
         .naif-tree__scroll--keys:focus .naif-tree__row--active,
@@ -992,7 +1040,9 @@ export class NaifTree implements AfterContentChecked {
   /**
    * The whole tree is out of date, and why ("Not current since 14:02"), or
    * `null` while it is live: said once above the rows and on the tree;
-   * every name steps back and every mark is the unknown's ring.
+   * every name steps back. The marks are from then (UIStruct): watch and
+   * critical stay, with what a closed branch counts; a healthy state is
+   * the unknown's ring.
    */
   readonly stale = input<string | null>(null);
   /**
@@ -1036,15 +1086,25 @@ export class NaifTree implements AfterContentChecked {
   // ── the objects' menu (D-5) ──
   protected readonly rowAction = contentChild(NaifTreeRowAction);
   private readonly rowMenu = inject(NAIF_TREE_ROW_MENU, { self: true });
-  /** The object the menu is drawn for; the menu is made once it is asked for. */
-  protected readonly menuNode = signal<NaifTreeNodeData | null>(null);
+  /** The row the menu was last asked for, and its node then. */
+  private readonly menuOf = signal<{ id: NaifTreeId; node: NaifTreeNodeData } | null>(null);
+  /**
+   * The object the menu is drawn for, as the data has it now — a live
+   * update under an open menu reaches it; the menu is made once it is
+   * asked for.
+   */
+  protected readonly menuNode = computed(() => {
+    const of = this.menuOf();
+    return of ? (this.index().entries.get(of.id)?.node ?? of.node) : null;
+  });
   /** The row whose menu is open. */
   protected readonly menuFor = signal<NaifTreeId | null>(null);
   /**
    * A read that failed or answered in part (spec §19; review R-29, R-7):
    * with no objects the error stands in the tree's place; with the tree on
-   * screen a failed refresh keeps it, every mark the dashed ring of the
-   * unknown, under a line with "as of" and Retry now; a partial answer
+   * screen a failed refresh keeps it under a line with "as of" and Retry
+   * now, its marks as last known — as under `stale`: watch and critical
+   * stay, a healthy state is the unknown's dashed ring; a partial answer
    * warns above the live tree. `(retry)` asks again.
    */
   readonly problem = input<NaifProblem | null>(null);
@@ -1068,30 +1128,42 @@ export class NaifTree implements AfterContentChecked {
     if (this.nodes() != null) return NOTHING_WRITTEN;
     const roots = this.alone ? [this.alone] : this.projected().filter((n) => !n.parent);
     if (!roots.length) return NOTHING_WRITTEN;
+    return { roots: roots.map((r) => r.drawnData()), nodes: roots };
+  });
+  /**
+   * The component behind every key the written nodes draw. Keyed as the
+   * index keys the rows: a node of a `node` without an id has its path
+   * when its label is repeated.
+   */
+  private readonly writers = computed<Writers>(() => {
+    const { nodes } = this.written();
+    if (!nodes.length) return NO_WRITERS;
+    const keys = this.index().keys;
+    const keyOf = (data: NaifTreeNodeData) => keys.get(data) ?? naifTreeKey(data);
     const by = new Map<NaifTreeId, NaifTreeNode>();
     const own = new Map<NaifTreeId, NaifTreeNode>();
     const plain = new Map<NaifTreeId, NaifTreeNode>();
     const below = (data: NaifTreeNodeData, writer: NaifTreeNode) => {
-      const key = naifTreeKey(data);
+      const key = keyOf(data);
       if (!by.has(key)) by.set(key, writer);
       for (const child of data.children ?? []) below(child, writer);
     };
     const visit = (node: NaifTreeNode) => {
-      const key = node.key();
+      const data = node.drawnData();
+      const key = keyOf(data);
       if (!own.has(key)) own.set(key, node);
-      const data = node.node();
-      if (data) return below(data, node);
+      if (node.node()) return below(data, node);
       if (!by.has(key)) by.set(key, node);
       plain.set(key, node);
       for (const child of node.contentChildNodes()) visit(child);
     };
-    for (const root of roots) visit(root);
-    return { roots: roots.map((r) => r.drawnData()), by, own, plain };
+    for (const root of nodes) visit(root);
+    return { by, own, plain };
   });
   /** The written nodes that say `expanded`. */
   private readonly writtenOpen = computed(() => {
     const open = new Set<NaifTreeId>();
-    for (const [id, node] of this.written().plain) if (node.expanded()) open.add(id);
+    for (const [id, node] of this.writers().plain) if (node.expanded()) open.add(id);
     return open;
   });
   /** The written nodes met so far, and the `id`s of those that were open. */
@@ -1103,7 +1175,7 @@ export class NaifTree implements AfterContentChecked {
    * are remembered; one of its own dies with its component.
    */
   private readonly keepWrittenOpen = effect(() => {
-    const states = [...this.written().plain].map(([id, node]) => ({
+    const states = [...this.writers().plain].map(([id, node]) => ({
       id,
       node,
       on: node.expanded(),
@@ -1123,7 +1195,7 @@ export class NaifTree implements AfterContentChecked {
 
   /** The roots — `nodes`, else the nodes written in the tree — `[]` for none. */
   protected readonly list = computed(() => this.nodes() ?? this.written().roots);
-  /** A refresh failed with the tree on screen, or the tree is stale: every state is unknown. */
+  /** A refresh failed with the tree on screen, or the tree is stale: what it shows is from then. */
   protected readonly failed = computed(
     () => (this.problem()?.kind === 'error' && this.list().length > 0) || !!this.stale(),
   );
@@ -1255,7 +1327,7 @@ export class NaifTree implements AfterContentChecked {
     const failed = this.failed();
     const rowAction = !!this.rowAction();
     const treeMenu = !!this.nodeMenu();
-    const { by: writers, own: written } = this.written();
+    const { by: writers, own: written } = this.writers();
     const canDrag = this.canDrag();
     const target = this.dropTarget();
     const words = this.words();
@@ -1275,6 +1347,15 @@ export class NaifTree implements AfterContentChecked {
       let ring = false;
       let inside: Drawn['inside'] = null;
       const ownState = naifTreeOwnState(node);
+      // A reading that is not current — the whole tree's (stale, a refresh
+      // that failed) or the node's own (its reach) — keeps what it last
+      // knew: an alarm twenty minutes old is still an alarm, and the
+      // receded row says how old it is. Watch and critical stay, and so does
+      // what is in trouble under a closed branch. Only health is not
+      // vouched for: a healthy state is the unknown's ring (§9).
+      const old = failed || (!!node.reach && node.reach !== 'ok');
+      const doubted = old && naifTreeHealthy(node);
+      const known = doubted ? 'unknown' : ownState;
       // What is said of the node, each word once: its own states, what is
       // inside it while it is closed, then its meta, tag and count. The
       // signal is hidden from the ear; this says all of it.
@@ -1297,16 +1378,21 @@ export class NaifTree implements AfterContentChecked {
         if (node.reach !== 'ok') lead += say(node.reach);
         if (node.mode !== 'none') lead += say(node.mode);
         if (node.power !== 'on') lead += say(node.power);
-        if (node.badge !== 'none' && node.badge !== 'inherit' && node.badge !== ownState)
+        // A healthy badge that is not current is not said: it is unknown.
+        if (
+          node.badge !== 'none' &&
+          node.badge !== 'inherit' &&
+          node.badge !== ownState &&
+          !(doubted && node.badge === 'success')
+        )
           lead += say(node.badge);
       } else if (node.stateLabel) lead = word(node.stateLabel);
       let said = lead;
-      const own = naifTreeSeverity(ownState);
+      const own = naifTreeSeverity(known);
       if (own) {
-        mark = ownState as 'warning' | 'critical' | 'unknown';
-        // A stale tree says its marks as unknown, below.
-        if (node.stateLabel === undefined && !failed)
-          said += node.statusText ? word(node.statusText) : say(mark);
+        mark = known as 'warning' | 'critical' | 'unknown';
+        if (node.stateLabel === undefined)
+          said += node.statusText && !doubted ? word(node.statusText) : say(mark);
         // A closed node keeps its own state and still says what worse is
         // under it (D-1; UIStruct d2f0515): the ring stands beside the dot.
         if (closed && row.worst > own && row.worst >= 2) {
@@ -1321,13 +1407,6 @@ export class NaifTree implements AfterContentChecked {
         mark = row.worst === 3 ? 'critical' : 'warning';
         ring = true;
         said += this.insideSaid('issue', below?.issues ?? 0);
-      }
-      // Stale is never healthy, nor alarming: every mark the unknown's ring.
-      if (failed && mark) {
-        mark = 'unknown';
-        ring = false;
-        inside = null;
-        said = lead + say('unknown');
       }
       const count = closed && node.count !== undefined ? this.numbers.format(node.count) : null;
       // The ring's number: what it says, counted (K-72).
@@ -1345,6 +1424,8 @@ export class NaifTree implements AfterContentChecked {
         mono: !!node.kind && mono.has(node.kind),
         icon: node.icon ?? (node.kind ? (kinds[node.kind]?.icon ?? node.kind) : null),
         receded: naifTreeReceded(node),
+        cut: node.reach === 'unreachable' || node.reach === 'orphaned' ? node.reach : null,
+        stopped: naifTreeStopped(node),
         mode:
           node.mode === 'maintenance'
             ? 'maintenance'
@@ -1543,7 +1624,7 @@ export class NaifTree implements AfterContentChecked {
    * @internal Whether a node is open (UIStruct: what a node asks its tree).
    */
   isNodeOpen(node: NaifTreeNodeData): boolean {
-    return this.open().has(naifTreeKey(node));
+    return this.open().has(this.keyOfNode(node));
   }
 
   /**
@@ -1551,7 +1632,18 @@ export class NaifTree implements AfterContentChecked {
    * (UIStruct: a node's `toggle()`). A leaf has nothing to open.
    */
   toggleNode(node: NaifTreeNodeData): void {
-    const id = naifTreeKey(node);
+    this.toggleKey(this.keyOfNode(node));
+  }
+
+  /**
+   * @internal A node's key in this tree: its `id`, its label, or — a label
+   * repeated without ids — its path (`NaifTreeIndex.keys`).
+   */
+  keyOfNode(node: NaifTreeNodeData): NaifTreeId {
+    return this.index().keys.get(node) ?? naifTreeKey(node);
+  }
+
+  private toggleKey(id: NaifTreeId): void {
     const known = this.index().entries.get(id)?.node;
     if (!known || !(known.children?.length || known.hasChildren)) return;
     const open = new Set(this.open());
@@ -1750,7 +1842,7 @@ export class NaifTree implements AfterContentChecked {
    * — unless a `naifTreeRowAction` template is the tree's menu — the tree's.
    */
   private menuFrom(id: NaifTreeId): NaifTreeNodeMenuFn | null {
-    return this.written().by.get(id)?.nodeMenu() ?? (this.rowAction() ? null : this.nodeMenu());
+    return this.writers().by.get(id)?.nodeMenu() ?? (this.rowAction() ? null : this.nodeMenu());
   }
 
   /**
@@ -1766,32 +1858,43 @@ export class NaifTree implements AfterContentChecked {
   ): void {
     if (!this.hasMenu(row.id) || row.waiting || row.node.kind === 'group') return;
     this.activeId.set(row.id);
-    const fn = this.menuFrom(row.id);
-    if (fn) {
-      // A menu from data: the menu service's, at the pointer or beside the row.
-      const node = row.node;
-      const items = fn(node);
-      const dom = this.domId(row.id);
-      const writer = this.written().by.get(row.id);
+    const id = row.id;
+    if (this.menuFrom(id)) {
+      // A menu from data: the menu service's, at the pointer or beside the
+      // row. It is worked out for this row alone, once asked for — never
+      // for every row drawn — and follows its source while it is open: the
+      // node refreshed under it, a `nodeMenu` given anew, the signals the
+      // function reads (rights that arrive after the menu opened).
+      const current = () => this.index().entries.get(id)?.node ?? row.node;
+      const items = computed(() => {
+        const fn = this.menuFrom(id);
+        return fn ? fn(current()) : [];
+      });
+      const dom = this.domId(id);
       this.afterRender(() => {
         const at = anchor?.isConnected ? anchor : this.host.querySelector<HTMLElement>(`#${dom}`);
         this.menus.ɵopen(
           {
             ...(point ? point : { anchor: at ?? undefined }),
-            items,
-            data: node,
+            items: untracked(items),
+            // The node as the data has it when an entry runs.
+            get data() {
+              return untracked(current);
+            },
             onSelect: (item) => {
-              writer?.menuChosen({ node, item });
+              const node = untracked(current);
+              untracked(this.writers).by.get(id)?.menuChosen({ node, item });
               this.nodeMenuSelect.emit({ node, item });
             },
           },
           this.scrollRef()?.nativeElement ?? null,
+          items,
         );
       });
       return;
     }
-    this.menuNode.set(row.node);
-    this.menuFor.set(row.id);
+    this.menuOf.set({ id, node: row.node });
+    this.menuFor.set(id);
     const dom = this.domId(row.id);
     this.afterRender(() => {
       const at = anchor?.isConnected ? anchor : this.host.querySelector<HTMLElement>(`#${dom}`);
@@ -1870,7 +1973,7 @@ export class NaifTree implements AfterContentChecked {
 
   private toggle(row: NaifTreeRow): void {
     if (!row.branch || this.query()) return;
-    this.toggleNode(row.node);
+    this.toggleKey(row.id);
   }
 
   /**
@@ -1881,7 +1984,7 @@ export class NaifTree implements AfterContentChecked {
    */
   private setOpen(next: ReadonlySet<NaifTreeId>): void {
     const list = [...next];
-    const plain = this.written().plain;
+    const plain = this.writers().plain;
     if (this.expandedIds() != null) this.expandedIds.set(list);
     else {
       const seeded = this.index().expanded;
@@ -1907,7 +2010,7 @@ export class NaifTree implements AfterContentChecked {
     }
     this.selectedId.set(row.id);
     // The node that wrote the row hears it first, as a node's event rises to its tree.
-    this.written().by.get(row.id)?.chosen(row.node);
+    this.writers().by.get(row.id)?.chosen(row.node);
     this.nodeActivate.emit(row.node);
     this.nodeActivated.emit(row.node);
   }
@@ -2195,15 +2298,21 @@ export class NaifTreeNode {
   readonly label = input('');
   /** The glyph's name (`host`, `vm`, `datacenter` …); none, no glyph. */
   readonly icon = input<string | undefined>(undefined);
-  /** The icon's state (UIStruct): off and paused step the row back; warning, critical, unknown mark it. */
+  /**
+   * The icon's state (UIStruct): off and paused step the row back with the
+   * off ring on the glyph; warning, critical, unknown mark it.
+   */
   readonly badge = input<NaifIconBadge>('none');
   /** The mode the operator put it in: the maintenance glyph. */
   readonly mode = input<NaifIconMode>('none');
   /** All a screen reader hears of its states after the name; `''` says nothing. */
   readonly stateLabel = input<string | undefined>(undefined);
-  /** Whether it can be reached: anything but `ok` steps the row back. */
+  /**
+   * Whether it can be reached: anything but `ok` steps the row back;
+   * unreachable cuts the glyph, orphaned with a dashed line (`NaifTreeReach`).
+   */
   readonly reach = input<NaifTreeReach>('ok');
-  /** Its own power: `off` and `suspended` step the row back. */
+  /** Its own power: `off` and `suspended` step the row back, the off ring on the glyph. */
   readonly power = input<NaifTreePower>('on');
   /** Its own state: warning and critical a filled dot, unknown a dashed ring; the rest draw nothing. */
   readonly status = input<NaifStatus | NaifStatusExtra | undefined>(undefined);
@@ -2247,10 +2356,14 @@ export class NaifTreeNode {
 
   /** @internal Its `[naifTreeTrailing]`, for the tree to set at the row's end. */
   readonly trailing = viewChild<TemplateRef<unknown>>('trailing');
-  /** @internal Its key in the tree: its `node`'s, else one of its own. */
+  /**
+   * @internal Its key in the tree: its `node`'s as the tree keys it, else
+   * its `id`, else one of its own.
+   */
   readonly key = computed(() => {
     const data = this.node();
-    return data ? naifTreeKey(data) : (this.id() ?? this.uid);
+    if (!data) return this.id() ?? this.uid;
+    return this.drawer()?.keyOfNode(data) ?? naifTreeKey(data);
   });
   /** @internal What the tree draws for it: `node`, else its inputs and the nodes written in it. */
   readonly drawnData: Signal<NaifTreeNodeData> = computed(() => {

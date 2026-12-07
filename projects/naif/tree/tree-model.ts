@@ -8,13 +8,20 @@ import { type NaifIconBadge, type NaifIconMode } from '@akcelik/naif/icon';
 export type NaifTreeId = string;
 
 /**
- * Whether the object can be reached (UIStruct `StrctTreeReach`). `stale`
- * (an old reading), `unreachable` and `orphaned` step the row back; the
- * other states keep what was last known. `ok` draws nothing.
+ * Whether the object can be reached (UIStruct `StrctTreeReach`). Each step
+ * draws apart from the others and from power: `unreachable` steps the row
+ * back and cuts its glyph with a line, `orphaned` (its parent no longer
+ * knows it) with a dashed one; `stale` (it answered, but the reading is
+ * old) only steps the row back. What was last known stays: watch and
+ * critical keep their marks, and a healthy state — which none of them can
+ * vouch for now — is the unknown's dashed ring. `ok` draws nothing.
  */
 export type NaifTreeReach = 'ok' | 'stale' | 'unreachable' | 'orphaned';
 
-/** The object's own power (UIStruct `StrctTreePower`): `off` and `suspended` step the row back. */
+/**
+ * The object's own power (UIStruct `StrctTreePower`): `off` and `suspended`
+ * step the row back and put the off ring in the glyph's bottom corner.
+ */
 export type NaifTreePower = 'on' | 'off' | 'suspended';
 
 /**
@@ -39,7 +46,10 @@ export interface NaifTreeRollup {
  * One node of the inventory tree (spec §14; UIStruct `StrctTreeNodeData`).
  *
  * - `id` is the node's key — unique within one tree, the same for one
- *   object in every view (§18); without one, `label` is the key.
+ *   object in every view (§18). Without one, its `label` is its key, as in
+ *   UIStruct, while no other node of the tree goes by that word; a label
+ *   that is repeated — two "Templates" folders under two hosts — keys
+ *   each of its nodes by its path instead (`naifTreeIndex`, `keys`).
  * - `kind` is a Naif kind (`host`, `vm`, `cluster` … — the card's glyph,
  *   `NAIF_KINDS`), `'group'` — a label node such as Nodes, Storage or
  *   Networks: no glyph, the name as a LABEL, never selected — or any other
@@ -52,9 +62,16 @@ export interface NaifTreeRollup {
  *   hears for it (", Degraded"); `stateLabel`, when given, is all it hears
  *   of the node's own states (`''` says nothing).
  * - `power` off or suspended, `reach` other than ok, `badge` off or paused
- *   step the name back to `text-tertiary`; `mode` draws the maintenance
- *   glyph. Each is said after the name, in UIStruct's order: reach, mode,
- *   power, the icon's badge, then the node's own state.
+ *   step the name back to `text-tertiary`, and each is told apart on the
+ *   glyph: off and suspended (and the badge's off and paused) put the off
+ *   ring in its bottom corner, unreachable cuts it with a line, orphaned
+ *   with a dashed line, stale leaves it as it is. `mode` draws the
+ *   maintenance glyph. Each is said after the name, in UIStruct's order:
+ *   reach, mode, power, the icon's badge, then the node's own state.
+ * - A node whose reading is not current — its `reach` other than ok, or
+ *   the whole tree `stale` — keeps its last known watch and critical; a
+ *   healthy state (`success`, health `ok`) is the unknown's dashed ring,
+ *   never healthy.
  * - `count` shows on the right while the branch is closed ("39"); `meta` is
  *   a short word on the right, always shown ("VLAN 210"); `tag` a badge.
  *   They are said after the states, in the order they are drawn — meta,
@@ -95,9 +112,68 @@ export interface NaifTreeNodeData {
   data?: unknown;
 }
 
-/** A node's key: its `id`, else its `label` (UIStruct). */
+/**
+ * A node's own key: its `id`, else its `label` (UIStruct). The tree keys a
+ * node so unless it has no `id` and its label is repeated in the tree;
+ * then by its path (`naifTreeIndex`). `NaifTreeIndex.keys` has every
+ * node's key as the tree gives it.
+ */
 export function naifTreeKey(node: NaifTreeNodeData): NaifTreeId {
   return node.id ?? node.label;
+}
+
+/** Between the parts of a path key: the parent's key, then the label (U+001F). */
+const PATH = '\u001f';
+/** Before the place of a label repeated among one parent's children (U+001E). */
+const NTH = '\u001e';
+
+/** Per index: the labels that cannot key an id-less node alone. */
+const TAKEN = new WeakMap<NaifTreeIndex, ReadonlySet<string>>();
+const NONE_TAKEN: ReadonlySet<string> = new Set();
+
+/**
+ * The keys of one list of siblings under `parent` (`null` for the roots).
+ * A node with an `id` is its `id`; one without is its label, unless the
+ * label is `taken` — repeated among the tree's id-less nodes, or some
+ * node's id — and then its path: the parent's key (nothing for a root),
+ * U+001F, the label, and for the second and later of that label among
+ * these siblings U+001E and its place ("2", "3" …). A path does not change
+ * while the labels above it stay, so a live update keeps what was open,
+ * selected and active.
+ */
+function siblingKeys(
+  list: readonly NaifTreeNodeData[],
+  parent: NaifTreeId | null,
+  taken: ReadonlySet<string>,
+): NaifTreeId[] {
+  let seen: Map<string, number> | null = null;
+  return list.map((node) => {
+    if (node.id != null) return node.id;
+    const label = node.label;
+    if (!taken.has(label)) return label;
+    seen ??= new Map();
+    const place = (seen.get(label) ?? 0) + 1;
+    seen.set(label, place);
+    return (parent ?? '') + PATH + label + (place > 1 ? NTH + place : '');
+  });
+}
+
+/** The labels of id-less nodes that are repeated in the tree, or that are some node's id. */
+function takenLabels(nodes: readonly NaifTreeNodeData[]): ReadonlySet<string> {
+  const ids = new Set<string>();
+  const labels = new Set<string>();
+  const taken = new Set<string>();
+  const scan = (list: readonly NaifTreeNodeData[]) => {
+    for (const node of list) {
+      if (node.id != null) ids.add(node.id);
+      else if (labels.has(node.label)) taken.add(node.label);
+      else labels.add(node.label);
+      if (node.children) scan(node.children);
+    }
+  };
+  scan(nodes);
+  for (const label of labels) if (ids.has(label)) taken.add(label);
+  return taken.size ? taken : NONE_TAKEN;
 }
 
 /** A node's own state: `status`, else `health`, else its icon's `badge`. */
@@ -117,6 +193,31 @@ export function naifTreeReceded(node: NaifTreeNodeData): boolean {
     node.badge === 'off' ||
     node.badge === 'paused'
   );
+}
+
+/**
+ * The object is not running: off or suspended, or the icon's badge says
+ * off or paused (UIStruct's single slot). The glyph's bottom corner takes
+ * the off ring.
+ */
+export function naifTreeStopped(node: NaifTreeNodeData): boolean {
+  return (
+    node.power === 'off' ||
+    node.power === 'suspended' ||
+    node.badge === 'off' ||
+    node.badge === 'paused'
+  );
+}
+
+/**
+ * The node's own state says it is healthy: `success`, health `ok`, or the
+ * icon's `success` badge. Normal draws nothing; read from an old reading,
+ * it is the unknown's ring — stale data never looks healthy (§9).
+ */
+export function naifTreeHealthy(node: NaifTreeNodeData): boolean {
+  if (node.status) return node.status === 'success';
+  if (node.health) return node.health === 'ok';
+  return node.badge === 'success';
 }
 
 /** A branch whose children are not read yet (D-5). */
@@ -220,7 +321,18 @@ export interface NaifTreeEntry {
 export interface NaifTreeIndex {
   readonly roots: readonly NaifTreeNodeData[];
   readonly entries: ReadonlyMap<NaifTreeId, NaifTreeEntry>;
-  /** Keys met more than once. Only the first is drawn; keys must be unique within a tree. */
+  /**
+   * Each node's key as the tree gives it: its `id`; else its label while
+   * no other node goes by it; else its path — the parent's key, U+001F,
+   * the label, and after the second and later of a label repeated among
+   * one parent's children U+001E and its place.
+   */
+  readonly keys: ReadonlyMap<NaifTreeNodeData, NaifTreeId>;
+  /**
+   * Keys met more than once — an `id` given twice. Only the first is drawn;
+   * ids must be unique within a tree. (A node without one never repeats:
+   * a repeated label keys it by its path.)
+   */
   readonly duplicates: readonly NaifTreeId[];
   /** The nodes that say `expanded`: open until the user closes them. */
   readonly expanded: ReadonlySet<NaifTreeId>;
@@ -235,19 +347,22 @@ export interface NaifTreeIndex {
  */
 export function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex {
   const entries = new Map<NaifTreeId, NaifTreeEntry>();
+  const keys = new Map<NaifTreeNodeData, NaifTreeId>();
   const duplicates: NaifTreeId[] = [];
   const expanded = new Set<NaifTreeId>();
+  const taken = takenLabels(nodes);
   let active: NaifTreeId | null = null;
   const visit = (
     node: NaifTreeNodeData,
+    key: NaifTreeId,
     parent: NaifTreeId | null,
     depth: number,
   ): NaifTreeEntry | null => {
-    const key = naifTreeKey(node);
     if (entries.has(key)) {
       duplicates.push(key);
       return null;
     }
+    if (!keys.has(node)) keys.set(node, key);
     // Held in place first, so a child that repeats an ancestor's key is caught.
     const entry = {
       node,
@@ -264,8 +379,11 @@ export function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex
     let worst: number = rollupSeverity(node.rollup);
     let issues = 0;
     let unknowns = 0;
-    for (const child of node.children ?? []) {
-      const below = visit(child, key, depth + 1);
+    const children = node.children ?? [];
+    const under = siblingKeys(children, key, taken);
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i];
+      const below = visit(child, under[i], key, depth + 1);
       const own = naifTreeSeverity(naifTreeOwnState(child));
       worst = Math.max(worst, own, below?.worst ?? 0);
       issues += (own >= 2 ? 1 : 0) + (below?.issues ?? 0);
@@ -277,8 +395,11 @@ export function naifTreeIndex(nodes: readonly NaifTreeNodeData[]): NaifTreeIndex
     entry.unknowns = Math.max(unknowns, rollup?.unknown ?? 0);
     return entry;
   };
-  for (const root of nodes) visit(root, null, 0);
-  return { roots: nodes, entries, duplicates, expanded, active };
+  const rootKeys = siblingKeys(nodes, null, taken);
+  for (let i = 0; i < nodes.length; i++) visit(nodes[i], rootKeys[i], null, 0);
+  const index: NaifTreeIndex = { roots: nodes, entries, keys, duplicates, expanded, active };
+  TAKEN.set(index, taken);
+  return index;
 }
 
 /** One column of a row's joining lines (spec §14): │, nothing, ├, └. */
@@ -310,7 +431,7 @@ export function naifTreeGuides(
 /** One visible row of the tree. */
 export interface NaifTreeRow {
   readonly node: NaifTreeNodeData;
-  /** The node's key (`naifTreeKey`). */
+  /** The node's key, as the index gives it (`NaifTreeIndex.keys`). */
   readonly id: NaifTreeId;
   /** Its place among the visible rows. */
   readonly index: number;
@@ -359,33 +480,49 @@ export function naifTreeRows(
 ): NaifTreeRow[] {
   const q = naifTreeQuery(filter);
   const { entries } = index;
-  const own = (n: NaifTreeNodeData) => entries.get(naifTreeKey(n))?.node === n;
+  const taken = TAKEN.get(index) ?? NONE_TAKEN;
+  // A node is drawn where the index met it under its key: a repeated id is drawn once.
+  const own = (n: NaifTreeNodeData, key: NaifTreeId) => entries.get(key)?.node === n;
   // With a query: which nodes stay, found once, bottom up.
   const keep = new Set<NaifTreeId>();
   if (q) {
-    const visit = (n: NaifTreeNodeData): boolean => {
-      if (!own(n)) return false;
+    const visit = (n: NaifTreeNodeData, key: NaifTreeId): boolean => {
+      if (!own(n, key)) return false;
       let below = false;
-      for (const child of n.children ?? []) if (visit(child)) below = true;
-      const key = naifTreeKey(n);
+      const children = n.children ?? [];
+      const under = siblingKeys(children, key, taken);
+      for (let i = 0; i < children.length; i++) if (visit(children[i], under[i])) below = true;
       const entry = entries.get(key);
       const hit = !!entry && entry.lower.includes(q);
       if (hit || below) keep.add(key);
       return hit || below;
     };
-    for (const root of index.roots) visit(root);
+    const rootKeys = siblingKeys(index.roots, null, taken);
+    index.roots.forEach((root, i) => visit(root, rootKeys[i]));
   }
   const rows: NaifTreeRow[] = [];
-  const walk = (list: readonly NaifTreeNodeData[], depth: number, guides: readonly boolean[]) => {
-    const shown = list.filter((n) => own(n) && (!q || keep.has(naifTreeKey(n))));
-    shown.forEach((node, i) => {
-      const id = naifTreeKey(node);
+  const walk = (
+    list: readonly NaifTreeNodeData[],
+    depth: number,
+    guides: readonly boolean[],
+    parent: NaifTreeId | null,
+  ) => {
+    const keys = siblingKeys(list, parent, taken);
+    const shown: { node: NaifTreeNodeData; id: NaifTreeId }[] = [];
+    list.forEach((node, i) => {
+      const id = keys[i];
+      if (own(node, id) && (!q || keep.has(id))) shown.push({ node, id });
+    });
+    shown.forEach(({ node, id }, i) => {
       const entry = entries.get(id)!;
       const last = i === shown.length - 1;
       const pending = naifTreePending(node);
       const branch = !!node.children?.length || !!node.hasChildren;
       const forced =
-        !!q && !pending && branch && node.children!.some((c) => keep.has(naifTreeKey(c)));
+        !!q &&
+        !pending &&
+        branch &&
+        siblingKeys(node.children!, id, taken).some((key) => keep.has(key));
       const open = q ? forced : branch && expanded.has(id);
       let match: [number, number] | null = null;
       if (q) {
@@ -431,10 +568,10 @@ export function naifTreeRows(
           match: null,
           waiting: true,
         });
-      } else if (open) walk(node.children!, depth + 1, [...guides, !last]);
+      } else if (open) walk(node.children!, depth + 1, [...guides, !last], id);
     });
   };
-  walk(index.roots, 0, []);
+  walk(index.roots, 0, [], null);
   return rows;
 }
 
@@ -465,14 +602,17 @@ export function naifTreePath(
   nodes: readonly NaifTreeNodeData[],
   id: NaifTreeId,
 ): NaifTreeNodeData[] | null {
+  // The keys are the tree's own (`naifTreeIndex`): a path key finds its node.
+  const taken = takenLabels(nodes);
   const trail: NaifTreeNodeData[] = [];
-  const find = (list: readonly NaifTreeNodeData[]): boolean => {
-    for (const node of list) {
-      trail.push(node);
-      if (naifTreeKey(node) === id || find(node.children ?? [])) return true;
+  const find = (list: readonly NaifTreeNodeData[], parent: NaifTreeId | null): boolean => {
+    const keys = siblingKeys(list, parent, taken);
+    for (let i = 0; i < list.length; i++) {
+      trail.push(list[i]);
+      if (keys[i] === id || find(list[i].children ?? [], keys[i])) return true;
       trail.pop();
     }
     return false;
   };
-  return find(nodes) ? trail : null;
+  return find(nodes, null) ? trail : null;
 }

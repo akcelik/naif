@@ -317,9 +317,10 @@ describe('NaifDropdown', () => {
     expect(menu.hidden).toBe(true);
   });
 
-  it('closes when the page scrolls', () => {
+  it('closes when the page scrolls with its trigger out of view (K-73: in view, it follows)', () => {
     const { trigger, menu } = setup();
     trigger.click();
+    // jsdom lays nothing out: the trigger has no box, so it is not in view.
     document.dispatchEvent(new Event('scroll'));
     expect(menu.hidden).toBe(true);
   });
@@ -1323,5 +1324,163 @@ describe('NaifSubmenu (UIStruct strct-submenu)', () => {
     submenu.open.set(false);
     fixture.detectChanges();
     expect(sub.hidden).toBe(true);
+  });
+});
+
+describe('NaifDropdownItem: its name never goes (K-73)', () => {
+  it('the name wraps, never cut; why it cannot run follows it, under it when both do not fit', () => {
+    const { items } = setup();
+    const off = items[4];
+    const line = off.querySelector<HTMLElement>('.naif-dropdown-item__line')!;
+    const label = line.querySelector<HTMLElement>('.naif-dropdown-item__label')!;
+    const reason = off.querySelector<HTMLElement>('.naif-dropdown-item__aside')!;
+    expect(reason.parentElement, 'the name and the reason share one line that wraps').toBe(line);
+    expect(label.nextElementSibling).toBe(reason);
+    expect(getComputedStyle(line).flexWrap).toBe('wrap');
+    expect(getComputedStyle(label).whiteSpace).toBe('normal');
+    expect(getComputedStyle(label).textOverflow, 'the name is never cut').not.toBe('ellipsis');
+    expect(getComputedStyle(reason).whiteSpace, 'a long reason wraps inside the menu').toBe(
+      'normal',
+    );
+    expect(getComputedStyle(reason).flexShrink).not.toBe('0');
+    const row = getComputedStyle(off);
+    expect(row.minHeight, 'the row grows to hold a second line').toContain('--nf-menu-item-h');
+    expect(row.height).not.toContain('--nf-menu-item-h');
+    const shortcut = items[0].querySelector<HTMLElement>('.naif-dropdown-item__aside--key')!;
+    expect(getComputedStyle(shortcut).whiteSpace, 'a shortcut stays whole').toBe('nowrap');
+  });
+});
+
+@Component({
+  imports: [NaifDropdown, NaifDropdownItem, NaifDropdownTrigger],
+  template: `<div id="pane" style="overflow: auto">
+      <button id="filter" [naifDropdownTrigger]="filters">Filter</button>
+    </div>
+    <naif-dropdown #filters id="filters" aria-label="Filter">
+      <button naifDropdownItem>Only running</button>
+    </naif-dropdown>`,
+})
+class InPane {}
+
+describe('NaifDropdown while the page scrolls (K-73)', () => {
+  const rect = (top: number, left = 20, width = 80, height = 28) =>
+    ({
+      top,
+      left,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
+  const scroll = (target: EventTarget = document) => target.dispatchEvent(new Event('scroll'));
+
+  it('follows its trigger while the trigger is in view, and closes once it has left', () => {
+    const { trigger, menu } = setup();
+    let at = rect(100);
+    vi.spyOn(trigger, 'getBoundingClientRect').mockImplementation(() => at);
+    trigger.click();
+    const before = menu.style.top;
+    at = rect(60);
+    scroll();
+    expect(menu.hidden, 'a filter being filled in stays open').toBe(false);
+    expect(menu.style.top, 'placed again beside its trigger').not.toBe(before);
+    at = rect(-40);
+    scroll();
+    expect(menu.hidden, 'the trigger has left the view').toBe(true);
+  });
+
+  it('a scroll inside its panel is its own', () => {
+    const { trigger, menu } = setup();
+    trigger.click();
+    scroll(menu);
+    expect(menu.hidden).toBe(false);
+  });
+
+  it('closes once its trigger is scrolled out of the box that holds it', () => {
+    const fixture = TestBed.createComponent(InPane);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const pane = el.querySelector<HTMLElement>('#pane')!;
+    const trigger = el.querySelector<HTMLElement>('#filter')!;
+    const menu = el.querySelector<HTMLElement>('#filters')!;
+    vi.spyOn(pane, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 300, 100));
+    let at = rect(40);
+    vi.spyOn(trigger, 'getBoundingClientRect').mockImplementation(() => at);
+    trigger.click();
+    scroll(pane);
+    expect(menu.hidden, 'still in the box').toBe(false);
+    at = rect(120);
+    scroll(pane);
+    expect(menu.hidden, 'in the window, but cut by the box').toBe(true);
+  });
+
+  it('opened at a point — a context menu — a scroll closes it', () => {
+    const fixture = TestBed.createComponent(ContextHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const link = el.querySelector<HTMLElement>('#link')!;
+    const menu = el.querySelector<HTMLElement>('#vm')!;
+    vi.spyOn(link, 'getBoundingClientRect').mockReturnValue(rect(100));
+    link.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 110 }),
+    );
+    expect(menu.hidden).toBe(false);
+    scroll();
+    expect(menu.hidden).toBe(true);
+  });
+
+  it('a menu from data closes on a scroll, as UIStruct’s menu service did', () => {
+    const fixture = TestBed.createComponent(Anchors);
+    fixture.detectChanges();
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#anchor')!;
+    vi.spyOn(anchor, 'getBoundingClientRect').mockReturnValue(rect(100));
+    const menus = TestBed.inject(NaifMenuService);
+    menus.open({ anchor, items: [{ label: 'Open console' }] });
+    expect(document.querySelector('body > naif-menu-panel')).not.toBeNull();
+    scroll();
+    expect(document.querySelector('body > naif-menu-panel')).toBeNull();
+  });
+});
+
+@Component({
+  imports: [NaifContextMenuTrigger],
+  template: `<div id="row" [naifContextMenu]="items()">
+    <a id="link" href="#vm">SQL-PRD-01</a>
+  </div>`,
+})
+class LiveContext {
+  items = signal<NaifMenuItem[]>([{ label: 'Open console' }]);
+}
+
+describe('[naifContextMenu] follows its entries while open (K-73)', () => {
+  afterEach(() => TestBed.inject(NaifMenuService).close());
+
+  it('entries that arrive after it opened are drawn in place; none left closes it', () => {
+    const fixture = TestBed.createComponent(LiveContext);
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('#link')!;
+    link.dispatchEvent(
+      new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 40, clientY: 50 }),
+    );
+    const entries = () =>
+      [...document.querySelectorAll<HTMLElement>('body > naif-menu-panel [naifDropdownItem]')].map(
+        (e) => e.textContent!.trim(),
+      );
+    expect(entries()).toEqual(['Open console']);
+    const first = active();
+    fixture.componentInstance.items.set([{ label: 'Open console' }, { label: 'Delete' }]);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(entries(), 'the rights arrived').toEqual(['Open console', 'Delete']);
+    expect(active().textContent!.trim(), 'the focus kept in the menu').toBe(
+      first.textContent!.trim(),
+    );
+    fixture.componentInstance.items.set([]);
+    fixture.detectChanges();
+    TestBed.tick();
+    expect(document.querySelector('body > naif-menu-panel'), 'nothing left: it closes').toBeNull();
   });
 });
