@@ -780,6 +780,7 @@ interface Mark {
   ],
 })
 export class NaifTimeSeries {
+  private static next = 0;
   protected readonly text = inject(NAIF_CHART_TEXT);
   private readonly format = new ChartFormat(inject(LOCALE_ID));
   private readonly doc = inject(DOCUMENT);
@@ -867,17 +868,20 @@ export class NaifTimeSeries {
   protected readonly rowStatus = (r: ChartTableRow) => (r.stale ? 'muted' : null);
 
   constructor() {
-    if (typeof ngDevMode !== 'undefined' && ngDevMode)
+    // Said once a chart, as naif-chart and naif-donut say theirs (K-73).
+    if (typeof ngDevMode !== 'undefined' && ngDevMode) {
+      const id = NaifTimeSeries.next++;
       effect(() => {
         const n = this.series().length;
         if (n > MAX_SERIES)
           naifWarn(
             'naif-time-series',
-            `At most ${MAX_SERIES} series share one chart (spec §20); ` +
-              `${n} given, the first ${MAX_SERIES} are drawn. Use naif-small-multiples.`,
-            'too-many',
+            `At most four series share one chart (spec §20); ${n} given, the first ` +
+              'four are drawn. Use naif-small-multiples.',
+            `too-many-series-${id}`,
           );
       });
+    }
     if (typeof ngDevMode !== 'undefined' && ngDevMode)
       effect(() => {
         if (this.scale() === 'log' && !this.log())

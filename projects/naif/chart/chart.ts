@@ -8,6 +8,7 @@ import {
   afterNextRender,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -15,9 +16,16 @@ import {
   viewChild,
 } from '@angular/core';
 import { NaifButton } from '@akcelik/naif/button';
+import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 import { NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NAIF_TOOLTIP_STYLES } from '@akcelik/naif/tooltip';
-import { NaifChartStatus, naifChartCut, naifChartPath } from './chart-model';
+import {
+  NAIF_CHART_INKS,
+  NaifChartStatus,
+  naifChartCut,
+  naifChartInkAt,
+  naifChartPath,
+} from './chart-model';
 import { NAIF_CHART_TEXT } from './chart-text';
 import { NaifChartInk, NaifLegend, NaifLegendItem } from './legend';
 
@@ -726,6 +734,7 @@ const clean = (v: number): number => Number(v.toPrecision(12));
   ],
 })
 export class NaifChart {
+  private static next = 0;
   protected readonly text = inject(NAIF_CHART_TEXT);
   private readonly numbers = new Intl.NumberFormat(inject(LOCALE_ID), {
     maximumFractionDigits: 2,
@@ -838,6 +847,23 @@ export class NaifChart {
   protected readonly zoomed = computed(() => this.viewRange() !== null);
 
   constructor() {
+    // Four series at most share one chart (spec §20). Past the fourth the
+    // inks come round again and the fifth is drawn as the first, which no
+    // one can tell apart: said once a chart, in development.
+    if (typeof ngDevMode !== 'undefined' && ngDevMode) {
+      const id = NaifChart.next++;
+      effect(() => {
+        const n = this.seriesGiven()?.length ?? 0;
+        if (n > NAIF_CHART_INKS)
+          naifWarn(
+            'naif-chart',
+            `At most four series share one chart (spec §20); ${n} given. Past the fourth ` +
+              'the inks come round again: series 5 is drawn as series 1, and --chart-5 is ' +
+              "series 1's ink. Use naif-small-multiples.",
+            `too-many-series-${id}`,
+          );
+      });
+    }
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const el = this.figure()?.nativeElement;
@@ -1188,7 +1214,7 @@ export class NaifChart {
         ? (color as NaifChartStatus)
         : (x.status ?? (Number.isFinite(slot) ? null : this.status()));
     const place = Number.isFinite(slot) ? slot - 1 : i;
-    const ink = ((((place % 4) + 4) % 4) + 1) as NaifChartInk;
+    const ink: NaifChartInk = naifChartInkAt(place);
     const dashed = x.dash !== undefined ? !!x.dash : this.isMulti() && i % 2 === 1;
     return { ink, dashed, status };
   }

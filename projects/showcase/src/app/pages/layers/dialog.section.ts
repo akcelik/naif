@@ -66,7 +66,9 @@ const shutDown = (count: number): NaifConfirmOptions => ({
         <p class="nf-note">
           <b>Genişlik</b><code>size</code> sm 440 onay · md 640 form · lg 880 sihirbaz · xl 1080;
           <code>dialog-w-s · m · l · xl</code>; chromeless sihirbazın genişliğidir: 200 liste + 880
-          form = xl, özet +220; en fazla <code>100vh − 96</code>, yalnız gövde kayar
+          form = xl, özet +220; en fazla <code>100vh − 96</code>, yalnız gövde kayar. Ölçü
+          ağırlıksızdır (<code>:where</code>): sayfanın tek sınıflı bir kuralı pencereyi genişletir
+          ya da ona yükseklik verir, UIStruct'ta olduğu gibi (K-73)
         </p>
         <p class="nf-note"><b>Başlık</b>16/600, iç boşluk 18 20; sağda 28 px ×</p>
         <p class="nf-note">
@@ -76,7 +78,8 @@ const shutDown = (count: number): NaifConfirmOptions => ({
         <p class="nf-note">
           <b>Kapanış</b>× her zaman; Esc ve perde yalnız <code>dismissible</code> pencerede, ya da
           <code>closeOnEscape</code> · <code>closeOnBackdrop</code> ile tek tek. Onay Esc ile
-          kapanır
+          kapanır. Perdeye basış sayfaya <code>.naif-modal__overlay</code>'e bir tık olarak
+          söylenir; sayfa onu durdurursa pencere açık kalır (K-73)
         </p>
         <p class="nf-note">
           <b>Odak</b>onayda Cancel, formda ilk alan; içeride döner, kapanınca açana döner

@@ -29,7 +29,11 @@ import { NAIF_TEXT } from '@akcelik/naif/text';
 import { NaifAnnouncer } from '@akcelik/naif/announcer';
 import { NaifButton } from '@akcelik/naif/button';
 import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
-import { ɵNAIF_SHELL_REGIONS as NAIF_SHELL_REGIONS } from '@akcelik/naif/core';
+import {
+  ɵNAIF_SHELL_REGIONS as NAIF_SHELL_REGIONS,
+  ɵnaifTopModal as naifTopModal,
+  ɵnaifWatchModals as naifWatchModals,
+} from '@akcelik/naif/core';
 
 /**
  * A toast's type (UIStruct `StrctToastType`): the dot's colour and the time
@@ -760,7 +764,11 @@ export class NaifToastService {
  * 360 px wide, newest on top, three at most and a "+N more" row (spec §17).
  * It lives in the browser's top layer as a manual popover, raised again
  * with every new toast so it stays above an open dialog; without the
- * Popover API it is `position: fixed` on `--nf-z-toast`.
+ * Popover API it is `position: fixed` on `--nf-z-toast`. While a modal
+ * layer of Naif's is open (modal, confirm, drawer, command palette) and the
+ * stack holds a toast, it stands inside that layer, so the page's inertness
+ * behind the layer does not take its buttons; it goes back when the layer
+ * closes (K-73).
  *
  * `NaifToastService` makes one in `<body>` on first use. To keep the
  * toasts in the app's theme and language, place one in the shell instead
@@ -876,6 +884,8 @@ export class NaifToastOutlet {
   private readonly popover =
     typeof (this.host as HTMLElement & { showPopover?: unknown }).showPopover === 'function';
   private seen = 0;
+  /** Where the stack stood before it moved into a modal layer. */
+  private home: Comment | null = null;
 
   protected readonly settings = this.toasts.settings;
   /** The toasts, when this is the stack in use; another stack stays empty. */
@@ -898,6 +908,10 @@ export class NaifToastOutlet {
       const arrivals = this.toasts.arrivals();
       untracked(() => this.raise(count, arrivals));
     });
+    // A modal layer opening or closing moves the stack, and raises it again.
+    const unwatch = naifWatchModals(() =>
+      untracked(() => this.raise(this.items().length, this.seen)),
+    );
     // A toast that leaves the screen while held lets go of its hold; one that
     // held the focus hands it to the newest toast, never to <body>.
     let onScreen = new Set<number>();
@@ -929,32 +943,69 @@ export class NaifToastOutlet {
       });
     });
     inject(DestroyRef).onDestroy(() => {
+      unwatch();
+      this.home?.remove();
+      this.home = null;
       for (const id of onScreen) this.toasts.release(id);
       this.toasts.detach(this);
       this.shell?.detachRegion('toasts', this.host);
     });
   }
 
-  /** Shown while it holds toasts; shown anew on each arrival, so it is above an open dialog. */
+  /**
+   * Shown while it holds toasts; shown anew on each arrival, so it is above
+   * an open dialog, and inside the topmost modal layer while one is open.
+   */
   private raise(count: number, arrivals: number): void {
     const fresh = arrivals !== this.seen;
     this.seen = arrivals;
+    const active = this.host.ownerDocument.activeElement;
+    const focusInside = active instanceof HTMLElement && this.host.contains(active);
+    const moved = this.follow(count);
     if (!this.popover) {
       this.host.hidden = count === 0;
+      if (moved && focusInside) active.focus();
       return;
     }
     this.host.hidden = false;
+    // A popover that moves is hidden by the move; it is shown again below.
     const open = this.host.matches(':popover-open');
     if (!count) {
       if (open) this.host.hidePopover();
       return;
     }
     if (open && !fresh) return;
-    const active = this.host.ownerDocument.activeElement;
-    const focusInside = active instanceof HTMLElement && this.host.contains(active);
     if (open) this.host.hidePopover();
     this.host.showPopover();
     if (focusInside) active.focus();
+  }
+
+  /**
+   * `showModal()` makes everything outside the dialog inert, a popover
+   * above it too: seen, but neither pointer nor Tab reaches it. So while it
+   * holds a toast the stack stands inside the topmost modal layer, last in
+   * it (Tab reaches it after the layer's own controls), and goes back to
+   * where it stood when none is open or it is empty. True when it moved.
+   */
+  private follow(count: number): boolean {
+    const doc = this.host.ownerDocument;
+    const top = count ? naifTopModal(doc) : null;
+    if (top) {
+      if (this.host.parentNode === top) return false;
+      if (!this.home) {
+        this.home = doc.createComment(' naif-toasts ');
+        this.host.before(this.home);
+      }
+      top.append(this.host);
+      return true;
+    }
+    const home = this.home;
+    if (!home) return false;
+    this.home = null;
+    // Its place left the page meanwhile: so does the stack.
+    if (home.parentNode) home.replaceWith(this.host);
+    else this.host.remove();
+    return true;
   }
 
   protected hold(id: number, by: 'hover' | 'focus', on: boolean): void {

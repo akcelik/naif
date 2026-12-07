@@ -35,6 +35,12 @@ export {
   naifUnlockScroll as ɵnaifUnlockScroll,
   naifOnScrim as ɵnaifOnScrim,
 } from './focus';
+export {
+  naifModalOpened as ɵnaifModalOpened,
+  naifModalClosed as ɵnaifModalClosed,
+  naifTopModal as ɵnaifTopModal,
+  naifWatchModals as ɵnaifWatchModals,
+} from './modal-stack';
 export { NAIF_STEP_STYLES as ɵNAIF_STEP_STYLES } from './step-face';
 export { NAIF_TABLE_STYLES as ɵNAIF_TABLE_STYLES } from './table-styles';
 export {

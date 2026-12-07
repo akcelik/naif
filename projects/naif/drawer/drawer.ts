@@ -20,6 +20,8 @@ import { NaifButton } from '@akcelik/naif/button';
 import {
   ɵnaifFocusBack as naifFocusBack,
   ɵnaifLockScroll as naifLockScroll,
+  ɵnaifModalClosed as naifModalClosed,
+  ɵnaifModalOpened as naifModalOpened,
   ɵnaifOnScrim as naifOnScrim,
   ɵnaifTabbables as naifTabbables,
   ɵnaifUnlockScroll as naifUnlockScroll,
@@ -330,6 +332,7 @@ export class NaifDrawer {
     this.opener = active instanceof HTMLElement && active !== this.doc.body ? active : null;
     if (this.native) {
       if (!panel.open) panel.showModal();
+      naifModalOpened(panel);
     } else {
       panel.setAttribute('open', '');
     }
@@ -341,6 +344,7 @@ export class NaifDrawer {
     const panel = this.panel().nativeElement;
     this.shown = false;
     if (this.native) {
+      naifModalClosed(panel);
       if (panel.open) panel.close();
     } else {
       panel.removeAttribute('open');

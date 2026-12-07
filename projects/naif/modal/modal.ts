@@ -25,6 +25,8 @@ import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import {
   ɵnaifFocusBack as focusBack,
   ɵnaifLockScroll as lockScroll,
+  ɵnaifModalClosed as modalClosed,
+  ɵnaifModalOpened as modalOpened,
   ɵnaifOnScrim as naifOnScrim,
   ɵnaifTabbables as tabbables,
   ɵnaifUnlockScroll as unlockScroll,
@@ -188,7 +190,7 @@ const FOOTER_STYLES = `
       <div class="naif-modal__scrim {{ backdropClass() }}" data-naif-scrim aria-hidden="true"></div>
     }
     @if (open() || inline()) {
-      <div class="naif-modal__overlay">
+      <div #overlay class="naif-modal__overlay">
         <dialog
           #panel
           role="dialog"
@@ -267,7 +269,8 @@ const FOOTER_STYLES = `
         display: contents;
       }
       /* UIStruct's frame round the dialog, kept by its class name so a page's
-         rules written for it still find the dialog; it draws nothing (K-69). */
+         rules written for it still find the dialog; it draws nothing (K-69).
+         A press on the scrim is said to the page as a click on it. */
       .naif-modal__overlay {
         display: contents;
       }
@@ -278,21 +281,28 @@ const FOOTER_STYLES = `
       .naif-layer.naif-modal {
         inset: 0;
         z-index: var(--nf-z-dialog);
-        width: min(var(--naif-modal-w), calc(100vw - 40px));
-        max-width: none;
-        height: fit-content;
-        max-height: calc(100vh - 96px);
         margin: auto;
         flex-direction: column;
-        --naif-modal-w: var(--nf-dialog-w-m);
       }
       .naif-layer.naif-modal[open] {
         display: flex;
       }
-      .naif-layer.naif-modal--sm {
+      /* Its size, as UIStruct gave it: the window's width up to its size's
+         (max-width), its content's height. Of no weight (:where), so a
+         page's own rule on the dialog — one class is enough — widens it or
+         gives it a height, as such rules did UIStruct's, wherever the
+         page's sheet stands. The layer's own rules set none of these. */
+      dialog:where(.naif-modal) {
+        width: 100%;
+        max-width: min(var(--naif-modal-w), calc(100vw - 40px));
+        height: fit-content;
+        max-height: calc(100vh - 96px);
+        --naif-modal-w: var(--nf-dialog-w-m);
+      }
+      dialog:where(.naif-modal--sm) {
         --naif-modal-w: var(--nf-dialog-w-s);
       }
-      .naif-layer.naif-modal--lg {
+      dialog:where(.naif-modal--lg) {
         --naif-modal-w: var(--nf-dialog-w-l);
       }
       /* A chromeless modal is its wizard's width, whatever its size (K-72):
@@ -300,11 +310,10 @@ const FOOTER_STYLES = `
          adds its 220 px to the whole rather than taking them from the form.
          The window still bounds it; the wizard's own container queries then
          put the summary under the form. */
-      .naif-layer.naif-modal--xl,
-      .naif-layer.naif-modal--chromeless {
+      dialog:where(.naif-modal--xl, .naif-modal--chromeless) {
         --naif-modal-w: var(--nf-dialog-w-xl);
       }
-      .naif-layer.naif-modal--chromeless:has(.naif-wizard__frame--summary) {
+      dialog:where(.naif-modal--chromeless:has(.naif-wizard__frame--summary)) {
         --naif-modal-w: calc(var(--nf-dialog-w-xl) + 220px);
       }
       .naif-layer.naif-modal--inline {
@@ -473,8 +482,11 @@ export class NaifModal {
   // Drawn only while open, as UIStruct's: a closed modal leaves nothing in
   // the page — no heading, no field, no text (K-69).
   private readonly panelRef = viewChild<ElementRef<HTMLDialogElement>>('panel');
+  private readonly overlayRef = viewChild<ElementRef<HTMLElement>>('overlay');
   private readonly bodyRef = viewChild<ElementRef<HTMLElement>>('body');
   private shown = false;
+  /** The panel while it is open with `showModal()`, kept for the closing when it has gone. */
+  private layer: HTMLElement | null = null;
   private reason: NaifModalCloseReason | null = null;
   private opener: HTMLElement | null = null;
   private pressOnScrim = false;
@@ -566,6 +578,8 @@ export class NaifModal {
     this.opener = active instanceof HTMLElement && active !== this.doc.body ? active : null;
     if (this.native) {
       if (!panel.open) panel.showModal();
+      this.layer = panel;
+      modalOpened(panel);
     } else {
       panel.setAttribute('open', '');
     }
@@ -579,6 +593,10 @@ export class NaifModal {
     this.shown = false;
     const at = SHOWN.indexOf(this);
     if (at >= 0) SHOWN.splice(at, 1);
+    // Said before the panel closes, so what moved into it (the toasts) can
+    // move out while it still can.
+    if (this.layer) modalClosed(this.layer);
+    this.layer = null;
     if (panel && this.native) {
       if (panel.open) panel.close();
     } else {
@@ -655,9 +673,15 @@ export class NaifModal {
     if (this.shown && this.open()) this.close('escape');
   }
 
-  /** A press on the scrim: the browser's backdrop (target is the dialog, outside its box) or ours. */
+  /**
+   * A press on the scrim: the browser's backdrop (target is the dialog,
+   * outside its box) or ours — this modal's, not one opened inside it.
+   */
   private onScrim(event: MouseEvent): boolean {
     const panel = this.panelRef()?.nativeElement;
+    const target = event.target as Element | null;
+    if (target?.hasAttribute?.('data-naif-scrim') && target.parentElement !== this.host)
+      return false;
     return !!panel && naifOnScrim(event, panel);
   }
 
@@ -672,14 +696,49 @@ export class NaifModal {
 
   /**
    * Only a press that began and ended on the scrim counts: a drag out of a
-   * field does not. A click on the overlay itself, which draws nothing, is
-   * UIStruct's backdrop click, and counts too.
+   * field does not.
+   *
+   * UIStruct drew its scrim as the overlay, so a press there was a click
+   * whose target was `.naif-modal__overlay`, and a page could hold it — a
+   * guard on the document that stops such a click keeps a dismissible
+   * wizard open on a stray press and still lets Esc close it. Here the
+   * press lands on the dialog (the browser's backdrop) or on our own scrim,
+   * so it is said again as a click on the overlay, and that click is what
+   * closes the modal: a guard that stops it, or prevents its default, holds
+   * the close. The press itself goes no further than the modal, so the page
+   * above hears one click, the overlay's, as it did. A click on the overlay
+   * from anywhere else is UIStruct's backdrop click, and closes it too.
    */
   protected onClick(event: MouseEvent): void {
-    const overlay = (event.target as Element | null)?.classList?.contains('naif-modal__overlay');
-    const scrim = (this.pressOnScrim && this.onScrim(event)) || (this.shown && !!overlay);
+    const overlay = this.overlayRef()?.nativeElement;
+    if (overlay && event.target === overlay) {
+      this.pressOnScrim = false;
+      if (this.shown && !event.defaultPrevented && (this.closeOnBackdrop() ?? this.dismissible()))
+        this.close('scrim');
+      return;
+    }
+    const scrim = this.pressOnScrim && this.onScrim(event);
     this.pressOnScrim = false;
-    if (scrim && (this.closeOnBackdrop() ?? this.dismissible())) this.close('scrim');
+    if (!scrim || !overlay) return;
+    event.stopPropagation();
+    overlay.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        view: event.view,
+        detail: event.detail,
+        screenX: event.screenX,
+        screenY: event.screenY,
+        clientX: event.clientX,
+        clientY: event.clientY,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+        button: event.button,
+        buttons: event.buttons,
+      }),
+    );
   }
 
   /** The head's empty room starts a drag; never the × or another control. */

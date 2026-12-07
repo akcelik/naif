@@ -28,7 +28,10 @@
  *      left: or right: alone (both together, a symmetric inset, are fine),
  *      no four-value margin, padding or inset whose right and left differ,
  *      and a translateX() or a transform-origin: left|right turns with
- *      the direction (var(--naif-ltr) or a :dir(rtl) rule in the file).
+ *      the direction (var(--naif-ltr) or a :dir(rtl) rule in the file);
+ *  11. UIStruct's palette slots in the Sass theme (`--chart-N`,
+ *      styles/uistruct.css) are the inks naif-chart draws series N in, the
+ *      four in turn, so a page's own key matches the line (K-73).
  *
  * Usage: node scripts/style-lint.mjs
  */
@@ -235,6 +238,30 @@ for (const root of ROOTS) {
     sheets++;
     const where = relative(process.cwd(), path);
     for (const p of lintCss(css, LIBRARY.includes(root))) problems.push(`${where}: ${p}`);
+  }
+}
+
+// 11. A series' ink and UIStruct's slot for it are one: --chart-N is the ink
+//     naif-chart gives series N (its line's stroke, the four in turn).
+{
+  const chart = readFileSync(resolve('projects/naif/chart/chart.ts'), 'utf8');
+  const stroke = (selector) =>
+    new RegExp(
+      `${selector.replace(/[.-]/g, '\\$&')} \\{[^}]*?stroke: (var\\(--nf-[\\w-]+\\))`,
+    ).exec(chart)?.[1];
+  const inks = [
+    stroke('.naif-chart__line'),
+    ...[2, 3, 4].map((n) => stroke(`.naif-chart__line--ink-${n}`)),
+  ];
+  const theme = readFileSync(resolve('projects/naif/src/styles/uistruct.css'), 'utf8');
+  for (let n = 1; n <= 8; n++) {
+    const slot = new RegExp(`--chart-${n}:\\s*([^;]+);`).exec(theme)?.[1].trim();
+    const ink = inks[(n - 1) % 4];
+    if (!ink || slot !== ink)
+      problems.push(
+        `projects/naif/src/styles/uistruct.css: --chart-${n} is ${slot ?? 'missing'}, ` +
+          `but naif-chart draws series ${n} in ${ink ?? 'an ink it does not name'} (K-73)`,
+      );
   }
 }
 

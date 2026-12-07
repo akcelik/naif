@@ -20,6 +20,8 @@ import {
 import {
   ɵnaifFocusBack as naifFocusBack,
   ɵnaifLockScroll as naifLockScroll,
+  ɵnaifModalClosed as naifModalClosed,
+  ɵnaifModalOpened as naifModalOpened,
   ɵnaifOnScrim as naifOnScrim,
   ɵnaifUnlockScroll as naifUnlockScroll,
   ɵnaifWrapTab as naifWrapTab,
@@ -606,6 +608,7 @@ export class NaifCommandPalette {
     this.opener = active instanceof HTMLElement && active !== this.doc.body ? active : null;
     if (this.native) {
       if (!panel.open) panel.showModal();
+      naifModalOpened(panel);
     } else {
       panel.setAttribute('open', '');
     }
@@ -617,6 +620,7 @@ export class NaifCommandPalette {
     const panel = this.panel().nativeElement;
     this.shown = false;
     if (this.native) {
+      naifModalClosed(panel);
       if (panel.open) panel.close();
     } else {
       panel.removeAttribute('open');

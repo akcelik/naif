@@ -4,6 +4,7 @@ import { NaifButton } from '@akcelik/naif/button';
 import { NaifSelect } from '@akcelik/naif/combobox';
 import { NaifField, NaifInput } from '@akcelik/naif/field';
 import { NaifConfirmDialog, NaifConfirmOptions } from '@akcelik/naif/confirm';
+import { NAIF_LAYER_STYLES } from '@akcelik/naif/overlay';
 import {
   NaifModal,
   NaifModalCloseReason,
@@ -501,6 +502,100 @@ describe('NaifModal', () => {
     expect(host.open()).toBe(true);
   });
 
+  describe('a page’s guard on the overlay’s click (UIStruct’s backdrop)', () => {
+    /** As an app writes it: on the document, in the capture phase. */
+    const guard = (el: HTMLElement, how: 'stop' | 'prevent') => {
+      const fn = (ev: Event) => {
+        const overlay = el.querySelector('.naif-modal__overlay');
+        if (overlay && ev.target === overlay) {
+          if (how === 'stop') ev.stopPropagation();
+          else ev.preventDefault();
+        }
+      };
+      document.addEventListener('click', fn, true);
+      return () => document.removeEventListener('click', fn, true);
+    };
+
+    for (const how of ['stop', 'prevent'] as const) {
+      it(`keeps a dismissible modal open on a scrim press (${how}); Esc still closes it`, async () => {
+        const { fixture, host, el, open, key } = await setup({ dismissible: true });
+        await open();
+        const off = guard(el, how);
+        try {
+          pressScrim(el.querySelector('.naif-modal__scrim')!);
+          await settle(fixture);
+          expect(host.open(), 'the input is kept').toBe(true);
+          expect(host.reasons).toEqual([]);
+          key('Escape');
+          await settle(fixture);
+          expect(host.open()).toBe(false);
+          expect(host.reasons).toEqual(['escape']);
+        } finally {
+          off();
+        }
+      });
+    }
+
+    it('without a guard the press closes it once, and the page hears one click, the overlay’s', async () => {
+      const { fixture, host, el, open } = await setup({ dismissible: true });
+      await open();
+      const overlay = el.querySelector('.naif-modal__overlay');
+      const heard: EventTarget[] = [];
+      const listen = (ev: Event) => heard.push(ev.target!);
+      el.addEventListener('click', listen);
+      pressScrim(el.querySelector('.naif-modal__scrim')!);
+      el.removeEventListener('click', listen);
+      await settle(fixture);
+      expect(host.open()).toBe(false);
+      expect(host.reasons).toEqual(['scrim']);
+      expect(heard).toEqual([overlay]);
+    });
+
+    it('a drag that ends on the scrim says nothing to the guard, and closes nothing', async () => {
+      const { fixture, host, el, dialog, open } = await setup({ dismissible: true });
+      await open();
+      const heard: EventTarget[] = [];
+      const listen = (ev: Event) => heard.push(ev.target!);
+      document.addEventListener('click', listen, true);
+      dialog()
+        .querySelector('#name')!
+        .dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+      el.querySelector('.naif-modal__scrim')!.dispatchEvent(
+        new MouseEvent('click', { bubbles: true }),
+      );
+      document.removeEventListener('click', listen, true);
+      await settle(fixture);
+      expect(host.open()).toBe(true);
+      expect(heard.map((t) => (t as Element).className)).not.toContain('naif-modal__overlay');
+    });
+
+    it('a press on a modal opened inside another closes only that one', async () => {
+      @Component({
+        imports: [NaifModal],
+        template: `
+          <naif-modal title="Outer" [(open)]="outer" dismissible>
+            <p>Outer</p>
+            <naif-modal title="Inner" [(open)]="inner" dismissible><p>Inner</p></naif-modal>
+          </naif-modal>
+        `,
+      })
+      class Nested {
+        outer = signal(true);
+        inner = signal(false);
+      }
+      const fixture = TestBed.createComponent(Nested);
+      await settle(fixture);
+      fixture.componentInstance.inner.set(true);
+      await settle(fixture);
+      const scrims = fixture.nativeElement.querySelectorAll('.naif-modal__scrim');
+      expect(scrims.length).toBe(2);
+      pressScrim(scrims[1]);
+      await settle(fixture);
+      expect(fixture.componentInstance.inner()).toBe(false);
+      expect(fixture.componentInstance.outer(), 'the outer one stays').toBe(true);
+    });
+  });
+
   it('says "api" when the page closes it through the model', async () => {
     const { fixture, host, open } = await setup();
     await open();
@@ -651,6 +746,32 @@ describe('NaifModal', () => {
       expect(host.reasons).toEqual(['escape']);
     });
 
+    it('a press on the browser’s backdrop is a click on the overlay, which a page’s guard holds', async () => {
+      const { fixture, host, el, dialog, open } = await setup({ dismissible: true });
+      // The dialog's box is 0 × 0 in jsdom: a press at (10, 10) is outside it.
+      const press = () => {
+        const at = { bubbles: true, cancelable: true, clientX: 10, clientY: 10 };
+        dialog().dispatchEvent(new MouseEvent('pointerdown', at));
+        dialog().dispatchEvent(new MouseEvent('click', at));
+      };
+      await open();
+      const stop = (ev: Event) => {
+        if (ev.target === el.querySelector('.naif-modal__overlay')) ev.stopPropagation();
+      };
+      document.addEventListener('click', stop, true);
+      try {
+        press();
+        await settle(fixture);
+        expect(host.open(), 'held by the guard').toBe(true);
+      } finally {
+        document.removeEventListener('click', stop, true);
+      }
+      press();
+      await settle(fixture);
+      expect(host.open()).toBe(false);
+      expect(host.reasons).toEqual(['scrim']);
+    });
+
     it('holds the platform’s cancel and stays open when it may not close on Esc', async () => {
       const { fixture, host, dialog, open } = await setup();
       await open();
@@ -710,11 +831,50 @@ describe('NaifModal', () => {
         .join(' ')
         .replace(/\s+/g, ' ');
       expect(css).toContain(
-        '.naif-layer.naif-modal--xl, .naif-layer.naif-modal--chromeless { --naif-modal-w: var(--nf-dialog-w-xl); }',
+        'dialog:where(.naif-modal) { width: 100%; max-width: min(var(--naif-modal-w), calc(100vw - 40px)); height: fit-content; max-height: calc(100vh - 96px); --naif-modal-w: var(--nf-dialog-w-m); }',
       );
       expect(css).toContain(
-        '.naif-layer.naif-modal--chromeless:has(.naif-wizard__frame--summary) { --naif-modal-w: calc(var(--nf-dialog-w-xl) + 220px); }',
+        'dialog:where(.naif-modal--sm) { --naif-modal-w: var(--nf-dialog-w-s); }',
       );
+      expect(css).toContain(
+        'dialog:where(.naif-modal--lg) { --naif-modal-w: var(--nf-dialog-w-l); }',
+      );
+      expect(css).toContain(
+        'dialog:where(.naif-modal--xl, .naif-modal--chromeless) { --naif-modal-w: var(--nf-dialog-w-xl); }',
+      );
+      expect(css).toContain(
+        'dialog:where(.naif-modal--chromeless:has(.naif-wizard__frame--summary)) { --naif-modal-w: calc(var(--nf-dialog-w-xl) + 220px); }',
+      );
+    });
+
+    it('sizes itself at no weight: a page’s rule on the dialog, one class enough, wins (UIStruct)', async () => {
+      await make();
+      const sheet = [...document.querySelectorAll('style')]
+        .map((s) => s.textContent ?? '')
+        .find((t) => t.includes('.naif-modal__overlay'))!
+        .replace(/\/\*[\s\S]*?\*\//g, '');
+      const rules = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({
+        sel: sel.trim().replace(/\s+/g, ' '),
+        body,
+      }));
+      const sizing = /(^|;)\s*(width|max-width|height|max-height|--naif-modal-w)\s*:/;
+      const onDialog = (sel: string) =>
+        /^(dialog|\.naif-layer)?(:where\()?\.naif-modal(--[a-z]+)?\b/.test(sel) &&
+        !sel.includes('--inline') &&
+        !/ /.test(sel.replace(/:where\(.*\)/, ''));
+      const sized = rules.filter((r) => onDialog(r.sel) && sizing.test(r.body));
+      expect(sized.length, 'its width, height and size').toBeGreaterThan(0);
+      for (const r of sized) expect(r.sel, 'of no weight: under :where').toMatch(/^dialog:where\(/);
+      // Width is the window's up to the size's: a page's max-width governs it.
+      expect(sized[0].body.replace(/\s+/g, ' ')).toContain(
+        'width: 100%; max-width: min(var(--naif-modal-w), calc(100vw - 40px)); height: fit-content;',
+      );
+      // Its place stays the modal's own: the layer's rules, wherever they
+      // come, cannot move it, and set nothing of its size.
+      expect(sheet.replace(/\s+/g, ' ')).toContain(
+        '.naif-layer.naif-modal { inset: 0; z-index: var(--nf-z-dialog); margin: auto; flex-direction: column; }',
+      );
+      expect(NAIF_LAYER_STYLES).not.toMatch(/(^|[\s;{])(width|max-width|height|max-height)\s*:/);
     });
 
     it('draws the [naifModalFooter] slot in the footer band, and opens on its first button', async () => {

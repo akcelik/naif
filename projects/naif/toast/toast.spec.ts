@@ -1,5 +1,8 @@
 import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NaifAnnouncer } from '@akcelik/naif/announcer';
+import { NaifDrawer } from '@akcelik/naif/drawer';
+import { NaifModal } from '@akcelik/naif/modal';
 import { NAIF_NOTIFICATION_HISTORY_LIMIT, NaifToastOutlet, NaifToastService } from './toast';
 
 /** An app that places its own stacks (in its shell), while it wants them. */
@@ -484,6 +487,123 @@ describe('NaifToastOutlet', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.naif-toasts__stack')!.getAttribute('aria-label')).toBe('Job results');
     expect(el.querySelector('naif-toast button[aria-label="Close result"]')).toBeTruthy();
+    fixture.destroy();
+  });
+});
+
+/** A page with two modals, one inside the other, and a drawer. */
+@Component({
+  imports: [NaifModal, NaifDrawer],
+  template: `@if (present()) {
+      <naif-modal [(open)]="outer" title="Edit host">
+        <p>Outer</p>
+        <naif-modal [(open)]="inner" title="Pick a network"><p>Inner</p></naif-modal>
+      </naif-modal>
+    }
+    <naif-drawer [(open)]="drawer" title="Details"><p>Drawer</p></naif-drawer>`,
+})
+class Layers {
+  present = signal(true);
+  outer = signal(false);
+  inner = signal(false);
+  drawer = signal(false);
+}
+
+describe('NaifToastOutlet over a modal layer (K-73)', () => {
+  // jsdom has no showModal(); the browser's is what makes the page inert.
+  const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+  beforeEach(() => {
+    proto['showModal'] = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    proto['close'] = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+  afterEach(() => {
+    TestBed.inject(NaifToastService).clear();
+    TestBed.tick();
+    delete proto['showModal'];
+    delete proto['close'];
+  });
+
+  const stack = () => document.querySelector('naif-toast-outlet') as HTMLElement;
+  // The innermost dialog that holds the words: an outer one holds them too.
+  const dialogOf = (words: string) =>
+    [...document.querySelectorAll('dialog')].filter((d) => d.textContent?.includes(words)).pop() ??
+    null;
+  const settle = async (fixture: ComponentFixture<unknown>) => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    TestBed.tick();
+  };
+
+  it('stands inside the open modal while it holds a toast, and goes back after', async () => {
+    const toasts = TestBed.inject(NaifToastService);
+    const announce = vi.spyOn(TestBed.inject(NaifAnnouncer), 'announce');
+    const fixture = TestBed.createComponent(Layers);
+    await settle(fixture);
+    toasts.success('Snapshot taken');
+    TestBed.tick();
+    expect(stack().parentElement).toBe(document.body);
+
+    fixture.componentInstance.outer.set(true);
+    await settle(fixture);
+    const outer = dialogOf('Outer')!;
+    expect(stack().parentElement, 'inside the modal, last in it').toBe(outer);
+    expect(outer.lastElementChild).toBe(stack());
+    expect(outer.querySelector('naif-toast button'), 'its × is in the layer').toBeTruthy();
+
+    fixture.componentInstance.inner.set(true);
+    await settle(fixture);
+    expect(stack().parentElement, 'the topmost of two').toBe(dialogOf('Inner'));
+    fixture.componentInstance.inner.set(false);
+    await settle(fixture);
+    expect(stack().parentElement, 'back in the outer one').toBe(outer);
+
+    fixture.componentInstance.outer.set(false);
+    await settle(fixture);
+    expect(stack().parentElement, 'home').toBe(document.body);
+    expect(stack().isConnected).toBe(true);
+    expect(document.querySelectorAll('naif-toast').length, 'the same one toast').toBe(1);
+    expect(announce, 'said once').toHaveBeenCalledTimes(1);
+    fixture.destroy();
+  });
+
+  it('follows a toast that arrives while the drawer is open, and stays home while empty', async () => {
+    const toasts = TestBed.inject(NaifToastService);
+    const fixture = TestBed.createComponent(Layers);
+    toasts.success('Ready');
+    TestBed.tick();
+    toasts.clear();
+    TestBed.tick();
+    fixture.componentInstance.drawer.set(true);
+    await settle(fixture);
+    expect(stack().parentElement, 'empty, it does not move').toBe(document.body);
+
+    toasts.success('Migration started');
+    TestBed.tick();
+    expect(stack().parentElement).toBe(dialogOf('Drawer'));
+    fixture.componentInstance.drawer.set(false);
+    await settle(fixture);
+    expect(stack().parentElement).toBe(document.body);
+    fixture.destroy();
+  });
+
+  it('comes home when the page takes the modal away around it', async () => {
+    const toasts = TestBed.inject(NaifToastService);
+    const fixture = TestBed.createComponent(Layers);
+    fixture.componentInstance.outer.set(true);
+    await settle(fixture);
+    toasts.success('Saved');
+    TestBed.tick();
+    expect(stack().parentElement).toBe(dialogOf('Outer'));
+
+    fixture.componentInstance.present.set(false);
+    await settle(fixture);
+    expect(stack().isConnected, 'not gone with the modal').toBe(true);
+    expect(stack().parentElement).toBe(document.body);
+    expect(stack().querySelector('naif-toast')).toBeTruthy();
     fixture.destroy();
   });
 });

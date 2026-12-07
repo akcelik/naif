@@ -247,6 +247,34 @@ describe('NaifChart', () => {
     expect(lines[2].classList).toContain('naif-chart__line--success');
   });
 
+  it('past four series the inks come round again, and it says so once a chart (§20, K-73)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const four = Array.from({ length: 4 }, (_, i) => ({ data: [i, i + 1], label: `S${i + 1}` }));
+      build({ series: four });
+      expect(warn, 'four share a chart').not.toHaveBeenCalled();
+
+      const six = [...four, { data: [5, 6] }, { data: [6, 7] }];
+      const { el, set } = make({ series: six });
+      const lines = [...el.querySelectorAll('.naif-chart__line')];
+      expect(lines[4].classList, 'the fifth in the first’s ink').toContain(
+        'naif-chart__line--ink-1',
+      );
+      expect(lines[5].classList).toContain('naif-chart__line--ink-2');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0][0])).toMatch(
+        /^\[naif-chart\] .*6 given.*naif-small-multiples/,
+      );
+      set('series', [...six, { data: [7, 8] }]);
+      expect(warn, 'once a chart').toHaveBeenCalledTimes(1);
+
+      build({ series: six });
+      expect(warn, 'another chart says it too').toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('writes the value axis on round lines, as many as yTicks', () => {
     const el = build({ data: [3, 47, 21], yAxis: true, yTicks: 3 });
     const ticks = [...el.querySelectorAll('.naif-chart__ytick')].map((t) => t.textContent!.trim());

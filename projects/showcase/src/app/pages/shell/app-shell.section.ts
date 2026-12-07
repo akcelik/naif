@@ -656,12 +656,16 @@ export class TaskbarSample {
         </p>
         <p class="nf-note">
           <b>Kademe</b>≥ 1280 hepsi · 1080–1279 gezgin 240 · &lt; 1080 çekmece (sheet + paspartu +
-          scrim) · &lt; 720 ray menü düğmesinde, görev çubuğu sayaç
+          scrim) · &lt; 720 ray menü düğmesinde, görev çubuğu sayaç. UIStruct'ın
+          <code>naif-vertical-nav</code>'ı 769 px'e dek kolondur; 768 ve altında çekmece,
+          UIStruct'taki gibi (K-73)
         </p>
         <p class="nf-note">
           <b>Klavye</b>Skip to content · F6, Shift+F6 bölgeler (kabuktaki toast yığını, toast
           varken, görev çubuğundan sonra) · kenarda ← → Home End Enter · çift tık varsayılan
-          genişlik · Esc çekmeceyi ve paneli kapatır
+          genişlik · Esc çekmeceyi ve paneli kapatır. Çekmecede bir yer seçilince odak içeriğe iner
+          (içerik bölgesi, yoksa sayfanın <code>main</code>'i, o da yoksa ☰); hiçbir zaman
+          <code>body</code>'ye düşmez
         </p>
         <p class="nf-note">
           <b>Erişim</b><code>header</code> · <code>nav</code> Views · <code>nav</code> Navigator ·

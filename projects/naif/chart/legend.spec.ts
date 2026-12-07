@@ -187,4 +187,23 @@ describe('NaifLegend', () => {
     expect(swatch.className).toContain('naif-legend__swatch--warning');
     expect(swatch.getAttribute('style') ?? '').not.toContain('--c1');
   });
+
+  it('reads a UIStruct chart slot as the ink that series is drawn with (K-73)', () => {
+    const { el, set } = setup();
+    set((h) =>
+      h.items.set([
+        { label: 'A', color: 'chart-2' },
+        { label: 'B', color: 'var(--chart-6)' },
+        { label: 'C', color: 'var(--chart-5)' },
+        { label: 'D', color: 'chart-4', status: 'critical' },
+      ]),
+    );
+    const swatches = [...el.querySelectorAll<HTMLElement>('.naif-legend__swatch')];
+    expect(swatches[0].className).toContain('naif-legend__swatch--ink-2');
+    expect(swatches[1].className, 'the sixth is the second again').toContain(
+      'naif-legend__swatch--ink-2',
+    );
+    expect(swatches[2].className, 'the fifth is the first again').not.toContain('--ink-');
+    expect(swatches[3].className).toContain('naif-legend__swatch--critical');
+  });
 });

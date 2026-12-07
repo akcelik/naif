@@ -69,15 +69,17 @@
   --shadow-floating: 0 0 0 var(--nf-overlay-mat) var(--nf-overlay-mat-color);
 
   /* Series are drawn in ink tones (spec §20): four at most, the rest a
-     small multiple. */
+     small multiple. Each slot is the ink naif-chart draws its series in,
+     so a page's own key matches the line: past the fourth the inks come
+     round again, and 5 is 1's (K-73). */
   --chart-1: var(--nf-text-primary);
   --chart-2: var(--nf-text-secondary);
   --chart-3: var(--nf-text-tertiary);
-  --chart-4: var(--nf-line-dashed);
-  --chart-5: var(--nf-text-tertiary);
-  --chart-6: var(--nf-text-tertiary);
+  --chart-4: var(--nf-line-control);
+  --chart-5: var(--nf-text-primary);
+  --chart-6: var(--nf-text-secondary);
   --chart-7: var(--nf-text-tertiary);
-  --chart-8: var(--nf-text-tertiary);
+  --chart-8: var(--nf-line-control);
   /* a series' pen (§20) and a sparkline's (§9) */
   --data-stroke: 1.5;
   --data-stroke-sm: 1.25;
