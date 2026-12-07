@@ -9,6 +9,7 @@ import {
   TemplateRef,
   ViewEncapsulation,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   contentChild,
@@ -106,6 +107,7 @@ import {
   NaifRowDetailDef,
 } from './datagrid-slots';
 import { XlsxValue, buildXlsx } from './xlsx';
+import { NaifFillWatch, naifFillRoom } from './datagrid-fill';
 
 /** Above this many shown rows the header is held and the rows scroll inside the sheet (spec §12). */
 const FIXED_HEADER_ROWS = 20;
@@ -150,6 +152,10 @@ function cellWords(cell: Element): string {
   walk(cell);
   return out.replace(/\s+/g, ' ').trim();
 }
+
+/** Layers inside the grid whose Esc is their own: a menu, a panel, a dialog. */
+const INNER_LAYERS =
+  'dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [popover], .naif-layer';
 
 /** What a cell says, worked out once per row and column. */
 interface CellView {
@@ -423,9 +429,9 @@ let nextGrid = 0;
           [since]="p.since ?? null"
           [asOf]="p.asOf ?? null"
           [description]="p.description ?? ''"
-          [retryable]="p.retryable ?? true"
+          [retryable]="(p.retryable ?? true) && retryHeard()"
           [live]="false"
-          (retry)="retry.emit()"
+          (retry)="retried.next()"
         />
       </div>
     }
@@ -1069,9 +1075,9 @@ let nextGrid = 0;
                 [source]="p.source ?? ''"
                 [errorKind]="p.errorKind ?? ''"
                 [requestId]="p.requestId ?? ''"
-                [retryable]="p.retryable ?? true"
+                [retryable]="(p.retryable ?? true) && retryHeard()"
                 [live]="false"
-                (retry)="retry.emit()"
+                (retry)="retried.next()"
               />
             }
             @case ('loading') {
@@ -1087,11 +1093,23 @@ let nextGrid = 0;
             @case ('empty') {
               @if (emptyTemplate(); as tpl) {
                 <ng-container [ngTemplateOutlet]="tpl" [ngTemplateOutletContext]="emptyContext()" />
+              } @else if (emptyText() === '') {
+                <!-- The page's '' is silence, as UIStruct's untitled state
+                     was: nothing drawn, nothing said, and the place keeps
+                     the height it has with words in it. -->
+                <naif-empty-state
+                  class="naif-datagrid__silence"
+                  aria-hidden="true"
+                  [level]="null"
+                  variant="empty"
+                  title="&nbsp;"
+                  [live]="false"
+                />
               } @else if (emptyText()) {
                 <naif-empty-state
                   [level]="null"
                   variant="empty"
-                  [title]="emptyText()"
+                  [title]="emptyText()!"
                   [live]="false"
                 />
               } @else {
@@ -1354,12 +1372,12 @@ let nextGrid = 0;
           >
         </span>
       } @else if (v.text === null) {
-        @if (c.emptyText) {
+        <!-- An emptyText of '' says nothing, as UIStruct's blank cell did;
+             unset, the quiet "—". -->
+        @if (c.emptyText !== '') {
           <span class="naif-datagrid__empty" [attr.aria-label]="c.emptyLabel || null">{{
-            c.emptyText
+            c.emptyText ?? '—'
           }}</span>
-        } @else {
-          <span class="naif-datagrid__empty" [attr.aria-label]="c.emptyLabel || null">—</span>
         }
       } @else {
         <!-- A number and its unit read left to right in every language (D-3);
@@ -1399,6 +1417,7 @@ let nextGrid = 0;
     '(contextmenu)': 'onContextMenu($event)',
     '(focusin)': 'onFocus($event, true)',
     '(focusout)': 'onFocus($event, false)',
+    '(keydown.escape)': 'onEscape($event)',
   },
   styles: [
     // The table itself — cells, head, rows, the quiet unit — is the simple
@@ -2189,6 +2208,9 @@ let nextGrid = 0;
       .naif-datagrid__message {
         min-width: 0;
       }
+      .naif-datagrid__silence {
+        visibility: hidden;
+      }
 
       /* 5. The footer band: the range, the pages. */
       .naif-datagrid__footer {
@@ -2381,8 +2403,12 @@ export class NaifDatagrid<T = any> {
   readonly flush = input(false, { transform: booleanAttribute });
   /** The toolbar's control size: the quick filter's (`sm`, `md`, `lg`). */
   readonly toolbarSize = input<'sm' | 'md' | 'lg' | undefined>(undefined);
-  /** Said in the rows' place when there are none. Empty: "No <noun> yet". */
-  readonly emptyText = input('');
+  /**
+   * Said in the rows' place when there are none. Unset: "No <noun> yet".
+   * `''` says nothing: the place stays, empty and silent (UIStruct's
+   * untitled state).
+   */
+  readonly emptyText = input<string | null | undefined>(undefined);
   /** Cells aligned to the top (a ledger), or the middle. */
   readonly verticalAlign = input<'middle' | 'top'>('middle');
   /**
@@ -2432,8 +2458,16 @@ export class NaifDatagrid<T = any> {
   /* eslint-disable @angular-eslint/no-input-rename -- UIStruct's input name; the class keeps it for what it computes */
   readonly problemInput = input<NaifProblem | null>(null, { alias: 'problem' });
   /* eslint-enable @angular-eslint/no-input-rename */
-  /** Retry, from the error or the line above the rows. */
-  readonly retry = output<void>();
+  /**
+   * Retry, from the error or the line above the rows. Offered only while the
+   * page listens: the grid's own binding on its state is not a listener.
+   */
+  protected readonly retried = new Subject<void>();
+  readonly retry = outputFromObservable(this.retried);
+  /** The page listens to `(retry)`; read at each check, listeners come before it. */
+  protected retryHeard(): boolean {
+    return this.retried.observed;
+  }
   /** Remembered state: `key` keeps the columns in local storage, `sync` draws refresh. */
   readonly state = input<NaifDatagridState>({});
   /** The refresh button was pressed (`state.sync`). */
@@ -2668,6 +2702,8 @@ export class NaifDatagrid<T = any> {
   });
   protected readonly fillMin = computed(() => this.fillMinInput() ?? this.defaults.fillMin ?? 280);
   private readonly fillCap = signal<number | null>(null);
+  /** What a 'fill' grid watches; made the first time it fills. */
+  private fill: NaifFillWatch | null = null;
   /** The rows' height cap in px, when it is one; `'fill'` once measured. */
   readonly maxHeight = computed<number | null>(() => {
     const asked = this.maxHeightSetting();
@@ -3018,7 +3054,8 @@ export class NaifDatagrid<T = any> {
         prev.source.sort?.key === src.sort?.key &&
         prev.source.sort?.dir === src.sort?.dir;
       if (!same) return sorted();
-      return naifDatagridKeepOrder(prev.value, src.rows, (row) => this.idOf(row));
+      // New rows find their place in the fresh order, sorted as it is.
+      return naifDatagridKeepOrder(prev.value, sorted(), (row) => this.idOf(row));
     },
   });
   /** Every row the filters allow, in order: the tree flattened, the server's as given. */
@@ -3620,7 +3657,9 @@ export class NaifDatagrid<T = any> {
           this.overflowing.set(sideways || scroll.scrollHeight > scroll.clientHeight);
           this.narrowPane.set(this.host.clientWidth < this.paneTakeoverWidth());
           this.sweepWidths();
-          if (this.maxHeightSetting() === 'fill') this.measureFill();
+          // The grid's own size is one of the fill's inputs (a problem band
+          // above the rows): measured in the next frame, not in here.
+          this.zone.runOutsideAngular(() => this.fill?.schedule());
         });
       observer = new view.ResizeObserver(measure);
       observer.observe(this.host);
@@ -3631,6 +3670,26 @@ export class NaifDatagrid<T = any> {
       measure();
     });
     this.destroyRef.onDestroy(() => observer?.disconnect());
+
+    // A 'fill' grid follows its pane, as UIStruct's did: the window, the
+    // pane, every holder in between and their other children are watched
+    // while it fills, from the first frame; a grid given a height watches
+    // nothing.
+    afterRenderEffect(() => {
+      const fills = this.maxHeightSetting() === 'fill';
+      this.fillMin();
+      untracked(() => {
+        if (!fills) {
+          this.fill?.stop();
+          return;
+        }
+        if (!view) return;
+        this.fill ??= new NaifFillWatch(this.host, view, () => this.measureFill());
+        this.zone.runOutsideAngular(() => this.fill!.start());
+        this.measureFill();
+      });
+    });
+    this.destroyRef.onDestroy(() => this.fill?.stop());
 
     // singleLine: a cut cell says itself whole in the tooltip (K-13: no
     // native title), as UIStruct's did on hover. Lazy and delegated: one
@@ -3987,13 +4046,18 @@ export class NaifDatagrid<T = any> {
         text = f.value || null;
         unit = f.unit ?? unit;
       }
-    } else if (naifIsEmpty(raw)) text = null;
-    else if (c.editor === 'select') {
-      // A select column reads as its option's words, not its stored value.
+    } else if (c.editor === 'select') {
+      // A select column reads as its option's words, not its stored value;
+      // an option valued '' or null is a choice ("None"), not an empty cell.
+      // Only a value no option names is empty, or itself.
       const opt = this.editorOptionsFor(row, c).find((o) => o.value === raw);
-      text = opt ? opt.label : String(raw);
-    } else if (c.meter && num !== null) text = this.percents.format(num);
-    else if (num !== null) text = this.numbers.format(num);
+      text = opt ? opt.label : naifIsEmpty(raw) ? null : String(raw);
+    } else if (naifIsEmpty(raw)) text = null;
+    else if (c.meter && num !== null) text = this.percents.format(num);
+    // Only a number column groups its thousands: a VLAN, a PID, an MTU or a
+    // revision is a name written in figures, and "5,986" misreads it. It is
+    // written as UIStruct wrote every value, as it is.
+    else if (c.numeric && num !== null) text = this.numbers.format(num);
     else text = String(raw);
     const over = threshold !== null && num !== null && num > threshold;
     const meter = c.meter && num !== null ? num : null;
@@ -4416,14 +4480,52 @@ export class NaifDatagrid<T = any> {
     const id = this.idOf(row);
     this.activeRowId.set(this.activeRowId() === id ? null : id);
   }
-  /** Close the pane; the focus, if it was in the pane, goes back to the row's button. */
+  /**
+   * Close the pane; the focus, if it was in the pane, goes back to the row's
+   * button, else to the row. Once drawn: a pane that took the list's place
+   * gives it back only then, and a hidden button cannot take the focus.
+   */
   closePane(): void {
     const inside = !!this.host
       .querySelector('.naif-datagrid__pane')
       ?.contains(this.host.ownerDocument.activeElement);
-    const trigger = this.host.querySelector<HTMLElement>('.naif-datagrid__detail-button--open');
+    const row = this.activeRow();
+    const key = row === null ? null : this.keyOf(row);
     this.activeRowId.set(null);
-    if (inside) trigger?.focus();
+    if (!inside || key === null) return;
+    afterNextRender(
+      () => {
+        const tr = this.rowEl(key);
+        const back =
+          tr?.querySelector<HTMLElement>('.naif-datagrid__detail-button') ??
+          (tr?.hasAttribute('tabindex') ? tr : null);
+        back?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /**
+   * Esc anywhere in the grid, the list or the pane, closes an open pane, as
+   * UIStruct's did from the document; the focus comes back to its row. A key
+   * already used stays used: an editor's, a row control's way back to its
+   * row, an inner layer's (a select's panel, a menu, a dialog, a tooltip),
+   * a search clearing its words. An Esc outside the grid is not the grid's.
+   */
+  protected onEscape(event: Event): void {
+    if (!this.paneOpen() || event.defaultPrevented || (event as KeyboardEvent).isComposing) return;
+    const t = event.target;
+    if (t instanceof HTMLInputElement && t.type === 'search' && t.value) return;
+    if (t instanceof Element) {
+      if (
+        t.matches('[aria-expanded="true"][aria-haspopup], [aria-expanded="true"][role="combobox"]')
+      )
+        return;
+      const layer = t.closest(INNER_LAYERS);
+      if (layer && layer !== this.host && this.host.contains(layer)) return;
+    }
+    event.preventDefault();
+    this.closePane();
   }
   protected readonly paneTitle = computed(() => {
     const row = this.activeRow();
@@ -4898,37 +5000,17 @@ export class NaifDatagrid<T = any> {
     }
   }
   /**
-   * The room left for the rows in the nearest scrolling ancestor, read in
-   * the viewport's coordinates; never under `fillMin`.
+   * The room left for the rows in the nearest scrolling ancestor; never
+   * under `fillMin`. Angular hears of it only when it changes.
    */
   private measureFill(): void {
     const scroll = this.scrollEl()?.nativeElement;
-    if (!scroll) return;
-    const hostBox = this.host.getBoundingClientRect();
-    if (hostBox.width === 0 && hostBox.height === 0) return;
     const view = this.host.ownerDocument.defaultView;
-    let pane: HTMLElement | null = this.host.parentElement;
-    while (pane) {
-      const oy = getComputedStyle(pane).overflowY;
-      if (oy === 'auto' || oy === 'scroll') break;
-      pane = pane.parentElement;
-    }
-    let top = 0;
-    let bottom = view?.innerHeight ?? 0;
-    if (pane) {
-      const cs = getComputedStyle(pane);
-      const r = pane.getBoundingClientRect();
-      top = r.top + parseFloat(cs.borderTopWidth || '0') + parseFloat(cs.paddingTop || '0');
-      bottom =
-        r.bottom - parseFloat(cs.borderBottomWidth || '0') - parseFloat(cs.paddingBottom || '0');
-    }
-    const rowsTop = Math.max(scroll.getBoundingClientRect().top, top);
-    const footer = Math.max(0, hostBox.bottom - scroll.getBoundingClientRect().bottom);
-    let after = 0;
-    for (let el: HTMLElement | null = this.host; el && el !== pane; el = el.parentElement)
-      for (let s = el.nextElementSibling; s; s = s.nextElementSibling)
-        after += s.getBoundingClientRect().height;
-    this.fillCap.set(Math.max(this.fillMin(), Math.round(bottom - rowsTop - footer - after)));
+    if (!scroll || !view || this.maxHeightSetting() !== 'fill') return;
+    const room = naifFillRoom(this.host, scroll, view);
+    if (room === null) return;
+    const cap = Math.max(this.fillMin(), Math.round(room));
+    if (cap !== untracked(this.fillCap)) this.zone.run(() => this.fillCap.set(cap));
   }
 
   /** The words for what changed: the order, how many match (else the page). */

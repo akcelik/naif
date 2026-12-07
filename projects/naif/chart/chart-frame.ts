@@ -10,8 +10,9 @@ import {
   inject,
   input,
   model,
-  output,
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { NaifButton } from '@akcelik/naif/button';
 import {
   NaifDatagrid,
@@ -215,8 +216,8 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
         } @else if (stale()) {
           <naif-badge status="unknown">{{ text.stale }}</naif-badge>
         }
-        @if (retryable()) {
-          <button naif-button variant="flat" size="sm" icon="refresh" (click)="retry.emit()">
+        @if (retryable() && retried.observed) {
+          <button naif-button variant="flat" size="sm" icon="refresh" (click)="retried.next()">
             {{ text.retry }}
           </button>
         }
@@ -289,9 +290,13 @@ export class NaifChartFrame {
   readonly stale = input(false, { transform: booleanAttribute });
   /** Two-way: the data shown as a table. */
   readonly table = model(false);
-  /** A refresh failed with data on screen: a quiet Retry in the band. */
+  /**
+   * A refresh failed with data on screen: a quiet Retry in the band, drawn
+   * only while someone listens to `(retry)`.
+   */
   readonly retryable = input(false, { transform: booleanAttribute });
-  readonly retry = output<void>();
+  protected readonly retried = new Subject<void>();
+  readonly retry = outputFromObservable(this.retried);
   readonly tableLabel = input('');
   readonly noun = input('points');
   // The rows are the chart's own; their type is not the frame's concern.

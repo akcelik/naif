@@ -277,7 +277,8 @@ const nameOf = (r: Vm) => r.name;
         </p>
         <p class="nf-note">
           <b>Hücre</b>ad 500 + alt satır 12 <code>text-tertiary</code>; host, ID, yol mono 12.5;
-          meter 48 + 10 + değer 32; boş değer —
+          meter 48 + 10 + değer 32; boş değer —, <code>emptyText=""</code> boş bırakır; binlik
+          ayracı yalnız <code>numeric</code> kolonda (VLAN 5986)
         </p>
         <p class="nf-note">
           <b>Tek satır</b><code>singleLine</code>: sığmayan değer satır sonunda üç noktayla biter;
@@ -297,13 +298,18 @@ const nameOf = (r: Vm) => r.name;
           görüneni çizer
         </p>
         <p class="nf-note">
+          <b>Yükseklik</b><code>maxHeight="fill"</code> kaydırılan bölmede kalan yer; pencere,
+          bölme, üste gelen bir bant ya da kolonun <code>gap</code>'i değişince karede bir kez
+          yeniden ölçülür
+        </p>
+        <p class="nf-note">
           <b>Yükleniyor</b>2 px <code>accent</code>, genişliğin %30'u, 1.2 s; 400 ms gecikme
         </p>
         <p class="nf-note">
           <b>Ayrıntı paneli</b>aynı kâğıtta, başında <code>line-row</code>; başlığı band; liste 260
           px
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §12, §19; K-14, K-15, K-17, K-61</p>
+        <p class="nf-note"><b>Kaynak</b>spec §12, §19; K-14, K-15, K-17, K-61, K-73</p>
       </div>
 
       <app-demo
@@ -638,7 +644,7 @@ const nameOf = (r: Vm) => r.name;
       <app-demo
         letter="K"
         heading="Okunamadı"
-        description="Başarısız okuma boş değildir (§19). İlk okuma düşerse hata satırların yerinde durur, “henüz yok” demez. Satırlar ekrandayken yenileme düşerse satırlar kalır ama gri ve eskidir: durum kesik halka, eşik rengi yok, üstte “as of” ve Retry now. Kısmi cevapta gelen satırlar canlıdır; üstteki satır hangi kaynağın, ne zamandan beri cevap vermediğini söyler."
+        description="Başarısız okuma boş değildir (§19). İlk okuma düşerse hata satırların yerinde durur, “henüz yok” demez. Satırlar ekrandayken yenileme düşerse satırlar kalır ama gri ve eskidir: durum kesik halka, eşik rengi yok, üstte “as of” ve Retry now. Kısmi cevapta gelen satırlar canlıdır; üstteki satır hangi kaynağın, ne zamandan beri cevap vermediğini söyler. Retry yalnız sayfa (retry)'ı dinliyorsa çizilir: kısmi cevabın sayfası dinlemiyor, satırında düğme yok."
       >
         <ng-template>
           <div class="failures">
@@ -648,6 +654,7 @@ const nameOf = (r: Vm) => r.name;
               [columns]="smallColumns"
               [rows]="[]"
               [problem]="failedFirst"
+              (retry)="asked.set('Retry · HV-DC2-N05')"
             />
             <naif-datagrid
               ariaLabel="Virtual machines, refresh failed"
@@ -656,6 +663,7 @@ const nameOf = (r: Vm) => r.name;
               [rows]="problemRows"
               [rowId]="byId"
               [problem]="failedRefresh"
+              (retry)="asked.set('Retry now · HV-DC2-N05')"
             >
               <ng-template naifCell="state" let-r>
                 <naif-badge [status]="statusOf(r)">{{ r.state }}</naif-badge>
@@ -674,13 +682,17 @@ const nameOf = (r: Vm) => r.name;
               </ng-template>
             </naif-datagrid>
           </div>
+          <p class="log" aria-live="polite">
+            <span class="log__key" lang="tr">Son istek</span>
+            <span class="mono">{{ asked() }}</span>
+          </p>
         </ng-template>
       </app-demo>
 
       <app-demo
         letter="L"
         heading="Satır ayrıntısı ve panel"
-        description="Üstte expandable: satırın başındaki ok naifRowDetail şablonunu satırın altında, tablonun genişliğinde açar. Altta pane: satıra tıklamak ayrıntıyı aynı kâğıtta yandaki panelde açar; liste keepInPane kolonlarına daralır, ↑ ↓ satırı değiştirir, Esc paneli kapatır. Panelin başlığı satırın adıdır, yanındaki söz naifDetailPaneMeta'dan gelir; açık satır [(activeRowId)] ile tutulur. Dar bir kâğıtta panel listenin yerini alır, geri düğmesiyle döner."
+        description="Üstte expandable: satırın başındaki ok naifRowDetail şablonunu satırın altında, tablonun genişliğinde açar. Altta pane: satıra tıklamak ayrıntıyı aynı kâğıtta yandaki panelde açar; liste keepInPane kolonlarına daralır, ↑ ↓ satırı değiştirir; Esc, listede ya da panelin içinde, paneli kapatır ve odağı satırına döndürür. Panelin başlığı satırın adıdır, yanındaki söz naifDetailPaneMeta'dan gelir; açık satır [(activeRowId)] ile tutulur. Dar bir kâğıtta panel listenin yerini alır, geri düğmesiyle döner."
       >
         <ng-template>
           <div class="stack">
@@ -958,7 +970,7 @@ const nameOf = (r: Vm) => r.name;
             'singleLine / emptyText / toolbarSize',
             'boolean / string / sm | md | lg',
             'false / — / —',
-            'Her değer tek satırda, sığmayan üç noktayla biter ve tamamını tooltip’te söyler; boş hücrenin ve boş tablonun sözü; arama alanının boyu',
+            'Her değer tek satırda, sığmayan üç noktayla biter ve tamamını tooltip’te söyler; boş tablonun sözü, boş söz sessizdir; arama alanının boyu',
           ],
           [
             'selection',
@@ -1054,7 +1066,7 @@ const nameOf = (r: Vm) => r.name;
             'error / problem · (retry)',
             'string | null / NaifProblem | null',
             'null',
-            'error: satır yoksa yerinde hata; varsa gri satırlar + as of + Retry now. partial: uyarı satırı',
+            'error: satır yoksa yerinde hata; varsa gri satırlar + as of + Retry now. partial: uyarı satırı. Retry yalnız (retry) dinlenirken',
           ],
           [
             'fixedHeader / maxHeight / fillMin',
@@ -1419,6 +1431,8 @@ export class DatagridSection {
     source: 'HV-DC2-N05',
     asOf: new Date(Date.UTC(2026, 11, 1, 10, 46)),
   };
+  /** What the failed grids' Retry asked last. */
+  protected readonly asked = signal('—');
   protected readonly partial: NaifProblem = {
     kind: 'partial',
     source: 'HV-DC2-N05',

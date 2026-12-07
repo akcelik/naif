@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifBarItem, NaifBarRanking } from './bar-ranking';
 import { NaifChartState } from './chart-state';
 
@@ -41,6 +42,27 @@ class Host {
   state = signal(false);
   active = signal<string | null>(null);
   table = signal(false);
+}
+
+/** A ranking whose read fails, heard or not (K-73). */
+@Component({
+  imports: [NaifBarRanking],
+  template: `@if (heard()) {
+      <naif-bar-ranking
+        title="CSV"
+        [items]="items()"
+        [problem]="problem"
+        (retry)="retried = retried + 1"
+      />
+    } @else {
+      <naif-bar-ranking title="CSV" [items]="items()" [problem]="problem" />
+    }`,
+})
+class Failing {
+  heard = signal(false);
+  items = signal<NaifBarItem[]>([]);
+  problem: NaifProblem = { kind: 'error', source: 'HV-DC2-N05', errorKind: 'WinRM timeout' };
+  retried = 0;
 }
 
 function setup(init: (h: Host) => void = () => undefined) {
@@ -216,5 +238,29 @@ describe('NaifBarRanking', () => {
     const state = setup((h) => h.state.set(true));
     expect(state.el.querySelector('.naif-bar-ranking__instead .projected')).not.toBeNull();
     expect(state.el.querySelector('[role="img"]')).toBeNull();
+  });
+
+  it('offers Retry, in its place or the band, only to a page that listens (K-73)', () => {
+    const fixture = TestBed.createComponent(Failing);
+    const host = fixture.componentInstance;
+    const render = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    render();
+    const el = fixture.nativeElement as HTMLElement;
+    const retries = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('button')].filter((b) =>
+        b.textContent?.trim().startsWith('Retry'),
+      );
+    expect(retries(), 'nobody listens').toHaveLength(0);
+    host.items.set(CSVS);
+    render();
+    expect(retries(), 'nor in the band').toHaveLength(0);
+    host.heard.set(true);
+    render();
+    expect(retries()).toHaveLength(1);
+    retries()[0].click();
+    expect(host.retried).toBe(1);
   });
 });

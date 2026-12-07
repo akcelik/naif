@@ -11,6 +11,8 @@ import {
   signal,
   type InputSignal,
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { NaifStatus, ɵnaifLinkParts as naifLinkParts } from '@akcelik/naif/core';
 import { naifMoment } from '@akcelik/naif/text';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
@@ -55,7 +57,7 @@ export interface NaifProblem {
   /** For the code box: the kind of error, the request id. */
   errorKind?: string;
   requestId?: string;
-  /** Retry can help; false hides it. True by default. */
+  /** Retry can help; false hides it. True by default; drawn only while the holder's `(retry)` is heard. */
   retryable?: boolean;
   /** `partial`: since when the source has not answered. */
   since?: Date | string | number | null;
@@ -284,8 +286,8 @@ function firstLine(value: string): string {
           <p class="naif-empty-state__code">{{ code() }}</p>
         }
         <div class="naif-empty-state__actions">
-          @if (retryable()) {
-            <button naif-button icon="refresh" (click)="retry.emit()">{{ text.retry }}</button>
+          @if (offersRetry()) {
+            <button naif-button icon="refresh" (click)="retried.next()">{{ text.retry }}</button>
           }
           @if (code()) {
             <button
@@ -368,8 +370,8 @@ function firstLine(value: string): string {
         }
       </p>
       <span class="naif-empty-state__actions">
-        @if (retryable()) {
-          <button naif-button variant="flat" size="sm" (click)="retry.emit()">
+        @if (offersRetry()) {
+          <button naif-button variant="flat" size="sm" (click)="retried.next()">
             {{ text.retryNow }}
           </button>
         }
@@ -718,7 +720,10 @@ export class NaifEmptyState {
   readonly errorKind = input('');
   /** Error: the request's id, for the code box. */
   readonly requestId = input('');
-  /** Partial, stale, error: offer Retry (`retry`). */
+  /**
+   * Partial, stale, error: offer Retry (`retry`). It is drawn only while
+   * someone listens to `(retry)`: a button that does nothing is not offered.
+   */
   readonly retryable = input(true, { transform: booleanAttribute });
 
   // ── denied, notfound ──
@@ -749,7 +754,15 @@ export class NaifEmptyState {
   /** No match: Clear filter was pressed. */
   readonly clear = output<void>();
   /** Partial, stale, error: Retry was pressed. */
-  readonly retry = output<void>();
+  protected readonly retried = new Subject<void>();
+  readonly retry = outputFromObservable(this.retried);
+  /**
+   * Retry is drawn: it can help, and someone will hear it. Read at each
+   * check, not memoised: listeners are bound before the first one.
+   */
+  protected offersRetry(): boolean {
+    return this.retryable() && this.retried.observed;
+  }
 
   protected readonly copied = signal(false);
 

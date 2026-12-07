@@ -43,6 +43,13 @@ export interface NaifDatagridValue {
 /**
  * A column (UIStruct `StrctDatagridColumn`, spec §12). UIStruct's fields
  * first, then Naif's own way of drawing a cell without a template.
+ *
+ * What a cell says is worked out once per row object and kept until the
+ * rows or the columns change, so a big grid pays for a cell once. A column's
+ * function (`editorOptions`, `format`, `value` …) that reads a signal is not
+ * asked again when that signal changes: read it where the columns are made
+ * (`columns = computed(() => … this.catalogue() …)`), and a new catalogue is
+ * a new list of columns.
  */
 // The row type defaults to `any` so a column list can be written for rows the
 // grid infers from its `rows`.
@@ -99,9 +106,13 @@ export interface NaifDatagridColumn<T = any> {
   mono?: boolean;
   /** The column's words a step quieter: `text-secondary`. */
   muted?: boolean;
-  /** A number: right-aligned, tabular, written with `Intl.NumberFormat`; sorts as a number. */
+  /**
+   * A number: right-aligned, tabular, written with `Intl.NumberFormat`. Only
+   * these columns group thousands; any other writes a number as it is (a
+   * VLAN 5986, not 5,986).
+   */
   numeric?: boolean;
-  /** Said, quietly, where the value is empty; the grid's "—" without it. */
+  /** Said, quietly, where the value is empty; the grid's "—" without it, nothing when ''. */
   emptyText?: string;
   /** What a screen reader hears for `emptyText` (the glyph is not a word). */
   emptyLabel?: string;
@@ -419,9 +430,12 @@ export function naifDatagridSort<T>(
 
 /**
  * The rows in the order they were last shown (`previous`), with their new
- * values; rows that were not shown before follow, in `fresh` order. While the
- * user is working in the grid a live update changes values in place and
- * never moves a row under the pointer (spec §9).
+ * values. While the user is working in the grid a live update changes values
+ * in place and never moves a row under the pointer (spec §9). A row that was
+ * not shown before goes where the fresh order (`fresh`: sorted, or as the
+ * source gives it) puts it: right after the nearest row before it in that
+ * order, or first when there is none. A live stream newest first takes its
+ * new events at the top, not after every held row. Linear after the sort.
  */
 export function naifDatagridKeepOrder<T>(
   previous: readonly T[],
@@ -430,15 +444,25 @@ export function naifDatagridKeepOrder<T>(
 ): T[] {
   const at = new Map<unknown, number>();
   previous.forEach((row, i) => at.set(id(row), i));
-  const kept: { row: T; i: number }[] = [];
-  const added: T[] = [];
+  // Each held row with the new rows that follow it; those before them all.
+  const kept: { row: T; i: number; after: T[] }[] = [];
+  const first: T[] = [];
+  let anchor = first;
   for (const row of fresh) {
     const i = at.get(id(row));
-    if (i === undefined) added.push(row);
-    else kept.push({ row, i });
+    if (i === undefined) anchor.push(row);
+    else {
+      anchor = [];
+      kept.push({ row, i, after: anchor });
+    }
   }
   kept.sort((x, y) => x.i - y.i);
-  return [...kept.map((x) => x.row), ...added];
+  const out = first;
+  for (const k of kept) {
+    out.push(k.row);
+    for (const row of k.after) out.push(row);
+  }
+  return out;
 }
 
 /** Consecutive rows with the same section key, in order; rows with no section form runs of their own. */

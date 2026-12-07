@@ -250,6 +250,11 @@ const byId = (r: { id: string }) => r.id;
           <code>line-frame</code>, 8 10, tek satır: yığın izi kesilir · Retry + Copy details
         </p>
         <p class="nf-note">
+          <b>Retry</b>yalnız <code>retryable</code> ve sayfa <code>(retry)</code>'ı dinlerken
+          çizilir; işe yaramayan düğme gösterilmez. Datagrid, ağaç ve grafikler kendi
+          <code>(retry)</code>'larının dinlenip dinlenmediğini içlerine geçirir (K-73)
+        </p>
+        <p class="nf-note">
           <b>Yetkisiz · bulunamadı</b>boş gibi ortalı; kilit, büyüteç ya da nesnenin glifi · gereken
           rol · son bilinen yer · üst nesneye dönen bağlantı; kabuk ve breadcrumb yerinde
         </p>
@@ -481,7 +486,7 @@ const byId = (r: { id: string }) => r.id;
       <app-demo
         letter="F"
         heading="Hata"
-        description="Hiç veri alınamadı. Kırmızı nokta ve başlık; ne olduğu ve neyi etkilediği; hata türü, kaynak ve istek kimliği mono bir kutuda, seçilebilir, Copy details ile destek kaydına aynen gider. Yığın izi gösterilmez. Retry'a basın: aynı yer önce yüklemeyi, sonra yine hatayı söyler. Sağda ağaç panelinde: dar bir yerde de kırılmaz."
+        description="Hiç veri alınamadı. Kırmızı nokta ve başlık; ne olduğu ve neyi etkilediği; hata türü, kaynak ve istek kimliği mono bir kutuda, seçilebilir, Copy details ile destek kaydına aynen gider. Yığın izi gösterilmez. Retry'a basın: aynı yer önce yüklemeyi, sonra yine hatayı söyler. Sağda ağaç panelinde: dar bir yerde de kırılmaz; sayfası (retry)'ı dinlemediği için Retry yoktur."
       >
         <ng-template>
           <div class="pair">
@@ -742,7 +747,7 @@ const byId = (r: { id: string }) => r.id;
             '— / null',
             'Bulunamadı: son yer, üst nesne',
           ],
-          ['retryable', 'boolean', 'true', 'Retry ve Retry now'],
+          ['retryable', 'boolean', 'true', 'Retry ve Retry now; (retry) dinlenmiyorsa çizilmez'],
           ['delayed', 'boolean', 'true', 'Yükleme 400 ms sonra; false hemen (sahibi beklediyse)'],
           ['line', 'boolean', 'true', 'Yükleme çizgisi; false, çizgiyi sahibi çiziyorsa'],
           ['live', 'boolean', 'true', 'aria-live polite; false, sahibi canlı bölgeyse'],

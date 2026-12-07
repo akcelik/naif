@@ -29,6 +29,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { outputFromObservable } from '@angular/core/rxjs-interop';
+import { Subject } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifBadge, type NaifBadgeStatus } from '@akcelik/naif/badge';
 import { type NaifStatus, type NaifStatusExtra, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
@@ -275,9 +277,9 @@ interface Drawn {
           [since]="p.since ?? null"
           [asOf]="p.asOf ?? null"
           [description]="p.description ?? ''"
-          [retryable]="p.retryable ?? true"
+          [retryable]="(p.retryable ?? true) && retryHeard()"
           [live]="false"
-          (retry)="retry.emit()"
+          (retry)="retried.next()"
         />
       </div>
     }
@@ -478,9 +480,9 @@ interface Drawn {
           [source]="p.source ?? ''"
           [errorKind]="p.errorKind ?? ''"
           [requestId]="p.requestId ?? ''"
-          [retryable]="p.retryable ?? true"
+          [retryable]="(p.retryable ?? true) && retryHeard()"
           [live]="false"
-          (retry)="retry.emit()"
+          (retry)="retried.next()"
         />
       } @else if (!rows().length && queryText()) {
         <naif-empty-state
@@ -1045,10 +1047,16 @@ export class NaifTree implements AfterContentChecked {
    * with no objects the error stands in the tree's place; with the tree on
    * screen a failed refresh keeps it, every mark the dashed ring of the
    * unknown, under a line with "as of" and Retry now; a partial answer
-   * warns above the live tree. `(retry)` asks again.
+   * warns above the live tree. `(retry)` asks again; Retry is offered only
+   * while the page listens to it.
    */
   readonly problem = input<NaifProblem | null>(null);
-  readonly retry = output<void>();
+  protected readonly retried = new Subject<void>();
+  readonly retry = outputFromObservable(this.retried);
+  /** The page listens to `(retry)`; read at each check, listeners come before it. */
+  protected retryHeard(): boolean {
+    return this.retried.observed;
+  }
 
   // ── content mode (UIStruct's strct-tree-node) ──
   /** Every node written in the tree, at any depth, in the order written. */
