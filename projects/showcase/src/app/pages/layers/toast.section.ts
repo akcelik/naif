@@ -29,7 +29,10 @@ const noop = () => undefined;
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Yer</b>sağ alt, kenardan 20 px; <code>toast-w</code> 360; en yeni üstte, en fazla üç
+          <b>Yer</b>sağ alt, kenardan 20 px; <code>toast-w</code> 360; en yeni üstte, en fazla üç.
+          Açık bir pencere, çekmece ya da palet varken yığın onun içine geçer: sayfanın geri kalanı
+          eylemsizken de × ve eylem fareyle ve Tab ile erişilir; katman kapanınca yerine döner
+          (K-73)
         </p>
         <p class="nf-note">
           <b>Anatomi</b>8 px nokta · ileti 13/500 (başlık varsa altında, 12) · açıklama 12, nesne
