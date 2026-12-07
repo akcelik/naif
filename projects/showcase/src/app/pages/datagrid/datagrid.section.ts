@@ -280,6 +280,10 @@ const nameOf = (r: Vm) => r.name;
           meter 48 + 10 + değer 32; boş değer —
         </p>
         <p class="nf-note">
+          <b>Tek satır</b><code>singleLine</code>: sığmayan değer satır sonunda üç noktayla biter;
+          tavan kolonun genişliği, yoksa 360 px; seçim, ok ve ⋯ hücresi kesilmez
+        </p>
+        <p class="nf-note">
           <b>Kolon grubu</b>ilk kolonun solunda <code>line-row</code>; seçili satırda
           <code>line-selected</code>
         </p>
@@ -606,17 +610,25 @@ const nameOf = (r: Vm) => r.name;
 
       <app-demo
         letter="J"
-        heading="Sarılan kolon"
-        description="Son görevler, 600 px'lik bir kâğıtta. Sonucun açıklaması wrap kolonudur: genişlik verilmeden kâğıda sığar ve satır satır sarar; tablo yana taşmaz. Öbür kolonlar tek satırda kalır."
+        heading="Sarılan kolon, tek satır"
+        description="Son görevler, 600 px'lik bir kâğıtta. Üstte sonucun açıklaması wrap kolonudur: genişlik verilmeden kâğıda sığar ve satır satır sarar; tablo yana taşmaz. Öbür kolonlar tek satırda kalır. Altta aynı görevler singleLine ile, sonuç kolonu 240 px: her değer tek satırdadır, sığmayan üç noktayla biter ve tamamını tooltip'te söyler; metin seçilebilir kalır."
       >
         <ng-template>
-          <div class="tasks">
+          <div class="tasks stack">
             <naif-datagrid
               ariaLabel="Recent tasks"
               noun="tasks"
               dense
               verticalAlign="top"
               [columns]="taskColumns"
+              [rows]="tasks"
+            />
+            <naif-datagrid
+              ariaLabel="Recent tasks, one line each"
+              noun="tasks"
+              dense
+              singleLine
+              [columns]="taskLineColumns"
               [rows]="tasks"
             />
           </div>
@@ -946,7 +958,7 @@ const nameOf = (r: Vm) => r.name;
             'singleLine / emptyText / toolbarSize',
             'boolean / string / sm | md | lg',
             'false / — / —',
-            'Sarılan kolon tek satırda; boş hücrenin ve boş tablonun sözü; arama alanının boyu',
+            'Her değer tek satırda, sığmayan üç noktayla biter ve tamamını tooltip’te söyler; boş hücrenin ve boş tablonun sözü; arama alanının boyu',
           ],
           [
             'selection',
@@ -1278,6 +1290,10 @@ export class DatagridSection {
     { key: 'result', label: 'Result', wrap: true },
     { key: 'at', label: 'Ended', mono: true, numeric: true },
   ];
+  /** The same columns on one line each: the result cut at its 240 px. */
+  protected readonly taskLineColumns: NaifDatagridColumn<Task>[] = this.taskColumns.map((c) =>
+    c.key === 'result' ? { ...c, width: '240px' } : c,
+  );
   protected readonly tasks: Task[] = [
     {
       id: 't-1',

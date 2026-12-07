@@ -10,6 +10,7 @@ import {
 import { NaifProblem } from '@akcelik/naif/empty-state';
 import { NaifBadge } from '@akcelik/naif/badge';
 import { NaifCellDef } from '@akcelik/naif/table';
+import { NaifTooltips } from '@akcelik/naif/tooltip';
 import { NaifDatagrid } from './datagrid';
 import {
   NAIF_DATAGRID_TEXT_EN,
@@ -146,6 +147,7 @@ const SCOPES: NaifDatagridScope<Vm>[] = [
       [interactionMode]="interactionMode()"
       (rowActivate)="activated.push($event.id)"
       [rowStatus]="rowStatus"
+      [singleLine]="singleLine()"
     >
       <ng-template naifCell="state" let-vm let-value="value">
         <span class="state-cell" [attr.data-row]="vm.id">{{ value }}</span>
@@ -186,6 +188,7 @@ class Host {
   sortMark = signal(true);
   interactionMode = signal<'table' | 'grid'>('table');
   withActions = signal(true);
+  singleLine = signal(false);
   rowStatus = (r: Vm) => (r.state === 'Off' ? ('muted' as const) : null);
   bulk: NaifDatagridBulkEvent[] = [];
   queries: NaifDatagridLazyState[] = [];
@@ -768,6 +771,218 @@ describe('NaifDatagrid', () => {
       render();
       expect(grid.classList).toContain('naif-datagrid--single-line');
       expect(grid.querySelectorAll('.naif-datagrid__wrapbox')).toHaveLength(0);
+    });
+  });
+
+  describe('singleLine: a long value cut, and said whole (UIStruct)', () => {
+    /** The grid's singleLine rules. */
+    const singleLineRules = (): CSSStyleRule[] =>
+      Array.from(document.styleSheets)
+        .flatMap((sheet) => Array.from(sheet.cssRules))
+        .filter(
+          (r): r is CSSStyleRule =>
+            r instanceof CSSStyleRule && r.selectorText.includes('naif-datagrid--single-line'),
+        );
+    /** The selectors of those that set `property` (to `value`). */
+    const rulesSetting = (property: string, value?: string): string[] =>
+      singleLineRules()
+        .filter((r) => {
+          const set = r.style.getPropertyValue(property);
+          return !!set && (value === undefined || set === value);
+        })
+        .map((r) => r.selectorText);
+    /** A rule ends it in an ellipsis, and no later one (of the same weight) lets it overflow. */
+    const cutBy = (el: Element) =>
+      rulesSetting('text-overflow').some((s) => el.matches(s)) &&
+      !rulesSetting('overflow', 'visible').some((s) => el.matches(s));
+    const cappedBy = (el: Element) => rulesSetting('max-width').some((s) => el.matches(s));
+    /** jsdom lays nothing out: a cell whose words run past its edge. */
+    const cut = (el: HTMLElement, by = 200) => {
+      Object.defineProperty(el, 'scrollWidth', { configurable: true, value: 120 + by });
+      Object.defineProperty(el, 'clientWidth', { configurable: true, value: 120 });
+    };
+    /** The pointer comes onto `el`: over bubbles from where it lands, then the cell's enter. */
+    const point = (el: HTMLElement, at: Element = el) => {
+      at.dispatchEvent(new Event('pointerover', { bubbles: true }));
+      el.dispatchEvent(new Event('pointerenter'));
+      vi.advanceTimersByTime(400);
+    };
+
+    it('the rules cut a value cell at its inline end, capped at 360 px', () => {
+      setup((h) => h.singleLine.set(true));
+      const rule = singleLineRules().find((r) => r.style.getPropertyValue('max-width'))!;
+      expect(rule, 'the rule is there').toBeTruthy();
+      expect(rule.style.getPropertyValue('max-width')).toBe('var(--naif-datagrid-cap, 360px)');
+      expect(rule.style.getPropertyValue('box-sizing'), 'the cap is the cell’s whole box').toBe(
+        'border-box',
+      );
+      expect(rule.style.getPropertyValue('overflow')).toBe('hidden');
+      expect(rule.style.getPropertyValue('text-overflow'), 'logical: the end, either way').toBe(
+        'ellipsis',
+      );
+      expect(
+        singleLineRules().some((r) => r.style.getPropertyValue('user-select')),
+        'the words stay selectable',
+      ).toBe(false);
+      const link = singleLineRules().find((r) => r.selectorText.includes('naif-button--link'))!;
+      expect(link.style.getPropertyValue('white-space'), 'a link takes the one line').toBe(
+        'inherit',
+      );
+      expect(link.style.getPropertyValue('text-overflow')).toBe('ellipsis');
+    });
+
+    it('cuts the body’s value cells, not the pick, the ⋯, the head — and nothing when it is off', () => {
+      const { rows, grid, render, host } = setup((h) => h.singleLine.set(true));
+      const row = rows()[0];
+      const name = row.querySelector('th[scope="row"]')!;
+      const host_ = row.querySelectorAll('td')[2];
+      expect(host_.textContent?.trim()).toBe('HV-DC2-N02');
+      expect(cutBy(name), 'the row’s name').toBe(true);
+      expect(cutBy(host_)).toBe(true);
+      expect(cappedBy(host_)).toBe(true);
+      expect(cutBy(row.querySelector('td.naif-datagrid__check')!), 'the pick').toBe(false);
+      expect(cappedBy(row.querySelector('td.naif-datagrid__check')!)).toBe(false);
+      expect(cutBy(row.querySelector('td.naif-datagrid__action')!), 'the ⋯').toBe(false);
+      expect(cutBy(grid.querySelector('thead th[data-col="host"]')!), 'the head').toBe(false);
+      host.singleLine.set(false);
+      render();
+      expect(cutBy(host_), 'off: as before').toBe(false);
+      expect(cappedBy(host_)).toBe(false);
+    });
+
+    it('leaves the arrows, a group row and a detail row alone', () => {
+      const { rows, grid, render, host } = feature((h) => {
+        h.singleLine.set(true);
+        h.expandable.set(true);
+      });
+      const util = rows()[0].querySelector('td.naif-datagrid__util')!;
+      expect(cutBy(util), 'the detail arrow').toBe(false);
+      util.querySelector<HTMLButtonElement>('button')!.click();
+      render();
+      expect(cutBy(grid.querySelector('.naif-datagrid__detail-row > td')!)).toBe(false);
+      host.expandable.set(false);
+      host.grouping.set({ by: 'state' });
+      render();
+      const group = grid.querySelector('tr.naif-datagrid__group > th')!;
+      expect(group, 'grouped').not.toBeNull();
+      expect(cutBy(group)).toBe(false);
+      expect(cutBy(rows()[0].querySelectorAll('td')[0]), 'its rows’ values are').toBe(true);
+    });
+
+    it('a column’s stated length is its cap; a share is not', () => {
+      const { rows, render, host } = feature((h) => {
+        h.columns.set([
+          COLUMNS[0],
+          { key: 'host', label: 'Host', mono: true, width: '200px' },
+          { key: 'os', label: 'OS', width: '20%' },
+          { key: 'state', label: 'State', width: '12ch' },
+        ]);
+        h.singleLine.set(true);
+      });
+      const caps = () =>
+        [...rows()[0].children].map((c) =>
+          (c as HTMLElement).style.getPropertyValue('--naif-datagrid-cap'),
+        );
+      expect(caps()).toEqual(['', '200px', '', '12ch']);
+      host.singleLine.set(false);
+      render();
+      expect(caps(), 'off: no cap').toEqual(['', '', '', '']);
+    });
+
+    it('a cut cell says itself whole in the tooltip; one that fits says nothing; never a title', () => {
+      vi.useFakeTimers();
+      const { rows, render, host } = feature((h) => {
+        h.singleLine.set(true);
+        h.selection.set({ enabled: true });
+      });
+      const tips = TestBed.inject(NaifTooltips);
+      const hostCell = rows()[0].querySelectorAll<HTMLElement>('td')[2];
+      cut(hostCell);
+      point(hostCell, hostCell.querySelector('.naif-datagrid__value')!);
+      expect(tips.isShown).toBe(true);
+      expect(tips.element?.textContent).toBe('HV-DC2-N02');
+      expect(hostCell.hasAttribute('title'), 'K-13').toBe(false);
+      hostCell.dispatchEvent(new Event('pointerleave'));
+      expect(tips.isShown).toBe(false);
+
+      // The row's name and its sub-line, as one line.
+      const name = rows()[1].querySelector<HTMLElement>('th[scope="row"]')!;
+      cut(name);
+      point(name);
+      expect(tips.element?.textContent).toBe('VM-02 Windows Server 2022');
+      name.dispatchEvent(new Event('pointerleave'));
+
+      const fits = rows()[2].querySelectorAll<HTMLElement>('td')[3];
+      point(fits);
+      expect(tips.isShown, 'it fits').toBe(false);
+
+      // A breach says so to the ear; the tooltip says what the eye sees.
+      host.rows.set([make(1, { memory: 128 }), ...FIVE.slice(1)]);
+      render();
+      const memory = rows()[0].querySelectorAll<HTMLElement>('td')[5];
+      expect(memory.querySelector('.naif-datagrid__sr')?.textContent).toContain('64');
+      cut(memory);
+      point(memory);
+      expect(tips.element?.textContent).toBe('128 GB');
+      memory.dispatchEvent(new Event('pointerleave'));
+
+      const pick = rows()[0].querySelector<HTMLElement>('td.naif-datagrid__check')!;
+      cut(pick);
+      point(pick);
+      expect(tips.isShown, 'the pick holds no words to say').toBe(false);
+      pick.dispatchEvent(new Event('pointerleave'));
+
+      host.singleLine.set(false);
+      render();
+      point(hostCell);
+      expect(tips.isShown, 'off: nothing').toBe(false);
+      expect(
+        rows().some((r) => [...r.children].some((c) => c.hasAttribute('title'))),
+        'no cell has a title',
+      ).toBe(false);
+    });
+
+    it('the keyboard on a row with a cut name shows it as the pointer would', () => {
+      vi.useFakeTimers();
+      const { rows, render } = setup((h) => {
+        h.singleLine.set(true);
+        h.interactionMode.set('grid');
+      });
+      render();
+      const tips = TestBed.inject(NaifTooltips);
+      cut(rows()[1].querySelector<HTMLElement>('th[scope="row"]')!);
+      // Tab comes to the row (jsdom's :focus-visible reads the Tab).
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      rows()[1].focus();
+      vi.advanceTimersByTime(400);
+      expect(tips.isShown).toBe(true);
+      expect(tips.element?.textContent).toBe('VM-02 Windows Server 2022');
+      key(rows()[1], 'ArrowDown');
+      expect(document.activeElement).toBe(rows()[2]);
+      expect(tips.isShown, 'gone with the focus; the next name fits').toBe(false);
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      rows()[0].focus();
+      vi.advanceTimersByTime(400);
+      expect(tips.isShown, 'a name that fits says nothing').toBe(false);
+    });
+
+    it('a cell being edited is not cut and says nothing', () => {
+      vi.useFakeTimers();
+      const { grid, render } = feature((h) => {
+        h.columns.set([{ key: 'name', label: 'Name', editable: true }, COLUMNS[2]]);
+        h.singleLine.set(true);
+      });
+      const tips = TestBed.inject(NaifTooltips);
+      const name = grid.querySelector<HTMLElement>('tr.naif-datagrid__row > [data-edit]')!;
+      expect(cutBy(name)).toBe(true);
+      name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      render();
+      expect(name.classList).toContain('naif-datagrid__editing');
+      expect(cutBy(name), 'the field is whole').toBe(false);
+      expect(cappedBy(name), 'its column keeps its cap').toBe(true);
+      cut(name);
+      point(name, name.querySelector('input')!);
+      expect(tips.isShown).toBe(false);
     });
   });
 

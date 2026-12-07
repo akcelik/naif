@@ -57,7 +57,7 @@ import {
 import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
 
 import { NaifCellContext, NaifCellDef } from '@akcelik/naif/table';
-import { NaifTooltip } from '@akcelik/naif/tooltip';
+import { NaifTooltip, NaifTooltipHandle, NaifTooltips } from '@akcelik/naif/tooltip';
 import { NAIF_DATAGRID_TEXT, NaifDatagridLabels, naifDatagridStateText } from './datagrid-text';
 import {
   NAIF_DATAGRID_CLIENT_LIMIT,
@@ -111,6 +111,45 @@ import { XlsxValue, buildXlsx } from './xlsx';
 const FIXED_HEADER_ROWS = 20;
 /** The narrowest a column can be dragged, px. */
 const MIN_COLUMN_WIDTH = 40;
+/** A stated column width that can cap a `singleLine` cell: a length, not a share. */
+const CAP_LENGTH = /^\d+(?:\.\d+)?(?:px|r?em|ch)$/;
+/** The cells of a row that hold an affordance, not a value: never cut. */
+const UNCUT =
+  '.naif-datagrid__check, .naif-datagrid__util, .naif-datagrid__action, .naif-datagrid__filler';
+
+/** A cell's or its own line's words run past its edge. */
+function isCut(cell: HTMLElement): boolean {
+  if (cell.scrollWidth > cell.clientWidth) return true;
+  // The sub-line and a link clip their own words, past the cell's sight.
+  for (const part of cell.querySelectorAll<HTMLElement>('.naif-datagrid__sub, .naif-button--link'))
+    if (part.scrollWidth > part.clientWidth) return true;
+  return false;
+}
+
+/** The focus came from the keyboard (a pointer's focus shows no tooltip). */
+function keyboardFocus(el: Element): boolean {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return true;
+  }
+}
+
+/** What a cell shows, on one line: not its words for the ear alone; the sub-line after a space. */
+function cellWords(cell: Element): string {
+  let out = '';
+  const walk = (node: Node): void => {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 3) out += child.textContent ?? '';
+      else if (child instanceof Element && !child.classList.contains('naif-datagrid__sr')) {
+        if (child.classList.contains('naif-datagrid__sub')) out += ' ';
+        walk(child);
+      }
+    }
+  };
+  walk(cell);
+  return out.replace(/\s+/g, ' ').trim();
+}
 
 /** What a cell says, worked out once per row and column. */
 interface CellView {
@@ -886,7 +925,9 @@ let nextGrid = 0;
                               [class.naif-datagrid__sticky]="isSticky(c)"
                               [class.naif-datagrid__sticky-last]="c.key === lastStickyKey()"
                               [class.naif-datagrid__editable]="c.editable"
+                              [class.naif-datagrid__editing]="c.editable && isEditingCell(row, c)"
                               [style.inset-inline-start.px]="stickyStart(c.key)"
+                              [style.--naif-datagrid-cap]="caps().get(c.key) ?? null"
                               [attr.data-edit]="c.editable ? '' : null"
                               [attr.tabindex]="c.editable ? editCellTabindex(row, c) : null"
                               [attr.aria-describedby]="c.editable ? editHintId : null"
@@ -911,7 +952,9 @@ let nextGrid = 0;
                               [class.naif-datagrid__sticky]="isSticky(c)"
                               [class.naif-datagrid__sticky-last]="c.key === lastStickyKey()"
                               [class.naif-datagrid__editable]="c.editable"
+                              [class.naif-datagrid__editing]="c.editable && isEditingCell(row, c)"
                               [style.inset-inline-start.px]="stickyStart(c.key)"
+                              [style.--naif-datagrid-cap]="caps().get(c.key) ?? null"
                               [attr.data-edit]="c.editable ? '' : null"
                               [attr.tabindex]="c.editable ? editCellTabindex(row, c) : null"
                               [attr.aria-describedby]="c.editable ? editHintId : null"
@@ -1571,6 +1614,46 @@ let nextGrid = 0;
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      /* singleLine, as UIStruct's: a value that does not fit ends in an
+         ellipsis at its inline end. A cell asks the table for no more than
+         its column's stated length, else 360 px (UIStruct's measure, a
+         layout base like the wrap column's 24ch), so one long path no
+         longer widens its column and scrolls the table sideways; where the
+         sheet has room the column still takes it, and a dragged column is
+         exact. The cells that hold an affordance — the pick, the detail
+         and expand arrows, the row's ⋯ — are left alone: an ellipsis there
+         drew a speck of dots in UIStruct. So are the group, section and
+         detail rows, and the field of a cell being edited. */
+      .naif-datagrid--single-line
+        .naif-datagrid__row
+        > :not(
+          .naif-datagrid__check,
+          .naif-datagrid__util,
+          .naif-datagrid__action,
+          .naif-datagrid__filler
+        ) {
+        box-sizing: border-box;
+        max-width: var(--naif-datagrid-cap, 360px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .naif-datagrid--single-line .naif-datagrid__row > .naif-datagrid__editing {
+        overflow: visible;
+      }
+      .naif-datagrid--single-line .naif-datagrid__sub {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* A link is a word in running text, so it wraps: here it takes the
+         cell's one line and ends in the same ellipsis. */
+      .naif-datagrid--single-line .naif-datagrid__row .naif-button--link {
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        white-space: inherit;
+        text-overflow: ellipsis;
+        vertical-align: bottom;
+      }
       .naif-datagrid__table .naif-datagrid__filler {
         padding: 0;
       }
@@ -2228,6 +2311,7 @@ export class NaifDatagrid<T = any> {
   private readonly injector = inject(Injector);
   private readonly text = inject(NAIF_DATAGRID_TEXT);
   private readonly menus = inject(NaifMenuService);
+  private readonly tips = inject(NaifTooltips);
   private readonly defaults = inject(NAIF_DATAGRID_DEFAULTS, { optional: true }) ?? {};
   private readonly numbers = new Intl.NumberFormat(this.locale);
   private readonly percents = new Intl.NumberFormat(this.locale, { maximumFractionDigits: 1 });
@@ -2287,7 +2371,11 @@ export class NaifDatagrid<T = any> {
   });
   /** UIStruct's name for {@link dense}. */
   readonly compact = input(false, { transform: booleanAttribute });
-  /** Every value on one line: a `wrap` column does not wrap. */
+  /**
+   * Every value on one line: a `wrap` column does not wrap, and a value that
+   * does not fit ends in an ellipsis — cut at the column's stated width, else
+   * at 360 px — and says itself whole in the tooltip.
+   */
   readonly singleLine = input(false, { transform: booleanAttribute });
   /** No frame of its own: the grid lies in another sheet or a layer. */
   readonly flush = input(false, { transform: booleanAttribute });
@@ -2748,6 +2836,20 @@ export class NaifDatagrid<T = any> {
     if (!this.widthsApplied()) return null;
     return this.measured().get(key) ?? null;
   }
+  /**
+   * singleLine: where a column's cells are cut, by column — its stated width
+   * when that is a length. A percentage is not a cap (it would be the
+   * table's share of itself); the stylesheet's 360 px stands in for it.
+   */
+  protected readonly caps = computed(() => {
+    const out = new Map<string, string>();
+    if (!this.singleLine()) return out;
+    for (const c of this.shownColumns()) {
+      const width = c.width?.trim();
+      if (width && CAP_LENGTH.test(width)) out.set(c.key, width);
+    }
+    return out;
+  });
   /** The fixed table's width: every column's, so a wider one scrolls and a narrower leaves the filler. */
   protected readonly fixedWidth = computed(() => {
     let px = 0;
@@ -3529,6 +3631,31 @@ export class NaifDatagrid<T = any> {
       measure();
     });
     this.destroyRef.onDestroy(() => observer?.disconnect());
+
+    // singleLine: a cut cell says itself whole in the tooltip (K-13: no
+    // native title), as UIStruct's did on hover. Lazy and delegated: one
+    // listener on the scroll for the pointer, one pair for the focus; a cell
+    // has a tooltip only while the pointer or the keyboard is on it, so a
+    // big or virtual grid pays nothing for the cells nobody points at. Out
+    // of Angular: a pointer crossing the rows runs no change detection.
+    afterNextRender(() => {
+      const scroll = this.scrollEl()?.nativeElement;
+      if (!scroll) return;
+      this.zone.runOutsideAngular(() => {
+        scroll.addEventListener('pointerover', this.onCutOver);
+        scroll.addEventListener('focusin', this.onCutFocusIn);
+        scroll.addEventListener('focusout', this.onCutFocusOut);
+      });
+      this.destroyRef.onDestroy(() => {
+        scroll.removeEventListener('pointerover', this.onCutOver);
+        scroll.removeEventListener('focusin', this.onCutFocusIn);
+        scroll.removeEventListener('focusout', this.onCutFocusOut);
+      });
+    });
+    this.destroyRef.onDestroy(() => {
+      for (const tip of this.cutTips.values()) tip.detach();
+      this.cutTips.clear();
+    });
 
     // A virtual window is computed from the rows' real pitch, measured once
     // they exist and again when what decides it changes.
@@ -4855,6 +4982,80 @@ export class NaifDatagrid<T = any> {
       this.focusIn.set(false);
     }
   }
+
+  // ── singleLine: a cut value said whole ──
+  /** The cells that have a tooltip now: the one under the pointer, the one the keyboard is in. */
+  private readonly cutTips = new Map<HTMLElement, NaifTooltipHandle>();
+  private pointedCell: HTMLElement | null = null;
+  private keyedCell: HTMLElement | null = null;
+
+  /**
+   * The cell holding a value that an event lands in: a cell of one of this
+   * grid's rows, not one of its affordances. A focused row stands for its
+   * header cell — the row's name, as a tree's active row does.
+   */
+  private valueCell(target: EventTarget | null, focus = false): HTMLElement | null {
+    if (!this.singleLine() || !(target instanceof Element)) return null;
+    const cell =
+      focus && target.classList.contains('naif-datagrid__row')
+        ? target.querySelector<HTMLElement>(':scope > th[scope="row"]')
+        : target.closest<HTMLElement>('td, th');
+    const row = cell?.parentElement;
+    if (!cell || !row?.classList.contains('naif-datagrid__row') || cell.matches(UNCUT)) return null;
+    return row.closest('.naif-datagrid') === this.host ? cell : null;
+  }
+
+  /** The cell's tooltip: its words whole while they are cut, and nothing while they fit. */
+  private cutTip(cell: HTMLElement): NaifTooltipHandle {
+    let tip = this.cutTips.get(cell);
+    if (!tip) {
+      tip = this.tips.attach(cell, () =>
+        this.singleLine() && !cell.classList.contains('naif-datagrid__editing') && isCut(cell)
+          ? cellWords(cell)
+          : '',
+      );
+      this.cutTips.set(cell, tip);
+    }
+    return tip;
+  }
+
+  /** A cell that neither the pointer nor the keyboard is on lets its tooltip go. */
+  private releaseCut(cell: HTMLElement | null): void {
+    if (!cell || cell === this.pointedCell || cell === this.keyedCell) return;
+    this.cutTips.get(cell)?.detach();
+    this.cutTips.delete(cell);
+  }
+
+  /**
+   * The pointer came onto a cell. `pointerover` comes before `pointerenter`,
+   * so the tooltip attached here hears the cell's enter, as if it had always
+   * been there.
+   */
+  private readonly onCutOver = (event: Event): void => {
+    const cell = this.valueCell(event.target);
+    if (cell === this.pointedCell) return;
+    const was = this.pointedCell;
+    this.pointedCell = cell;
+    if (cell) this.cutTip(cell);
+    this.releaseCut(was);
+  };
+
+  /** The keyboard came to a cell, a control in one, or a row: shown as under the pointer. */
+  private readonly onCutFocusIn = (event: FocusEvent): void => {
+    const target = event.target;
+    const cell = this.valueCell(target, true);
+    if (!cell || !(target instanceof Element) || !keyboardFocus(target)) return;
+    this.keyedCell = cell;
+    this.cutTip(cell).point(true);
+  };
+
+  private readonly onCutFocusOut = (): void => {
+    const cell = this.keyedCell;
+    if (!cell) return;
+    this.keyedCell = null;
+    this.cutTips.get(cell)?.point(false);
+    this.releaseCut(cell);
+  };
 
   /** A row's menu and the ⋯ that opens it, if the row has one. */
   private rowMenuOf(tr: Element): { menu: NaifDropdown; opener: HTMLElement } | null {
