@@ -34,8 +34,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | button `mini` | tag ölçüsü (2 × 8 iç boşluk, 12/500 yazı, 12 px ikon) | ölçü uydurulmaz |
 | button `disabledReasonPosition` | kabul edilir; Naif tooltip'i yerini kendi seçer | K-13 |
 | gauge, durumsuz | mürekkep; renk yalnız eşik aşılınca, eşit aşmak değildir | K-20 |
-| modal `size="xl"` | `lg` genişliği | token yok (öneri: `--nf-dialog-w-xl`) |
-| modal `chromeless` | `lg` genişliğinde | aynı |
+| modal `chromeless` | sihirbazın genişliği: 200 px liste + 880 px form = `xl` (1080); özet bütüne 220 px ekler (UIStruct'ta 232 + 864, özetle +280) | Naif sihirbazının ölçüleri; form daralmaz (K-72) |
 | modal `variant="glass"` | düz sheet, bulanıklık yok | K-9 |
 | alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve etikette | §17, renk durumdur |
 | alert dar yerde (560 px'ten dar) | işaret, etiket ve × ilk satırda; eylem cümlenin altına, sona iner. UIStruct'ta tek satırdı, eylem cümlenin ilk satırının sonunda | K-68 |
@@ -184,9 +183,12 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | datagrid `editorOptions` | `readonly` dizi döner; onu değiştirilebilir diziye zorlayan tür dönüşümü `readonly` almalıdır | değişmezlik |
 | gerekçeli pasif buton, radio ve satır: `disabled`, `title` | `aria-disabled="true"`, gerekçe Naif tooltip'inde | K-13 |
 | ağaç satırına odak (gezen `tabindex`), Home/End ile odak | odak ağaçta kalır, satır `aria-activedescendant` ile söylenir | §14, sanallaştırma |
-| ağaç düğümünün durumu `aria-description`'da | adın içinde gizli söz (", In maintenance"), ardından meta, tag ve sayı; kapalı dalın halkası sayı çizmez, sayıyı söyler | §14, K-71 |
+| ağaç düğümünün durumu `aria-description`'da | adın içinde gizli söz (", In maintenance"), ardından meta, tag ve sayı; kapalı dalın sorun sayısı halkanın yanında renksiz çizilir ve sözde söylenir, sayı `aria-hidden`'dır | §14, K-71, K-72 |
 | `strct-tree-node > [role=treeitem]`, `:scope > …` | ağaç düzdür: satır `[role=treeitem][data-node-id]`'dir, düğüm sarmalayıcısı yoktur | sanallaştırma |
 | wizard'da yalnız açık adımın içeriği sayfada | her adım bir kez kurulur ve gizlenir; sorgular görünen adımla sınırlanır (`naif-step:not([hidden])`) | yazılan kaybolmaz |
+| wizard'da atlanan adım `aria-label` ile adlanır | gizli bir sözle okunur (`.naif-wizard__sr`, "Scope, skipped"); adımın adı görünen metnidir | önce görünen söz |
+| kapalı akordeon panelinin ve kapalı popover'ın içeriği hiç çizilmez (`@if`) | sayfada `hidden` durur (akordeonda `hidden="until-found"`: sayfa içi arama açar); `textContent` okuyan test onu da görür, görünür olanla sınırlanır | yazılan kaybolmaz, arama bulur |
+| datagrid `[pane]` açıkken satırın ilk hücresi veri | ilk hücre detay hücresidir (`td.naif-datagrid__util`), sonra satır başlığı `th` gelir; `td:nth-child(n)` sayan seçiciler kayar | detayın işareti satırın başındadır; satırın adı yine `th`'dedir (K-18) |
 | segmented seçenekleri buton | etiket içinde native radio | K-8, K-33 |
 | tag, liste öğesinin basışı `span[role=button]`, `tabindex` özniteliği | native buton; `role` ve `tabindex` özniteliği yok, `.tabIndex === 0` | önce native öğe |
 | yükleme sözü hemen | 400 ms sonra (`--nf-delay-loading`); test zamanı ilerletir | §19 |

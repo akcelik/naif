@@ -7186,6 +7186,7 @@ interface Drawn {
     mark: 'warning' | 'critical' | 'unknown' | null;
     ring: boolean;
     inside: 'warning' | 'critical' | null;
+    issues: string | null;
     busy: boolean;
     menu: boolean;
     said: string;

@@ -1477,3 +1477,38 @@ UIStruct üzerine yazılmış uygulama 1.2.0'la yeniden ölçüldü. Ölçülenl
 - **Geçiş belgesi:** eksik iki satır eklendi: datagrid'in seçili sayısının yeri (seçim bandı) ve `naif-table`'ın ilk kolonunun `th` olması. Toast, pencere ipucu ve kapasite satırları güncellendi.
 - **Görünüş:** yalnız bir yerde değişir: başlıktan açılan katmandaki düz butonlar kendi mürekkeplerine döner.
 - **Denendi:** biçim, kabuk, toast, pencere, lejant, datagrid ve ağaç için birim testleri (başlık testi düzeltme olmadan düşer); kütüphanenin bütün testleri; vitrin `npm run verify`.
+
+**K-72 — Geçişin altı isteği.** (K-61'in sürmesi; spec §17'nin pencere genişliklerine `xl`'i ekler, K-38'in ve K-71'in birer satırını değiştirir)
+UIStruct üzerine yazılmış uygulama, geçişe başlamadan önce önek değişimiyle 1.3.1'e taşındı ve kendi testleri koşuldu. Geriye Naif'in altı açığı kaldı; altısı da burada kapanır.
+- **Saklanan seçimler taşınır:**
+  - UIStruct tablonun kolonlarını `strct-dg:<key>` altında, temayı `strct-theme`, paleti `strct-palette` altında saklar. Naif kendi anahtarlarını okuduğu için önek değişimiyle geçen bir uygulamada her kullanıcının kurduğu düzen ilk açılışta sessizce sıfırlanıyordu.
+  - Naif'in anahtarı yoksa UIStruct'ınki okunur, Naif'inkine yazılır ve silinir; bir kez, kendiliğinden. Uygulama bir şey çağırmaz.
+  - Biçim aynıdır (`widths`, `hidden`, `order`, `sortKey`, `sortDir`). Okunamayan bir kayıt yerinde kalır ve hiçbir şey geri yüklenmez; düzen bozulmaz. Naif'in kendi kaydı varsa o kazanır, eskisine dokunulmaz.
+  - UIStruct yoğunluğu ve kabuğu saklamıyordu; onlarda taşınacak bir şey yok.
+  - Açılış betiği değişmedi: betik ve saklanan anahtarlar yalnız ana sürümde değişir (README, K-35). Geçişten sonraki ilk açılışta tema Angular başlayınca uygulanır; sonrakilerde betik önceden uygular.
+  - Ortak okuma `core`'da `ɵnaifStored`.
+- **Pencere genişliği (§17'ye ekler):**
+  - `size="xl"` 1080 px'tir (`--nf-dialog-w-xl`, UIStruct'ın `xl`'i). Önceden token yoktu ve `lg` çiziliyordu.
+  - Chromeless pencere sihirbazın genişliğidir: 200 px'lik adım listesi ve `lg` genişliğinde (880 px) bir form; toplamı `xl` eder. Özet formdan almaz, bütüne kendi 220 px'ini ekler (1300 px). Pencere yine ekranla sınırlıdır; dar ekranda sihirbazın kendi kapsayıcı sorguları özeti formun altına indirir.
+  - UIStruct aynı kuralı kendi ölçüleriyle yazar: 232 + 864, özetle +280. Naif kendi sihirbazının ölçülerini kullanır; yeni değer yalnız `xl`'dir.
+  - K-38'in "pencerenin 880 px'i" sayfa içindeki ve `size="lg"` pencereli sihirbaz için geçerli kalır. 880 px'te özetli bir sihirbazın formu 460 px'e iniyor, tablolu adımlar yana kayıyordu.
+- **Açılış betiği dosya olarak:**
+  - Betik paketin içinde `boot/naif-boot.js` olarak da durur. Satır içi betiğe izin vermeyen bir politika (`script-src 'self'`) onu uygulamanın varlıklarıyla kopyalar ve `<head>`'de yükler; her sürümde politikaya bir hash taşımak gerekmez.
+  - Dosya `NAIF_BOOT_SCRIPT`'in kendisidir. `boot-check` kaynak dosyayı, `check:package` paketteki dosyayı ona bağlar. README iki biçimi de yazar; dosya da public yüzeydedir.
+- **`singleLine` tabloda uzun değer kesilir:**
+  - UIStruct'ta `singleLine` her gövde hücresini tek satırda tutar, sığmayanı üç noktayla keser. Naif'te yalnız sarılan kolonları tek satıra çekiyordu. Uzun bir yol, bir görev hatası ya da bir ileti kolonu genişletiyor, yan bölmeli tablo yana kayıyordu.
+  - Artık değer hücresi kolonun verilmiş genişliğinde (px, em, rem, ch), verilmemişse 360 px'te kesilir. 360 UIStruct'ın ölçüsüdür; R-39'un 24ch'si gibi bir yerleşim tabanıdır, token değil. Yüzde bir üst sınır değildir. Kâğıtta yer varsa kolon yine genişler; sürüklenmiş kolon sürüklendiği yerden kesilir.
+  - Kesilmez: seçim, detay ve açma okları, satırın eylemleri; grup, bölüm ve detay satırları; düzenlenen hücre (genişliğini korur). Hücredeki bağlantı butonu satırı uzatmaz, kendi üç noktasıyla biter. Alt satır da aynı biçimde kesilir.
+  - Kesilen hücre tam metnini Naif tooltip'inde söyler (native `title` yok, K-13). Tooltip hücreye yalnız imleç ya da klavye üstündeyken bağlanır. Kaydırma alanında tek bir dinleyici vardır, Angular'ın dışında; büyük ya da sanallaştırılmış tablo bakılmayan hücre için bir şey ödemez. Klavye odağı bir satıra gelince satırın kesilmiş adı açılır, ağacın etkin satırı gibi.
+  - Metin sayfada bütün durur: ekran okuyucu hücreyi tam okur, metin seçilir ve kopyalanır.
+  - Sağdan sola tabloda üç nokta satırın sonundadır; soldan sağa yazılmış bir yol ya da cümle başından kesilir. Her değere kendi yönünü vermek kolonun hizasını bozardı.
+  - K-42'nin "hiçbir şey üç noktayla bitmez" kuralı listenindir. Tablo varsayılanda yine sarar; kesme `singleLine`'ı seçen tablonundur.
+  - Kurallar datagrid'in ilk stil sayfasındadır; ikincisi derlemenin 8 kB uyarı sınırını aşıyordu.
+- **Arama kutusunun `clear()`'ı:** input'un değerini de aynı anda boşaltır. Pencere, sözü olan arama kutusunun Esc'ini kutuya bırakır; iki Esc arasında değişiklik algılaması koşmazsa ikinci Esc pencereye ulaşmıyordu.
+- **Ağaçta kapalı dalın sorun sayısı görünür (K-71'in "halka sayı çizmez" satırını değiştirir):**
+  - Kapalı bir cluster'ın altında kaç host'un sorunlu olduğu bir bakışta okunmalıdır. Sayı yalnız ekran okuyucuya söyleniyordu.
+  - Halkanın 4 px yanında renksiz, mono bir sayı durur (12 px, `text-secondary`). Renk yine yalnız halkadadır; sayı mürekkeptir, yanındaki meta'dan bir ton güçlü. İkonun sayısı da glifin yanında mono bir sayıdır.
+  - Sayı söylenen sayının aynısıdır (`NaifTreeEntry.issues`). Sinyal `aria-hidden` kaldığı için söz yinelenmez. Bilinmeyenler sayı almaz: bilinmemek bir alarm değildir. Okunamayan veride halka da sayı da çizilmez.
+- **Geçiş belgesi §6:** testlerin takıldığı üç fark eklendi: kapalı akordeon ve popover içeriği sayfada `hidden` durur; atlanan sihirbaz adımı gizli bir sözle okunur; `[pane]` açıkken satırın ilk hücresi detay hücresidir. §2'deki `xl` satırı kalktı, chromeless satırı yeni genişliği yazar.
+- **Görünüş:** `xl` ve chromeless pencereler genişler; ağacın kapalı dalında halkanın yanına bir sayı gelir; `singleLine` tabloda uzun hücre kesilir.
+- **Denendi:** tablo, tema, arama kutusu, pencere ve ağaç için birim testleri; Chrome'da `singleLine` (240 px'lik kolon 240'ta, verilmemiş kolon 360'ta kesilir, 600 px'lik kâğıtta tablo yana kaymaz; sürüklenen kolonla kesim yer değiştirir; tooltip imleçte ve klavyede; sağdan sola); kütüphanenin bütün testleri; Chrome'da pencere genişlikleri (1440 px'te 440 · 640 · 880 · 1080, chromeless 1080, özetle 1300; 1100 px'te 1060) ve ağaç sayısının yeri; vitrin `npm run verify`.

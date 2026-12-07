@@ -5,6 +5,51 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+A UIStruct application was moved to 1.3.1 by its prefix alone and its own
+tests run. Six gaps were left, all Naif's; they are closed here (K-72).
+
+### Added
+
+- **Theme:** the boot script ships as a file too, `boot/naif-boot.js`
+  (exported as `@akcelik/naif/boot/*`). A policy that allows no inline
+  script copies it with the app's assets and loads it in `<head>`;
+  `script-src 'self'` is then the whole of it, with no hash to carry from
+  one version to the next. It is `NAIF_BOOT_SCRIPT`, byte for byte.
+- **Modal:** `--nf-dialog-w-xl`, 1080 px. `size="xl"` draws at it; it drew
+  as `lg` before.
+
+### Changed
+
+- **Modal:** a `chromeless` modal is as wide as the wizard it holds: the
+  200 px step list beside a form as wide as `lg`, which is `xl`; a summary
+  adds its own 220 px rather than narrowing the form. It was `lg` (880 px),
+  where a wizard with a summary left its form 460 px.
+- **Tree:** a closed branch draws how many below it are in trouble, a plain
+  mono number 4 px beside its ring; the colour stays in the ring. The number
+  is the one already said (", 2 issues inside"); unknowns get none. The
+  record of the drawn row gains `issues` for it.
+- **Datagrid:** `singleLine` cuts a long value, as UIStruct's does, rather
+  than only keeping `wrap` columns on one line. A body value cell ends in an
+  ellipsis at its column's stated width (a length: px, em, rem, ch), else at
+  360 px; a dragged column is cut where it was dragged. The pick, the detail
+  and expand arrows, the row's actions, group, section and detail rows and
+  an edited cell are left alone. A cut cell says its whole text in the Naif
+  tooltip under the pointer and under the keyboard; the text stays in the
+  page, whole for a screen reader and for copying.
+
+### Fixed
+
+- **Datagrid, theme:** what UIStruct stored is taken over the first time
+  Naif reads it — a grid's columns (`strct-dg:<key>`), the theme
+  (`strct-theme`) and the palette (`strct-palette`) move to Naif's keys and
+  the old ones are removed. An app moved by its prefix lost every user's
+  layout at its first opening. A stored value Naif cannot read is left
+  alone, and Naif's own key, where there is one, wins.
+- **Search box:** `clear()` empties the input at once, not at the next change
+  detection: a second Esc in a dialog reached the dialog only after one ran.
+
 ## 1.3.1 — 2026-12-06
 
 ### Fixed
