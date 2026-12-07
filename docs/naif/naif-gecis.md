@@ -120,6 +120,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | kritik toast'ın süresi | kapatılana dek kalır, ekranda en çok üçü; süreyi `provideNaifToastDefaults` verir | erişilebilirlik (zaman sınırı) |
 | modal ölçüleri | sm 440, md 640, lg 880, xl 1080 px; en çok boy ekranın 96 px eksiği. Naif'in ölçüsü ağırlıksızdır (`:where`): sayfanın tek sınıflı bir kuralı genişliği (`max-width`) ve boyu verir | §17, K-72, K-73 |
 | `'system'` tema | `data-theme` silinir; sayfanın kuralı Naif token'larını ya da `prefers-color-scheme`'i okur | K-67 |
+| login'in kontrolleri, formu ve ortam şeridi | kontroller büyümez: UIStruct giriş sayfasındaki her kontrolü 44 px çiziyordu, Naif'te bileşen token ezmez; uygulama alanlara, kod kutusuna ve butonlara `size="lg"` (40 px) verir. Form en çok küçük pencerenin enidir (440 px) ve sütunda ortalanır; `mainWidth` yalnız sütunu genişletir (UIStruct'ta form sütunun iç enini doldururdu: 572 − 2 × 48 = 476 px). Şeridin plakası yalnız `critical`'dadır; `warning`, `success` ve `accent` nötr şeritte sözcüklerin önünde bir durum noktasıdır | renk durumdur, K-48, K-73 |
 
 ## 3. Naif'e gelmeyenler
 

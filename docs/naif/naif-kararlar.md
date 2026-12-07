@@ -1563,3 +1563,17 @@ UIStruct üzerine yazılmış uygulama 1.4.0'la yeniden ve derinlemesine denendi
 - **Geçiş belgesi:** §2'ye ve §6'ya birer satır grubu eklendi; alert, çekmece, menü, grafik ve ağaç satırları güncellendi.
 - **Görünüş:** ağaçta erişilemeyen, öksüz ve kapalı düğümün glifi; bayat ağaçta alarmlar; menüde iki satıra inen gerekçe; okunmamış çubuğun kesik izi; başlıksız durum kartının noktası; etiketsiz alert; dinlenmeyen Retry'ın yokluğu; sayı kolonu olmayan sayılar; giriş sayfasının boyu; vertical nav'lı kabukta 769–1079 px.
 - **Denendi:** her değişiklik için birim testleri, düzeltme olmadan düşenler; kütüphanenin bütün testleri; vitrin `npm run verify`.
+
+**K-74 — K-73'ün iki artığı: giriş sayfasının satırı ve üç ikon adı.** (K-61'in sürmesi; K-73'ün login kararını geçiş belgesine yazar)
+UIStruct uygulamasının üçüncü incelemesinde iki şey kalmıştı. İkisi de bir FR değildi, ama bir sonraki provada takılırdı.
+- **Giriş sayfası geçiş §2'de:** K-73 login'in 44 px kontrollerini, 440 px formunu ve yalnız critical'da plakalı şeridini "Naif'in kuralı, geçiş §2'de yazılı" diye kapatmıştı; satır yazılmamıştı. Şimdi yazılı:
+  - kontroller büyümez (K-48); uygulama `size="lg"` (40 px) verir;
+  - form en çok 440 px ve sütunda ortalanır; `mainWidth` yalnız sütunu genişletir;
+  - şeridin `warning`, `success` ve `accent`'i nötr şeritte bir durum noktasıdır.
+- **Üç ikon adı:** UIStruct uygulaması `activity`, `move` ve `play` yazıyordu. UIStruct bunları hiç çizmiyordu, eylemin ikonu boş kalıyordu; önek değişimiyle Naif'te de boş kalırdı. Uyumdan fazlası budur: Naif üçünü de çizer.
+  - `play` → `start`. Çoğu ikon setinin üçgene verdiği ad; çizim aynıdır, `NAIF_ICON_ALIASES`'a girer (oradaki öteki adlar UIStruct'ındır).
+  - `activity`: yeni bir çizim, nabız çizgisi. `metrics` eksenli bir grafiktir; bu, bir sürecin ya da işin canlı olduğunu söyler. "Infrastructure" grubunda, `metrics`'in yanında.
+  - `move`: yeni bir çizim, dört yana ok ("Move To…"). `migrate` iki yönlü bir taşımadır, `drag-handle` sürükleme tutamağıdır; bu, nesneyi başka bir yere koymaktır. "Actions" grubunda, `migrate`'in yanında.
+  - İkisi de arayüz ağırlığındadır (1.3), 16 ızgarada, yalnız çizgi; `icons-lint` geçer. `naif-icon-map.csv`'de birer satır.
+- **Görünüş:** iki yeni glif; vitrinin ikon sayfası onları gruplarında çizer.
+- **Denendi:** ikon birim testleri (üç ad çizilir, `play` `start`'ın çizimidir, ağırlık ve grup); `icons-lint`; kütüphanenin bütün testleri; vitrin `npm run verify`.

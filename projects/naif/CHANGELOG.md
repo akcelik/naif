@@ -5,6 +5,25 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+Two things left over from the last trial of a UIStruct application on
+Naif (K-74).
+
+### Added
+
+- **Icons:** `activity` (a pulse line) and `move` (arrows to four sides),
+  and `play` as another name for `start`. A UIStruct application wrote
+  these three names; UIStruct drew nothing for them, and neither did
+  Naif. `NaifIconName` takes them.
+
+### Documentation
+
+- **Migration guide:** the sign-in page's row, which K-73 named but did
+  not write. Controls stay their size (give them `size="lg"`), the form is
+  at most 440 px whatever `mainWidth` is, and only `critical` lays the
+  band on a plate.
+
 ## 1.5.0 — 2026-12-07
 
 A UIStruct application was tried again, and deeply, on 1.4.0: every

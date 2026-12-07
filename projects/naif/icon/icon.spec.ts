@@ -160,6 +160,21 @@ describe('NaifIcon', () => {
     for (const name of names) expect(render(name).svg.innerHTML, name).not.toBe('');
   });
 
+  it('draws the names a UIStruct application wrote that UIStruct never drew (K-74)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const names: NaifIconName[] = ['activity', 'move', 'play'];
+    for (const name of names) expect(render(name).svg.innerHTML, name).not.toBe('');
+    expect(render('play').svg.innerHTML).toBe(render('start').svg.innerHTML);
+    expect(naifIconWeight('activity')).toBe('ui');
+    expect(naifIconWeight('move')).toBe('ui');
+    expect(naifIconWeight('play')).toBe(naifIconWeight('start'));
+    const grouped = NAIF_ICON_GROUPS.flatMap((g) => g.names) as readonly string[];
+    expect(grouped).toContain('activity');
+    expect(grouped).toContain('move');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('draws nothing and says nothing without a name', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const fixture = TestBed.createComponent(NaifIcon);

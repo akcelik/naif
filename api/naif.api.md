@@ -3301,6 +3301,7 @@ export declare class NaifHotkeysHelp {
 
 ```ts
 export declare const NAIF_ICONS: {
+    readonly activity: "…";
     readonly ai: "…";
     readonly 'ai-chip': "…";
     readonly alarm: "…";
@@ -3420,6 +3421,7 @@ export declare const NAIF_ICONS: {
     readonly more: "…";
     readonly 'more-vertical': "…";
     readonly motherboard: "…";
+    readonly move: "…";
     readonly net: "…";
     readonly 'neural-network': "…";
     readonly nic: "…";
@@ -3553,6 +3555,7 @@ export declare const NAIF_ICON_ALIASES: {
     readonly neuralNetwork: "neural-network";
     readonly opticalDisc: "optical-disc";
     readonly paused: "pause";
+    readonly play: "start";
     readonly portGroup: "port-group";
     readonly resourcePool: "resource-pool";
     readonly running: "start";

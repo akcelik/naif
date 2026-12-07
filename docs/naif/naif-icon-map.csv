@@ -1,4 +1,5 @@
 naif_adi,uistruct_adi,karar,agirlik,not
+activity,—,yeni,ui,nabız çizgisi; UIStruct'ta yoktu, bir UIStruct uygulaması bu adı yazıyordu (K-74)
 ai,sparkles,yeniden çiz,ui,anlam adı
 ai-chip,aiChip,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 alarm,alarm,yeniden çiz,ui,
@@ -118,6 +119,7 @@ moon,moon,yeniden çiz,ui,tema anahtarı (referans Temel sekmesi)
 more,ellipsis,yeniden çiz,ui,spec more
 more-vertical,dots,yeniden çiz,ui,moreVertical
 motherboard,motherboard,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
+move,—,yeni,ui,dört yana ok (Move To…); UIStruct'ta yoktu, bir UIStruct uygulaması bu adı yazıyordu (K-74)
 net,network,yeniden çiz,glyph,
 neural-network,neuralNetwork,yeniden çiz,ui,
 nic,nic,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
@@ -164,7 +166,7 @@ sort-asc,sortAsc,yeniden çiz,ui,
 sort-desc,sortDesc,yeniden çiz,ui,
 ssd,ssd,yeniden çiz,glyph,yuvarlak köşe kaldırıldı
 star,star,yeniden çiz,ui,anlam adı
-start,running,yeniden çiz,ui,spec start
+start,running,yeniden çiz,ui,spec start; play da bu çizimdir (K-74)
 stop,stopped,yeniden çiz,ui,spec stop; yuvarlak köşe kaldırıldı
 success,success,yeniden çiz,ui,
 sun,sun,yeniden çiz,ui,tema anahtarı (referans Temel sekmesi)

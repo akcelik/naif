@@ -10,6 +10,7 @@
  */
 
 export const NAIF_ICONS = {
+  activity: '<path d="M2 8h2.5l1.75-4.5 3.5 9L11.5 8H14"/>',
   ai: '<path d="M7.5 2.6l1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1zM12 9.8l.45 1.3 1.3.45-1.3.45L12 13.3l-.45-1.3-1.3-.45 1.3-.45z"/>',
   'ai-chip':
     '<rect x="4" y="4" width="8" height="8"/><path d="M8 5.75l.6 1.65 1.65.6-1.65.6L8 10.25l-.6-1.65L5.75 8l1.65-.6zM6.5 2v2M9.5 2v2M6.5 12v2M9.5 12v2M2 6.5h2M2 9.5h2M12 6.5h2M12 9.5h2"/>',
@@ -161,6 +162,7 @@ export const NAIF_ICONS = {
     '<circle cx="8" cy="3" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/><circle cx="8" cy="13" r="1.2" fill="currentColor" stroke="none"/>',
   motherboard:
     '<rect x="2.5" y="2.5" width="11" height="11"/><rect x="4.5" y="4.5" width="4" height="4"/><path d="M11 4.5v4M4.5 11H9"/><circle cx="11" cy="11" r="0.75" fill="currentColor" stroke="none"/>',
+  move: '<path d="M8 2v12M2 8h12M5.75 4.25 8 2l2.25 2.25M5.75 11.75 8 14l2.25-2.25M4.25 5.75 2 8l2.25 2.25M11.75 5.75 14 8l-2.25 2.25"/>',
   net: '<circle cx="8" cy="3.5" r="1.6"/><circle cx="3.5" cy="12.5" r="1.6"/><circle cx="12.5" cy="12.5" r="1.6"/><path d="M8 5.1V8M8 8l-3.4 3.3M8 8l3.4 3.3"/>',
   'neural-network':
     '<circle cx="4.5" cy="4.6" r="1.3"/><circle cx="4.5" cy="11.4" r="1.3"/><circle cx="11.5" cy="4.6" r="1.3"/><circle cx="11.5" cy="11.4" r="1.3"/><path d="M5.8 4.6h4.4M5.8 11.4h4.4M5.4 5.5l5.2 5M5.4 10.5l5.2-5"/>',
@@ -428,6 +430,8 @@ export const NAIF_GLYPH_ICONS: ReadonlySet<string> = new Set<NaifIconName>([
  * UIStruct's names for the same drawings (docs/naif/naif-icon-map.csv), so
  * an icon written for UIStruct draws in Naif as it is: `eyeOff` is
  * `eye-off`, `unlink` is `link-off`. A Naif name is always the one to write.
+ * `play` is no UIStruct name but the one most sets give the triangle; a
+ * UIStruct application wrote it, and UIStruct drew nothing (K-74).
  */
 export const NAIF_ICON_ALIASES = {
   aiChip: 'ai-chip',
@@ -468,6 +472,7 @@ export const NAIF_ICON_ALIASES = {
   neuralNetwork: 'neural-network',
   opticalDisc: 'optical-disc',
   paused: 'pause',
+  play: 'start',
   portGroup: 'port-group',
   resourcePool: 'resource-pool',
   running: 'start',
@@ -609,6 +614,7 @@ export const NAIF_ICON_GROUPS: readonly {
       'arrow-r',
       'external',
       'migrate',
+      'move',
     ],
   },
   {
@@ -667,6 +673,7 @@ export const NAIF_ICON_GROUPS: readonly {
       'fingerprint',
       'key',
       'metrics',
+      'activity',
       'logs',
       'trace',
       'dns',
