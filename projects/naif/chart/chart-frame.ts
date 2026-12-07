@@ -10,9 +10,9 @@ import {
   inject,
   input,
   model,
+  output,
 } from '@angular/core';
-import { outputFromObservable } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
+import { ɵnaifHeard as naifHeard } from '@akcelik/naif/core';
 import { NaifButton } from '@akcelik/naif/button';
 import {
   NaifDatagrid,
@@ -216,8 +216,8 @@ const LEVELS: readonly NaifHeadingLevel[] = [2, 3, 4, 5, 6];
         } @else if (stale()) {
           <naif-badge status="unknown">{{ text.stale }}</naif-badge>
         }
-        @if (retryable() && retried.observed) {
-          <button naif-button variant="flat" size="sm" icon="refresh" (click)="retried.next()">
+        @if (retryable() && heard.observed) {
+          <button naif-button variant="flat" size="sm" icon="refresh" (click)="retry.emit()">
             {{ text.retry }}
           </button>
         }
@@ -295,8 +295,8 @@ export class NaifChartFrame {
    * only while someone listens to `(retry)`.
    */
   readonly retryable = input(false, { transform: booleanAttribute });
-  protected readonly retried = new Subject<void>();
-  readonly retry = outputFromObservable(this.retried);
+  readonly retry = output<void>();
+  protected readonly heard = naifHeard(this.retry);
   readonly tableLabel = input('');
   readonly noun = input('points');
   // The rows are the chart's own; their type is not the frame's concern.

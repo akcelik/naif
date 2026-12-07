@@ -9,10 +9,10 @@ import {
   inject,
   input,
   model,
+  output,
   signal,
 } from '@angular/core';
-import { outputFromObservable } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
+import { ɵnaifHeard as naifHeard } from '@akcelik/naif/core';
 import { NaifProblem, NaifEmptyState } from '@akcelik/naif/empty-state';
 import { NaifHeadingLevel } from '@akcelik/naif/sheet';
 import { NaifChartClip, NaifChartFrame } from './chart-frame';
@@ -102,7 +102,7 @@ interface Cell {
     [asOf]="staleAt()"
     [stale]="failed()"
     [retryable]="failed() && (problem()?.retryable ?? true) && retryHeard()"
-    (retry)="retried.next()"
+    (retry)="retry.emit()"
     [(table)]="table"
     [tableLabel]="tableLabel()"
     [noun]="text.points"
@@ -135,7 +135,7 @@ interface Cell {
               [requestId]="p.requestId ?? ''"
               [retryable]="(p.retryable ?? true) && retryHeard()"
               [live]="false"
-              (retry)="retried.next()"
+              (retry)="retry.emit()"
             />
           } @else if (why === 'empty') {
             <naif-empty-state
@@ -417,11 +417,11 @@ export class NaifSmallMultiples {
    * again; Retry is offered only while the page listens to it.
    */
   readonly problem = input<NaifProblem | null>(null);
-  protected readonly retried = new Subject<void>();
-  readonly retry = outputFromObservable(this.retried);
+  readonly retry = output<void>();
+  protected readonly heard = naifHeard(this.retry);
   /** The page listens to `(retry)`; read at each check, listeners come before it. */
   protected retryHeard(): boolean {
-    return this.retried.observed;
+    return this.heard.observed;
   }
   /** A refresh failed with data on screen. */
   protected readonly failed = computed(() => this.problem()?.kind === 'error' && this.hasData());

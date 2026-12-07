@@ -29,11 +29,14 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { outputFromObservable } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { NaifBadge, type NaifBadgeStatus } from '@akcelik/naif/badge';
-import { type NaifStatus, type NaifStatusExtra, ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
+import {
+  type NaifStatus,
+  type NaifStatusExtra,
+  ɵnaifWarn as naifWarn,
+  ɵnaifHeard as naifHeard,
+} from '@akcelik/naif/core';
 import { NaifDropdown, NaifMenuService } from '@akcelik/naif/dropdown';
 import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
 import { NAIF_KINDS } from '@akcelik/naif/glyph';
@@ -297,7 +300,7 @@ interface Drawn {
           [description]="p.description ?? ''"
           [retryable]="(p.retryable ?? true) && retryHeard()"
           [live]="false"
-          (retry)="retried.next()"
+          (retry)="retry.emit()"
         />
       </div>
     }
@@ -507,7 +510,7 @@ interface Drawn {
           [requestId]="p.requestId ?? ''"
           [retryable]="(p.retryable ?? true) && retryHeard()"
           [live]="false"
-          (retry)="retried.next()"
+          (retry)="retry.emit()"
         />
       } @else if (!rows().length && queryText()) {
         <naif-empty-state
@@ -1111,11 +1114,11 @@ export class NaifTree implements AfterContentChecked {
    * while the page listens to it.
    */
   readonly problem = input<NaifProblem | null>(null);
-  protected readonly retried = new Subject<void>();
-  readonly retry = outputFromObservable(this.retried);
+  readonly retry = output<void>();
+  protected readonly heard = naifHeard(this.retry);
   /** The page listens to `(retry)`; read at each check, listeners come before it. */
   protected retryHeard(): boolean {
-    return this.retried.observed;
+    return this.heard.observed;
   }
 
   // ── content mode (UIStruct's strct-tree-node) ──

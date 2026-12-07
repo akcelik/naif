@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  type InputSignal,
   LOCALE_ID,
   ViewEncapsulation,
   booleanAttribute,
@@ -9,11 +10,12 @@ import {
   input,
   output,
   signal,
-  type InputSignal,
 } from '@angular/core';
-import { outputFromObservable } from '@angular/core/rxjs-interop';
-import { Subject } from 'rxjs';
-import { NaifStatus, ɵnaifLinkParts as naifLinkParts } from '@akcelik/naif/core';
+import {
+  NaifStatus,
+  ɵnaifLinkParts as naifLinkParts,
+  ɵnaifHeard as naifHeard,
+} from '@akcelik/naif/core';
 import { naifMoment } from '@akcelik/naif/text';
 import { NaifCrumb } from '@akcelik/naif/breadcrumb';
 import { NaifButton } from '@akcelik/naif/button';
@@ -287,7 +289,7 @@ function firstLine(value: string): string {
         }
         <div class="naif-empty-state__actions">
           @if (offersRetry()) {
-            <button naif-button icon="refresh" (click)="retried.next()">{{ text.retry }}</button>
+            <button naif-button icon="refresh" (click)="retry.emit()">{{ text.retry }}</button>
           }
           @if (code()) {
             <button
@@ -371,7 +373,7 @@ function firstLine(value: string): string {
       </p>
       <span class="naif-empty-state__actions">
         @if (offersRetry()) {
-          <button naif-button variant="flat" size="sm" (click)="retried.next()">
+          <button naif-button variant="flat" size="sm" (click)="retry.emit()">
             {{ text.retryNow }}
           </button>
         }
@@ -754,14 +756,14 @@ export class NaifEmptyState {
   /** No match: Clear filter was pressed. */
   readonly clear = output<void>();
   /** Partial, stale, error: Retry was pressed. */
-  protected readonly retried = new Subject<void>();
-  readonly retry = outputFromObservable(this.retried);
+  readonly retry = output<void>();
+  protected readonly heard = naifHeard(this.retry);
   /**
    * Retry is drawn: it can help, and someone will hear it. Read at each
    * check, not memoised: listeners are bound before the first one.
    */
   protected offersRetry(): boolean {
-    return this.retryable() && this.retried.observed;
+    return this.retryable() && this.heard.observed;
   }
 
   protected readonly copied = signal(false);

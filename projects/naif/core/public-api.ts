@@ -9,6 +9,7 @@ export { NAIF_STALE } from './stale';
 
 export { naifWarn as ɵnaifWarn, naifForgetWarnings as ɵnaifForgetWarnings } from './warn';
 export { naifStored as ɵnaifStored, naifLocalStorage as ɵnaifLocalStorage } from './stored';
+export { naifHeard as ɵnaifHeard, type NaifHeard as ɵNaifHeard } from './heard';
 export { naifCheckHostInputs, naifCheckHostDisplay } from './host-check';
 export { type NaifTextPart, naifTextOverlay as ɵnaifTextOverlay } from './text-overlay';
 export { naifLinkParts as ɵnaifLinkParts, type NaifLinkParts as ɵNaifLinkParts } from './link';

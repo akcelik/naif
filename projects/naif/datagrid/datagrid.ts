@@ -54,6 +54,7 @@ import {
   ɵnaifStored as naifStored,
   ɵnaifLocalStorage as naifLocalStorage,
   NAIF_STALE,
+  ɵnaifHeard as naifHeard,
 } from '@akcelik/naif/core';
 import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/naif/empty-state';
 
@@ -431,7 +432,7 @@ let nextGrid = 0;
           [description]="p.description ?? ''"
           [retryable]="(p.retryable ?? true) && retryHeard()"
           [live]="false"
-          (retry)="retried.next()"
+          (retry)="retry.emit()"
         />
       </div>
     }
@@ -1077,7 +1078,7 @@ let nextGrid = 0;
                 [requestId]="p.requestId ?? ''"
                 [retryable]="(p.retryable ?? true) && retryHeard()"
                 [live]="false"
-                (retry)="retried.next()"
+                (retry)="retry.emit()"
               />
             }
             @case ('loading') {
@@ -2462,11 +2463,11 @@ export class NaifDatagrid<T = any> {
    * Retry, from the error or the line above the rows. Offered only while the
    * page listens: the grid's own binding on its state is not a listener.
    */
-  protected readonly retried = new Subject<void>();
-  readonly retry = outputFromObservable(this.retried);
+  readonly retry = output<void>();
+  protected readonly heard = naifHeard(this.retry);
   /** The page listens to `(retry)`; read at each check, listeners come before it. */
   protected retryHeard(): boolean {
-    return this.retried.observed;
+    return this.heard.observed;
   }
   /** Remembered state: `key` keeps the columns in local storage, `sync` draws refresh. */
   readonly state = input<NaifDatagridState>({});
