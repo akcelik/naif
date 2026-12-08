@@ -54,9 +54,10 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
  * `disabledReason` keeps the button focusable and hoverable, sets
  * `aria-disabled` and says why in the Naif tooltip (spec §17), linked with
  * `aria-describedby`; `disabled` alone uses the native attribute. A reason
- * without `disabled` says nothing, as UIStruct's. `loading` draws the 2px
- * progress line in the plate (the caller turns the label into its verb);
- * clicks are ignored while it runs.
+ * without `disabled` says nothing, as UIStruct's. `loading` fills the plate
+ * as water fills a glass seen from the side (K-84): to its share when a
+ * number, again and again when `true` (the caller turns the label into its
+ * verb); clicks are ignored while it runs.
  *
  * `data-naif-state="hover|active|focus"` shows a state without the pointer or
  * the keyboard — for documentation and visual tests, never for real UI.
@@ -79,7 +80,7 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
       <span
         class="naif-button__loading"
         [class.naif-button__loading--indeterminate]="loading() === true"
-        [style.width.%]="loadingPercent()"
+        [style.height.%]="loadingPercent()"
         aria-hidden="true"
       ></span>
     }`,
@@ -317,8 +318,12 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
         color: var(--nf-text-disabled);
       }
 
-      /* loading: progress soaks into the plate — to its share when known, as
-         a drifting tone when not; no hover over it */
+      /* loading: water in a glass, seen from the side (K-84). The hover's
+         tone rises from the plate's foot, its surface a 2 px line in the
+         pressed tone; it stands at its share when the share is known, and
+         when not it is poured at the loading line's pace to the brim, full
+         a moment, gone, and poured again. The words stay where they are;
+         no hover over it. */
       .naif-button[aria-busy='true'] {
         cursor: progress;
       }
@@ -327,33 +332,40 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
       }
       .naif-button__loading {
         position: absolute;
-        top: 0;
+        inset-inline: 0;
         bottom: 0;
-        inset-inline-start: 0;
         z-index: -1;
         background: var(--naif-button-wash);
-      }
-      /* Right to left, the loading tone drifts that way. */
-      .naif-button__loading:dir(rtl) {
-        --naif-ltr: -1;
+        box-shadow: inset 0 2px 0 var(--naif-button-press);
+        pointer-events: none;
       }
       .naif-button__loading--indeterminate {
-        width: 40%;
-        animation: naif-button-loading var(--nf-motion-loading) infinite;
+        top: 0;
+        animation: naif-button-fill var(--nf-motion-loading) infinite;
       }
-      @keyframes naif-button-loading {
-        from {
-          transform: translateX(calc(-100% * var(--naif-ltr, 1)));
+      @keyframes naif-button-fill {
+        0% {
+          transform: translateY(100%);
+          opacity: 1;
         }
-        to {
-          transform: translateX(calc(250% * var(--naif-ltr, 1)));
+        75% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        85% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(0);
+          opacity: 0;
         }
       }
+      /* Without motion the glass stands full and still: the brim's line
+         tells it from a hover. */
       @media (prefers-reduced-motion: reduce) {
         .naif-button__loading--indeterminate {
           animation: none;
-          width: 100%;
-          opacity: 0.4;
         }
       }
 
@@ -395,11 +407,17 @@ export type NaifButtonReasonPosition = 'top' | 'bottom' | 'left' | 'right';
         .naif-button--link:not(.naif-button--off):is(:hover, [data-naif-state~='hover']) {
           text-decoration: underline;
         }
-        .naif-button::before,
-        .naif-button__loading {
+        .naif-button::before {
           forced-color-adjust: none;
           background: Highlight;
           transition: none;
+        }
+        /* The water's surface alone, in the highlight: the words over it
+           keep the button's ink and stay legible. */
+        .naif-button__loading {
+          forced-color-adjust: none;
+          background: transparent;
+          box-shadow: inset 0 2px 0 Highlight;
         }
         .naif-button:not(.naif-button--off):is(
             :hover,

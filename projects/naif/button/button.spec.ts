@@ -285,7 +285,7 @@ describe('NaifButton', () => {
     }
   });
 
-  it('loading sets aria-busy, draws the line and ignores clicks', () => {
+  it('loading sets aria-busy, fills the plate as a glass and ignores clicks (K-84)', () => {
     const { fixture, host, button } = setup();
     host.loading.set(true);
     fixture.detectChanges();
@@ -296,9 +296,13 @@ describe('NaifButton', () => {
 
     host.loading.set(64);
     fixture.detectChanges();
-    const line = button.querySelector('.naif-button__loading') as HTMLElement;
-    expect(line.classList).not.toContain('naif-button__loading--indeterminate');
-    expect(line.style.width).toBe('64%');
+    const water = button.querySelector('.naif-button__loading') as HTMLElement;
+    expect(water.classList).not.toContain('naif-button__loading--indeterminate');
+    expect(water.style.height, 'the level stands at its share').toBe('64%');
+    expect(water.style.width, 'from side to side').toBe('');
+    const drawn = getComputedStyle(water);
+    expect(drawn.bottom, 'it rises from the foot').toBe('0px');
+    expect(drawn.boxShadow, 'its surface').toContain('inset 0 2px 0');
 
     host.loading.set(false);
     fixture.detectChanges();

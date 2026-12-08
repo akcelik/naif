@@ -1751,3 +1751,20 @@ Kullanıcı hızlı süzgeç alanının datagrid'i çok kötü gösterdiğini s�
 - **Denendi:**
   - datagrid testleri: varsayılan yer seçim grubundan sonra, araçlardan hemen önce; dururken plakasız, sözcükle plakalı; sayı alanın içinde; `align: 'start'` başta; süzgeç sayfanın altına indirince "Select all 1" durur, en geniş etiketi 5'tir, eşleşme yokken pasiftir;
   - tarayıcıda açık ve koyu temada, 1280 ve 320 px'te: dururken, hover'da, yazarken ve yazdıktan sonra araç çubuğunun yüksekliği, alanın, araçların ve tablonun başının konumu aynı.
+
+**K-84 — Busy buton, yandan bakılan bir bardak gibi dolar.** (Kullanıcının kararı. Spec §7'nin busy satırını ve hareket listesindeki buton payını değiştirir; CLAUDE.md'nin hareket kuralı buna göre yazıldı)
+Kullanıcı butonlardaki yükleme efektinin yerine, bir bardağa yandan bakınca görülen su dolma efektini istedi. Önceki biçim, plakanın %40'ı genişliğinde bir tonun soldan sağa kaymasıydı (spec §7 hâlâ 2 px çizgi yazıyordu; o satır da düzeltildi).
+- **Su:** butonun hover tonu (`--naif-button-wash`: neutral'da `fill-plate-hover`, primary'de soluk accent'in hover'ı, critical'da `fill-critical-quiet`) plakanın tabanından yükselir. Suyun yüzeyi, basış tonunda (`--naif-button-press`) 2 px'lik `inset` bir çizgidir. Yeni renk, token ya da gölge yok. Etiket ve ikon suyun üstünde durur, yerinden oynamaz. Su yazının arkasından geçerken hover ve basış zeminleri kullanılır; bu çiftlerin kontrastı zaten §15'te ölçülü.
+- **Yüzde biliniyorsa:** `loading` bir sayıysa suyun yüksekliği o yüzdedir (önceden genişliğiydi). Su kenardan kenaradır; sağdan sola yazıda değişen bir şey yoktur.
+- **Bilinmiyorsa:** su yükleme çizgisinin ritminde (`--nf-motion-loading`, 1.2 s) doldurulur:
+  - döngünün %75'inde doğrusal olarak ağzına kadar dolar (sabit akışla dolan bir bardak);
+  - %75–85 arası dolu durur;
+  - son %15'te söner ve boş bardak yeniden dolar.
+  - Hareket `transform` ile yapılır: düzene dokunmaz, buton büyümez. Hareket türlerinin sayısı değişmedi: buton busy'si yükleme hareketinin bir biçimi olarak kalır, aynı token'ı okur.
+- **Azaltılmış hareket:** bardak dolu ve kıpırtısız durur. Ağzındaki yüzey çizgisi onu hover'dan ayırır, imleç `progress`'tir.
+- **Zorlanmış renkler:** yalnız suyun yüzeyi `Highlight` çizgi olarak çizilir, gövde saydamdır. Önceki biçimde kayan ton `Highlight` bir blok olarak yazının altına giriyordu.
+- **Düşünülüp bırakılan:** dalgalı yüzey. Eğri bir çizgi `border-radius` ya da SVG maskesi ister; Naif'in köşesiz ve düz çizgili dilinde yüzey düz kalır.
+- **Görünüş:** her busy buton (primary, neutral, critical, flat, link; belirli ve belirsiz).
+- **Denendi:**
+  - buton testleri (yüzdede yükseklik, tabandan, yüzey çizgisi; belirsizde döngü sınıfı);
+  - tarayıcıda açık ve koyu temada döngünün 0, ¼, ½, ¾, dolu ve sönen anları; azaltılmış harekette dolu bardak; kapılar, lint, testler ve `npm run verify`.

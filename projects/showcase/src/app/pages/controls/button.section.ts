@@ -174,7 +174,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-demo
         letter="E"
         heading="Loading"
-        description="Etiket fiile döner, ilerleme plakaya bir ton olarak işler: yüzde biliniyorsa plaka o kadar dolar, bilinmiyorsa ton kayar (azaltılmış harekette tam genişlikte, %40 opaklıkta durur). Tıklama yok sayılır."
+        description="Etiket fiile döner, plaka yandan bakılan bir bardak gibi dolar (K-84): hover tonu alttan yükselir, yüzeyi basış tonunda 2 px. Yüzde biliniyorsa su o yüksekliktedir; bilinmiyorsa yükleme çizgisinin ritminde ağzına kadar dolar, söner, yeniden dolar (azaltılmış harekette dolu ve kıpırtısız durur). Tıklama yok sayılır."
       >
         <ng-template>
           <div class="row">

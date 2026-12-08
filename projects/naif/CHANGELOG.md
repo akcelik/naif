@@ -10,7 +10,8 @@ change what was there; from 1.0 on, only a major version does.
 Picking rows in a datagrid moves nothing: the selection's actions stand in
 the toolbar at all times, on or off by what is picked, and the footer only
 counts (K-82). The quick filter is quiet and sits at the toolbar's end;
-typing in it moves nothing either (K-83).
+typing in it moves nothing either (K-83). A busy button fills as a glass
+of water seen from the side (K-84).
 
 ### Added
 
@@ -46,6 +47,14 @@ typing in it moves nothing either (K-83).
   "Select all 214" stands whenever the rows run past a page, whatever the
   quick filter leaves: typing changes its number, not whether it is there
   nor its width; with nothing left it is off ("No rows match the filter").
+- **Button (K-84):** `loading` fills the plate as water fills a glass seen
+  from the side: the hover's tone rises from the foot, its surface a 2 px
+  line in the pressed tone, and the words stay put. A number is the
+  water's height (it was the width); `true` pours it to the brim at the
+  loading line's pace, holds it a moment, lets it go and pours again, in
+  place of the tone that drifted across. Under reduced motion the glass
+  stands full and still; under forced colours only its surface is drawn,
+  in the highlight, so the words stay legible.
 
 ## 1.8.0 — 2026-12-08
 

@@ -50,7 +50,7 @@ Bir işe başlamadan önce ilgili bölümleri oku. Öncelik sırası:
 - Yön mantıksaldır (D-3, K-27): kütüphanede fiziksel kenar yok (`margin/padding/border-left|right`, tek başına `left`/`right`, `text-align: left|right`); simetrik inset ve `:dir()` altındaki hizalama hariç. Hareket `var(--naif-ltr)` ile yönle döner. Sayı ve birimi, zaman ekseni her dilde soldan sağa. Lint ile denetlenir.
 - Yazı yalnızca `--nf-type-*` token'larıyla. En küçük boyut 12 px; 10.5 px yalnızca LABEL. Kökte `font-feature-settings: "tnum" 1, "ss02" 1`. Inter ve IBM Plex Mono woff2 olarak gömülür; Google Fonts ya da CDN çağrısı yok.
 - İkonlar 16 ızgarada, yalnız çizgi, `currentColor`, `vector-effect: non-scaling-stroke`; kalınlık bileşenden gelir (glyph 1.1, ui 1.3, chevron 1.5). Dolu ikon yok.
-- Hareket üç türdür: ağaç çevirme oku (140 ms), belirsiz yükleme çizgisi (grid, buton busy, toast ve görev çubuğundaki aynı 2 px çizgi) ve hover tonu (butonda belirip sönen ton, kontrol plakalarında ton geçişi; `--nf-motion-hover`, K-7, K-8, K-30). `prefers-reduced-motion` altında hepsi durur. Başka geçiş ya da animasyon ekleme.
+- Hareket üç türdür: ağaç çevirme oku (140 ms), belirsiz yükleme (grid, toast ve görev çubuğundaki aynı 2 px çizgi; buton busy'de aynı ritimle alttan dolan su, K-84) ve hover tonu (butonda belirip sönen ton, kontrol plakalarında ton geçişi; `--nf-motion-hover`, K-7, K-8, K-30). `prefers-reduced-motion` altında hepsi durur. Başka geçiş ya da animasyon ekleme.
 
 ## Veri ve davranış
 

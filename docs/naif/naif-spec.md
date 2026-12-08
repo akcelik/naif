@@ -150,7 +150,7 @@ Kök stilde `font-feature-settings: "tnum", "ss02"` açıktır (zorunlu). `tnum`
 | `--nf-size-object-gap` | 16 px | Kartlar arası boşluk |
 | `--nf-radius` | 0 | Yalnızca dot ve radio daire |
 
-**Hareket:** yalnızca üç hareket vardır: ağaç çevirme oku (`transform 140ms ease`), 2 px belirsiz yükleme çizgisi (1.2 s doğrusal, §19) ve butonun hover tonu (`--nf-motion-hover`, 320 ms; §7, karar K-7). Üçü de `prefers-reduced-motion: reduce` altında durur. Diğer hover ve seçim geçişleri anlıktır; katmanlar açılırken kaymaz ve solmaz.
+**Hareket:** yalnızca üç hareket vardır: ağaç çevirme oku (`transform 140ms ease`), 2 px belirsiz yükleme çizgisi (1.2 s doğrusal, §19; butonda aynı ritimle dolan su, K-84) ve butonun hover tonu (`--nf-motion-hover`, 320 ms; §7, karar K-7). Üçü de `prefers-reduced-motion: reduce` altında durur. Diğer hover ve seçim geçişleri anlıktır; katmanlar açılırken kaymaz ve solmaz.
 
 ## 6. Yüzey ve çizgi matrisi
 
@@ -177,7 +177,7 @@ Bir içeriğin hangi yüzeye ve hangi çizgiye oturacağını içeriğin sahibi 
 
 ## 7. Button
 
-Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plakadır: zeminden bir ton ayrı (`fill-plate`). Primary ağırlıkla değil tonla ayrılır: aynı plaka, accent'in soluk bir tonunda (`fill-accent-plate`), yazı `accent` ve 600 ağırlıkta; kalabalık bir ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Hover'da buton kendini bir hareketle söyler: daha koyu bir ton plakanın bütününde belirir, imleç gidince söner (`opacity`, `--nf-motion-hover`; karar K-30); basılıyken ton bir kademe daha koyulaşır, anında. Butonda çizgi, kenar ve çerçeve yoktur; etiket yerinden oynamaz. Busy'de ilerleme de bir tondur: plaka yüzde kadar dolar, bilinmiyorsa ton kayar. Dört varyant, üç boyut ve altı durum vardır.
+Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plakadır: zeminden bir ton ayrı (`fill-plate`). Primary ağırlıkla değil tonla ayrılır: aynı plaka, accent'in soluk bir tonunda (`fill-accent-plate`), yazı `accent` ve 600 ağırlıkta; kalabalık bir ekranda öbürlerini bastırmaz, yalnızca yolu gösterir. Hover'da buton kendini bir hareketle söyler: daha koyu bir ton plakanın bütününde belirir, imleç gidince söner (`opacity`, `--nf-motion-hover`; karar K-30); basılıyken ton bir kademe daha koyulaşır, anında. Butonda çizgi, kenar ve çerçeve yoktur; etiket yerinden oynamaz. Busy'de ilerleme de bir tondur: plaka yandan bakılan bir bardak gibi alttan dolar (K-84). Dört varyant, üç boyut ve altı durum vardır.
 
 **Ortak ölçüler:** `box-sizing: border-box`, kenar yok (forced colors altında 1 px `ButtonText`), `border-radius: 0`, `gap: 8px`, `font: 500 13px`, `white-space: nowrap`, ikon 14 px.
 
@@ -198,7 +198,7 @@ Butonlar çizilmez, hissedilir (karar K-7). Dinlenirken buton kenarsız bir plak
 
 **Focus (tüm varyantlar, karar K-10):** çizgi değil gölge. `:focus-visible { box-shadow: var(--nf-focus-halo); outline: 1px solid transparent; }` — plakanın çevresinde soluk accent tonunda yumuşak bir hâle (`0 0 8px 2px fill-accent-plate-pressed`). `prefers-contrast: more` altında hâle accent'in kendisine döner (kenarı ≥3:1); forced colors altında şeffaf outline sistem rengiyle çizilir. Fare tıklamasında görünmez.
 
-**Busy:** etiket fiile döner ("Adding…", "Rescanning…"), butonun iç alt kenarında 2 px çizgi ilerler (primary/secondary için `text-primary`/`text-secondary`, danger için `status-critical`). Yüzde biliniyorsa genişlik = yüzde; bilinmiyorsa çizgi soldan sağa kayar (reduced motion'da sabit %40). `aria-busy="true"`, tıklama yok sayılır.
+**Busy (K-84):** etiket fiile döner ("Adding…", "Rescanning…"), plaka yandan bakılan bir bardak gibi dolar: butonun hover tonu (`--naif-button-wash`) alttan yükselir, suyun yüzeyi basış tonunda (`--naif-button-press`) 2 px `inset` çizgidir; etiket yerinden oynamaz. Yüzde biliniyorsa suyun yüksekliği = yüzde. Bilinmiyorsa su `--nf-motion-loading` ritminde (1.2 s) ağzına kadar dolar (döngünün %75'i, doğrusal), bir an dolu durur, söner ve yeniden dolar. Reduced motion'da bardak dolu ve kıpırtısız durur; ağzındaki çizgi onu hover'dan ayırır. Zorlanmış renklerde yalnız yüzey `Highlight` çizgidir. `aria-busy="true"`, tıklama yok sayılır.
 
 **Bileşikler**
 
@@ -387,7 +387,7 @@ Datagrid zeminden bir sheet olarak ayrılır: `surface-sheet` zemin, `line-frame
 
 **Sabit başlık:** sarmalayıcı `overflow-x: auto` olduğu için `thead` sayfa kaydırmasında yapışkan kalamaz. Bu yüzden 20 satırı aşan grid sheet içinde sabit yükseklik (`max-height`) ve kendi kaydırmasını alır; `th` o kaydırmada `position: sticky; top: 0` olur ve zemini `surface-band`'dir.
 
-**Yükleniyor:** bandın altında 2 px belirsiz ilerleme çizgisi kayar (buton busy diliyle aynı). Satırlar son veriyi göstermeye devam eder; iskelet (skeleton) ve tam ekran spinner kullanılmaz. İlk yüklemede satır alanı boş kalır ve yalnızca çizgi görünür.
+**Yükleniyor:** bandın altında 2 px belirsiz ilerleme çizgisi kayar (buton busy'siyle aynı ritim, K-84). Satırlar son veriyi göstermeye devam eder; iskelet (skeleton) ve tam ekran spinner kullanılmaz. İlk yüklemede satır alanı boş kalır ve yalnızca çizgi görünür.
 
 **Yapı ve erişilebilirlik (zorunlu):** gerçek `<table>`; `th scope="col"` / `"colgroup"`; sıralı kolonda `aria-sort`; her checkbox `aria-label="Select <ad>"`; tablo sheet içinde `overflow-x: auto` sarmalayıcıda, tablonun kendi `min-width` değeri var.
 
