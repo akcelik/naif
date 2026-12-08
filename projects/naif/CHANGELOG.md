@@ -5,13 +5,15 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.9.0 — 2026-12-08
 
 Picking rows in a datagrid moves nothing: the selection's actions stand in
 the toolbar at all times, on or off by what is picked, and the footer only
 counts (K-82). The quick filter is quiet and sits at the toolbar's end;
 typing in it moves nothing either (K-83). A busy button fills as a glass
-of water seen from the side (K-84).
+of water seen from the side (K-84). The showcase gains an Examples
+chapter: four plates — a dashboard, an inventory, a host's page and an
+alerts console — each drawn with the library alone (K-81).
 
 ### Added
 
