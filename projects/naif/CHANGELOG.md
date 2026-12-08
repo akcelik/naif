@@ -9,7 +9,8 @@ change what was there; from 1.0 on, only a major version does.
 
 Picking rows in a datagrid moves nothing: the selection's actions stand in
 the toolbar at all times, on or off by what is picked, and the footer only
-counts (K-82).
+counts (K-82). The quick filter is quiet and sits at the toolbar's end;
+typing in it moves nothing either (K-83).
 
 ### Added
 
@@ -35,6 +36,16 @@ counts (K-82).
   always has its footer. The offer "All 25 rows on this page are
   selected" left with the band. `naif-dg__count-sel` is in the footer,
   still absent with no selection.
+- **Datagrid (K-83):** the quick filter is a quiet field at the end of the
+  toolbar, beside the tools: no plate at rest, only the magnifier and its
+  quiet words; the plate under the pointer, the accent's tint in the hand,
+  the plate kept while it holds words. Its count ("1 / 214") stands inside
+  it, at its end. `filtering.align` now defaults to `end`, as UIStruct's
+  did; `start` keeps the old place, and either way the keyboard meets it
+  where the eye does.
+  "Select all 214" stands whenever the rows run past a page, whatever the
+  quick filter leaves: typing changes its number, not whether it is there
+  nor its width; with nothing left it is off ("No rows match the filter").
 
 ## 1.8.0 — 2026-12-08
 

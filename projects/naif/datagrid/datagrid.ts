@@ -31,7 +31,7 @@ import { Subject } from 'rxjs';
 import { NaifButton } from '@akcelik/naif/button';
 import { NaifCheckbox } from '@akcelik/naif/checkbox';
 import { NaifSelect } from '@akcelik/naif/combobox';
-import { NaifField, NaifInput } from '@akcelik/naif/field';
+import { NaifField, NaifFieldSuffix, NaifInput } from '@akcelik/naif/field';
 import { NaifIcon } from '@akcelik/naif/icon';
 import { NaifLoadingLine, naifDelayed } from '@akcelik/naif/loading-line';
 import {
@@ -278,6 +278,7 @@ let nextGrid = 0;
     NaifCheckbox,
     NaifSelect,
     NaifField,
+    NaifFieldSuffix,
     NaifIcon,
     NaifInput,
     NaifLoadingLine,
@@ -296,35 +297,38 @@ let nextGrid = 0;
   template: `<span class="naif-datagrid__sr naif-datagrid__said" aria-live="polite">{{
       said()
     }}</span>
+    <!-- K-83: the quick filter is a quiet field — no plate at rest, the
+         plate under the pointer, the accent's tint in the hand, the plate
+         kept while it holds words. "12 / 214" stands inside it, at its end:
+         the field keeps its width, nothing beside it moves. -->
+    <ng-template #quickFilterField>
+      <naif-field
+        class="naif-datagrid__search"
+        [class.naif-datagrid__search--end]="quickFilterAlign() === 'end'"
+        [class.naif-datagrid__search--on]="!!search()"
+        [label]="L().quickFilter"
+        [size]="fieldSize()"
+        labelHidden
+      >
+        <input
+          naif-input
+          type="search"
+          role="searchbox"
+          autocomplete="off"
+          spellcheck="false"
+          [placeholder]="L().quickFilter"
+          [value]="quickFilter()"
+          (input)="onQuickFilter($event)"
+        />
+        @if (filterNote(); as note) {
+          <span naifFieldSuffix class="naif-datagrid__filter-note" dir="ltr">{{ note }}</span>
+        }
+      </naif-field>
+    </ng-template>
     @if (hasToolbar()) {
       <div class="naif-datagrid__toolbar">
-        @if (quickFilterable()) {
-          <naif-field
-            class="naif-datagrid__search"
-            [class.naif-datagrid__search--end]="quickFilterAlign() === 'end'"
-            [label]="L().quickFilter"
-            [size]="fieldSize()"
-            labelHidden
-          >
-            <input
-              naif-input
-              type="search"
-              role="searchbox"
-              autocomplete="off"
-              spellcheck="false"
-              [placeholder]="L().quickFilter"
-              [value]="quickFilter()"
-              (input)="onQuickFilter($event)"
-            />
-          </naif-field>
-          @if (filterNote(); as note) {
-            <span
-              class="naif-datagrid__filter-note"
-              [class.naif-datagrid__search--end]="quickFilterAlign() === 'end'"
-              dir="ltr"
-              >{{ note }}</span
-            >
-          }
+        @if (quickFilterable() && quickFilterAlign() === 'start') {
+          <ng-container [ngTemplateOutlet]="quickFilterField" />
         }
         @if (scopes().length) {
           <naif-segmented
@@ -360,9 +364,14 @@ let nextGrid = 0;
                 class="naif-datagrid__select-all"
                 [disabled]="offer.off"
                 [disabledReason]="offer.reason"
+                [attr.aria-label]="offer.label"
                 (click)="selectAllFiltered()"
               >
-                {{ offer.label }}
+                <!-- As wide as its widest count: typing in the quick filter
+                     changes the number, never the button's width (K-83). -->
+                <span class="naif-datagrid__steady" [attr.data-widest]="offer.widest"
+                  ><span>{{ offer.label }}</span></span
+                >
               </button>
             }
             <button
@@ -376,6 +385,11 @@ let nextGrid = 0;
               {{ L().clearSelection }}
             </button>
           </div>
+        }
+        @if (quickFilterable() && quickFilterAlign() === 'end') {
+          <!-- At the end, with the tools: a way to look at the rows, as the
+               columns and the density are; the actions keep the start. -->
+          <ng-container [ngTemplateOutlet]="quickFilterField" />
         }
         <div class="naif-datagrid__tools naif-dg__actions">
           @if (!hasFooter()) {
@@ -1487,16 +1501,32 @@ let nextGrid = 0;
         width: 260px;
         max-width: 100%;
       }
-      /* At the end: after the slots, before the tools. */
+      /* At the end: after the slots and the selection's actions, before the
+         tools — in the order the keyboard meets them too. */
       .naif-datagrid__toolbar > .naif-datagrid__search--end {
         order: 2;
       }
       .naif-datagrid__search.naif-datagrid__search--end {
         margin-inline-start: auto;
       }
+      /* Quiet (K-83): the magnifier and the quiet words on the sheet, as a
+         flat button stands; under the pointer the plate soaks in, in the
+         hand the accent's tint (the field's own), and while it holds words
+         the plate stays — a filter is on. */
+      .naif-datagrid__search:not(.naif-datagrid__search--on) > .naif-field__plate {
+        background: transparent;
+      }
+      .naif-datagrid__search:not(.naif-datagrid__search--on)
+        > .naif-field__plate:is(:hover, [data-naif-state~='hover'] > *) {
+        background: var(--nf-fill-plate);
+      }
+      .naif-datagrid__search.naif-field
+        > .naif-field__plate:is(:focus-within, [data-naif-state~='focus'] > *) {
+        background: var(--nf-fill-accent-plate-hover);
+      }
+      /* "12 / 214": inside the field, at its end, in its quiet ink. */
       .naif-datagrid__filter-note {
         font: var(--nf-type-meta);
-        color: var(--nf-text-tertiary);
       }
       .naif-datagrid__caption-note {
         min-width: 0;
@@ -1532,6 +1562,19 @@ let nextGrid = 0;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
+      }
+      /* The words and, hidden in the same cell, the widest they get. */
+      .naif-datagrid__steady {
+        display: inline-grid;
+        justify-items: start;
+      }
+      .naif-datagrid__steady > span,
+      .naif-datagrid__steady::after {
+        grid-area: 1 / 1;
+      }
+      .naif-datagrid__steady::after {
+        content: attr(data-widest);
+        visibility: hidden;
       }
       .naif-datagrid__column-item:not(:has(.naif-icon)) {
         padding-inline-start: 36px;
@@ -2695,8 +2738,8 @@ export class NaifDatagrid<T = any> {
     this.groupBy() ? null : (this.grouping().childrenKey ?? null),
   );
   protected readonly quickFilterable = computed(() => this.filtering().quick ?? false);
-  /** Where the quick filter sits: at the start, as spec §12 draws the toolbar, unless told `end`. */
-  protected readonly quickFilterAlign = computed(() => this.filtering().align ?? 'start');
+  /** Where the quick filter sits: at the end, with the tools (K-83), unless told `start`. */
+  protected readonly quickFilterAlign = computed(() => this.filtering().align ?? 'end');
   protected readonly sync = computed(() => this.state().sync ?? false);
   private readonly stateKey = computed(() => this.state().key ?? null);
   /** Whether the columns go under UIStruct's key too (K-75). */
@@ -3382,14 +3425,23 @@ export class NaifDatagrid<T = any> {
   protected readonly selectAllOffer = computed(() => {
     if (this.mode() !== 'multiple' || this.lazy()) return null;
     const all = this.filteredRows();
-    if (all.length <= this.selectionRows().length) return null;
+    // Whether it stands at all is the rows' question, not the filter's: a
+    // grid whose rows outrun its page keeps the offer while the quick filter
+    // narrows them, so typing never makes it come or go (K-83). A grouped
+    // grid offers what its open groups do not show.
+    const stands = this.groupBy()
+      ? all.length > this.selectionRows().length
+      : this.paged() && this.rows().length > this.pageSize();
+    if (!stands) return null;
     const l = this.L();
     const picked = this.selected();
-    const every = all.every((r) => picked.has(this.idOf(r)));
+    const none = all.length === 0;
+    const every = !none && all.every((r) => picked.has(this.idOf(r)));
     return {
       label: l.selectAllCount(all.length),
-      off: every,
-      reason: every ? l.allSelected(all.length) : '',
+      widest: l.selectAllCount(Math.max(all.length, this.rows().length)),
+      off: none || every,
+      reason: none ? l.noMatches : every ? l.allSelected(all.length) : '',
     };
   });
   protected readonly hasFooter = computed(

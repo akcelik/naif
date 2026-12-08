@@ -232,7 +232,7 @@ export interface NaifDatagridFiltering {
   quick?: boolean;
   /** The columns it searches; every column without it. */
   fields?: string[] | null;
-  /** Which end of the toolbar it sits at. */
+  /** Which end of the toolbar it sits at: `end`, beside the tools, unless told `start` (K-83). */
   align?: 'start' | 'end';
 }
 

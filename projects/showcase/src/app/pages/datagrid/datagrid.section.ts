@@ -271,8 +271,9 @@ const nameOf = (r: Vm) => r.name;
           ardında, mono 600 (K-82)
         </p>
         <p class="nf-note">
-          <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; arama 260 px, sayaçlı
-          segmented, sağda 32 px flat ikonlar
+          <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; başta sayaçlı segmented
+          ve eylemler, sonda sessiz arama 260 px (plakasız; hover'da plaka, süzerken plaka ve içinde
+          "1 / 214") ve 32 px flat ikonlar (K-83)
         </p>
         <p class="nf-note">
           <b>Başlık</b><code>surface-band</code>, altında <code>line-frame</code>; th 9 14, LABEL;
@@ -316,7 +317,9 @@ const nameOf = (r: Vm) => r.name;
           <b>Ayrıntı paneli</b>aynı kâğıtta, başında <code>line-row</code>; başlığı band; liste 260
           px
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §12, §19; K-14, K-15, K-17, K-61, K-73</p>
+        <p class="nf-note">
+          <b>Kaynak</b>spec §12, §19; K-14, K-15, K-17, K-61, K-73, K-80, K-82, K-83
+        </p>
       </div>
 
       <app-demo
@@ -1014,7 +1017,7 @@ const nameOf = (r: Vm) => r.name;
             'filtering / [(quickFilter)] / [(filters)]',
             '{ quick, fields, align } / string / Record',
             '{} / — / {}',
-            '260 px arama, Esc temizler; başlıkta kolon süzgeci',
+            '260 px sessiz arama, sonda (align: start başa alır), Esc temizler; başlıkta kolon süzgeci',
           ],
           [
             'scopes / [(scope)] / scopeAriaLabel',

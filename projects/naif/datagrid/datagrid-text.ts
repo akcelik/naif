@@ -92,7 +92,7 @@ export interface NaifDatagridText extends NaifDatagridLabels {
   /** The column chooser menu's name. */
   columns: string;
   compactRows: string;
-  /** The name of the selection's group in the footer (K-82). */
+  /** The name of the selection's group in the toolbar (K-82). */
   selection: string;
   /**
    * A row named by its place: one with nothing to be called by ("row 2"), or

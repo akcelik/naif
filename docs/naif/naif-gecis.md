@@ -195,6 +195,7 @@ UIStruct'la geçen bir test, aşağıdaki yerlerde Naif'in bağlayıcı bir kura
 | UIStruct'ta | Naif'te | Sebep |
 | --- | --- | --- |
 | datagrid'in ve `naif-table`'ın ilk kolonu `td` | `th scope="row"`; `td` sayan seçiciler bir eksik sayar, `tr > :nth-child(n)` kullanılır | K-18: ekran okuyucu her hücrede satırın adını duyar |
+| datagrid'in hızlı süzgeci çizili bir alan; yeri varsayılan olarak araç çubuğunun sonu | yeri aynı (`align` varsayılanı `end`, `start` başa alır) ama sessiz: plakasız, hover'da plaka; süzerken plaka kalır, "1 / 214" alanın içinde. Yazmak çubukta hiçbir şeyi oynatmaz | K-83: süzgeç bir görünüm aracıdır; dururken datagrid'i bir forma çevirmesin |
 | datagrid'in seçili sayısı alt bilgide, action bar kalıcı | aynı: sayı alt bilgide, sayfa bilgisinin ardında ("**2** selected"); Naif'in toplu eylemleri (`bulkActions`) ve Clear selection araç çubuğunda hep görünür, seçimle açılır. Seçim hiçbir satırı itmez | K-82 |
 | datagrid alt bilgisi "N rows" | tek sayfada aynı ("2 rows"); birden çok sayfada "1–8 of 214"; sayfasız grid'in alt bilgisi yoktur, eşitleme ve kolon araçları araç çubuğundadır | §12 |
 | datagrid seçim kutusu "Select row <id>" | "Select <ad>"; `selectRowFor(id, ad)` önce kimliği alır, UIStruct gibi. Adı paylaşan satırlar onları ayıran sonraki kolonun sözünü alır ("Select web-01, 8080"), ayıran yoksa yerini ("row 3") | §12, K-71 |

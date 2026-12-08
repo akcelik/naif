@@ -363,7 +363,7 @@ Datagrid zeminden bir sheet olarak ayrılır: `surface-sheet` zemin, `line-frame
 
 | Katman | Stil | İçerik |
 | --- | --- | --- |
-| 1. Toolbar | iç boşluk 12 16, alt `line-row`, `flex-wrap` | Search field (260 px), filtre segmented'ı (sayaçlı: All 214 · Running 189 · Stopped 25 · Drift 9; sorunlu filtre durum renginde), sağda ghost ikonlar (kolonlar, yoğunluk) |
+| 1. Toolbar | iç boşluk 12 16, alt `line-row`, `flex-wrap` | Filtre segmented'ı (sayaçlı: All 214 · Running 189 · Stopped 25 · Drift 9; sorunlu filtre durum renginde), seçimin eylemleri; sonda sessiz search field (260 px, K-83: plakasız, hover'da plaka, süzerken plaka ve içinde "1 / 214") ve ghost ikonlar (kolonlar, yoğunluk) |
 | 2. Seçim — K-82: ayrı bir bant yok | eylemler toolbar'da bir grup, hep görünür; seçim yokken `aria-disabled` + gerekçe | Toolbar'da secondary eylemler, danger eylem, "Select all 214", quiet "Clear selection"; footer'da sayfa bilgisinin ardında "**2** selected" (sayı mono 600) |
 | 3. Başlık | zemin `surface-band`, alt `line-frame`; `th` iç boşluk 9 14, LABEL stili | İsteğe bağlı kolon grubu satırı (grup adları `text-primary`, alt boşluk 0). Sıralanan kolon adı `text-primary` + ↑/↓ |
 | 4. Gövde | `td` iç boşluk 11 14 (comfortable) ya da 8 14 + 13 px (compact); satır altı `line-row`; son satırda çizgi yok | İlk kolon sol 16, checkbox kolonu 14 px; iki satırlı hücre: ad 500 + alt satır 12 `text-tertiary` |

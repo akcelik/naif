@@ -1295,6 +1295,38 @@ describe('NaifDatagrid', () => {
       expect(grid.querySelector('naif-field')?.getAttribute('data-naif-size')).toBe('sm');
     });
 
+    it('stands quiet at the end of the toolbar, by the tools; its count inside it (K-83)', () => {
+      const { grid, render, host } = setup();
+      const toolbar = grid.querySelector('.naif-datagrid__toolbar')!;
+      const field = toolbar.querySelector<HTMLElement>('.naif-datagrid__search')!;
+      expect(field.nextElementSibling, 'right before the tools, in the keyboard order too').toBe(
+        toolbar.querySelector('.naif-datagrid__tools'),
+      );
+      const bulk = toolbar.querySelector('.naif-datagrid__bulk')!;
+      expect(
+        bulk.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING,
+        "after the selection's actions",
+      ).toBeTruthy();
+      const plate = field.querySelector<HTMLElement>('.naif-field__plate')!;
+      // jsdom keeps a token unresolved: the shorthand says which rule won.
+      expect(getComputedStyle(plate).background, 'no plate at rest').toBe('rgba(0, 0, 0, 0)');
+      expect(field.querySelector('.naif-datagrid__filter-note'), 'no count, no filter').toBeNull();
+      host.quickFilter.set('vm-04');
+      render();
+      expect(field.classList, 'a filter is on').toContain('naif-datagrid__search--on');
+      expect(getComputedStyle(plate).background, 'the plate stays').toBe('var(--nf-fill-plate)');
+      const note = field.querySelector('.naif-field__addon--suffix .naif-datagrid__filter-note');
+      expect(note?.textContent, 'inside the field, at its end').toBe('1 / 5');
+      expect(toolbar.querySelectorAll('.naif-datagrid__filter-note').length).toBe(1);
+    });
+
+    it('keeps the start when told to (align: start)', () => {
+      const { grid } = feature((h) => h.filtering.set({ quick: true, align: 'start' }));
+      const first = grid.querySelector('.naif-datagrid__toolbar')!.firstElementChild!;
+      expect(first.classList).toContain('naif-datagrid__search');
+      expect(first.classList).not.toContain('naif-datagrid__search--end');
+    });
+
     it('a header filter: a list of checkboxes or a field, two-way through filters', () => {
       const { grid, names, render, host } = feature((h) =>
         h.columns.set([
@@ -1616,6 +1648,21 @@ describe('NaifDatagrid', () => {
       const all = button('Select all 5');
       expect(all.closest('.naif-datagrid__bulk'), 'in the toolbar').not.toBeNull();
       expect(all.getAttribute('aria-disabled')).toBe('true');
+      // K-83: the quick filter changes its number, never whether it stands.
+      host.selectedIds.set([]);
+      host.quickFilter.set('vm-04');
+      render();
+      const one = button('Select all 1');
+      expect(one, 'one row matches, inside the page: it stays').toBeTruthy();
+      expect(one.getAttribute('aria-disabled'), 'and picks that one').toBeNull();
+      expect(
+        one.querySelector('.naif-datagrid__steady')?.getAttribute('data-widest'),
+        'as wide as its widest',
+      ).toBe('Select all 5');
+      expect(one.textContent?.trim(), 'its words once').toBe('Select all 1');
+      host.quickFilter.set('zzz');
+      render();
+      expect(button('Select all 0').getAttribute('aria-disabled'), 'nothing to pick').toBe('true');
     });
 
     it('Shift with a box carries its state across the rows from the last one', () => {
