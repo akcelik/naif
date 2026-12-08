@@ -73,7 +73,7 @@ export const PHASES: Phase[] = [
   {
     id: '4',
     title: 'Datagrid',
-    scope: 'Toolbar, seçim bandı, sıralama, sayfalama, ledger',
+    scope: 'Toolbar ve seçim eylemleri, sıralama, sayfalama, ledger',
     sections: '§12, §13',
     progress: 'done',
   },

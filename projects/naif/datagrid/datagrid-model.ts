@@ -359,7 +359,7 @@ export interface NaifDatagridScope<T = any> {
 }
 
 /** An action on the selection, in the band (spec §12). `critical` is the destructive one. */
-export interface NaifDatagridBulkAction {
+export interface NaifDatagridBulkAction<T = unknown> {
   id: string;
   label: string;
   tone?: 'default' | 'critical';
@@ -370,6 +370,13 @@ export interface NaifDatagridBulkAction {
    * A reason alone never disables (K-64).
    */
   disabledReason?: string;
+  /**
+   * Whether it fits the picked rows (K-82): `true` turns it on; a sentence
+   * keeps it off and is said as its reason — "Only machines that are off can
+   * be started." Not given, any pick turns it on. With nothing picked every
+   * bulk action is off.
+   */
+  when?: (rows: readonly T[]) => true | string;
 }
 
 /** A bulk action ran on these rows' ids. */

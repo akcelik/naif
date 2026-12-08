@@ -5,6 +5,37 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
+## Unreleased
+
+Picking rows in a datagrid moves nothing: the selection's actions stand in
+the toolbar at all times, on or off by what is picked, and the footer only
+counts (K-82).
+
+### Added
+
+- **Datagrid:** a bulk action takes `when(rows)`: `true` when it fits the
+  picked rows, or the sentence that says why not, which keeps it off and
+  is said in its tooltip. `NaifDatagridBulkAction` takes the row type
+  (`NaifDatagridBulkAction<T>`, `unknown` by default).
+- **Datagrid text:** `nothingSelected` ("No rows are selected."), the
+  reason the selection's actions are off; optional, English when not
+  given.
+
+### Changed
+
+- **Datagrid (K-82):** the selection band under the toolbar is gone. The
+  selection's actions — the `bulkActions`, "Select all 214" when the rows
+  run past a page, Clear selection — are a group in the toolbar after the
+  page's slots, there at all times: off with the reason while nothing is
+  picked, on when rows are. The footer says only what there is: the
+  range, the total and, after them, "**2** selected"; its one set of
+  buttons is the pager. Picking and letting go change tones and that
+  count, nothing else: no row, no toolbar, no footer moves. A grid with
+  bulk actions always has its toolbar; a grid that picks several rows
+  always has its footer. The offer "All 25 rows on this page are
+  selected" left with the band. `naif-dg__count-sel` is in the footer,
+  still absent with no selection.
+
 ## 1.8.0 — 2026-12-08
 
 Every layer is lifted off the page by a shadow, as menus were in 1.7.0:

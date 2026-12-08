@@ -130,6 +130,7 @@ const SCOPES: NaifDatagridScope<Vm>[] = [
           disabledReason: 'Requires Compute Admin role',
         },
         { id: 'tag', label: 'Tag', disabledReason: 'Requires Tagger role' },
+        { id: 'start', label: 'Start', when: offOnly },
       ]"
       (bulkAction)="bulk.push($event)"
       [filtering]="filtering()"
@@ -194,6 +195,8 @@ class Host {
   singleLine = signal(false);
   rowStatus = (r: Vm) => (r.state === 'Off' ? ('muted' as const) : null);
   bulk: NaifDatagridBulkEvent[] = [];
+  offOnly = (vms: readonly Vm[]) =>
+    vms.every((v) => v.state === 'Off') || 'Only machines that are off can be started.';
   queries: NaifDatagridLazyState[] = [];
   changes: Vm[][] = [];
   activated: string[] = [];
@@ -270,6 +273,24 @@ class CompactHost {
   rows = FIVE;
   dense = signal<boolean | undefined>(undefined);
   compact = signal<boolean | undefined>(undefined);
+}
+
+@Component({
+  imports: [NaifDatagrid],
+  template: `
+    <naif-datagrid
+      ariaLabel="Virtual machines"
+      [columns]="columns"
+      [rows]="rows"
+      rowId="id"
+      [selection]="selection()"
+    />
+  `,
+})
+class BareHost {
+  columns = COLUMNS;
+  rows = FIVE;
+  selection = signal<NaifDatagridSelection<Vm>>({ enabled: true });
 }
 
 function setup(init: (host: Host) => void = () => undefined) {
@@ -1462,12 +1483,14 @@ describe('NaifDatagrid', () => {
       });
       const { grid, rows, render, host } = setup((h) => h.selectedIds.set(['vm-1', 'vm-2']));
       render();
-      const band = grid.querySelector<HTMLElement>('.naif-datagrid__band')!;
-      expect(band.textContent?.replace(/\s+/g, ' ').trim()).toContain('2 seçili');
-      expect(band.querySelector('.naif-datagrid__count-n')?.textContent, 'the count apart').toBe(
+      const count = grid.querySelector<HTMLElement>(
+        '.naif-datagrid__footer .naif-datagrid__count',
+      )!;
+      expect(count.textContent?.replace(/\s+/g, ' ').trim()).toBe('2 seçili');
+      expect(count.querySelector('.naif-datagrid__count-n')?.textContent, 'the count apart').toBe(
         '2',
       );
-      expect(band.textContent).toContain('Seçimi kaldır');
+      expect(grid.querySelector('.naif-datagrid__bulk')?.textContent).toContain('Seçimi kaldır');
       const box = rows()[0].querySelector<HTMLInputElement>('input[type="checkbox"]')!;
       expect(box.getAttribute('aria-label')).toBe('VM-01 seç');
       expect(host.selectedIds()).toHaveLength(2);
@@ -1482,7 +1505,7 @@ describe('NaifDatagrid', () => {
           actions: 'Apply',
         });
       });
-      expect(grid.querySelector('.naif-datagrid__band')?.textContent).toContain('Clear these');
+      expect(grid.querySelector('.naif-datagrid__bulk')?.textContent).toContain('Clear these');
       expect(rows()[0].querySelector('input[type="checkbox"]')?.getAttribute('aria-label')).toBe(
         'Pick VM-01',
       );
@@ -1513,7 +1536,7 @@ describe('NaifDatagrid', () => {
   });
 
   describe('selection', () => {
-    it('names every row checkbox, and the band comes with a selection', () => {
+    it('names every row checkbox, and the footer counts the selection', () => {
       const { grid, rows, render, host } = setup();
       const boxes = rows().map((r) => r.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
       expect(boxes.map((b) => b.getAttribute('aria-label'))).toEqual([
@@ -1528,9 +1551,11 @@ describe('NaifDatagrid', () => {
       render();
       expect(host.selectedIds()).toEqual(['vm-1', 'vm-3']);
       expect(host.changes.at(-1)?.map((r) => r.id)).toEqual(['vm-1', 'vm-3']);
-      const band = grid.querySelector<HTMLElement>('.naif-datagrid__band')!;
-      expect(band.textContent?.replace(/\s+/g, ' ')).toContain('2 selected');
-      expect(band.querySelector('.naif-datagrid__count-n')?.textContent).toBe('2');
+      const count = grid.querySelector<HTMLElement>(
+        '.naif-datagrid__footer .naif-datagrid__count',
+      )!;
+      expect(count.textContent?.replace(/\s+/g, ' ').trim()).toBe('2 selected');
+      expect(count.querySelector('.naif-datagrid__count-n')?.textContent).toBe('2');
       expect(rows()[0].classList).toContain('naif-datagrid__row--selected');
       expect(rows()[0].getAttribute('aria-selected')).toBe('true');
     });
@@ -1579,17 +1604,18 @@ describe('NaifDatagrid', () => {
       expect(host.selectedIds()).toHaveLength(0);
     });
 
-    it('with the page picked, the band offers every row; then says they all are', () => {
+    it('offers every row past the page in the toolbar; off once they all are', () => {
       const { grid, render, host, button } = setup((h) => h.pageSize.set(2));
+      expect(button('Select all 5').getAttribute('aria-disabled'), 'on from the start').toBeNull();
       grid.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.click();
       render();
-      const hint = () =>
-        grid.querySelector('.naif-datagrid__hint')?.textContent?.replace(/\s+/g, ' ');
-      expect(hint()).toContain('All 2 rows on this page are selected.');
+      expect(host.selectedIds(), 'the header box picks the page').toHaveLength(2);
       button('Select all 5').click();
       render();
       expect(host.selectedIds()).toHaveLength(5);
-      expect(hint()).toContain('All 5 rows are selected.');
+      const all = button('Select all 5');
+      expect(all.closest('.naif-datagrid__bulk'), 'in the toolbar').not.toBeNull();
+      expect(all.getAttribute('aria-disabled')).toBe('true');
     });
 
     it('Shift with a box carries its state across the rows from the last one', () => {
@@ -1698,6 +1724,63 @@ describe('NaifDatagrid', () => {
       host.rows.set(FIVE.slice(1));
       render();
       expect(host.selectedIds()).toEqual(['vm-2']);
+    });
+
+    it('keeps the selection’s actions in the toolbar, off until rows are picked; the footer only counts (K-82)', () => {
+      const { grid, render, host, button } = setup();
+      const toolbar = grid.querySelector<HTMLElement>('.naif-datagrid__toolbar')!;
+      const group = toolbar.querySelector<HTMLElement>('.naif-datagrid__bulk')!;
+      expect(group.getAttribute('role')).toBe('group');
+      const shape = () =>
+        [...grid.children].map((e) => e.className) +
+        '|' +
+        [...toolbar.children].map((e) => e.className) +
+        '|' +
+        [...group.querySelectorAll('button')].map((b) => b.textContent?.trim());
+      const atRest = shape();
+      for (const name of ['Live migrate', 'Shut down', 'Clear selection'])
+        expect(button(name).getAttribute('aria-disabled'), `${name} off`).toBe('true');
+      const footer = grid.querySelector<HTMLElement>('.naif-datagrid__footer')!;
+      expect(footer.querySelector('.naif-datagrid__count'), 'no count yet').toBeNull();
+      host.selectedIds.set(['vm-1', 'vm-3']);
+      render();
+      expect(shape(), 'nothing comes, nothing goes').toBe(atRest);
+      expect(button('Live migrate').getAttribute('aria-disabled')).toBeNull();
+      expect(button('Clear selection').getAttribute('aria-disabled')).toBeNull();
+      expect(
+        footer.querySelector('.naif-datagrid__count')?.textContent?.replace(/\s+/g, ' ').trim(),
+      ).toBe('2 selected');
+      const parts = [...footer.children].map((e) => e.classList[0]);
+      expect(parts.indexOf('naif-datagrid__count'), 'after the words').toBe(
+        parts.indexOf('naif-datagrid__footer-words') + 1,
+      );
+      expect(
+        [...footer.querySelectorAll('button')].filter((b) => !b.closest('.naif-datagrid__pager')),
+        'the footer only counts',
+      ).toHaveLength(0);
+    });
+
+    it('a bulk action that does not fit the pick stays off and says why (when)', () => {
+      const { render, host, button } = setup((h) => h.selectedIds.set(['vm-1', 'vm-2']));
+      const start = () => button('Start');
+      expect(start().getAttribute('aria-disabled'), 'one of them runs').toBe('true');
+      start().click();
+      host.selectedIds.set(['vm-2']);
+      render();
+      expect(start().getAttribute('aria-disabled'), 'all of them are off').toBeNull();
+      start().click();
+      render();
+      expect(host.bulk).toEqual([{ id: 'start', ids: ['vm-2'] }]);
+    });
+
+    it('a grid that picks several rows always has its footer, so the count has its place', () => {
+      const fixture = TestBed.createComponent(BareHost);
+      fixture.detectChanges();
+      const grid = fixture.nativeElement.querySelector('naif-datagrid') as HTMLElement;
+      expect(grid.querySelector('.naif-datagrid__footer'), 'several').not.toBeNull();
+      fixture.componentInstance.selection.set({ enabled: true, mode: 'single' });
+      fixture.detectChanges();
+      expect(grid.querySelector('.naif-datagrid__footer'), 'one: no footer of its own').toBeNull();
     });
   });
 

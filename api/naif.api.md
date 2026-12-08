@@ -1854,12 +1854,13 @@ export interface NaifDatagridScope<T = any> {
     status?: 'warning' | 'critical';
     predicate?: (row: T) => boolean;
 }
-export interface NaifDatagridBulkAction {
+export interface NaifDatagridBulkAction<T = unknown> {
     id: string;
     label: string;
     tone?: 'default' | 'critical';
     disabled?: boolean;
     disabledReason?: string;
+    when?: (rows: readonly T[]) => true | string;
 }
 export interface NaifDatagridBulkEvent {
     id: string;
@@ -1918,6 +1919,7 @@ export interface NaifDatagridLabels {
     rowsMatch: (shown: number, total: number) => string;
 }
 export interface NaifDatagridText extends NaifDatagridLabels {
+    nothingSelected?: string;
     filterBy: string;
     columns: string;
     compactRows: string;
@@ -2189,7 +2191,7 @@ export declare class NaifDatagrid<T = any> {
     readonly selectedIds: import("@angular/core").ModelSignal<readonly unknown[] | null>;
     readonly selectedId: import("@angular/core").ModelSignal<unknown>;
     readonly selectionChange: import("@angular/core").OutputEmitterRef<T[]>;
-    readonly bulkActions: import("@angular/core").InputSignal<readonly NaifDatagridBulkAction[]>;
+    readonly bulkActions: import("@angular/core").InputSignal<readonly NaifDatagridBulkAction<T>[]>;
     readonly bulkAction: import("@angular/core").OutputEmitterRef<NaifDatagridBulkEvent>;
     readonly rowActions: import("@angular/core").InputSignal<((row: T) => NaifMenuItem[]) | null>;
     readonly rowAction: import("@angular/core").OutputEmitterRef<{

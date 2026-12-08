@@ -81,12 +81,18 @@ export interface NaifDatagridLabels {
  * ("virtual machines").
  */
 export interface NaifDatagridText extends NaifDatagridLabels {
+  /**
+   * Why the selection's actions are off while nothing is picked (K-82): the
+   * reason in their tooltip. Optional, so a full set of words written before
+   * it still holds; English when not given.
+   */
+  nothingSelected?: string;
   /** The scope segmented's name. */
   filterBy: string;
   /** The column chooser menu's name. */
   columns: string;
   compactRows: string;
-  /** The selection band's name. */
+  /** The name of the selection's group in the footer (K-82). */
   selection: string;
   /**
    * A row named by its place: one with nothing to be called by ("row 2"), or
@@ -160,6 +166,7 @@ export const NAIF_DATAGRID_TEXT_EN: NaifDatagridText = {
   selectAllCount: (total) => `Select all ${total}`,
   allSelected: (total) => `All ${total} rows are selected.`,
   clearSelection: 'Clear selection',
+  nothingSelected: 'No rows are selected.',
   sortedAscending: (column) => `Sorted by ${column}, ascending`,
   sortedDescending: (column) => `Sorted by ${column}, descending`,
   sortCleared: 'Sorting cleared',

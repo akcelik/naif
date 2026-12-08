@@ -62,7 +62,12 @@ import { NaifProblem, NaifEmptyState, NAIF_EMPTY_STATE_TEXT } from '@akcelik/nai
 
 import { NaifCellContext, NaifCellDef } from '@akcelik/naif/table';
 import { NaifTooltip, NaifTooltipHandle, NaifTooltips } from '@akcelik/naif/tooltip';
-import { NAIF_DATAGRID_TEXT, NaifDatagridLabels, naifDatagridStateText } from './datagrid-text';
+import {
+  NAIF_DATAGRID_TEXT,
+  NAIF_DATAGRID_TEXT_EN,
+  NaifDatagridLabels,
+  naifDatagridStateText,
+} from './datagrid-text';
 import {
   NAIF_DATAGRID_CLIENT_LIMIT,
   NAIF_DATAGRID_DEFAULTS,
@@ -213,9 +218,11 @@ let nextGrid = 0;
 
 /**
  * The datagrid (spec §12, UIStruct `strct-datagrid`, K-61): a list of data
- * on a sheet — `surface-sheet` lifted by `sheet-shadow` — in five layers, top to
- * bottom: the toolbar, the selection band (only with a selection), the header
- * on the band, the rows on `line-row`, the footer band with the pages.
+ * on a sheet — `surface-sheet` lifted by `sheet-shadow` — in four layers, top to
+ * bottom: the toolbar, the header on the band, the rows on `line-row`, the
+ * footer band with the range, the selection and the pages. Picking a row
+ * opens nothing over the rows: the footer says how many are picked and holds
+ * their actions, and stays in sight while they are (K-82).
  * UIStruct's inputs, outputs, slots and methods, drawn the Naif way:
  *
  *   <naif-datagrid caption="Virtual machines" [columns]="columns" [rows]="vms()" rowId="id"
@@ -330,6 +337,46 @@ let nextGrid = 0;
         }
         <ng-content select="[naifDatagridActionBarCaption]" />
         <ng-content select="[naifDatagridActionBar]" />
+        @if (hasBulkGroup()) {
+          <!-- K-82: the selection's actions stand in the toolbar at all times,
+               on while rows they apply to are picked, off with the reason
+               otherwise; nothing comes or goes, nothing moves. -->
+          <div class="naif-datagrid__bulk" role="group" [attr.aria-label]="L().selection">
+            @for (b of bulkState(); track b.action.id) {
+              <button
+                naif-button
+                [variant]="b.action.tone === 'critical' ? 'critical' : 'neutral'"
+                [disabled]="b.off"
+                [disabledReason]="b.reason"
+                (click)="runBulk(b.action)"
+              >
+                {{ b.action.label }}
+              </button>
+            }
+            @if (selectAllOffer(); as offer) {
+              <button
+                naif-button
+                variant="flat"
+                class="naif-datagrid__select-all"
+                [disabled]="offer.off"
+                [disabledReason]="offer.reason"
+                (click)="selectAllFiltered()"
+              >
+                {{ offer.label }}
+              </button>
+            }
+            <button
+              naif-button
+              variant="flat"
+              class="naif-datagrid__clear"
+              [disabled]="!selecting()"
+              [disabledReason]="selecting() ? '' : nothingSelected()"
+              (click)="clearSelection()"
+            >
+              {{ L().clearSelection }}
+            </button>
+          </div>
+        }
         <div class="naif-datagrid__tools naif-dg__actions">
           @if (!hasFooter()) {
             <span class="naif-datagrid__note" aria-live="polite">{{ note() }}</span>
@@ -390,36 +437,6 @@ let nextGrid = 0;
             </button>
           }
         </naif-dropdown>
-      </div>
-    }
-    @if (mode() === 'multiple' && selectedCount() > 0) {
-      <div class="naif-datagrid__band" role="group" [attr.aria-label]="L().selection">
-        <span class="naif-datagrid__count naif-dg__count-sel"
-          ><span class="naif-datagrid__count-n">{{ number(selectedCount()) }}</span>
-          {{ L().selected }}</span
-        >
-        @for (a of bulkActions(); track a.id) {
-          <button
-            naif-button
-            [variant]="a.tone === 'critical' ? 'critical' : 'neutral'"
-            [disabled]="!!a.disabled"
-            [disabledReason]="a.disabledReason ?? ''"
-            (click)="runBulk(a)"
-          >
-            {{ a.label }}
-          </button>
-        }
-        @if (bulkHint(); as hint) {
-          <span class="naif-datagrid__hint" role="status">
-            <span>{{ hint.text }}</span>
-            <button naif-button variant="flat" size="sm" (click)="hint.run()">
-              {{ hint.action }}
-            </button>
-          </span>
-        }
-        <button naif-button variant="flat" class="naif-datagrid__clear" (click)="clearSelection()">
-          {{ L().clearSelection }}
-        </button>
       </div>
     }
     @if (problemLine(); as p) {
@@ -1213,6 +1230,15 @@ let nextGrid = 0;
           <ng-content select="[naifDatagridFooter]" />
           <span class="naif-datagrid__note" aria-live="polite">{{ note() }}</span>
         </div>
+        @if (selecting()) {
+          <!-- K-82: the footer says what there is — the range, the total, how
+               many are picked — and nothing else; the actions are in the
+               toolbar. The count comes after the words: none of them moves. -->
+          <span class="naif-datagrid__count naif-dg__count-sel"
+            ><span class="naif-datagrid__count-n">{{ number(selectedCount()) }}</span>
+            {{ L().selected }}</span
+          >
+        }
         @if (pagingMode() === 'more') {
           @if (hasMore()) {
             <button
@@ -1498,39 +1524,17 @@ let nextGrid = 0;
       .naif-datagrid__tools > .naif-datagrid__note:not(:empty) {
         margin-inline-end: 8px;
       }
-      .naif-datagrid__column-item:not(:has(.naif-icon)) {
-        padding-inline-start: 36px;
-      }
-
-      /* 2. The selection band: the selected tone, its own line under it. */
-      .naif-datagrid__band {
+      /* The selection's actions (K-82): a group of their own in the toolbar,
+         after the page's slots, before the tools. */
+      .naif-datagrid__bulk {
+        order: 2;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
-        padding: 8px 16px;
-        border-bottom: 1px solid var(--nf-line-selected);
-        background: var(--nf-surface-selected);
-        font: var(--nf-type-body);
       }
-      .naif-datagrid__count {
-        margin-inline-end: 8px;
-      }
-      .naif-datagrid__count-n {
-        font-family: var(--nf-font-mono);
-        font-weight: 600;
-      }
-      .naif-datagrid__hint {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 4px 8px;
-        margin-inline-start: 8px;
-        font: var(--nf-type-meta);
-        color: var(--nf-text-secondary);
-      }
-      .naif-datagrid__clear {
-        margin-inline-start: auto;
+      .naif-datagrid__column-item:not(:has(.naif-icon)) {
+        padding-inline-start: 36px;
       }
 
       /* The list and, beside it, the detail pane: one sheet. */
@@ -2238,13 +2242,15 @@ let nextGrid = 0;
         visibility: hidden;
       }
 
-      /* 5. The footer band: the range, the pages. */
+      /* 4. The footer band: what there is — the range, the total, how many
+         are picked — and the pages at the end (K-82). The count comes after
+         the words, so nothing in it moves when rows are picked. */
       .naif-datagrid__footer {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
         gap: 6px 24px;
+        min-height: var(--nf-control-s);
         padding-block: 8px;
         padding-inline: 16px 12px;
         border-top: 1px solid var(--nf-line-frame);
@@ -2252,11 +2258,16 @@ let nextGrid = 0;
         font: var(--nf-type-meta);
         color: var(--nf-text-tertiary);
       }
-      .naif-datagrid__footer-words {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px 24px;
+      .naif-datagrid__footer > :is(.naif-datagrid__pager, .naif-datagrid__more) {
+        margin-inline-start: auto;
+      }
+      .naif-datagrid__count {
+        white-space: nowrap;
+        color: var(--nf-text-primary);
+      }
+      .naif-datagrid__count-n {
+        font-family: var(--nf-font-mono);
+        font-weight: 600;
       }
       .naif-datagrid__range {
         color: var(--nf-text-primary);
@@ -2283,7 +2294,6 @@ let nextGrid = 0;
       @media (forced-colors: active) {
         .naif-datagrid,
         .naif-datagrid__toolbar,
-        .naif-datagrid__band,
         .naif-datagrid__footer,
         .naif-datagrid__pane,
         .naif-datagrid__pane-head,
@@ -2520,7 +2530,7 @@ export class NaifDatagrid<T = any> {
   /** The picked rows changed: all of them, also those on other pages. */
   readonly selectionChange = output<T[]>();
   /** What the band offers for the selection. */
-  readonly bulkActions = input<readonly NaifDatagridBulkAction[]>([]);
+  readonly bulkActions = input<readonly NaifDatagridBulkAction<T>[]>([]);
   /** A bulk action ran on the selected ids. */
   readonly bulkAction = output<NaifDatagridBulkEvent>();
   /**
@@ -3266,32 +3276,6 @@ export class NaifDatagrid<T = any> {
       !this.allPageSelected() &&
       this.selectionRows().some((r) => this.selected().has(this.idOf(r))),
   );
-  /**
-   * The page is picked, not the set: the band says which, and offers the
-   * other. Not on the server, which cannot name rows it has not sent.
-   */
-  protected readonly bulkHint = computed<{ text: string; action: string; run: () => void } | null>(
-    () => {
-      if (this.mode() !== 'multiple' || this.lazy()) return null;
-      const all = this.filteredRows();
-      const page = this.selectionRows();
-      if (!page.length || all.length <= page.length) return null;
-      const l = this.L();
-      const picked = this.selected();
-      if (all.every((r) => picked.has(this.idOf(r))))
-        return {
-          text: l.allSelected(all.length),
-          action: l.clearSelection,
-          run: () => this.clearSelection(),
-        };
-      if (!this.allPageSelected()) return null;
-      return {
-        text: l.pageSelected(page.length),
-        action: l.selectAllCount(all.length),
-        run: () => this.selectAllFiltered(),
-      };
-    },
-  );
   /** Whether `selectedId` has ever held a value. */
   private selectedIdDriven = false;
   /** The last row object of each picked id, so rows paged away stay in `selectionChange`. */
@@ -3337,6 +3321,7 @@ export class NaifDatagrid<T = any> {
   // ── layout ──
   protected readonly hasToolbar = computed(
     () =>
+      this.hasBulkGroup() ||
       this.quickFilterable() ||
       this.scopes().length > 0 ||
       !!this.actionBarSlot() ||
@@ -3346,10 +3331,69 @@ export class NaifDatagrid<T = any> {
       this.densityToggle() ||
       this.sync(),
   );
+  /** Rows are picked, several may be: the footer says how many (K-82). */
+  protected readonly selecting = computed(
+    () => this.mode() === 'multiple' && this.selectedCount() > 0,
+  );
+  /** The toolbar holds the selection's actions (K-82): a grid that picks several and acts on them. */
+  protected readonly hasBulkGroup = computed(
+    () => this.mode() === 'multiple' && this.bulkActions().length > 0,
+  );
+  protected readonly nothingSelected = computed(
+    () => this.L().nothingSelected ?? NAIF_DATAGRID_TEXT_EN.nothingSelected!,
+  );
+  /** The picked rows the grid holds: fresh where the rows have them, the last seen otherwise. */
+  private readonly pickedList = computed<readonly T[]>(() => {
+    const picked = this.selected();
+    const fresh = this.rows().filter((r) => picked.has(this.idOf(r)));
+    const freshIds = new Set(fresh.map((r) => this.idOf(r)));
+    const elsewhere = [...picked]
+      .filter((id) => !freshIds.has(id))
+      .map((id) => this.pickedRows.get(id))
+      .filter((r): r is T => r !== undefined);
+    return [...fresh, ...elsewhere];
+  });
+  /**
+   * Each bulk action, on or off and why: off with nothing picked, off when
+   * the page says so (`disabled`), off when it does not fit what is picked
+   * (`when` gives the reason).
+   */
+  protected readonly bulkState = computed(() => {
+    const picking = this.selecting();
+    const rows = picking ? this.pickedList() : [];
+    return this.bulkActions().map((action) => {
+      if (!picking) return { action, off: true, reason: this.nothingSelected() };
+      if (action.disabled) return { action, off: true, reason: action.disabledReason ?? '' };
+      const fit = action.when?.(rows) ?? true;
+      if (fit !== true) return { action, off: true, reason: typeof fit === 'string' ? fit : '' };
+      return { action, off: false, reason: '' };
+    });
+  });
+  /**
+   * "Select all 214": where the grid pages its rows on the client and the
+   * filter holds more than a page, every one of them can be picked at once.
+   */
+  protected readonly selectAllOffer = computed(() => {
+    if (this.mode() !== 'multiple' || this.lazy()) return null;
+    const all = this.filteredRows();
+    if (all.length <= this.selectionRows().length) return null;
+    const l = this.L();
+    const picked = this.selected();
+    const every = all.every((r) => picked.has(this.idOf(r)));
+    return {
+      label: l.selectAllCount(all.length),
+      off: every,
+      reason: every ? l.allSelected(all.length) : '',
+    };
+  });
   protected readonly hasFooter = computed(
     () =>
       !(this.loading() && this.firstLoad() && !this.paged()) &&
-      (this.paged() || this.pagingMode() === 'more' || this.virtual() || !!this.footerSlot()),
+      (this.paged() ||
+        this.pagingMode() === 'more' ||
+        this.virtual() ||
+        !!this.footerSlot() ||
+        this.mode() === 'multiple'),
   );
   /**
    * The scroll area is a named region that takes the focus, so the keyboard
@@ -4434,7 +4478,7 @@ export class NaifDatagrid<T = any> {
   clearSelection(): void {
     this.rangeAnchor = null;
     const inBand = !!this.host
-      .querySelector('.naif-datagrid__band')
+      .querySelector('.naif-datagrid__bulk')
       ?.contains(this.host.ownerDocument.activeElement);
     this.commitSelection(new Set());
     if (inBand) this.allBox()?.nativeElement.querySelector('input')?.focus({ preventScroll: true });
@@ -4509,8 +4553,8 @@ export class NaifDatagrid<T = any> {
     this.selectionChange.emit([...fresh, ...elsewhere]);
   }
 
-  protected runBulk(a: NaifDatagridBulkAction): void {
-    if (a.disabled) return;
+  protected runBulk(a: NaifDatagridBulkAction<T>): void {
+    if (this.bulkState().find((b) => b.action === a)?.off ?? true) return;
     this.bulkAction.emit({ id: a.id, ids: [...this.selected()] });
   }
 

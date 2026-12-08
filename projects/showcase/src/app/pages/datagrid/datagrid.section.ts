@@ -249,13 +249,15 @@ const nameOf = (r: Vm) => r.name;
       <div class="component__label nf-cetvel" lang="en">§12 · Datagrid</div>
       <h2 id="datagrid-h" class="component__title">Datagrid</h2>
       <p class="component__lead">
-        Bir veri listesi zeminden bir kâğıda çıkar ve yukarıdan aşağı beş katmanda okunur: araç
-        çubuğu, yalnız bir şey seçilince gelen seçim bandı, şeritteki başlık, en silik çizgiyle
-        kenardan kenara akan satırlar ve sayfaları taşıyan alt bant. Sayılar sağa yaslanır, birim
-        sessizdir; eşiği geçen yalnız kendi hücresini boyar. Seçim, hover ve odak yalnız tonu
-        değiştirir; canlı veri değerleri yerinde günceller, kullanıcı satırların üstündeyken hiçbir
-        satırı yerinden oynatmaz. Beş yüz satıra kadar her şey tarayıcıda olur; ötesinde sayfa
-        dinliyorsa grid tek bir sorguyla sunucuya sorar. API UIStruct'ın
+        Bir veri listesi zeminden bir kâğıda çıkar ve yukarıdan aşağı dört katmanda okunur: araç
+        çubuğu, şeritteki başlık, en silik çizgiyle kenardan kenara akan satırlar ve sayfaları
+        taşıyan alt bant. Satır seçmek hiçbir şeyi kaydırmaz: seçimin eylemleri araç çubuğunda hep
+        durur, seçim yokken pasiftir, seçimle açılır; alt bant yalnız sayar. Seçili satır bir tıkla
+        seçilir, bir tıkla bırakılır ve yerinden kıpırdamaz. Sayılar sağa yaslanır, birim sessizdir;
+        eşiği geçen yalnız kendi hücresini boyar. Seçim, hover ve odak yalnız tonu değiştirir; canlı
+        veri değerleri yerinde günceller, kullanıcı satırların üstündeyken hiçbir satırı yerinden
+        oynatmaz. Beş yüz satıra kadar her şey tarayıcıda olur; ötesinde sayfa dinliyorsa grid tek
+        bir sorguyla sunucuya sorar. API UIStruct'ın
         <code>strct-datagrid</code>'idir, Naif önekiyle; çizim Naif'in.
       </p>
       <div class="component__notes">
@@ -264,12 +266,13 @@ const nameOf = (r: Vm) => r.name;
           kalkar (K-80)
         </p>
         <p class="nf-note">
-          <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; arama 260 px, sayaçlı
-          segmented, sağda 32 px flat ikonlar
+          <b>Seçim</b>eylemler araç çubuğunda bir grup, hep görünür: seçim yokken pasif, gerekçe
+          tooltip'te; <code>when</code> uymayanı gerekçesiyle kapatır; sayı alt bantta, sözcüklerin
+          ardında, mono 600 (K-82)
         </p>
         <p class="nf-note">
-          <b>Seçim bandı</b><code>surface-selected</code>, altında <code>line-selected</code>; iç
-          boşluk 8 16; sayı mono 600
+          <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; arama 260 px, sayaçlı
+          segmented, sağda 32 px flat ikonlar
         </p>
         <p class="nf-note">
           <b>Başlık</b><code>surface-band</code>, altında <code>line-frame</code>; th 9 14, LABEL;
@@ -294,7 +297,7 @@ const nameOf = (r: Vm) => r.name;
         </p>
         <p class="nf-note">
           <b>Alt bant</b><code>surface-band</code>, üstünde <code>line-frame</code>; 8 12 8 16,
-          12.5; 28 px önceki / sonraki
+          12.5; yalnız sayılar ve 28 px önceki / sonraki
         </p>
         <p class="nf-note">
           <b>Büyük veri</b>500 satıra kadar istemcide; ötesinde tek <code>(lazyLoad)</code>. 20
@@ -1003,9 +1006,9 @@ const nameOf = (r: Vm) => r.name;
           ],
           [
             'bulkActions / (bulkAction)',
-            '{ id, label, tone?, disabled?, disabledReason? }[]',
+            '{ id, label, tone?, disabled?, disabledReason?, when? }[]',
             '[]',
-            'Seçim bandında; { id, ids }',
+            'Araç çubuğunda hep görünür; seçimle ve when(rows) ile açılır; { id, ids }',
           ],
           [
             'filtering / [(quickFilter)] / [(filters)]',
