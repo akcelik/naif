@@ -29,7 +29,7 @@ import { NgTemplateOutlet } from '@angular/common';
     <figure class="fig" [attr.aria-labelledby]="id">
       <figcaption class="cap">
         @if (letter()) {
-          <span class="nf-label cap__no">Şekil {{ letter() }}</span>
+          <span class="nf-label cap__no">{{ term() }} {{ letter() }}</span>
         }
         <span class="cap__text">
           @if (level() === 2) {
@@ -93,6 +93,11 @@ export class Demo {
   readonly heading = input.required<string>();
   /** The figure's letter on the page (A, B, C …). */
   readonly letter = input('');
+  /**
+   * What the caption calls it: "Şekil", a figure, or "Levha", a plate —
+   * a whole screen set on a page of its own (the examples, K-81).
+   */
+  readonly term = input<'Şekil' | 'Levha'>('Şekil');
   readonly description = input('');
   /** The caption's heading level: 3 under a component section, 2 on a page. */
   readonly level = input<2 | 3>(3);

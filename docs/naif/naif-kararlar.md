@@ -1716,3 +1716,11 @@ Kullanıcı modal, sihirbaz ve kart nesnelerinde kenar istemedi, yerine gölge i
   - kart, ölçü kutusu, sheet ve datagrid stillerinin testi: kenar saydam, gölge `var(--nf-sheet-shadow)`, `frameless` gölgesiz;
   - kütüphanenin bütün testleri;
   - açık ve koyu temada kartlar, datagrid ve kabuk sayfaları; vitrin `npm run verify`.
+
+**K-81 — Vitrinde Örnekler: bileşenler bir ekranda birlikte.** (Kullanıcının kararı. K-12'nin kitabına levha ekler; `naif-uistruct-map.md`'nin "Naif örnekleri buraya eklenir" satırını karşılar)
+Kullanıcı vitrinde UIStruct'taki gibi örnek ekranların (pano vb.) olmamasını sordu. Bu bilerek dışarıda bırakılmış değildi: faz planı bileşen bileşen ilerliyordu ve hiçbir faz örnek ekranları üstlenmemişti. Kullanıcı önerilen planı onayladı.
+- **Yer:** üst çubukta Grafikler'den sonra yeni bölüm **Örnekler** (`/ornekler`). `verify` bu sayfayı da tarar.
+- **Biçim:** kitap dilinde her ekran bir bâbdır: solda kısa metin, kenarda kullanılan bileşenler ve ölçüler, altında tam genişlikte bir **levha**. Levha, kitaptaki tam sayfa resimdir; altyazısı "Şekil" değil "Levha I, II …" olur. Levha bir uygulamanın içerik alanıdır; kabuk (çubuk, ray) Kabuk bölümünde gösterilir, burada tekrarlanmaz.
+- **Kurallar:** yalnız Naif'in public bileşenleri; kütüphaneye levha için bir şey eklenmez (eksik çıkarsa ayrıca önerilir). Veri örnektir ve sabittir: saatler sabit, rastgele sayı yok; sunucuda çizilen ile tarayıcıdaki aynı kalır. Arayüz metni İngilizce (`lang="en"`), kitap metni Türkçe. 320 px'te taşmaz.
+- **Birinci dalga:** I Pano (veri merkezine genel bakış), II Envanter (datagrid'in bütün araçlarıyla makine listesi), III Ana makine (envanterden açılan ayrıntı sayfası), IV Uyarı konsolu (önem süzgeçleri ve uyarı listesi). İkinci dalga sonra: VM ayarları, yeni küme sihirbazı, durumlar, fabric. UIStruct'ın giriş ve kalan yüksekliği dolduran grid senaryoları Naif'te zaten bileşen bölümlerinde şekildir.
+- **UIStruct:** senaryoların ne gösterdiği deneyim olarak okunur; yerleşim ve görünüş Naif'indir (K-1).

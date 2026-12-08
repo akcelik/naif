@@ -70,6 +70,11 @@ export const routes: Routes = [
     title: 'Grafikler · Naif',
     loadComponent: () => import('./pages/charts.page').then((m) => m.ChartsPage),
   },
+  {
+    path: 'ornekler',
+    title: 'Örnekler · Naif',
+    loadComponent: () => import('./pages/examples.page').then((m) => m.ExamplesPage),
+  },
   ...pending,
   { path: '**', redirectTo: '' },
 ];

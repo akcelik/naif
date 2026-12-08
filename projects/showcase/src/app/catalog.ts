@@ -1071,4 +1071,12 @@ export const TABS: Tab[] = [
   { id: 'agac', label: 'Ağaç', phase: '5', sections: '§14', progress: 'done' },
   { id: 'durumlar', label: 'Durumlar', phase: '5b', sections: '§19', progress: 'done' },
   { id: 'grafikler', label: 'Grafikler', phase: '5b', sections: '§20', progress: 'done' },
+  {
+    id: 'ornekler',
+    label: 'Örnekler',
+    phase: '—',
+    sections: '§1–§21',
+    progress: 'done',
+    keys: 'examples scenarios dashboard inventory host detail alerts console levha senaryo örnek pano envanter makine uyarı konsol',
+  },
 ];

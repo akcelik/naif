@@ -12,4 +12,5 @@ export const ROUTES = [
   '/agac',
   '/durumlar',
   '/grafikler',
+  '/ornekler',
 ];
