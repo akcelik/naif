@@ -2269,6 +2269,12 @@ let nextGrid = 0;
         font-family: var(--nf-font-mono);
         font-weight: 600;
       }
+      .naif-datagrid__footer-words {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 24px;
+      }
       .naif-datagrid__range {
         color: var(--nf-text-primary);
       }

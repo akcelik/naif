@@ -142,7 +142,9 @@ const SILENT = `${SILENT_HOST} is not answering`;
   ],
   template: `
     <section class="component" id="envanter" aria-labelledby="envanter-h">
-      <div class="component__label nf-cetvel">Levha II · <span lang="en">Inventory</span></div>
+      <div class="component__label nf-cetvel">
+        <span>Levha II · <span lang="en">Inventory</span></span>
+      </div>
       <h2 id="envanter-h" class="component__title">Envanter</h2>
       <p class="component__lead">
         Bir altyapı uygulamasının en çok açılan ekranı: solda gezginin ağacı, sağda seçilen yerin

@@ -1750,6 +1750,8 @@ describe('NaifDatagrid', () => {
       expect(
         footer.querySelector('.naif-datagrid__count')?.textContent?.replace(/\s+/g, ' ').trim(),
       ).toBe('2 selected');
+      const words = footer.querySelector<HTMLElement>('.naif-datagrid__footer-words')!;
+      expect(getComputedStyle(words).display, 'the words keep their gaps').toBe('flex');
       const parts = [...footer.children].map((e) => e.classList[0]);
       expect(parts.indexOf('naif-datagrid__count'), 'after the words').toBe(
         parts.indexOf('naif-datagrid__footer-words') + 1,

@@ -551,7 +551,9 @@ export class AlertsConsole {
   imports: [Demo, AlertsConsole],
   template: `
     <section class="component" id="uyarilar" aria-labelledby="uyarilar-h">
-      <div class="component__label nf-cetvel">Levha IV · <span lang="en">Alerts console</span></div>
+      <div class="component__label nf-cetvel">
+        <span>Levha IV · <span lang="en">Alerts console</span></span>
+      </div>
       <h2 id="uyarilar-h" class="component__title">Uyarı konsolu</h2>
       <p class="component__lead">
         Bir işletim ekibinin uyarı konsolu: üstte süzgeç çubuğu, solda uyarıların listesi, yanında

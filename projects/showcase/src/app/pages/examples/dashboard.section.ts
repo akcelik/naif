@@ -96,7 +96,9 @@ type Filter = 'all' | Severity;
   ],
   template: `
     <section class="component" id="pano" aria-labelledby="pano-h">
-      <div class="component__label nf-cetvel">Levha I · <span lang="en">Dashboard</span></div>
+      <div class="component__label nf-cetvel">
+        <span>Levha I · <span lang="en">Dashboard</span></span>
+      </div>
       <h2 id="pano-h" class="component__title">Pano</h2>
       <p class="component__lead">
         Bir veri merkezinin öğleden sonrası, tek ekranda: iki yerleşke, dört küme. Saat 14:20'de bir
