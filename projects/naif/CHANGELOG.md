@@ -5,7 +5,7 @@ All notable changes to `@akcelik/naif`. The format follows
 [Semantic Versioning](https://semver.org/) — before 1.0, a minor version may
 change what was there; from 1.0 on, only a major version does.
 
-## Unreleased
+## 1.8.0 — 2026-12-08
 
 Every layer is lifted off the page by a shadow, as menus were in 1.7.0:
 no mat, no frame (K-79). Every object on the page is lifted by a softer
