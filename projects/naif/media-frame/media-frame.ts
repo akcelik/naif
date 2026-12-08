@@ -29,14 +29,14 @@ const STATE_ICON: Record<'empty' | 'off' | 'error', NaifIconKey> = {
  *   <naif-media-frame ratio="16 / 9" fit="contain"><img [src]="thumb" alt="" /></naif-media-frame>
  *   <naif-media-frame state="off" message="The VM is off" />
  *
- * - Closed on four sides by the frame's line, on the ground's tone.
+ * - Lifted by the sheet's shadow, no line round it (K-80), on the ground's tone.
  * - `loading`: the 2 px loading line along the frame's top and the message —
  *   no spinner (spec §19).
  * - `off`: a screen that is off is dark in either theme: the frame takes the
  *   dark theme's ground.
  * - `error`: the warning icon and the message in `status-critical`.
  * - `interactive`: the whole frame is one button, named by `activateLabel`
- *   or the message; it emits `activated`. Hover deepens the frame's line;
+ *   or the message; it emits `activated`. Hover deepens the shadow;
  *   the keyboard's focus is the halo (K-10).
  */
 @Component({
@@ -85,7 +85,8 @@ const STATE_ICON: Record<'empty' | 'off' | 'error', NaifIconKey> = {
         justify-content: center;
         min-width: 0;
         overflow: hidden;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-ground);
         color: var(--nf-text-tertiary);
       }
@@ -138,12 +139,12 @@ const STATE_ICON: Record<'empty' | 'off' | 'error', NaifIconKey> = {
         cursor: pointer;
       }
       .naif-media-frame--interactive:is(:hover, [data-naif-state~='hover']) {
-        border-color: var(--nf-line-frame-hover);
+        box-shadow: var(--nf-sheet-shadow-hover);
       }
       .naif-media-frame--interactive:has(.naif-media-frame__hit:focus-visible),
       .naif-media-frame--interactive[data-naif-state~='focus'] {
         outline: 1px solid transparent;
-        box-shadow: var(--nf-focus-halo);
+        box-shadow: var(--nf-focus-halo), var(--nf-sheet-shadow);
       }
       .naif-media-frame__hit:focus-visible {
         outline: none;

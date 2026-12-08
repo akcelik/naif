@@ -449,7 +449,8 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         text-transform: uppercase;
       }
       .naif-wiring__node {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
       }
       .naif-wiring__nodehead {
@@ -740,6 +741,9 @@ const round = (n: number): number => Math.round(n * 100) / 100;
         }
         .naif-wiring__tag {
           border: 1px solid CanvasText;
+        }
+        .naif-wiring__node {
+          border-color: CanvasText;
         }
       }
     `,

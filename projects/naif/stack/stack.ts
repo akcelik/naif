@@ -10,7 +10,7 @@ import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
 
 /**
  * A short list of names and values — a host's few facts in a card, a
- * certificate's dates — framed on its own (UIStruct `strct-stack`, decision
+ * certificate's dates — a sheet of its own (UIStruct `strct-stack`, decision
  * K-55). A real description list; its rows are `div[naif-stack-item]`:
  *
  *   <naif-stack>
@@ -18,7 +18,7 @@ import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
  *     <div naif-stack-item label="Uptime">201 days</div>
  *   </naif-stack>
  *
- * It is the sheet's data surface in the frame's line, its rows edge to edge
+ * It is the sheet's data surface, lifted by its shadow (K-80), its rows edge to edge
  * on the faintest line; the name is `text-tertiary`, the value
  * `text-primary`. A long list with copy, edit and states is a property
  * sheet (`naif-property-sheet`).
@@ -34,10 +34,16 @@ import { ɵnaifWarn as naifWarn } from '@akcelik/naif/core';
       .naif-stack {
         display: block;
         background: var(--nf-surface-sheet);
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
       }
       .naif-stack__list {
         margin: 0;
+      }
+      @media (forced-colors: active) {
+        .naif-stack {
+          border-color: CanvasText;
+        }
       }
     `,
   ],

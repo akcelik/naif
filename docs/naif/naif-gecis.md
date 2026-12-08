@@ -39,6 +39,7 @@ Bu girdiler kabul edilir ve uygulama derlenir; yalnız görünüş UIStruct'taki
 | modal `chromeless` | sihirbazın genişliği: 200 px liste + 880 px form = `xl` (1080); özet bütüne 220 px ekler (UIStruct'ta 232 + 864, özetle +280) | Naif sihirbazının ölçüleri; form daralmaz (K-72) |
 | modal `variant="glass"` | düz sheet, bulanıklık yok | K-9 |
 | modal, sihirbaz penceresi, popover, select paneli, çekmece, toast: gölge | hepsi Naif'in tek katman gölgesiyle kalkar (`--nf-overlay-shadow`, ilk halkası bulanıksız 1 px); kenar, çerçeve ve paspartu yok. UIStruct'ın katmanları da gölgeliydi; değeri Naif'indir | K-76, K-79 |
+| kart, nesne kartı, sheet, datagrid, tablo, ağaç paneli, sayfa kipinde sihirbaz, kod kutusu …: kenar | dört yandan çizgi yok; nesne sayfadan Naif'in yumuşak nesne gölgesiyle kalkar (`--nf-sheet-shadow`), tıklanan nesnenin hover'ı gölgeyi büyütür. Band ve satır çizgileri, kabuk dikişleri, kbd ve renk örnekleri çizgili kalır | K-80 |
 | alert | renkli kutu değil: zeminde cümle ve `line-rule`; renk yalnız işarette ve (verilmişse) etikette. UIStruct gibi etiket yalnız `label` verilince çizilir | §17, renk durumdur, K-73 |
 | alert dar yerde (560 px'ten dar) | işaret, etiket ve × ilk satırda; eylem cümlenin altına, sona iner. UIStruct'ta tek satırdı, eylem cümlenin ilk satırının sonunda | K-68 |
 | `strctBytes`, `strctFormatBytes` 1024 tabanında "1.5 GiB", "512 KiB" | aynı sayı Windows'un yazımıyla: "1.50 GB", "512 KB"; üç hane. `binary: false` 1000 tabanında "kB", "MB" | §9, K-18, K-71 |
@@ -159,7 +160,7 @@ UIStruct'ın öneksiz tema değişkenlerini (`--b1`, `--t2` …) Sass teması ta
 | `--success`, `--warning`, `--critical` | `--nf-status-ok`, `--nf-status-watch`, `--nf-status-critical` |
 | `--success-bg`, `--warning-bg`, `--critical-bg` | `transparent`, `transparent`, `--nf-fill-critical-quiet`: durum nokta ve sözle söylenir, yalnız hatanın plakası var (K-8) |
 | `--backdrop` | `--nf-overlay-scrim` |
-| `--sh`, `--shadow-rest` | `none` |
+| `--sh`, `--shadow-rest` | sayfadaki nesnenin gölgesi: `var(--nf-sheet-shadow)` (K-80) |
 | `--shh`, `--shadow-elevated`, `--shadow-floating` | katmanların gölgesi: `var(--nf-overlay-shadow)` (K-79) |
 | `--radius-xs` … `--radius-pill` | `--nf-radius` (0) |
 | `--text-xs` … `--text-3xl` | 12 · 12 · 13 · 15 · 18 · 22 · 26 px: Naif rollerinin boyları (small, small, control, name, value-s, value, title); yeni stil `--nf-type-*` rolünü okur |

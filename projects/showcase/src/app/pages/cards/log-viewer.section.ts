@@ -54,8 +54,8 @@ function tail(): (string | NaifLogLine)[] {
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Kutu</b>kod kutusu: <code>surface-ground</code>, 1 px <code>line-frame</code>, band
-          şerit; Wrap ve Follow basılı butonlar (<code>aria-pressed</code>)
+          <b>Kutu</b>kod kutusu: <code>surface-ground</code>, çizgisiz, <code>sheet-shadow</code>,
+          band şerit; Wrap ve Follow basılı butonlar (<code>aria-pressed</code>)
         </p>
         <p class="nf-note">
           <b>Satır</b>mono 12.5, 20 px; numara çizilir, seçilmez, okunmaz;

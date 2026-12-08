@@ -187,7 +187,7 @@ import { ForceState } from '../shell/tabs.section';
       <app-demo
         letter="A"
         heading="Sayfada, kartta, iki yol arasında"
-        description="Sayfadaki çizgi line-rule'dur; sheet'in içindeki çizgi nesneyi içeriden böler, çerçeveye değmez ve line-divider olur. Ortadaki söz büyük harfle yazılır."
+        description="Sayfadaki çizgi line-rule'dur; sheet'in içindeki çizgi nesneyi içeriden böler, kenara değmez ve line-divider olur. Ortadaki söz büyük harfle yazılır."
       >
         <ng-template>
           <div class="pair">

@@ -129,7 +129,7 @@ const HOSTS: NaifRow[] = [
       <app-demo
         letter="C"
         heading="Dar alan"
-        description="Tablo yerinden genişse çerçevenin içinde yana kayar; kayan bölge adını taşır ve klavyeyle odak alır."
+        description="Tablo yerinden genişse kendi kâğıdının içinde yana kayar; kayan bölge adını taşır ve klavyeyle odak alır."
       >
         <ng-template>
           <div class="narrow">

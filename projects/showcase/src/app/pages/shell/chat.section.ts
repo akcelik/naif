@@ -194,7 +194,8 @@ interface Line {
         max-width: 100%;
         height: 560px;
         background: var(--nf-surface-sheet);
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
       }
       .thread {
         flex: 1 1 auto;

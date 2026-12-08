@@ -195,8 +195,9 @@ function move<T>(list: T[], from: number, to: number): T[] {
         margin: 0;
         padding: 0;
         list-style: none;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       .plan__item {
         display: flex;

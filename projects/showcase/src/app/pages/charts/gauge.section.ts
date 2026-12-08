@@ -110,8 +110,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
     `
       .sheet {
         padding: 12px;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       .row {
         display: flex;

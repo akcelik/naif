@@ -427,7 +427,8 @@ const later = (fn: () => void) =>
       }
       .naif-flow__node,
       .naif-flow__box {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         border-radius: 0;
         background: var(--nf-surface-sheet);
       }
@@ -749,7 +750,7 @@ const later = (fn: () => void) =>
         background: var(--nf-fill-accent-plate);
       }
       .naif-flow__box--on {
-        border-color: var(--nf-line-frame-hover);
+        box-shadow: var(--nf-sheet-shadow-hover);
       }
       .naif-flow__box--picked {
         border-color: var(--nf-line-selected);
@@ -763,7 +764,7 @@ const later = (fn: () => void) =>
         background: var(--nf-surface-hover);
       }
       .naif-flow__box--navigable:focus-visible {
-        box-shadow: var(--nf-focus-halo);
+        box-shadow: var(--nf-focus-halo), var(--nf-sheet-shadow);
         outline: 1px solid transparent;
       }
       .naif-flow__colempty {
@@ -817,6 +818,10 @@ const later = (fn: () => void) =>
         .naif-flow__anchor,
         .naif-flow__anchor[class*='--'] {
           fill: CanvasText;
+        }
+        .naif-flow__node,
+        .naif-flow__box {
+          border-color: CanvasText;
         }
         .naif-flow__box--picked {
           outline: 1px solid Highlight;

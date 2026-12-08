@@ -263,7 +263,7 @@ const SWITCHES = ['LAN-Uplink', 'Storage-Net'];
       <app-demo
         letter="C"
         heading="Durumlar ve sayfada"
-        description="Pencerenin dışında sihirbaz kendi çerçeveli kâğıdıdır ve Cancel taşımaz. Üstte hover ve odak data-naif-state ile sabitlendi. Altta bekleyen Next ile gönderilen son adım; ikisi de 560 px'ten dar, liste çekilmiş, yerini sayaç tutuyor."
+        description="Pencerenin dışında sihirbaz zeminden gölgesiyle kalkan kendi kâğıdıdır, çevresine çizgi çekilmez (K-80); Cancel taşımaz. Üstte hover ve odak data-naif-state ile sabitlendi. Altta bekleyen Next ile gönderilen son adım; ikisi de 560 px'ten dar, liste çekilmiş, yerini sayaç tutuyor."
       >
         <ng-template>
           <div class="states">

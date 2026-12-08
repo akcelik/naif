@@ -47,9 +47,9 @@ export class NaifMetricMeter {}
  *                     descriptionStatus="warning" href="/nodes" navigate="app"
  *                     (activated)="router.navigate(['/nodes'])" />
  *
- * - A sheet inside the frame on four sides, as a card. The status colours
- *   the value, never the frame: trouble does not touch the frame (as on a
- *   card); `statusLabel` says it to a screen reader when the words do not.
+ * - A sheet with no frame, set off by its shadow, as a card (K-80). The
+ *   status colours the value, never the edge: trouble does not touch the
+ *   sheet (as on a card); `statusLabel` says it to a screen reader when the words do not.
  *   UIStruct's status rail is not drawn.
  * - A number is written with `Intl.NumberFormat` in the page's locale
  *   (`format` takes its options); the unit is its own quieter span. A bare
@@ -60,7 +60,7 @@ export class NaifMetricMeter {}
  * - With `href` the whole tile is one link; `interactive` makes it one
  *   button that emits `activated`; `pressed` makes that button a filter that
  *   says it is on — the ink frame and its second line, as a selected card.
- *   Hover deepens the frame, keyboard focus is the halo (K-14).
+ *   Hover deepens the shadow, keyboard focus is the halo (K-14).
  * - `loading`: the loading line on the tile's top edge and a quiet dash for
  *   the value (spec §19: no skeleton).
  * - Stale data never looks healthy (§9): with `stale` the value and the
@@ -171,7 +171,7 @@ export class NaifMetricMeter {}
   },
   styles: [
     `
-      /* A sheet inside the frame on four sides; the content never moves. */
+      /* A sheet set off by its shadow, no frame (K-80); the content never moves. */
       .naif-metric-tile {
         position: relative;
         display: flex;
@@ -179,16 +179,17 @@ export class NaifMetricMeter {}
         gap: 3px;
         min-width: 0;
         padding: var(--nf-space-16) var(--nf-card-pad-x) var(--nf-space-18);
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
+        box-shadow: var(--nf-sheet-shadow);
       }
       /* sm: a counter beside a verdict, not a dashboard tile. */
       .naif-metric-tile--sm {
         gap: var(--nf-space-2);
         padding: var(--nf-space-8) var(--nf-space-12);
       }
-      /* On the tile's top edge, inside the frame: out of the flow. */
+      /* On the tile's top edge: out of the flow. */
       .naif-metric-tile > .naif-metric-tile__loading {
         position: absolute;
         inset-block-start: 0;
@@ -335,7 +336,7 @@ export class NaifMetricMeter {}
           :hover,
           [data-naif-state~='hover']
         ) {
-        border-color: var(--nf-line-frame-hover);
+        box-shadow: var(--nf-sheet-shadow-hover);
       }
       /* A tile that is a filter and on: the ink frame and a second ink line
          3px out, as a selected card — not colour alone. */
@@ -357,7 +358,8 @@ export class NaifMetricMeter {}
         white-space: nowrap;
       }
 
-      /* Forced colours: the frame in the text colour, the pressed one in the
+      /* Forced colours: the shadow is gone, so the tile takes a frame in the
+         text colour, the pressed one in the
          highlight; focus is the outline the halo cannot be; stale is grey. */
       @media (forced-colors: active) {
         .naif-metric-tile {

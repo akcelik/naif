@@ -13,8 +13,10 @@
  *   2. one line weight: a border is 1px (or none/0);
  *   3. border-radius is 0, or 50% for the dot and the radio;
  *   4. box-shadow is none, inset, or a spread with no offset and no blur —
- *      or exactly a shadow token: var(--nf-focus-halo) / -inset, keyboard
- *      focus (K-10, K-14), or var(--nf-overlay-shadow), a menu's edge (K-76);
+ *      or a shadow token: var(--nf-focus-halo) / -inset, keyboard focus
+ *      (K-10, K-14); var(--nf-overlay-shadow), a layer's edge (K-76, K-79);
+ *      var(--nf-sheet-shadow) / -hover, a sheet's edge on the page (K-80).
+ *      A token may stand alone or as one layer of a list;
  *   5. no gradient, no blur, no filter, no text-shadow;
  *   6. nothing moves but what the language allows: a transition or animation
  *      must read --nf-motion-twist, --nf-motion-loading or --nf-motion-hover
@@ -154,19 +156,21 @@ function lintCss(css, library = false) {
     }
     if (prop === 'box-shadow') {
       // The blurred shadows: keyboard focus (K-10), the same halo turned
-      // inward for an item inside a sheet (K-14), and an open menu's edge
-      // (K-76) — each a token, never a value written in a component.
-      if (
-        ![
-          'none',
-          'var(--nf-focus-halo)',
-          'var(--nf-focus-halo-inset)',
-          'var(--nf-overlay-shadow)',
-        ].includes(lower)
-      ) {
+      // inward for an item inside a sheet (K-14), a layer's edge (K-76,
+      // K-79) and a sheet's edge on the page (K-80) — each a token, never a
+      // value written in a component. A token may be one layer of a list
+      // (the focus halo over a card's shadow).
+      const tokens = [
+        'var(--nf-focus-halo)',
+        'var(--nf-focus-halo-inset)',
+        'var(--nf-overlay-shadow)',
+        'var(--nf-sheet-shadow)',
+        'var(--nf-sheet-shadow-hover)',
+      ];
+      if (lower !== 'none' && !tokens.includes(lower)) {
         for (const layer of value.split(/,(?![^(]*\))/)) {
           const l = layer.trim();
-          if (/^inset\b/.test(l)) continue;
+          if (/^inset\b/.test(l) || tokens.includes(l.toLowerCase())) continue;
           const nums = l
             .replace(/var\([^)]*\)/g, (v) => (v.includes('overlay-mat)') ? 'MAT' : 'VAR'))
             .split(/\s+/);
@@ -307,5 +311,5 @@ if (problems.length) {
 }
 console.log(
   `✓ style-lint: ${declarations} declarations in ${sheets} stylesheets — colour from tokens, 1px lines, ` +
-    `square corners, no shadow but inset, mat or a token, nothing moves unbidden, type from roles.`,
+    `square corners, no shadow but inset, a spread or a token, nothing moves unbidden, type from roles.`,
 );

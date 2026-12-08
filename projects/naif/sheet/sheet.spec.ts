@@ -31,6 +31,12 @@ function setup() {
 }
 
 describe('NaifSheet', () => {
+  it('has no line round it: a transparent edge, lifted by the sheet shadow (K-80)', () => {
+    const { sheet } = setup();
+    const style = getComputedStyle(sheet('full'));
+    expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.getPropertyValue('box-shadow')).toBe('var(--nf-sheet-shadow)');
+  });
   it('is the data surface: the sheet class on its host', () => {
     const { sheet } = setup();
     expect(sheet('full').classList).toContain('naif-sheet');

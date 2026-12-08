@@ -792,7 +792,7 @@
           "light": "rgb(17 19 22 / 0.14)",
           "dark": "rgb(0 0 0 / 0.5)"
         },
-        "$description": "The ink of a menu's shadow (K-76): the scrim's tones, lighter. Darker in the dark theme, where a shadow on a near-black ground needs more to be seen."
+        "$description": "The ink of every shadow (K-76, K-79, K-80): the scrim's tones, lighter. Darker in the dark theme, where a shadow on a near-black ground needs more to be seen."
       }
     },
     "type": {
@@ -1072,7 +1072,17 @@
       "overlay-shadow": {
         "$type": "shadow",
         "$value": "0 0 0 1px {semantic.color.overlay-shadow-color}, 0 1px 3px {semantic.color.overlay-shadow-color}, 0 8px 24px {semantic.color.overlay-shadow-color}",
-        "$description": "A menu's edge (K-76): the open menu — dropdown, context menu, submenu — is lifted off the page by a soft shadow instead of the 6px mat. The shadow's first ring, one pixel and unblurred, keeps the edge where the menu lies on a sheet of its own tone (a dark table). The other layers keep the mat. Under forced colours the shadow is gone and the layer's 1px edge stands in."
+        "$description": "A layer's edge (K-76, K-79): every layer — menu, dialog, popover, panel, drawer, toast — is lifted off the page by a soft shadow, with no mat and no frame. The shadow's first ring, one pixel and unblurred, keeps the edge where the layer lies on a sheet of its own tone (a dark table). Under forced colours the shadow is gone and the layer's 1px edge stands in."
+      },
+      "sheet-shadow": {
+        "$type": "shadow",
+        "$value": "0 1px 2px {semantic.color.overlay-shadow-color}, 0 2px 8px {semantic.color.overlay-shadow-color}",
+        "$description": "A sheet's edge on the page (K-80): a card, a tile, a table, a panel, a wizard stands on the ground with no frame, set off by a short soft shadow — lower than a layer's, and with no ring. Under forced colours the shadow is gone and the sheet's 1px edge stands in."
+      },
+      "sheet-shadow-hover": {
+        "$type": "shadow",
+        "$value": "0 1px 3px {semantic.color.overlay-shadow-color}, 0 8px 24px {semantic.color.overlay-shadow-color}",
+        "$description": "An interactive sheet under the pointer (K-80): the shadow deepens to a layer's, without its ring. Nothing moves."
       },
       "z-popover": {
         "$type": "number",

@@ -39,8 +39,9 @@ const OWN =
  *     <naif-card-footer><button naif-button>Apply</button></naif-card-footer>
  *   </naif-card>
  *
- * - A sheet on the ground (spec §6): `surface-sheet` inside a 1px
- *   `line-frame` on four sides; no shadow, no rounded corner. The header
+ * - A sheet on the ground (spec §6): `surface-sheet` with no frame, set
+ *   off by the sheet's short shadow (`--nf-sheet-shadow`, K-80); no rounded
+ *   corner. The header
  *   is a band strip, the footer a band strip with the actions at its end.
  *   What stands for another object — identity, measures, context, actions
  *   — is the object card (`naif-object-card`).
@@ -50,10 +51,11 @@ const OWN =
  *   with no header still says it: the dot stands in the leading gutter
  *   beside the first line, where UIStruct drew its rail, and its word is
  *   read first.
- * - `interactive`: the frame deepens under the pointer — the card is
+ * - `interactive`: the shadow deepens under the pointer — the card is
  *   clicked as a whole (wrap it in a link, or listen to its click).
  *   `selected`: the ink frame and a second ink line 3px out, as the object
- *   card's. Nothing moves: no lift, no shadow.
+ *   card's: the one line a card draws, and only for its state. Nothing
+ *   moves.
  * - `dense` takes the paddings in; `fill` makes the card a column as tall
  *   as its grid cell, the footer on its bottom edge.
  * - `loading`: the 2px loading line along the top edge and `aria-busy`;
@@ -96,9 +98,10 @@ const OWN =
         position: relative;
         display: block;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
+        box-shadow: var(--nf-sheet-shadow);
       }
       .naif-card--dense {
         --naif-card-pad-x: 12px;
@@ -151,12 +154,12 @@ const OWN =
         border-bottom-color: transparent;
       }
 
-      /* interactive: the frame deepens under the pointer. */
+      /* interactive: the shadow deepens under the pointer (K-80). */
       .naif-card--interactive {
         cursor: pointer;
       }
       .naif-card--interactive:not(.naif-card--selected):is(:hover, [data-naif-state~='hover']) {
-        border-color: var(--nf-line-frame-hover);
+        box-shadow: var(--nf-sheet-shadow-hover);
       }
       /* selected: the ink frame and a second ink line 3px out. */
       .naif-card--selected {
@@ -296,8 +299,9 @@ const OWN =
         background: var(--nf-surface-band);
       }
 
-      /* Forced colours: the frame and the bands' lines in the text colour;
-         the selection takes the highlight on the frame. */
+      /* Forced colours: the shadow is gone, so the card takes a frame in the
+         text colour, and the bands' lines; the selection takes the
+         highlight on the frame. */
       @media (forced-colors: active) {
         .naif-card,
         .naif-card-header,

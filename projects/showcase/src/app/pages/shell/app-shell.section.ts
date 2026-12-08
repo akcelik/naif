@@ -1045,9 +1045,10 @@ export class TaskbarSample {
     SECTION_STYLES,
     `
       /* A window on the page: the shell is an object of its own, so it
-         keeps the frame that closes it on four sides. */
+         is lifted off the page by the sheet's shadow (K-80). */
       .window {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
       }
       /* The live shell reaches past the text column, up to 1440 px, so it
          is drawn at the tier it would have in a window. */
@@ -1114,9 +1115,10 @@ export class TaskbarSample {
         height: 300px;
       }
       .rail-sample nav {
-        border-left: 1px solid var(--nf-line-frame);
-        border-top: 1px solid var(--nf-line-frame);
-        border-bottom: 1px solid var(--nf-line-frame);
+        border-left: 1px solid transparent;
+        border-top: 1px solid transparent;
+        border-bottom: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
       }
       .callouts {
         display: flex;

@@ -340,11 +340,13 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
         align-items: start;
         margin-bottom: 18px;
       }
-      /* On a page the wizard is a sheet of its own, framed, the footer's band
-       at its foot; in a dialog the dialog is the sheet. */
+      /* On a page the wizard is a sheet of its own, set off by its shadow
+       with no frame (K-80), the footer's band at its foot; in a dialog the
+       dialog is the sheet. */
       .naif-wizard--page {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       .naif-wizard--page > .naif-wizard__frame,
       .naif-wizard--flush > .naif-wizard__frame {
@@ -583,6 +585,10 @@ export function provideNaifWizardDefaults(defaults: NaifWizardDefaults): Provide
       }
 
       @media (forced-colors: active) {
+        /* The shadow is gone: a page wizard takes a frame in the text colour. */
+        .naif-wizard--page {
+          border-color: CanvasText;
+        }
         button.naif-wizard__step:is(:focus-visible, [data-naif-state~='focus']) {
           outline: 1px solid Highlight;
         }

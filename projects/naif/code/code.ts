@@ -152,7 +152,7 @@ export class NaifCodeInline {
  *   <naif-code [code]="log" lineNumbers [maxLines]="12" />  scrolls past twelve lines
  *
  * The error's code box grown up (spec §19): mono on the ground's tone,
- * closed by the frame. A name or a language puts a band head over it, the
+ * lifted by the sheet's shadow (K-80). A name or a language puts a band head over it, the
  * name in its own case — a file's name is not a LABEL — the language a
  * LABEL; the copy button is the head's last thing, or, with no head, the
  * code's top corner, in a column of its own: it never covers a word.
@@ -233,12 +233,13 @@ export class NaifCodeInline {
   },
   styles: [
     `
-      /* The ground's tone, closed by the frame: the code box of an error
+      /* The ground's tone, lifted by the sheet's shadow: the code box of an error
          (spec §19), with room for more. */
       .naif-code {
         display: block;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-ground);
         color: var(--nf-text-primary);
       }

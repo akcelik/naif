@@ -47,18 +47,20 @@ export class NaifChartClip {
 
 /** The styles every chart shares: the frame, the band, the state, the scrub's tooltip. */
 const NAIF_CHART_STYLES = `
-  /* A chart is a data surface (spec §6): a sheet in its frame, a band head
+  /* A chart is a data surface (spec §6): a sheet lifted by its shadow, a band head
      naming what it shows, the drawing under it. */
   .naif-chart-frame {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    border: 1px solid var(--nf-line-frame);
+    border: 1px solid transparent;
+    box-shadow: var(--nf-sheet-shadow);
     background: var(--nf-surface-sheet);
     color: var(--nf-text-primary);
   }
   .naif-chart-frame--flush {
     border: 0;
+    box-shadow: none;
   }
   .naif-chart__band {
     display: flex;

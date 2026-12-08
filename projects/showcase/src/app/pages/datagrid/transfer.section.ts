@@ -36,8 +36,8 @@ const NETWORKS: NaifTransferItem[] = [
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Liste</b><code>surface-sheet</code> + <code>line-frame</code>; başlık
-          <code>surface-band</code>, LABEL ve mono sayı
+          <b>Liste</b><code>surface-sheet</code> + <code>sheet-shadow</code>, çizgisiz (K-80);
+          başlık <code>surface-band</code>, LABEL ve mono sayı
         </p>
         <p class="nf-note">
           <b>Satır</b>naif-checkbox; seçili <code>surface-selected</code>, aralarında

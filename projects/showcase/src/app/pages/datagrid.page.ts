@@ -50,10 +50,10 @@ import { FormatSection } from './datagrid/format.section';
     >
       <div hasiye>
         <p class="nf-note">
-          <b>Ortak dil</b>sheet zemin · line-frame çerçeve · band başlık ve alt bilgi · line-row
-          satır
+          <b>Ortak dil</b>sheet zemin · sheet-shadow gölge, çizgisiz · band başlık ve alt bilgi ·
+          line-row satır
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §12, §13, §19; kararlar K-14, K-15</p>
+        <p class="nf-note"><b>Kaynak</b>spec §12, §13, §19; kararlar K-14, K-15, K-80</p>
         <p class="nf-note">
           <b>Komşular</b>tablo, sayfalama, süzgeç, aktarma, sıralama, zaman çizgisi, değişim, fark,
           durum matrisi, ısı haritası, biçim: UIStruct'tan (K-53)

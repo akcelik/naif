@@ -33,7 +33,7 @@ import { Demo } from '../ui/demo';
     <app-demo
       [level]="2"
       heading="Dört çizgi görevi"
-      description="Rule sayfanın kendi içeriğini ayırır; frame başka bir nesneyi dört yandan kapatır; divider nesnenin içini böler ve çerçeveye değmez (18 px içeride); row sheet içinde kenardan kenara satır çizgisidir. Görünürlük sırası: control → frame-hover → rule-strong → frame → rule → divider → row."
+      description="Rule sayfanın kendi içeriğini ayırır; frame bandın kenarını, kabuğun bölgelerini ve küçük kutuları (tuş, renk örneği, glif) çizer, nesnenin kendisine çizgi çekilmez: nesne zeminden gölgesiyle (sheet-shadow) kalkar (K-80); divider nesnenin içini böler ve kenara değmez (18 px içeride); row sheet içinde kenardan kenara satır çizgisidir. Görünürlük sırası: control → frame-hover → rule-strong → frame → rule → divider → row."
     >
       <ng-template>
         <div class="lines">
@@ -49,10 +49,10 @@ import { Demo } from '../ui/demo';
           </div>
         </div>
         <div class="specimen">
-          <div class="specimen__band">Card · frame</div>
+          <div class="specimen__band">Card · shadow</div>
           <div class="specimen__body">Inside an object</div>
           <div class="specimen__divider"></div>
-          <div class="specimen__body">A divider stops 18px short of the frame</div>
+          <div class="specimen__body">A divider stops 18px short of the edge</div>
         </div>
       </ng-template>
     </app-demo>
@@ -158,8 +158,9 @@ import { Demo } from '../ui/demo';
     }
     .specimen {
       margin-top: 24px;
-      border: 1px solid var(--nf-line-frame);
+      border: 1px solid transparent;
       background: var(--nf-surface-sheet);
+      box-shadow: var(--nf-sheet-shadow);
     }
     .specimen__band {
       padding: 8px 18px;

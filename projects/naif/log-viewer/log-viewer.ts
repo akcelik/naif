@@ -186,11 +186,12 @@ const WRAP_CAP = 10_000;
   },
   styles: [
     `
-      /* naif-code's box: the ground's tone, closed by the frame, a band head. */
+      /* naif-code's box: the ground's tone, lifted by its shadow, a band head. */
       .naif-log-viewer {
         display: block;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-ground);
         color: var(--nf-text-primary);
       }

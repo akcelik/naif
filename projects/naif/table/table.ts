@@ -71,7 +71,7 @@ export class NaifCellDef {
  * A simple table (UIStruct `strct-table`, decision K-53): a few columns, the
  * rows as they come — no sorting, selection, paging or tools; the datagrid
  * (`naif-datagrid`) is the one for those. It reads as the datagrid does
- * (spec §12): a sheet in the frame, the head on the band in LABELs, the rows
+ * (spec §12): a sheet lifted by its shadow, the head on the band in LABELs, the rows
  * on `line-row`, the cells on the datagrid's padding and type, which follow
  * the density.
  *
@@ -196,12 +196,13 @@ export class NaifCellDef {
   styles: [
     NAIF_TABLE_STYLES,
     `
-      /* A list of data on a sheet in the frame (spec §6, §12). */
+      /* A list of data on a sheet, lifted by its shadow (spec §6, §12, K-80). */
       .naif-table {
         position: relative;
         display: block;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }

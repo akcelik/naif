@@ -23,8 +23,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Kutu</b>1 px <code>line-frame</code>, <code>surface-sheet</code>, köşe 0; durum 6 px
-          nokta
+          <b>Kutu</b>çizgisiz, <code>sheet-shadow</code> (K-80), <code>surface-sheet</code>, köşe 0;
+          durum 6 px nokta
         </p>
         <p class="nf-note">
           <b>Zincir</b>2 px mürekkep, ok <code>chevron</code> kalınlığında; canlı: iz
@@ -40,7 +40,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
         </p>
         <p class="nf-note">
           <b>Seçili</b><code>surface-selected</code> + <code>line-selected</code>; komşular
-          <code>line-frame-hover</code>
+          <code>sheet-shadow-hover</code>
         </p>
         <p class="nf-note">
           <b>Dar</b>480 px altında sütunlar alt alta, yollar gider; her kutu nereye gittiğini söyler

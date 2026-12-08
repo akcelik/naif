@@ -38,7 +38,7 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
  *
  * - **Three layouts.** `center` (the default) is one column in the middle
  *   of the ground, `maxWidth` wide, for what is written inside. `split` is
- *   the two sides in one frame, `maxWidth` wide: the product's side on the
+ *   the two sides on one lifted sheet, `maxWidth` wide: the product's side on the
  *   ground, the form (`naifLoginMain`) on a column of sheet at the end.
  *   `full` takes the same two sides to the container's edges, the form
  *   column `mainWidth` px (the width of a small dialog and its margins when
@@ -193,14 +193,16 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
         grid-template-areas: 'side main';
         min-height: 0;
       }
-      /* split: the two sides in one frame, in the middle of the page. */
+      /* split: the two sides lifted together by one shadow, in the middle
+         of the page (K-80). */
       .naif-login--split > .naif-login__frame {
         align-self: center;
         justify-self: center;
         box-sizing: border-box;
         width: calc(100% - 32px);
         margin-block: 32px;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
       }
 
       .naif-login__side {
@@ -315,6 +317,7 @@ export type NaifLoginLayout = 'center' | 'split' | 'full';
           width: 100%;
           margin-block: 0;
           border: 0;
+          box-shadow: none;
         }
         .naif-login__side,
         .naif-login--split .naif-login__side {

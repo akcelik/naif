@@ -126,8 +126,8 @@ export function naifComputeDiff(before: string, after: string): NaifDiffRow[] {
  *   <naif-diff [before]="running" [after]="draft" title="vm-template.yaml" language="yaml" />
  *   <naif-diff [before]="running" [after]="draft" mode="split" beforeLabel="Running" afterLabel="Draft" />
  *
- * It is the code box (K-45) with two texts: mono on the ground's tone in the
- * frame, a band head with the name, the language, the counts and a copy of
+ * It is the code box (K-45) with two texts: mono on the ground's tone,
+ * lifted by its shadow (K-80), a band head with the name, the language, the counts and a copy of
  * the new text. A line is told by its sign as well as its tone, so it reads
  * without colour: an added line on the accent's faint plate — the new value,
  * waiting, as "not applied" is (§13); a removed line on the faint tone of
@@ -257,11 +257,12 @@ export function naifComputeDiff(before: string, after: string): NaifDiffRow[] {
   },
   styles: [
     `
-      /* The code box (K-45): the ground's tone in the frame. */
+      /* The code box (K-45): the ground's tone, lifted by its shadow (K-80). */
       .naif-diff {
         display: block;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-ground);
         color: var(--nf-text-primary);
       }

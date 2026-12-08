@@ -605,11 +605,12 @@ function elevenFortySix(): Date {
         font: var(--nf-type-name);
       }
       .sheet {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       /* In its scroll region the sheet keeps the table's narrowest width,
-         so the frame goes with the table. */
+         so its edge and shadow go with the table. */
       .figure-scroll > .sheet {
         min-width: min-content;
       }

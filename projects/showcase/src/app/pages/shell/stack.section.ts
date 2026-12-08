@@ -14,14 +14,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <div class="component__label nf-cetvel" lang="en">§13 · Stack</div>
       <h2 id="stack-h" class="component__title">Yığın</h2>
       <p class="component__lead">
-        Birkaç ad ve değer, kendi çerçevesinde: bir konağın üç bilgisi, bir sertifikanın tarihleri.
+        Birkaç ad ve değer, kendi kâğıdında: bir konağın üç bilgisi, bir sertifikanın tarihleri.
         Gerçek bir tanım listesidir; satırları kenardan kenara en soluk çizgiyle ayrılır. Kopyalama,
         düzenleme ve durumları olan uzun bir liste özellik sayfasıdır (property sheet); yığın onun
         sade küçük kardeşidir.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Yüzey</b><code>surface-sheet</code>, dört yanda <code>line-frame</code>; satır arası
+          <b>Yüzey</b><code>surface-sheet</code>, çizgisiz, <code>sheet-shadow</code> (K-80); satır
+          arası
           <code>line-row</code>
         </p>
         <p class="nf-note">

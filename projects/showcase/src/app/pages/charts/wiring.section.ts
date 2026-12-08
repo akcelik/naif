@@ -100,7 +100,8 @@ const LINKS: NaifWiringLink[] = [
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Cihaz</b>1 px <code>line-frame</code>; baş <code>surface-band</code>, ad 13/500
+          <b>Cihaz</b>çizgisiz, <code>sheet-shadow</code> (K-80); baş <code>surface-band</code>, ad
+          13/500
         </p>
         <p class="nf-note">
           <b>Port</b>12.5; nokta 6 px durum renginde; okuma 12 <code>text-tertiary</code>

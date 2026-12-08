@@ -43,14 +43,15 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <h2 id="card-h" class="component__title">Kart</h2>
       <p class="component__lead">
         Sayfanın bir parçasını taşıyan yüzey: bir ayar, bir özet, bir form. Başında bir band,
-        ortasında gövde, sonunda eylemlerin durduğu bir alt band. Dört yandan çerçeveli bir
-        sheet'tir; gölgesi, köşesi yoktur. Durum başlıktaki noktadır, kritik durum başlığı
-        tehlikenin soluk plakasına oturtur; renkli bir ray yoktur. Başka bir nesneyi temsil eden
-        kart nesne kartıdır.
+        ortasında gövde, sonunda eylemlerin durduğu bir alt band. Çevresine çizgi çekilmeyen,
+        zeminden gölgesiyle kalkan bir sheet'tir; köşesi yoktur. Durum başlıktaki noktadır, kritik
+        durum başlığı tehlikenin soluk plakasına oturtur; renkli bir ray yoktur. Başka bir nesneyi
+        temsil eden kart nesne kartıdır.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Yüzey</b><code>surface-sheet</code>, dört yanda 1 px <code>line-frame</code>
+          <b>Yüzey</b><code>surface-sheet</code>, çizgisiz; zeminden <code>sheet-shadow</code> ile
+          kalkar (K-80)
         </p>
         <p class="nf-note">
           <b>Başlık</b><code>surface-band</code>, en az 40 px (sık 32), altında
@@ -66,8 +67,8 @@ import { SECTION_STYLES } from '../../ui/section.css';
           durur ve söz yine söylenir; durum kaybolmaz
         </p>
         <p class="nf-note">
-          <b>Seçili · etkileşimli</b>çift mürekkep çizgi; hover'da çerçeve
-          <code>line-frame-hover</code>, yerinden oynamaz
+          <b>Seçili · etkileşimli</b>çift mürekkep çizgi; hover'da gölge derinleşir,
+          <code>sheet-shadow-hover</code>; kart yerinden oynamaz
         </p>
         <p class="nf-note">
           <b>Katlanır</b>ağacın dönen oku, 140 ms; Enter ve Space; başlığın tamamı isteğe bağlı
@@ -175,14 +176,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <app-api-table
         of="NaifCard"
         [rows]="[
-          ['naif-card', 'component', '—', 'Sheet: surface-sheet + line-frame'],
+          ['naif-card', 'component', '—', 'Sheet: surface-sheet + sheet-shadow, çizgisiz'],
           [
             'status',
             'neutral | accent | success | warning | critical',
             'neutral',
             'Başlıkta nokta; kritikte plaka',
           ],
-          ['interactive', 'boolean', 'false', 'Hover’da çerçeve koyulaşır; cursor'],
+          ['interactive', 'boolean', 'false', 'Hover’da gölge derinleşir; cursor'],
           ['selected', 'boolean', 'false', 'Çift mürekkep çizgi'],
           ['dense', 'boolean', 'false', 'Sık iç boşluk, 32 px band'],
           ['fill', 'boolean', 'false', 'Hücre boyu; alt band dipte'],

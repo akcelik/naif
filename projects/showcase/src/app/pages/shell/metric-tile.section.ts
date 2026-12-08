@@ -16,14 +16,14 @@ import { SECTION_STYLES } from '../../ui/section.css';
       <p class="component__lead">
         Tek bir ölçü, kendi kâğıdında: bir LABEL, değer ve birimi, değişim, bir ölçer, bir açıklama,
         bir eğilim çizgisi. Sayfanın ölçü sırası stat strip'tir; kutu, bir panonun tek başına
-        koyduğu ya da bir sayfaya bağladığı ölçüdür. Kart gibi dört yandan çerçevelidir ve kartın
-        kuralını taşır: dert çerçeveye dokunmaz, durumu değerin rengi söyler. UIStruct'ın renkli
-        kenar şeridi çizilmez.
+        koyduğu ya da bir sayfaya bağladığı ölçüdür. Kart gibi çevresine çizgi çekilmez, zeminden
+        gölgesiyle kalkar ve kartın kuralını taşır: dert kenara dokunmaz, durumu değerin rengi
+        söyler. UIStruct'ın renkli kenar şeridi çizilmez.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Kutu</b><code>surface-sheet</code>, 1 px <code>line-frame</code>; iç boşluk 16 18 18,
-          sm’de 8 12; aralık 3
+          <b>Kutu</b><code>surface-sheet</code>, çizgisiz, <code>sheet-shadow</code> (K-80); iç
+          boşluk 16 18 18, sm’de 8 12; aralık 3
         </p>
         <p class="nf-note">
           <b>Yazı</b>LABEL; değer 22/600 (<code>type-value</code>), sm’de 18; birim ayrı span, 400
@@ -34,7 +34,7 @@ import { SECTION_STYLES } from '../../ui/section.css';
           yok <code>text-tertiary</code>; sözü ekran okuyucuya
         </p>
         <p class="nf-note">
-          <b>Hedef</b>href ya da interactive: bütün kutu tek hedef; hover çerçeveyi koyulaştırır,
+          <b>Hedef</b>href ya da interactive: bütün kutu tek hedef; hover gölgeyi derinleştirir,
           odak hâledir; pressed seçili kartın çift çizgisi
         </p>
         <p class="nf-note">

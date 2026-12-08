@@ -56,7 +56,7 @@ let nextTransfer = 0;
  * everything. An id in `assigned` that `items` does not know stays in the
  * assigned list under its id: data never disappears silently.
  *
- * Each side is a sheet in the frame (spec §6): its name and count on the
+ * Each side is a sheet lifted by its shadow (spec §6, K-80): its name and count on the
  * band, the search under it, the items on `line-row`; a picked item takes the
  * selected tone, as a datagrid row does. The moves are neutral buttons;
  * with nothing picked they stay and say why (`disabledReason`), so the focus
@@ -204,13 +204,14 @@ let nextTransfer = 0;
         align-items: stretch;
         gap: 12px;
       }
-      /* A side: a list of data on a sheet in the frame (spec §6). */
+      /* A side: a list of data on a sheet, lifted by its shadow (spec §6, K-80). */
       .naif-transfer__side {
         display: flex;
         flex: 1 1 0;
         flex-direction: column;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }

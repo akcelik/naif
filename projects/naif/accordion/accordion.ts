@@ -231,9 +231,10 @@ export class NaifAccordionPanelMeta {}
         padding-inline-start: 24px;
       }
 
-      /* ── Boxed, on its own: a framed row on the sheet ─────────────── */
+      /* ── Boxed, on its own: a row lifted by the sheet's shadow (K-80) ── */
       .naif-accordion-panel--boxed {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
       }
       .naif-accordion-panel--boxed > .naif-accordion-panel__head {
@@ -405,6 +406,9 @@ export class NaifAccordionPanelMeta {}
           ) {
           outline: 1px solid CanvasText;
           outline-offset: -1px;
+        }
+        .naif-accordion-panel--boxed {
+          border-color: CanvasText;
         }
       }
     `,

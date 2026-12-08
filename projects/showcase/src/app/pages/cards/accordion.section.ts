@@ -70,8 +70,8 @@ X-Signature: sha256=6f1c0e2a9b…
           odak içe dönük hâle (K-14)
         </p>
         <p class="nf-note">
-          <b>Tek başına</b><code>boxed</code>: dört yanda <code>line-frame</code>, sheet zemini,
-          satır yığınınki; <code>quiet</code>: metinde kıvrım
+          <b>Tek başına</b><code>boxed</code>: çizgisiz, <code>sheet-shadow</code> ile kalkar, sheet
+          zemini, satır yığınınki; <code>quiet</code>: metinde kıvrım
         </p>
         <p class="nf-note">
           <b>Yan</b>durumun noktası (sözü ekran okuyucuya), başlığın yanındaki rozet ya da buton,
@@ -215,8 +215,8 @@ X-Signature: sha256=6f1c0e2a9b…
 
       <app-demo
         letter="D"
-        heading="Tek başına, çerçeveli; durumuyla"
-        description="Bir yığında olmayan panel çerçeveli bir satırdır (boxed, varsayılan): bir denetimin sonucu gibi. Durum başlığın yanında bir noktadır, sözünü ekran okuyucu okur; butonun dışında durur ve onu tanımlar; renkli bir ray yoktur."
+        heading="Tek başına, gölgeli; durumuyla"
+        description="Bir yığında olmayan panel zeminden gölgesiyle kalkan bir satırdır (boxed, varsayılan): bir denetimin sonucu gibi. Durum başlığın yanında bir noktadır, sözünü ekran okuyucu okur; butonun dışında durur ve onu tanımlar; renkli bir ray yoktur."
       >
         <ng-template>
           <div class="page stack">
@@ -241,7 +241,12 @@ X-Signature: sha256=6f1c0e2a9b…
           ['naif-accordion-panel', 'component', '—', 'Katlanan başlık; yığında bir satır'],
           ['title', 'string', '—', 'Başlık: butonun adı'],
           ['level', '2 … 6', '3', 'Başlığın düzeyi'],
-          ['variant', 'boxed | quiet', 'boxed', 'Tek başına: çerçeveli satır ya da metinde kıvrım'],
+          [
+            'variant',
+            'boxed | quiet',
+            'boxed',
+            'Tek başına: gölgeyle kalkan satır ya da metinde kıvrım',
+          ],
           ['status', 'NaifStatus', 'neutral', 'Başlığın yanında nokta; sözü ekran okuyucuya'],
           ['expanded', 'boolean (model)', 'false', 'Açık; iki yönlü'],
           ['toggle()', 'method', '—', 'Açar ya da kapatır'],

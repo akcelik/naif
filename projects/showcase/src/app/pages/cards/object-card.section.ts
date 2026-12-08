@@ -93,12 +93,13 @@ interface Compact {
       <h2 id="object-card-h" class="component__title">Nesne kartı</h2>
       <p class="component__lead">
         Kart başka bir nesneyi temsil eder ve onu her nesne gibi aynı sırayla tanıtır: kimlik,
-        ölçüler, bağlam, eylemler. Kartları birbirinden ayıran süs değildir; sabit düzen, dört yanlı
-        çerçeve ve aralarındaki on altı piksellik havadır, ortak kenar hiç yoktur. Hâl çerçevede
-        taşınır: imleç çerçeveyi koyulaştırır, seçim ikinci bir mürekkep çizgisi çeker, klavye
-        yumuşak bir hâle bırakır; içerik yerinden oynamaz. Sorunlu nesnenin çerçevesi değişmez; onu
-        durum noktası ve ölçünün rengi söyler. İçinde buton yoksa kartın tamamı bir bağlantıdır;
-        eylemi varsa kart bir article olur ve yalnız adı bağlantıdır.
+        ölçüler, bağlam, eylemler. Kartları birbirinden ayıran süs değildir; sabit düzen, her kartı
+        zeminden kaldıran gölge ve aralarındaki on altı piksellik havadır, ortak kenar hiç yoktur;
+        etraflarına çizgi çekilmez. Hâl kartın kenarında taşınır: imleç gölgeyi derinleştirir, seçim
+        bir mürekkep çizgisi çeker, klavye yumuşak bir hâle bırakır; içerik yerinden oynamaz.
+        Sorunlu nesnenin kenarı değişmez; onu durum noktası ve ölçünün rengi söyler. İçinde buton
+        yoksa kartın tamamı bir bağlantıdır; eylemi varsa kart bir article olur ve yalnız adı
+        bağlantıdır.
       </p>
       <div class="component__notes">
         <p class="nf-note">
@@ -118,7 +119,11 @@ interface Compact {
           yan yana kartlarda aynı hizada
         </p>
         <p class="nf-note">
-          <b>Hâller</b>hover <code>line-frame-hover</code> + ad altı çizgisi (4 px); seçili
+          <b>Yüzey</b><code>surface-sheet</code>, çizgisiz; zeminden <code>sheet-shadow</code> ile
+          kalkar (K-80)
+        </p>
+        <p class="nf-note">
+          <b>Hâller</b>hover <code>sheet-shadow-hover</code> + ad altı çizgisi (4 px); seçili
           <code>text-primary</code> çift çizgi, ikincisi 3 px dışarıda; odak
           <code>focus-halo</code> (K-14)
         </p>
@@ -285,7 +290,7 @@ interface Compact {
       <app-demo
         letter="B"
         heading="Hâller"
-        description="Dinlenen, imlecin altındaki, seçili, klavyenin odakladığı, sorunlu ve eski veriyle çizilen kart. Hâl çerçevededir; hiçbir hâlde içerik yerinden oynamaz. Sorunlu nesnenin çerçevesi aynı kalır: noktası ve rengi söyler. Eski veri asla sağlıklı görünmez: kesik halka, gri değer, as of saati; bağlamdaki meter de grileşir, eşiği aşsa da amber olmaz. Hover ve odak burada data-naif-state ile sabitlendi."
+        description="Dinlenen, imlecin altındaki, seçili, klavyenin odakladığı, sorunlu ve eski veriyle çizilen kart. Hâl kartın kenarındadır; hiçbir hâlde içerik yerinden oynamaz. Sorunlu nesnenin kenarı aynı kalır: noktası ve rengi söyler. Eski veri asla sağlıklı görünmez: kesik halka, gri değer, as of saati; bağlamdaki meter de grileşir, eşiği aşsa da amber olmaz. Hover ve odak burada data-naif-state ile sabitlendi."
       >
         <ng-template>
           <naif-card-grid class="states">
@@ -362,7 +367,7 @@ interface Compact {
             'naif-object-card',
             'component',
             '—',
-            'Kimlik, ölçüler, bağlam, eylemler; line-frame çerçeve',
+            'Kimlik, ölçüler, bağlam, eylemler; çizgisiz, sheet-shadow',
           ],
           [
             'kind',
@@ -568,7 +573,7 @@ export class ObjectCardSection {
     },
     {
       key: 'trouble',
-      label: 'Sorunlu · çerçeve aynı',
+      label: 'Sorunlu · kenar aynı',
       name: 'DC2.TnD.CL.01',
       context: 'DC2',
       status: 'critical',

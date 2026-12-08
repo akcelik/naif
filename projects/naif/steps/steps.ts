@@ -304,6 +304,11 @@ export class NaifStepAction {}
         outline: 1px solid transparent;
         box-shadow: var(--nf-focus-halo);
       }
+      /* A card keeps its shadow under the halo. */
+      .naif-steps--cards
+        .naif-steps__step.naif-step:is(:focus-visible, [data-naif-state~='focus']) {
+        box-shadow: var(--nf-focus-halo), var(--nf-sheet-shadow);
+      }
       /* A joined step's halo leaves the rule before it out: it rounds the
          step, not the way to it. */
       .naif-steps--joined
@@ -461,7 +466,8 @@ export class NaifStepAction {}
         align-content: start;
         row-gap: 4px;
         padding: 16px var(--nf-card-pad-x);
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
       }
       .naif-steps--cards .naif-steps__label {

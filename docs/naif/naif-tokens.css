@@ -176,6 +176,8 @@
   --nf-overlay-mat: 6px;
   --nf-overlay-offset: 6px;
   --nf-overlay-shadow: 0 0 0 1px var(--nf-overlay-shadow-color), 0 1px 3px var(--nf-overlay-shadow-color), 0 8px 24px var(--nf-overlay-shadow-color);
+  --nf-sheet-shadow: 0 1px 2px var(--nf-overlay-shadow-color), 0 2px 8px var(--nf-overlay-shadow-color);
+  --nf-sheet-shadow-hover: 0 1px 3px var(--nf-overlay-shadow-color), 0 8px 24px var(--nf-overlay-shadow-color);
   --nf-z-popover: 1000;
   --nf-z-dialog: 1100;
   --nf-z-toast: 1200;

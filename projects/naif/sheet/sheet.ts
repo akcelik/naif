@@ -26,7 +26,8 @@ export class NaifSheetActions {}
 
 /**
  * A row of a sheet (spec §6): it runs edge to edge, parted from the next by
- * `line-row`, the faintest line; the last row has none, the frame closes it.
+ * `line-row`, the faintest line; the last row has none, the sheet's edge
+ * closes it.
  * 44px at least, 16px in from the sides.
  *
  *   <ul class="…"> <li naifSheetRow>…</li> </ul>
@@ -52,8 +53,8 @@ export class NaifSheetFooter {}
 
 /**
  * A sheet: the data surface (spec §2, §6). Another object, or a list of
- * data, rises off the ground onto it: `surface-sheet` inside a 1px
- * `line-frame` on all four sides. A band head names the group — LABEL in
+ * data, rises off the ground onto it: `surface-sheet`, lifted by
+ * `sheet-shadow` with no line round it (K-80). A band head names the group — LABEL in
  * `text-primary`, a real heading — with its actions at the right; a band
  * footer may close it. The rows inside run edge to edge on `line-row`.
  *
@@ -116,13 +117,15 @@ export class NaifSheetFooter {}
   host: { class: 'naif-sheet', '[attr.title]': 'null' },
   styles: [
     `
-      /* The data surface: one tone off the ground, closed on four sides by
-         the frame (spec §6). */
+      /* The data surface: one tone off the ground, lifted by its shadow; no
+         line round it (spec §6, K-80). The border stays, transparent, for
+         forced colours. */
       .naif-sheet {
         display: flex;
         flex-direction: column;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }
@@ -202,8 +205,8 @@ export class NaifSheetFooter {}
         color: var(--nf-text-tertiary);
       }
 
-      /* Forced colours keep the frame and the band's lines in the text
-         colour; the band's tone is gone, its line still parts it. */
+      /* Forced colours draw the edge the shadow made and keep the band's
+         lines, in the text colour; the band's tone is gone, its line still parts it. */
       @media (forced-colors: active) {
         .naif-sheet,
         .naif-sheet__band,

@@ -60,10 +60,10 @@
   --warning-bg: transparent;
   --critical-bg: var(--nf-fill-critical-quiet);
 
-  /* No shadow on the page. A layer is lifted off it by the one soft
-     shadow Naif draws, the overlay's (K-76, K-79). */
-  --sh: none;
-  --shadow-rest: none;
+  /* An object at rest is lifted off the page by the sheet's shadow, with
+     no line round it (K-80); a layer by the overlay's (K-76, K-79). */
+  --sh: var(--nf-sheet-shadow);
+  --shadow-rest: var(--nf-sheet-shadow);
   --shh: var(--nf-overlay-shadow);
   --shadow-elevated: var(--nf-overlay-shadow);
   --shadow-floating: var(--nf-overlay-shadow);

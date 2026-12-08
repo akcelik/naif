@@ -213,7 +213,7 @@ let nextGrid = 0;
 
 /**
  * The datagrid (spec §12, UIStruct `strct-datagrid`, K-61): a list of data
- * on a sheet — `surface-sheet` inside a `line-frame` — in five layers, top to
+ * on a sheet — `surface-sheet` lifted by `sheet-shadow` — in five layers, top to
  * bottom: the toolbar, the selection band (only with a selection), the header
  * on the band, the rows on `line-row`, the footer band with the pages.
  * UIStruct's inputs, outputs, slots and methods, drawn the Naif way:
@@ -1429,7 +1429,7 @@ let nextGrid = 0;
     NAIF_TABLE_STYLES,
     `
       /* A list of data rises off the ground onto a sheet: surface-sheet,
-         closed on four sides by the frame (spec §6, §12). */
+         lifted by its shadow, no line round it (spec §6, §12, K-80). */
       /* Its held head and columns stack inside it, never over what lies on
          the page: a drawer's scrim, a header (K-70). Its menus and pickers
          are in the top layer. */
@@ -1438,12 +1438,14 @@ let nextGrid = 0;
         display: flex;
         flex-direction: column;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }
       .naif-datagrid--frameless {
         border: 0;
+        box-shadow: none;
       }
 
       /* 1. The toolbar: search, the scopes, the slots; tools at the end. */

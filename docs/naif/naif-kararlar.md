@@ -1692,3 +1692,27 @@ Kullanıcı modal, sihirbaz ve katman olarak açılan öbür bileşenlerin kalı
   - katman stilinin testi: gölge `var(--nf-overlay-shadow)`, mat yok, zorlanmış renklerde 1 px kenar;
   - kütüphanenin bütün testleri;
   - açık ve koyu temada dialog içindeki sihirbaz ve katmanlar sayfası; vitrin `npm run verify`.
+
+**K-80 — Sınır yok, gölge var: nesneler sayfadan gölgeyle kalkar.** (Kullanıcının kararı. K-79'u katmanlardan sayfadaki nesnelere genişletir; spec §6'nın "dört yanda line-frame" kuralını ve CLAUDE.md'deki çizgi görevlerinden `line-frame`'in nesne kapatma görevini değiştirir)
+Kullanıcı modal, sihirbaz ve kart nesnelerinde kenar istemedi, yerine gölge istedi; genel ilkeyi de şöyle koydu: "sınırlarımız olmasın, herkese açık olalım, ama gölgemiz olsun."
+- **Gölge:**
+  - Sayfanın üstünde duran ve önceden dört yandan `line-frame` ile kapanan her nesne artık kenarsızdır ve yeni `--nf-sheet-shadow` tokenıyla kalkar. Bunlar: sheet, datagrid, tablo, ağaç paneli, çerçeveli ağaç (`framed`), kart, nesne kartı, ölçü kutusu (metric-tile), sayfa kipindeki sihirbaz, hero, yığın (stack), kutulu akordeon paneli, kart dizilişli adımlar, transfer'in iki yanı, kod kutusu, diff, günlük görüntüleyici, grafik çerçevesi, görüntü çerçevesi, giriş sayfasının `split` çerçevesi, akış ve kablolama düğümleri, durum bileşeninin hata kodu kutusu.
+  - Gölge katmanınkinden yumuşaktır: `0 1px 2px` ve `0 2px 8px`, rengi katmanın gölge rengi (`--nf-overlay-shadow-color`). Katmanın 1 px'lik bulanıksız halkası yoktur; nesne sayfada durur, üstte açılmaz. Böylece katman ile nesne yine ayrılır: katman daha yüksektedir.
+  - Tıklanan nesnelerde (kart, nesne kartı, ölçü kutusu, tıklanan görüntü çerçevesi, akışın vurgulu kutusu) hover çizgiyi koyulaştırmaz, gölgeyi büyütür: `--nf-sheet-shadow-hover` (`0 1px 3px`, `0 8px 24px`). Geçişi yoktur; hareket kuralı değişmedi.
+  - Odak hâlesi gölgenin üstüne eklenir: `var(--nf-focus-halo), var(--nf-sheet-shadow)`. Nesne odaktayken gölgesini kaybetmez.
+  - `frameless` / `flush` kipleri (başka bir nesnenin içine yerleşen datagrid ve grafik) ve dar ekranda kenara yayılan giriş sayfası gölgesizdir.
+  - UIStruct'ın dinlenme gölgesi (`--sh`, `--shadow-rest`) artık bu gölgedir; kendi kartlarına bununla gölge veren uygulama Naif'in gölgesini alır.
+- **Kenar:** 1 px'lik kenar yerinde kalır ama saydamdır. Ölçüler değişmez ve zorlanmış renklerde kenar `CanvasText` olarak geri gelir.
+- **Çizgili kalanlar** (bunlar nesneyi kapatan sınır değildir):
+  - bir sheet'in içindeki band ve alt band çizgileri, satır çizgileri (`line-row`), bölücüler (`line-divider`);
+  - kabuğun bölge dikişleri (çubuk, ray, gezgin, görev çubuğu, ayırıcı çizgisi) ve durum şeridinin üst/alt çizgileri;
+  - seçimin mürekkep çizgisi (bir durum işaretidir);
+  - klavye tuşu (kbd), renk seçicinin örnek kareleri, glif kareleri (glif, hero'nun ikon karesi, avatar kutusu): bunlar bir nesne değil, işarettir;
+  - grafiklerin taban çizgisi.
+- **Tokenlar:** `--nf-sheet-shadow` ve `--nf-sheet-shadow-hover` eklendi (`semantic.overlay`). `--nf-line-frame` silinmedi: band çizgileri, dikişler ve işaretler onu okumaya devam eder. Kendi stillerinde onunla kenar çizen uygulama bozulmaz.
+- **Stil denetimi:** `box-shadow` için izinli tokenlara `sheet-shadow` ve `sheet-shadow-hover` eklendi. Bir token artık virgüllü bir listenin bir katmanı olarak da yazılabilir (odak hâlesi + gölge için).
+- **Görünüş:** sayfadaki her nesnenin kenarı; tıklanan nesnelerin hover'ı; odaktaki kartın hâlesi.
+- **Denendi:**
+  - kart, ölçü kutusu, sheet ve datagrid stillerinin testi: kenar saydam, gölge `var(--nf-sheet-shadow)`, `frameless` gölgesiz;
+  - kütüphanenin bütün testleri;
+  - açık ve koyu temada kartlar, datagrid ve kabuk sayfaları; vitrin `npm run verify`.

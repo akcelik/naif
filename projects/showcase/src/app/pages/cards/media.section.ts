@@ -22,7 +22,8 @@ import { ForceState } from '../shell/tabs.section';
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Çerçeve</b><code>surface-ground</code>, 1 px <code>line-frame</code>; oran CSS
+          <b>Yüzey</b><code>surface-ground</code>, çizgisiz, <code>sheet-shadow</code> (K-80); oran
+          CSS
           <code>aspect-ratio</code>
         </p>
         <p class="nf-note">
@@ -30,8 +31,8 @@ import { ForceState } from '../shell/tabs.section';
           zemini; error <code>status-critical</code>
         </p>
         <p class="nf-note">
-          <b>interactive</b>çerçevenin tamamı bir buton; hover çizgiyi koyulaştırır, odak hâle
-          (K-10)
+          <b>interactive</b>çerçevenin tamamı bir buton; hover gölgeyi derinleştirir
+          (<code>sheet-shadow-hover</code>), odak hâle (K-10)
         </p>
         <p class="nf-note"><b>Kaynak</b>spec §19; K-10, K-54</p>
       </div>

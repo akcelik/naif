@@ -209,7 +209,7 @@ const byId = (r: { id: string }) => r.id;
       <p class="component__lead">
         Veri her zaman orada değildir. Henüz gelmemiştir, hiç yoktur, aranan bulunmamıştır, yarısı
         gelmiştir, hiç gelmemiştir, eskimiştir, görmeye yetkiniz yoktur ya da nesne artık yoktur.
-        Naif bu dokuz hâli tek bir bileşenle ve içeriğin kendi yerinde söyler: sheet'in çerçevesi,
+        Naif bu dokuz hâli tek bir bileşenle ve içeriğin kendi yerinde söyler: sheet'in kendisi,
         bandı ve tablonun başlık satırı yerinde kalır, kullanıcı nerede olduğunu hiç kaybetmez.
         <code>variant</code> UIStruct'ın beş hâlini (empty, denied, error, notfound, loading) ve
         Naif'in dördünü (no-match, refreshing, partial, stale) alır. Dönen çark, iskelet ve resim
@@ -246,8 +246,8 @@ const byId = (r: { id: string }) => r.id;
         </p>
         <p class="nf-note">
           <b>Hata</b>24 · 6 px nokta ve başlık <code>status-critical</code> · cümle en fazla 72ch ·
-          kod kutusu <code>type-mono</code>, <code>surface-ground</code>, 1 px
-          <code>line-frame</code>, 8 10, tek satır: yığın izi kesilir · Retry + Copy details
+          kod kutusu <code>type-mono</code>, <code>surface-ground</code>, çizgisiz
+          <code>sheet-shadow</code>, 8 10, tek satır: yığın izi kesilir · Retry + Copy details
         </p>
         <p class="nf-note">
           <b>Retry</b>yalnız <code>retryable</code> ve sayfa <code>(retry)</code>'ı dinlerken

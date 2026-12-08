@@ -41,7 +41,7 @@ let next = 0;
  *     <button naif-button naifHeroActions size="sm">Switch over</button>
  *   </naif-hero>
  *
- * - A sheet on the page, closed on four sides (`line-frame`), 18 px in. Not
+ * - A sheet on the page, lifted by its shadow (K-80), 18 px in. Not
  *   an alert (that is `naif-alert`, the state component or a toast).
  * - The state is the icon's: its glyph tile, 1 px frame, the icon in the
  *   state's colour. `critical` lays the hero on the danger's quiet plate
@@ -92,7 +92,8 @@ let next = 0;
         align-items: flex-start;
         gap: 12px 16px;
         padding: 18px var(--nf-card-pad-x);
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }

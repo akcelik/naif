@@ -278,8 +278,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
         padding: 16px 0;
       }
       .plain-sheet {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       code {
         font: var(--nf-type-mono);

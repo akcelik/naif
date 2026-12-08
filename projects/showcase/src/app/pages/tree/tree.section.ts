@@ -579,8 +579,8 @@ if (d &gt; 0)
           [
             'flush',
             'boolean',
-            'çerçevesiz',
-            'false: line-frame çerçeve. framed UIStruct adı, ters',
+            'gölgesiz',
+            'false: sheet, sheet-shadow ile kalkar (K-80). framed UIStruct adı, ters',
           ],
           ['maxHeight', 'number | null', 'null', 'En çok bu kadar uzar, px; içinde kayar'],
           [
@@ -766,7 +766,7 @@ if (d &gt; 0)
             'naif-tree-panel',
             'component',
             '—',
-            'Sheet + line-frame; band, filtre, ağaç, alt bant. Kabuk dışında',
+            'Sheet + sheet-shadow, çizgisiz; band, filtre, ağaç, alt bant. Kabuk dışında',
           ],
           ['title / summary / total', 'string', '—', 'Bant LABEL’ı; alt bant sözü ve mono sayı'],
           ['nav[naif-shell-nav]', 'component', '—', 'Kabuktaki aynı panel; ağaç içine konur'],
@@ -853,8 +853,9 @@ if (d &gt; 0)
         flex: none;
         width: 340px;
         max-width: 100%;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       .callouts {
         margin: 0;

@@ -260,7 +260,8 @@ const nameOf = (r: Vm) => r.name;
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Kâğıt</b><code>surface-sheet</code>, dört yanda <code>line-frame</code>
+          <b>Kâğıt</b><code>surface-sheet</code>, çizgisiz; zeminden <code>sheet-shadow</code> ile
+          kalkar (K-80)
         </p>
         <p class="nf-note">
           <b>Araç çubuğu</b>iç boşluk 12 16, altında <code>line-row</code>; arama 260 px, sayaçlı
@@ -1121,7 +1122,7 @@ const nameOf = (r: Vm) => r.name;
             'table',
             'grid: satır odak alır: ↑ ↓ Home End, Enter, Space seçer',
           ],
-          ['flush', 'boolean', 'false', 'Başka bir kâğıdın içinde çerçevesiz'],
+          ['flush', 'boolean', 'false', 'Başka bir kâğıdın içinde gölgesiz, kenarsız'],
           [
             'toCSV() / toXLSX() / downloadCSV() / downloadXLSX()',
             'string / Uint8Array / void',

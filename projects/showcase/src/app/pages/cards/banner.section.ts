@@ -44,14 +44,14 @@ import { ForceState } from '../shell/tabs.section';
       <p class="component__lead">
         Bir sayfanın hükmü tek yerde: "Yüksek erişilebilirlik açık", "Bütün sunucular eşit",
         "Yedekleme başarısız". Kutusunda bir ikon, bir başlık, bir iki cümle; sonda ona ait olan ve
-        yapılabilecek olan. Sayfanın üstünde dört yandan kapanan bir sheet'tir, uyarı değildir.
-        Durum ikonundadır: şekli ve rengiyle. Kritik hüküm tehlikenin soluk plakasına oturur; öteki
-        durumlar için renkli bir plaka ya da ray yoktur.
+        yapılabilecek olan. Sayfanın üstünde zeminden gölgesiyle kalkan bir sheet'tir, uyarı
+        değildir. Durum ikonundadır: şekli ve rengiyle. Kritik hüküm tehlikenin soluk plakasına
+        oturur; öteki durumlar için renkli bir plaka ya da ray yoktur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Yüzey</b><code>surface-sheet</code>, 1 px <code>line-frame</code>, 18 px içeriden;
-          kritikte <code>fill-critical-quiet</code>
+          <b>Yüzey</b><code>surface-sheet</code>, çizgisiz, <code>sheet-shadow</code> (K-80), 18 px
+          içeriden; kritikte <code>fill-critical-quiet</code>
         </p>
         <p class="nf-note">
           <b>İkon</b>48 px glif kutusu, 1 px çerçeve; ikon durumun renginde. accent bilgi gibi
@@ -331,8 +331,9 @@ import { ForceState } from '../shell/tabs.section';
         gap: 8px;
         min-height: 240px;
         padding: 16px var(--nf-card-pad-x);
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
+        box-shadow: var(--nf-sheet-shadow);
       }
       .prose {
         margin: 0;

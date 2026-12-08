@@ -64,14 +64,15 @@ spec:
       <h2 id="diff-h" class="component__title">Fark</h2>
       <p class="component__lead">
         Bir metnin iki sürümü, satır satır: onay bekleyen bir değişiklik, çalışana karşı bir
-        yapılandırma. Kod kutusudur, iki metinle: çerçevede zeminin tonu, şeritte ad, dil, sayılar
-        ve yeni metnin kopyası. Eklenen satır accent'in soluk plakasında durur, uygulanmamış yeni
-        değer gibi; çıkan satır, bir şey götüren tehlikenin soluk tonunda. Satır işaretiyle de
+        yapılandırma. Kod kutusudur, iki metinle: gölgesiyle kalkan zeminin tonu, şeritte ad, dil,
+        sayılar ve yeni metnin kopyası. Eklenen satır accent'in soluk plakasında durur, uygulanmamış
+        yeni değer gibi; çıkan satır, bir şey götüren tehlikenin soluk tonunda. Satır işaretiyle de
         ayrılır, renksiz okunur. Uzun bir değişmeyen bölüm katlanır ve açılır.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Kutu</b><code>surface-ground</code> + <code>line-frame</code>; başlık
+          <b>Kutu</b><code>surface-ground</code> + <code>sheet-shadow</code>, çizgisiz (K-80);
+          başlık
           <code>surface-band</code>
         </p>
         <p class="nf-note"><b>Eklenen</b><code>fill-accent-plate</code>, “+” <code>accent</code></p>
@@ -98,7 +99,7 @@ spec:
       <app-demo
         letter="B"
         heading="Yan yana"
-        description="mode=split: solda çalışan, sağda taslak; çıkan ve eklenen satırlar karşılıklı. Eşi olmayan satırın karşısı şeridin tonundadır. maxHeight: satırlar çerçevenin içinde kayar."
+        description="mode=split: solda çalışan, sağda taslak; çıkan ve eklenen satırlar karşılıklı. Eşi olmayan satırın karşısı şeridin tonundadır. maxHeight: satırlar kutunun içinde kayar."
       >
         <ng-template>
           <naif-diff

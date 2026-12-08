@@ -13,7 +13,7 @@ import { NaifTree } from './tree';
 import { NAIF_TREE_TEXT } from './tree-text';
 
 /**
- * The tree panel (spec §14 "Panel"): a sheet in `line-frame` round a tree,
+ * The tree panel (spec §14 "Panel"): a sheet lifted by its shadow round a tree (K-80),
  * for a tree outside the shell — the shell's navigator
  * (`nav[naif-shell-nav]`) is the same panel, beside the rail. A band head
  * — the view's name as a LABEL, then "reveal selected object" and
@@ -84,13 +84,14 @@ import { NAIF_TREE_TEXT } from './tree-text';
   host: { class: 'naif-tree-panel', '[attr.title]': 'null' },
   styles: [
     `
-      /* A sheet, closed on four sides by the frame. */
+      /* A sheet, lifted by its shadow; no line round it (K-80). */
       .naif-tree-panel {
         display: flex;
         flex-direction: column;
         min-width: 0;
         min-height: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
       }

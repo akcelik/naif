@@ -134,8 +134,9 @@ export class NaifObjectCardActions {}
 /**
  * The object card (spec §11): another object, introduced as every object
  * is — identity, measures, context, actions, top to bottom, in that order
- * always. A sheet inside a `line-frame` on four sides; cards never share an
- * edge (`naif-card-grid` keeps 16px of air between them).
+ * always. A sheet with no frame, set off by the sheet's shadow (K-80);
+ * cards never share an edge (`naif-card-grid` keeps 16px of air between
+ * them).
  *
  *   <naif-object-card kind="host" name="HV-DC2-N03" context="DC2.TnD.CL.01"
  *                   status="success" statusText="Up" href="/hosts/hv-dc2-n03">
@@ -287,7 +288,7 @@ export class NaifObjectCardActions {}
         min-width: 0;
       }
 
-      /* The surface: a sheet inside the frame on four sides. In a grid the
+      /* The surface: a sheet, its shadow in place of a frame (K-80). In a grid the
          cards are as tall as the tallest; the context takes the free
          height, so the actions stand on one line. */
       .naif-object-card__surface {
@@ -296,9 +297,10 @@ export class NaifObjectCardActions {}
         flex: 1;
         flex-direction: column;
         min-width: 0;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
         background: var(--nf-surface-sheet);
         color: var(--nf-text-primary);
+        box-shadow: var(--nf-sheet-shadow);
         text-decoration: none;
       }
 
@@ -480,12 +482,13 @@ export class NaifObjectCardActions {}
         font-weight: 600;
       }
 
-      /* Hover: the frame deepens; the name is underlined in the same tone.
+      /* Hover: the shadow deepens; the name is underlined in the frame's
+         hover tone.
          On a whole-card link the hand is on the link anywhere; on an
          article only the name is one. */
       .naif-object-card:not(.naif-object-card--selected)
         .naif-object-card__surface:is(:hover, [data-naif-state~='hover'] > *) {
-        border-color: var(--nf-line-frame-hover);
+        box-shadow: var(--nf-sheet-shadow-hover);
       }
       .naif-object-card--whole
         .naif-object-card__surface:is(:hover, [data-naif-state~='hover'] > *)
@@ -514,7 +517,7 @@ export class NaifObjectCardActions {}
       /* Keyboard focus: the soft halo round the card (K-14). A selected
          card keeps its double line under it. */
       .naif-object-card[data-naif-state~='focus'] .naif-object-card__surface {
-        box-shadow: var(--nf-focus-halo);
+        box-shadow: var(--nf-focus-halo), var(--nf-sheet-shadow);
       }
       .naif-object-card:not(.naif-object-card--selected)[data-naif-state~='focus']
         .naif-object-card__surface {
@@ -522,7 +525,8 @@ export class NaifObjectCardActions {}
         outline-offset: 2px;
       }
 
-      /* Forced colours: the frame in the text colour; selection takes the
+      /* Forced colours: the shadow is gone, so the surface takes a frame in
+         the text colour; selection takes the
          highlight on the frame and keeps its second line; focus is the
          outline the halo cannot be. */
       @media (forced-colors: active) {

@@ -170,9 +170,9 @@ import { SECTION_STYLES } from '../../ui/section.css';
             'layout',
             'center · split · full',
             'center',
-            'Ortada tek sütun; iki yan bir çerçevede; iki yan kenardan kenara',
+            'Ortada tek sütun; iki yan gölgeli tek kâğıtta; iki yan kenardan kenara',
           ],
-          ['maxWidth', 'number', '880', 'center sütununun ve split çerçevesinin en geniş hâli, px'],
+          ['maxWidth', 'number', '880', 'center sütununun ve split kâğıdının en geniş hâli, px'],
           ['mainWidth', 'number', 'küçük pencere + 96', 'full’da form sütununun eni, px'],
           ['brandIcon', 'NaifIconKey', '—', 'Markanın glifi; verilmezse kutu çizilmez'],
           ['brandName', 'string', '—', 'Ürünün adı, glifin yanında'],
@@ -208,11 +208,12 @@ import { SECTION_STYLES } from '../../ui/section.css';
   styles: [
     SECTION_STYLES,
     `
-      /* A window on the page: the sign-in is a whole screen, so it keeps
-         the frame that closes it on four sides, as the shell's does. */
+      /* A window on the page: the sign-in is a whole screen, so it is
+         lifted off the page by the sheet's shadow, as the shell's is (K-80). */
       .window {
         display: grid;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
       }
       .bleed {
         width: min(1440px, 100vw - 64px);

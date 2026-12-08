@@ -12,6 +12,12 @@ function make(inputs: Record<string, unknown>) {
 }
 
 describe('NaifMetricTile', () => {
+  it('has no line round it: a transparent edge, lifted by the sheet shadow (K-80)', () => {
+    const { el } = make({ label: 'CPU', value: 42 });
+    const style = getComputedStyle(el);
+    expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.getPropertyValue('box-shadow')).toBe('var(--nf-sheet-shadow)');
+  });
   it('writes the LABEL, the value and its unit in their own spans', () => {
     const { el } = make({ label: 'CPU', value: 62, unit: '%' });
     expect(el.classList).toContain('naif-metric-tile');

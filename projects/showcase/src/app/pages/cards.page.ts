@@ -50,13 +50,13 @@ import { LogViewerSection } from './cards/log-viewer.section';
     <app-page
       label="Faz 3 · §6, §11, §13"
       heading="Nesne kartları"
-      lead="Bir nesne başka bir nesneyi hep aynı sırayla tanıtır: kimlik, ölçüler, bağlam, eylemler. Kartları birbirinden ayıran süs değil, sabit düzen, dört yanlı çerçeve ve aradaki boşluktur. Yapılandırma ise gruplar hâlinde, satır satır okunur."
+      lead="Bir nesne başka bir nesneyi hep aynı sırayla tanıtır: kimlik, ölçüler, bağlam, eylemler. Kartları birbirinden ayıran süs değil, sabit düzen, zeminden kaldıran gölge ve aradaki boşluktur; kartın çevresine çizgi çekilmez. Yapılandırma ise gruplar hâlinde, satır satır okunur."
     >
       <div hasiye>
         <p class="nf-note">
-          <b>Ortak dil</b>sheet zemin · line-frame çerçeve · band şerit · line-row satır
+          <b>Ortak dil</b>sheet zemin · sheet-shadow gölge, çizgisiz · band şerit · line-row satır
         </p>
-        <p class="nf-note"><b>Kaynak</b>spec §6, §11, §13, §19; K-42, K-45, K-47, K-54</p>
+        <p class="nf-note"><b>Kaynak</b>spec §6, §11, §13, §19; K-42, K-45, K-47, K-54, K-80</p>
       </div>
       <app-fihrist route="kartlar" [entries]="entries" />
       <app-sheet-section />

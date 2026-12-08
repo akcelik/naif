@@ -58,16 +58,16 @@ const KEY =
       <p class="component__lead">
         Yazıldığı gibi okunacak metin: bir yapılandırma dosyası, çalıştırılacak bir komut, bir
         anahtar, bir isteğin gövdesi, bir günlüğün satırları. Hata durumunun kod kutusunun büyümüş
-        hâlidir: zeminin tonunda, çerçeveyle kapanan mono metin. Adı ya da dili varsa üstüne bir
-        band şerit gelir; ad kendi harfiyle yazılır, çünkü bir dosyanın adı büyütülünce başka bir ad
-        olur. Kopyala butonu ya şeridin sonunda ya da başsız kutunun köşesinde, kendi kolonunda
-        durur; hiçbir sözün üstüne binmez. Dilin renkleri yoktur: Naif'te renk durumdur, kırmızı bir
-        söz hata diye okunur.
+        hâlidir: zeminin tonunda, çevresine çizgi çekilmeden gölgesiyle kalkan mono metin. Adı ya da
+        dili varsa üstüne bir band şerit gelir; ad kendi harfiyle yazılır, çünkü bir dosyanın adı
+        büyütülünce başka bir ad olur. Kopyala butonu ya şeridin sonunda ya da başsız kutunun
+        köşesinde, kendi kolonunda durur; hiçbir sözün üstüne binmez. Dilin renkleri yoktur: Naif'te
+        renk durumdur, kırmızı bir söz hata diye okunur.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Kutu</b><code>surface-ground</code>, 1 px <code>line-frame</code>; hata durumunun kod
-          kutusu (§19)
+          <b>Kutu</b><code>surface-ground</code>, çizgisiz, <code>sheet-shadow</code> (K-80); hata
+          durumunun kod kutusu (§19)
         </p>
         <p class="nf-note">
           <b>Baş</b>band şerit, en az 40 px, altında <code>line-frame</code>; ad 12.5/500 kendi

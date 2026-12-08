@@ -122,7 +122,7 @@ function firstLine(value: string): string {
 
 /**
  * Data that is not simply there (spec §19), said in the content's own place
- * (UIStruct's `strct-empty-state`): the sheet's frame, its band and the
+ * (UIStruct's `strct-empty-state`): the sheet, its band and the
  * table's head row never go away, the user always knows where they are. One
  * component for the datagrid, the tree, a list of cards and a chart. No
  * spinner, no skeleton, no illustration.
@@ -641,7 +641,8 @@ function firstLine(value: string): string {
       .naif-empty-state__code {
         margin: 12px 0 0;
         padding: 8px 10px;
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-ground);
         font: var(--nf-type-mono);
         letter-spacing: var(--nf-type-mono-tracking);

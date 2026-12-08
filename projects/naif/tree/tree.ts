@@ -547,9 +547,10 @@ interface Drawn {
         min-height: 0;
         color: var(--nf-text-primary);
       }
-      /* Framed (a picker in a dialog): a sheet closed on four sides. */
+      /* Framed (a picker in a dialog): a sheet lifted by its shadow (K-80). */
       .naif-tree--framed {
-        border: 1px solid var(--nf-line-frame);
+        border: 1px solid transparent;
+        box-shadow: var(--nf-sheet-shadow);
         background: var(--nf-surface-sheet);
       }
       /* The whole tree is out of date: said once, above the rows, as a
@@ -897,6 +898,9 @@ interface Drawn {
          highlight, the keyboard's row an inner line; the marks keep their
          shapes in the text colour; the match is the system's mark. */
       @media (forced-colors: active) {
+        .naif-tree--framed {
+          border-color: CanvasText;
+        }
         .naif-tree__more {
           border: 1px solid ButtonText;
         }

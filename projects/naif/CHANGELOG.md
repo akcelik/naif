@@ -8,7 +8,8 @@ change what was there; from 1.0 on, only a major version does.
 ## Unreleased
 
 Every layer is lifted off the page by a shadow, as menus were in 1.7.0:
-no mat, no frame (K-79). Three gaps found in the last check of a UIStruct
+no mat, no frame (K-79). Every object on the page is lifted by a softer
+one in place of its four-sided line (K-80). Three gaps found in the last check of a UIStruct
 application on Naif (K-77), and two app-wide datagrid defaults that let a
 table fit its sheet and its values wrap, as UIStruct's did (K-78).
 
@@ -26,9 +27,27 @@ table fit its sheet and its values wrap, as UIStruct's did (K-78).
 - **Tree:** `issueInsideCount` is also given the ring's state and the
   tree's word for it, `worst` and `worstText`; a function that takes only
   the first two says what it said.
+- **Tokens:** `--nf-sheet-shadow` and `--nf-sheet-shadow-hover`, the
+  shadow an object on the page rests on and the one it takes under the
+  pointer (K-80).
 
 ### Changed
 
+- **Objects (K-80):** no object on the page is closed by a line on four
+  sides. A sheet, a datagrid, a table, the tree panel and a `framed` tree,
+  a card, an object card, a metric tile, the wizard as a page, a hero, a
+  stack, a `boxed` accordion panel, `cards` steps, the transfer's sides,
+  the code box, the diff, the log viewer, a chart frame, a media frame,
+  the `split` login frame, flow and wiring nodes and the state's error
+  code box keep a transparent 1 px border and rest on
+  `--nf-sheet-shadow`. A card, an object card, a metric tile, an
+  interactive media frame and a flow box under the pointer take
+  `--nf-sheet-shadow-hover` in place of a darker line; the focus halo is
+  laid over the shadow. `frameless` and `flush` grids and charts, and the
+  login on a narrow screen, have no shadow. Forced colours draw the
+  border in `CanvasText`. Band lines, row lines, dividers, the shell's
+  seams, the selected line, key caps, colour swatches and glyph tiles keep
+  their lines. UIStruct's `--sh` and `--shadow-rest` are the new shadow.
 - **Layers:** a dialog and the wizard in it, a popover, the select,
   combobox, cascade and tree-select panels, the date, time and colour
   pickers, the command palette, the notification centre, a drawer, a

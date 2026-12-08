@@ -677,6 +677,16 @@ describe('NaifDatagrid', () => {
   afterEach(() => naifForgetWarnings());
   afterEach(() => vi.useRealTimers());
 
+  it('has no line round it, lifted by the sheet shadow; a frameless grid has neither (K-80)', () => {
+    const { grid } = setup();
+    expect(getComputedStyle(grid).borderTopColor, 'edge').toBe('rgba(0, 0, 0, 0)');
+    expect(getComputedStyle(grid).getPropertyValue('box-shadow'), 'rest').toBe(
+      'var(--nf-sheet-shadow)',
+    );
+    grid.classList.add('naif-datagrid--frameless');
+    expect(getComputedStyle(grid).getPropertyValue('box-shadow'), 'frameless').toBe('none');
+  });
+
   describe('the scroll area', () => {
     it('is a named region in the tab order when the columns run past the sheet — focusable cells or not', () => {
       const restore = withLayout({ scrollWidth: 1100, scrollHeight: 400 });

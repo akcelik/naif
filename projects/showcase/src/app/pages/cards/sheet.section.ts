@@ -41,15 +41,16 @@ interface Operation {
       <h2 id="sheet-h" class="component__title">Sheet ve band</h2>
       <p class="component__lead">
         Sayfanın kendi bilgisi zeminde açık durur; başka bir nesne ya da bir veri listesi ise
-        zeminden bir ton açık bir kâğıda, sheet'e çıkar ve dört yanından tek bir çerçeveyle kapanır.
-        Başında grubun adını taşıyan bir band, sonunda isteğe bağlı bir alt band vardır; aradaki
-        satırlar kenardan kenara en silik çizgiyle ayrılır. Datagrid, property sheet ve ağaç paneli
-        bu kâğıda yazılır. Sayfanın üstünde açılan katmanlar ise çerçevesiz, gölgeyle kalkan bir
-        kâğıttır; sheet yalnız sayfanın içindeki veri yüzeyidir.
+        zeminden bir ton açık bir kâğıda, sheet'e çıkar; etrafına çizgi çekilmez, kâğıt zeminden
+        gölgesiyle kalkar. Başında grubun adını taşıyan bir band, sonunda isteğe bağlı bir alt band
+        vardır; aradaki satırlar kenardan kenara en silik çizgiyle ayrılır. Datagrid, property sheet
+        ve ağaç paneli bu kâğıda yazılır. Sayfanın üstünde açılan katmanlar da çerçevesiz kâğıttır,
+        yalnız daha derin bir gölgeyle kalkar; sheet sayfanın içindeki veri yüzeyidir.
       </p>
       <div class="component__notes">
         <p class="nf-note">
-          <b>Yüzey</b><code>surface-sheet</code>; dört yanda 1 px <code>line-frame</code>
+          <b>Yüzey</b><code>surface-sheet</code>; çevresinde çizgi yok, zeminden
+          <code>sheet-shadow</code> ile kalkar (K-80)
         </p>
         <p class="nf-note">
           <b>Band</b><code>surface-band</code>, en az 40 px, iç boşluk 0 12 0 16; altında
@@ -64,7 +65,7 @@ interface Operation {
           <code>text-tertiary</code>
         </p>
         <p class="nf-note">
-          <b>Görünürlük</b>frame → row: içteki çizgi kabın kenarından hiç belirgin olmaz
+          <b>Görünürlük</b>frame → row: içteki çizgi bandın çizgisinden hiç belirgin olmaz
         </p>
         <p class="nf-note">
           <b>Yoğunluk</b>bu ölçüler yoğunlukla değişmez; datagrid'in sık satırı Faz 4'te
@@ -102,7 +103,7 @@ interface Operation {
       <app-demo
         letter="B"
         heading="Band notu ve bandsız sheet"
-        description="Bandın notu, eylemlerin solunda sessiz bir sözdür: Refreshing…, 1 field editing; değiştiğinde ekran okuyucuya kibarca söylenir. Adı ve eylemi olmayan sheet band taşımaz; satırlar doğrudan çerçevenin içinden başlar."
+        description="Bandın notu, eylemlerin solunda sessiz bir sözdür: Refreshing…, 1 field editing; değiştiğinde ekran okuyucuya kibarca söylenir. Adı ve eylemi olmayan sheet band taşımaz; satırlar doğrudan kâğıdın kenarından başlar."
       >
         <ng-template>
           <div class="pair">
@@ -146,7 +147,7 @@ interface Operation {
       <app-api-table
         of="NaifSheet"
         [rows]="[
-          ['naif-sheet', 'component', '—', 'Veri yüzeyi: surface-sheet + line-frame'],
+          ['naif-sheet', 'component', '—', 'Veri yüzeyi: surface-sheet + sheet-shadow, çizgisiz'],
           ['title', 'string', '—', 'Band başlığı, LABEL text-primary; boşsa başlık yok'],
           ['level', '2 | 3 | 4 | 5 | 6', '3', 'Başlığın düzeyi'],
           ['description', 'string', '—', 'Bandda sessiz söz; aria-live polite'],

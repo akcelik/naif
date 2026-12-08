@@ -59,6 +59,19 @@ describe('NaifCard', () => {
     expect(card.querySelector('naif-card-footer')?.classList).toContain('naif-card-footer');
   });
 
+  it('has no line round it: a transparent edge, lifted by the sheet shadow (K-80)', () => {
+    const { card, host, fixture } = rich();
+    const style = getComputedStyle(card);
+    expect(style.borderTopColor, 'edge').toBe('rgba(0, 0, 0, 0)');
+    expect(style.getPropertyValue('box-shadow'), 'rest').toBe('var(--nf-sheet-shadow)');
+    host.interactive.set(true);
+    fixture.detectChanges();
+    card.setAttribute('data-naif-state', 'hover');
+    expect(getComputedStyle(card).getPropertyValue('box-shadow'), 'hover').toBe(
+      'var(--nf-sheet-shadow-hover)',
+    );
+  });
+
   it('says its state with the dot before the title, and its word', () => {
     const { fixture, host, card } = rich();
     expect(card.querySelector('naif-status-dot'), 'neutral: no dot').toBeNull();
